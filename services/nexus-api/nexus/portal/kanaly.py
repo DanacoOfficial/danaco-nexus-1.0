@@ -16,9 +16,9 @@ from nexus.db import utcnow
 from nexus.models.portal import PortalContent
 
 # Ścieżki stron portalu bez własnego wpisu w bazie (sekcje stałe interfejsu). Kolejność i zestaw
-# odpowiadają trasowaniu w ``frontend/src/portal/trasy.ts``; adres strony produktu to korzeń witryny,
+# odpowiadają trasowaniu w ``frontend/src/portal/routes.ts``; adres strony produktu to korzeń witryny,
 # bo „/start” pokazuje tę samą treść i wskazuje „/” jako kanoniczny. Dokumenty prawne i kontakt
-# są na stronie platformy Nexus Home (``nexus.api.znaczniki.PRZENIESIONE_DO_HOME``), nie w tej mapie.
+# są na stronie platformy Nexus Home (``nexus.api.markers.PRZENIESIONE_DO_HOME``), nie w tej mapie.
 STRONY_STALE = (
     ("/", "1.0", "daily"),
     ("/portal", "0.9", "daily"),
@@ -38,10 +38,10 @@ ADRES_PLATFORMY = "https://danaco-nexus.pl"
 #: zakładanie konta Home, a dokumenty prawne i kontakt są wspólne dla całej platformy.
 PRZENIESIONE_DO_HOME: dict[str, str] = {
     "/wyprobuj": "/api/auth/home/zaloz-konto",
-    "/portal/regulamin": f"{ADRES_PLATFORMY}/regulamin",
-    "/portal/prywatnosc": f"{ADRES_PLATFORMY}/prywatnosc",
+    "/portal/regulamin": f"{ADRES_PLATFORMY}/terms",
+    "/portal/prywatnosc": f"{ADRES_PLATFORMY}/privacy",
     "/portal/cookies": f"{ADRES_PLATFORMY}/cookies",
-    "/portal/kontakt": f"{ADRES_PLATFORMY}/kontakt",
+    "/portal/kontakt": f"{ADRES_PLATFORMY}/contact",
 }
 
 # Ścieżka listy dla każdego rodzaju treści; pozycje trafiają pod ``<lista>/<slug>``.
@@ -59,7 +59,7 @@ ZAMKNIETE = (
     "/m/",
     "/pobierz/",
     "/share-target",
-    "/zaloguj",
+    "/login",
     "/portal/konto",
     "/portal/panel",
     "/portal/admin",
@@ -180,12 +180,12 @@ OPISY_STRON_LLMS = {
 }
 #: Konto, plany i dokumenty prawne w /llms.txt — strony platformy Nexus Home.
 STRONY_PLATFORMY_LLMS = (
-    ("/zaloz-konto", "Zakładanie konta Nexus Home – jedno konto do wszystkich aplikacji"),
-    ("/konto/plany", "Wybór planu"),
-    ("/regulamin", "Regulamin"),
-    ("/prywatnosc", "Polityka prywatności"),
+    ("/create-account", "Zakładanie konta Nexus Home – jedno konto do wszystkich aplikacji"),
+    ("/account/plans", "Wybór planu"),
+    ("/terms", "Regulamin"),
+    ("/privacy", "Polityka prywatności"),
     ("/cookies", "Pliki cookie"),
-    ("/kontakt", "Kontakt i dane firmy"),
+    ("/contact", "Kontakt i dane firmy"),
 )
 OPIS_LLMS = (
     "Danaco Nexus to osobisty asystent AI po polsku, działający w chmurze na serwerze w Unii Europejskiej "

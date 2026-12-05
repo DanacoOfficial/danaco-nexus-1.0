@@ -25,7 +25,7 @@ Granice bezpieczeństwa (każda działa niezależnie od pozostałych):
    Brak ``Origin`` też jest odmową: przeglądarka wysyła go zawsze.
 2. **Projekt.** Tylko konto, które posiada projekt (``projekt_konta``); cudzy projekt jest jak
    nieistniejący (4404), więc nie da się sprawdzić, jakie projekty istnieją.
-3. **Piaskownica.** Ta sama co u agenta (``nexus.agent.piaskownica.polecenie``): katalog projektu do
+3. **Piaskownica.** Ta sama co u agenta (``nexus.agent.sandbox.polecenie``): katalog projektu do
    zapisu (oraz trwała pamięć zależności budów konta), reszta systemu tylko do odczytu, kod Nexusa,
    dane innych kont i klucze serwera (poza kluczami darmowych API) w ogóle niewidoczne, pliki
    z sekretami łańcucha narzędzi zasłonięte, środowisko zbudowane od zera (zmienne
@@ -65,7 +65,9 @@ from urllib.parse import urlsplit
 from fastapi import APIRouter, Depends, Query, WebSocket
 from starlette.websockets import WebSocketDisconnect, WebSocketState
 
-from nexus.agent.piaskownica import (
+from nexus.agent.proxy_network import Lacze
+from nexus.agent.runner import piaskownica_wlaczona, siec_hosta
+from nexus.agent.sandbox import (
     PAMIEC_SERWERA,
     TOOLCHAIN,
     bazelrc,
@@ -79,14 +81,12 @@ from nexus.agent.piaskownica import (
     zapis_sdk,
     znajdz_bwrap,
 )
-from nexus.agent.piaskownica import polecenie as polecenie_piaskownicy
-from nexus.agent.proxy_sieci import Lacze
-from nexus.agent.przestrzenie import WorkspaceError, projekt_konta
-from nexus.agent.runner import piaskownica_wlaczona, siec_hosta
+from nexus.agent.sandbox import polecenie as polecenie_piaskownicy
+from nexus.agent.spaces import WorkspaceError, projekt_konta
 from nexus.api.auth import require_session, token_hash
 from nexus.config import Settings
 from nexus.db import UserSession, utcnow
-from nexus.home import sesje
+from nexus.home import sessions as sesje
 from nexus.host_paths import host_dir
 
 logger = logging.getLogger("nexus.terminal")
@@ -794,7 +794,7 @@ PLANY_Z_WIEKSZA_LICZBA_TERMINALI = frozenset({"professional", "ultra"})
 async def _limit_terminali(websocket: WebSocket, settings: Settings, owner: uuid.UUID) -> int:
     """Terminali na konto: Professional i Ultra AI mają ``terminal_terminale_pro``, pozostałe (także
     właściciel instalacji bez planu) ``terminal_terminale``."""
-    from nexus.platnosci.uprawnienia import limity_uzytkownika
+    from nexus.payments.permissions import limity_uzytkownika
 
     try:
         limity = await limity_uzytkownika(settings, owner)

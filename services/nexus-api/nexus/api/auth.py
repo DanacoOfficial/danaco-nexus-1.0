@@ -3,9 +3,9 @@
 # https://github.com/DanacoOfficial | support@danaco-group.pl
 """Logowanie kontem Nexus Home, sesje Nexusa w bazie, klucze urządzeń, ochrona CSRF.
 
-Konta istnieją wyłącznie w Nexus Home. Witryna loguje kodem autoryzacji z PKCE (``nexus.home.logowanie``),
+Konta istnieją wyłącznie w Nexus Home. Witryna loguje kodem autoryzacji z PKCE (``nexus.home.login``),
 a sesja to losowy token w ciasteczku ``HttpOnly`` — w bazie wyłącznie jego skrót SHA-256 i zaszyfrowany
-refresh token Home (``nexus.home.sesje``). Żądania zmieniające stan wymagają nagłówka ``X-Nexus-Request``
+refresh token Home (``nexus.home.sessions``). Żądania zmieniające stan wymagają nagłówka ``X-Nexus-Request``
 (niedostępnego dla formularzy innych witryn).
 """
 
@@ -27,13 +27,16 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from fastapi.responses import RedirectResponse
 from sqlalchemy import select
 
-from nexus import audyt
-from nexus.api import zakresy
-from nexus.chmura_konta import BladKontaChmury, KontoChmury, konto_chmury, konto_wedlug_planu
+from nexus import audit as audyt
+from nexus.api import scopes as zakresy
+from nexus.cloud_accounts import BladKontaChmury, KontoChmury, konto_chmury, konto_wedlug_planu
 from nexus.db import ADMIN_OWNER, Database, DeviceToken, UserSession, utcnow
-from nexus.home import konta, logowanie, sesje, wylogowanie
-from nexus.home.klient import BladHome
-from nexus.home.zasob import sprawdz_token_dostepu, token_z_naglowka
+from nexus.home import accounts as konta
+from nexus.home import login as logowanie
+from nexus.home import logout as wylogowanie
+from nexus.home import sessions as sesje
+from nexus.home.asset import sprawdz_token_dostepu, token_z_naglowka
+from nexus.home.client import BladHome
 from nexus.logging_setup import ustaw_kontekst
 
 #: Domyślna nazwa ciasteczka sesji; obowiązująca pochodzi z ustawień (``NEXUS_COOKIE_NAME``).
@@ -435,7 +438,7 @@ async def powrot_home(request: Request) -> Response:
 @router.get("/home/konto", include_in_schema=False)
 async def konto_home(request: Request) -> Response:
     """Panel konta w Nexus Home: profil, hasło, plan, płatności i grupa."""
-    return RedirectResponse(f"{request.app.state.settings.home_url.rstrip('/')}/konto", status_code=302)
+    return RedirectResponse(f"{request.app.state.settings.home_url.rstrip('/')}/account", status_code=302)
 
 
 @router.post("/home/wylogowanie-zaplecza", include_in_schema=False)
@@ -464,7 +467,7 @@ async def wylogowanie_zaplecza(request: Request) -> Response:
 async def zaloz_konto_home(request: Request) -> Response:
     """Zakładanie konta w Home z powrotem do logowania Nexusa (adres z NEXUS_HOME_POWROT_DOZWOLONE)."""
     settings = request.app.state.settings
-    adres = f"{settings.home_url.rstrip('/')}/zaloz-konto"
+    adres = f"{settings.home_url.rstrip('/')}/create-account"
     parametry = {}
     if settings.public_url:
         parametry["next"] = f"{settings.public_url.rstrip('/')}/api/auth/home/zaloguj"

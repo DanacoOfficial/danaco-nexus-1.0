@@ -29,7 +29,7 @@ from nexus.doctor import run_checks
 
 async def _eksport_tresci_portalu() -> dict[str, Any]:
     """Opublikowane treści portalu do budowy witryny (osobne repozytorium)."""
-    from nexus.portal import repozytorium
+    from nexus.portal import repository as repozytorium
 
     database = Database(get_settings().database_url)
     try:
@@ -58,7 +58,7 @@ async def _materialy_portalu(
     katalog: Path, rodzaj: str, opublikuj: bool, autor: str, synchronizuj: bool
 ) -> str:
     """Wczytuje materiały z katalogu plików Markdown do treści portalu."""
-    from nexus.portal.materialy import BladMaterialu, wczytaj_katalog, zapisz
+    from nexus.portal.materials import BladMaterialu, wczytaj_katalog, zapisz
 
     try:
         materialy = wczytaj_katalog(katalog, rodzaj)
@@ -118,7 +118,7 @@ async def _schemat_indeksy(podglad: bool) -> tuple[str, bool]:
     Wymaga schematu na ostatniej rewizji, bo indeks może dotyczyć kolumny dodanej dopiero przez
     migrację. Zwraca raport i to, czy wszystko się udało.
     """
-    from nexus import indeksy
+    from nexus import indexes as indeksy
 
     database = Database(get_settings().database_url)
     try:
@@ -147,7 +147,7 @@ async def _schemat_indeksy(podglad: bool) -> tuple[str, bool]:
 
 async def _schemat_migruj() -> str:
     """Krok wdrożenia: doprowadza schemat bazy do ostatniej rewizji kodu tej wersji."""
-    from nexus import migracje
+    from nexus import migrations as migracje
 
     database = Database(get_settings().database_url)
     try:
@@ -162,7 +162,7 @@ async def _schemat_migruj() -> str:
 
 async def _schemat_stan() -> tuple[str, bool]:
     """Rewizja bazy i rewizja kodu, bez zmian; ``False``, gdy kod nie może pracować na tej bazie."""
-    from nexus import migracje
+    from nexus import migrations as migracje
 
     database = Database(get_settings().database_url)
     try:
@@ -191,7 +191,7 @@ async def _alerts() -> tuple[str, bool]:
 
 async def _migracja_plikow(wykonaj: bool) -> tuple[str, bool]:
     """Pliki z dysku do kubełka S3 z weryfikacją SHA-256; bez ``wykonaj`` podgląd bez zapisu."""
-    from nexus.migracja_plikow import migruj_pliki
+    from nexus.migration_files import migruj_pliki
 
     settings = get_settings()
     database = Database(settings.database_url)
@@ -205,7 +205,7 @@ async def _migracja_plikow(wykonaj: bool) -> tuple[str, bool]:
 
 async def _porzadki() -> str:
     """Jednorazowy przebieg porządków (to, co cyklicznie robi proces porządków)."""
-    from nexus.proces_porzadkow import wykonaj_porzadki
+    from nexus.process_cleanup import wykonaj_porzadki
     from nexus.storage import create_storage
 
     settings = get_settings()
@@ -222,7 +222,7 @@ async def _baza_polaczenia() -> tuple[str, bool]:
     """Suma połączeń wszystkich procesów z ustawień a ``max_connections`` działającej bazy PostgreSQL."""
     from sqlalchemy import text
 
-    from nexus import pula_polaczen
+    from nexus import pool_connections as pula_polaczen
 
     settings = get_settings()
     database = Database(settings.database_url)
@@ -238,7 +238,7 @@ async def _baza_polaczenia() -> tuple[str, bool]:
 
 async def _kolejka(ponow: uuid.UUID | None) -> tuple[str, bool]:
     """Stan kolejki przebiegów i kolejka zadań martwych; ``--ponow`` zwraca zadanie martwe do kolejki."""
-    from nexus import kolejka_zadan
+    from nexus import queue_tasks as kolejka_zadan
 
     database = Database(get_settings().database_url)
     try:
@@ -267,7 +267,7 @@ async def _kolejka(ponow: uuid.UUID | None) -> tuple[str, bool]:
 
 def _pobieranie_sumy() -> str:
     """Publikacja instalatorów z katalogu danych: sumy SHA-256 do ``SUMY.json`` (nie liczy ich API)."""
-    from nexus.api.modules import pobieranie
+    from nexus.api.modules import download as pobieranie
 
     katalog = get_settings().downloads_dir
     sumy = pobieranie.zapisz_sumy(katalog)
@@ -284,9 +284,10 @@ async def _poczta_testowa(adres: str) -> str:
     """
     from html import escape
 
-    from nexus.portal import formaty_poczty, poczta_portalu
-    from nexus.portal.korespondencja import Wiadomosc
-    from nexus.portal.ustawienia import portal_settings
+    from nexus.portal import formats_mail as formaty_poczty
+    from nexus.portal import mail_portal as poczta_portalu
+    from nexus.portal.correspondence import Wiadomosc
+    from nexus.portal.settings import portal_settings
 
     settings = get_settings()
     portal = portal_settings(settings)
@@ -317,7 +318,7 @@ def _home_klucz(dzialanie: str, wejscie: str = "") -> str:
 
     Wejściem może być całe wyjście ``nexus-home-cli klucz-aplikacji nexus`` — brany jest wiersz z kluczem.
     """
-    from nexus.home.klient import klucz_aplikacji
+    from nexus.home.client import klucz_aplikacji
 
     ustawienia = get_settings()
     plik = ustawienia.home_klucz_file
@@ -342,8 +343,8 @@ def _home_klucz(dzialanie: str, wejscie: str = "") -> str:
 
 async def _usun_dane_konta(konto: uuid.UUID, wykonaj: bool) -> str:
     """Dane konta w Nexusie po usunięciu konta w Home; Home musi odpowiadać, że konta nie zna."""
-    from nexus.home import klient
-    from nexus.usuwanie_konta import usun_dane_konta
+    from nexus.deletion_accounts import usun_dane_konta
+    from nexus.home import client as klient
 
     settings = get_settings()
     odpowiedz = await klient.dostep_konta(settings, konto)
@@ -362,7 +363,7 @@ async def _usun_dane_konta(konto: uuid.UUID, wykonaj: bool) -> str:
 
 async def _tabele_kont(usun: bool) -> tuple[str, bool]:
     """Pozostałe tabele kont, OIDC i płatności: podgląd albo usunięcie (gdy każde konto jest w Home)."""
-    from nexus.home import migracja
+    from nexus.home import migration as migracja
 
     settings = get_settings()
     database = Database(settings.database_url)
@@ -406,8 +407,8 @@ def main(argv: list[str] | None = None) -> int:
     )
     materialy.add_argument(
         "--katalog",
-        default="docs/architecture/nexus/portal/tresci-startowe",
-        help="Katalog z plikami „NN-adres.md” (domyślnie docs/architecture/nexus/portal/tresci-startowe)",
+        default="docs/architecture/nexus/portal/content-starter",
+        help="Katalog z plikami „NN-adres.md” (domyślnie docs/architecture/nexus/portal/content-starter)",
     )
     materialy.add_argument("--rodzaj", default="dokumentacja", help="blog | wiedza | dokumentacja | strona")
     materialy.add_argument("--autor", default="", help="Podpis pod pozycją (domyślnie bez podpisu)")
@@ -537,7 +538,7 @@ def main(argv: list[str] | None = None) -> int:
                 print(asyncio.run(_schemat_migruj()))
                 return 0
             if arguments.sql:
-                from nexus import migracje
+                from nexus import migrations as migracje
 
                 print(migracje.sql_migracji(get_settings().database_url))
                 return 0

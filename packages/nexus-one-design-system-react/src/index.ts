@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
-export { Button, IconButton, type ButtonProps, type IconButtonProps } from './Button.js';
+export { Button, IconButton, type ButtonProps, type IconButtonProps } from './button.js';
 export {
   Checkbox,
   Select,
@@ -10,7 +10,7 @@ export {
   type SelectProps,
   type TextFieldProps,
   type ToggleProps,
-} from './Fields.js';
+} from './fields.js';
 export {
   Dialog,
   Menu,
@@ -21,6 +21,6 @@ export {
   type MenuProps,
   type ToastProps,
   type TooltipProps,
-} from './Overlays.js';
-export { Tabs, type TabsProps } from './Navigation.js';
-export { Alert, Avatar, Badge, Card, EmptyState, Progress, Spinner } from './Display.js';
+} from './overlays.js';
+export { Tabs, type TabsProps } from './navigation.js';
+export { Alert, Avatar, Badge, Card, EmptyState, Progress, Spinner } from './display.js';

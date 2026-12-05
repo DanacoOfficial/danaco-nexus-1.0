@@ -40,7 +40,7 @@ from nexus_accounts.oidc.keys import BrakKlucza
 from nexus_home.config import Settings
 from nexus_home.db import Database, utcnow
 from nexus_home.logging_setup import bez_adresow
-from nexus_home.models.wylogowanie_zaplecza import (
+from nexus_home.models.logout_backoffice import (
     STAN_BEZ_ODBIORCY,
     STAN_CZEKA,
     STAN_ODRZUCONE,

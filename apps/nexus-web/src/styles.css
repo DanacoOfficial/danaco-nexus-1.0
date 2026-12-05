@@ -7,29 +7,29 @@
 
 @import "tailwindcss";
 @import "./tokens.css";
-@import "./ui/ruch.css";
-@import "./ruch/tla.css";
-@import "./ruch/znak.css";
-@import "./ruch/wejscia.css";
+@import "./ui/motion.css";
+@import "./motion/backgrounds.css";
+@import "./motion/mark.css";
+@import "./motion/inputs.css";
 @plugin "@tailwindcss/typography";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 @font-face {
   font-family: Figtree;
-  src: url("/kroje/figtree.woff2") format("woff2");
+  src: url("/typefaces/figtree.woff2") format("woff2");
   font-weight: 500 800;
   font-display: swap;
 }
 @font-face {
   font-family: Inter;
-  src: url("/kroje/inter.woff2") format("woff2");
+  src: url("/typefaces/inter.woff2") format("woff2");
   font-weight: 400 600;
   font-display: swap;
 }
 @font-face {
   font-family: "Cascadia Code";
-  src: url("/kroje/cascadia.woff2") format("woff2");
+  src: url("/typefaces/cascadia.woff2") format("woff2");
   font-weight: 400;
   font-display: swap;
 }
@@ -383,9 +383,9 @@
   }
 }
 
-/* Strona produktu (publiczna) – warstwa światła pod treścią, landing/tla/README.md. */
+/* Strona produktu (publiczna) – warstwa światła pod treścią, landing/backgrounds/README.md. */
 @layer components {
-  /* Tło sekcji z pakietu grafik (landing/tla). Warstwa światła pod treścią, nigdy nad nią. */
+  /* Tło sekcji z pakietu grafik (landing/backgrounds). Warstwa światła pod treścią, nigdy nad nią. */
   .landing-tlo {
     position: relative;
     isolation: isolate;

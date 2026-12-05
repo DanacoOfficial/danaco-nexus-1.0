@@ -9,7 +9,7 @@ Projekt Gradle, z którego powstaje APK i AAB Nexusa. Strukturę wyznacza Capaci
 
 ## Kto korzysta
 
-`deploy/android/buduj-apk.sh` i zespół Nexusa.
+`apps/nexus-android/scripts/build-apk.sh` i zespół Nexusa.
 
 ## Wykaz
 

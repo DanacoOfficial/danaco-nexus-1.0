@@ -1,0 +1,41 @@
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+# Lista kontrolna bezpieczeństwa — profil `usluga`
+
+Pliki: `<przebieg>/run-czat/ustawienia.json`; flagi: `tools/nexus/agent-config/check/chat.flags.txt`; zmienne: `tools/nexus/agent-config/check/chat.variables.txt`
+
+| Pozycja | Punkt | Wynik | Do zrobienia | Źródło |
+|---|---|---|---|---|
+| tryb-omijania-zablokowany | tryb omijania zablokowany (disableBypassPermissionsMode) | OK |  | cc:permissions |
+| jawny-tryb-uprawnien | jawny tryb uprawnień przy starcie, nie bypass/auto | OK |  | cc:permission-modes |
+| tryb-auto | tryb auto wyłączony lub świadomie skonfigurowany | OK |  | cc:auto-mode-config |
+| brak-szerokich-zgod | brak szerokich zgód (Bash, Bash(*), interpretery z *) | OK |  | cc:permissions |
+| odczyt-sekretow-zablokowany | odczyt sekretów zablokowany (Read(./.env*), sekrety, klucze) | OK |  | cc:permissions |
+| sudo-zablokowane | sudo zablokowane | OK |  | cc:permissions |
+| ostrzezenie-trybu-niebezpiecznego | skipDangerousModePermissionPrompt nie jest włączony | OK |  | cc:settings-reference |
+| katalogi-dodatkowe | additionalDirectories bez katalogu głównego i domowego | OK |  | cc:permissions |
+| regula-edit-i-write | goła reguła Edit nie udaje pokrycia Write | OK |  | próba wtyczki |
+| ograniczenie-sieci | ograniczenie sieci (piaskownica z listą domen albo zakazy curl/wget + WebFetch) | OK |  | cc:sandboxing |
+| piaskownica-bez-cichej-degradacji | piaskownica nie degraduje się po cichu (failIfUnavailable) | OK |  | cc:sandboxing |
+| brak-ucieczki-z-piaskownicy | brak ucieczki z piaskownicy na prośbę modelu | OK |  | cc:sandboxing |
+| poswiadczenia-poza-podprocesami | poświadczenia poza zasięgiem podprocesów (SCRUB lub sandbox.credentials) | OK |  | cc:env-vars |
+| sekrety-w-env-ustawien | brak sekretów jawnym tekstem w env ustawień | OK |  | cc:settings-reference#env |
+| hooki-http-dozwolone-adresy | hooki http tylko na dozwolone adresy (allowedHttpHookUrls) | OK |  | cc:hooks |
+| mcp-tylko-jawna-konfiguracja | MCP tylko z jawnej konfiguracji (--strict-mcp-config) | OK |  | cc:mcp |
+| mcp-bez-automatycznej-zgody | brak automatycznej zgody na serwery projektu | OK |  | cc:mcp |
+| izolacja-od-plikow-konfiguracji | izolacja od plików konfiguracji maszyny/repozytorium (--setting-sources "" lub --bare) | OK |  | cc:headless |
+| polecenia-ukosnika | klient nie steruje sesją poleceniami / (--disable-slash-commands) | BRAK | --disable-slash-commands | analiza CLI Nexusa |
+| publikacja-i-zdalny-dostep | publikacja i zdalny dostęp wyłączone (artefakty, Remote Control, wiadomości między sesjami) | OK |  | cc:settings-reference |
+| konektory-claude-ai | konektory i synchronizacja z claude.ai wyłączone | OK |  | cc:settings-reference |
+| katalog-na-dzierzawce | osobny katalog konfiguracji i projektu na dzierżawcę | OK |  | cc:sessions |
+| pamiec-automatyczna | pamięć automatyczna wyłączona | OK |  | cc:memory |
+| przypieta-wersja-cli | przypięta wersja CLI (bez automatycznych aktualizacji) | OK |  | cc:setup |
+| retencja-transkryptow | retencja transkryptów ustawiona | OK |  | cc:settings-reference |
+| limit-tur-i-budzetu | limit tur lub budżetu przebiegu | OK |  | cc:headless |
+| kontrola-modeli-i-effortu | kontrola modeli (availableModels lub deny Agent(model:*)) i sufit effortu | OK |  | cc:model-config |
+| telemetria-bez-tresci | telemetria bez treści rozmów | OK |  | cc:monitoring-usage |
+
+Równoważniki Nexusa (sprawdzone maszynowo w tools/nexus/agent-config/kontrola.py): polecenia-ukosnika — lista poleceń „/” w runnerze (agent/commands.py): /config, /model, /effort… nie trafiają do CLI; --disable-slash-commands odrzucone decyzją właściciela 2026-10-02 (wyłącza też skille)
+
+Wynik: 28/28.

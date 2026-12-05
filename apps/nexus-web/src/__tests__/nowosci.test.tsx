@@ -14,7 +14,7 @@ import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 const zapytanie = vi.fn();
 vi.mock("../api", () => ({ apiRequest: (...args: unknown[]) => zapytanie(...args) }));
 import { oznaczNowosciPrzeczytane, useNieprzeczytaneNowosci } from "../nowosci";
-import { CoNowego } from "../modules/ustawienia";
+import { CoNowego } from "../modules/settings";
 
 function Sonda() {
   return <span data-stan={useNieprzeczytaneNowosci() ? "nowe" : "nic"}>stan</span>;

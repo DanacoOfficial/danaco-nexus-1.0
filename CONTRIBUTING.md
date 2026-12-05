@@ -45,7 +45,7 @@ bash tools/secret-scan.sh --tree # wzorce sekretów w całym drzewie
 gitleaks git --redact --no-banner .
 ```
 
-Kontrola pull requesta (`.github/workflows/pr-checks.yml`) powtarza te kontrole.
+Kontrole egzekwują haki git (`.githooks/pre-commit`, `.githooks/pre-push`; bez `--no-verify`) oraz program `danaco-release`; GitHub Actions są wyłączone.
 
 ## Konfiguracja środowiska
 Konfiguracja zależna od środowiska pochodzi ze zmiennych środowiska opisanych w `.env.example` (korzeń i składniki).

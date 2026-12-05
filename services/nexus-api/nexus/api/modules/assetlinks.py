@@ -6,7 +6,8 @@
 Android sprawdza ten plik na domenie aplikacji (``app.danaco-nexus.pl``), zanim uzna aplikację za
 właściciela jej adresów. Lista składa się z odcisków SHA-256 certyfikatów podpisu:
 
-* ``pl.danaco.nexus`` — odcisk opublikowanej aplikacji z ``deploy/android/odcisk-certyfikatu.txt``;
+* ``pl.danaco.nexus`` — odcisk opublikowanej aplikacji z ``apps/nexus-android/scripts/fingerprint-
+certificate.txt``;
 * pozostałe pakiety (``pl.danaco.nexusone``) — z pliku konfiguracji etapu ``assetlinks.json``
   (``NEXUS_ASSETLINKS_PLIK``, domyślnie w katalogu konfiguracji etapu), który właściciel uzupełnia po
   dostarczeniu klucza podpisu: ``{"pl.danaco.nexusone": ["AA:BB:…"]}``. Wpis z pliku zastępuje
@@ -29,8 +30,8 @@ from fastapi import APIRouter, HTTPException, Request, status
 from fastapi.responses import JSONResponse
 
 from nexus.config import Settings
+from nexus.layout import katalog_konfiguracji
 from nexus.repo_layout import CODE_ROOT
-from nexus.uklad import katalog_konfiguracji
 
 router = APIRouter(prefix="/.well-known", tags=["assetlinks"])
 logger = logging.getLogger(__name__)
@@ -38,7 +39,7 @@ logger = logging.getLogger(__name__)
 PAKIET_NEXUS = "pl.danaco.nexus"
 NAZWA_PLIKU = "assetlinks.json"
 RELACJA = "delegate_permission/common.handle_all_urls"
-ODCISK_OPUBLIKOWANY = CODE_ROOT / "deploy" / "nexus" / "android" / "odcisk-certyfikatu.txt"
+ODCISK_OPUBLIKOWANY = CODE_ROOT / "apps" / "nexus-android" / "scripts" / "fingerprint-certificate.txt"
 _PAKIET = re.compile(r"^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$")
 _ODCISK = re.compile(r"^[0-9A-F]{64}$")
 

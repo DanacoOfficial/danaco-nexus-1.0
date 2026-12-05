@@ -9,7 +9,7 @@ Aplikacja WWW Nexusa i strona produktu (React, Vite) z prerenderem stron publicz
 
 ## Kto korzysta
 
-Zespół Nexusa (programiści i agenci) oraz kontrola wydań `deploy/wydania`.
+Zespół Nexusa (programiści i agenci) oraz kontrola wydań `tools/nexus/release-checks`.
 
 ## Wykaz
 

@@ -1,0 +1,34 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
+appId: pl.danacocore.nexusmail
+name: Asystent Nexus ma zadania wiadomości, skrzynki, kalendarza i zmiany tekstu; propozycje wymagają stuknięcia
+tags: [konto]
+---
+- runFlow:
+    file: subflows/login.yaml
+- tapOn: 'Witamy w Nexus Mail'
+# The actions of the reader scroll sideways; the assistant is the last of them.
+- repeat:
+    while:
+      notVisible: 'Zapytaj Nexusa'
+    times: 8
+    commands:
+      - swipe:
+          start: '90%, 24%'
+          end: '10%, 24%'
+          duration: 400
+- tapOn: 'Zapytaj Nexusa'
+- assertVisible: 'Ta wiadomość'
+- assertVisible: 'Szybkie odpowiedzi'
+- assertVisible: 'Cała skrzynka'
+- assertVisible: 'Podsumuj nieprzeczytane'
+- assertVisible: 'Kalendarz'
+- assertVisible: 'Plan tygodnia'
+- assertVisible: 'Zmiana tekstu'
+- tapOn: 'Szybkie odpowiedzi'
+# The answer of the assistant comes under the list of tasks of the panel.
+- scrollUntilVisible:
+    element: '.*Odpowiedź przygotował asystent Nexusa.*'
+    timeout: 30000
+- takeScreenshot: asystent-zadania

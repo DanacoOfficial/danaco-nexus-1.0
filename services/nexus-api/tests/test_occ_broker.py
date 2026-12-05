@@ -18,7 +18,8 @@ from pathlib import Path
 
 import pytest
 
-from nexus import chmura_konta, occ_broker
+from nexus import cloud_accounts as chmura_konta
+from nexus import occ_broker
 from nexus.config import Settings
 
 OCC_SCRIPT = f"""#!{sys.executable}

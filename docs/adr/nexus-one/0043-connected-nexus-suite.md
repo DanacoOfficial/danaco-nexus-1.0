@@ -23,8 +23,8 @@
 | **Zakres** | podział usług między Nexus One i Nexus, asystent, rozmowy incognito, pliki, konto, usługi wycofane, przenikanie aplikacji, uzupełnienia o kontrakcie z Nexusem i nazwie asystenta |
 | **Poza zakresem** | konta w Nexus Home — [Konta wyłącznie w Nexus Home](0051-accounts-only-in-nexus-home.md); szczegóły asystenta w przeglądarce — [Asystent w przeglądarce](0054-assistant-models-documents-plan.md) |
 | **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
-| **Dokumenty powiązane** | [Jedno konto z Danaco Nexus i usługi w domenie danaco-nexus.pl](0041-single-account-with-danaco-nexus.md) · [Logowanie przeglądarki kontem Nexus (OIDC)](0045-nexus-oidc-in-the-browser.md) · [Konta wyłącznie w Nexus Home](0051-accounts-only-in-nexus-home.md) · [Asystent w przeglądarce](0054-assistant-models-documents-plan.md) · [Przenikanie aplikacji Nexus](../../architecture/nexus-one/docs/integration/przenikanie-aplikacji.md) |
-| **Źródła normatywne** | kontrakt integracji w repozytorium Nexus (`dokumentacja/integracje/nexus-one.md`) · `przegladarka/webui/src/pages/assistant/` · `przegladarka/webui/src/pages/newtab/` |
+| **Dokumenty powiązane** | [Jedno konto z Danaco Nexus i usługi w domenie danaco-nexus.pl](0041-single-account-with-danaco-nexus.md) · [Logowanie przeglądarki kontem Nexus (OIDC)](0045-nexus-oidc-in-the-browser.md) · [Konta wyłącznie w Nexus Home](0051-accounts-only-in-nexus-home.md) · [Asystent w przeglądarce](0054-assistant-models-documents-plan.md) · [Przenikanie aplikacji Nexus](../../architecture/nexus-one/integration/crossfade-app.md) |
+| **Źródła normatywne** | kontrakt integracji w repozytorium Nexus (`dokumentacja/integrations/nexus-one.md`) · `przegladarka/webui/src/pages/assistant/` · `przegladarka/webui/src/pages/newtab/` |
 | **Zasada nadrzędna** | Asystent, pliki i konto są usługami Nexusa; Nexus One zachowuje tylko Sync, punkty OAuth dla Chromium i serwer aktualizacji. |
 
 ---
@@ -63,7 +63,7 @@ na telefonie czy rozszerzenie przeglądarki.
 | Konto | konto Nexusa (obecnie Nexus Home, [Konta wyłącznie w Nexus Home](0051-accounts-only-in-nexus-home.md)); przeglądarka dostaje token tego konta |
 | Zostaje po stronie Nexus One | wyłącznie to, co wynika z protokołów Chromium: serwer Sync, punkty OAuth i Gaia, przez które Chromium loguje profil, oraz serwer aktualizacji przeglądarki; wszystkie trzy uwierzytelniają kontem Nexusa i nie przechowują haseł |
 | Usługi wycofane | usługa plików Nexus One (magazyn plików) i usługa asystenta (proxy modeli i rozmowy); fasada konta zostaje zredukowana do Sync i punktów OAuth dla Chromium |
-| Przenikanie | z przeglądarki: „otwórz w Nexusie”, „dodaj do kalendarza”, „zapisz w plikach”; z Nexusa: „otwórz w Nexus One” ([Przenikanie aplikacji Nexus](../../architecture/nexus-one/docs/integration/przenikanie-aplikacji.md)) |
+| Przenikanie | z przeglądarki: „otwórz w Nexusie”, „dodaj do kalendarza”, „zapisz w plikach”; z Nexusa: „otwórz w Nexus One” ([Przenikanie aplikacji Nexus](../../architecture/nexus-one/integration/crossfade-app.md)) |
 
 ---
 
@@ -72,7 +72,7 @@ na telefonie czy rozszerzenie przeglądarki.
 - Prace wymagały zmian w repozytorium Danaco Nexus (weryfikacja tokenu urządzenia dla usług przeglądarki, dostęp stron WebUI
   przeglądarki do API, edycja pliku przez link); zmiany uzgadniano z właścicielem i zespołem Nexusa.
 - Kontrole dla własnych usług plików i asystenta przestały obowiązywać, a testy end-to-end przeszły na usługi Nexusa
-  (środowisko testowe: przedsionek `test.danaco-nexus.pl`) ([Stan weryfikacji](../../architecture/nexus-one/docs/validation/gates.md)).
+  (środowisko testowe: przedsionek `test.danaco-nexus.pl`) ([Stan weryfikacji](../../architecture/nexus-one/validation/gates.md)).
 - Decyzje o wspólnym pakiecie usług, szyfrowaniu plików, proxy modeli i edycji pliku przez link zastąpiono:
   [Wspólny pakiet usług](0022-shared-service-kit.md), [Szyfrowanie i skanowanie plików w usłudze Cloud](0024-cloud-storage-encryption-and-scanning.md),
   [Proxy modeli asystenta](0025-assistant-gateway.md), [Edycja pliku przez link udostępnienia](0037-cloud-edit-share-links.md).
@@ -81,7 +81,7 @@ na telefonie czy rozszerzenie przeglądarki.
 
 ## 4. Uzupełnienie z 2026-10-01: kontrakt z Nexusem
 
-Kontrakt (`docs/integracje/nexus-one.md` w repozytorium Nexusa): Nexus jest dostawcą OIDC (PKCE, token dostępu JWT ES256 ważny
+Kontrakt (`docs/integrations/nexus-one.md` w repozytorium Nexusa): Nexus jest dostawcą OIDC (PKCE, token dostępu JWT ES256 ważny
 15 minut, JWKS, dzięki któremu Sync i serwer aktualizacji weryfikują tokeny bez dodatkowego punktu), klient `nexus-one-desktop`,
 zakresy `nexus.assistant`, `nexus.cloud` i `nexus.sync`, uprawnienia `GET /api/nexus-one/uprawnienia`, rozmowy z kontekstem
 strony (`kontekst_strony`) i `zrodlo: "nexus-one"`. W przeglądarce działają tylko aktywne plany płatne (próbne i gość dostają

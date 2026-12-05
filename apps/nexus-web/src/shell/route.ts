@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 // Trasy aplikacji: strona startowa, logowanie, czat, moduły i kompaktowy panel (funkcje czyste).
 
-import { PROPORCJA_DOMYSLNA, type IndeksPanelu, type UkladPaneli, type ZawartoscPanelu } from "./panele/model";
+import { PROPORCJA_DOMYSLNA, type IndeksPanelu, type UkladPaneli, type ZawartoscPanelu } from "./panels/model";
 
 /** Zawartość drugiego panelu zapisana w adresie czatu: `?obok=<uuid rozmowy>` albo `?obok=m:<moduł>`. */
 export type Obok = { rodzaj: "rozmowa"; id: string } | { rodzaj: "modul"; id: string };
@@ -50,7 +50,7 @@ function trasaCzatu(conversationId: string | null, params: URLSearchParams): Rou
 }
 
 /**
- * Biała lista tras aplikacji poza portalem (ta sama co w `backend/nexus/api/znaczniki.py`):
+ * Biała lista tras aplikacji poza portalem (ta sama co w `backend/nexus/api/markers.py`):
  * `/`, `/start`, `/zaloguj`, `/czat`, `/c/<uuid>`, `/m/<id>`, `/share-target`
  * (portal ma własną mapę pod `/portal`). Każdy inny adres to trasa `notFound`.
  */
@@ -86,7 +86,7 @@ export function parseRoute(pathname: string, search: string, oknoAplikacji = fal
     return { view: "landing" };
   }
   if (sciezka === SCIEZKA.czat) return trasaCzatu(null, params);
-  // Portal ma własne trasowanie (src/portal/trasy.ts).
+  // Portal ma własne trasowanie (src/portal/routes.ts).
   if (sciezka === SCIEZKA.portal || pathname.startsWith(`${SCIEZKA.portal}/`)) return { view: "portal" };
   const conversation = pathname.match(CONVERSATION);
   if (conversation) return trasaCzatu(conversation[1], params);

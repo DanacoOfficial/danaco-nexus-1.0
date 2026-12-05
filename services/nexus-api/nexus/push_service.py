@@ -5,7 +5,7 @@
 
 Klucz VAPID (krzywa P-256, PEM) powstaje przy pierwszym starcie API w pliku
 ``settings.vapid_file`` z prawami 600. Kanału Redis ``nexus:run-finished`` (publikuje go proces
-roboczy po zakończeniu zadania) słucha proces powiadomień (``nexus.proces_powiadomien``) i
+roboczy po zakończeniu zadania) słucha proces powiadomień (``nexus.process_notifications``) i
 rozsyła powiadomienie do zapisanych subskrypcji konta. Subskrypcje odrzucone przez usługę
 push (404/410) są usuwane.
 """
@@ -29,7 +29,7 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from sqlalchemy import delete, select, update
 
-from nexus import metryki
+from nexus import metrics as metryki
 from nexus.config import Settings
 from nexus.db import Conversation, Database, utcnow
 from nexus.models.push import PushSubscription

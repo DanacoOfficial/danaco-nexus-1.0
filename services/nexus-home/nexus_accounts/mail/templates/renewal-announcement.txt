@@ -1,0 +1,17 @@
+{% from "_macros.txt" import stopka with context %}Plan odnowi się {{ data_odnowienia }}
+
+Dzień dobry{% if imie %}, {{ imie }}{% endif %}.
+
+Plan {{ nazwa_planu }} odnowi się automatycznie {{ data_odnowienia }}. Opłatę pobierzemy z karty zapisanej na koncie, a nowy okres rozliczeniowy zacznie się bez przerwy w działaniu.
+
+Szczegóły odnowienia
+{% if okres %}  Rozliczenie:      {{ okres }}
+{% endif %}  Plan:             {{ nazwa_planu }}
+  Kwota:            {{ kwota }}
+  Data odnowienia:  {{ data_odnowienia }}
+
+Plan i płatności: {{ link_planow }}
+
+Jeśli nie chcesz kontynuować, zrezygnuj z planu na stronie Plan i płatności przed tą datą; plan zadziała wtedy do końca opłaconego okresu. Fakturę wyślemy po zaksięgowaniu płatności.
+
+{{ stopka("Ta wiadomość trafiła na adres " ~ email ~ ", bo plan na koncie w Danaco Nexus przypisanym do tego adresu wkrótce się odnowi. To wiadomość o Twoim koncie, nie reklama — przychodzi niezależnie od zgód marketingowych.") }}

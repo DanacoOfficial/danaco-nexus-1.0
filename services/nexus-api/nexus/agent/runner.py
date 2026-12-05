@@ -9,7 +9,7 @@ na czas zadania. Kontekst rozmowy utrzymuje sesja CLI: pierwsze zadanie
 rozmowy tworzy ją (``--session-id``), kolejne wznawiają (``--resume``).
 
 Tryb rozmowy (``Conversation.meta["mode"]``: ``chat``, ``research``, ``code``,
-``strona``) dokleja instrukcję z ``nexus/agent/tryby/<tryb>.md``; tryb ``code``
+``strona``) dokleja instrukcję z ``nexus/agent/modes/<tryb>.md``; tryb ``code``
 dodaje narzędzia programistyczne CLI ograniczone do katalogu projektu.
 Podagenci (narzędzie Agent) dziedziczą ograniczony zestaw narzędzi sesji;
 ich zdarzenia (``parent_tool_use_id``) trafiają do interfejsu jako elementy
@@ -45,10 +45,20 @@ from typing import Any
 from sqlalchemy import select, update
 
 import nexus as nexus_pakiet
-from nexus import dopiski, incognito, kolejka_zadan, metryki, migawki_sesji, slady
-from nexus.agent import bledy, konta, most_mcp, piaskownica, polecenia, proxy_sieci, sesje_kodu
+from nexus import annotations as dopiski
+from nexus import incognito, slady
+from nexus import metrics as metryki
+from nexus import queue_tasks as kolejka_zadan
+from nexus import snapshots_session as migawki_sesji
+from nexus.agent import accounts as konta
+from nexus.agent import commands as polecenia
+from nexus.agent import errors as bledy
+from nexus.agent import most_mcp
+from nexus.agent import proxy_network as proxy_sieci
+from nexus.agent import sandbox as piaskownica
+from nexus.agent import sessions_code as sesje_kodu
 from nexus.agent.prompt import SUBAGENT_PROMPT, czesci_instrukcji
-from nexus.agent.przestrzenie import (
+from nexus.agent.spaces import (
     ZMIENNA_KATALOG_PROJEKTU,
     ZMIENNA_ZAKRESY_KLUCZA,
     WorkspaceError,
@@ -68,12 +78,13 @@ from nexus.db import (
     utcnow,
 )
 from nexus.events import EventBus
-from nexus.home.rozliczenie import konto_rozliczeniowe
+from nexus.events_sse import sprawdz_typ_zdarzenia
+from nexus.home.settlement import konto_rozliczeniowe
 from nexus.logging_setup import ustaw_kontekst
-from nexus.platnosci import kredyty, pulapy
+from nexus.payments import credits as kredyty
+from nexus.payments import pitfalls as pulapy
 from nexus.repo_layout import CODE_ROOT
 from nexus.storage import FileStorage, create_storage
-from nexus.zdarzenia_sse import sprawdz_typ_zdarzenia
 
 logger = logging.getLogger(__name__)
 
@@ -156,10 +167,10 @@ CODE_BASH_DENY = [
     )
 ]
 #: Tryb domyślny rozmowy (też dla nieznanej wartości) pracuje na instrukcji głównej (``prompt.py``);
-#: pozostałe tryby dokładają plik ``tryby/<tryb>.md``.
+#: pozostałe tryby dokładają plik ``modes/<tryb>.md``.
 TRYB_DOMYSLNY = "chat"
 MODES = (TRYB_DOMYSLNY, "research", "code", "strona")
-MODES_DIR = Path(__file__).with_name("tryby")
+MODES_DIR = Path(__file__).with_name("modes")
 LIMIT_PATTERNS = konta.LIMIT_PATTERNS
 AUTH_PATTERNS = konta.AUTH_PATTERNS
 TEXT_FLUSH_SECONDS = 0.15
@@ -327,7 +338,7 @@ def conversation_mode(meta: dict[str, Any] | None) -> str:
 
 
 def mode_instruction(mode: str) -> str:
-    """Instrukcja trybu z ``tryby/<tryb>.md``; tryb domyślny jej nie ma — obowiązuje instrukcja główna."""
+    """Instrukcja trybu z ``modes/<tryb>.md``; tryb domyślny jej nie ma — obowiązuje instrukcja główna."""
     if mode not in MODES or mode == TRYB_DOMYSLNY:
         return ""
     try:
@@ -418,7 +429,7 @@ def usun_zapis_sesji(profile: Path, session_id: str) -> bool:
 
 
 def read_oauth_token(profile: Path) -> str:
-    """Token OAuth konta Claude wybranego teraz do pracy (``nexus.agent.konta``; pusty, gdy brak)."""
+    """Token OAuth konta Claude wybranego teraz do pracy (``nexus.agent.accounts``; pusty, gdy brak)."""
     konto = konta.wybierz(profile)
     return konto.token if konto else ""
 
@@ -436,7 +447,7 @@ def cli_environment(
     ``wlasciciel`` to konto Nexusa: dostaje własny ``CLAUDE_CONFIG_DIR`` i katalog sesji
     (``CLAUDE_CODE_PROJECT_DIR_NAME``), więc stan CLI i zapisy rozmów kont się nie mieszają.
     Zmienne usługi (wyłączenia funkcji CLI, limity podagentów, TTL cache) pochodzą z pliku
-    ``deploy/claude/nexus-<profil>.zmienne.txt`` (``zmienne_cli``).
+    ``tools/nexus/agent-config/nexus-<profil>.variables.txt`` (``zmienne_cli``).
     """
     profile = settings.claude_profile_dir
     env = dict(os.environ)
@@ -473,18 +484,20 @@ def cli_environment(
     return env
 
 
-# --- konfiguracja CLI agenta (deploy/claude) i pliki przebiegu ------------------------------
+# --- konfiguracja CLI agenta (tools/nexus/agent-config) i pliki przebiegu ------------------------------
 
 #: Profile konfiguracji CLI: rozmowa (czat, research, strona) i praca na kodzie.
-PROFIL_CZAT = "czat"
-PROFIL_KOD = "kod"
+PROFIL_CZAT = "chat"
+PROFIL_KOD = "code"
 
 
 def katalog_konfiguracji_cli(settings: Settings) -> Path:
-    """Katalog ``deploy/claude`` wydania, z którego działa proces (albo ``NEXUS_CLAUDE_KONFIGURACJA_DIR``)."""
+    """Katalog ``tools/nexus/agent-config`` wydania, z którego działa proces (albo
+    ``NEXUS_CLAUDE_KONFIGURACJA_DIR``).
+    """
     if settings.claude_konfiguracja_dir is not None:
         return settings.claude_konfiguracja_dir
-    return CODE_ROOT / "deploy" / "nexus" / "claude"
+    return CODE_ROOT / "tools" / "nexus" / "agent-config"
 
 
 def profil_konfiguracji(options: RunOptions) -> str:
@@ -492,7 +505,9 @@ def profil_konfiguracji(options: RunOptions) -> str:
 
 
 def ustawienia_cli(settings: Settings, profil: str) -> dict[str, Any]:
-    """Plik ``--settings`` profilu z wydania (wygenerowany i sprawdzony: ``deploy/claude/generuj.sh``)."""
+    """Plik ``--settings`` profilu z wydania (wygenerowany i sprawdzony: ``tools/nexus/agent-
+    config/generuj.sh``).
+    """
     plik = katalog_konfiguracji_cli(settings) / f"nexus-{profil}.settings.json"
     dane = json.loads(plik.read_text(encoding="utf-8"))
     dane.pop("$schema", None)
@@ -500,12 +515,12 @@ def ustawienia_cli(settings: Settings, profil: str) -> dict[str, Any]:
 
 
 def zmienne_cli(settings: Settings, profil: str) -> dict[str, str]:
-    """Zmienne procesu CLI z ``deploy/claude/nexus-<profil>.zmienne.txt`` (bez wartości ``<…>``).
+    """Zmienne procesu CLI z ``tools/nexus/agent-config/nexus-<profil>.variables.txt`` (bez wartości ``<…>``).
 
     Brak pliku nie zatrzymuje pracy (np. testy bez katalogu wydania) — zostaje sama część
     ustalana przez runner; diagnostyka (``doctor``) zgłasza go jako błąd.
     """
-    plik = katalog_konfiguracji_cli(settings) / f"nexus-{profil}.zmienne.txt"
+    plik = katalog_konfiguracji_cli(settings) / f"nexus-{profil}.variables.txt"
     try:
         wiersze = plik.read_text(encoding="utf-8").splitlines()
     except OSError:
@@ -637,8 +652,8 @@ def ustawienia_przebiegu(
     od startu tak jak agent główny, bez wpisywania ich do instrukcji systemowej.
     """
     dane = ustawienia_cli(settings, profil_konfiguracji(options))
-    katalog = str((hooki or katalog_konfiguracji_cli(settings) / "hooki").resolve())
-    tekst = json.dumps(dane, ensure_ascii=False).replace("<katalog-konfiguracji>/hooki", katalog)
+    katalog = str((hooki or katalog_konfiguracji_cli(settings) / "hooks").resolve())
+    tekst = json.dumps(dane, ensure_ascii=False).replace("<katalog-konfiguracji>/hooks", katalog)
     wynik: dict[str, Any] = json.loads(tekst)
     if dziedziny is not None:
         hook = {"type": "command", "command": f"/usr/bin/cat {dziedziny.resolve()}", "timeout": 10}
@@ -661,7 +676,7 @@ def kontekst_podagenta() -> str:
 
     Pusty napis, gdy katalogu programów nie ma — hooka wtedy nie ma.
     """
-    from nexus import programy_serwera
+    from nexus import programs_server as programy_serwera
 
     dziedziny = programy_serwera.wiedza_dla_instrukcji()
     if not dziedziny:
@@ -682,7 +697,7 @@ def kopiuj_hooki(settings: Settings, run_dir: Path) -> Path:
     hooki.mkdir(parents=True, exist_ok=True)
     # Same treści, bez praw: pliki wydania są tylko do odczytu, a kopia ma dać się usunąć po
     # przebiegu (także przy kolejnej próbie na innym koncie Claude w tym samym przebiegu).
-    for plik in sorted((katalog_konfiguracji_cli(settings) / "hooki").iterdir()):
+    for plik in sorted((katalog_konfiguracji_cli(settings) / "hooks").iterdir()):
         if plik.is_file():
             shutil.copyfile(plik, hooki / plik.name)
     return hooki
@@ -1062,7 +1077,7 @@ def build_command(
 
     Wszystko, co wiąże agenta, idzie mechanizmami CLI: instrukcja i fragment trybu w plikach
     (``--system-prompt-file`` z granicą cache, ``--append-system-prompt-file``), dopisek dla
-    podagentów, plik ``--settings`` profilu (``deploy/claude``), definicje podagentów w pliku,
+    podagentów, plik ``--settings`` profilu (``tools/nexus/agent-config``), definicje podagentów w pliku,
     jawny tryb uprawnień i effort. Instrukcja jest budowana przy każdym żądaniu
     (``--system-prompt-snapshot off``), więc wznowiona rozmowa dostaje bieżącą treść. Pliki
     przebiegu zapisuje ``przygotuj_pliki`` (bez ``pliki`` — tutaj, obok ``mcp_config_path``).
@@ -1078,14 +1093,14 @@ def build_command(
     if "Agent" in tools:
         disallowed += AGENT_DENY
     if code:
-        # Polecenia Bash zatwierdza hook zgody z ustawień profilu kod (deploy/claude/hooki);
+        # Polecenia Bash zatwierdza hook zgody z ustawień profilu kod (tools/nexus/agent-config/hooks);
         # reguły niżej to pas bezpieczeństwa — granicą jest piaskownica Nexusa.
         disallowed += CODE_BASH_DENY
     command = [
         settings.claude_bin,
         "-p",
         # Wejście jako strumień wiadomości: pierwsza otwiera zadanie, kolejne to dopiski
-        # z czasu pracy (``nexus.dopiski``); echo mówi, kiedy agent je odebrał.
+        # z czasu pracy (``nexus.annotations``); echo mówi, kiedy agent je odebrał.
         "--input-format",
         "stream-json",
         "--replay-user-messages",
@@ -1342,7 +1357,7 @@ class _RunState:
     voice: bool = False
     init_seen: bool = False
     limit_warned: bool = False
-    # Wejście CLI w trybie stream-json (dopiski z czasu pracy, ``nexus.dopiski``).
+    # Wejście CLI w trybie stream-json (dopiski z czasu pracy, ``nexus.annotations``).
     wejscie: asyncio.StreamWriter | None = None
     wejscie_zamkniete: bool = False
     zamek_wejscia: asyncio.Lock = field(default_factory=asyncio.Lock)
@@ -1366,7 +1381,7 @@ class _RunState:
     narzedzia_od: int = 0
     #: Most MCP bieżącej próby CLI: wywołania narzędzi widziane na gnieździe (``_z_mostu``).
     most: most_mcp.MostMcp | None = None
-    #: Konto Claude bieżącej próby (``nexus.agent.konta``) i konta wypróbowane w przebiegu.
+    #: Konto Claude bieżącej próby (``nexus.agent.accounts``) i konta wypróbowane w przebiegu.
     konto_claude: str = ""
     konta_wyprobowane: set[str] = field(default_factory=set)
     #: Błąd konta Claude z pola ``error`` wiadomości CLI (``konta.LIMIT`` albo ``konta.LOGOWANIE``).
@@ -2396,7 +2411,7 @@ class AgentRunner:
         for koszty in self._w_toku.values():
             koszty.pop(run_id, None)
 
-    # --- wejście CLI i dopiski z czasu pracy (nexus.dopiski) -------------------------------
+    # --- wejście CLI i dopiski z czasu pracy (nexus.annotations) -------------------------------
 
     async def _pisz(self, state: _RunState, tekst: str) -> bool:
         """Jedna wiadomość użytkownika na wejście CLI; ``False``, gdy wejścia już nie ma."""

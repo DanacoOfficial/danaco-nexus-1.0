@@ -25,7 +25,7 @@ from urllib.parse import parse_qs, urljoin, urlsplit
 import httpcore
 import httpx
 
-from nexus.agent import proxy_sieci
+from nexus.agent import proxy_network as proxy_sieci
 
 USER_AGENT = "Mozilla/5.0 (compatible; DanacoNexus/0.1; +https://danaco-nexus.pl)"
 ACCEPT = "text/html,application/xhtml+xml,application/pdf;q=0.9,text/plain;q=0.8,*/*;q=0.5"

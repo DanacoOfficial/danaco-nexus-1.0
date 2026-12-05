@@ -1,6 +1,6 @@
 // Copies the desktop assets of the active brand direction into the Tauri project: the whole set `desktop/` (ICO, ICNS,
 // PNG of the packages and the tiles of Windows) to `src-tauri/icons`, and the mark of the `Logo` component to
-// `src/brand`. The files come from @nexus-mail/brand (directions/aktywny.txt), are never edited by hand and are not
+// `src/brand`. The files come from @nexus-mail/brand (directions/active.txt), are never edited by hand and are not
 // kept in git.
 import { cpSync, mkdirSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';

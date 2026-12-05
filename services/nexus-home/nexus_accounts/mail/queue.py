@@ -33,8 +33,8 @@ from nexus_accounts.mail import smtp
 from nexus_home.config import Settings
 from nexus_home.db import Database, utcnow
 from nexus_home.logging_setup import bez_adresow, maskuj_adres
-from nexus_home.models.konta import PortalUser
-from nexus_home.models.poczta import (
+from nexus_home.models.accounts import PortalUser
+from nexus_home.models.mail import (
     STAN_BLAD,
     STAN_CZEKA,
     STAN_PRZETERMINOWANA,

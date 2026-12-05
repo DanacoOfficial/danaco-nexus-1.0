@@ -19,7 +19,7 @@ katalogu `/danaco/nexus/projekty` (rodzic `/danaco/nexus` należy do roota).
 | `_zrodla/wzorzec-danaco-console.txt` | żywa podstrona `danaco-console.html` pobrana 28.09.2026 (źródło nagłówka i stopki) |
 | `_zrodla/zrzuty/` | surowe zrzuty publicznych stron produkcji (PNG) |
 | `assets/` | kopia CSS, JS, logo i kroju z żywego serwisu grupy (tylko na potrzeby podglądu) |
-| `obrazy/` | obrazy podstrony (WebP, 1 AVIF, 2 SVG, 1 JPG do OG) |
+| `images/` | obrazy podstrony (WebP, 1 AVIF, 2 SVG, 1 JPG do OG) |
 
 Przebudowa po zmianie treści: `python3 _zrodla/zloz.py`.
 
@@ -29,13 +29,13 @@ Przebudowa po zmianie treści: `python3 _zrodla/zloz.py`.
   który tylko przekazuje ruch tunelem do `http://10.66.0.1:8093` — statyka leży na hoście
   **danaco-system** (10.66.0.1). Do tego hosta nie ma dostępu z serwera, na którym działa Nexus,
   więc kodu źródłowego serwisu nie oglądałem.
-- Wygląd odtworzony z żywej strony: pobrane `index.html`, `obszary.html`, `kontakt.html`,
+- Wygląd odtworzony z żywej strony: pobrane `index.html`, `obszary.html`, `contact.html`,
   `danaco-console.html`, `assets/css/styles.css?v=20260602f` (Web Design Kit 4.3), `assets/js/main.js`,
   logo i krój Brinnan. Układ podstrony jest wzorowany 1:1 na `danaco-console.html`
   (page-head z metryką, sekcje `section--paper` z `secno`, karty `area`, `flow`, akcent Fraunces).
 - Kroje: jak w serwisie — General Sans (Fontshare), Plus Jakarta Sans, Manrope, DM Sans, Fraunces (Google Fonts).
 
-## Obrazy (37 plików w `obrazy/`, ~2 MB)
+## Obrazy (37 plików w `images/`, ~2 MB)
 
 Wszystkie makiety i zrzuty sprawdzone OCR-em: brak nazwy dostawcy modelu językowego i „open source”.
 **Makieta** = gotowa plansza z pakietu marki, nie zrzut działającej aplikacji. **Zrzut produkcji** =
@@ -44,39 +44,39 @@ blokowane — zablokowano 0 żądań), bez logowania.
 
 | Plik | Źródło | Rodzaj |
 |---|---|---|
-| `nexus-okno-komputer.webp` / `.avif` | `marka/promocja/grafiki/sklep/komputer/sklep-komputer-01-2880x1800.png` | grafika sklepowa |
-| `plan-okno-komputer.webp` | `…/sklep/komputer/sklep-komputer-02-2880x1800.png` | grafika sklepowa |
-| `faktura-okno-komputer.webp` | `…/sklep/komputer/sklep-komputer-03-2880x1800.png` | grafika sklepowa |
-| `nexus-telefon-powitanie.webp` | `…/sklep/telefon/sklep-telefon-01-1290x2796.png` | grafika sklepowa |
-| `kartka-telefon.webp` | `…/sklep/telefon/sklep-telefon-02-1290x2796.png` | grafika sklepowa |
-| `rozmowa-glosowa-telefon.webp` | `…/sklep/telefon/sklep-telefon-03-1290x2796.png` | grafika sklepowa |
-| `faktura-telefon.webp` | `…/sklep/telefon/sklep-telefon-05-1290x2796.png` | grafika sklepowa |
-| `kazdy-krok-telefon.webp` | `…/sklep/telefon/sklep-telefon-06-1290x2796.png` | grafika sklepowa |
-| `skan-przed.webp`, `skan-po.webp` | `marka/landing/strona/zasoby/skan-{przed,po}.webp` | przykład przed/po |
-| `zdjecie-przed.webp`, `zdjecie-po.webp` | `marka/landing/strona/zasoby/babcia-{stara,kolor}.webp` | przykład przed/po |
-| `rozmowa-w-toku.webp` | `marka/product/makiety/d02-rozmowa-w-toku.png` | makieta |
-| `upuszczanie-plikow.webp` | `marka/product/makiety/d03-upuszczanie-plikow.png` | makieta |
-| `paleta-polecen.webp` | `marka/product/makiety/d04-paleta-polecen.png` | makieta |
-| `modul-pliki.webp` | `marka/product/makiety/d05-pliki.png` | makieta |
-| `modul-wiedza.webp` | `marka/product/makiety/d06-wiedza.png` | makieta |
-| `modul-automatyzacje.webp` | `marka/product/makiety/d07-automatyzacje.png` | makieta |
-| `ustawienia-autonomia.webp` | `marka/product/makiety/d08-ustawienia.png` | makieta |
-| `motyw-jasny.webp` | `marka/product/makiety/d09-rozmowa-motyw-jasny.png` | makieta |
-| `rozmowa-tablet.webp` | `marka/product/makiety/t01-rozmowa-tablet.png` | makieta |
-| `telefon-lista-rozmow.webp` | `marka/product/makiety/m01-lista-rozmow.png` | makieta |
-| `telefon-menu.webp` | `marka/product/makiety/m04-szuflada.png` | makieta |
-| `telefon-zalaczniki.webp` | `marka/product/makiety/m05-arkusz-zalacznikow.png` | makieta |
-| `witryna-glowna-komputer.webp` | zrzut https://danaco-nexus.pl/ (ciemny, 1440) | zrzut produkcji |
-| `witryna-glowna-telefon.webp` | zrzut https://danaco-nexus.pl/ (jasny, 390) | zrzut produkcji |
-| `portal-narzedzia.webp` | zrzut /portal/narzedzia (ciemny, 1440) | zrzut produkcji |
-| `portal-wiedza.webp` | zrzut /portal/wiedza (jasny, 1440) | zrzut produkcji |
-| `portal-dokumentacja.webp` | zrzut /portal/dokumentacja (ciemny, 1440) | zrzut produkcji |
-| `portal-cennik-telefon.webp` | zrzut /portal/cennik (jasny, 390) | zrzut produkcji |
-| `film-jeden-dzien.webp` | `frontend/public/film/okladka.png` | okładka filmu |
-| `film-nexus-w-pracy.webp` | `frontend/public/film/okladka-praca.png` | okładka filmu (przygotowana, na stronie nieużyta) |
-| `nexus-marka.webp` | `frontend/public/kampania/okladki/nexus-marka-16x9.png` | okładka kampanii (przygotowana, nieużyta) |
+| `nexus-window-computer.webp` / `.avif` | `marka/promocja/grafiki/sklep/komputer/sklep-komputer-01-2880x1800.png` | grafika sklepowa |
+| `plan-window-computer.webp` | `…/sklep/komputer/sklep-komputer-02-2880x1800.png` | grafika sklepowa |
+| `invoice-window-computer.webp` | `…/sklep/komputer/sklep-komputer-03-2880x1800.png` | grafika sklepowa |
+| `nexus-phone-welcome.webp` | `…/sklep/telefon/sklep-telefon-01-1290x2796.png` | grafika sklepowa |
+| `card-phone.webp` | `…/sklep/telefon/sklep-telefon-02-1290x2796.png` | grafika sklepowa |
+| `conversation-voice-phone.webp` | `…/sklep/telefon/sklep-telefon-03-1290x2796.png` | grafika sklepowa |
+| `invoice-phone.webp` | `…/sklep/telefon/sklep-telefon-05-1290x2796.png` | grafika sklepowa |
+| `every-step-phone.webp` | `…/sklep/telefon/sklep-telefon-06-1290x2796.png` | grafika sklepowa |
+| `scan-before.webp`, `scan-after.webp` | `marka/landing/page/zasoby/skan-{przed,po}.webp` | przykład przed/po |
+| `zdjecie-przed.webp`, `zdjecie-po.webp` | `marka/landing/page/zasoby/babcia-{stara,kolor}.webp` | przykład przed/po |
+| `conversation-in-progress.webp` | `marka/product/makiety/d02-rozmowa-w-toku.png` | makieta |
+| `drop-files.webp` | `marka/product/makiety/d03-upuszczanie-plikow.png` | makieta |
+| `palette-commands.webp` | `marka/product/makiety/d04-paleta-polecen.png` | makieta |
+| `module-files.webp` | `marka/product/makiety/d05-pliki.png` | makieta |
+| `module-knowledge.webp` | `marka/product/makiety/d06-wiedza.png` | makieta |
+| `module-automations.webp` | `marka/product/makiety/d07-automatyzacje.png` | makieta |
+| `settings-autonomy.webp` | `marka/product/makiety/d08-ustawienia.png` | makieta |
+| `theme-light.webp` | `marka/product/makiety/d09-rozmowa-motyw-jasny.png` | makieta |
+| `conversation-tablet.webp` | `marka/product/makiety/t01-rozmowa-tablet.png` | makieta |
+| `phone-list-conversations.webp` | `marka/product/makiety/m01-lista-rozmow.png` | makieta |
+| `phone-menu.webp` | `marka/product/makiety/m04-szuflada.png` | makieta |
+| `phone-attachments.webp` | `marka/product/makiety/m05-arkusz-zalacznikow.png` | makieta |
+| `website-home-computer.webp` | zrzut https://danaco-nexus.pl/ (ciemny, 1440) | zrzut produkcji |
+| `website-home-phone.webp` | zrzut https://danaco-nexus.pl/ (jasny, 390) | zrzut produkcji |
+| `portal-tools.webp` | zrzut /portal/narzedzia (ciemny, 1440) | zrzut produkcji |
+| `portal-knowledge.webp` | zrzut /portal/wiedza (jasny, 1440) | zrzut produkcji |
+| `portal-documentation.webp` | zrzut /portal/dokumentacja (ciemny, 1440) | zrzut produkcji |
+| `portal-pricing-phone.webp` | zrzut /portal/cennik (jasny, 390) | zrzut produkcji |
+| `film-one-day.webp` | `frontend/public/film/okladka.png` | okładka filmu |
+| `film-nexus-in-work.webp` | `frontend/public/film/okladka-praca.png` | okładka filmu (przygotowana, na stronie nieużyta) |
+| `nexus-brand.webp` | `frontend/public/kampania/okladki/nexus-marka-16x9.png` | okładka kampanii (przygotowana, nieużyta) |
 | `og-danaco-nexus.jpg` | z `nexus-marka-16x9.png`, 1200×630 | obraz Open Graph |
-| `nexus-logo.svg`, `nexus-logo-ciemne-tlo.svg` | `marka/logo/svg/logo-horizontal-on-{light,dark}.svg` | logo |
+| `nexus-logo.svg`, `nexus-logo-dark-background.svg` | `marka/logo/svg/logo-horizontal-on-{light,dark}.svg` | logo |
 
 Na stronie: 31 różnych obrazów treści i 2 logo SVG (plus wariant AVIF głównego zrzutu i obraz OG); 2 pliki przygotowane, na razie nieużyte. Pełne zestawy surowych zrzutów produkcji
 (6 stron × jasny/ciemny × 1440/390) leżą w `_zrodla/zrzuty/`. Zrzuty produkcji zawierają bieżące
@@ -108,7 +108,7 @@ strona główna produkcji w motywie jasnym na 1440 (hero nie przełącza motywu 
 ## Do podmiany przy wdrożeniu w prawdziwym serwisie grupy
 
 1. Plik docelowy: `danaco-nexus.html` w katalogu głównym serwisu (tak zakładają canonical, og:url, `@id`
-   i odnośniki w menu). Obrazy przenieść np. do `assets/img/nexus/` i zmienić ścieżki `obrazy/…`.
+   i odnośniki w menu). Obrazy przenieść np. do `assets/img/nexus/` i zmienić ścieżki `images/…`.
 2. **Nie kopiować** `assets/` z tego katalogu — to kopia plików żywego serwisu tylko do podglądu.
 3. `<meta name="robots" content="noindex,nofollow">` → `index,follow,max-image-preview:large`.
 4. Usunąć pasek „Wersja próbna…” (`p.demo-banner.nx-proba`).
@@ -127,7 +127,7 @@ strona główna produkcji w motywie jasnym na 1440 (hero nie przełącza motywu 
 - Fakty wyłącznie ze zlecenia: wydawca, adres, NIP, twórca, ceny i plany, „dane i serwer w UE”,
   wypróbowanie bez rejestracji. Opisy funkcji — z tekstów witryny produktu
   (`/danaco/nexus/witryna/repozytorium`, strona `nexus`) i dokumentacji modułów aplikacji
-  (`docs/moduly/pulpit.md`, `android.md`, `rozszerzenie.md`), bez liczb, których nie ma w zleceniu
+  (`docs/modules/desktop.md`, `android.md`, `extension.md`), bez liczb, których nie ma w zleceniu
   (np. liczby programów serwera czy GB przestrzeni).
 - Pominięte z witryny produktu: „Serwer stoi w Polsce” (zastąpione „w Unii Europejskiej”), nazwa
   dostawcy modelu, „open source”.
@@ -143,8 +143,8 @@ strona główna produkcji w motywie jasnym na 1440 (hero nie przełącza motywu 
    |---|---|---|---|
    | zlecenie | 4 | 4 | 8 |
    | żywy cennik danaco-nexus.pl/portal/cennik | 4 („Cztery zadania naraz”) | 8 („Osiem zadań naraz zamiast czterech”) | 8 |
-   | kod aplikacji `backend/nexus/platnosci/plany.py` | 4 | 8 | 8 |
-   | witryna produktu `src/dane/cennik.json` | 1 | 4 | 8 |
+   | kod aplikacji `backend/nexus/payments/plans.py` | 4 | 8 | 8 |
+   | witryna produktu `src/data/cennik.json` | 1 | 4 | 8 |
 
    Na podstronie Osobisty = 4 i Grupa = 8 (zgodne ze zleceniem i z produkcją); przy Pro liczby
    **nie podałem**. Proszę rozstrzygnąć (prawdopodobnie 8). Osobno: `cennik.json` witryny produktu

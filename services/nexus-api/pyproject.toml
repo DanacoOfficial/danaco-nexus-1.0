@@ -37,17 +37,17 @@ dependencies = [
     "pywebpush>=2.0,<3",
     "icalendar>=6.3,<8",
     "segno>=1.6,<2",
-    # Szablony korespondencji stałej (nexus/portal/korespondencja.py): autoescape i StrictUndefined.
+    # Szablony korespondencji stałej (nexus/portal/correspondence.py): autoescape i StrictUndefined.
     "jinja2>=3.1,<4",
     # Rozbiór XML z sieci (WebDAV, CalDAV, arXiv) bez encji i odwołań zewnętrznych.
     "defusedxml>=0.7,<1",
     # Tokeny dostawcy OIDC (nexus/oidc): podpis i weryfikacja ES256.
     "pyjwt[crypto]>=2.10,<3",
-    # Klient WebSocket podglądu piaskownicy studia (nexus/api/modules/studio_podglad.py).
+    # Klient WebSocket podglądu piaskownicy studia (nexus/api/modules/studio_preview.py).
     "websockets>=17,<18",
-    # Migracje schematu bazy (nexus/migracje): krok wdrożenia, nie start procesów.
+    # Migracje schematu bazy (nexus/migrations): krok wdrożenia, nie start procesów.
     "alembic>=1.20,<2",
-    # Punkt /metrics na porcie wewnętrznym (nexus/metryki.py).
+    # Punkt /metrics na porcie wewnętrznym (nexus/metrics.py).
     "prometheus-client>=0.26,<1",
     # Ślady API → worker → MCP po run_id (nexus/slady.py); eksport OTLP/HTTP tylko po ustawieniu adresu.
     "opentelemetry-api>=1.45,<2",
@@ -88,13 +88,13 @@ markers = [
 ]
 
 # --- moduł agenci ---
-# Instrukcje trybów rozmów (nexus/agent/tryby/<tryb>.md) w instalacji nieedytowalnej.
+# Instrukcje trybów rozmów (nexus/agent/modes/<tryb>.md) w instalacji nieedytowalnej.
 [tool.setuptools.package-data]
-# Stan przeglądu programów serwera (nexus/programy_serwera.py).
+# Stan przeglądu programów serwera (nexus/programs_server.py).
 "nexus" = ["programy_przejrzane.json"]
 "nexus.agent" = ["tryby/*.md"]
-# Szablon rewizji Alembic (nexus/migracje); same rewizje to pakiet nexus.migracje.wersje.
+# Szablon rewizji Alembic (nexus/migrations); same rewizje to pakiet nexus.migracje.wersje.
 "nexus.migracje" = ["script.py.mako"]
-# Szablony wiadomości e-mail — wynik generatora narzedzia/poczta/build.py.
+# Szablony wiadomości e-mail — wynik generatora narzedzia/mail/build.py.
 "nexus.portal" = ["szablony_poczty/*"]
-"nexus.demo" = ["przyklady/*", "przyklady/nagrania/*.json", "przyklady/nagrania/pliki/**/*"]
+"nexus.demo" = ["przyklady/*", "examples/recordings/*.json", "examples/recordings/files/**/*"]

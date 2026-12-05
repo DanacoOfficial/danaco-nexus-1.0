@@ -7,7 +7,7 @@
 Narzędzia agenta Nexusa: każdy moduł rejestruje w rejestrze (`base.py`) narzędzia jednej funkcji — pliki i dokumenty, obrazy, mowa, poczta, kalendarz, chmura, baza wiedzy, przeglądarka, strony, programy serwera, komputer użytkownika i strefy środowisk.
 
 ## Kto korzysta
-Agent Nexusa (rejestr narzędzi `nexus.tools.base.registry`), usługi backendu (np. `chmura_konta.py`, `cloud_service.py` importują `nexus.tools.cloud`), `doctor.py` (spis programów narzędzi `PROGRAMY_NARZEDZI`) i testy `backend/tests/` (`test_tools.py` sprawdza programy wołane przez `_program(...)` we wszystkich `*.py` tego katalogu).
+Agent Nexusa (rejestr narzędzi `nexus.tools.base.registry`), usługi backendu (np. `cloud_accounts.py`, `cloud_service.py` importują `nexus.tools.cloud`), `doctor.py` (spis programów narzędzi `PROGRAMY_NARZEDZI`) i testy `backend/tests/` (`test_tools.py` sprawdza programy wołane przez `_program(...)` we wszystkich `*.py` tego katalogu).
 
 Katalog zostaje płaski: `__init__.py` importuje automatycznie każdy moduł pakietu (`pkgutil`), a kod backendu importuje moduły po ścieżce `nexus.tools.<moduł>`; podział na podkatalogi zmieniłby te ścieżki.
 
@@ -19,12 +19,12 @@ Import pakietu rejestruje wszystkie narzędzia: `from nexus.tools import registr
 |---|---|
 | szkielet i wspólne | `__init__.py`, `base.py`, `common.py` |
 | pliki, archiwa i dokumenty | `files.py`, `archive.py`, `office.py`, `ocr.py`, `tlumacz.py` |
-| obrazy | `images.py`, `imaging.py`, `obrazy.py`, `zaznaczanie.py` |
-| mowa | `speech.py`, `transkrypcja_proces.py` |
+| obrazy | `images.py`, `imaging.py`, `obrazy.py`, `selection.py` |
+| mowa | `speech.py`, `transcription_process.py` |
 | komunikacja i chmura | `poczta.py`, `kalendarz.py`, `cloud.py` |
-| wiedza i sieć | `knowledge.py`, `research.py`, `przegladarka.py`, `zewnetrzne.py` |
+| wiedza i sieć | `knowledge.py`, `research.py`, `przegladarka.py`, `external.py` |
 | strony i zasoby | `strony.py`, `kit_www.py`, `ikony.py`, `zasoby.py`, `aplikacje.py` |
-| programy, komputer i środowiska | `programy.py`, `pc.py`, `srodowisko.py` |
+| programy, komputer i środowiska | `programs.py`, `pc.py`, `environment.py` |
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
@@ -48,17 +48,17 @@ Import pakietu rejestruje wszystkie narzędzia: `from nexus.tools import registr
 | `office.py` | dokumenty biurowe: konwersje (LibreOffice, Inkscape), tworzenie dokumentów, korekta językowa (LanguageTool) | programista | tak |
 | `pc.py` | komputer użytkownika (Nexus Desktop dla Windows): informacje, pliki, PowerShell, zrzut ekranu | programista | tak |
 | `poczta.py` | poczta e-mail: lista, wyszukiwanie, czytanie, szkice i wysyłanie po zatwierdzeniu | programista | tak |
-| `programy.py` | programy serwera w rozmowie: spis i uruchamianie w piaskownicy | programista | tak |
+| `programs.py` | programy serwera w rozmowie: spis i uruchamianie w piaskownicy | programista | tak |
 | `przegladarka.py` | przeglądarka: agent otwiera stronę, klika i wypełnia pola | programista | tak |
 | `research.py` | Research: strony WWW, wyszukiwanie, prace naukowe i baza wiedzy | programista | tak |
 | `speech.py` | transkrypcja nagrań audio i wideo (faster-whisper na CPU) | programista | tak |
-| `srodowisko.py` | strefy środowisk: Windows 11, Android 15, Linux i studio projektowe | programista | tak |
+| `environment.py` | strefy środowisk: Windows 11, Android 15, Linux i studio projektowe | programista | tak |
 | `strony.py` | Twórca stron: pliki szkicu strony, wersje i prośba o publikację | programista | tak |
 | `tlumacz.py` | Tłumacz: dokumenty DOCX, PPTX, PDF, TXT i MD z zachowaniem układu | programista | tak |
-| `transkrypcja_proces.py` | transkrypcja mowy uruchamiana w osobnym interpreterze | programista | tak |
+| `transcription_process.py` | transkrypcja mowy uruchamiana w osobnym interpreterze | programista | tak |
 | `zasoby.py` | biblioteki materiałów serwera: grafika, ruch, media | programista | tak |
-| `zaznaczanie.py` | prośba do człowieka o zaznaczenie obiektu na zdjęciu albo filmie (`ask_user_selection`) | programista | tak |
-| `zewnetrzne.py` | zasoby z cudzych serwerów ściągnięte do strony użytkownika | programista | tak |
+| `selection.py` | prośba do człowieka o zaznaczenie obiektu na zdjęciu albo filmie (`ask_user_selection`) | programista | tak |
+| `external.py` | zasoby z cudzych serwerów ściągnięte do strony użytkownika | programista | tak |
 
 ## Sprzątanie
 Moduły nic nie zapisują w katalogu kodu; nowy moduł narzędzi dopisuje się do wykazu i do grupy funkcji wyżej.

@@ -121,7 +121,7 @@ export interface WpisWykazu {
 }
 
 /**
- * Arkusze kawałka wejściowego strony (`src/landing/Landing.tsx`, `src/portal/Portal.tsx`): jego własne
+ * Arkusze kawałka wejściowego strony (`src/landing/landing.tsx`, `src/portal/portal.tsx`): jego własne
  * i kawałków importowanych statycznie; z `zLeniwymi` także kawałków, które kawałek ładuje leniwie na
  * pierwszym poziomie (strony portalu). Bez nich pierwszy rysunek z prerenderu nie miałby stylów strony,
  * dopóki skrypt nie dociągnie kawałka.

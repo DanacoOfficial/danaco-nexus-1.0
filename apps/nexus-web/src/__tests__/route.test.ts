@@ -13,7 +13,7 @@ import {
   trasaZUkladu,
   ukladZTrasy,
 } from "../shell/route";
-import type { UkladPaneli } from "../shell/panele/model";
+import type { UkladPaneli } from "../shell/panels/model";
 
 const ID = "0b8f3c1e-3c52-4d0f-9d61-8c1a2b3c4d5e";
 
@@ -62,7 +62,7 @@ describe("parseRoute", () => {
     expect(parseRoute("/m/", "")).toEqual({ view: "notFound", sciezka: "/m/" });
   });
 
-  // Ta sama lista co w `backend/tests/test_znaczniki.py` (biała lista tras aplikacji poza portalem).
+  // Ta sama lista co w `backend/tests/test_markers.py` (biała lista tras aplikacji poza portalem).
   it("biała lista tras aplikacji: każda trasa jest rozpoznana, a nie notFound", () => {
     const ZNANE = ["/", "/start", "/zaloguj", "/czat", `/c/${ID}`, "/m/pliki", "/m/deep-research/", "/share-target"];
     for (const adres of ZNANE) {
@@ -222,7 +222,7 @@ describe("układ paneli a adres", () => {
     expect(adresZUkladu(uklad([{ rodzaj: "rozmowa", id: ID }, { rodzaj: "rozmowa", id: null }]))).toBe(`/c/${ID}`);
     expect(adresZUkladu(uklad([{ rodzaj: "terminal" }, { rodzaj: "rozmowa", id: ID }], 1))).toBe(`/c/${ID}`);
     expect(indeksGlownegoPanelu(uklad([{ rodzaj: "terminal" }, { rodzaj: "rozmowa", id: ID }]))).toBe(1);
-    expect(trasaZUkladu(uklad([{ rodzaj: "terminal" }, { rodzaj: "podglad-www", adres: "/x" }]))).toBeNull();
+    expect(trasaZUkladu(uklad([{ rodzaj: "terminal" }, { rodzaj: "preview-www", adres: "/x" }]))).toBeNull();
   });
 
   it("moduł jako panel główny nie niesie obok", () => {

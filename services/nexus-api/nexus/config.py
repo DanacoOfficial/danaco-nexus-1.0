@@ -21,28 +21,28 @@ from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from nexus.host_paths import host_dir
-from nexus.sciezki_programow import sciezka_programu
-from nexus.uklad import (
+from nexus.layout import (
     dowiazanie_produkcji,
     katalog_platformy,
     katalog_produkcji,
     katalog_sekretow,
     magazyn_wersji_produkcji,
 )
+from nexus.paths_programs import sciezka_programu
 
 logger = logging.getLogger(__name__)
 
-#: Produkcja na serwerze (katalog etapu produkcji, ``nexus.uklad``): ``app`` (dawniej ``biezaca``) to
+#: Produkcja na serwerze (katalog etapu produkcji, ``nexus.layout``): ``app`` (dawniej ``biezaca``) to
 #: dowiązanie do wersji, na której stoi. Wartość domyślna skryptu occ — chmura jest jedna, produkcyjna.
 KATALOG_PRODUKCJI = katalog_produkcji()
 #: Platforma serwera Nexus 1.0 w repozytorium głównym: szablony jednostek systemd (``jednostki/``),
-#: pliki wartości serwera i skrypty serwera (``kontrole/``), serwer Caddy (``caddy/``), DNS (``domeny/``).
+#: pliki wartości serwera i skrypty serwera (``checks/``), serwer Caddy (``caddy/``), DNS (``domeny/``).
 #: Kod wersji jej nie niesie — wdraża się ją osobno; ``NEXUS_PLATFORMA_DIR`` wskazuje inną.
 KATALOG_PLATFORMY = katalog_platformy()
 
 
 def _w_sekretach(nazwa: str) -> Callable[[dict[str, Any]], Path]:
-    """Wartość domyślna pliku z sekretem: katalog sekretów etapu (``nexus.uklad.katalog_sekretow``).
+    """Wartość domyślna pliku z sekretem: katalog sekretów etapu (``nexus.layout.katalog_sekretow``).
 
     W układzie projektu to ``<NEXUS_SECRETS_DIR>/nexus/<production|staging>``; w poprzednim
     układzie i poza układem etapów — katalog konfiguracji obok danych.
@@ -75,7 +75,8 @@ class Settings(BaseSettings):
     code_cli_miejsce_tlumacz: str = "nexus/translator"
     code_cli_miejsce_kontrola_kont: str = "nexus/account-checks"
     claude_profile_dir: Path = Path("dane/claude-profil")
-    # Model główny; musi być na liście availableModels w deploy/claude (inaczej CLI po cichu bierze domyślny).
+    # Model główny; musi być na liście availableModels w tools/nexus/agent-config (inaczej CLI po cichu
+    # bierze domyślny).
     claude_model: str = "claude-opus-5-5"
     claude_fallback_model: str = "claude-sonnet-5"
     claude_effort: str = ""
@@ -86,12 +87,12 @@ class Settings(BaseSettings):
     # Najwięcej kroków agenta w jednym zadaniu (--max-turns); 0 = bez limitu po stronie CLI.
     # Zadanie i tak kończą wcześniej kredyty, pułap planu albo bezczynność (strażnik przebiegu).
     claude_max_turns: int = 1000
-    # Konfiguracja CLI agenta z wydania (deploy/claude): pliki --settings i zmienne procesu według
-    # profilu (czat, kod). Bez wartości — katalog deploy/claude obok kodu, z którego działa proces.
+    # Konfiguracja CLI agenta z wydania (tools/nexus/agent-config): pliki --settings i zmienne procesu według
+    # profilu (czat, kod). Bez wartości — katalog tools/nexus/agent-config obok kodu, z którego działa proces.
     claude_konfiguracja_dir: Path | None = None
     # Trwałe zasady serwera i instrukcja właściciela dla modelu Nexusa w jednym pliku: sekcje `nexus`
     # z serwer.md i treść CLAUDE-nexus.md z katalogu NEXUS_RULES_DIR (odpowiednik
-    # CLAUDE.md, edytuje właściciel). Plik składa `danaco-zasady.service`; runner dołącza go do
+    # CLAUDE.md, edytuje właściciel). Plik składa środowisko; runner dołącza go do
     # instrukcji systemowej każdego przebiegu i podagenta (nad granicą cache).
     claude_zasady_serwera: Path = host_dir("NEXUS_RULES_DIR") / "nexus.md"
     max_output_tokens: int = 0
@@ -124,7 +125,7 @@ class Settings(BaseSettings):
     ponowienia_max: int = 3
     ponowienie_opoznienie_s: int = 30
     ponowienie_opoznienie_max_s: int = 900
-    # Proces porządków (nexus.proces_porzadkow): odstęp między przebiegami, wiek zdarzeń przebiegów
+    # Proces porządków (nexus.process_cleanup): odstęp między przebiegami, wiek zdarzeń przebiegów
     # (po nim zostają tylko zdarzenia kluczowe) i wiek pliku w magazynie bez rekordu w bazie, od którego
     # jest uznany za osierocony. Katalogi robocze znikają po czasie zadania najdłuższego trybu i godzinie.
     porzadki_co_s: int = 3600
@@ -174,11 +175,11 @@ class Settings(BaseSettings):
     # niż pula_przejecie_s może przejąć każda pula — sesję odtwarza wtedy migawka z magazynu.
     pula_robocza: str = ""
     pula_przejecie_s: int = 180
-    # Migawki zapisów sesji CLI w magazynie plików (nexus.migawki_sesji): po przebiegu zapis idzie
+    # Migawki zapisów sesji CLI w magazynie plików (nexus.snapshots_session): po przebiegu zapis idzie
     # do magazynu, a gdy zapisu brak na dysku procesu, odtwarza go z magazynu. Domyślnie włączone, gdy
     # skonfigurowano magazyn S3 (wspólny dla procesów roboczych); przy magazynie dyskowym domyślnie
     # wyłączone. ``NEXUS_MIGAWKI_SESJI=0`` wyłącza je także przy S3. Migawki znikają razem z rozmową,
-    # z danymi konta i z danymi funkcji płatnych ponad plan (``nexus.usuwanie_konta``).
+    # z danymi konta i z danymi funkcji płatnych ponad plan (``nexus.deletion_accounts``).
     migawki_sesji: bool | None = None
     migawki_lokalne_dni: int = 30
     # Pułap kredytów jednego zadania, niezależny od salda: pary „klucz=kredyty” po przecinku.
@@ -216,14 +217,14 @@ class Settings(BaseSettings):
     petle_produkcyjne: bool = False
     # Serwer, którego plik wartości (``platforma/kontrole/wartosci-<serwer>.env`` repozytorium
     # głównego) czytają kontrole — ta sama nazwa co NEXUS_SERWER w ``deploy/instalacja.sh``.
-    serwer: str = "ns341156"
+    serwer: str = ""
     # Ile dni zostają dzienniki serwera MCP narzędzi (pliki dobowe ``mcp-RRRR-MM-DD.log``);
     # okres przechowywania dzienników aplikacji rozstrzyga właściciel (propozycja: 30 dni jak serwer Caddy).
     logi_mcp_dni: int = 30
     # --- obserwowalność ---
     # Dzienniki w JSON (nexus.logging_setup); 0 wraca do formatu tekstowego.
     dziennik_json: bool = True
-    # Punkt /metrics procesu na porcie wewnętrznym (nexus.metryki); port 0 = wyłączony.
+    # Punkt /metrics procesu na porcie wewnętrznym (nexus.metrics); port 0 = wyłączony.
     metryki_adres: str = "127.0.0.1"
     metryki_port: int = 0
     # Ślady OpenTelemetry (nexus.slady): eksport OTLP/HTTP tylko po ustawieniu adresu kolektora.
@@ -296,7 +297,7 @@ class Settings(BaseSettings):
     voice_google_key_file: Path = Field(default_factory=_w_sekretach("google-api-key"))
     voice_threads: int = 16
     voice_warm_up: bool = True
-    # Pule połączeń PostgreSQL (nexus.pula_polaczen): proces API i roboczy, procesy pomocnicze (media,
+    # Pule połączeń PostgreSQL (nexus.pool_connections): proces API i roboczy, procesy pomocnicze (media,
     # powiadomienia, porządki) oraz serwer MCP każdego przebiegu; liczby replik służą do wyliczenia sumy
     # (`nexus-cli baza-polaczenia`) i muszą odpowiadać wdrożeniu.
     baza_pula: int = 10
@@ -309,7 +310,7 @@ class Settings(BaseSettings):
     baza_procesy_robocze: int = 1
     # Procesy wydzielone z API (gniazda uniksowe): mowa (STT i TTS) i indeksowanie bazy wiedzy (osadzenia,
     # Qdrant). Puste gniazdo = praca w procesie, który jej potrzebuje; ustawione = klient łączy się z
-    # procesem nexus.proces_mowy albo nexus.proces_indeksujacy, który nasłuchuje na tym gnieździe.
+    # procesem nexus.process_speech albo nexus.process_indexing, który nasłuchuje na tym gnieździe.
     mowa_gniazdo: str = ""
     mowa_limit_czasu_s: float = 180.0
     indexer_gniazdo: str = ""
@@ -479,7 +480,7 @@ class Settings(BaseSettings):
     agent_piaskownica: bool = True
     # Pliki z sekretami w łańcuchu narzędzi (.env wydań wzorcowych, gh.env, dane logowania do
     # rejestrów) zasłonięte w piaskownicy pustym plikiem. Wyłączać tylko, gdy maskowanie zabrało
-    # programowi potrzebny plik — do czasu poprawki wzorców (nexus/agent/piaskownica.py).
+    # programowi potrzebny plik — do czasu poprawki wzorców (nexus/agent/sandbox.py).
     piaskownica_maskuj_sekrety: bool = True
     # Sieć piaskownicy procesu CLI i terminala modułu Kod: „proxy” — bez sieci hosta,
     # internet wyłącznie przez proxy sieci; „host” — sieć hosta (--share-net), tylko jako
@@ -562,13 +563,13 @@ class Settings(BaseSettings):
     tworczy_translate_timeout_s: int = 300
     tworczy_translate_batch_chars: int = 6000
     # --- moduł rozszerzenie ---
-    # Najstarsze wersje klientów zgodne z serwerem (zwracane klientom: nexus.klienci). Wartości odpowiadają
+    # Najstarsze wersje klientów zgodne z serwerem (zwracane klientom: nexus.clients). Wartości odpowiadają
     # wersjom z manifestów i plików budowy; podnosi się je przy zmianie niezgodnej wstecz.
     rozszerzenie_wersja_minimalna: str = "1.0.0"
     desktop_wersja_minimalna: str = "1.0.0"
     android_wersja_minimalna: str = "1.0.0"
     # Aktualizacje Nexus Desktop (electron-updater, dostawca „generic”): katalog z latest.yml i instalatorami
-    # (nexus.api.modules.aktualizacje); puste = <data_dir>/aktualizacje/desktop.
+    # (nexus.api.modules.updates); puste = <data_dir>/aktualizacje/desktop.
     aktualizacje_desktop_dir: Path | None = None
 
     @property

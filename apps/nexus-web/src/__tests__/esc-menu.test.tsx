@@ -5,8 +5,8 @@
 
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { Menu } from "../ui/Menu";
-import { Select } from "../ui/Select";
+import { Menu } from "../ui/menu";
+import { Select } from "../ui/select";
 
 afterEach(cleanup);
 

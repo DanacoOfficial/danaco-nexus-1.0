@@ -250,12 +250,12 @@ def pytest_configure(config: pytest.Config) -> None:
     # usuwać kont w produkcyjnej chmurze. Testy podają własną atrapę occ wprost.
     os.environ["NEXUS_CHMURA_OCC"] = "/nie-istnieje/occ.sh"
     # Maszyna testowa nie musi mieć programów narzędzi na ścieżce; gotowość procesu roboczego sprawdza
-    # osobny test (``test_gotowosc_procesu_roboczego.py``), który włącza wymóg wprost.
+    # osobny test (``test_readiness_process_work.py``), który włącza wymóg wprost.
     os.environ.setdefault("NEXUS_WORKER_WYMAGA_PROGRAMOW", "0")
     # Izolacja narzędzi jest domyślnie włączona i wymaga działającego bwrap;
     # testy narzędzi uruchamiają
     # programy bezpośrednio, a izolację włączają wprost
-    # (``test_narzedzia_limity.py``, ``test_izolacja_narzedzi.py``).
+    # (``test_tools_limits.py``, ``test_isolation_tools.py``).
     os.environ.setdefault("NEXUS_NARZEDZIA_IZOLACJA", "wylaczona")
 
 
@@ -292,8 +292,8 @@ PRODUCTION_ONLY_SETTINGS = (
 # nie działa na tym serwerze” — i test nie ma czego sprawdzić. Na serwerze biegną w kontroli wydań.
 WYMAGAJA_PIASKOWNICY = frozenset(
     {
-        "tests/test_programy.py::test_cudza_albo_nieistniejaca_strona_to_blad",
-        "tests/test_programy.py::test_nieznany_projekt_to_blad",
+        "tests/test_programs.py::test_cudza_albo_nieistniejaca_strona_to_blad",
+        "tests/test_programs.py::test_nieznany_projekt_to_blad",
     }
 )
 
@@ -304,9 +304,9 @@ WYMAGAJA_PIASKOWNICY = frozenset(
 WSPOLNE_ZASOBY = frozenset(
     {
         "test_terminal_ws.py",
-        "test_kod_terminal.py",
-        "test_przegladarka_agenta.py",
-        "test_przegladarka_na_zywo.py",
+        "test_code_terminal.py",
+        "test_browser_agent.py",
+        "test_browser_on_live.py",
     }
 )
 
@@ -330,7 +330,7 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
             item.add_marker(pytest.mark.xdist_group(item.path.stem))
     if not any(item.nodeid in WYMAGAJA_PIASKOWNICY for item in items):
         return
-    from nexus.agent import piaskownica
+    from nexus.agent import sandbox as piaskownica
 
     if piaskownica.dostepna():
         return
@@ -365,11 +365,14 @@ def _code_cli_broker_mock(monkeypatch: pytest.MonkeyPatch, _code_cli_broker_sock
 @pytest.fixture(autouse=True)
 def home(monkeypatch: pytest.MonkeyPatch, tmp_path_factory: pytest.TempPathFactory):  # type: ignore[no-untyped-def]
     """Atrapa Nexus Home (konta, rozliczenie, tokeny) dla każdego testu; prawdziwy Home: test integracyjny."""
-    import home_atrapa
+    import home_mock as home_atrapa
     import httpx
-    from home_atrapa import ADRES, KLUCZ_APLIKACJI, AtrapaHome
+    from home_mock import ADRES, KLUCZ_APLIKACJI, AtrapaHome
 
-    from nexus.home import klient, rozliczenie, tokeny, zasob
+    from nexus.home import asset as zasob
+    from nexus.home import client as klient
+    from nexus.home import settlement as rozliczenie
+    from nexus.home import tokens as tokeny
 
     atrapa = AtrapaHome()
     plik = tmp_path_factory.mktemp("home") / "klucz"
@@ -388,17 +391,17 @@ def home(monkeypatch: pytest.MonkeyPatch, tmp_path_factory: pytest.TempPathFacto
 #: Testy wymagające żywego katalogu programów hosta (``NEXUS_PROGRAMS_DIR``): bez niego są pomijane.
 HOST_PROGRAMS_TESTS = frozenset(
     {
-        "test_klon_piaskownica.py::test_klon_repozytorium_w_piaskownicy",
-        "test_piaskownica.py::test_lancuch_narzedzi_zostaje_dostepny",
-        "test_piaskownica.py::test_srodowisko_cli_przepuszcza_tylko_ustawienia_cli",
-        "test_piaskownica.py::test_srodowisko_serwera_nie_wchodzi_do_piaskownicy",
-        "test_piaskownica.py::test_z_etc_danaco_montowany_jest_tylko_katalog_kluczy_api",
-        "test_piaskownica.py::test_z_run_program_nie_widac_systemu",
-        "test_sciezki_programow.py::test_programy_jednostek_systemd_z_mapy",
-        "test_sciezki_programow.py::test_skrypty_bez_sciezek_starego_ukladu_programow",
-        "test_sciezki_programow.py::test_uslugi_samego_nexusa_leza_w_uslugach",
-        "test_wydania.py::test_katalog_narzedzi_odtwarza_sie_z_kodu_a_liczbe_programow_z_rejestru",
+        "test_clone_sandbox.py::test_klon_repozytorium_w_piaskownicy",
+        "test_sandbox.py::test_lancuch_narzedzi_zostaje_dostepny",
+        "test_sandbox.py::test_srodowisko_cli_przepuszcza_tylko_ustawienia_cli",
+        "test_sandbox.py::test_srodowisko_serwera_nie_wchodzi_do_piaskownicy",
+        "test_sandbox.py::test_z_etc_danaco_montowany_jest_tylko_katalog_kluczy_api",
+        "test_sandbox.py::test_z_run_program_nie_widac_systemu",
+        "test_paths_programs.py::test_programy_jednostek_systemd_z_mapy",
+        "test_paths_programs.py::test_skrypty_bez_sciezek_starego_ukladu_programow",
+        "test_paths_programs.py::test_uslugi_samego_nexusa_leza_w_uslugach",
+        "test_releases.py::test_katalog_narzedzi_odtwarza_sie_z_kodu_a_liczbe_programow_z_rejestru",
     }
 )
 #: Pliki testów, w których wszystkie testy wymagają żywego katalogu programów hosta.
-HOST_PROGRAMS_FILES = frozenset({"test_programy.py"})
+HOST_PROGRAMS_FILES = frozenset({"test_programs.py"})

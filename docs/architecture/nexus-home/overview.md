@@ -19,7 +19,7 @@ Zespół Nexus Home, administrator platformy (wdrożenie i runbook), wykonawcy i
 | `LICENSE` | warunki korzystania: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone | zespół (git) | tak |
 | `backend/` | API kont, planów i płatności (Stripe), kredytów, poczta systemowa i dostawca OIDC (Python, FastAPI) | zespół (git) | tak |
 | `strona/` | strona główna `danaco-nexus.pl`, logowanie, zakładanie konta, panel konta i dokumenty platformy | zespół (git) | tak |
-| `e2e/` | testy przeglądarkowe stron konta (Playwright, Caddy, tymczasowa baza SQLite); uruchomienie `e2e/uruchom.sh` | zespół (git) | tak |
+| `e2e/` | testy przeglądarkowe stron konta (Playwright, Caddy, tymczasowa baza SQLite); uruchomienie `e2e/run.sh` | zespół (git) | tak |
 | `dokumentacja/` | konta i sesje, OIDC, integracja aplikacji, drugi składnik, poczta, plany i płatności, runbook, decyzje (`dokumentacja/README.md`) | zespół (git) | tak |
 | `deploy/` | wdrożenie etapów, haki wydań, generator dokumentów prawnych, wzór listy kont startowych (`deploy/README.md`) | zespół (git) | tak |
 

@@ -13,7 +13,7 @@
 
 ## Cel
 
-Migracje SQL schematów `account` i `sync` w kolejności stosowania oraz migawki Drizzle ([Model danych](../../../docs/architecture/nexus-one/docs/architecture/data-model.md)).
+Migracje SQL schematów `account` i `sync` w kolejności stosowania oraz migawki Drizzle ([Model danych](../../../docs/architecture/nexus-one/architecture/data-model.md)).
 
 ## Kto korzysta
 
@@ -29,7 +29,7 @@ Proces migracji stosu (`migrate-main.ts`) i dewelopersi usług konta.
 | `0002_organization_domain_verification.sql` | weryfikacja domen organizacji (tabele nieużywane)              | drizzle-kit | tak    |
 | `0003_sync_keystore_key.sql`                | zaszyfrowany klucz keystore w `sync.stores`                    | drizzle-kit | tak    |
 | `0004_family.sql`                           | tabele rodzinne (nieużywane po przeniesieniu rodzin do Nexusa) | drizzle-kit | tak    |
-| `0005_plany_nexus_home.sql`                 | kody planów zgodne z Nexus Home                                | drizzle-kit | tak    |
+| `0005_plans_nexus_home.sql`                 | kody planów zgodne z Nexus Home                                | drizzle-kit | tak    |
 | `meta/`                                     | migawki i dziennik migracji Drizzle                            | drizzle-kit | tak    |
 
 ## Sprzątanie

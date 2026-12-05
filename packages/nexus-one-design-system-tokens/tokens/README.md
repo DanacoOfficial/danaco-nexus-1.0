@@ -30,7 +30,7 @@ Budowa tokenów (`scripts/build.mjs`) i projektanci interfejsu.
 
 ## Sprzątanie
 
-Każdy nowy token trafia do wszystkich czterech motywów ([Tokeny](../../../docs/architecture/nexus-one/design-system/design-system/tokens.md)).
+Każdy nowy token trafia do wszystkich czterech motywów ([Tokeny](../../../docs/architecture/nexus-one/design-system/tokens.md)).
 
 ---
 

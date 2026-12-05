@@ -4,8 +4,8 @@
 // Okładki i pętle stron portalu: oferta, listy materiałów i artykuły dostają obraz z pakietu
 // kampanii albo nagranie stanu aplikacji (plan spójności witryny, rozdz. 4.2).
 
-import { KAMPANIA } from "../media/katalog";
-import { zrodlaStanu, type IdStanu } from "../ruch";
+import { KAMPANIA } from "../media/catalog";
+import { zrodlaStanu, type IdStanu } from "../motion";
 
 export type Temat = "analityka" | "automatyzacja" | "firmy" | "funkcje" | "marka" | "produktywnosc" | "wiedza" | "wyszukiwanie";
 export type Kadr = "16x9" | "1x1" | "9x16";
@@ -27,7 +27,7 @@ export function petlaStanu(id: IdStanu): { mp4?: string; webm?: string } | null 
   return zrodlaStanu(id);
 }
 
-/** Pozycja oferty → temat kampanii (nazwy z `OFERTA` w `portal/tresc.ts`). */
+/** Pozycja oferty → temat kampanii (nazwy z `OFERTA` w `portal/content.ts`). */
 export const TEMAT_OFERTY: Record<string, Temat> = {
   "Koniec z przekładaniem": "produktywnosc",
   "Znak i materiały": "marka",

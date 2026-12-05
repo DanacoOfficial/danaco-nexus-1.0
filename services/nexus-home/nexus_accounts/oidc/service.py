@@ -24,7 +24,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from nexus_accounts import backchannel_logout as wylogowanie_zaplecza
 from nexus_home import account_events
 from nexus_home.db import Database, utcnow
-from nexus_home.models.konta import PortalUser
+from nexus_home.models.accounts import PortalUser
 from nexus_home.models.oidc import OidcKod, OidcRefresh, OidcRodzina, OidcUrzadzenie
 
 TTL_KODU = timedelta(seconds=60)

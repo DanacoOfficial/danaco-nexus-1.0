@@ -5,15 +5,15 @@
 //
 // Każdy moduł to katalog src/modules/<id>/ z plikiem index.tsx eksportującym
 // `module: NexusModule`. Metadane (nazwa, opis, ikona, kolejność) są ładowane od razu
-// z metadane.tsx, a strona modułu – kod, którego czat nie potrzebuje – dopiero przy
+// z metadata.tsx, a strona modułu – kod, którego czat nie potrzebuje – dopiero przy
 // wejściu do modułu (React.lazy + import.meta.glob bez `eager`). Nowy moduł: katalog
-// z index.tsx oraz wpis w metadane.tsx; test rejestr-modulow.test.tsx pilnuje, żeby
+// z index.tsx oraz wpis w metadata.tsx; test registry-modules.test.tsx pilnuje, żeby
 // jedno nie istniało bez drugiego i żeby metadane zgadzały się z eksportem modułu.
 
 import { createElement, lazy, Suspense, type ComponentType, type SVGProps } from "react";
-import { GranicaBledu } from "../ui/GranicaBledu";
-import { Skeleton } from "../ui/Skeleton";
-import { METADANE_MODULOW } from "./metadane";
+import { GranicaBledu } from "../ui/boundary-error";
+import { Skeleton } from "../ui/skeleton";
+import { METADANE_MODULOW } from "./metadata";
 
 export interface ModulePageProps {
   /** Otwiera rozmowę na czacie (np. po zleceniu zadania z modułu). */
@@ -47,7 +47,30 @@ export interface NexusModule {
   Page: ComponentType<ModulePageProps>;
 }
 
-/** Ładowarki kodu modułów: klucz `./<id>/index.tsx`, wynik – eksporty pliku modułu. */
+/** Katalog modułu, gdy nazwa katalogu różni się od identyfikatora (identyfikator jest częścią adresu `/m/<id>`). */
+export const KATALOG_MODULU: Readonly<Record<string, string>> = {
+  pliki: "files",
+  mozliwosci: "capabilities",
+  wiedza: "knowledge",
+  poczta: "mail",
+  kalendarz: "calendar",
+  kod: "code",
+  strony: "pages",
+  obrazy: "images",
+  wycinanie: "cutting",
+  tlumacz: "translator",
+  agenci: "agents",
+  ustawienia: "settings",
+  urzadzenia: "devices",
+  platnosci: "payments",
+};
+
+/** Katalog modułu o podanym identyfikatorze. */
+export function katalogModulu(id: string): string {
+  return KATALOG_MODULU[id] ?? id;
+}
+
+/** Ładowarki kodu modułów: klucz `./<katalog>/index.tsx`, wynik – eksporty pliku modułu. */
 const ladowarki = import.meta.glob<{ module: NexusModule }>("./*/index.tsx");
 
 /** Szkielet widoczny do czasu pobrania kodu modułu. */
@@ -73,7 +96,7 @@ function stronaNaZadanie(ladowarka: () => Promise<{ module: NexusModule }>): Com
 }
 
 export const MODULES: NexusModule[] = METADANE_MODULOW.flatMap((metadane) => {
-  const ladowarka = ladowarki[`./${metadane.id}/index.tsx`];
+  const ladowarka = ladowarki[`./${katalogModulu(metadane.id)}/index.tsx`];
   return ladowarka ? [{ ...metadane, Page: stronaNaZadanie(ladowarka) }] : [];
 }).sort((a, b) => a.order - b.order);
 
@@ -83,4 +106,7 @@ export function findModule(id: string | null): NexusModule | undefined {
 }
 
 /** Klucze ładowarek – do testu zgodności z metadanymi. */
-export const IDENTYFIKATORY_KATALOGOW: string[] = Object.keys(ladowarki).map((klucz) => klucz.split("/")[1] ?? "");
+export const IDENTYFIKATORY_KATALOGOW: string[] = Object.keys(ladowarki).map((klucz) => {
+  const katalog = klucz.split("/")[1] ?? "";
+  return Object.entries(KATALOG_MODULU).find(([, nazwa]) => nazwa === katalog)?.[0] ?? katalog;
+});

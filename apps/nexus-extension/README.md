@@ -9,7 +9,7 @@ Rozszerzenie Chrome (Manifest V3) z panelem Nexusa na stronach WWW.
 
 ## Kto korzysta
 
-Zespół Nexusa (programiści i agenci) oraz kontrola wydań `deploy/wydania`.
+Zespół Nexusa (programiści i agenci) oraz kontrola wydań `tools/nexus/release-checks`.
 
 ## Wykaz
 
@@ -18,8 +18,8 @@ Zespół Nexusa (programiści i agenci) oraz kontrola wydań `deploy/wydania`.
 | `README.md` | ten opis | zespół (git) | tak |
 | `e2e/` | test end-to-end panelu w przeglądarce | zespół (git) | tak |
 | `src/` | kod rozszerzenia | zespół (git) | tak |
-| `testy/` | testy jednostkowe Vitest | zespół (git) | tak |
-| `buduj.mjs` | budowa rozszerzenia (esbuild) | zespół (git) | tak |
+| `tests/` | testy jednostkowe Vitest | zespół (git) | tak |
+| `build.mjs` | budowa rozszerzenia (esbuild) | zespół (git) | tak |
 | `buduj.sh` | budowa i spakowanie rozszerzenia | zespół (git) | tak |
 | `manifest.json` | manifest rozszerzenia (Manifest V3) | zespół (git) | tak |
 | `package-lock.json` | zamrożone wersje zależności npm (generuje npm) | zespół (git) | tak |

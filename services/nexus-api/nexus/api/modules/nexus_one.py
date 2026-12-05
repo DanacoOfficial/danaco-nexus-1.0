@@ -22,16 +22,16 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from nexus.calendar import CalendarClient, CalendarError, CalendarNotConfigured, EventData, When
-from nexus.chmura_konta import BladKontaChmury
+from nexus.cloud_accounts import BladKontaChmury
 from nexus.db import ADMIN_OWNER, utcnow
-from nexus.home.klient import BladHome
-from nexus.home.usluga import OdmowaUslugi, wymagaj_uslugi, zakup_url
-from nexus.home.zasob import TokenDostepu, sprawdz_token_dostepu
-from nexus.nexus_one import chmura
-from nexus.nexus_one.katalog_zasad import katalog_json
-from nexus.nexus_one.zasady import zasady_profilu
-from nexus.platnosci import kredyty
-from nexus.platnosci.uprawnienia import limity_uzytkownika
+from nexus.home.asset import TokenDostepu, sprawdz_token_dostepu
+from nexus.home.client import BladHome
+from nexus.home.service import OdmowaUslugi, wymagaj_uslugi, zakup_url
+from nexus.nexus_one import cloud as chmura
+from nexus.nexus_one.catalog_rules import katalog_json
+from nexus.nexus_one.rules import zasady_profilu
+from nexus.payments import credits as kredyty
+from nexus.payments.permissions import limity_uzytkownika
 
 router = APIRouter(prefix="/api/nexus-one", tags=["nexus-one"])
 logger = logging.getLogger(__name__)

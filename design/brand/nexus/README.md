@@ -10,13 +10,13 @@ i prezentacje.
 
 ## Kto korzysta
 
-Zespół Nexusa, projektanci, skrypty zasobów frontendu (`frontend/scripts/zasoby.py`).
+Zespół Nexusa, projektanci, skrypty zasobów frontendu (`frontend/scripts/assets.py`).
 
 ## Wykaz
 
 W git są tylko lekkie źródła (kod, kroje, znak w SVG, dokumenty); rendery, nagrania, plansze i pliki robocze
 leżą w `marka/` drzewa głównego na serwerze (zasady w `.gitignore`, kontrola:
-`backend/tests/test_marka_w_repozytorium.py`).
+`backend/tests/test_brand_in_repository.py`).
 
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|

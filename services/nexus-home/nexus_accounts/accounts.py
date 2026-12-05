@@ -39,18 +39,18 @@ from nexus_accounts.two_factor import services as dwuetapowe
 from nexus_home import account_events
 from nexus_home.config import Settings
 from nexus_home.db import Database, utcnow
-from nexus_home.models.administracja import CzynnoscAdministratora
-from nexus_home.models.konta import (
+from nexus_home.models.accounts import (
     PortalEmailConfirmation,
     PortalPasswordReset,
     PortalSession,
     PortalUser,
     PortalZmianaAdresu,
 )
-from nexus_home.models.poczta import STAN_CZEKA, WiadomoscPoczty
-from nexus_home.models.zdarzenia_aplikacji import CEL_MAIL, CEL_NEXUS, TYP_KONTO_USUNIETE
-from nexus_home.models.zgody import PortalZgoda
-from nexus_home.models.znane_urzadzenia import ZnaneUrzadzenie
+from nexus_home.models.administration import CzynnoscAdministratora
+from nexus_home.models.consents import PortalZgoda
+from nexus_home.models.events_app import CEL_MAIL, CEL_NEXUS, TYP_KONTO_USUNIETE
+from nexus_home.models.known_devices import ZnaneUrzadzenie
+from nexus_home.models.mail import STAN_CZEKA, WiadomoscPoczty
 
 MIN_HASLO = 12
 MAX_HASLO = 500

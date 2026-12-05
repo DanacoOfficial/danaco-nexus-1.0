@@ -9,12 +9,12 @@
 
 import { useEffect } from "react";
 
-import { adresBezwzgledny } from "../adresPubliczny";
-import { STRONY_SEO } from "../dane/strony-seo";
+import { adresBezwzgledny } from "../address-public";
+import { STRONY_SEO } from "../data/pages-seo";
 
-// Tytuł i opis stron stałych biorą się ze wspólnego pliku z serwerem (`dane/strony-seo.json`).
-export { seoStrony } from "../dane/strony-seo";
-import { useZbieraczGlowy } from "../prerender/kontekst";
+// Tytuł i opis stron stałych biorą się ze wspólnego pliku z serwerem (`data/pages-seo.json`).
+export { seoStrony } from "../data/pages-seo";
+import { useZbieraczGlowy } from "../prerender/context";
 
 export interface DanePozycjonowania {
   tytul: string;
@@ -290,7 +290,7 @@ const PROG_TYTULU_Z_NEXUS = 50;
 /**
  * Tytuł strony z marką po półpauzie – chyba że tytuł już ją niesie albo zawiera „Nexus” i ma
  * ponad 50 znaków (wtedy przyrostek wypchnąłby go poza 60 znaków). Ta sama reguła po stronie
- * serwera: `z_marka` w `backend/nexus/api/znaczniki.py`.
+ * serwera: `z_marka` w `backend/nexus/api/markers.py`.
  */
 export function tytulZMarka(tytul: string): string {
   if (tytul.includes(NAZWA_WITRYNY)) return tytul;

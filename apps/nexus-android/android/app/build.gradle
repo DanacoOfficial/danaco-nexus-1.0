@@ -2,7 +2,7 @@ apply plugin: 'com.android.application'
 apply plugin: 'org.jetbrains.kotlin.android'
 
 // Klucz podpisu wydania: plik właściwości (storeFile, storePassword, keyAlias, keyPassword)
-// wskazany parametrem -Pnexus.keystore=… (deploy/android/buduj-apk.sh). Bez niego wydanie jest niepodpisane.
+// wskazany parametrem -Pnexus.keystore=… (apps/nexus-android/scripts/build-apk.sh). Bez niego wydanie jest niepodpisane.
 def keystoreFile = project.findProperty('nexus.keystore')
 def keystoreProps = new Properties()
 if (keystoreFile != null && file(keystoreFile).isFile()) {
@@ -22,7 +22,7 @@ android {
         applicationId "pl.danaco.nexus"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        // Wersja z wydania (deploy/wydania/klienci.sh: -PnexusVersionCode, -PnexusVersionName);
+        // Wersja z wydania (tools/nexus/release-checks/klienci.sh: -PnexusVersionCode, -PnexusVersionName);
         // bez nich wartości domyślne do budowy ręcznej. versionCode musi rosnąć z każdym wydaniem.
         versionCode((project.findProperty("nexusVersionCode") ?: "2") as Integer)
         versionName(project.findProperty("nexusVersionName") ?: "1.0.0")

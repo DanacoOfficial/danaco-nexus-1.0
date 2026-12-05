@@ -6,6 +6,6 @@
   "scripts": {
     "build": "python3 scripts/build-assets.py",
     "build:logos": "python3 scripts/build-logos.py",
-    "build:directions": "python3 scripts/build-directions.py dokumentacja/kierunki-2026-10"
+    "build:directions": "python3 scripts/build-directions.py documentation/kierunki-2026-10"
   }
 }

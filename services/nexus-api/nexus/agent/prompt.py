@@ -370,8 +370,9 @@ def czesci_instrukcji(subagents: bool, web: bool, max_agents: int) -> tuple[str,
     (zakaz właściciela): drzewo dziedzin niesie instrukcja serwera narzędzi (``nexus.mcp_server``),
     programy dziedziny podaje ``server_programs``, a opis programu ``program_instrukcja``.
     """
-    from nexus import biblioteki_serwera, programy_serwera
-    from nexus.sciezki_programow import katalog_programu, sciezka_programu
+    from nexus import libraries_server as biblioteki_serwera
+    from nexus import programs_server as programy_serwera
+    from nexus.paths_programs import katalog_programu, sciezka_programu
 
     liczba = programy_serwera.liczba_programow()
     opis_liczby = f"{liczba}" if liczba else "ponad 500"
@@ -396,7 +397,7 @@ def czesci_instrukcji(subagents: bool, web: bool, max_agents: int) -> tuple[str,
 
 def srodowisko_pracy() -> str:
     """Sekcja „Środowisko pracy” z liczbą rdzeni i położeniem modeli oraz materiałów na tym serwerze."""
-    from nexus.sciezki_programow import PROGRAMY, katalog_programu
+    from nexus.paths_programs import PROGRAMY, katalog_programu
 
     materialy = {
         katalog_programu(pozycja).parent for pozycja in ("kroje", "web", "grafika", "media", "zasoby-3d")

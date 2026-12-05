@@ -55,7 +55,7 @@ class NexusAndroidPlugin : Plugin() {
                 handle(BridgeMessage.parse(message.data), reply)
             }
         }
-        WebViewCompat.addDocumentStartJavaScript(webView, script(context, "nexus/most.js"), origins)
+        WebViewCompat.addDocumentStartJavaScript(webView, script(context, "nexus/native-api.js"), origins)
     }
 
     // Wywoływane tylko przez słuchacza zarejestrowanego po sprawdzeniu WEB_MESSAGE_LISTENER.

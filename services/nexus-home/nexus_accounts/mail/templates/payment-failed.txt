@@ -1,0 +1,17 @@
+{% from "_macros.txt" import stopka with context %}{% if wymaga_potwierdzenia %}Potwierdź płatność{% else %}Płatność nie przeszła{% endif %}
+
+Dzień dobry{% if imie %}, {{ imie }}{% endif %}.
+
+{% if wymaga_potwierdzenia %}Bank prosi o dodatkowe potwierdzenie płatności za plan {{ nazwa_planu }}. Dokończ ją na stronie Plan i płatności; do tego czasu plan nie zostanie odnowiony.{% else %}Płatność za plan {{ nazwa_planu }} nie przeszła. Stripe ponowi próbę, ale szybciej będzie, gdy sprawdzisz kartę albo zapłacisz fakturę na stronie Plan i płatności.{% endif %}
+
+Szczegóły
+  Plan:    {{ nazwa_planu }}
+  Kwota:   {{ kwota }}
+{% if do_kiedy %}  Plan działa do:  {{ do_kiedy }}
+{% endif %}
+Plan i płatności: {{ link_planow }}
+
+Nie wiesz, dlaczego?
+Przyczynę zna bank. Jeśli problem wraca mimo poprawnych danych, napisz na {{ email_pomocy }}.
+
+{{ stopka("Ta wiadomość trafiła na adres " ~ email ~ ", bo płatność za plan na koncie w Danaco Nexus przypisanym do tego adresu wymaga Twojej uwagi. To wiadomość o Twoim koncie, nie reklama — przychodzi niezależnie od zgód marketingowych.") }}

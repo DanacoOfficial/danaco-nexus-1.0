@@ -1,0 +1,76 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
+appId: pl.danacocore.nexusmail
+name: Okno wiadomości z opcjami i szablonami, źródło wiadomości w czytniku i pasek braku połączenia w modułach
+tags: [konto]
+# The next flows need the network even when this one stops half-way.
+onFlowComplete:
+  - setAirplaneMode: disabled
+---
+- runFlow:
+    file: subflows/login.yaml
+- assertVisible: 'Odebrane'
+- tapOn: 'Napisz wiadomość'
+- tapOn: 'Opcje wiadomości'
+- assertVisible: 'Odpowiedzi na'
+- assertVisible: 'Ważność'
+- assertVisible: 'Poproś o potwierdzenie przeczytania'
+# The message is dropped with its own button; "back" from the compose screen would leave the app.
+- runFlow:
+    when:
+      notVisible: 'Odrzuć'
+    commands:
+      - back
+- tapOn: 'Odrzuć'
+- tapOn:
+    text: 'Odrzuć'
+    optional: true
+- tapOn: 'Witamy w Nexus Mail'
+# The actions of the reader scroll sideways.
+- repeat:
+    while:
+      notVisible: 'Pokaż źródło'
+    times: 8
+    commands:
+      - swipe:
+          start: '90%, 24%'
+          end: '10%, 24%'
+          duration: 400
+- tapOn: 'Pokaż źródło'
+- assertVisible: 'Źródło wiadomości'
+- tapOn: 'Zamknij'
+- repeat:
+    while:
+      notVisible: 'Dodaj do kalendarza'
+    times: 4
+    commands:
+      - swipe:
+          start: '90%, 24%'
+          end: '10%, 24%'
+          duration: 400
+# "Drukuj" and "Utwórz zadanie" stand left of "Dodaj do kalendarza"; a long swipe may pass them.
+- repeat:
+    while:
+      notVisible: 'Drukuj'
+    times: 6
+    commands:
+      - swipe:
+          start: '30%, 24%'
+          end: '70%, 24%'
+          duration: 400
+- assertVisible: 'Drukuj'
+- assertVisible: 'Utwórz zadanie'
+- assertVisible: 'Dodaj do kalendarza'
+- back
+- setAirplaneMode: enabled
+- tapOn: 'Kalendarz'
+- assertVisible: 'Brak połączenia. Pokazujemy dane zapisane na urządzeniu.'
+- tapOn: 'Zadania'
+- assertVisible: 'Brak połączenia. Pokazujemy dane zapisane na urządzeniu.'
+- tapOn: 'Kontakty'
+- assertVisible: 'Brak połączenia. Pokazujemy dane zapisane na urządzeniu.'
+- tapOn: 'Notatki'
+- assertVisible: 'Brak połączenia. Pokazujemy dane zapisane na urządzeniu.'
+- takeScreenshot: moduly-bez-polaczenia
+- setAirplaneMode: disabled

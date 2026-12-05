@@ -19,7 +19,7 @@ Zespół Nexus Mail (programiści i agenci) oraz kontrola wydań Nexus Mail.
 | `dev-environment.mjs` | zapisuje środowisko planu Stalwarta i rekordy DNS lokalnego stosu deweloperskiego | zespół (git) | tak |
 | `dev-stack.sh` | lokalny stos serwera poczty do pracy i testów integracyjnych: Stalwart, autorytatywny DNS, odbiornik SMTP, ClamAV milter, wystawca zastępczy; `STALWART_DIR` wskazuje katalog z `stalwart` i `stalwart-cli` 0.16.24 | zespół (git) | tak |
 | `dev-issuer.mjs` | wystawca zastępczy tokenów poczty na porcie płaszczyzny sterowania (`controlPlane` w `dev-ports.json`), gdy płaszczyzna tam nie działa: dokument wykrywania i zbiór kluczy dla kontroli katalogu OIDC przy przeładowaniu ustawień Stalwarta; uruchamia go `dev-stack.sh up` | zespół (git) | tak |
-| `render-host-plan.sh` | generuje plan Stalwarta hosta danaco-nexus z `stalwart/environments/host-production.json` (dwa etapy; `--check` porównuje z plikami) | zespół (git) | tak |
+| `render-host-plan.sh` | generuje plan Stalwarta serwera produkcyjnego z `stalwart/environments/host-production.json` (dwa etapy; `--check` porównuje z plikami) | zespół (git) | tak |
 | `e2e-stalwart.mjs` | przełączniki Stalwarta dla stosu testów end-to-end klientów (`aplikacja/tests/e2e/stack.sh`) | zespół (git) | tak |
 
 ## Sprzątanie

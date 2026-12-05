@@ -51,14 +51,14 @@ describe('Danaco Nexus geometry', () => {
     }
     expect(figure('2-open-orbit')).toContain('M35.5 42A6.5');
     expect(figure('4-ring')).toContain('M17 42A25 25');
-    expect(figure('5-satelita')).toContain('M35.5 42A6.5');
+    expect(figure('5-satellite')).toContain('M35.5 42A6.5');
   });
 
   it('opens the Satelita orbit for one satellite of the stroke width', () => {
-    expect(SELECTED).toBe('5-satelita');
+    expect(SELECTED).toBe('5-satellite');
     // Orbit from -2° to 262° (large arc), then the AI dot and the satellite at -50° on the orbit.
-    expect(figure('5-satelita')).toMatch(/^M66\.98 41\.13A25 25 0 1 1 /);
-    expect(figure('5-satelita')).toContain('M48.21 27.45A6 6 0 1 0 60.21 27.45');
+    expect(figure('5-satellite')).toMatch(/^M66\.98 41\.13A25 25 0 1 1 /);
+    expect(figure('5-satellite')).toContain('M48.21 27.45A6 6 0 1 0 60.21 27.45');
   });
 
   it('keeps the parent arch outline for the selected gate', () => {

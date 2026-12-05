@@ -8,7 +8,7 @@
 const fsp = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
-const { classifyPowerShell } = require('./powershellPolicy');
+const { classifyPowerShell } = require('./powershell-policy');
 const {
   IMAGE_EXTENSIONS,
   TEXT_EXTENSIONS,

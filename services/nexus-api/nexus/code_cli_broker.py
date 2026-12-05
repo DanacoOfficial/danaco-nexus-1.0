@@ -4,8 +4,8 @@
 """Broker Code CLI: funkcje pomocnicze modelu Nexusa uruchamiane przez launcher poza jednostkami usług.
 
 Usługi Nexusa mają ``NoNewPrivileges=true``, a launcher Code CLI przechodzi do fazy roota przez sudo, więc
-proces usługi nie uruchomi go sam. Jednostka ``danaco-nexus-code-cli@.service`` (gniazdo
-``danaco-nexus-code-cli.socket``, ``Accept=yes``) uruchamia ten plik w trybie ``serve`` dla każdego
+proces usługi nie uruchomi go sam. Środowisko (aktywacja gniazda, ``Accept=yes``) uruchamia ten plik w
+trybie ``serve`` dla każdego
 połączenia; tryb ``client`` aplikacja wywołuje zamiast programu Claude Code:
 
     python3 -I code_cli_broker.py client <profil> [argumenty Code CLI…]

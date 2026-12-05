@@ -20,9 +20,9 @@
 | **Odbiorcy** | programista aplikacji logującej się kontem Danaco Nexus, administrator Nexus Home |
 | **Przeznaczenie** | Opisuje trasy, klientów, zakresy, tokeny i wylogowanie dostawcy tożsamości, żeby aplikacja mogła zalogować użytkownika kontem Home. |
 | **Zakres** | trasy `/oauth/*` i odkrywanie, klienci i adresy powrotu, zakresy i oświadczenia, przebieg logowania, tokeny, klucze podpisu, wylogowanie, `prompt`/`acr`/`amr` |
-| **Poza zakresem** | pytanie aplikacji o dostęp ([Integracja aplikacji](integracja-aplikacji.md)), drugi składnik ([Drugi składnik](drugi-skladnik.md)), konta i sesje przeglądarki ([Konta i sesje](konta-i-sesje.md)) |
+| **Poza zakresem** | pytanie aplikacji o dostęp ([Integracja aplikacji](integration-app.md)), drugi składnik ([Drugi składnik](second-factor.md)), konta i sesje przeglądarki ([Konta i sesje](accounts-and-sessions.md)) |
 | **Dokument nadrzędny** | [Dokumentacja Nexus Home](README.md) |
-| **Dokumenty powiązane** | [Konta i sesje](konta-i-sesje.md) · [Integracja aplikacji](integracja-aplikacji.md) · [Drugi składnik](drugi-skladnik.md) · [Runbook](runbook.md) |
+| **Dokumenty powiązane** | [Konta i sesje](accounts-and-sessions.md) · [Integracja aplikacji](integration-app.md) · [Drugi składnik](second-factor.md) · [Runbook](runbook.md) |
 | **Źródła normatywne** | `backend/nexus_accounts/api/oidc.py`, `backend/nexus_accounts/oidc/`, `backend/nexus_home/models/oidc.py`, `backend/nexus_accounts/backchannel_logout.py`, umowa `umowy/konta/openapi.yaml` w repozytorium głównym platformy, ADR-0003 |
 | **Zasada nadrzędna** | Gdy dokument i kod różnią się, obowiązuje kod; operacje umowy o stanie `zaimplementowane` mają odpowiedniki w kodzie. |
 
@@ -48,7 +48,7 @@ Nexus Home jest jedynym dostawcą tożsamości platformy (Nexus, Nexus One, Nexu
 klientami publicznymi pierwszej strony: bez sekretu klienta (`token_endpoint_auth_methods_supported:
 none`), z obowiązkowym PKCE `S256` i bez ekranu zgody. Hasło widzi wyłącznie Home; aplikacja dostaje
 kod, a w zamian tokeny. Logowaniem w `/oauth/authorize` jest istniejąca sesja przeglądarki konta
-([Konta i sesje](konta-i-sesje.md), rozdz. „Sesja w przeglądarce”).
+([Konta i sesje](accounts-and-sessions.md), rozdz. „Sesja w przeglądarce”).
 
 ---
 
@@ -71,14 +71,14 @@ Trasy leżą pod wystawcą etapu (`NEXUS_HOME_OIDC_WYSTAWCA`: `https://danaco-ne
 Nieudane wymiany w `/oauth/token` z jednego adresu IP (dla IPv6 sieć `/64`) kończą się po 30 próbach
 w 15 minut odpowiedzią 429. Licznik jest w bazie, więc jest wspólny dla procesów i trwały po restarcie.
 
-Konto z hasłem początkowym ([Konta i sesje](konta-i-sesje.md), rozdz. „Konta startowe i hasło początkowe”) nie loguje aplikacji:
+Konto z hasłem początkowym ([Konta i sesje](accounts-and-sessions.md), rozdz. „Konta startowe i hasło początkowe”) nie loguje aplikacji:
 `/oauth/authorize` kieruje je na `/konto#bezpieczenstwo`, dopóki nie ustawi własnego hasła.
 
 ---
 
 ## 3. Klienci i adresy powrotu
 
-Wykaz klientów jest w kodzie (`oidc/klienci.py`), nie w bazie.
+Wykaz klientów jest w kodzie (`oidc/clients.py`), nie w bazie.
 
 | `client_id` | Aplikacja | Adresy powrotu |
 |---|---|---|
@@ -113,11 +113,11 @@ Asystent w Nexus Mail działa wyłącznie przez asystenta Nexusa: klient `nexus-
 planu aplikacja odczytuje z `/api/dostep` (`nexus_uslugi`); jest tylko w planach z asystentem, bez niej
 Nexus odpowiada 402. Zakresy nie
 są ograniczone do klienta: każdy klient z wykazu może poprosić o każdy, a o zakresie decyduje aplikacja
-(test `backend/tests/test_klienci_poczty.py`).
+(test `backend/tests/test_clients_mail.py`).
 
 Oświadczenia konta w `id_token` i `userinfo` są wyłącznie tożsamością konta (decyzja Danaco Official z
 15.11.2026). Plan, usługi, limity i dostęp do aplikacji nie trafiają do tokenów: aplikacja odczytuje je z
-`GET /api/dostep/ja` albo `GET /api/dostep/konta/{sub}` ([Integracja aplikacji](integracja-aplikacji.md),
+`GET /api/dostep/ja` albo `GET /api/dostep/konta/{sub}` ([Integracja aplikacji](integration-app.md),
 rozdz. „Pytanie o dostęp i plan”). Dawne oświadczenia `nexus_plan`, `nexus_active`, `nexus_uslugi`,
 `nexus_krotnosc_agenta`, `nexus_apps` i `nexus_grupa` usunięto; `claims_supported` ich nie ogłasza.
 
@@ -215,7 +215,7 @@ tylko przy niepustej konfiguracji. Kontrola: `nexus-home-cli wylogowania-zaplecz
 `acr`: `https://refeds.org/profile/mfa` przy `mfa` w `amr`, inaczej `https://refeds.org/profile/sfa`.
 Kod autoryzacji i rodzina refresh tokenów przenoszą `amr` i skrót sesji przeglądarki (`sesja_hash`),
 więc odświeżenie zachowuje te wartości, a zakończenie sesji kończy logowania aplikacji wydane z niej.
-Klient może też użyć wprost `/zaloz-konto?next=…`. Szczegóły drugiego składnika: [Drugi składnik](drugi-skladnik.md).
+Klient może też użyć wprost `/zaloz-konto?next=…`. Szczegóły drugiego składnika: [Drugi składnik](second-factor.md).
 
 ---
 
@@ -223,9 +223,9 @@ Klient może też użyć wprost `/zaloz-konto?next=…`. Szczegóły drugiego sk
 
 | Czego nie robi | Powód |
 |---|---|
-| nie sprawdza atestacji producenta kluczy dostępu | decyzja [ADR-0001](adr/0001-drugi-skladnik-i-klucze-dostepu.md) |
+| nie sprawdza atestacji producenta kluczy dostępu | decyzja [ADR-0001](adr/0001-second-factor-and-access-keys.md) |
 | nie wysyła wylogowania jednokrotnego do klienta bez wpisu w `NEXUS_HOME_OIDC_WYLOGOWANIE_ZAPLECZA` | klient nie ma adresu odbiorcy |
-| nie przyjmuje odpowiedzi SAML [BRAK] | brak zatwierdzonej biblioteki podpisu XML ([ADR-0006](adr/0006-saml-organizacji-konfiguracja-bez-odbioru.md)) |
+| nie przyjmuje odpowiedzi SAML [BRAK] | brak zatwierdzonej biblioteki podpisu XML ([ADR-0006](adr/0006-saml-organization-configuration-without-acceptance.md)) |
 
 ---
 
@@ -234,9 +234,9 @@ Klient może też użyć wprost `/zaloz-konto?next=…`. Szczegóły drugiego sk
 | Warunek | Sposób sprawdzenia |
 |---|---|
 | PKCE `S256` jest obowiązkowe, a kod jednorazowy | `backend/tests/test_oidc.py` |
-| Wylogowanie jednokrotne trafia do klientów z adresem, z ponowieniami 1, 10 i 60 minut | `backend/tests/test_wylogowanie_zaplecza.py` |
-| `prompt=create` kieruje na formularz rejestracji z powrotem do `/oauth/authorize` | `backend/tests/test_konto_nexus_mail.py` |
-| `amr` i `acr` odpowiadają sposobowi logowania | `backend/tests/test_dwuetapowe.py` |
+| Wylogowanie jednokrotne trafia do klientów z adresem, z ponowieniami 1, 10 i 60 minut | `backend/tests/test_logout_backoffice.py` |
+| `prompt=create` kieruje na formularz rejestracji z powrotem do `/oauth/authorize` | `backend/tests/test_account_nexus_mail.py` |
+| `amr` i `acr` odpowiadają sposobowi logowania | `backend/tests/test_two_step.py` |
 
 ---
 

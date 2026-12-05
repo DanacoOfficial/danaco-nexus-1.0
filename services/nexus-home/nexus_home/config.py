@@ -156,7 +156,7 @@ class Settings(BaseSettings):
     zachowanie_danych_dni: int = Field(default=30, ge=1)
     zdarzenia_odstep_s: float = Field(default=60.0, gt=0)
 
-    # API Nexusa (pętla zwrotna) dla rodzin i organizacji w panelu (``nexus_home.rodzina_firma``).
+    # API Nexusa (pętla zwrotna) dla rodzin i organizacji w panelu (``nexus_home.family_company``).
     nexus_url: str = ""
     nexus_sekret_plik: Path = Field(default_factory=_w_konfiguracji("secrets/nexus-sekret-wewnetrzny"))
 
@@ -171,7 +171,7 @@ class Settings(BaseSettings):
     # Pole From; pusty — adres konta SMTP z nazwą „Danaco Nexus”.
     poczta_nadawca: str = ""
     poczta_odpowiedz_do: str = "Pomoc Danaco Nexus <support@danaco-nexus.pl>"
-    # Witryna z obrazami wiadomości (``/marka/e-mail``) i z dokumentami (strony Nexus Home) — te same na obu
+    # Witryna z obrazami wiadomości (``/brand/e-mail``) i z dokumentami (strony Nexus Home) — te same na obu
     # etapach; odsyłacze z tokenami prowadzą zawsze do ``public_url`` etapu.
     poczta_adres_witryny: str = "https://danaco-nexus.pl"
     poczta_adres_dokumentow: str = "https://danaco-nexus.pl"
@@ -198,7 +198,7 @@ class Settings(BaseSettings):
     # Odbiorca cotygodniowego raportu marży (``nexus-home-cli marza --wyslij``).
     raport_marzy_do: str = "support@danaco-nexus.pl"
     # Konta administratorów platformy (adresy e-mail oddzielone przecinkami): tylko one widzą panel
-    # administracji ``/administracja`` z zestawieniem lejka. Pusta lista wyłącza panel.
+    # administracji ``/administration`` z zestawieniem lejka. Pusta lista wyłącza panel.
     administratorzy: str = ""
     # Ważność odsyłacza odzyskiwania hasła (minuty).
     odzyskiwanie_minuty: int = Field(default=60, ge=5, le=24 * 60)

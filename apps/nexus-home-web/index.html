@@ -9,25 +9,25 @@
 <title>Danaco Nexus — Jedna aplikacja. Nieskończone możliwości.</title>
 <meta name="description" content="Danaco Nexus to rodzina produktów AI od Danaco: asystent Nexus, przeglądarka Nexus One i poczta Nexus Mail. Jedno konto, prywatna przestrzeń, serwery w Polsce.">
 <link rel="canonical" href="https://danaco-nexus.pl/">
-<link rel="icon" type="image/svg+xml" href="zasoby/favicon-32.svg">
-<link rel="apple-touch-icon" href="zasoby/apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" href="assets/favicon-32.svg">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pl_PL">
 <meta property="og:site_name" content="Danaco Nexus">
 <meta property="og:title" content="Danaco Nexus — Jedna aplikacja. Nieskończone możliwości.">
 <meta property="og:description" content="Rodzina produktów AI od Danaco: jedno konto, prywatna przestrzeń, serwery w Polsce.">
 <meta property="og:url" content="https://danaco-nexus.pl/">
-<meta property="og:image" content="https://danaco-nexus.pl/zasoby/og-1200x630.png">
+<meta property="og:image" content="https://danaco-nexus.pl/assets/og-1200x630.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Znak Danaco Nexus na tle zorzy">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="light">
-<link rel="stylesheet" href="css/strona.css">
-<link rel="stylesheet" href="css/cennik.css">
-<link rel="stylesheet" href="css/produkt-karta.css">
-<script type="module" src="js/strona.js"></script>
-<script type="module" src="js/nexus-one-stan.js"></script>
+<link rel="stylesheet" href="css/page.css">
+<link rel="stylesheet" href="css/pricing.css">
+<link rel="stylesheet" href="css/product-card.css">
+<script type="module" src="js/page.js"></script>
+<script type="module" src="js/nexus-one-state.js"></script>
 </head>
 <body>
 <svg width="0" height="0" class="ukryte" aria-hidden="true" focusable="false">
@@ -45,7 +45,7 @@
 
 <header class="naglowek">
   <div class="kontener naglowek__wnetrze">
-    <a class="naglowek__logo" href="#poczatek" aria-label="Danaco Nexus — początek strony"><img src="zasoby/logo-horizontal-on-light.svg" alt="Danaco Nexus" width="152" height="24"></a>
+    <a class="naglowek__logo" href="#poczatek" aria-label="Danaco Nexus — początek strony"><img src="assets/logo-horizontal-on-light.svg" alt="Danaco Nexus" width="152" height="24"></a>
     <button class="menu-przycisk" type="button" aria-expanded="false" aria-controls="nawigacja" data-menu>
       <svg class="ik" aria-hidden="true"><use href="#i-menu"/></svg><span class="ukryte">Menu</span>
     </button>
@@ -56,14 +56,14 @@
         <li><a href="#konto">Konto</a></li>
         <li><a href="#plany">Plany</a></li>
         <li><a href="#pytania">Pytania</a></li>
-        <li class="nawigacja__logowanie" data-gosc><a href="zaloguj" data-otworz-logowanie>Zaloguj się</a></li>
-        <li class="nawigacja__logowanie" data-zalogowany hidden><a href="konto">Twoje konto</a></li>
+        <li class="nawigacja__logowanie" data-gosc><a href="login" data-otworz-logowanie>Zaloguj się</a></li>
+        <li class="nawigacja__logowanie" data-zalogowany hidden><a href="account">Twoje konto</a></li>
       </ul>
     </nav>
     <div class="naglowek__akcje">
       <button class="przycisk-tekst" type="button" data-otworz-logowanie data-gosc>Zaloguj się</button>
       <a class="przycisk przycisk--glowny przycisk--maly" href="#konto" data-gosc>Załóż konto</a>
-      <a class="przycisk przycisk--glowny przycisk--maly" href="konto" data-zalogowany hidden>Twoje konto</a>
+      <a class="przycisk przycisk--glowny przycisk--maly" href="account" data-zalogowany hidden>Twoje konto</a>
     </div>
   </div>
 </header>
@@ -107,7 +107,7 @@
         <li class="produkt" id="nexus">
           <div class="produkt__tekst">
             <div class="produkt__glowa">
-              <span class="kafel kafel--duzy" aria-hidden="true"><svg><use href="zasoby/znaki.svg#nexus"/></svg></span>
+              <span class="kafel kafel--duzy" aria-hidden="true"><svg><use href="assets/marks.svg#nexus"/></svg></span>
               <div><p class="produkt__nazwa">Nexus</p><span class="stan stan--dostepny">Dostępny</span></div>
             </div>
             <h3>Asystent, który kończy pracę.</h3>
@@ -136,7 +136,7 @@
         <li class="produkt" id="nexus-one">
           <div class="produkt__tekst">
             <div class="produkt__glowa">
-              <span class="kafel kafel--duzy kafel--nexus-one" aria-hidden="true"><svg><use href="zasoby/znaki.svg#nexus-one"/></svg></span>
+              <span class="kafel kafel--duzy kafel--nexus-one" aria-hidden="true"><svg><use href="assets/marks.svg#nexus-one"/></svg></span>
               <div><p class="produkt__nazwa">Nexus One</p><span class="stan stan--przygotowanie" data-nexus-one-stan>W przygotowaniu</span></div>
             </div>
             <h3>Przeglądarka, która pamięta za Ciebie.</h3>
@@ -163,7 +163,7 @@
         <li class="produkt" id="nexus-mail">
           <div class="produkt__tekst">
             <div class="produkt__glowa">
-              <span class="kafel kafel--duzy kafel--nexus-mail" aria-hidden="true"><svg><use href="zasoby/znaki.svg#nexus-mail"/></svg></span>
+              <span class="kafel kafel--duzy kafel--nexus-mail" aria-hidden="true"><svg><use href="assets/marks.svg#nexus-mail"/></svg></span>
               <div><p class="produkt__nazwa">Nexus Mail</p><span class="stan stan--przygotowanie">W przygotowaniu</span></div>
             </div>
             <h3>Poczta, która zostaje Twoja.</h3>
@@ -220,12 +220,12 @@
           <p class="blad" id="r-haslo-blad"></p>
         </div>
         <div class="pole">
-          <label class="zgoda"><input type="checkbox" name="zgoda" required aria-describedby="r-zgoda-blad"><span>Akceptuję <a href="https://danaco-nexus.pl/regulamin">regulamin</a>, <a href="https://danaco-nexus.pl/prywatnosc">politykę prywatności</a> i warunki świadczenia usługi, w tym <a href="https://danaco-nexus.pl/regulamin#powierzenie">umowy powierzenia przetwarzania danych</a> z podmiotami przetwarzającymi: Google, Stripe i OVH.</span></label>
+          <label class="zgoda"><input type="checkbox" name="zgoda" required aria-describedby="r-zgoda-blad"><span>Akceptuję <a href="https://danaco-nexus.pl/terms">regulamin</a>, <a href="https://danaco-nexus.pl/privacy">politykę prywatności</a> i warunki świadczenia usługi, w tym <a href="https://danaco-nexus.pl/terms#powierzenie">umowy powierzenia przetwarzania danych</a> z podmiotami przetwarzającymi: Google, Stripe i OVH.</span></label>
           <p class="blad" id="r-zgoda-blad"></p>
         </div>
         <p class="komunikat" role="alert" data-blad-formularza></p>
         <button class="przycisk przycisk--glowny" type="submit" data-zajety="Zakładam konto…">Załóż konto</button>
-        <p class="link-wiersz link-wiersz--srodek" data-gosc>Masz już konto? <a href="zaloguj" data-otworz-logowanie>Zaloguj się</a></p>
+        <p class="link-wiersz link-wiersz--srodek" data-gosc>Masz już konto? <a href="login" data-otworz-logowanie>Zaloguj się</a></p>
       </form>
     </div>
   </section>
@@ -273,7 +273,7 @@
         </details>
         <details>
           <summary>Gdzie są moje dane?</summary>
-          <p>Na serwerze w Polsce, w prywatnej przestrzeni Twojego konta, oddzielonej od innych kont. Szczegóły podaje <a href="https://danaco-nexus.pl/prywatnosc">polityka prywatności</a>.</p>
+          <p>Na serwerze w Polsce, w prywatnej przestrzeni Twojego konta, oddzielonej od innych kont. Szczegóły podaje <a href="https://danaco-nexus.pl/privacy">polityka prywatności</a>.</p>
         </details>
       </div>
     </div>
@@ -296,7 +296,7 @@
         <button class="pokaz" type="button" aria-pressed="false" aria-controls="l-haslo" data-pokaz>Pokaż</button>
       </div>
       <p class="blad" id="l-haslo-blad"></p>
-      <p class="link-wiersz"><a href="odzyskaj-haslo">Nie pamiętasz hasła?</a></p>
+      <p class="link-wiersz"><a href="recover-password">Nie pamiętasz hasła?</a></p>
     </div>
     <p class="komunikat" role="alert" data-blad-formularza></p>
     <button class="przycisk przycisk--glowny" type="submit" data-zajety="Logowanie…">Zaloguj się</button>
@@ -308,7 +308,7 @@
   <div class="kontener">
     <div class="stopka__siatka">
       <div class="stopka__marka">
-        <img src="zasoby/logo-horizontal-on-dark.svg" alt="Danaco Nexus" width="152" height="24">
+        <img src="assets/logo-horizontal-on-dark.svg" alt="Danaco Nexus" width="152" height="24">
         <p>Rodzina produktów AI od Danaco. Jedno konto, prywatna przestrzeń, serwery w Polsce.</p>
       </div>
       <nav aria-labelledby="st-produkty"><h2 id="st-produkty">Produkty</h2><ul>
@@ -318,15 +318,15 @@
       </ul></nav>
       <nav aria-labelledby="st-konto"><h2 id="st-konto">Konto</h2><ul>
         <li><a href="#konto">Załóż konto</a></li>
-        <li><a href="zaloguj" data-otworz-logowanie>Zaloguj się</a></li>
+        <li><a href="login" data-otworz-logowanie>Zaloguj się</a></li>
         <li><a href="#plany">Plany</a></li>
         <li><a href="#pytania">Pytania</a></li>
       </ul></nav>
       <nav aria-labelledby="st-spolka"><h2 id="st-spolka">Danaco</h2><ul>
         <li><a href="https://danaco-group.pl">Danaco Group</a></li>
         <li><a href="mailto:support@danaco-nexus.pl">support@danaco-nexus.pl</a></li>
-        <li><a href="https://danaco-nexus.pl/regulamin">Regulamin</a></li>
-        <li><a href="https://danaco-nexus.pl/prywatnosc">Polityka prywatności</a></li>
+        <li><a href="https://danaco-nexus.pl/terms">Regulamin</a></li>
+        <li><a href="https://danaco-nexus.pl/privacy">Polityka prywatności</a></li>
         <li><a href="https://danaco-nexus.pl/cookies">Pliki cookie</a></li>
       </ul></nav>
     </div>

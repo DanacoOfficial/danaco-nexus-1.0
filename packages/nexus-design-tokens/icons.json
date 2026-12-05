@@ -37,7 +37,7 @@
       "at-md": {
         "$type": "dimension",
         "$value": "1.67px",
-        "$description": "Obrys przy rozmiarze md 20 px — skalowanie wektorowe 2 j. siatki 24 (2 × 20/24); zgodne z zestawem ui-kit/ikony"
+        "$description": "Obrys przy rozmiarze md 20 px — skalowanie wektorowe 2 j. siatki 24 (2 × 20/24); zgodne z zestawem ui-kit/icons"
       },
       "md": {
         "$type": "dimension",

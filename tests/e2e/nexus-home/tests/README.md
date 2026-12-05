@@ -9,20 +9,20 @@ Scenariusze Playwright ścieżek konta Nexus Home: konto, drugi składnik, plany
 
 ## Kto korzysta
 
-Zespół Nexus Home (uruchomienie `e2e/uruchom.sh`) i kontrola wydań Nexus Home.
+Zespół Nexus Home (uruchomienie `e2e/run.sh`) i kontrola wydań Nexus Home.
 
 ## Wykaz
 
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | ten opis | zespół (git) | tak |
-| `konto.spec.mjs` | rejestracja, logowanie, panel, wylogowanie, powrót do aplikacji | zespół (git) | tak |
-| `drugi-skladnik.spec.mjs` | włączenie drugiego składnika, logowanie z kodem, kody zapasowe | zespół (git) | tak |
-| `plany.spec.mjs` | strona planu i płatności | zespół (git) | tak |
-| `strona.spec.mjs` | strona główna: cennik, karty produktów, formularz kontaktowy | zespół (git) | tak |
-| `poczta.spec.mjs` | odzyskanie hasła, potwierdzenie adresu i usunięcie konta odsyłaczami z poczty | zespół (git) | tak |
-| `rodzina-firma.spec.mjs` | sekcje Rodzina, Organizacja i Synchronizacja panelu | zespół (git) | tak |
-| `pomoc.mjs` | dane i funkcje pomocnicze scenariuszy | zespół (git) | tak |
+| `account.spec.mjs` | rejestracja, logowanie, panel, wylogowanie, powrót do aplikacji | zespół (git) | tak |
+| `second-factor.spec.mjs` | włączenie drugiego składnika, logowanie z kodem, kody zapasowe | zespół (git) | tak |
+| `plans.spec.mjs` | strona planu i płatności | zespół (git) | tak |
+| `page.spec.mjs` | strona główna: cennik, karty produktów, formularz kontaktowy | zespół (git) | tak |
+| `mail.spec.mjs` | odzyskanie hasła, potwierdzenie adresu i usunięcie konta odsyłaczami z poczty | zespół (git) | tak |
+| `family-company.spec.mjs` | sekcje Rodzina, Organizacja i Synchronizacja panelu | zespół (git) | tak |
+| `help.mjs` | dane i funkcje pomocnicze scenariuszy | zespół (git) | tak |
 
 ## Sprzątanie
 

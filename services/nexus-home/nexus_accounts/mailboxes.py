@@ -38,8 +38,8 @@ from nexus_accounts import app_events as zdarzenia_aplikacji
 from nexus_accounts.accounts import BladKonta
 from nexus_home.config import Settings
 from nexus_home.db import Database, utcnow
-from nexus_home.models.konta import PortalUser
-from nexus_home.models.rezerwacje_nazw import RezerwacjaNazwy
+from nexus_home.models.accounts import PortalUser
+from nexus_home.models.reservations_names import RezerwacjaNazwy
 
 logger = logging.getLogger(__name__)
 
@@ -299,7 +299,7 @@ async def zaloz_konto_ze_skrzynka(
     transport: httpx.AsyncBaseTransport | None = None,
     po_utworzeniu: Callable[[AsyncSession, PortalUser], Awaitable[None]] | None = None,
 ) -> PortalUser:
-    """Jedyna ścieżka założenia konta: rejestracja (``api/konto``) i ``nexus-home-cli konta-startowe``.
+    """Jedyna ścieżka założenia konta: rejestracja (``api/account``) i ``nexus-home-cli konta-startowe``.
 
     Z domeną kont: rezerwacja nazwy (krótka transakcja), skrzynka w Nexus Mail, zapis konta
     (krótka transakcja).

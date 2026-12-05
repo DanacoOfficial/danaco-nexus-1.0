@@ -9,7 +9,7 @@ Kod usługi Nexus Home: konta i logowanie, dostawca OpenID Connect dla aplikacji
 
 ## Kto korzysta
 
-Usługa `danaco-nexus-home` (uruchamia `api.app`), polecenie `nexus-home-cli` (`cli.py`, wywoływane przez `deploy/nexus-home-cli.sh`) oraz testy z `backend/tests/`.
+Usługa `danaco-nexus-home` (uruchamia `api.app`), polecenie `nexus-home-cli` (`cli.py`, wywoływane przez `tools/nexus-home/nexus-home-cli.sh`) oraz testy z `backend/tests/`.
 
 ## Wykaz
 
@@ -19,7 +19,7 @@ Usługa `danaco-nexus-home` (uruchamia `api.app`), polecenie `nexus-home-cli` (`
 | `__init__.py` | znacznik pakietu | zespół (git) | tak |
 | `api/` | trasy HTTP | zespół (git) | tak |
 | `models/` | tabele bazy danych | zespół (git) | tak |
-| `platnosci/` | plany, subskrypcje, faktury, kredyty i zdarzenia Stripe | zespół (git) | tak |
+| `payments/` | plany, subskrypcje, faktury, kredyty i zdarzenia Stripe | zespół (git) | tak |
 | `account_directory.py` | interfejs kont dla planów, płatności i tras Home: dane konta (identyfikator, adres, nazwa, dane nabywcy), sesja konta po ciasteczku (`wymagaj_konta`), token dostępu, akceptacja powierzenia, zgody zakupu, hasło z limitem prób, wiadomość do konta, zdarzenia dla aplikacji; plany, płatności, `dostep`, `aplikacje` i trasy `api/{platnosci,rodzina_firma,administracja,dostep}` nie importują modułów kont | zespół (git) | tak |
 | `account_events.py` | interfejs zdarzeń konta: obsługi rejestrowane przez płatności (usunięcie, aktywacja, rejestracja, eksport, profil, podsumowanie administratora, plany startowe, organizacja konta) | zespół (git) | tak |
 | `account_tables_removal.py` | usunięcie tabel kont z bazy Home po przeniesieniu do programu kont: kontrola zgodności liczby wierszy z bazą programu kont, osobny łańcuch Alembic `migrations/account_tables` (tabela rewizji `alembic_version_tabele_kont`, poza hakiem wydania), odtworzenie pustych tabel; polecenie `nexus-home-cli schemat --usun-tabele-kont\|--odtworz-tabele-kont` | zespół (git) | tak |
@@ -30,16 +30,16 @@ Usługa `danaco-nexus-home` (uruchamia `api.app`), polecenie `nexus-home-cli` (`
 | `cli.py` | polecenia `nexus-home-cli` | zespół (git) | tak |
 | `config.py` | konfiguracja ze zmiennych `NEXUS_HOME_*` | zespół (git) | tak |
 | `db.py` | dostęp do bazy (SQLAlchemy, asyncio), tworzenie tabel i kolumn | zespół (git) | tak |
-| `dokumenty.py` | wersje regulaminu i polityki prywatności zapisywane przy zgodzie | zespół (git) | tak |
-| `dokumenty_wersje.json` | wersje dokumentów z `deploy/dokumenty/tresc.json` | generator dokumentów | tak |
+| `documents.py` | wersje regulaminu i polityki prywatności zapisywane przy zgodzie | zespół (git) | tak |
+| `documents_versions.json` | wersje dokumentów z `deploy/documents/content.json` | generator dokumentów | tak |
 | `dostep.py` | odpowiedź na pytanie aplikacji, kto to jest i czy ma dostęp | zespół (git) | tak |
 | `message_format.py` | formatowanie wiadomości (daty, kwoty w czasie polskim) i kody wiadomości planów i płatności; czyste funkcje wspólne z pocztą programu kont | zespół (git) | tak |
 | `logging_setup.py` | dziennik zdarzeń: konsola i plik z rotacją, bez pełnych adresów e-mail | zespół (git) | tak |
-| `plany_reczne.py` | plany nadawane ręcznie (`bez_limitu`, `pro_goscinny`): nadanie (`nexus-home-cli konto plan`, konta startowe) i przydziały kredytów | zespół (git) | tak |
+| `plans_manual.py` | plany nadawane ręcznie (`bez_limitu`, `pro_goscinny`): nadanie (`nexus-home-cli konto plan`, konta startowe) i przydziały kredytów | zespół (git) | tak |
 | `lejek.py` | zdarzenia lejka (rejestracja, aktywacja, zakup, zmiana planu, rezygnacja, koniec planu) i zestawienie dla administracji | zespół (git) | tak |
-| `przeniesienie_planow.py` | przejście bazy na plany z 07.10.2026 | zespół (git) | tak |
+| `move_plans.py` | przejście bazy na plany z 07.10.2026 | zespół (git) | tak |
 | `rodzina_firma.py` | wywołania Nexusa (rodziny, organizacje) i serwera Sync w imieniu zalogowanego konta | zespół (git) | tak |
-| `zachowanie_danych.py` | 30 dni zachowania danych po braku opłaty i zdarzenie o danych ponad plan bezpłatny | zespół (git) | tak |
+| `behavior_data.py` | 30 dni zachowania danych po braku opłaty i zdarzenie o danych ponad plan bezpłatny | zespół (git) | tak |
 
 ## Sprzątanie
 

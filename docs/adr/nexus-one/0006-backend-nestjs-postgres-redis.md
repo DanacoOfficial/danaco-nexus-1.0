@@ -17,13 +17,13 @@
 |---|---|
 | **Tytuł** | Warstwa serwerowa: NestJS, PostgreSQL, Valkey |
 | **Klasa dokumentu** | Specyfikacja docelowa |
-| **Status decyzji** | Przyjęta w części (2026-09-29); wdrożenie na Kubernetes i wiele regionów zastąpione przez [Decyzje właściciela z 30.09.2026](0040-owner-decisions-2026-09-30.md) i [Usługi na stagingu Danaco Nexus](0046-nexus-one2-staging-services.md) |
+| **Status decyzji** | Przyjęta w części (2026-09-29); wdrożenie na Kubernetes i wiele regionów zastąpione przez [Decyzje właściciela z 30.09.2026](0040-owner-decisions.md) i [Usługi na stagingu Danaco Nexus](0046-nexus-one2-staging-services.md) |
 | **Odbiorcy** | deweloper · administrator usług |
 | **Przeznaczenie** | Ustala technologie warstwy serwerowej Nexus One (konto Gaia i Sync) oraz zasadę bezstanowych procesów. |
 | **Zakres** | framework, dostęp do bazy, baza, pamięć podręczna, walidacja konfiguracji, logi, telemetria, format błędów |
-| **Poza zakresem** | wdrożenie — [Stos etapu i wydania](../../../deploy/nexus-one/deploy/stos/README.md); model danych — [Model danych usług](../../architecture/nexus-one/docs/architecture/data-model.md) |
+| **Poza zakresem** | wdrożenie — [Stos etapu i wydania](../../../tools/nexus-one-stack/deploy/stos/README.md); model danych — [Model danych usług](../../architecture/nexus-one/architecture/data-model.md) |
 | **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
-| **Dokumenty powiązane** | [Decyzje właściciela z 30.09.2026](0040-owner-decisions-2026-09-30.md) · [Usługi na stagingu Danaco Nexus](0046-nexus-one2-staging-services.md) · [Wspólny zestaw usług](0022-shared-service-kit.md) · [Model danych usług](../../architecture/nexus-one/docs/architecture/data-model.md) |
+| **Dokumenty powiązane** | [Decyzje właściciela z 30.09.2026](0040-owner-decisions.md) · [Usługi na stagingu Danaco Nexus](0046-nexus-one2-staging-services.md) · [Wspólny zestaw usług](0022-shared-service-kit.md) · [Model danych usług](../../architecture/nexus-one/architecture/data-model.md) |
 | **Źródła normatywne** | `sync/apps/api/package.json` · `sync/apps/api/src/config.ts` · `sync/packages/service-kit/` · `infrastruktura/deploy/stos/compose.yaml` |
 | **Zasada nadrzędna** | Procesy serwerowe są bezstanowe; stan trzymają PostgreSQL i Valkey. |
 

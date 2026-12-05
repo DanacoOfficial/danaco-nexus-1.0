@@ -13,7 +13,7 @@
 
 ## Cel
 Argumenty GN adresów usług Nexus wkompilowanych w przeglądarkę (produkcja, prefiks `/nexus-one2/{konto,sync,update}`). Prefiks pozostaje, bo jest zapisany w wydanych przeglądarkach
-([Stos etapu i wydania](../../../../deploy/nexus-one/deploy/stos/README.md)).
+([Stos etapu i wydania](../../../../tools/nexus-one-stack/deploy/stos/README.md)).
 
 ## Kto korzysta
 Budowa przeglądarki i `scripts/build.sh`.

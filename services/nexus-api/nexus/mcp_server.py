@@ -27,22 +27,25 @@ import mcp_types as types
 from mcp.server.lowlevel import Server
 from mcp.server.stdio import stdio_server
 
-from nexus import __version__, audyt, programy_serwera, slady, wizerunek
-from nexus.agent.przestrzenie import ZMIENNA_ZAKRESY_KLUCZA
-from nexus.api import zakresy
+from nexus import __version__, slady
+from nexus import audit as audyt
+from nexus import likeness as wizerunek
+from nexus import programs_server as programy_serwera
+from nexus.agent.spaces import ZMIENNA_ZAKRESY_KLUCZA
+from nexus.api import scopes as zakresy
 from nexus.config import get_settings
+from nexus.creative.browser import przegladarka
 from nexus.db import ADMIN_OWNER, Conversation, Database, RunEvent
 from nexus.events import EventBus
+from nexus.events_sse import sprawdz_typ_zdarzenia
 from nexus.file_service import FileService
 from nexus.incognito import ODMOWA_WIEDZY, zapis_do_wiedzy
 from nexus.logging_setup import configure_logging, ustaw_kontekst
-from nexus.platnosci import publikacja
-from nexus.pula_polaczen import ROLA_MCP, parametry_puli
+from nexus.payments import publishing as publikacja
+from nexus.pool_connections import ROLA_MCP, parametry_puli
 from nexus.storage import create_storage
 from nexus.tools import registry
 from nexus.tools.base import ToolCancelled, ToolContext, ToolError
-from nexus.tworczy.przegladarka import przegladarka
-from nexus.zdarzenia_sse import sprawdz_typ_zdarzenia
 
 logger = logging.getLogger("nexus.mcp")
 

@@ -6,11 +6,11 @@
 import { useEffect, useState } from "react";
 import { api, type ConversationSummary } from "../../api";
 import { DownloadIcon, FileIcon, TrashIcon } from "../../components/icons";
-import { formatSize } from "../../runState";
+import { formatSize } from "../../run-state";
 import { Checkbox, Select } from "../../ui";
-import { describe } from "../_biuro/http";
-import { BackIcon, CopyIcon, FolderIcon, LockIcon } from "../_biuro/icons";
-import { buttonClass, copyText, ErrorBanner, Field, inputClass, Loading, Modal } from "../_biuro/ui";
+import { describe } from "../_office/http";
+import { BackIcon, CopyIcon, FolderIcon, LockIcon } from "../_office/icons";
+import { buttonClass, copyText, ErrorBanner, Field, inputClass, Loading, Modal } from "../_office/ui";
 import {
   breadcrumbs,
   cloudApi,

@@ -17,13 +17,13 @@
 |---|---|
 | **Tytuł** | Przejście na Chromium 156.0.8078.25 |
 | **Klasa dokumentu** | Specyfikacja docelowa |
-| **Status decyzji** | Zastąpiona 2026-11-15 przejściem na Chromium 157.0.8103.78 (pin w `przegladarka/CHROMIUM_VERSION`, [Raport konfliktów Chromium 157.0.8103.78](../../architecture/nexus-one/docs/wydania/chromium-157.0.8103.78-konflikty.md)); dokument opisuje stan z 2026-10-12 |
+| **Status decyzji** | Zastąpiona 2026-11-15 przejściem na Chromium 157.0.8103.78 (pin w `przegladarka/CHROMIUM_VERSION`, [Raport konfliktów Chromium 157.0.8103.78](../../architecture/nexus-one/releases/chromium-157.0.8103.78-conflicts.md)); dokument opisuje stan z 2026-10-12 |
 | **Odbiorcy** | wydawca przeglądarki · deweloper · administrator serwera budującego |
 | **Przeznaczenie** | Ustala przypięcie Chromium 156.0.8078.25, wykaz łatek przeniesionych i sprawdzonych oraz listę tego, czego bez budowy nie sprawdzono. |
 | **Zakres** | wybór wersji, pin, zmiana polecenia `bump`, łatki przeniesione, łatki sprawdzone czytaniem kontekstu, poprawki interfejsu, elementy niesprawdzone |
 | **Poza zakresem** | procedura ogólna — [Procedura przejścia na nową wersję Chromium](0058-chromium-update-procedure.md) |
 | **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
-| **Dokumenty powiązane** | [Model nakładki na Chromium](0001-chromium-overlay-model.md) · [Procedura przejścia na nową wersję Chromium](0058-chromium-update-procedure.md) · [Stan weryfikacji](../../architecture/nexus-one/docs/validation/gates.md) · [Raport konfliktów Chromium 156.0.8078.25](../../architecture/nexus-one/docs/wydania/chromium-156.0.8078.25-konflikty.md) |
+| **Dokumenty powiązane** | [Model nakładki na Chromium](0001-chromium-overlay-model.md) · [Procedura przejścia na nową wersję Chromium](0058-chromium-update-procedure.md) · [Stan weryfikacji](../../architecture/nexus-one/validation/gates.md) · [Raport konfliktów Chromium 156.0.8078.25](../../architecture/nexus-one/releases/chromium-156.0.8078.25-conflicts.md) |
 | **Źródła normatywne** | `przegladarka/CHROMIUM_VERSION` · `przegladarka/CHROMIUM_REVISION` · `przegladarka/overrides/chrome/VERSION` · `przegladarka/patches/series` · `przegladarka/scripts/update-chromium.py` |
 | **Zasada nadrzędna** | Dokument historyczny: bieżący pin to 157.0.8103.78. Pin 156.0.8078.25 nie został potwierdzony budową. |
 
@@ -99,7 +99,7 @@ W 156 `BrowserWindowInterface::GetFeatures().side_panel_ui()` nie istnieje; zast
 
 | Element | Stan |
 |---|---|
-| Budowa | żadnego celu Chromium nie zbudowano, więc nie ma potwierdzenia, że łatki i nakładka kompilują się w 156; dryf interfejsów poza czytanymi miejscami (inne wywołania Chromium z `browser/`, `services/`, `app/`) wykaże dopiero budowa `linux-x64-testing`; [Stan weryfikacji](../../architecture/nexus-one/docs/validation/gates.md) opisuje to jako niepotwierdzone budową |
+| Budowa | żadnego celu Chromium nie zbudowano, więc nie ma potwierdzenia, że łatki i nakładka kompilują się w 156; dryf interfejsów poza czytanymi miejscami (inne wywołania Chromium z `browser/`, `services/`, `app/`) wykaże dopiero budowa `linux-x64-testing`; [Stan weryfikacji](../../architecture/nexus-one/validation/gates.md) opisuje to jako niepotwierdzone budową |
 | Android | stan `kMigrateAccountManagerDelegate` i `AccountManagerDelegate.java` bez zmian względem 154 (raport konfliktów) |
 | Protokół Sync | wykonane 2026-10-12: kopia `.proto` (`sync/apps/api/proto/chromium`, `REVISION` 156.0.8078.25) odświeżona z tagu 156.0.8078.25 i klasy TypeScript wygenerowane `buf generate`; zmiany względem 154: nowy plik `autofill_entity_suppression_specifics.proto`, nowe pola opcjonalne (`context_token`, `pass_view_url`, `issue_time_unix_epoch_micros`, `glic_experimental_triggering_capabilities`, `skill.enabled`), `autofill_offer` i `web_apk` w `EntitySpecifics` oznaczone `deprecated` (`web_apk` jako `EmptySpecifics`); serwer Sync nie używa żadnego z usuniętych kształtów (sprawdzono przeszukaniem kodu), `tsc` serwera bez błędów; testów nie uruchomiono |
 | Dokumenty badań | `docs/research/*` opisują drzewo 154.0.8037.57 zainstalowane na serwerze (`tools/check-chromium-paths.py` czyta to drzewo); odświeżyć po instalacji drzewa 156 (`chromium-drzewo --wersja 156.0.8078.25`) |

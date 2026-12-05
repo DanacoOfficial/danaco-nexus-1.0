@@ -1,0 +1,40 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
+# Signs in with the test account of the development stack: NEXUS_E2E_EMAIL and NEXUS_E2E_PASSWORD (maestro test -e ...).
+# The login page of Nexus Home opens in the system browser; Maestro drives it like any other screen.
+appId: pl.danacocore.nexusmail
+---
+# A clean browser: no tab of an earlier flow and no Home session of another account (registration.yaml signs one in).
+- clearState: com.android.chrome
+- launchApp:
+    clearState: true
+# A cold start after clearing the app may take longer than the wait of tapOn.
+- extendedWaitUntil:
+    visible: 'Utwórz konto Nexus'
+    timeout: 45000
+# The heading of the screen has the text of the button; the button is the second match.
+- tapOn:
+    text: 'Zaloguj się kontem Nexus'
+    index: 1
+# The first start of Chrome on a fresh device asks about a Google account.
+- tapOn:
+    text: 'Używaj bez konta'
+    optional: true
+# Signed in at Nexus Home already (the browser keeps its session), the app gets the mailbox without the form.
+- extendedWaitUntil:
+    visible: 'Adres e-mail|Napisz wiadomość'
+    timeout: 30000
+- runFlow:
+    when:
+      visible: 'Adres e-mail'
+    commands:
+      - tapOn: 'Adres e-mail'
+      - inputText: ${NEXUS_E2E_EMAIL}
+      - tapOn: 'Hasło'
+      - inputText: ${NEXUS_E2E_PASSWORD}
+      # The page has the heading and the button "Zaloguj się"; Enter sends the form.
+      - pressKey: Enter
+- extendedWaitUntil:
+    visible: 'Napisz wiadomość'
+    timeout: 60000

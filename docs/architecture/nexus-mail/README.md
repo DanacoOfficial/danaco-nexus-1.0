@@ -18,22 +18,21 @@ Zespół Nexus Mail (programiści i agenci), Operator oraz kontrola wydań Nexus
 |---|---|---|---|
 | `README.md` | ten opis | zespół (git) | tak |
 | `adr/` | rejestr decyzji architektonicznych (ADR) | zespół (git) | tak |
-| `architektura/` | architektura: składniki, model danych, diagramy | zespół (git) | tak |
-| `badania/` | badania: konkurencja i standardy | zespół (git) | tak |
-| `bezpieczenstwo/` | bezpieczeństwo: raport, model zagrożeń, macierz ASVS, skany | zespół (git) | tak |
+| `architecture/` | architektura: składniki, model danych, diagramy | zespół (git) | tak |
+| `research/` | badania: konkurencja i standardy | zespół (git) | tak |
+| `security/` | bezpieczeństwo: raport, model zagrożeń, macierz ASVS, skany | zespół (git) | tak |
 | `marka/` | księga znaku (plansze, PDF) i portfolio makiet użycia | zespół (git) | tak |
-| `system-projektowy/` | system projektowy Nexus Mail | zespół (git) | tak |
+| `design-system/` | system projektowy Nexus Mail | zespół (git) | tak |
 | `wydajnosc/` | raport wydajności i pomiary | zespół (git) | tak |
 | `api.md` | API Nexus Mail | zespół (git) | tak |
 | `blokady.md` | rejestr blokad zewnętrznych | zespół (git) | tak |
 | `deployment.md` | wdrożenie Nexus Mail | zespół (git) | tak |
 | `dr.md` | powrót wersji i skutki braku kopii zapasowych | zespół (git) | tak |
-| `instalacja-od-zera.md` | instalacja od zera na maszynie deweloperskiej | zespół (git) | tak |
+| `installation-from-zero.md` | instalacja od zera na maszynie deweloperskiej | zespół (git) | tak |
 | `operations.md` | runbook operacyjny | zespół (git) | tak |
 | `prd.md` | wymagania produktowe | zespół (git) | tak |
-| `testy-e2e.md` | testy end-to-end | zespół (git) | tak |
+| `tests-e2e.md` | testy end-to-end | zespół (git) | tak |
 | `ux.md` | interfejs użytkownika Nexus Mail | zespół (git) | tak |
-| `zlecenie.md` | zlecenie Nexus Mail, treść źródłowa z notami późniejszych decyzji | zespół (git) | tak |
 
 ## Sprzątanie
 

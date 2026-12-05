@@ -16,10 +16,10 @@ Zespół Nexusa i kontrola wydań.
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | ten opis | zespół (git) | tak |
-| `kontrola/` | kontrole wydań: dryf node_modules, komentarze z historią | zespół (git) | tak |
-| `poczta/` | generator szablonów korespondencji i wysyłka próbna | zespół (git) | tak |
-| `pomiar/` | pomiar kosztu koszyka zadań wzorcowych | zespół (git) | tak |
-| `zdarzenia-sse/` | schemat zdarzeń SSE i generator typów dla serwera, WWW i Androida | zespół (git) | tak |
+| `check/` | kontrole wydań: dryf node_modules, komentarze z historią | zespół (git) | tak |
+| `mail/` | generator szablonów korespondencji i wysyłka próbna | zespół (git) | tak |
+| `measurement/` | pomiar kosztu koszyka zadań wzorcowych | zespół (git) | tak |
+| `events-sse/` | schemat zdarzeń SSE i generator typów dla serwera, WWW i Androida | zespół (git) | tak |
 
 ## Sprzątanie
 

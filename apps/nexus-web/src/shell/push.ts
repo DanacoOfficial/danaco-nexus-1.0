@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 // Powiadomienia Web Push o zakończonych zadaniach: subskrypcja tej przeglądarki.
 
-import { startApi } from "./startApi";
+import { startApi } from "./start-api";
 
 export type PushStatus = "unsupported" | "server-off" | "denied" | "off" | "on";
 

@@ -4,7 +4,7 @@
 """Powiadomienia Web Push: klucz publiczny VAPID, subskrypcje przeglądarek, powiadomienie próbne.
 
 Przy starcie API (lifespan routera) powstaje klucz VAPID. Powiadomienia o zakończonych zadaniach
-rozsyła osobny proces (``nexus.proces_powiadomien``), więc API nie słucha żadnego kanału.
+rozsyła osobny proces (``nexus.process_notifications``), więc API nie słucha żadnego kanału.
 """
 
 from __future__ import annotations

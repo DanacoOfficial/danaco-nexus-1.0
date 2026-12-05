@@ -54,7 +54,7 @@ describe('settings page', () => {
     await until(() => textOf(element).includes('@nexus.mail.pl'));
     click(button(element, 'Create account'));
     await until(() => bridge.opened.length === 1);
-    expect(bridge.opened).toEqual(['https://nexus.test/zaloz-konto']);
+    expect(bridge.opened).toEqual(['https://nexus.test/create-account']);
   });
 
   it('names the organisation whose policies apply', async () => {

@@ -17,7 +17,7 @@ CODE_ROOT = Path(__file__).resolve().parents[3]
 #: Klient webowy: źródła w repozytorium, zbudowany interfejs (``dist``) w wydaniu.
 WEB_APP_DIR = CODE_ROOT / "apps" / "nexus-web"
 #: Skrypty i pliki wdrożeniowe aplikacji Nexus.
-DEPLOY_DIR = CODE_ROOT / "deploy" / "nexus"
+TOOLS_DIR = CODE_ROOT / "tools" / "nexus"
 #: Dokumentacja produktu (treści startowe portalu, opisy modułów).
 DOCS_DIR = CODE_ROOT / "docs" / "architecture" / "nexus"
 #: Nowości dla klienta (plik Markdown).

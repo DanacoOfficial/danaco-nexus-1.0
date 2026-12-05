@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan i płatności — Danaco Nexus</title>
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon-32.svg">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/page.css">
+<link rel="stylesheet" href="/css/account.css">
+<link rel="stylesheet" href="/css/pricing.css">
+<script type="module" src="/js/plans.js"></script>
+</head>
+<body>
+<a class="pomin" href="#tresc">Przejdź do treści</a>
+
+<header class="naglowek">
+  <div class="kontener naglowek__wnetrze">
+    <a class="naglowek__logo" href="/" aria-label="Danaco Nexus — strona główna"><img src="/assets/logo-horizontal-on-light.svg" alt="Danaco Nexus" width="152" height="24"></a>
+    <div class="naglowek__akcje naglowek__akcje--prawo">
+      <a class="przycisk przycisk--drugi przycisk--maly" href="/account">Twoje konto</a>
+    </div>
+  </div>
+</header>
+
+<main id="tresc" class="panel">
+  <div class="kontener">
+    <p class="stan-strony" role="status" data-ladowanie>Wczytuję plan…</p>
+    <noscript><p class="komunikat">Ta strona wymaga włączonego JavaScriptu.</p></noscript>
+
+    <div class="formularz panel__blad" data-blad-wczytania hidden>
+      <h1>Nie udało się wczytać planu</h1>
+      <p class="komunikat" role="alert" data-komunikat-wczytania></p>
+      <button class="przycisk przycisk--glowny" type="button" data-ponow>Spróbuj ponownie</button>
+    </div>
+
+    <!-- Wynik powrotu ze Stripe poza panelem: widać go i słychać także, gdy plan nie wczyta się. -->
+    <p class="komunikat komunikat--sukces" role="status" data-wynik-powrotu></p>
+    <p class="komunikat" role="alert" data-blad-powrotu></p>
+
+    <div data-panel hidden>
+      <h1 class="panel__tytul">Plan i płatności</h1>
+
+      <div class="panel__sekcje panel__sekcje--pelne">
+        <section class="karta" id="obecny" aria-labelledby="obecny-tytul">
+          <h2 id="obecny-tytul">Twój plan</h2>
+          <dl class="dane">
+            <div><dt>Plan</dt><dd data-nazwa-planu></dd></div>
+            <div data-wiersz-okresu hidden><dt data-etykieta-okresu>Opłacony do</dt><dd data-okres-do></dd></div>
+          </dl>
+          <div class="stan-planu" data-stan-planu hidden>
+            <strong data-stan-tytul></strong>
+            <p data-stan-komunikat></p>
+          </div>
+          <div class="wiersz-akcji" data-akcje-planu>
+            <a class="przycisk przycisk--glowny przycisk--maly" data-zaplac hidden>Zapłać fakturę</a>
+            <button class="przycisk przycisk--drugi przycisk--maly" type="button" data-portal hidden data-zajety="Otwieram…">Metoda płatności i rozliczenia</button>
+            <button class="przycisk-tekst" type="button" data-rezygnacja hidden data-zajety="Otwieram…">Zrezygnuj z planu</button>
+            <p class="komunikat" role="alert" data-blad-planu></p>
+          </div>
+        </section>
+
+        <section class="karta" id="zgody" aria-labelledby="zgody-tytul">
+          <h2 id="zgody-tytul">Zgody przy zakupie</h2>
+          <p class="tekst-pomocniczy">Zaznacz je raz. Obowiązują przy wyborze planu i przy przedłużeniu dostępu.</p>
+          <div class="cennik-zgody">
+            <label class="zgoda"><input type="checkbox" name="zgoda_regulamin" data-zgoda-regulamin aria-describedby="zgody-blad"><span>Akceptuję <a href="/terms" target="_blank" rel="noopener">regulamin</a> i <a href="/privacy" target="_blank" rel="noopener">politykę prywatności</a>.</span></label>
+            <label class="zgoda"><input type="checkbox" name="zgoda_natychmiastowe" data-zgoda-natychmiastowe aria-describedby="zgody-blad"><span>Żądam rozpoczęcia świadczenia usługi przed upływem terminu na odstąpienie od umowy i przyjmuję do wiadomości, że z chwilą pełnego wykonania usługi tracę prawo odstąpienia.</span></label>
+            <p class="komunikat" role="alert" id="zgody-blad" data-blad-zgod></p>
+          </div>
+        </section>
+
+        <section class="karta" id="dostep" aria-labelledby="dostep-tytul">
+          <h2 id="dostep-tytul">Wykorzystanie dostępu</h2>
+          <p class="tekst-pomocniczy" data-bez-asystenta hidden></p>
+          <div data-wykorzystanie>
+            <div class="pasek" role="meter" aria-labelledby="dostep-tytul" aria-valuemin="0" aria-valuemax="100" data-pasek>
+              <span class="pasek__wypelnienie" data-pasek-wypelnienie></span>
+            </div>
+            <p class="tekst-pomocniczy" data-stan-dostepu></p>
+          </div>
+          <div data-doladowanie hidden>
+            <h3>Dokup dostęp</h3>
+            <div class="wybor-kwoty" role="group" aria-label="Kwota doładowania" data-kwoty></div>
+            <p class="komunikat" role="alert" data-blad-doladowania></p>
+          </div>
+        </section>
+
+        <section class="karta" id="plany" aria-labelledby="plany-tytul" data-cennik>
+          <h2 id="plany-tytul">Zmień plan</h2>
+          <div class="cennik-okresy" role="radiogroup" aria-label="Okres rozliczenia">
+            <label><input type="radio" name="okres" value="miesiac" checked> Miesięcznie</label>
+            <label><input type="radio" name="okres" value="rok"> Rocznie</label>
+          </div>
+          <ul class="cennik-lista" data-cennik-lista></ul>
+          <p class="cennik-uwaga" data-cennik-uwaga></p>
+          <p class="komunikat" role="alert" data-blad-zakupu></p>
+
+          <form class="formularz formularz--w-karcie kupon" id="kupon-formularz" method="post" novalidate>
+            <div class="pole">
+              <label for="kupon-kod">Kod rabatowy <span class="opcjonalne">(opcjonalnie)</span></label>
+              <div class="pole__wiersz">
+                <input id="kupon-kod" name="kod" type="text" maxlength="64" autocomplete="off" aria-describedby="kupon-blad">
+                <button class="przycisk przycisk--drugi przycisk--maly" type="submit" data-zajety="Sprawdzam…">Sprawdź</button>
+              </div>
+              <p class="blad" id="kupon-blad"></p>
+            </div>
+            <p class="komunikat" role="alert" data-blad-formularza></p>
+            <p class="komunikat komunikat--sukces" role="status" data-sukces-formularza></p>
+          </form>
+        </section>
+
+        <section class="karta" id="faktury" aria-labelledby="faktury-tytul">
+          <h2 id="faktury-tytul">Faktury</h2>
+          <p class="stan-listy" role="status" data-faktury-ladowanie>Wczytuję faktury…</p>
+          <p class="stan-listy" data-faktury-pusto hidden>Nie masz jeszcze faktur.</p>
+          <p class="komunikat" role="alert" data-faktury-blad></p>
+          <ul class="wiersze" data-faktury-lista hidden></ul>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+<script src="/_o.js" defer></script>
+</body>
+</html>

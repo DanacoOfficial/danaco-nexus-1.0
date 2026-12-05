@@ -17,7 +17,7 @@ import {
   postToParent,
   splitContext,
 } from "../shell/embed";
-import { displayTurn } from "../shell/turnDisplay";
+import { displayTurn } from "../shell/turn-display";
 
 const TOKEN = "nxd_" + "a".repeat(43);
 const PNG = "data:image/png;base64,iVBORw0KGgo=";

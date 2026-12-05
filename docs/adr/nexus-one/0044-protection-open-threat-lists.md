@@ -23,7 +23,7 @@
 | **Zakres** | źródła list, scalanie i wystawianie listy, zachowanie przeglądarki, ustawienia, Google Safe Browsing jako wybór użytkownika |
 | **Poza zakresem** | strona ostrzeżenia — [Wzorzec wizualny stron WebUI](0053-webui-visual-pattern.md); eksploatacja serwera — [Serwer aktualizacji Nexus One](../../../services/nexus-one-update-server/README.md) |
 | **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
-| **Dokumenty powiązane** | [Brak kluczy Google API i usług Google](0010-no-google-services.md) · [Decyzje właściciela z 30.09.2026](0040-owner-decisions-2026-09-30.md) · [Wzorzec wizualny stron WebUI](0053-webui-visual-pattern.md) · [Serwer aktualizacji Nexus One](../../../services/nexus-one-update-server/README.md) |
+| **Dokumenty powiązane** | [Brak kluczy Google API i usług Google](0010-no-google-services.md) · [Decyzje właściciela z 30.09.2026](0040-owner-decisions.md) · [Wzorzec wizualny stron WebUI](0053-webui-visual-pattern.md) · [Serwer aktualizacji Nexus One](../../../services/nexus-one-update-server/README.md) |
 | **Źródła normatywne** | `przegladarka/browser/protection/` · `przegladarka/browser/ui/protection/nexus_protection.cc` · `infrastruktura/update-server/src/` (`update-threats`, `GET /protection/hosts.txt`) |
 | **Zasada nadrzędna** | Żaden adres odwiedzanej strony nie opuszcza urządzenia; przeglądarka porównuje host z pobraną listą. |
 
@@ -40,7 +40,7 @@
 ## 1. Kontekst
 
 [Brak kluczy Google API i usług Google](0010-no-google-services.md) wyłącza Google Safe Browsing. Właściciel
-([Decyzje właściciela z 30.09.2026](0040-owner-decisions-2026-09-30.md)) zdecydował: domyślnie otwarte listy zagrożeń, Google
+([Decyzje właściciela z 30.09.2026](0040-owner-decisions.md)) zdecydował: domyślnie otwarte listy zagrożeń, Google
 Safe Browsing jako wybór użytkownika. Makieta okna pokazuje w pasku adresu stan „Ochrona aktywna”.
 
 ---

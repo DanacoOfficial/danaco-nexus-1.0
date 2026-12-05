@@ -14,7 +14,7 @@
 namespace nexus {
 
 // The browser as a public OIDC client of Danaco Nexus (ADR-0043, Nexus
-// contract docs/integracje/nexus-one.md): authorization code with PKCE S256.
+// contract docs/integrations/nexus-one.md): authorization code with PKCE S256.
 // Each platform is a client of its own: the desktop browser is
 // "nexus-one-desktop" and returns to "<issuer>/oauth/nexus-one/callback", the
 // Android app is "nexus-one-android" and returns to

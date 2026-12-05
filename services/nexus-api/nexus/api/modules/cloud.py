@@ -45,12 +45,12 @@ from nexus.api.files import (
     typ_nosnika,
     zajete_miejsce,
 )
-from nexus.chmura_konta import BladKontaChmury, KontoChmury, konto_wedlug_planu
+from nexus.cloud_accounts import BladKontaChmury, KontoChmury, konto_wedlug_planu
 from nexus.cloud_service import CloudError, CloudService, check_name, clean_path
 from nexus.config import Settings
 from nexus.db import ADMIN_OWNER, Conversation, Database, StoredFile
-from nexus.home.usluga import wymagaj_uslugi
-from nexus.platnosci.uprawnienia import Limity, komunikat_braku_miejsca, limity_uzytkownika
+from nexus.home.service import wymagaj_uslugi
+from nexus.payments.permissions import Limity, komunikat_braku_miejsca, limity_uzytkownika
 from nexus.storage import FileStorage, guess_mime, safe_filename
 
 _dziennik = logging.getLogger(__name__)

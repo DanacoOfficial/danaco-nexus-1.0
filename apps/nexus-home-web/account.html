@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twoje konto — Danaco Nexus</title>
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light">
+<link rel="icon" type="image/svg+xml" href="assets/favicon-32.svg">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="css/page.css">
+<link rel="stylesheet" href="css/account.css">
+<link rel="stylesheet" href="css/panel-account.css">
+<link rel="stylesheet" href="components/panel-family/panel-family.css">
+<link rel="stylesheet" href="components/panel-organization/panel-organization.css">
+<link rel="stylesheet" href="components/panel-data-sync/panel-data-sync.css">
+<link rel="stylesheet" href="components/panel-second-factor/panel-second-factor.css">
+<link rel="stylesheet" href="components/panel-access-keys/panel-access-keys.css">
+<link rel="stylesheet" href="components/panel-sessions/panel-sessions.css">
+<link rel="stylesheet" href="components/panel-connections/panel-connections.css">
+<link rel="stylesheet" href="components/panel-log/panel-log.css">
+<link rel="stylesheet" href="components/panel-saml/panel-saml.css">
+<script type="module" src="js/panel.js"></script>
+</head>
+<body>
+<a class="pomin" href="#tresc">Przejdź do treści</a>
+
+<header class="naglowek">
+  <div class="kontener naglowek__wnetrze">
+    <a class="naglowek__logo" href="/" aria-label="Danaco Nexus — strona główna"><img src="assets/logo-horizontal-on-light.svg" alt="Danaco Nexus" width="152" height="24"></a>
+    <div class="naglowek__akcje naglowek__akcje--prawo">
+      <button class="przycisk przycisk--drugi przycisk--maly" type="button" data-wyloguj hidden data-zajety="Wylogowuję…">Wyloguj się</button>
+    </div>
+  </div>
+</header>
+
+<main id="tresc" class="panel">
+  <div class="kontener">
+    <p class="stan-strony" role="status" data-ladowanie>Wczytuję konto…</p>
+    <noscript><p class="komunikat">Panel konta wymaga włączonego JavaScriptu.</p></noscript>
+
+    <div class="formularz panel__blad" data-blad-wczytania hidden>
+      <h1>Nie udało się wczytać konta</h1>
+      <p class="komunikat" role="alert" data-komunikat-wczytania></p>
+      <button class="przycisk przycisk--glowny" type="button" data-ponow>Spróbuj ponownie</button>
+    </div>
+
+    <div data-panel hidden>
+      <h1 class="panel__tytul">Twoje konto</h1>
+      <p class="panel__email" data-email></p>
+      <div class="panel__uklad">
+        <nav class="panel__nawigacja" aria-label="Sekcje konta">
+          <ul>
+            <li><a href="#profil">Profil</a></li>
+            <li><a href="#plan">Plan</a></li>
+            <li><a href="#bezpieczenstwo">Bezpieczeństwo</a></li>
+            <li><a href="#drugi-skladnik">Drugi składnik</a></li>
+            <li><a href="#klucze-dostepu">Klucze dostępu</a></li>
+            <li><a href="#sesje">Zalogowane przeglądarki</a></li>
+            <li><a href="#polaczenia">Konta zewnętrzne</a></li>
+            <li><a href="#dziennik">Dziennik bezpieczeństwa</a></li>
+            <li><a href="#aplikacje">Aplikacje</a></li>
+            <li><a href="#rodzina">Rodzina</a></li>
+            <li><a href="#organizacja">Organizacja</a></li>
+            <li><a href="#synchronizacja">Synchronizacja</a></li>
+            <li><a href="#dane">Twoje dane</a></li>
+          </ul>
+        </nav>
+
+        <div class="panel__sekcje">
+          <section class="karta" id="profil" aria-labelledby="profil-tytul">
+            <h2 id="profil-tytul">Profil</h2>
+            <form class="formularz formularz--w-karcie" id="profil-formularz" method="post" novalidate>
+              <div class="pole">
+                <label for="p-email">Adres e-mail</label>
+                <input id="p-email" type="email" readonly data-pole-email>
+                <p class="podpowiedz" data-adres-niepotwierdzony hidden>Adres niepotwierdzony. <button class="przycisk-tekst" type="button" data-wyslij-potwierdzenie>Wyślij odsyłacz potwierdzający</button></p>
+                <p class="komunikat komunikat--sukces" role="status" data-potwierdzenie-sukces></p>
+                <p class="komunikat" role="alert" data-potwierdzenie-blad></p>
+              </div>
+              <div class="pole">
+                <label for="p-imie">Imię i nazwisko</label>
+                <input id="p-imie" name="name" type="text" autocomplete="name" maxlength="120">
+              </div>
+              <div class="pole">
+                <label for="p-firma">Firma <span class="opcjonalne">(opcjonalnie)</span></label>
+                <input id="p-firma" name="company" type="text" autocomplete="organization" maxlength="200">
+              </div>
+              <fieldset class="dane-nabywcy">
+                <legend>Dane do faktury</legend>
+                <p class="tekst-pomocniczy">Trafią na fakturę i do rozliczeń. Możesz je zostawić puste.</p>
+                <div class="pole">
+                  <label for="p-nip">NIP <span class="opcjonalne">(opcjonalnie)</span></label>
+                  <input id="p-nip" name="nip" type="text" inputmode="numeric" autocomplete="off" maxlength="30" aria-describedby="p-nip-podp">
+                  <p class="podpowiedz" id="p-nip-podp">Dziesięć cyfr, na przykład 5482734802.</p>
+                </div>
+                <div class="pole">
+                  <label for="p-adres">Ulica i numer</label>
+                  <input id="p-adres" name="adres_linia" type="text" autocomplete="address-line1" maxlength="200">
+                </div>
+                <div class="pole">
+                  <label for="p-kod">Kod pocztowy</label>
+                  <input id="p-kod" name="adres_kod_pocztowy" type="text" autocomplete="postal-code" maxlength="10" aria-describedby="p-kod-podp">
+                  <p class="podpowiedz" id="p-kod-podp">W postaci 00-000.</p>
+                </div>
+                <div class="pole">
+                  <label for="p-miasto">Miejscowość</label>
+                  <input id="p-miasto" name="adres_miasto" type="text" autocomplete="address-level2" maxlength="100">
+                </div>
+              </fieldset>
+              <p class="komunikat" role="alert" data-blad-formularza></p>
+              <p class="komunikat komunikat--sukces" role="status" data-sukces-formularza></p>
+              <button class="przycisk przycisk--glowny" type="submit" data-zajety="Zapisuję…">Zapisz zmiany</button>
+            </form>
+          </section>
+
+          <section class="karta" id="plan" aria-labelledby="plan-tytul">
+            <h2 id="plan-tytul">Plan</h2>
+            <div data-miejsce-planu>
+              <dl class="dane">
+                <div><dt>Obecny plan</dt><dd data-plan></dd></div>
+                <div><dt>Konto założone</dt><dd data-zalozone></dd></div>
+              </dl>
+              <div class="wiersz-akcji">
+                <a class="przycisk przycisk--glowny przycisk--maly" href="/account/plans">Plan i płatności</a>
+              </div>
+            </div>
+          </section>
+
+          <section class="karta" id="bezpieczenstwo" aria-labelledby="bezpieczenstwo-tytul">
+            <h2 id="bezpieczenstwo-tytul">Bezpieczeństwo</h2>
+            <p class="komunikat" role="alert" data-haslo-poczatkowe hidden>To konto ma hasło początkowe. Ustaw własne hasło poniżej, żeby korzystać z pozostałych funkcji konta i z aplikacji.</p>
+
+            <h3>Zmiana hasła</h3>
+            <form class="formularz formularz--w-karcie" id="haslo-formularz" method="post" novalidate>
+              <div class="pole">
+                <label for="h-obecne">Obecne hasło</label>
+                <input id="h-obecne" name="obecne" type="password" autocomplete="current-password" required aria-describedby="h-obecne-blad">
+                <p class="blad" id="h-obecne-blad"></p>
+              </div>
+              <div class="pole">
+                <label for="h-nowe">Nowe hasło</label>
+                <div class="pole__wiersz">
+                  <input id="h-nowe" name="nowe" type="password" autocomplete="new-password" required minlength="12" aria-describedby="h-nowe-podp h-nowe-blad">
+                  <button class="pokaz" type="button" aria-pressed="false" aria-controls="h-nowe" data-pokaz>Pokaż</button>
+                </div>
+                <p class="podpowiedz" id="h-nowe-podp">Co najmniej 12 znaków.</p>
+                <p class="blad" id="h-nowe-blad"></p>
+              </div>
+              <label class="zgoda"><input type="checkbox" name="wszedzie"><span>Wyloguj mnie ze wszystkich urządzeń i aplikacji</span></label>
+              <p class="komunikat" role="alert" data-blad-formularza></p>
+              <p class="komunikat komunikat--sukces" role="status" data-sukces-formularza></p>
+              <button class="przycisk przycisk--glowny" type="submit" data-zajety="Zmieniam hasło…">Zmień hasło</button>
+            </form>
+
+            <h3>Zmiana adresu e-mail</h3>
+            <form class="formularz formularz--w-karcie" id="adres-formularz" method="post" novalidate>
+              <p class="tekst-pomocniczy">Wyślemy odsyłacz na nowy adres, a na obecny — powiadomienie. Adres zmieni się po potwierdzeniu, a wszystkie sesje i aplikacje trzeba będzie zalogować od nowa.</p>
+              <div class="pole">
+                <label for="a-nowy">Nowy adres e-mail</label>
+                <input id="a-nowy" name="nowy_email" type="email" autocomplete="email" required aria-describedby="a-nowy-blad">
+                <p class="blad" id="a-nowy-blad"></p>
+              </div>
+              <div class="pole">
+                <label for="a-haslo">Hasło</label>
+                <input id="a-haslo" name="haslo" type="password" autocomplete="current-password" required aria-describedby="a-haslo-blad">
+                <p class="blad" id="a-haslo-blad"></p>
+              </div>
+              <p class="komunikat" role="alert" data-blad-formularza></p>
+              <p class="komunikat komunikat--sukces" role="status" data-sukces-formularza></p>
+              <button class="przycisk przycisk--glowny" type="submit" data-zajety="Wysyłam…">Zmień adres</button>
+            </form>
+
+            <h3 id="urzadzenia-tytul" tabindex="-1">Zalogowane aplikacje</h3>
+            <div data-urzadzenia>
+              <p class="stan-listy" role="status" data-urzadzenia-ladowanie>Wczytuję listę…</p>
+              <div data-urzadzenia-blad hidden>
+                <p class="komunikat" role="alert" data-urzadzenia-komunikat></p>
+                <button class="przycisk przycisk--drugi przycisk--maly" type="button" data-urzadzenia-ponow>Spróbuj ponownie</button>
+              </div>
+              <p class="stan-listy" data-urzadzenia-pusto hidden>Żadna aplikacja nie jest teraz zalogowana tym kontem.</p>
+              <ul class="wiersze" data-urzadzenia-lista hidden></ul>
+              <p class="komunikat komunikat--sukces" role="status" data-urzadzenia-sukces></p>
+              <p class="komunikat" role="alert" data-urzadzenia-blad-akcji></p>
+            </div>
+
+            <h3>Wylogowanie</h3>
+            <div class="wiersz-akcji">
+              <button class="przycisk przycisk--drugi" type="button" data-wyloguj data-zajety="Wylogowuję…">Wyloguj się</button>
+              <p class="komunikat" role="alert" data-blad-wylogowania></p>
+            </div>
+
+            <h3>Usunięcie konta</h3>
+            <form class="formularz formularz--w-karcie" id="usuniecie-formularz" method="post" novalidate>
+              <p class="tekst-pomocniczy">Usunięcia nie da się cofnąć: znikną konto, logowania aplikacji oraz dane w Nexusie i Nexus One.</p>
+              <div class="pole">
+                <label for="u-haslo">Hasło</label>
+                <input id="u-haslo" name="haslo" type="password" autocomplete="current-password" required aria-describedby="u-haslo-blad">
+                <p class="blad" id="u-haslo-blad"></p>
+              </div>
+              <div class="pole">
+                <label for="u-slowo">Wpisz słowo USUWAM</label>
+                <input id="u-slowo" name="potwierdzenie" type="text" autocomplete="off" spellcheck="false" required pattern="[Uu][Ss][Uu][Ww][Aa][Mm]" aria-describedby="u-slowo-blad">
+                <p class="blad" id="u-slowo-blad"></p>
+              </div>
+              <p class="komunikat" role="alert" data-blad-formularza></p>
+              <button class="przycisk przycisk--usun" type="submit" data-zajety="Usuwam konto…">Usuń konto</button>
+            </form>
+          </section>
+
+          <section class="karta" id="drugi-skladnik" data-komponent="panel-second-factor"></section>
+          <section class="karta" id="klucze-dostepu" data-komponent="panel-access-keys"></section>
+          <section class="karta" id="sesje" data-komponent="panel-sessions"></section>
+          <section class="karta" id="polaczenia" data-komponent="panel-connections"></section>
+          <section class="karta" id="dziennik" data-komponent="panel-log"></section>
+          <section class="karta" id="saml" data-komponent="panel-saml" hidden></section>
+
+          <section class="karta" id="aplikacje" aria-labelledby="aplikacje-tytul">
+            <h2 id="aplikacje-tytul">Aplikacje</h2>
+            <p class="stan-listy" role="status" data-aplikacje-ladowanie>Wczytuję aplikacje…</p>
+            <div data-aplikacje-blad hidden>
+              <p class="komunikat" role="alert" data-aplikacje-komunikat></p>
+              <button class="przycisk przycisk--drugi przycisk--maly" type="button" data-aplikacje-ponow>Spróbuj ponownie</button>
+            </div>
+            <ul class="wiersze" data-aplikacje-lista hidden></ul>
+          </section>
+
+          <section class="karta" id="rodzina" data-komponent="panel-family"></section>
+          <section class="karta" id="organizacja" data-komponent="panel-organization"></section>
+          <section class="karta" id="synchronizacja" data-komponent="panel-data-sync"></section>
+
+          <section class="karta" id="dane" aria-labelledby="dane-tytul">
+            <h2 id="dane-tytul">Twoje dane</h2>
+            <p class="tekst-pomocniczy">Pobierz plik JSON z danymi konta, które przechowuje Nexus Home: profil, zgody z wersjami dokumentów, plan, faktury, zalogowane aplikacje i sesje. Dane prowadzone w samych aplikacjach pobierzesz w tych aplikacjach.</p>
+            <div class="wiersz-akcji">
+              <button class="przycisk przycisk--drugi" type="button" data-eksport>Pobierz dane konta</button>
+            </div>
+            <p class="tekst-pomocniczy">Zasady przetwarzania opisuje <a href="/privacy">polityka prywatności</a>. Pytania o dane możesz wysłać przez <a href="/contact">formularz kontaktowy</a>.</p>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+</body>
+</html>

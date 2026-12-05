@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
-import { podlaczMenu, pokazStanKonta } from "./menu-sesja.js";
-import { wczytajWykaz } from "./nexus-one-wykaz.js";
+import { podlaczMenu, pokazStanKonta } from "./menu-session.js";
+import { wczytajWykaz } from "./nexus-one-index.js";
 
 // Pierwsze wydanie: Windows x64 i Android; pozostałe systemy są „wkrótce” bez odnośników.
 const NAZWY_SYSTEMOW = { windows: "Windows", android: "Android" };

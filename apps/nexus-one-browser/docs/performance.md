@@ -20,9 +20,9 @@
 | **Odbiorcy** | autor wydań · deweloper przeglądarki |
 | **Przeznaczenie** | Opisuje metodę pomiaru zimnego startu, nowej karty i zużycia pamięci Nexus One oraz warunki wiarygodnego pomiaru. |
 | **Zakres** | cele pomiarowe, metoda, wymagania wiarygodnego pomiaru |
-| **Poza zakresem** | wyniki pomiarów — [Stan weryfikacji](../../../docs/architecture/nexus-one/docs/validation/gates.md) |
+| **Poza zakresem** | wyniki pomiarów — [Stan weryfikacji](../../../docs/architecture/nexus-one/validation/gates.md) |
 | **Dokument nadrzędny** | [Przeglądarka Nexus One](../README.md) |
-| **Dokumenty powiązane** | [Wymagania produktu](../../../docs/architecture/nexus-one/docs/architecture/prd.md) · [Stan weryfikacji](../../../docs/architecture/nexus-one/docs/validation/gates.md) · [Pakowanie przeglądarki](packaging.md) |
+| **Dokumenty powiązane** | [Wymagania produktu](../../../docs/architecture/nexus-one/architecture/prd.md) · [Stan weryfikacji](../../../docs/architecture/nexus-one/validation/gates.md) · [Pakowanie przeglądarki](packaging.md) |
 | **Źródła normatywne** | `przegladarka/webui/smoke/measure-performance.mjs` |
 | **Zasada nadrzędna** | Pomiar porównuje przeglądarki tym samym skryptem, na wariancie wydaniowym i na maszynie bez innych obciążeń. |
 
@@ -38,7 +38,7 @@
 
 ## 1. Cele
 
-Z wymagań produktu ([Wymagania produktu](../../../docs/architecture/nexus-one/docs/architecture/prd.md)): zimny start poniżej 2 s, nowa karta poniżej 300 ms, zużycie pamięci porównywalne z Microsoft Edge.
+Z wymagań produktu ([Wymagania produktu](../../../docs/architecture/nexus-one/architecture/prd.md)): zimny start poniżej 2 s, nowa karta poniżej 300 ms, zużycie pamięci porównywalne z Microsoft Edge.
 
 ---
 

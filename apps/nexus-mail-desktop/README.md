@@ -94,8 +94,8 @@ cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
 pnpm run build:linux              # pakiety deb i AppImage w src-tauri/target/release/bundle/
 ```
 
-Ikony pakietów (ICO, ICNS, PNG i kafle Windows) i znak do interfejsu pochodzą z zatwierdzonego zestawu `wysylka-glebia`
-(`packages/nexus-mail-brand/zasoby/`): `pnpm run icons` kopiuje je do `src-tauri/icons` i `src/brand`, a kopie nie wchodzą do gita.
+Ikony pakietów (ICO, ICNS, PNG i kafle Windows) i znak do interfejsu pochodzą z zatwierdzonego zestawu `dispatch-depth`
+(`packages/nexus-mail-brand/assets/`): `pnpm run icons` kopiuje je do `src-tauri/icons` i `src/brand`, a kopie nie wchodzą do gita.
 Znak widać na ekranie startowym (`components/splash`), na ekranie logowania i w ustawieniach, w dziale „O aplikacji”
 (`components/about-panel`: logo poziome 32 px, wersja, producent, prawa).
 
@@ -144,7 +144,7 @@ Podpisy kodu są przygotowane, ale bez certyfikatów pakiety zostają niepodpisa
 Testy jednostkowe: `pnpm exec vitest run --project unit apps/nexus-mail-desktop` z katalogu monorepo.
 
 Testy E2E (`e2e/`, WebdriverIO przez `tauri-driver`): `launch.e2e.ts` sprawdza okno, ekran logowania, motyw, język i jedną
-instancję przy `mailto:`; `mailbox.e2e.ts`, `nowe-funkcje.e2e.ts` i `poczta-desktop.e2e.ts` (skróty i ich pomoc, tożsamości,
+instancję przy `mailto:`; `mailbox.e2e.ts`, `new-features.e2e.ts` i `mail-desktop.e2e.ts` (skróty i ich pomoc, tożsamości,
 szablony, kontakty, notatki, widoki kalendarza i zadań, zadania asystenta) wymagają stosu deweloperskiego i tokenów w
 `NEXUS_E2E_TOKENS` (wpisują je do pęku kluczy przed startem). Uruchomienie: `pnpm run test:e2e` po `pnpm run build:e2e` (budowa z uprawnieniami stosu deweloperskiego z `src-tauri/tauri.dev.conf.json`; wydanie ich nie ma), na maszynie z
 `WebKitWebDriver` i `tauri-driver`, bez ekranu pod `xvfb-run`. Zmienne przebiegu: `NEXUS_E2E_APPLICATION` (ścieżka

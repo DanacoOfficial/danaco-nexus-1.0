@@ -23,7 +23,7 @@
 | **Zakres** | cechy wspólne rodziny znaków, kierunki, ocena, decyzja i jej skutki |
 | **Poza zakresem** | obecny znak i paleta Nexus One — [Strona startowa z rozmową z Nexus i pasek narzędzi Nexus](0042-start-page-and-toolbar-design.md) |
 | **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
-| **Dokumenty powiązane** | [Kierunek znaku „Ciągła N”](0017-logo-direction.md) · [Strona startowa z rozmową z Nexus i pasek narzędzi Nexus](0042-start-page-and-toolbar-design.md) · [Marka](../../architecture/nexus-one/design-system/design-system/brand.md) |
+| **Dokumenty powiązane** | [Kierunek znaku „Ciągła N”](0017-logo-direction.md) · [Strona startowa z rozmową z Nexus i pasek narzędzi Nexus](0042-start-page-and-toolbar-design.md) · [Marka](../../architecture/nexus-one/design-system/brand.md) |
 | **Źródła normatywne** | `system-projektowy/packages/brand/src/draw.ts` · `system-projektowy/packages/brand/src/logo/` · specyfikacja znaku Danaco Nexus w repozytorium Nexus (`marka/logo/LOGO_CONCEPTS.md`) |
 | **Zasada nadrzędna** | Gradient Aurora jest kolorem wyłącznie znaku Nexusa; inne aplikacje rodziny mają własne gradienty. |
 

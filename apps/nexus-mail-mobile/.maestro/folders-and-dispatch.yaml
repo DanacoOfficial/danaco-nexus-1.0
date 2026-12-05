@@ -1,0 +1,28 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
+appId: pl.danacocore.nexusmail
+name: Zarządzanie folderami, pomoc składni wyszukiwania i wysyłka o wybranej godzinie
+tags: [konto]
+---
+- runFlow:
+    file: subflows/login.yaml
+# Folder management lives in the folder list of the header.
+- tapOn: 'Foldery'
+- tapOn: 'Zarządzaj folderami'
+- assertVisible: 'Nowy folder'
+- back
+- runFlow:
+    when:
+      visible: 'Zarządzaj folderami'
+    commands:
+      - back
+- tapOn: 'Szukaj'
+- tapOn: 'Składnia wyszukiwania'
+- assertVisible: '.*label:.*'
+# The button of a new message floats over the search; "back" here would leave the app.
+- tapOn: 'Napisz wiadomość'
+- assertVisible: 'Wyślij później'
+- assertVisible: 'Pomóż napisać'
+- assertVisible: 'Popraw'
+- assertVisible: 'Skróć'

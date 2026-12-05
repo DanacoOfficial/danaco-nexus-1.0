@@ -28,8 +28,8 @@ zmienne środowiska opisane w `.env.example`.
 | `tests/` | testy przekrojowe: `contract/` (zgodność z umowami), `e2e/` (end-to-end), testy klientów i serwera Nexus Mail |
 | `docs/` | `architecture/` (opisy składników), `adr/` (decyzje), `runbooks/`, `changelog/` (historia składników), `release-notes/` |
 | `design/` | `brand/` (znak i identyfikacja), `mockups/` (makiety i podstrona produktu) |
-| `deploy/` | pliki wdrożeniowe niezależne od serwera i przepis wydań `release.conf` (opis: `deploy/README.md`) |
-| `tools/` | narzędzia: `run-tests.sh`, `secret-scan.sh`, konfiguracje narzędzi obszaru pnpm (`workspace-config/`) |
+| `deploy/` | przepis wydań `release.conf` i skrypty kroków `steps/build-<element>`, `steps/activate-<element>` (opis: `deploy/README.md`) |
+| `tools/` | narzędzia deweloperskie i generatory: `run-tests.sh`, `secret-scan.sh`, `workspace-config/`, `nexus/` (konfiguracja CLI agenta, SEO, kontrola wydań klientów), `nexus-home/`, `nexus-mail-stack/`, `nexus-mail-server/`, `nexus-one-stack/` |
 
 ## Wymagania
 - Python 3.13 i `uv`; Node.js 24 z `corepack` (pnpm 12.4.2) i `npm`;
@@ -42,7 +42,7 @@ zmienne środowiska opisane w `.env.example`.
 git config core.hooksPath .githooks     # hooki pre-commit i pre-push
 cp .env.example .env                    # uzupełnij zmienne zasobów hosta potrzebne składnikowi
 pnpm install --frozen-lockfile          # składniki Nexus Mail i Nexus One (obszar pnpm)
-bash tools/run-tests.sh fast            # analiza statyczna, sekrety, testy skryptów wydań
+bash tools/run-tests.sh fast            # analiza statyczna i kontrola sekretów
 bash tools/run-tests.sh full            # dodatkowo testy wszystkich składników
 ```
 Polecenia budowy i testów pojedynczego składnika opisuje jego `README.md` (`apps/<nazwa>`, `services/<nazwa>`,

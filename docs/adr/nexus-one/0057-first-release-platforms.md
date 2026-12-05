@@ -23,7 +23,7 @@
 | **Zakres** | zakres pierwszego wydania, stan repozytorium dla Windows ARM64 i Linux arm64, warianty rozważone, decyzja, skutki dla skryptów wydań i katalogu pobierania |
 | **Poza zakresem** | AppImage — [Brak formatu AppImage](0052-no-appimage.md); macOS — [Budowa, podpis i notaryzacja na macOS](0056-macos-build-and-signing.md) |
 | **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
-| **Dokumenty powiązane** | [Decyzje właściciela z 30.09.2026](0040-owner-decisions-2026-09-30.md) · [Brak formatu AppImage](0052-no-appimage.md) · [Budowa Windows na serwerze Linux i maszyna testowa Windows](0039-windows-cross-build-and-test-machine.md) · Blokady |
+| **Dokumenty powiązane** | [Decyzje właściciela z 30.09.2026](0040-owner-decisions.md) · [Brak formatu AppImage](0052-no-appimage.md) · [Budowa Windows na serwerze Linux i maszyna testowa Windows](0039-windows-cross-build-and-test-machine.md) · Blokady |
 | **Źródła normatywne** | `przegladarka/build/args/win-arm64.gn` · `przegladarka/build/args/linux-arm64.gn` · `przegladarka/scripts/package-windows.sh` · `przegladarka/scripts/package.sh` · `infrastruktura/deploy/publish-windows.sh` · `infrastruktura/deploy/publish-packages.sh` |
 | **Zasada nadrzędna** | Pierwsze wydanie obejmuje Windows x64 i Android; kod i pakiety pozostałych platform zostają w repozytorium, ale nie są częścią pierwszego wydania. |
 
@@ -39,8 +39,8 @@
 
 ## 1. Kontekst
 
-[Wymagania produktu](../../architecture/nexus-one/docs/architecture/prd.md) wymieniają Windows x64 i ARM64, macOS x64 i arm64 oraz Linux x64. Decyzje właściciela z
-2026-09-30 ([Decyzje właściciela z 30.09.2026](0040-owner-decisions-2026-09-30.md)) wymieniają Linux, Windows, macOS i Android bez
+[Wymagania produktu](../../architecture/nexus-one/architecture/prd.md) wymieniają Windows x64 i ARM64, macOS x64 i arm64 oraz Linux x64. Decyzje właściciela z
+2026-09-30 ([Decyzje właściciela z 30.09.2026](0040-owner-decisions.md)) wymieniają Linux, Windows, macOS i Android bez
 architektur. W repozytorium są `win-arm64.gn` i `linux-arm64.gn`; formaty Linuksa określa
 [Brak formatu AppImage](0052-no-appimage.md).
 
@@ -78,8 +78,8 @@ Pierwsze wydanie obejmuje Windows x64 i Android (12.10.2026). Linux (x64 i arm64
 ## 5. Skutki dla wydań i stan opublikowanych pakietów
 
 - Skrypty `publish-packages.sh` (Linux), `package-macos.sh` i opis ARM zostają w kodzie bez zmian; nie są częścią pierwszego wydania i nie uruchamia się ich przy jego publikacji.
-- Wykaz pobrań dla strony produktu (`wydania.json`, `katalog-wydan.py strona`) obejmuje pliki Windows (`publish-windows.sh`) i Androida (`publish-android.sh`, [Publikacja pliku APK Androida na serwer i wpis w wykazie pobrań](0077-android-apk-publication.md)); wpisy Linux i macOS pojawią się dopiero z ich wydaniami, więc strona produktu na początku pokazuje pobieranie tylko dla Windows i Androida.
-- Android jest dystrybuowany przez Google Play (ścieżka wewnętrzna) i jako APK z serwera (Android — plan); opublikowanie wymaga zasobów z Blokady. Do wysyłki do Google Play jest `publish-play.sh`, a plik APK na serwer publikuje `publish-android.sh` (staging i production, wpis w wykazie pobrań przez `katalog-wydan.py strona`; napisane 2026-10-12, nieuruchomione).
+- Wykaz pobrań dla strony produktu (`wydania.json`, `catalog-releases.py strona`) obejmuje pliki Windows (`publish-windows.sh`) i Androida (`publish-android.sh`, [Publikacja pliku APK Androida na serwer i wpis w wykazie pobrań](0077-android-apk-publication.md)); wpisy Linux i macOS pojawią się dopiero z ich wydaniami, więc strona produktu na początku pokazuje pobieranie tylko dla Windows i Androida.
+- Android jest dystrybuowany przez Google Play (ścieżka wewnętrzna) i jako APK z serwera (Android — plan); opublikowanie wymaga zasobów z Blokady. Do wysyłki do Google Play jest `publish-play.sh`, a plik APK na serwer publikuje `publish-android.sh` (staging i production, wpis w wykazie pobrań przez `catalog-releases.py strona`; napisane 2026-10-12, nieuruchomione).
 - Stan na 12.10.2026: repozytorium apt i dnf Nexus One leży w katalogu `releases/nexus-one/repo` i do tego dnia było serwowane przez serwer aktualizacji pod `https://api.danaco-nexus.pl/nexus-one2/update/repo/` (odpowiedź 200 dla `nexus-one.repo`).
   Zawiera pakiety `.deb` 154.0.8037.57, 154.0.8037.1002 i 154.0.8037.1003 oraz `.rpm` 154.0.8037.1002 i 154.0.8037.1003, podpisane kluczem OpenPGP pakietów. Wydania 1004 i nowszego tam nie ma, a katalog wydań Omaha obu etapów jest pusty.
   Właściciel rozstrzygnął (pozycja 71, 12.10.2026), że repozytorium jest niedostępne publicznie do wydania Linuksa, a pakiety zostają na serwerze: serwer Caddy platformy odpowiada 404 na ścieżki Linuksa pod tym adresem, a `windows/`, `android/` i `wydania.json` zostają

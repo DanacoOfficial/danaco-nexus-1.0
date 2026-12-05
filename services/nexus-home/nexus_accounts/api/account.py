@@ -36,7 +36,7 @@ from nexus_accounts.two_factor import services as dwuetapowe
 from nexus_home import account_events
 from nexus_home.config import Settings
 from nexus_home.db import Database, utcnow
-from nexus_home.models.konta import PortalSession, PortalUser
+from nexus_home.models.accounts import PortalSession, PortalUser
 
 logger = logging.getLogger(__name__)
 
@@ -365,7 +365,7 @@ async def rejestracja(payload: Rejestracja, request: Request, response: Response
         # bezpłatnym, dopóki opłata nie wejdzie. Gdy rejestracja przyszła z aplikacji (``next`` wskazuje
         # ``/oauth/authorize`` albo aplikację), ``dalej`` zostaje tym adresem — logowanie aplikacji nie może
         # zgubić się po drodze — a płatność czeka w ``platnosc_url`` (ADR-0010, pkt 4).
-        adres_planow = f"/konto/plany?plan={plan_do_zakupu['plan']}&okres={plan_do_zakupu['okres']}"
+        adres_planow = f"/account/plans?plan={plan_do_zakupu['plan']}&okres={plan_do_zakupu['okres']}"
         dane["plan_do_zakupu"] = plan_do_zakupu
         dane["platnosc_url"] = f"{settings.public_url.rstrip('/')}{adres_planow}"
         if not dane["dalej"]:
@@ -432,7 +432,7 @@ async def logowanie(payload: Logowanie, request: Request, response: Response) ->
     dane["dalej"] = konta.bezpieczny_adres(payload.next, settings.powrot_dozwolone)
     if dane.get("haslo_do_zmiany"):
         # Konto startowe z hasłem początkowym: najpierw własne hasło (API konta odmawia do tej chwili).
-        dane["dalej"] = "/konto#bezpieczenstwo"
+        dane["dalej"] = "/account#bezpieczenstwo"
     return dane
 
 
@@ -793,14 +793,14 @@ async def eksport(request: Request, user: PortalUser = Depends(konta.wymagaj_kon
     )
 
 
-@router.post("/kontakt", status_code=status.HTTP_202_ACCEPTED)
+@router.post("/contact", status_code=status.HTTP_202_ACCEPTED)
 async def kontakt(payload: Kontakt, request: Request) -> dict[str, Any]:
     """Wiadomość z formularza kontaktowego do pomocy; odpowiedź przyjdzie na podany adres.
 
     Formularz jest publiczny, więc każda wiadomość liczy się do limitu adresu IP.
     """
     konta.sprawdz_naglowek(request)
-    licznik = _limit(request, "kontakt", KONTAKT_NA_ADRES)
+    licznik = _limit(request, "contact", KONTAKT_NA_ADRES)
     adres_ip = grupa_adresu(client_ip(request))
     await _sprawdz_limit(licznik, adres_ip)
     try:

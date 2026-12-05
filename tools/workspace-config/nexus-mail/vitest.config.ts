@@ -17,7 +17,7 @@ export default defineConfig({
       '@nexus-mail/bff': source('bff'),
       '@nexus-mail/i18n': source('i18n'),
       // The React bindings of `client-core` are a subpath export; it has to precede the package itself.
-      '@nexus-mail/client-core/react': fileURLToPath(new URL('../../../packages/client-core/src/react/index.ts', import.meta.url)),
+      '@nexus-mail/client-core/react': fileURLToPath(new URL('../../../packages/nexus-mail-client-core/src/react/index.ts', import.meta.url)),
       '@nexus-mail/client-core': source('client-core'),
     },
   },

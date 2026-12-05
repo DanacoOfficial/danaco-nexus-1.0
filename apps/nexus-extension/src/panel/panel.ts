@@ -14,13 +14,13 @@ import type {
   WynikWstawiania,
   Zakres,
   ZTresci,
-} from "../wspolne/komunikaty";
-import { TYP_PORTU } from "../wspolne/komunikaty";
-import { IKONY, logo } from "../wspolne/ikony";
-import { formularzPolaczenia } from "../wspolne/polaczenie";
-import { wczytaj, zapisz, type Ustawienia } from "../wspolne/ustawienia";
+} from "../common/messages";
+import { TYP_PORTU } from "../common/messages";
+import { IKONY, logo } from "../common/icons";
+import { formularzPolaczenia } from "../common/connection";
+import { wczytaj, zapisz, type Ustawienia } from "../common/settings";
 import { MostNexusa } from "./most";
-import { JEZYKI, polecenie, type Akcja } from "./polecenia";
+import { JEZYKI, polecenie, type Akcja } from "./commands";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const CZAS_GOTOWOSCI_MS = 20000;

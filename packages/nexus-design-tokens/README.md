@@ -20,9 +20,9 @@
 | **Odbiorcy** | projektant · deweloper warstwy klienckiej |
 | **Przeznaczenie** | Wyjaśnia, skąd pochodzi każda wartość wizualna Danaco Nexus i jak dostarczyć ją do aplikacji bez przepisywania wartości. |
 | **Zakres** | Pliki `*.json` w tym katalogu, generator `build.py`, wynik `dist/tokens.css`, konwencja nazw, zasady dodawania tokenów, mapowanie na `@theme` Tailwind CSS 4 |
-| **Poza zakresem** | Znaczenie i zasady użycia tokenów w interfejsie — [System projektowy](../../design/brand/nexus/design-system/DESIGN_SYSTEM.md); zużycie tokenów w komponentach — [Biblioteka komponentów](../../design/brand/nexus/ui-kit/COMPONENT_LIBRARY.md) |
-| **Dokument nadrzędny** | [System projektowy](../../design/brand/nexus/design-system/DESIGN_SYSTEM.md) |
-| **Dokumenty powiązane** | [Biblioteka komponentów](../../design/brand/nexus/ui-kit/COMPONENT_LIBRARY.md) |
+| **Poza zakresem** | Znaczenie i zasady użycia tokenów w interfejsie — [System projektowy](../../design/brand/nexus/design-system/design-system.md); zużycie tokenów w komponentach — [Biblioteka komponentów](../../design/brand/nexus/ui-kit/component-library.md) |
+| **Dokument nadrzędny** | [System projektowy](../../design/brand/nexus/design-system/design-system.md) |
+| **Dokumenty powiązane** | [Biblioteka komponentów](../../design/brand/nexus/ui-kit/component-library.md) |
 | **Źródła normatywne** | `design-tokens/*.json` (format W3C Design Tokens) · `frontend/src/styles.css` (nazwy ról semantycznych) |
 | **Zasada nadrzędna** | Wartość wizualna istnieje wyłącznie jako token w pliku JSON; `dist/tokens.css` i każda inna postać są wynikiem generatora, nie źródłem. |
 
@@ -96,7 +96,7 @@ design-tokens/*.json  ──python3 build.py──▶  dist/tokens.css  ──@i
 Zależności biegną wyłącznie w dół. Komponent odwołuje się do warstwy semantycznej
 (kolory) albo do skal bez znaczenia kolorystycznego (odstępy, promienie, typografia,
 czasy). Komponent nie odwołuje się do skali koloru bazowego. Wyjątki są nazwane
-w [Systemie projektowym](../../design/brand/nexus/design-system/DESIGN_SYSTEM.md) (dymek podpowiedzi,
+w [Systemie projektowym](../../design/brand/nexus/design-system/design-system.md) (dymek podpowiedzi,
 awatar użytkownika, uchwyt porównania przed i po).
 
 ### 2.1 Warstwa bazowa
@@ -130,7 +130,7 @@ Role kolorów noszą nazwy zgodne z `frontend/src/styles.css`. Motyw jasny siedz
 w `:root`, ciemny w `.dark` (klasa na `<html>`). Cienie mają osobne wartości dla motywów
 i trafiają do tych samych bloków (`--shadow-soft`, `--shadow-medium`, `--shadow-hard`,
 `--shadow-floating`, `--shadow-glass`, `--shadow-glow-ai`). Pełna tabela ról z wartościami
-i kontrastami: [System projektowy, sekcja „Kolory”](../../design/brand/nexus/design-system/DESIGN_SYSTEM.md#4-kolory).
+i kontrastami: [System projektowy, sekcja „Kolory”](../../design/brand/nexus/design-system/design-system.md#4-kolory).
 
 ```
 app side raised hover bubble code glass scrim                    ← powierzchnie
@@ -218,7 +218,7 @@ wielowarstwowe, style tekstu, a typ `object` (sprężyna) rozkłada na osobne zm
 | `object` | jedna zmienna na pole: `--{ścieżka}-{pole}` |
 
 Po każdej zmianie JSON: zbuduj, uruchom kontrolę kontrastu opisaną
-w [Systemie projektowym, sekcja „Tabela kontrastów”](../../design/brand/nexus/design-system/DESIGN_SYSTEM.md#44-tabela-kontrastów),
+w [Systemie projektowym, sekcja „Tabela kontrastów”](../../design/brand/nexus/design-system/design-system.md#44-tabela-kontrastów),
 przerenderuj makiety `marka/ui-kit/podglad/*.html`.
 
 ---
@@ -339,7 +339,7 @@ poniższych ról oraz doszły nowe tokeny.
 | Efekty (`effects.json`) | `opacity.*`, `blur.*`, `border.width.*`, `border.style.drop` |
 | Ruch — skala, kaskada, gest (`animation.json`) | `scale.press` 0,97 · `scale.press-strong` 0,94 · `scale.enter` 0,98 · `scale.pop` 0,6 · `scale.dot-min` 0,85 · `stagger.step` 80 ms · `stagger.max` 4 · `gesture.drawer-distance` 0,4 · `gesture.drawer-velocity` 500 px/s |
 | Sprężyna w CSS | `--spring-default-stiffness` 380 · `--spring-default-damping` 34 · `--spring-default-mass` 1 (generator emituje typ `object`) |
-| Ikony | `icon.stroke.at-md` 1,67 px — obrys ikony 20 px przy skalowaniu wektorowym, jak w `marka/ui-kit/ikony` |
+| Ikony | `icon.stroke.at-md` 1,67 px — obrys ikony 20 px przy skalowaniu wektorowym, jak w `marka/ui-kit/icons` |
 | Marka | `color.brand.logotype-secondary-on-light` → `neutral.500`, `color.brand.logotype-secondary-on-dark` → `neutral.400` — człon „danaco” logotypu |
 | Ruch (`animation.json`) | `delay.*` — opóźnienia i czasy życia: dymek podpowiedzi, szkielet, dymek powiadomienia, potwierdzenie „Skopiowano”, limit wczytywania |
 | Rozszerzenia | `$extensions.pl.danaco.oklch` przy każdym stopniu skal |
@@ -374,8 +374,8 @@ potrzeba wartości
 | Kryterium | Sposób sprawdzenia |
 |---|---|
 | `dist/tokens.css` odpowiada JSON | `python3 design-tokens/build.py` nie zmienia pliku w repozytorium |
-| Kontrast par semantycznych | tabela w [Systemie projektowym](../../design/brand/nexus/design-system/DESIGN_SYSTEM.md#44-tabela-kontrastów) bez pozycji „NIE” |
-| Brak wartości wpisanych na sztywno w makietach | `grep -E '#[0-9A-Fa-f]{6}' marka/ui-kit/podglad/podglad.css` zwraca zero wyników |
+| Kontrast par semantycznych | tabela w [Systemie projektowym](../../design/brand/nexus/design-system/design-system.md#44-tabela-kontrastów) bez pozycji „NIE” |
+| Brak wartości wpisanych na sztywno w makietach | `grep -E '#[0-9A-Fa-f]{6}' marka/ui-kit/preview/preview.css` zwraca zero wyników |
 | Nazwy ról zgodne z `styles.css` | każda rola z `styles.css` istnieje w `color.dark` i `color.light` |
 
 ---

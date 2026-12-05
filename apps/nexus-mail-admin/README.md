@@ -23,7 +23,7 @@
 | **Poza zakresem** | role i operacje po stronie `admin-api`, hasła i zasady logowania (Nexus Home), konta osobiste ([Account Center](../nexus-mail-account-center/README.md)) |
 | **Dokument nadrzędny** | Aplikacje klienckie |
 | **Dokumenty powiązane** | [Account Center](../nexus-mail-account-center/README.md) · [Pakiet design-system](../../packages/nexus-mail-design-system/README.md) · [Pakiet i18n](../../packages/nexus-mail-i18n/README.md) · [Pakiet brand](../../packages/nexus-mail-brand/README.md) |
-| **Źródła normatywne** | `aplikacja/apps/nexus-mail-admin/src/server/config.ts` · `aplikacja/apps/nexus-mail-admin/src/server/admin-proxy.ts` · `aplikacja/apps/nexus-mail-admin/src/proxy.ts` · [Role portalu administratora](../../docs/adr/nexus-mail/0025-panel-administratora-rbac.md) |
+| **Źródła normatywne** | `aplikacja/apps/nexus-mail-admin/src/server/config.ts` · `aplikacja/apps/nexus-mail-admin/src/server/admin-proxy.ts` · `aplikacja/apps/nexus-mail-admin/src/proxy.ts` · [Role portalu administratora](../../docs/adr/nexus-mail/0025-panel-admin-rbac.md) |
 | **Zasada nadrzędna** | Gdy opis w tym dokumencie i kod portalu różnią się, rozstrzyga kod portalu. |
 
 ## Spis treści
@@ -51,19 +51,19 @@ Administracja organizacji i platformy Nexus Mail:
 | Grupy i skrzynki współdzielone | zarządzanie |
 | Role | właściciel, administrator, helpdesk, audytor |
 | Poczta | kwarantanna, retencja, ślad wiadomości |
-| Audyt | audyt operacji organizacji, audyt usług i dziennik bezpieczeństwa serwera poczty (dwa ostatnie dla ról platformy), z filtrami i eksportem CSV ([decyzja: dziennik bezpieczeństwa w panelu](../../docs/adr/nexus-mail/0131-dziennik-bezpieczenstwa-w-panelu-administratora.md)) |
+| Audyt | audyt operacji organizacji, audyt usług i dziennik bezpieczeństwa serwera poczty (dwa ostatnie dla ról platformy), z filtrami i eksportem CSV ([decyzja: dziennik bezpieczeństwa w panelu](../../docs/adr/nexus-mail/0131-log-security-in-panel-admin.md)) |
 | Monitoring | kondycja, kolejka, certyfikaty, raporty DMARC i TLS-RPT |
 
 Osobiste konto i jego skrzynka `@nexus.mail.pl` powstają przy rejestracji w Nexus Home, więc portal
 ich nie zakłada
-([decyzja: konta osobiste w panelu administratora](../../docs/adr/nexus-mail/0106-panel-administratora-konta-osobiste-tylko-zarzadzanie.md)).
+([decyzja: konta osobiste w panelu administratora](../../docs/adr/nexus-mail/0106-panel-admin-accounts-personal-only-management.md)).
 Poczta nie ma limitów wysyłania, odbierania ani miejsca ustawianych w portalu, bo rozmiar wynika
 z planu konta
-([decyzja: panele bez limitów wysyłki, odbioru i przydziału](../../docs/adr/nexus-mail/0107-panele-bez-limitow-wysylki-odbioru-i-przydzialu.md)).
+([decyzja: panele bez limitów wysyłki, odbioru i przydziału](../../docs/adr/nexus-mail/0107-panels-without-limits-sending-acceptance-and-allocation.md)).
 Niezależne od planu ustawienie organizacji, które zostaje, to retencja poczty.
 
 Role rozstrzyga `admin-api`
-([decyzja: role portalu administratora](../../docs/adr/nexus-mail/0025-panel-administratora-rbac.md));
+([decyzja: role portalu administratora](../../docs/adr/nexus-mail/0025-panel-admin-rbac.md));
 portal pokazuje wszystkie sekcje i wyjaśnia odmowę. Hasła, drugi składnik i zasady logowania należą
 do Nexus Home.
 
@@ -113,7 +113,7 @@ Wartości z plików czyta `withFileSecrets`; sekretów nie wpisuje się do repoz
 | Proxy | przepuszcza wyłącznie wymienione metody i ścieżki, odrzuca żądania zmieniające dane z obcej witryny i dokłada token sesji; nie podejmuje decyzji o rolach |
 | Polityka treści | nonce i polityka CSP z `src/proxy.ts` |
 | Eksport CSV | neutralizuje komórki zaczynające się od znaku formuły |
-| Operacje nieodwracalne | wymagają potwierdzenia w oknie ([decyzja: potwierdzenia operacji nieodwracalnych](../../docs/adr/nexus-mail/0090-potwierdzenia-operacji-nieodwracalnych.md)) |
+| Operacje nieodwracalne | wymagają potwierdzenia w oknie ([decyzja: potwierdzenia operacji nieodwracalnych](../../docs/adr/nexus-mail/0090-confirmation-operations-irreversible.md)) |
 
 ---
 
@@ -127,7 +127,7 @@ pnpm --filter @nexus-mail/admin typecheck
 ```
 
 Zasoby znaku w aplikacjach web opisuje
-[decyzja: zasoby znaku w aplikacjach web](../../docs/adr/nexus-mail/0091-zasoby-znaku-w-aplikacjach-web.md).
+[decyzja: zasoby znaku w aplikacjach web](../../docs/adr/nexus-mail/0091-assets-mark-in-apps-web.md).
 Testy: `pnpm test` z korzenia monorepo.
 
 ---
@@ -156,7 +156,7 @@ repozytorium. Plików roboczych i kopii tu się nie zostawia.
 |---|---|
 | Konfiguracja opisana w rozdziale „Konfiguracja” odpowiada walidacji w kodzie | porównanie tabeli z `src/server/config.ts` |
 | Proxy przepuszcza wyłącznie trasy z listy dozwolonych | porównanie rozdziału „Trasy” z `src/server/admin-proxy.ts` |
-| Strony składają się z komponentów systemu projektowego ([decyzja: strony paneli z komponentów](../../docs/adr/nexus-mail/0132-strony-paneli-z-komponentow-systemu.md)) | przegląd `src`: brak `<button`, `<input`, `<select`, `<table` i klas ramek wpisanych wprost |
+| Strony składają się z komponentów systemu projektowego ([decyzja: strony paneli z komponentów](../../docs/adr/nexus-mail/0132-pages-panels-with-components-system.md)) | przegląd `src`: brak `<button`, `<input`, `<select`, `<table` i klas ramek wpisanych wprost |
 | Aplikacja się buduje | `pnpm --filter @nexus-mail/admin build` |
 | Typy są poprawne | `pnpm --filter @nexus-mail/admin typecheck` |
 | Testy przechodzą | `pnpm test` w korzeniu `aplikacja` |

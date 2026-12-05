@@ -23,50 +23,50 @@ NEXUS_HOME = Path(__file__).resolve().parents[1] / "nexus_home"
 # Program kont (P1 krok 4): moduły przeniesione z nexus_home, sprawdzane tą samą listą zakazów.
 NEXUS_ACCOUNTS = "../nexus_accounts"
 ZAKAZANE = (
-    "nexus_home.platnosci",
-    "nexus_home.lejek",
-    "nexus_home.plany_reczne",
-    "nexus_home.przeniesienie_planow",
-    "nexus_home.zachowanie_danych",
-    "nexus_home.rodzina_firma",
+    "nexus_home.payments",
+    "nexus_home.funnel",
+    "nexus_home.plans_manual",
+    "nexus_home.move_plans",
+    "nexus_home.behavior_data",
+    "nexus_home.family_company",
 )
 MODULY_KONT = (
     "account_events.py",
     "account_directory.py",
     "admin_actions.py",
     NEXUS_ACCOUNTS,
-    "models/konta.py",
+    "models/accounts.py",
     "models/oidc.py",
-    "models/zgody.py",
-    "models/logowanie_dwuetapowe.py",
-    "models/dziennik_bezpieczenstwa.py",
+    "models/consents.py",
+    "models/login_two_step.py",
+    "models/log_security.py",
     "models/sso.py",
-    "models/znane_urzadzenia.py",
-    "models/wylogowanie_zaplecza.py",
-    "models/zdarzenia_aplikacji.py",
+    "models/known_devices.py",
+    "models/logout_backoffice.py",
+    "models/events_app.py",
 )
 DO_ROZCIECIA: frozenset[str] = frozenset()
 MODULY_PLATNOSCI = (
     "platnosci",
-    "lejek.py",
-    "plany_reczne.py",
-    "przeniesienie_planow.py",
-    "zachowanie_danych.py",
-    "rodzina_firma.py",
+    "funnel.py",
+    "plans_manual.py",
+    "move_plans.py",
+    "behavior_data.py",
+    "family_company.py",
     "message_format.py",
 )
 ZAKAZANE_PLATNOSCIOM = (
-    "nexus_home.models.konta",
+    "nexus_home.models.accounts",
     "nexus_home.models.oidc",
-    "nexus_home.models.logowanie_dwuetapowe",
+    "nexus_home.models.login_two_step",
     "nexus_home.models.sso",
-    "nexus_home.models.zgody",
-    "nexus_home.models.zdarzenia_aplikacji",
+    "nexus_home.models.consents",
+    "nexus_home.models.events_app",
     "nexus_accounts",
 )
 MODULY_HOME = (
-    "dostep.py",
-    "aplikacje.py",
+    "access.py",
+    "apps.py",
     "api/dostep.py",
     "api/platnosci.py",
     "api/rodzina_firma.py",
@@ -120,7 +120,7 @@ def test_trasy_home_czytaja_konta_przez_katalog_kont(wpis: str) -> None:
 
 
 def test_platnosci_rejestruja_obsluge_zdarzen_konta() -> None:
-    import nexus_home.platnosci  # noqa: F401
+    import nexus_home.payments  # noqa: F401
     from nexus_home import account_events
 
     assert account_events._obslugi_usuniecia and account_events._obslugi_aktywacji
@@ -133,7 +133,7 @@ def test_platnosci_rejestruja_obsluge_zdarzen_konta() -> None:
 
 
 def test_rodzina_firma_rejestruje_odczyt_organizacji() -> None:
-    import nexus_home.rodzina_firma  # noqa: F401
+    import nexus_home.family_company  # noqa: F401
     from nexus_home import account_events
 
     assert "organizacja" in account_events._uslugi

@@ -24,7 +24,7 @@ from typing import Any
 
 import pytest
 from conftest import render_text_image, write_image
-from home_atrapa import AtrapaHome
+from home_mock import AtrapaHome
 from sqlalchemy import delete, select, update
 
 from nexus.agent.runner import (
@@ -91,7 +91,7 @@ async def prepare(
         # Tu sprawdzamy przebieg agenta, a nie piaskownicę: atrapa CLI jest skryptem
         # w katalogu tymczasowym i pisze obok siebie dziennik wywołań, więc w zamkniętej
         # przestrzeni montowań nie miałaby jak działać. Piaskownicę sprawdza
-        # `test_piaskownica.py`, a jej wpięcie w polecenie — `test_polecenie_cli_*` niżej.
+        # `test_sandbox.py`, a jej wpięcie w polecenie — `test_polecenie_cli_*` niżej.
         agent_piaskownica=False,
     )
     database = Database(url)
@@ -768,7 +768,7 @@ async def test_limit_czasu_liczony_od_pierwszego_startu(
 
 def test_polecenie_cli_jest_owiniete_w_piaskownice(tmp_path: Path) -> None:
     """Domyślnie proces CLI startuje w zamkniętej przestrzeni montowań, nie wprost."""
-    from nexus.agent import piaskownica
+    from nexus.agent import sandbox as piaskownica
 
     if not piaskownica.dostepna():
         pytest.skip("bwrap niedostępny")
@@ -785,7 +785,7 @@ def test_polecenie_cli_jest_owiniete_w_piaskownice(tmp_path: Path) -> None:
 
 def test_piaskownica_domyslnie_bez_sieci_hosta(tmp_path: Path) -> None:
     """KR-2: bez ``--share-net`` pętla zwrotna serwera (API, Qdrant, chmura) jest poza zasięgiem."""
-    from nexus.agent import piaskownica
+    from nexus.agent import sandbox as piaskownica
 
     domyslne = piaskownica.polecenie("bwrap", ["claude", "-p"], cwd=tmp_path, zapis=(tmp_path,))
     assert "--unshare-all" in domyslne and "--share-net" not in domyslne
@@ -795,7 +795,8 @@ def test_piaskownica_domyslnie_bez_sieci_hosta(tmp_path: Path) -> None:
 
 def test_lacze_daje_procesowi_proxy_zamiast_sieci_hosta(tmp_path: Path) -> None:
     """Jedna droga dla CLI, terminala Kod i run_program: katalog łącza, zmienne proxy, przekaźnik."""
-    from nexus.agent import piaskownica, proxy_sieci
+    from nexus.agent import proxy_network as proxy_sieci
+    from nexus.agent import sandbox as piaskownica
 
     with proxy_sieci.Lacze() as lacze:
         owiniete = piaskownica.polecenie(
@@ -851,7 +852,7 @@ def bwrap_nie_dziala(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterato
     Sprawność ``bwrap`` jest zapamiętana w procesie, więc pamięć czyścimy przed testem i po nim,
     póki atrapa stoi jeszcze w ``PATH`` — inaczej jej wynik widziałyby kolejne testy.
     """
-    from nexus.agent import piaskownica
+    from nexus.agent import sandbox as piaskownica
 
     katalog = tmp_path / "atrapa-bwrap"
     katalog.mkdir()
@@ -887,7 +888,7 @@ async def test_niedzialajacy_bwrap_konto_klienta_odmawia_pracy(
     widział kod Nexusa, cudze projekty i zapisy sesji wszystkich kont. Teraz zadanie kończy
     się czytelną odmową, zanim cokolwiek ruszy, i nie zdejmuje kredytów.
     """
-    from nexus.agent import piaskownica
+    from nexus.agent import sandbox as piaskownica
     from nexus.agent.runner import BrakPiaskownicy
 
     settings, database, conversation_id, run_id, _file_id, log = await prepare(tmp_path, monkeypatch, "text")
@@ -1081,7 +1082,7 @@ def test_nieoczekiwany_blad_nie_pokazuje_wnetrza_serwera() -> None:
     """
     import inspect
 
-    from nexus import proces_media
+    from nexus import process_media as proces_media
     from nexus.agent import runner as modul_runnera
 
     for zrodlo in (inspect.getsource(modul_runnera), inspect.getsource(proces_media)):

@@ -21,7 +21,7 @@ from nexus_accounts.mail import messages as wiadomosci
 from nexus_accounts.mail import queue as kolejka
 from nexus_home.config import Settings
 from nexus_home.db import utcnow
-from nexus_home.models.konta import PortalUser
+from nexus_home.models.accounts import PortalUser
 
 
 def _zrodlo(request: Request) -> dict[str, str]:
@@ -43,7 +43,7 @@ async def potwierdzenie_adresu(session: AsyncSession, settings: Settings, user: 
         {
             "email": user.email,
             "imie": wiadomosci.imie(user.name),
-            "link": f"{wiadomosci.adres_etapu(settings)}/potwierdz-adres#token={token}",
+            "link": f"{wiadomosci.adres_etapu(settings)}/confirm-address#token={token}",
             "waznosc": wiadomosci.czas_trwania(minuty),
         },
         konto_id=user.id,
@@ -63,7 +63,7 @@ async def odzyskiwanie_hasla(
         {
             "email": user.email,
             "imie": wiadomosci.imie(user.name),
-            "link": f"{wiadomosci.adres_etapu(settings)}/nowe-haslo#token={token}",
+            "link": f"{wiadomosci.adres_etapu(settings)}/new-password#token={token}",
             "waznosc": wiadomosci.czas_trwania(minuty),
             **_zrodlo(request),
         },
@@ -118,7 +118,7 @@ def prosba_o_zmiane_adresu(
             "email": nowy_adres,
             "email_obecny": user.email,
             "imie": wiadomosci.imie(user.name),
-            "link": f"{wiadomosci.adres_etapu(settings)}/potwierdz-zmiane-adresu#token={token}",
+            "link": f"{wiadomosci.adres_etapu(settings)}/confirm-change-address#token={token}",
             "waznosc": wiadomosci.czas_trwania(minuty),
         },
         konto_id=user.id,

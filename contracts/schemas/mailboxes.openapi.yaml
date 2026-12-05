@@ -10,7 +10,7 @@ info:
     ## Stan docelowy (decyzje 33, 34, 35, 37, 43, 44; trasy usługowe zaimplementowane w `nexus-mail/`)
     Skrzynkę osobistą zakłada **Nexus Home** przy rejestracji konta (umowa `konta/`, `POST /api/konto/rejestracja`), wywołując trasę usługową płaszczyzny
     sterowania Nexus Mail: `POST /v1/service/accounts/{sub}/mailbox` (operacja `zalozSkrzynkeKonta` niżej; Home ją woła). Adres skrzynki to
-    jednocześnie login konta Nexus Home i konto przeglądarki Nexus One. **Nexus nie zakłada skrzynek** (moduł `backend/nexus/skrzynki` i trasy
+    jednocześnie login konta Nexus Home i konto przeglądarki Nexus One. **Nexus nie zakłada skrzynek** (moduł `backend/nexus/mailboxes` i trasy
     `/api/poczta/skrzynki` są wycofywane), a **Account Center i aplikacje Nexus Mail ich nie zakładają** (rejestracja z aplikacji Nexus Mail to ta sama
     rejestracja w Home). Poczta nie ma limitów wysyłania, odbierania ani korzystania ze skrzynki, także w planie bezpłatnym (decyzja 37): Nexus Mail nie
     ustawia dla skrzynki osobistej limitu miejsca zależnego od planu, a lista `nowe-skrzynki` nie obniża limitów wysyłki. Usunięcie konta (decyzja 35) kończy
@@ -25,7 +25,7 @@ info:
     własnymi regułami i własnym uzgodnieniem, na tym samym serwerze poczty Stalwart (jednostka `danaco-mail-server`, API zarządzania wyłącznie
     na `127.0.0.1:8080`):
 
-    1. **Nexus** (moduł `backend/nexus/skrzynki`, trasy `/api/poczta/skrzynki`) - skrzynka jako część planu konta Nexus Home; wycofywany (decyzja 34).
+    1. **Nexus** (moduł `backend/nexus/mailboxes`, trasy `/api/poczta/skrzynki`) - skrzynka jako część planu konta Nexus Home; wycofywany (decyzja 34).
     2. **Nexus Mail** (płaszczyzna sterowania `serwer/apps/control-plane`, `v1/me/mailboxes`) - skrzynka w domenach samoobsługowych
        (`SELF_SERVICE_DOMAINS=nexus.mail.pl`), niezależnie od planu; po decyzji 34 zakłada skrzynki wyłącznie na żądanie Home (trasa usługowa), a nie osoba w Account Center.
 
@@ -43,7 +43,7 @@ info:
 
     | Strona | Klient | Uwierzytelnienie administracyjne | Klucz |
     |---|---|---|---|
-    | Nexus | `KlientStalwart` (`skrzynki/klient.py`), ustawienia `NEXUS_SKRZYNKI_*` | `Bearer` - klucz API konta `administrator` | plik wskazany `NEXUS_SKRZYNKI_STALWART_KLUCZ_PLIK` (prawa 600); bez adresu API i klucza moduł skrzynek jest wyłączony |
+    | Nexus | `KlientStalwart` (`mailboxes/client.py`), ustawienia `NEXUS_SKRZYNKI_*` | `Bearer` - klucz API konta `administrator` | plik wskazany `NEXUS_SKRZYNKI_STALWART_KLUCZ_PLIK` (prawa 600); bez adresu API i klucza moduł skrzynek jest wyłączony |
     | Nexus Mail | `@nexus-mail/stalwart-client` (`serwer/packages/stalwart-client`) | `Bearer` - klucz API konta `administrator` | `${NEXUS_SECRETS_DIR:?ustaw NEXUS_SECRETS_DIR}/nexus-mail/<etap>/stalwart/stalwart_api_key` (produkcja: tworzy go `nexus/deploy/poczta/zastosuj.sh --recovery`) |
 
     Hasła aplikacji (`x:AppPassword`) zakłada wyłącznie samo konto skrzynki (uwierzytelnienie `Basic` jego hasłem): administrator Stalwarta może je

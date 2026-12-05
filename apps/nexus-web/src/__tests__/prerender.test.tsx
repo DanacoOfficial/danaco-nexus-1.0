@@ -10,12 +10,12 @@ import { hydrateRoot } from "react-dom/client";
 import { Suspense } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render } from "../entry-server";
-import { Landing } from "../landing/Landing";
-import { SEKCJE_NAWIGACJI } from "../landing/sekcje";
-import { KOLEJNOSC_SEKCJI } from "../landing/tresc";
-import { Portal } from "../portal/Portal";
-import { DostawcaDanych, wczytajDanePoczatkowe, zapiszDanePoczatkowe } from "../prerender/kontekst";
-import { cennikUmowy } from "../platnosci/__tests__/cennik-umowy";
+import { Landing } from "../landing/landing";
+import { SEKCJE_NAWIGACJI } from "../landing/sections";
+import { KOLEJNOSC_SEKCJI } from "../landing/content";
+import { Portal } from "../portal/portal";
+import { DostawcaDanych, wczytajDanePoczatkowe, zapiszDanePoczatkowe } from "../prerender/context";
+import { cennikUmowy } from "../payments/__tests__/pricing-contract";
 import type { PelnaTresc, SkrotTresci } from "../portal/api";
 
 const skrot = (rodzaj: SkrotTresci["kind"], slug: string, tytul: string): SkrotTresci => ({
@@ -268,7 +268,7 @@ describe("prerender: cennik bez odpowiedzi serwera", () => {
           : new Response(JSON.stringify(odpowiedz(url)), { status: 200, headers: { "content-type": "application/json" } }),
       ),
     );
-    // Świeże moduły: `landing/ceny.ts` pamięta cennik pobrany w poprzednich testach.
+    // Świeże moduły: `landing/prices.ts` pamięta cennik pobrany w poprzednich testach.
     vi.resetModules();
     const { render: renderSwiezy } = await import("../entry-server");
     const ostrzezenia = vi.spyOn(console, "warn").mockImplementation(() => undefined);

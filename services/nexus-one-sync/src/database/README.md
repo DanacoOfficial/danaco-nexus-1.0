@@ -13,7 +13,7 @@
 
 ## Cel
 
-Połączenie z PostgreSQL, schemat Drizzle (schematy `account` i `sync`) i uruchamianie migracji ([Model danych](../../../../docs/architecture/nexus-one/docs/architecture/data-model.md)).
+Połączenie z PostgreSQL, schemat Drizzle (schematy `account` i `sync`) i uruchamianie migracji ([Model danych](../../../../docs/architecture/nexus-one/architecture/data-model.md)).
 
 ## Kto korzysta
 

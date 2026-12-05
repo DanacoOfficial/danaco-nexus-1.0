@@ -20,10 +20,10 @@
 | **Odbiorcy** | deweloper · projektant · Operator |
 | **Przeznaczenie** | Ustala problem, użytkowników, zakres funkcji i wymagania niefunkcjonalne Nexus Mail, z których wynikają zadania budowy. |
 | **Zakres** | problem i cel, persony, zakres funkcji, wymagania niefunkcjonalne, miary sukcesu, pozycje poza pierwszym wydaniem |
-| **Poza zakresem** | projekt architektury — [Architektura](architektura/README.md); decyzje szczegółowe — [Rejestr decyzji](../../adr/nexus-mail/README.md) |
+| **Poza zakresem** | projekt architektury — [Architektura](architecture/README.md); decyzje szczegółowe — [Rejestr decyzji](../../adr/nexus-mail/README.md) |
 | **Dokument nadrzędny** | [Spis dokumentacji](README.md) |
-| **Dokumenty powiązane** | [Architektura](architektura/README.md) · [Interfejs użytkownika](ux.md) · Rejestr blokad · [Zlecenie](zlecenie.md) |
-| **Źródła normatywne** | [Zlecenie](zlecenie.md) · [Rejestr decyzji](../../adr/nexus-mail/decisions.md) · [ADR](../../adr/nexus-mail/README.md) |
+| **Dokumenty powiązane** | [Architektura](architecture/README.md) · [Interfejs użytkownika](ux.md) · Rejestr blokad · Zlecenie |
+| **Źródła normatywne** | Zlecenie · [Rejestr decyzji](../../adr/nexus-mail/decisions.md) · [ADR](../../adr/nexus-mail/README.md) |
 | **Zasada nadrzędna** | Gdy treść tego dokumentu i kodu różnią się, rozstrzyga kod, a dokument poprawia się razem z nim. |
 
 ---
@@ -50,7 +50,7 @@ który nie wynosi poczty poza kontrolę użytkownika.
 
 Konto zaczyna się w Nexus Home: rejestracja tworzy konto, skrzynkę `<login>@nexus.mail.pl` i konto przeglądarki
 Nexus One jednocześnie. Nexus Mail nie ma własnej rejestracji ani własnego zakładania skrzynek osobistych
-([ADR-0100](../../adr/nexus-mail/0100-skrzynka-osobista-zaklada-home.md), [ADR-0108](../../adr/nexus-mail/0108-rejestracja-konta-z-aplikacji-mail.md)).
+([ADR-0100](../../adr/nexus-mail/0100-mailbox-personal-creates-home.md), [ADR-0108](../../adr/nexus-mail/0108-registration-accounts-with-app-mail.md)).
 
 ---
 
@@ -69,16 +69,16 @@ Nexus One jednocześnie. Nexus Mail nie ma własnej rejestracji ani własnego za
 
 | Obszar | Wymagania | Realizacja |
 |---|---|---|
-| Serwer | SMTP, Submission, IMAP, POP3, JMAP, CalDAV, CardDAV, ManageSieve; DKIM (RSA i Ed25519), SPF, DMARC, ARC, MTA-STS, TLS-RPT, DANE; antyspam, antywirus; bez limitów wysyłania i odbierania zależnych od planu | Stalwart 0.16.24 z planem generowanym ([ADR-0001](../../adr/nexus-mail/0001-serwer-pocztowy-stalwart.md), [ADR-0101](../../adr/nexus-mail/0101-poczta-bez-limitow-planu.md)) |
-| Webmail | lista wirtualizowana, wątki, czytnik z bezpiecznym HTML, edytor HTML z szablonami, tożsamościami i podpisami, foldery użytkownika, kategorie, przypięcia, flagi z terminem, odkładanie, akcje zbiorcze, wyszukiwanie z operatorami (w tym `label:`), reguły Sieve z wieloma warunkami i autoresponder, delegacje i „wyślij jako”, opóźniona wysyłka i cofnięcie, potwierdzenia odczytu, druk i źródło wiadomości, skróty klawiszowe z własnymi przypisaniami, praca bez połączenia | `aplikacja/apps/web` ([ADR-0050](../../adr/nexus-mail/0050-edytor-html-tiptap.md) do [ADR-0055](../../adr/nexus-mail/0055-druk-wiadomosci-bez-skryptow-w-tresci.md)) |
-| Moduły | kalendarz (widoki dzień, tydzień, miesiąc, agenda; wiele kalendarzy i udostępnianie; powtarzanie z wyjątkami; strefy; iTIP i iMIP z odpowiedzią „może” i propozycją terminu; wolny i zajęty oraz asystent planowania; sale i zasoby; strony rezerwacji; przypomnienia; import i eksport ICS; subskrypcje adresów URL), zadania, kontakty (katalog organizacji, grupy, vCard i CSV, duplikaty, zdjęcia), notatki, praca bez połączenia z synchronizacją przyrostową | [ADR-0002](../../adr/nexus-mail/0002-protokoly-klientow-jmap.md), [ADR-0060](../../adr/nexus-mail/0060-notatki-jako-wiadomosci-html.md) do [ADR-0063](../../adr/nexus-mail/0063-katalog-osob-przez-jmap-principals.md) |
-| Konto | rejestracja, weryfikacja adresu e-mail, drugi składnik, urządzenia i sesje, usunięcie konta, captcha — w Nexus Home; skrzynkę osobistą zakłada Home przy rejestracji, a aliasy i eksport skrzynki są w Account Center | Nexus Home ([ADR-0031](../../adr/nexus-mail/0031-konta-nexus-home.md)), Account Center ([ADR-0105](../../adr/nexus-mail/0105-account-center-bez-zakladania-skrzynki.md)) |
-| Samoobsługa | aliasy skrzynki, grupy, własne domeny z kreatorem DNS | Account Center i płaszczyzna sterowania ([ADR-0022](../../adr/nexus-mail/0022-samoobsluga-skrzynek.md) w części poza zakładaniem skrzynki) |
-| Wielokontowość | wiele kont i skrzynek udostępnionych Nexus w jednym kliencie; dowolny IMAP i SMTP, Gmail i Microsoft 365 (OAuth) | [ADR-0010](../../adr/nexus-mail/0010-wielokontowosc.md), [ADR-0070](../../adr/nexus-mail/0070-konta-zewnetrzne-w-plaszczyznie-sterowania.md); stan zależności zewnętrznych: rejestr blokad |
-| Asystent | streszczenia, szkice odpowiedzi, ton, tłumaczenie, szybkie odpowiedzi, klasyfikacja, wydarzenia i zadania z poczty, pytania do skrzynki, pomoc w redaktorze; wyłącznie przez asystenta Nexusa, akcje po potwierdzeniu | [ADR-0073](../../adr/nexus-mail/0073-asystent-wylacznie-przez-asystenta-nexusa.md) |
-| Administracja | cztery role, domeny, użytkownicy, audyt, ślad wiadomości | [ADR-0025](../../adr/nexus-mail/0025-panel-administratora-rbac.md) |
+| Serwer | SMTP, Submission, IMAP, POP3, JMAP, CalDAV, CardDAV, ManageSieve; DKIM (RSA i Ed25519), SPF, DMARC, ARC, MTA-STS, TLS-RPT, DANE; antyspam, antywirus; bez limitów wysyłania i odbierania zależnych od planu | Stalwart 0.16.24 z planem generowanym ([ADR-0001](../../adr/nexus-mail/0001-server-mail-stalwart.md), [ADR-0101](../../adr/nexus-mail/0101-mail-without-limits-plan.md)) |
+| Webmail | lista wirtualizowana, wątki, czytnik z bezpiecznym HTML, edytor HTML z szablonami, tożsamościami i podpisami, foldery użytkownika, kategorie, przypięcia, flagi z terminem, odkładanie, akcje zbiorcze, wyszukiwanie z operatorami (w tym `label:`), reguły Sieve z wieloma warunkami i autoresponder, delegacje i „wyślij jako”, opóźniona wysyłka i cofnięcie, potwierdzenia odczytu, druk i źródło wiadomości, skróty klawiszowe z własnymi przypisaniami, praca bez połączenia | `aplikacja/apps/web` ([ADR-0050](../../adr/nexus-mail/0050-editor-html-tiptap.md) do [ADR-0055](../../adr/nexus-mail/0055-print-messages-without-scripts-in-content.md)) |
+| Moduły | kalendarz (widoki dzień, tydzień, miesiąc, agenda; wiele kalendarzy i udostępnianie; powtarzanie z wyjątkami; strefy; iTIP i iMIP z odpowiedzią „może” i propozycją terminu; wolny i zajęty oraz asystent planowania; sale i zasoby; strony rezerwacji; przypomnienia; import i eksport ICS; subskrypcje adresów URL), zadania, kontakty (katalog organizacji, grupy, vCard i CSV, duplikaty, zdjęcia), notatki, praca bez połączenia z synchronizacją przyrostową | [ADR-0002](../../adr/nexus-mail/0002-protocols-clients-jmap.md), [ADR-0060](../../adr/nexus-mail/0060-notes-as-messages-html.md) do [ADR-0063](../../adr/nexus-mail/0063-catalog-people-via-jmap-principals.md) |
+| Konto | rejestracja, weryfikacja adresu e-mail, drugi składnik, urządzenia i sesje, usunięcie konta, captcha — w Nexus Home; skrzynkę osobistą zakłada Home przy rejestracji, a aliasy i eksport skrzynki są w Account Center | Nexus Home ([ADR-0031](../../adr/nexus-mail/0031-accounts-nexus-home.md)), Account Center ([ADR-0105](../../adr/nexus-mail/0105-account-center-without-creation-mailboxes.md)) |
+| Samoobsługa | aliasy skrzynki, grupy, własne domeny z kreatorem DNS | Account Center i płaszczyzna sterowania ([ADR-0022](../../adr/nexus-mail/0022-samoobsluga-mailboxes.md) w części poza zakładaniem skrzynki) |
+| Wielokontowość | wiele kont i skrzynek udostępnionych Nexus w jednym kliencie; dowolny IMAP i SMTP, Gmail i Microsoft 365 (OAuth) | [ADR-0010](../../adr/nexus-mail/0010-wielokontowosc.md), [ADR-0070](../../adr/nexus-mail/0070-accounts-external-in-plane-control.md); stan zależności zewnętrznych: rejestr blokad |
+| Asystent | streszczenia, szkice odpowiedzi, ton, tłumaczenie, szybkie odpowiedzi, klasyfikacja, wydarzenia i zadania z poczty, pytania do skrzynki, pomoc w redaktorze; wyłącznie przez asystenta Nexusa, akcje po potwierdzeniu | [ADR-0073](../../adr/nexus-mail/0073-assistant-only-via-assistant-nexus.md) |
+| Administracja | cztery role, domeny, użytkownicy, audyt, ślad wiadomości | [ADR-0025](../../adr/nexus-mail/0025-panel-admin-rbac.md) |
 | Aplikacje | komputer: Windows, macOS, Linux (Tauri); telefon: Android i iOS (Expo) | `aplikacja/apps/desktop`, `aplikacja/apps/mobile` |
-| Marka i wygląd | cztery motywy (Light, Dark, AMOLED, Midnight), WCAG 2.2 AA; znak Nexus Mail „Wysyłka” w palecie „Głębia” zatwierdzony przez właściciela (12.10.2026), zasady w [księdze znaku](system-projektowy/ksiega-znaku.md) | [system projektowy](system-projektowy/README.md), [ADR-0089](../../adr/nexus-mail/0089-znak-nexus-mail-wybor.md) |
+| Marka i wygląd | cztery motywy (Light, Dark, AMOLED, Midnight), WCAG 2.2 AA; znak Nexus Mail „Wysyłka” w palecie „Głębia” zatwierdzony przez właściciela (12.10.2026), zasady w [księdze znaku](design-system/brand-book.md) | [system projektowy](design-system/README.md), [ADR-0089](../../adr/nexus-mail/0089-mark-nexus-mail-selection.md) |
 
 ---
 
@@ -86,14 +86,14 @@ Nexus One jednocześnie. Nexus Mail nie ma własnej rejestracji ani własnego za
 
 | Obszar | Wymaganie | Stan |
 |---|---|---|
-| Bezpieczeństwo | OWASP ASVS 5.0 poziom 2; zero znalezisk High i Critical w skanach | [bezpieczeństwo](bezpieczenstwo/README.md) |
-| Prywatność | logi bez treści i danych osobowych; poczta trafia do asystenta Nexusa tylko na żądanie, rozmowa bez zapisu | [ADR-0073](../../adr/nexus-mail/0073-asystent-wylacznie-przez-asystenta-nexusa.md) |
-| Szyfrowanie | szyfrowanie poczty na życzenie osoby (klucz osoby, OpenPGP i S/MIME w klientach); dysk serwera nie jest szyfrowany | [ADR-0082](../../adr/nexus-mail/0082-szyfrowanie-poczty-na-zyczenie-osoby.md) |
-| Jakość | pokrycie co najmniej 95 % linii i gałęzi; testy end-to-end na działającym stosie | lokalna kontrola wydań ([ADR-0038](../../adr/nexus-mail/0038-kontrola-lokalna-zamiast-ci.md)), [testy end-to-end](testy-e2e.md) |
+| Bezpieczeństwo | OWASP ASVS 5.0 poziom 2; zero znalezisk High i Critical w skanach | [bezpieczeństwo](security/README.md) |
+| Prywatność | logi bez treści i danych osobowych; poczta trafia do asystenta Nexusa tylko na żądanie, rozmowa bez zapisu | [ADR-0073](../../adr/nexus-mail/0073-assistant-only-via-assistant-nexus.md) |
+| Szyfrowanie | szyfrowanie poczty na życzenie osoby (klucz osoby, OpenPGP i S/MIME w klientach); dysk serwera nie jest szyfrowany | [ADR-0082](../../adr/nexus-mail/0082-encryption-mail-on-zyczenie-people.md) |
+| Jakość | pokrycie co najmniej 95 % linii i gałęzi; testy end-to-end na działającym stosie | lokalna kontrola wydań ([ADR-0038](../../adr/nexus-mail/0038-check-local-instead-ci.md)), [testy end-to-end](tests-e2e.md) |
 | Wydajność | przyjęcie poczty co najmniej 30 wiadomości na sekundę na hoście; 95. percentyl stron poniżej 500 ms | raport wydajności: 39,9 wiadomości na sekundę, 95. percentyl 35 ms |
 | Ciągłość | production bez kopii zapasowych; powrót do poprzedniej wersji aplikacji jednym poleceniem | [powrót wersji i skutki braku kopii](dr.md) |
-| Dostępność cyfrowa | WCAG 2.2 AA: kontrast sprawdzany automatycznie, nawigacja klawiaturą | [system projektowy](system-projektowy/README.md) |
-| Limity poczty | brak limitów wysyłania, odbierania i korzystania ze skrzynki, także w planie bezpłatnym; zostają zabezpieczenia API i limity protokołu | [ADR-0101](../../adr/nexus-mail/0101-poczta-bez-limitow-planu.md) |
+| Dostępność cyfrowa | WCAG 2.2 AA: kontrast sprawdzany automatycznie, nawigacja klawiaturą | [system projektowy](design-system/README.md) |
+| Limity poczty | brak limitów wysyłania, odbierania i korzystania ze skrzynki, także w planie bezpłatnym; zostają zabezpieczenia API i limity protokołu | [ADR-0101](../../adr/nexus-mail/0101-mail-without-limits-plan.md) |
 
 ---
 
@@ -122,8 +122,8 @@ Nexus One jednocześnie. Nexus Mail nie ma własnej rejestracji ani własnego za
 
 | Wykaz | Adnotacja |
 |---|---|
-| Etykiety, komunikaty, stany kontrolek, punkty łamania, skróty klawiszowe | nie dotyczy: opisuje je [interfejs użytkownika](ux.md) i [system projektowy](system-projektowy/README.md) |
-| Żetony i komponenty | nie dotyczy: [system projektowy](system-projektowy/README.md) |
+| Etykiety, komunikaty, stany kontrolek, punkty łamania, skróty klawiszowe | nie dotyczy: opisuje je [interfejs użytkownika](ux.md) i [system projektowy](design-system/README.md) |
+| Żetony i komponenty | nie dotyczy: [system projektowy](design-system/README.md) |
 | Trasy i kody błędów | nie dotyczy: [API](api.md) |
 
 ---
@@ -133,7 +133,7 @@ Nexus One jednocześnie. Nexus Mail nie ma własnej rejestracji ani własnego za
 | Warunek | Sposób sprawdzenia |
 |---|---|
 | Każda funkcja z rozdziału „Zakres funkcji” ma opis w kodzie i w dokumentacji | przegląd [rejestru decyzji](../../adr/nexus-mail/README.md) i [interfejsu użytkownika](ux.md) |
-| Wymagania niefunkcjonalne z rozdziału „Wymagania niefunkcjonalne” mają pomiar lub test | raport wydajności, [bezpieczeństwo](bezpieczenstwo/README.md), [testy end-to-end](testy-e2e.md) |
+| Wymagania niefunkcjonalne z rozdziału „Wymagania niefunkcjonalne” mają pomiar lub test | raport wydajności, [bezpieczeństwo](security/README.md), [testy end-to-end](tests-e2e.md) |
 | Zależności zewnętrzne są jawne | rejestr blokad |
 | Brak obietnic spoza zakresu | porównanie z rozdziałem „Poza zakresem pierwszego wydania” |
 

@@ -49,7 +49,7 @@ const sciezkaWitryny = (dalej) =>
   typeof dalej === "string" && /^\/(?![/\\])[^\\]*$/.test(dalej) && bezZnakowSterujacych(dalej);
 
 // Ostatnia zapora przed przekierowaniem poza witrynę: tylko ścieżki tej witryny.
-export function przejdz(dalej, domyslny = "/konto") {
+export function przejdz(dalej, domyslny = "/account") {
   window.location.assign(sciezkaWitryny(dalej) ? dalej : domyslny);
 }
 
@@ -67,7 +67,7 @@ export function adresAplikacji(dalej) {
   }
 }
 
-export function przejdzZatwierdzony(dalej, domyslny = "/konto") {
+export function przejdzZatwierdzony(dalej, domyslny = "/account") {
   const aplikacja = adresAplikacji(dalej);
   if (aplikacja) window.location.assign(aplikacja);
   else przejdz(dalej, domyslny);

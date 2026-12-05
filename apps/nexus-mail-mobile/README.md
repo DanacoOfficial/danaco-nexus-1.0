@@ -119,8 +119,8 @@ Poza HTTPS dopuszczony jest tylko loopback stosu deweloperskiego (`127.0.0.1`, w
 
 ## Ikony, ekran startowy, grafiki sklepów
 
-Pochodzą z zatwierdzonego zestawu `wysylka-glebia` (`packages/nexus-mail-brand/zasoby/`, kierunek aktywny w
-`packages/nexus-mail-brand/directions/aktywny.txt`). `pnpm run brand` (`scripts/sync-brand.mjs`) kopiuje je do `assets/brand/` i
+Pochodzą z zatwierdzonego zestawu `dispatch-depth` (`packages/nexus-mail-brand/assets/`, kierunek aktywny w
+`packages/nexus-mail-brand/directions/active.txt`). `pnpm run brand` (`scripts/sync-brand.mjs`) kopiuje je do `assets/brand/` i
 `fastlane/metadata/*/images/`; kopie nie wchodzą do gita. Ikona Androida ma osobne warstwy (tło, pierwszy plan, warstwa
 jednobarwna), ikona iOS trzy warianty (jasny, ciemny, jednobarwny), a ekran startowy ma kolor pierwszego ekranu (tokeny
 `theme.bg.canvas`), jasny i ciemny. Kolor powiadomień (`ACCENT` w `app.config.ts`) to akcent motywu jasnego `#0B7378`.
@@ -128,7 +128,7 @@ Ekran logowania pokazuje logo poziome 48 px (`assets/brand/logo-horizontal-*`).
 
 ## Polecenia
 
-Na `danaco-nexus` najpierw `. env.sh` z katalogu obszaru roboczego: wspólne Android SDK serwera
+Na serwerze produkcyjnym najpierw `. env.sh` z katalogu obszaru roboczego: wspólne Android SDK serwera
 `$NEXUS_PROGRAMS_DIR/code/android/sdk` (tylko do odczytu; NDK 28.2.13676358 przypięty zmienną
 `ORG_GRADLE_PROJECT_ndkVersion`, CMake 3.22.1), JDK 21, Gradle w pamięci konta. Brakującego składnika
 Gradle nie doinstaluje (`The SDK directory is not writable`) — instaluje go administrator. Expo zapisuje
@@ -172,7 +172,7 @@ Scenariusze Maestro (`.maestro/`): `launch.yaml` działa bez konta; pozostałe w
 deweloperskiego; na emulatorze ze stosem e2e uruchamia je `scripts/maestro-stack.sh` (konto, przekierowania portów,
 tryb samolotowy odcinający stos). Pokrywają logowanie przez przeglądarkę, listę i czytnik, wysyłkę z cofnięciem,
 zakładki, wyszukiwanie i zaznaczanie, ustawienia i motywy, tryb bez połączenia, szyfrowanie OpenPGP na urządzeniu,
-pomiar „zmiana w drugim kliencie < 2 s” oraz asystenta; `nowe-funkcje.yaml` obejmuje reguły, odpowiedź automatyczną,
+pomiar „zmiana w drugim kliencie < 2 s” oraz asystenta; `new-features.yaml` obejmuje reguły, odpowiedź automatyczną,
 kategorie, odkładanie i zakładkę „Wszystkie skrzynki”.
 
 Urządzenie: strefa środowisk `android` (Android 15, sesja jednorazowa, `adb root` w sesji); własnych AVD na serwerze

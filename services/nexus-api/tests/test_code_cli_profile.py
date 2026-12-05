@@ -13,10 +13,11 @@ from pathlib import Path
 import pytest
 from code_cli_broker_mock import start_broker, use_engine_program
 
-from nexus import code_cli_broker, code_cli_profile, doctor, model_krotki
+from nexus import code_cli_broker, code_cli_profile, doctor
+from nexus import model_short as model_krotki
+from nexus.checks import code_cli_profiles
 from nexus.code_cli_profile import ProfileError
 from nexus.config import Settings
-from nexus.kontrole import code_cli_profiles
 
 ECHO_PROGRAM = f"""#!{sys.executable}
 import json, os, sys

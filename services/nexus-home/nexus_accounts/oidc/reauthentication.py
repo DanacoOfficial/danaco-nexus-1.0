@@ -3,7 +3,7 @@
 # https://github.com/DanacoOfficial | support@danaco-group.pl
 """Znacznik wymuszonego ponownego logowania w adresie ``/oauth/authorize``.
 
-``prompt=login``, ``max_age`` i ``acr_values`` kierują użytkownika na ``/zaloguj`` z adresem powrotu do
+``prompt=login``, ``max_age`` i ``acr_values`` kierują użytkownika na ``/login`` z adresem powrotu do
 ``/oauth/authorize``. Powrót nie może znów wymusić logowania w pętli, więc zapytanie wznawiane niesie
 znacznik ``wymus_od`` z chwilą żądania: sesja założona od tej chwili spełnia ponowne logowanie. Znacznik jest
 podpisany kluczem wystawcy, bo inaczej użytkownik zdjąłby wymóg klienta, wpisując dowolną dawną datę.

@@ -113,7 +113,7 @@ def libreoffice_convert(ctx: ToolContext, source: Path, target_format: str) -> P
     przebiegać równolegle. Dokument może osadzać pliki ``file://`` i adresy sieci: LibreOffice
     pracuje w piaskownicy bez sieci, gdy ta działa.
     """
-    from nexus.agent import piaskownica
+    from nexus.agent import sandbox as piaskownica
 
     out_dir = ctx.output_path("lo").parent
     profile = ctx.work_dir / f"lo_profile_{uuid.uuid4().hex}"

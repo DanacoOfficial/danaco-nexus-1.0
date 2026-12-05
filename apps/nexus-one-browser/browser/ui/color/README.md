@@ -13,7 +13,7 @@
 
 ## Cel
 Mikser kolorów ramy z tokenów projektowych i preferencje motywu. Nagłówek `nexus_design_tokens.h` jest kopią wyniku budowy tokenów (`scripts/sync-design-tokens.sh`); źródłem prawdy jest `system-projektowy`
-([Tokeny](../../../../../docs/architecture/nexus-one/design-system/design-system/tokens.md)).
+([Tokeny](../../../../../docs/architecture/nexus-one/design-system/tokens.md)).
 
 ## Kto korzysta
 Rama okna przeglądarki (łatka `050-color-mixers.patch`).

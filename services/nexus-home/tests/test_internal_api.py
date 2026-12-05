@@ -19,9 +19,11 @@ from fastapi.testclient import TestClient
 
 from nexus_accounts import home_link
 from nexus_accounts.app import create_app as create_accounts_app
-from nexus_home import account_directory, account_events, aplikacje, dostep, service_auth
+from nexus_home import access as dostep
+from nexus_home import account_directory, account_events, service_auth
+from nexus_home import apps as aplikacje
 from nexus_home.api.app import create_app as create_home_app
-from nexus_home.api.rodzina_firma import KOD_ZLE_HASLO
+from nexus_home.api.family_company import KOD_ZLE_HASLO
 from nexus_home.config import Settings
 from nexus_home.db import Database
 

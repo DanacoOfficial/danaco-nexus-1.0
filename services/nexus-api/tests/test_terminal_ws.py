@@ -27,12 +27,12 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from sesja_pomoc import zaloguj_administratora
+from session_help import zaloguj_administratora
 from starlette.testclient import WebSocketTestSession
 from test_api import HEADERS, client, przygotuj_baze, settings  # noqa: F401
 
-from nexus.agent import piaskownica
-from nexus.agent.przestrzenie import przypisz_projekt
+from nexus.agent import sandbox as piaskownica
+from nexus.agent.spaces import przypisz_projekt
 from nexus.api.app import create_app
 from nexus.api.modules import terminal
 from nexus.config import Settings
@@ -191,9 +191,9 @@ def czekaj_bez_zakresu(jednostka: str, czas: float = 10.0) -> None:
 
 def zapisz_plan(ustawienia: Settings, plan: str) -> None:  # noqa: F811
     """Przestrzeń administratora należy do konta Home z aktywnym planem ``plan``."""
-    import home_atrapa
+    import home_mock as home_atrapa
 
-    from nexus.home import rozliczenie
+    from nexus.home import settlement as rozliczenie
 
     assert home_atrapa.biezaca is not None
     ustawienia.admin_sub = str(home_atrapa.biezaca.plan(None, plan, "aktywna").sub)

@@ -13,7 +13,7 @@
 
 ## Cel
 
-Testy Playwright zgodności wizualnej implementacji Lit i React oraz dostępności (axe) w czterech motywach ([Testy](../../docs/architecture/nexus-one/design-system/design-system/testing.md)).
+Testy Playwright zgodności wizualnej implementacji Lit i React oraz dostępności (axe) w czterech motywach ([Testy](../../docs/architecture/nexus-one/design-system/testing.md)).
 
 ## Kto korzysta
 

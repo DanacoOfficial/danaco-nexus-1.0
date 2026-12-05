@@ -13,7 +13,7 @@
 
 ## Cel
 
-Warianty (jasny, ciemny, jednobarwny) pięciu kierunków znaku rozważanych przy wyborze: „Pojedynczy łuk”, „Otwarta orbita”, „Okno”, „Pierścień” i „Satelita” (wybrany). Opis znaku: [Marka](../../../../../docs/architecture/nexus-one/design-system/design-system/brand.md).
+Warianty (jasny, ciemny, jednobarwny) pięciu kierunków znaku rozważanych przy wyborze: „Pojedynczy łuk”, „Otwarta orbita”, „Okno”, „Pierścień” i „Satelita” (wybrany). Opis znaku: [Marka](../../../../../docs/architecture/nexus-one/design-system/brand.md).
 
 ## Kto korzysta
 
@@ -28,7 +28,7 @@ Generator zasobów marki i makiety kierunków.
 | `2-open-orbit-{light,dark,mono}.svg`  | kierunek „Otwarta orbita”        | generator  | tak    |
 | `3-gate-{light,dark,mono}.svg`        | kierunek „Okno” (zastąpiony)     | generator  | tak    |
 | `4-ring-{light,dark,mono}.svg`        | kierunek „Pierścień”             | generator  | tak    |
-| `5-satelita-{light,dark,mono}.svg`    | kierunek „Satelita” (obowiązuje) | generator  | tak    |
+| `5-satellite-{light,dark,mono}.svg`    | kierunek „Satelita” (obowiązuje) | generator  | tak    |
 
 ## Sprzątanie
 

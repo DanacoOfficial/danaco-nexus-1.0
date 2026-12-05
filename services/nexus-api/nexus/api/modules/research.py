@@ -24,7 +24,7 @@ from nexus.api.conversations import ACTIVE_STATUSES, SendMessage, send_message
 from nexus.config import Settings
 from nexus.db import Conversation, Database, Message, Run, StoredFile, utcnow
 from nexus.models.research import KnowledgeCollection, KnowledgeNote, KnowledgeSource, ResearchReport
-from nexus.platnosci import kredyty
+from nexus.payments import credits as kredyty
 from nexus.research import store
 from nexus.research.web import FetchError, fetch_page
 from nexus.storage import FileStorage

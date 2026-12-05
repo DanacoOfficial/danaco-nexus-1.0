@@ -4,7 +4,7 @@
 """Zapis zgód konta z wersjami dokumentów (``models.zgody.PortalZgoda``).
 
 Brzmienia poniżej są tymi samymi zdaniami, które klient widzi przy polu wyboru na stronie
-(``strona/zaloz-konto.html``, ``strona/konto/plany.html``); wpis przechowuje brzmienie, nie jego skrót,
+(``strona/create-account.html``, ``strona/account/plans.html``); wpis przechowuje brzmienie, nie jego skrót,
 bo o treści zgody rozstrzyga to, co klient przeczytał.
 """
 
@@ -17,9 +17,9 @@ from fastapi import HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from nexus_home import dokumenty
+from nexus_home import documents as dokumenty
 from nexus_home.db import utcnow
-from nexus_home.models.zgody import PortalZgoda
+from nexus_home.models.consents import PortalZgoda
 
 TRESC_REGULAMIN = "Akceptuję regulamin i politykę prywatności."
 #: Brzmienie pola wyboru przy zakładaniu konta (każda ścieżka rejestracji, także z aplikacji Nexus Mail
@@ -71,8 +71,8 @@ async def zapisz(session: AsyncSession, konto: uuid.UUID, rodzaj: str, tresc: st
             PortalZgoda.user_id == konto,
             PortalZgoda.rodzaj == rodzaj,
             PortalZgoda.tresc == tresc,
-            PortalZgoda.regulamin_wersja == wersje["regulamin"],
-            PortalZgoda.polityka_wersja == wersje["prywatnosc"],
+            PortalZgoda.regulamin_wersja == wersje["terms"],
+            PortalZgoda.polityka_wersja == wersje["privacy"],
             PortalZgoda.created_at > utcnow() - OKNO_POWTORZENIA,
         )
     )
@@ -81,8 +81,8 @@ async def zapisz(session: AsyncSession, konto: uuid.UUID, rodzaj: str, tresc: st
             PortalZgoda(
                 user_id=konto,
                 rodzaj=rodzaj,
-                regulamin_wersja=wersje["regulamin"],
-                polityka_wersja=wersje["prywatnosc"],
+                regulamin_wersja=wersje["terms"],
+                polityka_wersja=wersje["privacy"],
                 tresc=tresc,
             )
         )

@@ -2,17 +2,17 @@
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 import { zadanie, przejdz, adresZNext } from "./api.js";
-import { podlaczFormularz, podlaczPokazywanieHasla } from "./formularz.js";
-import { wczytajAplikacje } from "./panel-aplikacje.js";
-import { zamontuj as zamontujRodzine } from "../komponenty/panel-rodzina/panel-rodzina.js";
-import { zamontuj as zamontujOrganizacje } from "../komponenty/panel-organizacja/panel-organizacja.js";
-import { zamontuj as zamontujDaneSync } from "../komponenty/panel-dane-sync/panel-dane-sync.js";
-import { zamontuj as zamontujDrugiSkladnik } from "../komponenty/panel-drugi-skladnik/panel-drugi-skladnik.js";
-import { zamontuj as zamontujKluczeDostepu } from "../komponenty/panel-klucze-dostepu/panel-klucze-dostepu.js";
-import { zamontuj as zamontujSesje } from "../komponenty/panel-sesje/panel-sesje.js";
-import { zamontuj as zamontujPolaczenia } from "../komponenty/panel-polaczenia/panel-polaczenia.js";
-import { zamontuj as zamontujDziennik } from "../komponenty/panel-dziennik/panel-dziennik.js";
-import { zamontuj as zamontujSaml } from "../komponenty/panel-saml/panel-saml.js";
+import { podlaczFormularz, podlaczPokazywanieHasla } from "./form.js";
+import { wczytajAplikacje } from "./panel-apps.js";
+import { zamontuj as zamontujRodzine } from "../components/panel-family/panel-family.js";
+import { zamontuj as zamontujOrganizacje } from "../components/panel-organization/panel-organization.js";
+import { zamontuj as zamontujDaneSync } from "../components/panel-data-sync/panel-data-sync.js";
+import { zamontuj as zamontujDrugiSkladnik } from "../components/panel-second-factor/panel-second-factor.js";
+import { zamontuj as zamontujKluczeDostepu } from "../components/panel-access-keys/panel-access-keys.js";
+import { zamontuj as zamontujSesje } from "../components/panel-sessions/panel-sessions.js";
+import { zamontuj as zamontujPolaczenia } from "../components/panel-connections/panel-connections.js";
+import { zamontuj as zamontujDziennik } from "../components/panel-log/panel-log.js";
+import { zamontuj as zamontujSaml } from "../components/panel-saml/panel-saml.js";
 
 const szukaj = (selektor) => document.querySelector(selektor);
 const ladowanie = szukaj("[data-ladowanie]");
@@ -23,7 +23,7 @@ const przyciskiWylogowania = document.querySelectorAll("[data-wyloguj]");
 const formatCzasu = new Intl.DateTimeFormat("pl-PL", { dateStyle: "long", timeStyle: "short" });
 const formatDaty = new Intl.DateTimeFormat("pl-PL", { dateStyle: "long" });
 
-const przejdzDoLogowania = () => przejdz(adresZNext("/zaloguj", "/konto"), "/zaloguj");
+const przejdzDoLogowania = () => przejdz(adresZNext("/login", "/account"), "/login");
 
 function pokazKonto(konto) {
   szukaj("[data-email]").textContent = konto.email;
@@ -230,14 +230,14 @@ function zamontujKomponenty(kontoId) {
   komponentyZamontowane = true;
   const kontekst = { kontoId, wylogowano: przejdzDoLogowania };
   for (const [nazwa, zamontuj] of Object.entries({
-    "panel-rodzina": zamontujRodzine,
-    "panel-organizacja": zamontujOrganizacje,
-    "panel-dane-sync": zamontujDaneSync,
-    "panel-drugi-skladnik": zamontujDrugiSkladnik,
-    "panel-klucze-dostepu": zamontujKluczeDostepu,
-    "panel-sesje": zamontujSesje,
-    "panel-polaczenia": zamontujPolaczenia,
-    "panel-dziennik": zamontujDziennik,
+    "panel-family": zamontujRodzine,
+    "panel-organization": zamontujOrganizacje,
+    "panel-data-sync": zamontujDaneSync,
+    "panel-second-factor": zamontujDrugiSkladnik,
+    "panel-access-keys": zamontujKluczeDostepu,
+    "panel-sessions": zamontujSesje,
+    "panel-connections": zamontujPolaczenia,
+    "panel-log": zamontujDziennik,
     "panel-saml": zamontujSaml,
   })) {
     zamontuj(szukaj(`[data-komponent="${nazwa}"]`), kontekst).odswiez();
@@ -269,7 +269,7 @@ async function wczytajPanel() {
 // Aplikacje (Nexus: „Zmień plan”, „Dokup dostęp”) kierują na panel z sekcją planu — plan i płatności
 // mają własną stronę.
 if (window.location.hash === "#plan") {
-  window.location.replace("/konto/plany");
+  window.location.replace("/account/plans");
 } else {
   szukaj("[data-ponow]").addEventListener("click", wczytajPanel);
   wczytajPanel();

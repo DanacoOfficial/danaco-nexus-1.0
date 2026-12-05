@@ -18,7 +18,7 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 from product_root import product_root
-from sesja_pomoc import zaloguj_administratora
+from session_help import zaloguj_administratora
 from sqlalchemy import func, select
 
 from nexus import mail
@@ -26,10 +26,13 @@ from nexus.api.app import create_app
 from nexus.config import Settings
 from nexus.db import Database
 from nexus.models.portal import PortalContent
-from nexus.portal import kanaly, poczta_portalu, repozytorium, tresc
-from nexus.portal.korespondencja import Wiadomosc
-from nexus.portal.materialy import POMIJANE, BladMaterialu, wczytaj_katalog, zapisz
-from nexus.portal.ustawienia import portal_settings
+from nexus.portal import content as tresc
+from nexus.portal import kanaly
+from nexus.portal import mail_portal as poczta_portalu
+from nexus.portal import repository as repozytorium
+from nexus.portal.correspondence import Wiadomosc
+from nexus.portal.materials import POMIJANE, BladMaterialu, wczytaj_katalog, zapisz
+from nexus.portal.settings import portal_settings
 
 HASLO_ADMINISTRATORA = "bardzo-tajne-haslo-2026"
 HASLO_KLIENTA = "klient-portalu-2026"
@@ -516,7 +519,7 @@ def test_wyslij_zapisuje_w_dzienniku_gdy_wysylka_zawiedzie(
 
 KONTO_SYSTEMOWE = "noreply@danaco-nexus.pl"
 #: Adresy publiczne serwerów poczty — tylko takie przepuszcza kontrola połączeń w ``nexus.mail``.
-ADRESY_SERWEROW = {"mail.danaco-nexus.pl": "5.39.69.152", "mail.danaco-group.pl": "57.128.253.74"}
+ADRESY_SERWEROW = {"mail.danaco-nexus.pl": "93.184.216.34", "mail.danaco-group.pl": "93.184.216.35"}
 
 
 @pytest.fixture
@@ -972,8 +975,8 @@ def test_synchronizacja_nie_rusza_pozycji_innego_rodzaju(
 
 
 def test_szkice_z_repozytorium_wczytuja_sie_bez_poprawek() -> None:
-    """Materiały w `docs/architecture/nexus/portal/tresci-startowe` mają się nadawać do wczytania."""
-    materialy = wczytaj_katalog(KORZEN / "dokumentacja" / "portal" / "tresci-startowe", "dokumentacja")
+    """Materiały w `docs/architecture/nexus/portal/content-starter` mają się nadawać do wczytania."""
+    materialy = wczytaj_katalog(KORZEN / "dokumentacja" / "portal" / "content-starter", "dokumentacja")
 
     assert len(materialy) >= 5
     assert [pozycja.pozycja for pozycja in materialy] == sorted(
@@ -992,7 +995,7 @@ def test_szkice_nie_maja_zawinietych_akapitow() -> None:
     # i bloki kodu — tam złamanie wiersza jest częścią składni, nie przypadkiem.
     skladnia = ("#", "-", "|", ">", "`", "*", "1.", "2.", "3.")
     zawiniete: list[str] = []
-    katalog = KORZEN / "dokumentacja" / "portal" / "tresci-startowe"
+    katalog = KORZEN / "dokumentacja" / "portal" / "content-starter"
     # README opisuje katalog człowiekowi i nie trafia do portalu, więc zawijanie mu wolno.
     for plik in sorted(p for p in katalog.glob("*.md") if p.name not in POMIJANE):
         poprzedni = ""
@@ -1011,12 +1014,12 @@ def test_szkice_nie_maja_zawinietych_akapitow() -> None:
 def test_katalog_materialow_dziala_takze_z_katalogu_uslugi(monkeypatch: pytest.MonkeyPatch) -> None:
     """Usługa pracuje w `backend/`, a materiały leżą w `dokumentacja/` — ścieżka z dokumentacji ma trafiać.
 
-    Bez tego polecenie z README („--katalog docs/architecture/nexus/portal/tresci-startowe”) kończyło się
+    Bez tego polecenie z README („--katalog docs/architecture/nexus/portal/content-starter”) kończyło się
     „nie ma takiego katalogu”, zależnie od tego, skąd je uruchomiono.
     """
     monkeypatch.chdir(KORZEN / "backend")
 
-    materialy = wczytaj_katalog(Path("docs/architecture/nexus/portal/tresci-startowe"), "dokumentacja")
+    materialy = wczytaj_katalog(Path("docs/architecture/nexus/portal/content-starter"), "dokumentacja")
 
     assert len(materialy) >= 5
 
@@ -1041,7 +1044,7 @@ def test_mapa_modulow_wymienia_wszystkie_moduly_okna() -> None:
     w którym klient załatwia subskrypcję i faktury. Ten test pilnuje, żeby każdy moduł
     z rejestru interfejsu miał swój wiersz w artykule.
     """
-    artykul = (KORZEN / "dokumentacja" / "portal" / "tresci-startowe" / "05-mapa-modulow.md").read_text(
+    artykul = (KORZEN / "dokumentacja" / "portal" / "content-starter" / "05-mapa-modulow.md").read_text(
         encoding="utf-8"
     )
     wymienione = set(re.findall(r"^- \*\*(.+?)\*\*", artykul, re.MULTILINE))
@@ -1068,7 +1071,7 @@ def test_rdzenie_slowa_obejmuja_polska_odmiane() -> None:
     z tych słów nie jest początkiem drugiego. Rdzenie zasypują tę dziurę, ale nie wolno
     im skracać w nieskończoność — inaczej wyszukiwanie zamienia się w zgadywanie.
     """
-    from nexus.portal.repozytorium import MIN_RDZEN, _rdzenie
+    from nexus.portal.repository import MIN_RDZEN, _rdzenie
 
     # Warunek wyszukiwania brzmi „w tekście jest wyraz zaczynający się od wariantu”,
     # więc sprawdzamy to, co naprawdę rozstrzyga: czy któryś wariant zapytania jest
@@ -1104,7 +1107,7 @@ def test_znacznik_z_procentem_nie_pasuje_do_wszystkiego() -> None:
     i cyfry. Znacznik nie: `?tag=%` trafiał tą samą drogą do wzorca i pasował do każdej
     pozycji w bazie.
     """
-    from nexus.portal.repozytorium import _zaslon
+    from nexus.portal.repository import _zaslon
 
     assert _zaslon("%") == "\\%"
     assert _zaslon("a_b") == "a\\_b"

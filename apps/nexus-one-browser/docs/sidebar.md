@@ -20,7 +20,7 @@
 | **Odbiorcy** | deweloper przeglądarki · deweloper WebUI |
 | **Przeznaczenie** | Opisuje moduły panelu bocznego Nexus One, polecenia i skróty, działanie panelu Nexus, dostęp do sieci stron WebUI, zasoby i testy. |
 | **Zakres** | moduły panelu, skróty, działanie panelu, polecenia przeglądarki, dostęp do sieci, zasoby, testy |
-| **Poza zakresem** | wygląd stron panelu — [Wzorzec wizualny: nowa karta](../../../docs/architecture/nexus-one/docs/design/wzorzec-nowa-karta.md); katalog komponentów — [Komponenty](../../../docs/architecture/nexus-one/design-system/design-system/components.md) |
+| **Poza zakresem** | wygląd stron panelu — [Wzorzec wizualny: nowa karta](../../../docs/architecture/nexus-one/design/pattern-new-card.md); katalog komponentów — [Komponenty](../../../docs/architecture/nexus-one/design-system/components.md) |
 | **Dokument nadrzędny** | [Przeglądarka Nexus One](../README.md) |
 | **Dokumenty powiązane** | [Budowa stron WebUI i panel boczny](../../../docs/adr/nexus-one/0026-webui-build-and-side-panel.md) · [Dostęp do modułów panelu bocznego z menu i klawiatury](../../../docs/adr/nexus-one/0038-sidebar-module-access.md) · [Dostęp paneli WebUI Nexus do sieci](../../../docs/adr/nexus-one/0035-webui-network-access.md) · [Schemat nexus:// dla stron wewnętrznych](../../../docs/adr/nexus-one/0011-nexus-url-scheme.md) |
 | **Źródła normatywne** | `przegladarka/browser/ui/side_panel/` · `przegladarka/browser/ui/webui/` · `przegladarka/webui/src/pages/` · `przegladarka/patches/040-side-panel.patch` |

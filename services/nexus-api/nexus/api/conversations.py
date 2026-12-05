@@ -17,16 +17,20 @@ from sqlalchemy import and_, delete, func, or_, select, update
 from sqlalchemy import text as sql
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from nexus import audyt, dopiski, incognito, kolejka_zadan, migawki_sesji
-from nexus.agent import sesje_kodu
-from nexus.agent.przestrzenie import WorkspaceError, projekt_konta
+from nexus import annotations as dopiski
+from nexus import audit as audyt
+from nexus import incognito
+from nexus import queue_tasks as kolejka_zadan
+from nexus import snapshots_session as migawki_sesji
+from nexus.agent import sessions_code as sesje_kodu
+from nexus.agent.spaces import WorkspaceError, projekt_konta
 from nexus.api.auth import audytuj, oidc_zakres, require_session, wlasciciel
 from nexus.db import Conversation, Database, Message, Run, RunEvent, StoredFile, ToolCall, utcnow
-from nexus.home import asystent
-from nexus.home.rozliczenie import konta_wspolnego_limitu
-from nexus.home.usluga import brak_kredytow, wymagaj_uslugi, zrodlo_klienta
-from nexus.platnosci import kredyty
-from nexus.platnosci.uprawnienia import Limity, jest_plan_z_wiekszym_limitem_zadan, limity_uzytkownika
+from nexus.home import assistant as asystent
+from nexus.home.service import brak_kredytow, wymagaj_uslugi, zrodlo_klienta
+from nexus.home.settlement import konta_wspolnego_limitu
+from nexus.payments import credits as kredyty
+from nexus.payments.permissions import Limity, jest_plan_z_wiekszym_limitem_zadan, limity_uzytkownika
 from nexus.storage import FileStorage
 
 router = APIRouter(
@@ -727,7 +731,7 @@ async def _dolacz_do_trwajacego(
     """Wiadomość do rozmowy z trwającym zadaniem; ``None``, gdy rozmowa jest wolna.
 
     * zadanie pracuje — wiadomość staje się dopiskiem, który agent dostaje po bieżącym
-      kroku (``nexus.dopiski``); odpowiedź niesie ``dopisek`` z jego identyfikatorem,
+      kroku (``nexus.annotations``); odpowiedź niesie ``dopisek`` z jego identyfikatorem,
     * zadanie czeka w kolejce — wiadomość dołącza do jego treści (``dolaczona``),
     * zadanie właśnie się zatrzymuje — wiadomość otwiera następne, które ruszy zaraz po nim.
     """

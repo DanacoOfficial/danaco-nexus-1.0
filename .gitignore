@@ -8,7 +8,6 @@ __pycache__/
 .ruff_cache/
 .schemathesis/
 
-# --- P11 (wzorzec template-monorepo, danaco-config gałąź p11-monorepo) — reguły dopisane do istniejących ---
 # Katalogi o nazwach ogólnych zakotwiczone w korzeniu; kontrola: `git ls-files -ci --exclude-standard` bez nowych trafień.
 .pnpm-store/
 .venv-*/
@@ -56,8 +55,8 @@ dist/
 /apps/nexus-web/dist/
 /apps/nexus-web/pnpm-lock.yaml
 /apps/nexus-web/src/tokens.css
-/apps/nexus-web/public/kroje/*
-!/apps/nexus-web/public/kroje/OFL.txt
+/apps/nexus-web/public/typefaces/*
+!/apps/nexus-web/public/typefaces/OFL.txt
 /apps/nexus-web/public/znak/
 /apps/nexus-web/public/tla/
 /apps/nexus-web/public/film/
@@ -65,6 +64,19 @@ dist/
 /services/nexus-api/pkcs11.txt
 /services/nexus-api/dane/
 /services/nexus-home/dane/
-deploy/nexus/wydania/*.env
+tools/nexus/release-checks/*.env
 /apps/nexus-one-browser/chromium/
 storybook-static/
+# Pliki generowane przez apps/nexus-web/scripts/assets.py (tracked pliki tego katalogu pozostają śledzone)
+/apps/nexus-web/public/favicon.ico
+/apps/nexus-web/public/icons/favicon-16.png
+/apps/nexus-web/public/icons/favicon-48.png
+/apps/nexus-web/public/icons/icon-1024.png
+/apps/nexus-web/public/icons/icon-256.png
+/apps/nexus-web/public/icons/icon-384.png
+/apps/nexus-web/public/icons/maskable-1024.png
+/apps/nexus-web/public/icons/monochrome-432.png
+/apps/nexus-web/public/icons/safari-pinned-tab.svg
+/apps/nexus-web/public/loading/loading.css
+/apps/nexus-web/public/loading/loading.js
+apps/nexus-web/public/preview/axe.min.js

@@ -43,10 +43,10 @@ export const DIRECTIONS = [
   '2-open-orbit',
   '3-gate',
   '4-ring',
-  '5-satelita',
+  '5-satellite',
 ] as const;
 export type Direction = (typeof DIRECTIONS)[number];
-export const SELECTED: Direction = '5-satelita';
+export const SELECTED: Direction = '5-satellite';
 
 /** Formats a coordinate with at most two decimals and no trailing zeros. */
 export function num(value: number): string {
@@ -136,7 +136,7 @@ export function figure(direction: Direction): string {
       );
     case '4-ring':
       return circle(cx, TILE / 2, o) + circle(cx, TILE / 2, i) + circle(cx, TILE / 2, DOT_RADIUS);
-    case '5-satelita': {
+    case '5-satellite': {
       // An "o" as an orbit around the AI dot; it opens at the upper right, where one satellite
       // of the stroke's width travels on the orbit ("one").
       const centreY = TILE / 2;

@@ -20,7 +20,7 @@ Usługi `danaco-nexus-api` i `danaco-nexus-worker`, zespół Nexusa, kontrola wy
 | `tests/` | testy pytest warstwy serwerowej | zespół (git) | tak |
 | `pyproject.toml` | manifest pakietu Pythona: zależności, narzędzia i ustawienia testów | zespół (git) | tak |
 | `uv.lock` | zamrożone wersje zależności Pythona (generuje uv) | zespół (git) | tak |
-| `vulture_wyjatki.py` | lista wyjątków dla wykrywacza martwego kodu (vulture) | zespół (git) | tak |
+| `vulture_exceptions.py` | lista wyjątków dla wykrywacza martwego kodu (vulture) | zespół (git) | tak |
 
 ## Sprzątanie
 

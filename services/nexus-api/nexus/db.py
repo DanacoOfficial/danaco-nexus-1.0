@@ -123,7 +123,7 @@ class DeviceToken(Base):
     # Termin ważności klucza; po nim klucz jest odrzucany (401). Pusty tylko wtedy, gdy instalacja
     # wydaje klucze bez terminu (``NEXUS_KLUCZ_URZADZENIA_WAZNOSC_DNI=0``).
     expires_at: Mapped[datetime | None] = mapped_column(UtcDateTime(), nullable=True)
-    # Zakresy klucza oddzielone spacją (``nexus.api.zakresy``); ustalane przy wydaniu z rodzaju urządzenia.
+    # Zakresy klucza oddzielone spacją (``nexus.api.scopes``); ustalane przy wydaniu z rodzaju urządzenia.
     scope: Mapped[str] = mapped_column(String(200), default="")
     # Klucz istniejący przed wprowadzeniem terminu i zakresu: przy ``NEXUS_KLUCZE_OSTRZEGAJ=1`` przekroczenie
     # terminu
@@ -189,7 +189,7 @@ class StoredFile(Base):
     size: Mapped[int] = mapped_column(BigInteger)
     sha256: Mapped[str] = mapped_column(String(64))
     storage_path: Mapped[str] = mapped_column(String(300))
-    # Katalog w przestrzeni plików konta (nexus/models/pliki.py) i własna nazwa nadana
+    # Katalog w przestrzeni plików konta (nexus/models/files.py) i własna nazwa nadana
     # przez użytkownika. Puste znaczy „nieuporządkowany” — plik i tak jest widoczny.
     katalog_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, nullable=True, index=True)
     tytul: Mapped[str] = mapped_column(String(300), default="")
@@ -225,9 +225,9 @@ class Run(Base):
     utrata_sesji: Mapped[bool] = mapped_column(Boolean, default=False)
     #: Zakresy klucza urządzenia, którym zlecono przebieg (oddzielone spacją); narzędzia agenta są
     # ograniczone do nich.
-    #: Puste: zlecenie z sesji przeglądarki albo tokenu aplikacji — bez ograniczenia (``nexus.api.zakresy``).
+    #: Puste: zlecenie z sesji przeglądarki albo tokenu aplikacji — bez ograniczenia (``nexus.api.scopes``).
     zakresy_klucza: Mapped[str | None] = mapped_column(String(200), nullable=True)
-    #: Większy priorytet jest podejmowany wcześniej (``nexus.kolejka_zadan``).
+    #: Większy priorytet jest podejmowany wcześniej (``nexus.queue_tasks``).
     priorytet: Mapped[int] = mapped_column(Integer, default=0)
     #: Liczba powrotów do kolejki po błędzie przejściowym.
     proby: Mapped[int] = mapped_column(Integer, default=0)
@@ -274,7 +274,8 @@ class Database:
 
     def __init__(self, url: str, *, pula: int | None = None, nadmiar: int | None = None) -> None:
         sqlite = url.startswith("sqlite")
-        # Rozmiar puli PostgreSQL liczy ``nexus.pula_polaczen``; bez wartości obowiązują domyślne SQLAlchemy.
+        # Rozmiar puli PostgreSQL liczy ``nexus.pool_connections``; bez wartości obowiązują domyślne
+        # SQLAlchemy.
         rozmiar: dict[str, int] = {}
         if not sqlite and pula is not None:
             rozmiar["pool_size"] = pula
@@ -298,7 +299,7 @@ class Database:
 
     async def wymagaj_aktualnego_schematu(self) -> None:
         """PostgreSQL na rewizji kodu (inaczej ``SchematNieaktualny``); SQLite dostaje tabele z modeli."""
-        from nexus import migracje
+        from nexus import migrations as migracje
 
         await migracje.wymagaj_aktualnego(self)
 

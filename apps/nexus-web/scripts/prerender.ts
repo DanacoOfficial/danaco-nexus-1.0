@@ -88,10 +88,10 @@ let zapisane = 0;
 for (const sciezka of lista) {
   try {
     const wynik = await render(sciezka);
-    const zrodlo = sciezka === "/" || sciezka === "/start" ? "src/landing/Landing.tsx" : "src/portal/Portal.tsx";
+    const zrodlo = sciezka === "/" || sciezka === "/start" ? "src/landing/landing.tsx" : "src/portal/portal.tsx";
     const dokument = dolaczArkusze(
       zlozDokument(powloka, { html: wynik.html, glowa: wynik.glowa, daneStart: wynik.daneStart }),
-      arkuszeKawalka(wykaz, zrodlo, zrodlo === "src/portal/Portal.tsx"),
+      arkuszeKawalka(wykaz, zrodlo, zrodlo === "src/portal/portal.tsx"),
     );
     const plik = join(wyjscie, sciezkaPliku(sciezka));
     await mkdir(dirname(plik), { recursive: true });

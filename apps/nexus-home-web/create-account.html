@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zakładanie konta — Danaco Nexus</title>
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light">
+<link rel="icon" type="image/svg+xml" href="assets/favicon-32.svg">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="css/page.css">
+<link rel="stylesheet" href="css/account.css">
+<link rel="stylesheet" href="components/captcha-turnstile/captcha-turnstile.css">
+<link rel="stylesheet" href="components/field-address/field-address.css">
+<link rel="stylesheet" href="components/plan-selection/plan-selection.css">
+<link rel="stylesheet" href="components/login-external/login-external.css">
+<script type="module" src="js/create-account.js"></script>
+</head>
+<body>
+<a class="pomin" href="#tresc">Przejdź do treści</a>
+
+<header class="naglowek">
+  <div class="kontener naglowek__wnetrze">
+    <a class="naglowek__logo" href="/" aria-label="Danaco Nexus — strona główna"><img src="assets/logo-horizontal-on-light.svg" alt="Danaco Nexus" width="152" height="24"></a>
+    <div class="naglowek__akcje naglowek__akcje--prawo">
+      <a class="przycisk przycisk--drugi przycisk--maly" href="login" data-link-next>Zaloguj się</a>
+    </div>
+  </div>
+</header>
+
+<main id="tresc" class="wejscie">
+  <div class="wejscie__karta">
+    <p class="stan-strony" role="status" data-ladowanie>Wczytuję…</p>
+    <noscript><p class="komunikat">Do założenia konta potrzebny jest włączony JavaScript.</p></noscript>
+    <div class="formularz" data-rejestracja-zamknieta hidden>
+      <h1>Zakładanie kont jest wstrzymane</h1>
+      <p class="tekst-pomocniczy">Napisz do nas na <a href="mailto:support@danaco-nexus.pl">support@danaco-nexus.pl</a>, a ustawimy Ci dostęp.</p>
+      <a class="przycisk przycisk--drugi" href="login" data-link-next>Zaloguj się</a>
+    </div>
+    <form class="formularz" id="rejestracja-formularz" method="post" novalidate hidden aria-labelledby="rejestracja-tytul">
+      <h1 id="rejestracja-tytul">Załóż konto</h1>
+      <div class="pole">
+        <label for="r-imie">Imię i nazwisko <span class="opcjonalne">(opcjonalnie)</span></label>
+        <input id="r-imie" name="name" type="text" autocomplete="name" maxlength="120">
+      </div>
+      <div data-komponent="field-address" hidden></div>
+      <div class="pole" data-pole-email>
+        <label for="r-email">Adres e-mail</label>
+        <input id="r-email" name="email" type="email" autocomplete="email" required aria-describedby="r-email-blad">
+        <p class="blad" id="r-email-blad"></p>
+      </div>
+      <div class="pole">
+        <label for="r-haslo">Hasło</label>
+        <div class="pole__wiersz">
+          <input id="r-haslo" name="haslo" type="password" autocomplete="new-password" required minlength="12" aria-describedby="r-haslo-podp r-haslo-blad">
+          <button class="pokaz" type="button" aria-pressed="false" aria-controls="r-haslo" data-pokaz>Pokaż</button>
+        </div>
+        <p class="podpowiedz" id="r-haslo-podp">Co najmniej 12 znaków.</p>
+        <p class="blad" id="r-haslo-blad"></p>
+      </div>
+      <div class="pole" data-pole-kontaktowy hidden>
+        <label for="r-kontaktowy">Adres kontaktowy <span class="opcjonalne">(opcjonalnie)</span></label>
+        <input id="r-kontaktowy" name="email_kontaktowy" type="email" autocomplete="email" aria-describedby="r-kontaktowy-podp r-kontaktowy-blad">
+        <p class="podpowiedz" id="r-kontaktowy-podp">Na ten adres wyślemy odsyłacz do odzyskania hasła i powiadomienia o koncie, gdy nie będziesz mieć dostępu do skrzynki.</p>
+        <p class="blad" id="r-kontaktowy-blad"></p>
+      </div>
+      <div data-komponent="plan-selection" hidden></div>
+      <div class="pole">
+        <label class="zgoda"><input type="checkbox" name="zgoda" required aria-describedby="r-zgoda-blad"><span>Akceptuję <a href="terms" target="_blank" rel="noopener">regulamin</a>, <a href="privacy" target="_blank" rel="noopener">politykę prywatności</a> i warunki świadczenia usługi, w tym <a href="terms#powierzenie" target="_blank" rel="noopener">umowy powierzenia przetwarzania danych</a> z podmiotami przetwarzającymi: Google, Stripe i OVH.</span></label>
+        <p class="blad" id="r-zgoda-blad"></p>
+      </div>
+      <div data-komponent="captcha-turnstile" hidden></div>
+      <p class="komunikat" role="alert" data-blad-formularza></p>
+      <button class="przycisk przycisk--glowny" type="submit" data-zajety="Zakładam konto…">Załóż konto</button>
+      <p class="link-wiersz link-wiersz--srodek">Masz już konto? <a href="login" data-link-next>Zaloguj się</a></p>
+    </form>
+    <div data-komponent="login-external" hidden></div>
+  </div>
+</main>
+</body>
+</html>

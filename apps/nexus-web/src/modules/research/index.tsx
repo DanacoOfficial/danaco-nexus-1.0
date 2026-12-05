@@ -6,8 +6,8 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { ApiError } from "../../api";
 import { CloseIcon, PlusIcon } from "../../components/icons";
-import { BrakKredytow } from "../../platnosci/BrakKredytow";
-import { czyBrakSrodkow } from "../../platnosci/brakSrodkow";
+import { BrakKredytow } from "../../payments/missing-credits";
+import { czyBrakSrodkow } from "../../payments/missing-funds";
 import { Button, Select } from "../../ui";
 import type { ModulePageProps, NexusModule } from "../registry";
 import {
@@ -22,7 +22,7 @@ import {
   type ResearchKind,
 } from "./api";
 import { GlobeIcon, HistoryIcon, ResearchIcon, ScholarIcon } from "./icons";
-import { ReportView } from "./ReportView";
+import { ReportView } from "./report-view";
 
 const KINDS: { id: ResearchKind; label: string; hint: string; icon: typeof GlobeIcon }[] = [
   { id: "deep", label: "Sieć", hint: "Strony, raporty, media, dokumentacja", icon: GlobeIcon },

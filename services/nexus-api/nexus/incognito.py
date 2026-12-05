@@ -21,7 +21,7 @@ from typing import Any
 
 from sqlalchemy import delete, exists, select
 
-from nexus import migawki_sesji
+from nexus import snapshots_session as migawki_sesji
 from nexus.config import Settings
 from nexus.db import Conversation, Database, Run, StoredFile, utcnow
 from nexus.storage import FileStorage, create_storage

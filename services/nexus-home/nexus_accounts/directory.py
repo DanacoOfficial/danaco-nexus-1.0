@@ -24,8 +24,8 @@ from nexus_accounts.attempt_limits import TrwalyLimit
 from nexus_accounts.mail import messages as wiadomosci
 from nexus_accounts.mail import queue as kolejka
 from nexus_home.db import Database
-from nexus_home.models.konta import PortalUser
-from nexus_home.models.zgody import PortalZgoda
+from nexus_home.models.accounts import PortalUser
+from nexus_home.models.consents import PortalZgoda
 
 ZA_DUZO_PROB = "Zbyt wiele prób z tego adresu. Spróbuj za 15 minut."
 

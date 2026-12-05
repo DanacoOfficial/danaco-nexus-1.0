@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 // Motyw interfejsu: ciemny (domyślny), jasny albo zgodny z systemem.
 
-import { zapiszPreferencje } from "./preferencje";
+import { zapiszPreferencje } from "./preferences";
 
 export type ThemeChoice = "dark" | "light" | "system";
 

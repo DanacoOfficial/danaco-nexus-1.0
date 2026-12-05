@@ -88,7 +88,7 @@ class CloudClient:
             raise CloudNotConfigured(
                 "Chmura osobista nie jest skonfigurowana (brak adresu Nextcloud lub hasła aplikacji)."
             )
-        from nexus.chmura_konta import konto_chmury
+        from nexus.cloud_accounts import konto_chmury
 
         wlasne = konto_chmury(settings, owner_id)
         if wlasne is not None:

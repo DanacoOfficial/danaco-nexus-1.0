@@ -17,9 +17,9 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
-from home_atrapa import AtrapaHome
+from home_mock import AtrapaHome
 from PIL import Image
-from sesja_pomoc import zaloguj, zaloguj_przez_home
+from session_help import zaloguj, zaloguj_przez_home
 from sqlalchemy import update
 
 from nexus.api import conversations
@@ -103,11 +103,11 @@ def test_zakladanie_konta_wraca_do_logowania_nexusa(client: TestClient) -> None:
     odpowiedz = client.get("/api/auth/home/zaloz-konto", follow_redirects=False)
     assert odpowiedz.status_code == 302
     assert odpowiedz.headers["location"] == (
-        "https://home.example/zaloz-konto?next=https%3A%2F%2Fapp.example%2Fapi%2Fauth%2Fhome%2Fzaloguj"
+        "https://home.example/create-account?next=https%3A%2F%2Fapp.example%2Fapi%2Fauth%2Fhome%2Fzaloguj"
     )
     ustawienia.public_url = ""
     bez_adresu = client.get("/api/auth/home/zaloz-konto", follow_redirects=False)
-    assert bez_adresu.headers["location"] == "https://home.example/zaloz-konto"
+    assert bez_adresu.headers["location"] == "https://home.example/create-account"
 
 
 def test_zakladanie_konta_niesie_kampanie_do_home(client: TestClient) -> None:
@@ -120,7 +120,7 @@ def test_zakladanie_konta_niesie_kampanie_do_home(client: TestClient) -> None:
         params={"utm_source": "newsletter", "z": "cennik", "sesja": "obca"},
         follow_redirects=False,
     )
-    assert odpowiedz.headers["location"] == "https://home.example/zaloz-konto?utm_source=newsletter&z=cennik"
+    assert odpowiedz.headers["location"] == "https://home.example/create-account?utm_source=newsletter&z=cennik"
 
 
 def test_logowanie_kontem_home(client: TestClient, settings: Settings, home: AtrapaHome) -> None:
@@ -589,7 +589,7 @@ def test_kolumna_sesji_klucza_dochodzi_do_istniejacej_bazy(tmp_path: Path) -> No
     ma ją dopisać, a istniejące klucze zostawić bez powiązanej sesji."""
     from sqlalchemy import text
 
-    from nexus import migracje
+    from nexus import migrations as migracje
 
     url = f"sqlite+aiosqlite:///{(tmp_path / 'stara.db').as_posix()}"
 

@@ -22,7 +22,7 @@
     "service_worker": "tlo.js"
   },
   "options_ui": {
-    "page": "opcje.html",
+    "page": "options.html",
     "open_in_tab": true
   },
   "permissions": [

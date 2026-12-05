@@ -4,7 +4,7 @@
 """Punkty dostawcy OIDC: odkrywanie, JWKS, authorize, token, userinfo, revoke, end-session.
 
 Logowanie w ``/oauth/authorize`` to istniejąca sesja konta Nexus Home; bez niej
-przekierowanie na ``/zaloguj`` z powrotem do authorize. Klienci są aplikacjami pierwszej
+przekierowanie na ``/login`` z powrotem do authorize. Klienci są aplikacjami pierwszej
 strony, więc nie ma ekranu zgody. Szczegóły protokołu: ``nexus_home/oidc/serwis.py``.
 """
 
@@ -57,7 +57,7 @@ from nexus_accounts.two_factor import services as dwuetapowe
 from nexus_home import app_keys
 from nexus_home.config import Settings
 from nexus_home.db import Database, utcnow
-from nexus_home.models.konta import PortalSession
+from nexus_home.models.accounts import PortalSession
 
 router = APIRouter(tags=["oidc"], include_in_schema=False)
 logger = logging.getLogger(__name__)
@@ -266,7 +266,7 @@ async def authorize(request: Request) -> Response:
     zalogowanie = await konta.zalogowanie_sesji(request)
     if zalogowanie is not None and zalogowanie[0].haslo_do_zmiany:
         # Konto startowe z hasłem początkowym nie loguje aplikacji, dopóki nie ustawi własnego hasła.
-        return RedirectResponse("/konto#bezpieczenstwo", status_code=302, headers=BEZ_PAMIECI)
+        return RedirectResponse("/account#bezpieczenstwo", status_code=302, headers=BEZ_PAMIECI)
     konto = await _zalogowane_konto(request)
     if konto is None or await _wymaga_ponownego_logowania(request, settings, konto):
         if "none" in prompty:
@@ -275,9 +275,9 @@ async def authorize(request: Request) -> Response:
         if "create" in prompty and konto is None:
             # Rejestracja z aplikacji to ten sam formularz Home; po założeniu konta wraca tu bez
             # ``prompt=create`` i kończy logowanie aplikacji.
-            adres_rejestracji = f"/zaloz-konto?next={quote(cel, safe='')}"
+            adres_rejestracji = f"/create-account?next={quote(cel, safe='')}"
             return RedirectResponse(adres_rejestracji, status_code=302, headers=BEZ_PAMIECI)
-        return RedirectResponse(f"/zaloguj?next={quote(cel, safe='')}", status_code=302, headers=BEZ_PAMIECI)
+        return RedirectResponse(f"/login?next={quote(cel, safe='')}", status_code=302, headers=BEZ_PAMIECI)
     kod = await serwis.wydaj_kod(
         _baza(request),
         klient=klient.client_id,

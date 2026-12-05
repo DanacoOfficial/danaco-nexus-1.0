@@ -36,19 +36,22 @@ from nexus_accounts.mail import smtp
 from nexus_accounts.oidc.clients import APLIKACJE
 from nexus_accounts.oidc.keys import RETENCJA, magazyn
 from nexus_accounts.two_factor import secret as sekret
-from nexus_home import account_directory, lejek, migrations, plany_reczne, zachowanie_danych
+from nexus_home import account_directory, migrations
 from nexus_home import account_tables_removal as usuniecie_tabel
+from nexus_home import behavior_data as zachowanie_danych
+from nexus_home import funnel as lejek
+from nexus_home import plans_manual as plany_reczne
+from nexus_home.access import PREFIKS_KLUCZA, skrot_klucza
 from nexus_home.config import get_settings
 from nexus_home.db import Database
-from nexus_home.dostep import PREFIKS_KLUCZA, skrot_klucza
-from nexus_home.platnosci import marza
-from nexus_home.platnosci.alarm_przydzialu import platnosci_bez_przydzialu
-from nexus_home.platnosci.ceny_stripe import cofnij_na_ceny_netto, przenies_na_ceny_brutto
-from nexus_home.platnosci.klient import BladStripe
-from nexus_home.platnosci.konfiguracja import ustawienia_platnosci
-from nexus_home.platnosci.zdarzenia import ponow_zdarzenia, stan_dziennika
-from nexus_home.przeniesienie_planow import opis_wyniku as opis_planow
-from nexus_home.przeniesienie_planow import przenies_plany
+from nexus_home.move_plans import opis_wyniku as opis_planow
+from nexus_home.move_plans import przenies_plany
+from nexus_home.payments import margin as marza
+from nexus_home.payments.alarm_allocation import platnosci_bez_przydzialu
+from nexus_home.payments.client import BladStripe
+from nexus_home.payments.configuration import ustawienia_platnosci
+from nexus_home.payments.events import ponow_zdarzenia, stan_dziennika
+from nexus_home.payments.prices_stripe import cofnij_na_ceny_netto, przenies_na_ceny_brutto
 from nexus_home.service_auth import client_from_settings
 
 ZMIENNA_ZRODLA = "NEXUS_HOME_ZRODLO_DATABASE_URL"
@@ -542,7 +545,7 @@ def _main(argv: list[str] | None) -> int:
     lejek_polecenie = polecenia.add_parser(
         "lejek",
         help="Zestawienie lejka: rejestracje, aktywacje, zakupy planów, rezygnacje i przejścia między "
-        "planami w okresach (te same dane co panel /administracja)",
+        "planami w okresach (te same dane co panel /administration)",
     )
     lejek_polecenie.add_argument(
         "--okres", choices=tuple(lejek.OKRESY_ZESTAWIENIA), default="tydzien", help="Długość okresu"

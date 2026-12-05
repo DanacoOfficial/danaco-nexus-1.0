@@ -8,7 +8,7 @@ aplikacji) i kanałami dla wyszukiwarek. Działa w tej samej aplikacji co Danaco
 oddzielony: własne trasy i własna nawigacja. **Konta klientów, logowanie, rejestracja, odzyskiwanie hasła,
 zgody i dokumenty prawne prowadzi Nexus Home** — portal w Nexusie nie ma kont klientów ani ich sesji
 (stan po przeniesieniu z 11.10.2026); zalogowanie i założenie konta prowadzą do Home
-(`/api/auth/home/…`, `frontend/src/kontoHome.ts`).
+(`/api/auth/home/…`, `frontend/src/accountHome.ts`).
 
 ## Cel
 
@@ -23,26 +23,26 @@ Zespół Nexusa i administrator treści; polecenie materialy-portalu wczytuje pl
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | ten opis | zespół (git) | tak |
-| `tresci-startowe/` | materiały dokumentacji portalu (ekrany i moduły), wczytywane poleceniem `materialy-portalu` | zespół (git) | tak |
-| `tresci-wiedza/` | materiały centrum wiedzy | zespół (git) | tak |
-| `tresci-blog/` | materiały bloga | zespół (git) | tak |
-| `tresci-strony/` | treści stron zastosowań i strony „O Danaco Nexus” | zespół (git) | tak |
+| `content-starter/` | materiały dokumentacji portalu (ekrany i moduły), wczytywane poleceniem `materialy-portalu` | zespół (git) | tak |
+| `content-knowledge/` | materiały centrum wiedzy | zespół (git) | tak |
+| `content-blog/` | materiały bloga | zespół (git) | tak |
+| `content-pages/` | treści stron zastosowań i strony „O Danaco Nexus” | zespół (git) | tak |
 
 ## Architektura
 
 | Warstwa | Pliki | Zadanie |
 |---|---|---|
 | Model danych | `backend/nexus/models/portal.py` | Tabele treści i wiadomości z formularza kontaktowego |
-| Logika treści | `backend/nexus/portal/tresc.py`, `repozytorium.py` | Adresy, zajawki, indeks wyszukiwania, zapis i odczyt |
-| Materiały | `backend/nexus/portal/materialy.py` | Wczytywanie plików Markdown do bazy (`nexus-cli materialy-portalu`) |
-| Poczta | `backend/nexus/portal/poczta_portalu.py`, `kolejka_poczty.py`, `korespondencja.py`, `formaty_poczty.py`, `zgloszenia.py` | Nadawca, kolejka, szablony i treści wiadomości portalu |
+| Logika treści | `backend/nexus/portal/content.py`, `repository.py` | Adresy, zajawki, indeks wyszukiwania, zapis i odczyt |
+| Materiały | `backend/nexus/portal/materials.py` | Wczytywanie plików Markdown do bazy (`nexus-cli materialy-portalu`) |
+| Poczta | `backend/nexus/portal/mail_portal.py`, `queue_mail.py`, `korespondencja.py`, `formats_mail.py`, `zgloszenia.py` | Nadawca, kolejka, szablony i treści wiadomości portalu |
 | Kanały SEO | `backend/nexus/portal/kanaly.py`, `prerender.py` | Atom 1.0, RSS, `sitemap.xml`, `robots.txt`, `llms.txt`, strony wstępnie wyrenderowane |
-| Konfiguracja | `backend/nexus/portal/ustawienia.py` | Zmienne `NEXUS_PORTAL_*` |
+| Konfiguracja | `backend/nexus/portal/settings.py` | Zmienne `NEXUS_PORTAL_*` |
 | API | `backend/nexus/api/modules/portal.py` | Routery: publiczny, kanały, administrator |
 | Interfejs | `frontend/src/portal/**` | Strony portalu, trasowanie, metadane |
 
 Tabele portalu (`portal_content`, `portal_messages`) są w `nexus/models/portal.py`; schemat zakłada rewizja Alembic
-(`backend/nexus/migracje`), a procesy usług sprawdzają tylko jego rewizję.
+(`backend/nexus/migrations`), a procesy usług sprawdzają tylko jego rewizję.
 
 ## Model danych
 
@@ -108,7 +108,7 @@ administratora w interfejsie odsyła do zwykłego logowania aplikacji (`/zaloguj
 Konto klienta, nawet z ważną sesją aplikacji, panelu redakcyjnego nie dostaje.
 
 Formularz kontaktowy ma ograniczenie tempa (`NEXUS_PORTAL_KONTAKT_PROBY_15MIN`, okno 15 minut, osobne
-dla adresu klienta): nieudane próby liczy Valkey (`backend/nexus/licznik_prob.py`, klucz
+dla adresu klienta): nieudane próby liczy Valkey (`backend/nexus/counter_attempts.py`, klucz
 `nexus:proby:kontakt:<adres>`, okno 15 minut), więc licznik przeżywa restart i jest wspólny dla replik. Bez
 Valkey formularz liczy w pamięci procesu (`auth.LoginThrottle`) — wtedy limit mnoży się przez liczbę replik,
 a restart zeruje zliczenia.
@@ -118,36 +118,36 @@ a restart zeruje zliczenia.
 `auth.client_ip` ufa nagłówkowi `X-Forwarded-For` tylko w żądaniu z pętli zwrotnej (od własnego proxy)
 i bierze jego **ostatni** wpis — ten dopisuje Caddy z adresu, który sam zobaczył; wcześniejsze wpisy
 przysyła klient. Usługa API startuje z `--proxy-headers --forwarded-allow-ips 127.0.0.1`
-(szablon jednostki w `repozytorium/platforma/jednostki/szablony/danaco-nexus-api.service.szablon`).
+(definicja procesu należy do konfiguracji środowiska).
 Warunek wdrożeniowy: API stoi za Caddy na `127.0.0.1:8930` i nie jest wystawione innym portem; przed
 Caddy nie może stanąć proxy, które dopisuje zamiast nadpisywać `X-Forwarded-For`.
-Test: `backend/tests/test_bezpieczenstwo.py`.
+Test: `backend/tests/test_security.py`.
 
 ## Konta klientów — poza Nexusem
 
 Rejestrację, logowanie, odzyskiwanie i zmianę hasła, potwierdzenie adresu, usunięcie konta i dokumenty
 prawne (regulamin, polityka prywatności, cookies) prowadzi Nexus Home; adresy `/portal/regulamin` i pokrewne
 przekierowują do Home (301). Usunięcie konta w Home wysyła do Nexusa zdarzenie, po którym Nexus od razu kasuje dane
-aplikacji tego konta (`backend/nexus/usuwanie_konta.py`: rozmowy z przebiegami, pliki, baza wiedzy z indeksem
+aplikacji tego konta (`backend/nexus/deletion_accounts.py`: rozmowy z przebiegami, pliki, baza wiedzy z indeksem
 wektorowym, strony, projekty modułu Kod, zadania modułów twórczych, konfiguracja poczty, kalendarze, pliki w chmurze,
 sesje i klucze urządzeń, wpisy dziennika audytowego); brak opłaty przez 30 dni usuwa tylko dane funkcji płatnych
-Opis: [zdarzenia Home o koncie](../integracje/nexus-home-zdarzenia-konta.md). Zostają dokumenty rozliczeniowe w Home.
+Opis: [zdarzenia Home o koncie](../integrations/nexus-home-events-accounts.md). Zostają dokumenty rozliczeniowe w Home.
 
 ## Wysyłka poczty
 
 Wiadomości, które Nexus wysyła sam (korespondencja stała portalu), mają jeden system. Każda wiadomość to
-szablon HTML i tekstowy w `backend/nexus/portal/szablony_poczty/` z tematem w `wiadomosci.json`;
-katalog jest wynikiem generatora `narzedzia/poczta/build.py` (oprawa `system.py`, treści `tresci.py`),
+szablon HTML i tekstowy w `backend/nexus/portal/mail_templates/` z tematem w `wiadomosci.json`;
+katalog jest wynikiem generatora `narzedzia/mail/build.py` (oprawa `system.py`, treści `content.py`),
 więc zmienia się źródła generatora, a test pilnuje, że pakiet się z nimi nie rozjechał.
 `nexus.portal.korespondencja` składa wiadomość rendererem Jinja2 (`autoescape` w HTML,
 `StrictUndefined` — brak zmiennej albo zmienna spoza zestawu to błąd, a nie pusty tekst),
 `nexus.portal.formaty_poczty` formatuje wartości (daty w czasie polskim, kwoty). Obrazy i kroje wiadomości
-leżą pod `/marka/e-mail/v1/` (`frontend/public`).
+leżą pod `/brand/e-mail/v1/` (`frontend/public`).
 
 | Droga | Wiadomości |
 |---|---|
 | kolejka `poczta_kolejka` → proces roboczy (`nexus.portal.kolejka_poczty`) | formularz kontaktowy (`nexus.portal.zgloszenia`): `kontakt-zespol` na adres `NEXUS_PORTAL_KONTAKT_ZESPOL` (pusty = adres pomocy) z Reply-To nadawcy, `kontakt-potwierdzenie` na adres z formularza; `strony-wycofanie` — zapowiedź wycofania publikacji stron ponad limit planu |
-| Nexus Home (`nexus_home/poczta`) | wiadomości kont, płatności i dokumentów; stan w `dokumentacja/poczta/lista-kontrolna.md` |
+| Nexus Home (`nexus_home/poczta`) | wiadomości kont, płatności i dokumentów; stan w `dokumentacja/mail/list-control.md` |
 
 Kolejka ma klucz jednoznaczności (dwa zdarzenia o tym samym fakcie dają jedną wiadomość),
 ponowienia co 1, 5, 15, 60, 180, 360 i 720 minut (osiem prób, potem stan `blad`) i paczki po 20
@@ -215,7 +215,7 @@ otworzyć część produktową i zamknąć aplikację jedną regułą.
 | `/portal` | Strona główna portalu |
 | `/portal/oferta` | Oferta |
 | `/portal/funkcje` | Funkcje |
-| `/portal/narzedzia` | Narzędzia agenta (dane z `frontend/src/dane/narzedzia.ts`) |
+| `/portal/narzedzia` | Narzędzia agenta (dane z `frontend/src/data/tools.ts`) |
 | `/portal/zastosowania` | Zastosowania |
 | `/portal/cennik` | Cennik (kwoty netto z Home) i najczęstsze pytania |
 | `/portal/dokumentacja`, `/portal/dokumentacja/<slug>` | Dokumentacja ze spisem treści |
@@ -225,7 +225,7 @@ otworzyć część produktową i zamknąć aplikację jedną regułą.
 | `/portal/szukaj?q=` | Wyszukiwanie |
 | `/portal/admin` | Panel administratora (redagowanie treści i odczyt wiadomości z formularza) |
 
-Trasowanie portalu jest wewnętrzne (`frontend/src/portal/trasy.ts`). W trasowaniu aplikacji
+Trasowanie portalu jest wewnętrzne (`frontend/src/portal/routes.ts`). W trasowaniu aplikacji
 (`frontend/src/shell/route.ts`) dopisana jest jedna trasa `portal`, a `frontend/src/App.tsx` podpina
 ekran przez `React.lazy`. Każda strona portalu jest osobnym pakietem ładowanym na żądanie. Konto, rejestracja
 i panel klienta leżą w Nexus Home.
@@ -251,7 +251,7 @@ i panel klienta leżą w Nexus Home.
   w Nexus Home: `backend/nexus/portal/kanaly.py`), ale nie jest zamknięty w `robots.txt` — robot ma odczytać regułę.
 - Host samej aplikacji (`app.…`, `test-app.…`) dostaje `X-Robots-Tag: noindex` na każdej odpowiedzi
   i `robots.txt` bez `Sitemap`; adresy kanoniczne wskazują stronę produktu `https://nexus.danaco-nexus.pl`
-  (`NEXUS_PORTAL_PUBLIC_URL`, domyślnie `ADRES_STRONY` w `backend/nexus/portal/ustawienia.py`).
+  (`NEXUS_PORTAL_PUBLIC_URL`, domyślnie `ADRES_STRONY` w `backend/nexus/portal/settings.py`).
 
 ## Dostępność (WCAG 2.2 AA)
 
@@ -286,7 +286,7 @@ Zmienne środowiskowe (sekcja „moduł portal” w `.env.example`):
 | `NEXUS_PORTAL_KONTAKT_PRZECHOWANIE_DNI` | `0` | Po ilu dniach od odpowiedzi zgłoszenie znika z bazy; 0 = zostaje (bez decyzji niczego się nie kasuje) |
 
 Wartości w konfiguracji production i stagingu mają być takie same jak dane sprzedawcy w interfejsie
-(`frontend/src/portal/sprzedawca.ts`: stopki strony produktu i portalu, strona kontaktu). Czas sesji,
+(`frontend/src/portal/seller.ts`: stopki strony produktu i portalu, strona kontaktu). Czas sesji,
 odzyskiwanie hasła, rejestrację, zgody i limity logowania ustawia Nexus Home.
 
 Kroki wdrożeniowe:
@@ -306,7 +306,7 @@ Kroki wdrożeniowe:
   wysyłka poczty poza pętlą zdarzeń oraz awaryjny zapis wiadomości w dzienniku.
 - `frontend/src/portal/portal.test.tsx` — trasowanie portalu i aplikacji, metadane head, dane
   strukturalne, dostępność pól formularza i okruszków.
-- `frontend/src/portal/strony/panel-administratora.test.tsx` — panel administratora.
+- `frontend/src/portal/pages/panel-admin.test.tsx` — panel administratora.
 
 ## Sprawy otwarte
 
@@ -322,14 +322,14 @@ Kroki wdrożeniowe:
 
 ## Pierwsze materiały
 
-Materiały mieszkają w trzech katalogach repozytorium: `docs/architecture/nexus/portal/tresci-startowe`
-(dokumentacja), `docs/architecture/nexus/portal/tresci-wiedza` (centrum wiedzy) i `docs/architecture/nexus/portal/tresci-blog`
+Materiały mieszkają w trzech katalogach repozytorium: `docs/architecture/nexus/portal/content-starter`
+(dokumentacja), `docs/architecture/nexus/portal/content-knowledge` (centrum wiedzy) i `docs/architecture/nexus/portal/content-blog`
 (blog). Treść docelowo mieszka w bazie — adres, zajawkę i indeks wyszukiwania tworzy
 dopiero zapis — a pliki są jej wersją źródłową, którą widać w historii zmian. Wczytuje
 je polecenie:
 
 ```
-deploy/nexus-cli.sh materialy-portalu --katalog docs/architecture/nexus/portal/tresci-startowe
+deploy/nexus-cli.sh materialy-portalu --katalog docs/architecture/nexus/portal/content-starter
 ```
 
 Domyślnie powstają szkice; publikacja zostaje osobną decyzją (`--opublikuj` albo panel
@@ -337,7 +337,7 @@ administratora). Powtórne wczytanie nadpisuje pozycję o tym samym adresie, wi�
 plik wystarczy podać ponownie. Pozycja, której treść się nie zmieniła, zostaje „bez zmian”
 i zachowuje datę zmiany — `lastmod` w mapie witryny mówi o zmianie treści, nie o imporcie.
 
-Plik może zaczynać się blokiem metadanych (`backend/nexus/portal/materialy.py`,
+Plik może zaczynać się blokiem metadanych (`backend/nexus/portal/materials.py`,
 `POLA_METADANYCH`); nieznane pole przerywa wczytanie z nazwą pliku:
 
 ```
@@ -362,11 +362,11 @@ w bazie, choć w repozytorium już go nie ma.
 
 ## Szerokość na telefonie
 
-`frontend/scripts/szerokosci.mjs` przechodzi publiczne trasy w oknie 390 px i wskazuje
+`frontend/scripts/width.mjs` przechodzi publiczne trasy w oknie 390 px i wskazuje
 strony, które da się przewinąć w bok, wraz z elementem, który je rozpycha:
 
 ```
-node frontend/scripts/szerokosci.mjs http://127.0.0.1:8992
+node frontend/scripts/width.mjs http://127.0.0.1:8992
 ```
 
 Kod wyjścia 1 oznacza, że któraś trasa się przelewa. Pomiar wymaga wystawionego

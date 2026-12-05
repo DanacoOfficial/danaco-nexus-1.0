@@ -12,7 +12,7 @@ Usage: nexus-staging-smoke.py [credentials env file]
   (default $NEXUS_SECRETS_DIR/nexus-one/staging-test-account.env: NEXUS_ONE_TEST_ADRES, _EMAIL,
   _HASLO; on a stage behind Basic Auth also _BASIC_UZYTKOWNIK, _BASIC_HASLO; when the Nexus One
   services live on another host than the issuer, NEXUS_ONE_TEST_USLUGI, e.g. https://api.danaco-nexus.pl)
-The release smoke test (infrastruktura/deploy/wydania/aplikacja.sh) runs it with
+The release smoke test (infrastruktura/tools/nexus/release-checks/aplikacja.sh) runs it with
 $NEXUS_SECRETS_DIR/nexus-one/<etap>-konto-testowe.env.
 """
 

@@ -1,0 +1,13 @@
+{% from "_macros.txt" import stopka with context %}Dostęp się wyczerpał
+
+Dzień dobry{% if imie %}, {{ imie }}{% endif %}.
+
+Zakres pracy asystenta Nexus w planie {{ nazwa_planu }} w tym okresie rozliczeniowym się wyczerpał, więc nowe zadania czekają. Zadania zakończone wcześniej i Twoje pliki zostają bez zmian.
+
+Możesz dokupić dostęp albo przejść na wyższy plan na stronie Plan i płatności — zadania ruszą od razu. Bez zakupu zakres wraca przy kolejnym odnowieniu planu.
+
+Plan i płatności: {{ link_planow }}
+
+Wiadomość wysyłamy raz, gdy dostęp się wyczerpuje.
+
+{{ stopka("Ta wiadomość trafiła na adres " ~ email ~ ", bo w koncie Danaco Nexus przypisanym do tego adresu wyczerpał się zakres pracy asystenta. To wiadomość o Twoim koncie, nie reklama — przychodzi niezależnie od zgód marketingowych.") }}

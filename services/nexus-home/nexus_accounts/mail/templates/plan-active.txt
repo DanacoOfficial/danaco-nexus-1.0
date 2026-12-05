@@ -1,0 +1,18 @@
+{% from "_macros.txt" import stopka with context %}Plan {{ nazwa_planu }} jest aktywny
+
+Dzień dobry{% if imie %}, {{ imie }}{% endif %}.
+
+Dziękujemy za płatność. Plan {{ nazwa_planu }} działa na koncie {{ email }} we wszystkich aplikacjach Nexus.
+
+Szczegóły zakupu
+  Plan:         {{ nazwa_planu }}
+  Rozliczenie:  {{ okres }}
+  Kwota:        {{ kwota }}
+{% if numer_faktury %}  Faktura:      {{ numer_faktury }}
+{% endif %}{% if do_kiedy %}  Opłacony do:  {{ do_kiedy }}
+{% endif %}
+Plan i faktury: {{ link_planow }}
+
+Fakturę w PDF pobierzesz na stronie Plan i płatności. Rezygnację zgłosisz tam w każdej chwili; plan działa do końca opłaconego okresu.
+
+{{ stopka("Ta wiadomość trafiła na adres " ~ email ~ ", bo na koncie w Danaco Nexus przypisanym do tego adresu zmieniono plan. To wiadomość o Twoim koncie, nie reklama — przychodzi niezależnie od zgód marketingowych.") }}

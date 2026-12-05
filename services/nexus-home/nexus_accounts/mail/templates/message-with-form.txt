@@ -1,0 +1,10 @@
+{% from "_macros.txt" import stopka with context %}{{ temat }}
+
+Nadawca
+  Od:           {{ imie_nadawcy or "(bez podania)" }}
+  Adres e-mail: {{ email_nadawcy }}
+  Kiedy:        {{ czas }}
+
+{{ tresc }}
+
+{{ stopka("Ta wiadomość przyszła z formularza kontaktowego na danaco-nexus.pl. Odpowiedź na nią trafia na adres podany przez nadawcę.") }}

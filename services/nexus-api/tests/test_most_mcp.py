@@ -65,7 +65,7 @@ async def test_most_stawia_gniazdo_poza_katalogiem_zadania(tmp_path: Path) -> No
 
 def test_gniazda_mostow_mieszcza_sie_przy_tmpdir_produkcji() -> None:
     """TMPDIR usług to katalog danych etapu; gniazdo (katalog/8 znaków/nazwa) mieści się w 107 bajtach."""
-    from nexus.agent import proxy_sieci
+    from nexus.agent import proxy_network as proxy_sieci
 
     tmpdir = "/opt/test-project/environments/production/nexus/data/tmp"
     gniazda = ((most_mcp.KATALOG_GNIAZD, most_mcp.NAZWA_GNIAZDA), (proxy_sieci.KATALOG_GNIAZD, "s"))
@@ -169,7 +169,7 @@ async def test_wywolanie_z_pominieciem_cli_trafia_do_rozliczenia(
 ) -> None:
     """Agent łączy się z gniazdem sam, bez CLI: most zapisuje wywołanie, a runner je dolicza."""
     from nexus.agent import runner
-    from nexus.platnosci import kredyty
+    from nexus.payments import credits as kredyty
 
     prawdziwe = asyncio.create_subprocess_exec
 

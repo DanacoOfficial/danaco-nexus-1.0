@@ -5,7 +5,7 @@
 pc_read_file, pc_powershell, pc_screenshot.
 
 Narzędzia nie działają na serwerze – żądanie trafia przez Redis do API, a stamtąd
-WebSocketem do aplikacji Nexus Desktop (``nexus.pulpit``). Polecenia PowerShell
+WebSocketem do aplikacji Nexus Desktop (``nexus.desktop``). Polecenia PowerShell
 zmieniające system wykonują się dopiero po zatwierdzeniu przez użytkownika na komputerze.
 """
 
@@ -17,8 +17,8 @@ from typing import Any, Literal
 
 from pydantic import Field
 
-from nexus import audyt
-from nexus.pulpit import (
+from nexus import audit as audyt
+from nexus.desktop import (
     MAX_FILE_BYTES,
     MemoryBroker,
     PcCancelled,

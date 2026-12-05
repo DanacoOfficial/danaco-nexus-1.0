@@ -5,7 +5,7 @@
 
 Każdy plik ``nexus/models/<moduł>.py`` definiuje modele na ``nexus.db.Base``; import tego
 pakietu rejestruje je w ``Base.metadata``. Schemat bazy tworzą i zmieniają wyłącznie migracje
-(``nexus/migracje``), więc zmiana modelu idzie w parze z nową rewizją.
+(``nexus/migrations``), więc zmiana modelu idzie w parze z nową rewizją.
 """
 
 from __future__ import annotations

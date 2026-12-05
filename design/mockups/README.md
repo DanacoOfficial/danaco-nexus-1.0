@@ -1,6 +1,6 @@
 # mockupy-archiwum
 
-Archiwum niedokończonej biblioteki scen mockupów identyfikacji wizualnej (Blender 5.2, Cycles CPU), budowanej 28.09.2026 na ns341156. Prace zatrzymano decyzją właściciela. To **nie** jest biblioteka dla agenta Nexusa: nie trafiła do `$NEXUS_PROGRAMS_DIR` ani do rejestru programów, nie jest w gicie. Na ns341156 w `$NEXUS_PROGRAMS_DIR/zasoby/sceny-mockupow` i `$NEXUS_PROGRAMS_DIR/bin/mockup` została pierwsza wersja (wizytówka w BlenderProc), której ta praca nie zmieniła.
+Archiwum niedokończonej biblioteki scen mockupów identyfikacji wizualnej (Blender 5.2, Cycles CPU), budowanej 28.09.2026 na serwerze. Prace zatrzymano decyzją właściciela. To **nie** jest biblioteka dla agenta Nexusa: nie trafiła do `$NEXUS_PROGRAMS_DIR` ani do rejestru programów, nie jest w gicie. Na serwer w `$NEXUS_PROGRAMS_DIR/zasoby/sceny-mockupow` i `$NEXUS_PROGRAMS_DIR/bin/mockup` została pierwsza wersja (wizytówka w BlenderProc), której ta praca nie zmieniła.
 
 Przegląd: `przeglad-calosc.jpg`, `przeglad-detal.jpg` (końcowe podglądy wszystkich scen).
 
@@ -47,7 +47,7 @@ Szczegóły, opcje i dokładne polecenia są w `<grupa>/<scena>/README.md`. Koń
 
 Potrzebne:
 - Blender 5.2 z `$NEXUS_PROGRAMS_DIR/3d/blender/program/blender`.
-- Na ns341156 zasoby CC0:
+- Na serwer zasoby CC0:
   - tekstury: `$NEXUS_PROGRAMS_DIR/zasoby/3d/{ambientcg,polyhaven/tekstury}`;
   - modele: `$NEXUS_PROGRAMS_DIR/zasoby/3d/polyhaven/modele`;
   - HDRI: `$NEXUS_PROGRAMS_DIR/zasoby/media/blender/polyhaven-hdri-pelne`.
@@ -68,7 +68,7 @@ MOCKUP_KATALOG=$PWD wspolne/bin/mockup kubek --logo $W/mark-white-2048.png --kol
 
 - Dokończyć końcowe rendery: koszulka, naklejka, detal plakatu, nowy detal butelki.
 - Usunąć plamę na ścianie szyldu o zmierzchu.
-- Zmierzyć czasy seryjnie na wolnym serwerze: `wspolne/przyklady/zbuduj.sh` plus plik `polecenia.txt` do uzupełnienia.
+- Zmierzyć czasy seryjnie na wolnym serwerze: `wspolne/examples/build.sh` plus plik `polecenia.txt` do uzupełnienia.
 - Opublikować w `$NEXUS_PROGRAMS_DIR/zasoby/sceny-mockupow`, zastąpić `bin/mockup` i zaktualizować wpis `mockup` w rejestrze `dodatki-grafika.json`, jeśli właściciel wróci do tematu.
 - Rozszerzenia: zestaw stationery (flat lay), torba materiałowa, czapka i bluza, ekran tabletu, pojazd firmowy, flaga lub roll-up, opakowanie typu kubek na wynos.
 

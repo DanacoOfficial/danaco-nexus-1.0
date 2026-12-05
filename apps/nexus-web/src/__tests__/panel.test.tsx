@@ -4,7 +4,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { setDeviceToken } from "../api";
-import { PanelApp } from "../shell/PanelApp";
+import { PanelApp } from "../shell/panel-app";
 
 const TOKEN = "nxd_" + "p".repeat(43);
 const CONVERSATION = "11111111-2222-4333-8444-555555555555";

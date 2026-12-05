@@ -23,8 +23,8 @@ from nexus_accounts.mail import messages as wiadomosci
 from nexus_accounts.mail import queue as kolejka
 from nexus_home.config import Settings
 from nexus_home.db import utcnow
-from nexus_home.models.konta import PortalUser
-from nexus_home.models.znane_urzadzenia import ZnaneUrzadzenie
+from nexus_home.models.accounts import PortalUser
+from nexus_home.models.known_devices import ZnaneUrzadzenie
 
 PAMIEC = timedelta(days=90)
 

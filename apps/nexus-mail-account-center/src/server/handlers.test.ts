@@ -52,7 +52,7 @@ async function install(respond: (url: string, init?: RequestInit) => Response) {
     webmailUrl: 'https://mail.example.com',
     homeAccountUrl: 'https://home.example.com/konto',
     homeSecurityUrl: 'https://home.example.com/konto#bezpieczenstwo',
-    homeRegistrationUrl: 'https://home.example.com/zaloz-konto',
+    homeRegistrationUrl: 'https://home.example.com/create-account',
     domains: ['example.com'],
     counters,
   });
@@ -101,7 +101,7 @@ describe('runtime', () => {
       expect(first).toMatchObject({ publicOrigin: PUBLIC, domains: ['example.com'] });
       expect(first.homeAccountUrl).toBe('https://home.example.com/konto');
       expect(first.homeSecurityUrl).toBe('https://home.example.com/konto#bezpieczenstwo');
-      expect(first.homeRegistrationUrl).toBe('https://home.example.com/zaloz-konto');
+      expect(first.homeRegistrationUrl).toBe('https://home.example.com/create-account');
       (first.auth.sessions as unknown as { kv: { disconnect: () => void } }).kv.disconnect();
     } finally {
       process.env = environment;
@@ -119,7 +119,7 @@ describe('Account Center routes', () => {
       webmailUrl: 'https://mail.example.com',
       homeAccountUrl: 'https://home.example.com/konto',
       homeSecurityUrl: 'https://home.example.com/konto#bezpieczenstwo',
-      homeRegistrationUrl: 'https://home.example.com/zaloz-konto',
+      homeRegistrationUrl: 'https://home.example.com/create-account',
     });
     expect(await (await me(new Request(`${PUBLIC}/api/me`, { headers: { cookie } }))).json()).toMatchObject({
       subject: 'u-1',

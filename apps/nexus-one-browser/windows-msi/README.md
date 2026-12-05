@@ -17,7 +17,7 @@ Updater (osadzony `UpdaterSetup.exe`, `--install --system --silent`), który pro
 ani podpisany: budowę wykonuje runner Windows z WiX Toolset 4 i certyfikatem podpisu (wiersz „certyfikat Authenticode” w Blokady); na hoście Linux nie da się go zbudować.
 
 ## Kto korzysta
-Zespół wydań (budowa na runnerze Windows) i administratorzy IT organizacji (wdrożenie: [Wdrożenie Nexus One w organizacji](../docs/wdrozenie-firmowe.md)).
+Zespół wydań (budowa na runnerze Windows) i administratorzy IT organizacji (wdrożenie: [Wdrożenie Nexus One w organizacji](../docs/deployment-letterhead.md)).
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

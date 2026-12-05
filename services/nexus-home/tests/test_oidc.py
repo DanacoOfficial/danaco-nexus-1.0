@@ -33,8 +33,8 @@ from nexus_accounts.oidc.tokens import TokenDostepu, wymagaj_tokenu
 from nexus_home.api.app import create_app
 from nexus_home.config import Settings
 from nexus_home.db import Database, utcnow
-from nexus_home.models.konta import PortalUser
-from nexus_home.platnosci.model import Subskrypcja
+from nexus_home.models.accounts import PortalUser
+from nexus_home.payments.model import Subskrypcja
 
 WYSTAWCA = "https://test.danaco-nexus.pl"
 DESKTOP = "nexus-one-desktop"
@@ -162,7 +162,7 @@ def _odczytaj(client: TestClient, token: str, odbiorca: str) -> dict:
 def test_auth_time_to_chwila_logowania_tej_sesji(client: TestClient, settings: Settings) -> None:
     """auth_time mówi, kiedy zalogowano przeglądarkę, z której przyszło żądanie — nie inne urządzenie."""
     from nexus_accounts.api.auth import token_hash
-    from nexus_home.models.konta import PortalSession
+    from nexus_home.models.accounts import PortalSession
 
     _zaloguj(client, KLIENT)
     zalogowano = (utcnow() - timedelta(hours=2)).replace(microsecond=0)
@@ -207,8 +207,8 @@ def test_odkrywanie_i_jwks(client: TestClient) -> None:
 
 def test_bez_sesji_przekierowuje_na_logowanie_i_wraca(client: TestClient) -> None:
     kod_http, adres, _ = _authorize(client)
-    assert kod_http == 302 and adres.startswith("/zaloguj?next=")
-    powrot = unquote(adres.removeprefix("/zaloguj?next="))
+    assert kod_http == 302 and adres.startswith("/login?next=")
+    powrot = unquote(adres.removeprefix("/login?next="))
     assert powrot.startswith("/oauth/authorize?") and "code_challenge=" in powrot
     kod_http, adres, zapytanie = _authorize(client, prompt="none")
     assert adres.startswith(POWROT) and zapytanie["error"] == "login_required"

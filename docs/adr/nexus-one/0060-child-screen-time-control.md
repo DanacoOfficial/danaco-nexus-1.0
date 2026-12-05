@@ -23,7 +23,7 @@
 | **Zakres** | rozważone opcje, format pola `access_windows`, zachowanie przeglądarki, strona blokady, strefa czasowa, wymagania wobec Nexusa i Nexus Home |
 | **Poza zakresem** | filtr stron dziecka — [Rodziny i organizacje w Nexusie, zasady jako zasady Chromium](0059-families-and-organisations-in-nexus.md); dzienny limit czasu aktywności — poza zakresem wersji 1.0 |
 | **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
-| **Dokumenty powiązane** | [Rodzaje profili](0028-profile-kinds-and-family-filter.md) · [Rodziny i organizacje w Nexusie, zasady jako zasady Chromium](0059-families-and-organisations-in-nexus.md) · [Zasady profilu z konta Nexus jako zasady Chromium](0048-nexus-profile-policies.md) · [Wymagania produktu](../../architecture/nexus-one/docs/architecture/prd.md) |
+| **Dokumenty powiązane** | [Rodzaje profili](0028-profile-kinds-and-family-filter.md) · [Rodziny i organizacje w Nexusie, zasady jako zasady Chromium](0059-families-and-organisations-in-nexus.md) · [Zasady profilu z konta Nexus jako zasady Chromium](0048-nexus-profile-policies.md) · [Wymagania produktu](../../architecture/nexus-one/architecture/prd.md) |
 | **Źródła normatywne** | `przegladarka/browser/profiles/access_windows.cc` · `przegladarka/browser/profiles/profile_policy_provider.cc` · `przegladarka/browser/ui/access/nexus_access_window.cc` · `przegladarka/webui/src/pages/access-blocked/` · `przegladarka/patches/090-profiles.patch` |
 | **Zasada nadrzędna** | Poza oknem godzin dostępu przeglądarka anuluje nawigacje; uszkodzone pole godzin nigdy nie zdejmuje ograniczenia. |
 

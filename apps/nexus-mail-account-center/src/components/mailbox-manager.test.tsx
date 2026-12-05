@@ -10,7 +10,7 @@ import { MailboxManager } from './mailbox-manager';
 import { accessibilityViolations } from '../../../../tests/nexus-mail-client/setup/accessibility';
 
 const t = messages('pl');
-const REGISTRATION = 'https://home.example.com/zaloz-konto';
+const REGISTRATION = 'https://home.example.com/create-account';
 
 const EXISTING = {
   id: 'm0',

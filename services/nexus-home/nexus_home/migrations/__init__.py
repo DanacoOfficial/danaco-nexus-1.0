@@ -28,7 +28,7 @@ logger = logging.getLogger(__name__)
 KATALOG = Path(__file__).resolve().parent
 #: Blokada doradcza PostgreSQL migracji (inna niż ``SCHEMA_LOCK_ID`` dawnego ``create_schema``).
 BLOKADA_MIGRACJI_ID = 7_314_227
-POLECENIE_MIGRACJI = "deploy/nexus-home-cli.sh <etap> schemat --migruj"
+POLECENIE_MIGRACJI = "tools/nexus-home/nexus-home-cli.sh <etap> schemat --migruj"
 
 
 class SchematNieaktualny(RuntimeError):

@@ -33,7 +33,7 @@ LINE = "#DCDEE6"
 DARK = "#0D0F17"
 WIDTH, HEIGHT = 2000, 1500
 MARGIN = 64
-ORDER = ("adres", "odebrane", "golab", "znaczek", "dwa-kafle", "rodzic-i-dziecko", "jedna-linia", "zawias", "przegrodka", "wstega", "pioro", "ciecie", "matryca", "koperta", "pierscien", "luk-i-os", "wysylka")
+ORDER = ("address", "received", "pigeon", "stamp", "two-tiles", "rodzic-i-dziecko", "jedna-linia", "zawias", "przegrodka", "wstega", "pioro", "ciecie", "matryca", "koperta", "pierscien", "luk-i-os", "wysylka")
 _ids = itertools.count(1)
 # Title and subtitle of the boards; round 3 (the letter m) replaces them through --title and --subtitle.
 SET = {"title": "Nexus Mail · pięć kierunków znaku obok siebie", "tag": "kierunek znaku", "current": None}
@@ -269,7 +269,7 @@ def overview(directions: list[dict]) -> str:
     out = [f'<rect width="{WIDTH}" height="{height}" fill="{PAGE}"/>']
     out.append(text(MARGIN, 80, SET["title"], 40, 800))
     out.append(text(MARGIN, 118, "Plansza pierwszej rundy wyboru; kierunki odrzucone, wybrany jest „Wysyłka” w palecie „Głębia”. Poprzedni znak pokazano w ostatniej kolumnie dla porównania.", 20, 400, MUTED))
-    shown = directions + [SET["current"] or mark.load("obecny")]
+    shown = directions + [SET["current"] or mark.load("current")]
     for i, direction in enumerate(shown):
         x = MARGIN + i * 315
         out.append(text(x, 190, f"{i + 1}. {direction['name']}" if i < len(directions) else "Poprzedni znak", 22, 700))
@@ -284,7 +284,7 @@ def overview(directions: list[dict]) -> str:
         out.append(app_icon(direction, x, 900, 120))
         out.append(placed_logo(direction, "light", x, 1050, 44))
         gradient = direction.get("gradient")
-        label = f"gradient „{gradient['name']}”" if gradient else ("gradient Aurora (jak Danaco Nexus)" if direction.get("id") == "obecny" else "")
+        label = f"gradient „{gradient['name']}”" if gradient else ("gradient Aurora (jak Danaco Nexus)" if direction.get("id") == "current" else "")
         if label:
             out.append(text(x, 1135, label, 16, 600, MUTED))
         alternative = direction.get("gradientB")
@@ -341,7 +341,7 @@ def main() -> None:
     parser.add_argument("--tag", default=None, help="nazwa rzeczy na planszach (domyślnie: kierunek znaku)")
     args = parser.parse_args()
     out_dir: Path = args.output
-    SET["current"] = mark.load("obecny")
+    SET["current"] = mark.load("current")
     if args.directions:
         mark.DIRECTIONS = args.directions.resolve()
     SET["together"] = args.razem
@@ -351,7 +351,7 @@ def main() -> None:
         SET["tag"] = args.tag
     work = out_dir / ".robocze"
     work.mkdir(parents=True, exist_ok=True)
-    ids = sorted((i for i in mark.list_directions() if i != "obecny"), key=lambda i: (ORDER.index(i) if i in ORDER else len(ORDER), i))
+    ids = sorted((i for i in mark.list_directions() if i != "current"), key=lambda i: (ORDER.index(i) if i in ORDER else len(ORDER), i))
     if args.only:
         ids = [i for i in ids if i in args.only]
     directions = [mark.load(i) for i in ids]

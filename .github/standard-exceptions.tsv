@@ -1,0 +1,20 @@
+# Wyjątki od kontroli standardu projektu (warstwa 1): reguła, wzorzec ścieżki, uzasadnienie; kolumny rozdziela tabulator.
+# Reguła to identyfikator (na przykład naming.case), grupa z gwiazdką (naming.*) albo gwiazdka. Wzorzec to glob; `katalog/**` obejmuje drzewo.
+# Wiersz bez uzasadnienia jest błędem konfiguracji. Wyjątek wpisuje się tylko dla pliku, którego nie da się zmienić (wymóg narzędzia, kod zewnętrzny).
+naming.case	apps/nexus-one-browser/**	Nakładka na źródła Chromium: nazwy plików (BUILD.gn, VERSION, BRANDING, Assets.xcassets, Logo.png) narzuca Chromium, GN i Xcode.
+naming.case	apps/nexus-mail-mobile/fastlane/**	Nazwy plików i katalogów (Appfile, Fastfile, en-US) narzuca Fastlane.
+naming.case	apps/nexus-mail-mobile/src/app/**	Nazwy tras Expo Router (+native-intent, [id]) narzuca framework.
+naming.case	apps/nexus-mail-mobile/targets/**	Nazwy plików rozszerzeń iOS (Info.plist) narzuca Xcode.
+naming.case	**/OFL.txt	Standardowa nazwa pliku licencji SIL Open Font License dołączanej do czcionek.
+naming.case	packages/nexus-mail-brand/assets/**	Zasoby ikon wymagane przez platformy (iOS AppIcon, Android, Microsoft Store): nazwy narzuca system docelowy.
+naming.case	packages/nexus-one-design-system-brand/assets/**	Zasoby ikon wymagane przez platformy (iOS AppIcon, Android, Microsoft Store): nazwy narzuca system docelowy.
+naming.case	services/nexus-one-sync/proto/**	Pliki pochodzące z Chromium (REVISION): nazwy narzuca źródło.
+naming.case	**/Caddyfile	Standardowa nazwa pliku konfiguracji serwera Caddy.
+naming.language	docs/architecture/nexus/portal/content-*/**	Nazwa pliku jest identyfikatorem (slugiem) treści w bazie i w publicznym adresie strony; zmiana nazwy zmienia adres opublikowany klientom.
+naming.language	services/nexus-home/nexus_accounts/mail/templates/**	Nazwa pliku szablonu jest kodem wiadomości zapisanym w danych klientów; zmiana kodu wymaga migracji danych (PR 2, nazwy wire).
+transient.name	*notes*	Nazwa funkcji produktu (moduł Notatki) albo plik informacji o wydaniu wymagany przez sklep (release_notes), nie nazwa robocza.
+transient.name	*draft*	Nazwa funkcji produktu (szkic wiadomości i terminu), nie nazwa robocza.
+docs.phase-document	docs/changelog/**	Dziennik zmian produktu: wiersze ze znacznikami czasu opisują wydane zmiany, nie przebieg prac.
+docs.phase-document	docs/architecture/nexus/portal/content-blog/**	Wpis publikacji z datą w identyfikatorze (slug w adresie publicznym).
+docs.phase-document	services/nexus-home/nexus_accounts/mail/templates/plan-*	Plan oznacza plan abonamentowy klienta (funkcja produktu), nie dokument planu prac.
+layout.root-entries	ruff.toml	Program ruff szuka konfiguracji w korzeniu repozytorium.

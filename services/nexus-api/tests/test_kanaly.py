@@ -5,7 +5,7 @@
 
 Testy działają na samym module ``nexus.portal.kanaly`` — bez bazy i bez klienta HTTP — bo
 sprawdzają reguły doboru adresów, a nie sposób ich podania. Ścieżki publiczne czytane są
-z ``frontend/src/portal/trasy.ts``, żeby mapa i trasowanie nie rozjechały się po cichu.
+z ``frontend/src/portal/routes.ts``, żeby mapa i trasowanie nie rozjechały się po cichu.
 """
 
 from __future__ import annotations
@@ -17,7 +17,7 @@ from product_root import product_root
 from nexus.portal import kanaly
 
 BAZA = "https://danaco-nexus.pl"
-TRASY = product_root() / "frontend" / "src" / "portal" / "trasy.ts"
+TRASY = product_root() / "frontend" / "src" / "portal" / "routes.ts"
 # Dokumenty prawne i kontakt są dokumentami platformy w Nexus Home; dawne adresy portalu odsyłają tam 301.
 ZGODNOSC = ("/portal/prywatnosc", "/portal/regulamin", "/portal/cookies", "/portal/kontakt")
 # Klucz wpisu w stałej trasowania: gołe słowo albo słowo w cudzysłowie (także puste — strona główna
@@ -32,7 +32,7 @@ def _mapa() -> str:
 def _sciezki_stalej(zrodlo: str, nazwa: str) -> set[str]:
     """Ścieżki portalu z jednej stałej trasowania; każdy wiersz bloku musi dać się odczytać."""
     blok = re.search(rf"{nazwa}[^=]*=\s*\{{(.*?)\}}", zrodlo, re.S)
-    assert blok, f"w trasy.ts nie ma stałej {nazwa}"
+    assert blok, f"w routes.ts nie ma stałej {nazwa}"
     sciezki = set()
     for wiersz in blok.group(1).splitlines():
         tekst = wiersz.strip()

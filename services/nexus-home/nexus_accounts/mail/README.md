@@ -7,11 +7,11 @@
 
 Poczta systemowa programu kont: zapis wiadomości w kolejce razem ze zdarzeniem, wysyłka w procesie roboczym przez konto SMTP, szablony w dwóch postaciach (HTML i tekst). Pakiet przeniesiony z `nexus_home/poczta/` (P1 krok 4d). Opis wiadomości, wyzwalaczy i kolejki: `dokumentacja/poczta-systemowa.md`. Skrzynki użytkowników prowadzi Nexus Mail, nie ten pakiet.
 
-Wiadomości planów i płatności składa Nexus Home (`nexus_home/platnosci/powiadomienia.py`, kody i formatowanie w `nexus_home/message_format.py`) i zleca ich zapis przez `nexus_home/account_directory.py` (`wyslij_raz`). Połączenie SMTP idzie tunelem `CONNECT` proxy ruchu wychodzącego, gdy środowisko jednostki ma `HTTPS_PROXY`, a serwera SMTP nie ma w `NO_PROXY` (decyzja D18; plik `egress-proxy.conf` jednostki).
+Wiadomości planów i płatności składa Nexus Home (`nexus_home/payments/notifications.py`, kody i formatowanie w `nexus_home/message_format.py`) i zleca ich zapis przez `nexus_home/account_directory.py` (`wyslij_raz`). Połączenie SMTP idzie tunelem `CONNECT` proxy ruchu wychodzącego, gdy środowisko jednostki ma `HTTPS_PROXY`, a serwera SMTP nie ma w `NO_PROXY` (decyzja D18; plik `egress-proxy.conf` jednostki).
 
 ## Kto korzysta
 
-Trasy w `nexus_accounts/api/`, `nexus_accounts/admin.py`, `nexus_home/account_directory.py`, `nexus_home/aplikacje.py`, procesy robocze w `nexus_accounts/app.py` i `nexus_home/api/app.py`, polecenia `nexus-home-cli poczta` i `zmiana-dokumentow`, testy `backend/tests/test_poczta.py`.
+Trasy w `nexus_accounts/api/`, `nexus_accounts/admin.py`, `nexus_home/account_directory.py`, `nexus_home/apps.py`, procesy robocze w `nexus_accounts/app.py` i `nexus_home/api/app.py`, polecenia `nexus-home-cli poczta` i `zmiana-dokumentow`, testy `backend/tests/test_mail.py`.
 
 ## Wykaz
 

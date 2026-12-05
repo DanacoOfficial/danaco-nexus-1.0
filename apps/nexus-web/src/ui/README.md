@@ -18,10 +18,10 @@
 | **Tytuł** | Biblioteka komponentów Danaco Nexus — wykaz, API, przykłady, podłączenie |
 | **Klasa dokumentu** | Dokumentacja modułu |
 | **Odbiorcy** | deweloper warstwy klienckiej · projektant |
-| **Zakres** | Komponenty w `frontend/src/ui`, warstwa ruchu, arkusz `ruch.css` |
+| **Zakres** | Komponenty w `frontend/src/ui`, warstwa ruchu, arkusz `motion.css` |
 | **Poza zakresem** | Wartości wizualne (tokeny), reguły ogólne (system projektowy), ekrany aplikacji |
-| **Dokumenty nadrzędne** | [Biblioteka komponentów](../../../../design/brand/nexus/ui-kit/COMPONENT_LIBRARY.md) · [System projektowy](../../../../design/brand/nexus/design-system/DESIGN_SYSTEM.md) |
-| **Dokumenty powiązane** | [Tokeny projektowe](../../../../packages/nexus-design-tokens/README.md) · [Wytyczne ruchu](../../../../design/brand/nexus/motion/MOTION_GUIDELINES.md) |
+| **Dokumenty nadrzędne** | [Biblioteka komponentów](../../../../design/brand/nexus/ui-kit/component-library.md) · [System projektowy](../../../../design/brand/nexus/design-system/design-system.md) |
+| **Dokumenty powiązane** | [Tokeny projektowe](../../../../packages/nexus-design-tokens/README.md) · [Wytyczne ruchu](../../../../design/brand/nexus/motion/motion-guidelines.md) |
 | **Zasada nadrzędna** | Żadnej wartości wizualnej wpisanej wprost — kolor, odstęp, promień, czas i krzywa pochodzą z tokenu albo z klasy Tailwinda zdefiniowanej w `frontend/src/styles.css`. |
 
 ## Spis treści
@@ -56,10 +56,10 @@ Deweloperzy warstwy klienckiej i projektanci.
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | ten opis | zespół (git) | tak |
-| `index.ts`, `types.ts`, `pasmo.ts` | wejście biblioteki, typy wspólne, pasma szerokości | zespół (git) | tak |
+| `index.ts`, `types.ts`, `band.ts` | wejście biblioteki, typy wspólne, pasma szerokości | zespół (git) | tak |
 | `*.tsx` (Button, Input, Dialog, Menu, Tabs, Table, Toast i pozostałe komponenty) | komponenty biblioteki; wykaz w sekcji „Wykaz komponentów” | zespół (git) | tak |
-| `useOknoModalne.ts`, `usePress.ts`, `useReducedMotion.ts`, `useReveal.ts` | haki dostępności i ruchu | zespół (git) | tak |
-| `ruch.css` | style warstwy ruchu | zespół (git) | tak |
+| `use-window-modal.ts`, `use-press.ts`, `use-reduced-motion.ts`, `use-reveal.ts` | haki dostępności i ruchu | zespół (git) | tak |
+| `motion.css` | style warstwy ruchu | zespół (git) | tak |
 | `__tests__/` | testy dostępności, klawiatury i stanów komponentów | zespół (git) | tak |
 
 ## Sprzątanie
@@ -76,7 +76,7 @@ katalogiem `frontend/src/ui`:
 1. **Arkusz ruchu.** W `frontend/src/styles.css`, po `@import "./tokens.css";`, dopisz:
 
    ```css
-   @import "./ui/ruch.css";
+   @import "./ui/motion.css";
    ```
 
    Bez tego działają barwy, odstępy i układ, ale nie ma animacji wejścia, kaskady,
@@ -105,7 +105,7 @@ Import: `import { Button, Dialog, useToast } from "./ui";`
 | Motyw ciemny i jasny | przez role semantyczne; w kodzie nie ma gałęzi dla motywu |
 | Fokus | globalny `:focus-visible` z `styles.css`; komponenty nie nadpisują pierścienia |
 | Wyłączenie | `disabled` blokuje; `disabled` + `disabledReason` daje `aria-disabled` i dymek z powodem (element zostaje w kolejności tabulacji) |
-| Ograniczony ruch | tokeny czasu i odległości plus `@media (prefers-reduced-motion: reduce)` w `ruch.css`; `useReducedMotion` dla animacji sterowanych skryptem |
+| Ograniczony ruch | tokeny czasu i odległości plus `@media (prefers-reduced-motion: reduce)` w `motion.css`; `useReducedMotion` dla animacji sterowanych skryptem |
 | Ikony | prop `icon` przyjmuje węzeł Reacta (`<CheckIcon />` albo dowolny rysunek), nie nazwę z manifestu |
 | Etykiety | polskie, czasownikowe; nazwy komponentów i propsów angielskie |
 
@@ -117,29 +117,29 @@ Typy wspólne (`types.ts`): `ControlSize`, `Tone`, `Shortcut`, `BaseProps`, `cx`
 | Komponent | Plik | Rozdział ui-kit |
 |---|---|---|
 | `Button`, `IconButton` | `Button.tsx` | 2.1, 2.2 |
-| `Input`, `SearchInput` | `Input.tsx` | 3.1, 3.3 |
-| `Textarea` | `Textarea.tsx` | 3.2 |
-| `Select` | `Select.tsx` | 3.4 |
-| `Checkbox` | `Checkbox.tsx` | 3.5 |
-| `Switch` | `Switch.tsx` | 3.7 |
-| `Field` (oprawa pola) | `Field.tsx` | 3 — część wspólna |
-| `Badge`, `Tag` | `Badge.tsx` | 9.1, 9.2 |
+| `Input`, `SearchInput` | `input.tsx` | 3.1, 3.3 |
+| `Textarea` | `textarea.tsx` | 3.2 |
+| `Select` | `select.tsx` | 3.4 |
+| `Checkbox` | `checkbox.tsx` | 3.5 |
+| `Switch` | `switch.tsx` | 3.7 |
+| `Field` (oprawa pola) | `field.tsx` | 3 — część wspólna |
+| `Badge`, `Tag` | `badge.tsx` | 9.1, 9.2 |
 | `Card` | `Card.tsx` | 5 — część wspólna |
-| `Dialog` | `Dialog.tsx` | 7.1 |
-| `Sheet` | `Sheet.tsx` | — (panel wysuwany) |
-| `Menu` | `Menu.tsx` | 7.2 |
-| `Tooltip` | `Tooltip.tsx` | 7.4 |
-| `Toast` (`ToastProvider`, `useToast`) | `Toast.tsx` | 8.1 |
-| `Tabs` | `Tabs.tsx` | 9.4 |
-| `Table` | `Table.tsx` | 6.1 |
-| `Progress`, `ProgressRing`, `Spinner` | `Progress.tsx` | 9.5 |
-| `Skeleton` | `Skeleton.tsx` | 9.6 |
-| `GranicaBledu` | `GranicaBledu.tsx` | — (ostatnia siatka: zamiast pustej strony po wyjątku) |
-| `EmptyState` | `EmptyState.tsx` | 9.7 |
+| `Dialog` | `dialog.tsx` | 7.1 |
+| `Sheet` | `sheet.tsx` | — (panel wysuwany) |
+| `Menu` | `menu.tsx` | 7.2 |
+| `Tooltip` | `tooltip.tsx` | 7.4 |
+| `Toast` (`ToastProvider`, `useToast`) | `toast.tsx` | 8.1 |
+| `Tabs` | `tabs.tsx` | 9.4 |
+| `Table` | `table.tsx` | 6.1 |
+| `Progress`, `ProgressRing`, `Spinner` | `progress.tsx` | 9.5 |
+| `Skeleton` | `skeleton.tsx` | 9.6 |
+| `GranicaBledu` | `boundary-error.tsx` | — (ostatnia siatka: zamiast pustej strony po wyjątku) |
+| `EmptyState` | `empty-state.tsx` | 9.7 |
 | `Kbd` | `Kbd.tsx` | 9.8 |
-| `CommandPalette` | `CommandPalette.tsx` | 10.3 |
-| `AgentStatus` | `AgentStatus.tsx` | 12.1 |
-| `BeforeAfterCompare` | `BeforeAfterCompare.tsx` | 12.3 |
+| `CommandPalette` | `command-palette.tsx` | 10.3 |
+| `AgentStatus` | `agent-status.tsx` | 12.1 |
+| `BeforeAfterCompare` | `before-after-compare.tsx` | 12.3 |
 | `useReveal`, `useReducedMotion`, `usePress`, `Stagger`, `PageTransition` | warstwa ruchu | motion 5, 11, 13, 14 |
 
 ## 4. Przyciski i etykiety
@@ -353,7 +353,7 @@ function Wiersz({ index, children }) {
 <PageTransition viewKey={widok}>{ekran}</PageTransition>
 ```
 
-Klasy z `ruch.css` do użycia poza komponentami: `ui-przejscie`, `ui-nacisk`,
+Klasy z `motion.css` do użycia poza komponentami: `ui-przejscie`, `ui-nacisk`,
 `ui-nacisk-mocny`, `ui-wejscie`, `ui-ujawnij`, `ui-widok`, `ui-wysuw`, `ui-dymek`,
 `ui-powiadomienie`, `ui-szkielet`, `ui-pasek-nieokreslony`, `ui-oddech`, `ui-kontrolka`,
 `ui-warstwa`, `ui-cel-dotyku`.
@@ -365,7 +365,7 @@ szkieletu, pasek nieokreślony) są wyłączone, a `useReveal` pokazuje treść 
 
 | Odstępstwo | Powód |
 |---|---|
-| `icon` przyjmuje węzeł Reacta zamiast `IconName` z `ui-kit/ikony/manifest.json` | aplikacja nie ma jeszcze wczytanego arkusza symboli; zmiana na nazwy będzie podmianą typu, bez zmian w układzie komponentów |
+| `icon` przyjmuje węzeł Reacta zamiast `IconName` z `ui-kit/icons/manifest.json` | aplikacja nie ma jeszcze wczytanego arkusza symboli; zmiana na nazwy będzie podmianą typu, bez zmian w układzie komponentów |
 | `Dialog`, `Sheet` i `CommandPalette` bez Radix UI | wymaganie zlecenia; zachowanie modalne daje natywny `<dialog>` |
 | `Table` jest ogólna (`columns`, `rows`), nie `FileTable` | `FileTable` z sekcji „FileTable” biblioteki komponentów powstaje jako złożenie `Table` z `Badge` i `Menu` po stronie widoku plików |
 | `Sheet` nie ma jeszcze gestu przeciągnięcia palcem (motion, sekcja „Telefon: szuflada z gestem i sprężyną”) | wymaga sprężyny i obsługi wskaźnika; do etapu z widokiem telefonu |

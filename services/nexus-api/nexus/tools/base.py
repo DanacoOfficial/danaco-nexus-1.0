@@ -134,10 +134,10 @@ class ToolContext:
         # serwer MCP, który ma bazę danych. Bez niej (testy, moduły okna) kontroli nie ma tutaj —
         # i tak wykonuje ją trasa publikacji.
         self._sprawdz_publikacje = sprawdz_publikacje
-        # Zapis do dziennika audytowego (``nexus.audyt``) podaje serwer MCP, który ma bazę danych;
+        # Zapis do dziennika audytowego (``nexus.audit``) podaje serwer MCP, który ma bazę danych;
         # moduły okna i testy go nie mają, więc zapis jest wtedy pominięty.
         self._audyt = audyt
-        # Czy konto ma zgodę na programy twarzy (``nexus.wizerunek``); podaje ją serwer MCP, który ma bazę.
+        # Czy konto ma zgodę na programy twarzy (``nexus.likeness``); podaje ją serwer MCP, który ma bazę.
         # Bez niej (moduły okna, testy) programy twarzy nie są wołane przez agenta, więc kontroli nie ma.
         self._zgoda_wizerunku = zgoda_wizerunku
         settings.work_dir.mkdir(parents=True, exist_ok=True)
@@ -223,7 +223,7 @@ class ToolContext:
         i ``/usr`` tylko do odczytu, katalog roboczy przebiegu do zapisu oraz istniejące pliki i
         katalogi wskazane w argumentach, tylko do odczytu; reszty dysku serwera program nie widzi.
         """
-        from nexus.agent import piaskownica
+        from nexus.agent import sandbox as piaskownica
 
         wywolanie = [executable, *arguments]
         if shutil.which(executable) is None:

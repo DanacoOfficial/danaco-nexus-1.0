@@ -21,3 +21,9 @@ mkdir -p "$wyjscie/apps/nexus-web" "$wyjscie/services"
 cp -a "$zrodlo/services/nexus-api" "$wyjscie/services/nexus-api"
 cp -a "$zrodlo/contracts" "$wyjscie/contracts"
 cp -a dist "$wyjscie/apps/nexus-web/dist"
+mkdir -p "$wyjscie/deploy/steps"
+cp -a "$zrodlo/deploy/steps/activate-nexus" "$wyjscie/deploy/steps/activate-nexus"
+
+# Środowisko Pythona usługi w wydaniu: zależności z uv.lock, bez pakietów deweloperskich.
+cd "$wyjscie/services/nexus-api"
+uv sync --frozen --no-dev

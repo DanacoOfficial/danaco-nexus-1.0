@@ -51,7 +51,7 @@
       ],
       "icon": "assets/icon.png",
       "signtoolOptions": {
-        "sign": "./podpis-hak.js",
+        "sign": "./signature-hook.js",
         "signingHashAlgorithms": [
           "sha256"
         ]

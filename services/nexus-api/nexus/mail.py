@@ -109,7 +109,7 @@ class MailConfig:
     label: str = ""
     signature_html: str = field(default="", repr=False)
     # Skąd pochodzi konto: puste — dodane ręcznie w module Poczta, ``ZRODLO_NEXUS`` — skrzynka
-    # w domenie Nexusa z poświadczeniami wygenerowanymi przez serwer (``nexus.skrzynki``).
+    # w domenie Nexusa z poświadczeniami wygenerowanymi przez serwer (``nexus.mailboxes``).
     zrodlo: str = ""
 
     @property
@@ -169,7 +169,7 @@ def load_accounts(
     """Wszystkie konta z pliku (pierwsze – domyślne); brak lub błąd pliku: ``MailNotConfigured``.
 
     ``path`` wskazuje plik spoza skrzynek kont użytkowników — tak czyta się konto systemowe
-    poczty portalu (``nexus.portal.poczta_portalu``), którego moduł Poczta nie pokazuje.
+    poczty portalu (``nexus.portal.mail_portal``), którego moduł Poczta nie pokazuje.
     """
     path = path or config_path(settings, owner)
     try:

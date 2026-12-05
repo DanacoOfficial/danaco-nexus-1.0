@@ -54,10 +54,10 @@
     <link rel="alternate" type="application/atom+xml" title="Blog Danaco Nexus" href="/portal/atom.xml" />
     <!-- Kroje marki: bez nich pierwszy rysunek trafia na krój zastępczy (Figtree → nagłówki, Inter → treść).
          Kroje i ekran ładowania pochodzą z pakietów marki; do frontend/public kopiuje je
-         frontend/scripts/zasoby.py (wiersze 23–24 i 47–48). Tutaj jest wyłącznie ich wpięcie. -->
-    <link rel="preload" href="/kroje/inter.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/kroje/figtree.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="/ladowanie/ladowanie.css" />
+         frontend/scripts/assets.py (wiersze 23–24 i 47–48). Tutaj jest wyłącznie ich wpięcie. -->
+    <link rel="preload" href="/typefaces/inter.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/typefaces/figtree.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/loading/ladowanie.css" />
     <!-- Trzy węzły niżej to byty całej witryny (organizacja, witryna, aplikacja), nie opis bieżącej
          strony: ich „@id” i „url” wskazują korzeń z definicji i są poprawne pod każdym adresem.
          To jedyna definicja „Organization” — dane strony odwołują się do niej przez „@id”.
@@ -111,8 +111,8 @@
          idą osobnym plikiem, a nie skryptem w treści strony: nagłówek Content-Security-Policy
          ma „script-src 'self'” bez „'unsafe-inline'”, więc kod wpisany tutaj wprost nie
          wykonałby się na produkcji ani razu. -->
-    <script src="/ladowanie/opcje.js" defer></script>
-    <script src="/ladowanie/ladowanie.js" data-raz="sesja" defer></script>
+    <script src="/loading/options.js" defer></script>
+    <script src="/loading/ladowanie.js" data-raz="sesja" defer></script>
     <!-- Pomiar czasu na stronie bez ciasteczek i zapisu w przeglądarce (app/pomiar/o.js programu diagnostycznego,
          podawany przez serwer Caddy pod /_o.js). Skrypt sam pomija host aplikacji (app.), więc tu go tylko wpinamy. -->
     <script src="/_o.js" defer></script>

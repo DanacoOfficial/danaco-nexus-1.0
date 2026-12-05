@@ -1,0 +1,68 @@
+{
+  "id": "address",
+  "name": "Adres",
+  "status": "odrzucony przez właściciela (historia wyboru; zatwierdzono dispatch-depth)",
+  "idea": "Pierścień, punkt w środku i jeden trzon: litera a i skrót znaku @. Adres, w którego środku jest Twoja AI.",
+  "brandColor": "#E8368F",
+  "rodzina": "W rodzinie Nexusa: kafel, linia 12, punkt, własny gradient",
+  "uzasadnienie": "Poczta zaczyna się od adresu. Znak składa się z jednego pierścienia, jednego trzonu i punktu rodziny w środku, więc mieści się w budżecie rodziny: linia o stałej grubości i punkt. Czyta się jako litera a i jako skrót znaku @, bez doklejonego ogona, który właściciel odrzucił na planszy z dziesięcioma wariantami @. Gradient własny, z końcowym przystankiem #5932FF wspólnym z Nexus One.",
+  "zalety": [
+    "Dwa odczyty w jednym kształcie: litera a i znak @",
+    "Cała konstrukcja z jednej linii i punktu; trzon jak w formach, które właściciel zostawił z dziesięciu wariantów @",
+    "Pierścień i punkt nie zlewają się w 16 px"
+  ],
+  "ryzyka": [
+    "Pierścień z punktem jest bliski znakowi Nexus One (o z punktem); rozróżnia go trzon i punkt w środku",
+    "Gradient czerwień, róż, fiolet jest nowy i nie ma zgody właściciela"
+  ],
+  "ocena": {
+    "Czytelność 16 px": "z ubytkami (arkusz: SSIM 0,69)",
+    "Ikona mobilna": "dobra",
+    "Jeden kolor": "dobra",
+    "Spójność z Nexusem": "wysoka",
+    "Odrębność": "średnia (bliskość Nexus One)",
+    "Znak bez nazwy": "czyta się jako a lub @"
+  },
+  "tile": {
+    "shape": "squircle",
+    "fill": {
+      "type": "gradient",
+      "stops": [
+        [0, "#FF5A4D"],
+        [0.38, "#E8368F"],
+        [0.72, "#8E3CF2"],
+        [1, "#5932FF"]
+      ]
+    },
+    "glow": true
+  },
+  "palette": {
+    "ink": {
+      "light": "#FFFFFF",
+      "dark": "#FFFFFF"
+    },
+    "accent": {
+      "light": "#FFFFFF",
+      "dark": "#FFFFFF"
+    }
+  },
+  "glyph": [
+    "<circle cx=\"42\" cy=\"40\" r=\"19\" fill=\"none\" stroke=\"{ink}\" stroke-width=\"12\"/>",
+    "<path d=\"M61 28V63\" fill=\"none\" stroke=\"{ink}\" stroke-width=\"12\" stroke-linecap=\"round\"/>",
+    "<circle cx=\"42\" cy=\"40\" r=\"6.5\" fill=\"{ink}\"/>"
+  ],
+  "appIcon": {
+    "background": {
+      "type": "gradient",
+      "stops": [
+        [0, "#FF5A4D"],
+        [0.38, "#E8368F"],
+        [0.72, "#8E3CF2"],
+        [1, "#5932FF"]
+      ]
+    },
+    "glow": true,
+    "ink": "#FFFFFF",
+    "accent": "#FFFFFF"
+  }
+}

@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
+# Budowa rozszerzenia przeglądarki Danaco Nexus (Chrome, Edge, Danaco Lynx).
+#
+#   extension/buduj.sh [katalog-wyjściowy]
+#
+# Wynik (domyślnie): .tmp/rozszerzenie/out/nexus-rozszerzenie/ (do „Załaduj rozpakowane”)
+# oraz .tmp/rozszerzenie/out/nexus-rozszerzenie.zip. Wersja z extension/manifest.json, a w kontroli
+# wydań z NEXUS_WERSJA (tools/nexus/release-checks/klienci.sh) — wpisana tylko do manifestu w katalogu wyjściowym.
+# NEXUS_PROJEKT (opcjonalnie; domyślnie repozytorium, w którym leży skrypt) — katalog projektu, w którego .cache
+# leży pamięć podręczna npm; ustawione npm_config_cache ma pierwszeństwo.
+set -euo pipefail
+
+KATALOG="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJEKT="${NEXUS_PROJEKT:-$(dirname "$KATALOG")}"
+cd "$KATALOG"
+
+# Node z $NEXUS_PROGRAMS_DIR (backend/nexus/paths_programs.py).
+NODE_BIN=${NEXUS_PROGRAMS_DIR:?ustaw NEXUS_PROGRAMS_DIR}/code/node/bin
+if [[ -d "$NODE_BIN" ]]; then
+  export PATH="$NODE_BIN:$PATH"
+fi
+if [[ -d "$PROJEKT/.cache" ]]; then
+  export npm_config_cache="${npm_config_cache:-$PROJEKT/.cache/npm}"
+fi
+
+# Zależności z blokady: nie tylko „gdy brak esbuild”, ale też gdy node_modules rozjechały się
+# z package-lock.json (inna wersja, paczka spoza blokady) — wtedy dotąd budowało się z tego,
+# co akurat leżało w katalogu. Bez skryptu kontroli (np. kopia źródeł z wydania) — jak dawniej.
+DRYF="$PROJEKT/tools/kontrola/dryf-node-modules.mjs"
+if [[ ! -d node_modules/esbuild ]] || { [[ -f "$DRYF" ]] && ! node "$DRYF" "$KATALOG" >/dev/null; }; then
+  npm ci --no-audit --no-fund
+fi
+
+npx tsc --noEmit
+node build.mjs "$@"

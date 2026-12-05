@@ -82,7 +82,7 @@ info:
     wszystkich aplikacji, także w planie `free`; gościa ani konta próbnego nie ma. Asystent Nexus
     (rozmowy, zlecenia) wymaga usługi `agent` (`nexus_uslugi` w `/api/dostep`) — mają ją plany `premium`, `professional`,
     `ultra` i `bez_limitu`; bez niej aplikacja Nexus odpowiada 402 z kodem `wymagany_plan_z_asystentem`
-    i odsyła do `https://danaco-nexus.pl/konto/plany`. `nexus_krotnosc_agenta` to zakres pracy agenta
+    i odsyła do `https://danaco-nexus.pl/account/plans`. `nexus_krotnosc_agenta` to zakres pracy agenta
     względem Personal Premium (0, 1, 5, 20). Grup (plan „Grupa”) nie ma: `grupa`
     i `konto_rozliczeniowe` zostają w odpowiedziach dla zgodności i są wycofywane.
 
@@ -112,7 +112,7 @@ info:
     | nadawca (Nexus Home) | jest w `nexus-home/` (moduł `wylogowanie_zaplecza`, kolejka w tej samej transakcji co unieważnienie, `typ=logout+jwt`): Home wysyła `logout_token` pod adres klienta z `NEXUS_HOME_OIDC_WYLOGOWANIE_ZAPLECZA` (słownik `client_id` → adres; klient bez wpisu nie dostaje zdarzeń) i ogłasza `backchannel_logout_supported` tylko, gdy ten słownik nie jest pusty |
     | odbiorca Nexus Mail | jest (ADR-0040): `POST /v1/auth/backchannel-logout` w płaszczyźnie sterowania, token `logout+jwt` sprawdzany JWKS-em Home, jednorazowość po `jti`; serwer Caddy kieruje tę trasę do płaszczyzny sterowania |
     | odbiorca Nexus One (konto/Account API, ADR-0063 Nexus One) | jest w `nexus-one/` (Sync): `POST /oauth2/backchannel-logout` (przez serwer Caddy: `/nexus-one2/konto/oauth2/backchannel-logout`), sprawdzenie podpisu, `iss`, `aud` (klienci `nexus-one-desktop` i `nexus-one-android`), `events`, braku `nonce` i jednorazowości po `jti`; `sid` kończy tokeny tej sesji, samo `sub` — wszystkie sesje konta; Sync odrzuca tokeny Home po tym zapisie (401 `token_revoked`) |
-    | odbiorca Nexus | jest w `nexus/` (`backend/nexus/home/wylogowanie.py`): `POST /api/auth/home/wylogowanie-zaplecza` na hoście aplikacji (`app.`, pole formularza `logout_token`); serwer Caddy kieruje tę trasę do API i jej nie blokuje (blokada 404 dotyczy tylko `/api/wewnetrzne`) |
+    | odbiorca Nexus | jest w `nexus/` (`backend/nexus/home/logout.py`): `POST /api/auth/home/wylogowanie-zaplecza` na hoście aplikacji (`app.`, pole formularza `logout_token`); serwer Caddy kieruje tę trasę do API i jej nie blokuje (blokada 404 dotyczy tylko `/api/wewnetrzne`) |
   license:
     name: Własność Danaco Group
     identifier: LicenseRef-Danaco
@@ -1320,9 +1320,9 @@ components:
         zuzyte: { type: integer, minimum: 0 }
     LimityPlanu:
       description: |
-        Mapa `limity` w odpowiedziach `/api/dostep/*` i w rozliczeniu (Home: `Limity.mapa()` w `platnosci/uprawnienia.py`), czytana
+        Mapa `limity` w odpowiedziach `/api/dostep/*` i w rozliczeniu (Home: `Limity.mapa()` w `payments/permissions.py`), czytana
         przez Sync, Nexus i Nexus Mail. To nie jest mapa `limity` z cennika (`GET /api/konto/platnosci/cennik`, katalog planów
-        `platnosci/plany.py`): cennik ma osobne pole `przestrzen_mb` i w mapie `limity` niesie dodatkowo `poczta_wysylka_dzien`,
+        `payments/plans.py`): cennik ma osobne pole `przestrzen_mb` i w mapie `limity` niesie dodatkowo `poczta_wysylka_dzien`,
         którego Home nie przekazuje aplikacjom (decyzja o limitach planu w Nexus Mail czeka, PL-019, PL-020).
       type: object
       additionalProperties: false

@@ -6,13 +6,13 @@
 ## Cel
 
 Poczta Nexus: aplikacje klienckie (web, desktop, mobile, centrum konta, panel administratora), serwer poczty
-Stalwart z płaszczyzną sterowania, asystent, API administracji i infrastruktura etapów na danaco-nexus.
+Stalwart z płaszczyzną sterowania, asystent, API administracji i infrastruktura etapów na serwerze produkcyjnym.
 Zasady obszaru i składniki: `CLAUDE.md`; rejestr decyzji: `DECYZJE.md`; dokumentacja: `dokumentacja/`.
 
 ## Kto korzysta
 
 Zespół Nexus Mail i sesje Code CLI (rozwój w tym repozytorium), skrypty wydań monorepo `danaco-nexus-1.0`
-(`deploy/server-release/nexus-mail.conf`, haki `infrastruktura/deploy/wydania/aplikacja.sh`), administrator platformy (runbook).
+(`deploy/server-release/nexus-mail.conf`, haki `infrastruktura/tools/nexus/release-checks/aplikacja.sh`), administrator platformy (runbook).
 Repozytorium wewnętrzne: drzewo `main` trafia do katalogu `nexus-mail/` monorepo przez `tools/sync-wewnetrzne`
 (jednokierunkowo; katalogu w monorepo nie edytuje się ręcznie).
 

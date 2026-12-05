@@ -22,7 +22,7 @@ from nexus.tools.base import (
 )
 from nexus.tools.common import file_kind, with_suffix
 
-SCRIPT = Path(__file__).with_name("transkrypcja_proces.py")
+SCRIPT = Path(__file__).with_name("transcription_process.py")
 
 
 def timestamp(seconds: float, separator: str = ",") -> str:

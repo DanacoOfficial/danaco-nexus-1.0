@@ -14,7 +14,7 @@ import { StalwartAdminClient } from '@nexus-mail/stalwart-client';
 
 const run = process.env.NEXUS_STACK_RUN ?? new URL('../.run', import.meta.url).pathname;
 const ports = JSON.parse(
-  readFileSync(new URL('../../deploy/nexus-mail-server/stalwart/environments/dev-ports.json', import.meta.url), 'utf8'),
+  readFileSync(new URL('./stalwart/environments/dev-ports.json', import.meta.url), 'utf8'),
 );
 const baseUrl = `http://127.0.0.1:${ports.stalwart.http}`;
 const keyFile = join(run, 'secrets/e2e-api-key');

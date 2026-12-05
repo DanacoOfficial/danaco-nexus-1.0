@@ -29,7 +29,7 @@ from nexus_accounts.oidc.clients import APLIKACJE
 from nexus_accounts.oidc.tokens import sprawdz_token_dostepu
 from nexus_home import account_events
 from nexus_home.db import Database
-from nexus_home.models.zdarzenia_aplikacji import TYP_DANE_PONAD_PLAN
+from nexus_home.models.events_app import TYP_DANE_PONAD_PLAN
 from nexus_home.service_auth import BAD_SIGNATURE, InternalClient, ServiceError
 
 __all__ = [
@@ -183,7 +183,7 @@ async def konto(session: AsyncSession, konto_id: uuid.UUID) -> KontoKlienta | No
 async def konto_po_adresie(session: AsyncSession, email: str) -> KontoKlienta | None:
     if _client is None:
         return await directory.account_by_email(session, email)
-    return await _account_or_none("/konto", {"email": email})
+    return await _account_or_none("/account", {"email": email})
 
 
 async def identyfikatory_w_domenie(session: AsyncSession, domena: str) -> set[str]:

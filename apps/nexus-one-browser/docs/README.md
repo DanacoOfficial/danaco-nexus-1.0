@@ -25,7 +25,7 @@ Autorzy wydań, dewelopersi przeglądarki i administratorzy IT organizacji.
 | `performance.md` | [Pomiary wydajności](performance.md): metoda i warunki pomiaru | człowiek | tak |
 | `profiles.md` | [Profile](profiles.md): rodzaje, filtr rodzinny, polityki, zasady z konta | człowiek | tak |
 | `sidebar.md` | [Panel boczny](sidebar.md): moduły, skróty, most, dostęp do sieci | człowiek | tak |
-| `wdrozenie-firmowe.md` | [Wdrożenie w organizacji](wdrozenie-firmowe.md): szablony zasad, MSI, aktualizacje | człowiek | tak |
+| `deployment-letterhead.md` | [Wdrożenie w organizacji](deployment-letterhead.md): szablony zasad, MSI, aktualizacje | człowiek | tak |
 
 ## Sprzątanie
 Katalog zawiera tylko dokumenty; nieaktualne usuwa się razem z odsyłaczami do nich.

@@ -16,7 +16,7 @@ Nexus One to przeglądarka internetowa z asystentem Nexus, zbudowana jako nakła
 oraz dokumentację: wymagania, architekturę, decyzje i stan weryfikacji. Konta, hasła i plany prowadzi Nexus Home; asystent, pliki i kalendarz to usługi Danaco Nexus ([Część pakietu połączonych aplikacji Nexus](../../adr/nexus-one/0043-connected-nexus-suite.md)).
 
 ## Kto korzysta
-Właściciel produktu, dewelopersi przeglądarki i usług, administratorzy usług, autorzy wydań i projektanci. Początek lektury: [Dokumentacja Nexus One](docs/README.md); zasady pracy w tym obszarze: Zasady obszaru roboczego.
+Właściciel produktu, dewelopersi przeglądarki i usług, administratorzy usług, autorzy wydań i projektanci. Początek lektury: [Dokumentacja Nexus One](README.md); zasady pracy w tym obszarze: Zasady obszaru roboczego.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
@@ -25,8 +25,8 @@ Właściciel produktu, dewelopersi przeglądarki i usług, administratorzy usłu
 | `przegladarka/` | nakładka na Chromium: łatki, nadpisania, kod `//nexus`, strony WebUI, skrypty budowy i pakowania ([Przeglądarka Nexus One](../../../apps/nexus-one-browser/README.md)) | człowiek | tak |
 | `sync/` | fasada konta Chromium (Gaia) z wymianą tokenu Nexus Home i serwer Sync ([Konto i Sync Nexus One](sync-overview.md)) | człowiek | tak |
 | `system-projektowy/` | tokeny, motywy, ruch, komponenty Lit i React, zasoby marki ([System projektowy Nexus One](design-system-overview.md)) | człowiek | tak |
-| `infrastruktura/` | stos etapu, serwer aktualizacji, skrypty wydań, monitoring, testy end-to-end ([Usługi i wydania Nexus One](../../../deploy/nexus-one/README.md)) | człowiek | tak |
-| `docs/` | wymagania, architektura, decyzje, badania, bezpieczeństwo, wydania, projekt wizualny ([Dokumentacja Nexus One](docs/README.md)) | człowiek | tak |
+| `infrastruktura/` | stos etapu, serwer aktualizacji, skrypty wydań, monitoring, testy end-to-end ([Usługi i wydania Nexus One](../../../tools/nexus-one-stack/README.md)) | człowiek | tak |
+| `docs/` | wymagania, architektura, decyzje, badania, bezpieczeństwo, wydania, projekt wizualny ([Dokumentacja Nexus One](README.md)) | człowiek | tak |
 | `tools/` | narzędzia kontroli dokumentacji i środowisko deweloperskie ([Narzędzia repozytorium](../../../tools/nexus-one/README.md)) | człowiek | tak |
 | `BLOCKERS.md` | Blokady: zasoby zewnętrzne potrzebne do dokończenia produktu | człowiek | tak |
 | `DECISIONS.md` | [Rejestr decyzji](../../adr/nexus-one/decisions.md) z odsyłaczami do dokumentów decyzji | człowiek | tak |

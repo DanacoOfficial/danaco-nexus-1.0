@@ -9,7 +9,7 @@ Kod aplikacji Nexusa i strony produktu: powłoka, moduły, portal, płatności, 
 
 ## Kto korzysta
 
-Zespół Nexusa (programiści i agenci) oraz kontrola wydań `deploy/wydania`.
+Zespół Nexusa (programiści i agenci) oraz kontrola wydań `tools/nexus/release-checks`.
 
 ## Wykaz
 
@@ -18,47 +18,47 @@ Zespół Nexusa (programiści i agenci) oraz kontrola wydań `deploy/wydania`.
 | `README.md` | ten opis | zespół (git) | tak |
 | `__tests__/` | testy jednostkowe Vitest | zespół (git) | tak |
 | `components/` | wspólne komponenty interfejsu | zespół (git) | tak |
-| `dane/` | dane stron: SEO, zastosowania, odmiana | zespół (git) | tak |
+| `data/` | dane stron: SEO, zastosowania, odmiana | zespół (git) | tak |
 | `landing/` | strona produktu (sekcje, cennik) | zespół (git) | tak |
-| `lejek/` | zapamiętanie źródła wejścia (lejek) | zespół (git) | tak |
+| `funnel/` | zapamiętanie źródła wejścia (lejek) | zespół (git) | tak |
 | `media/` | katalog filmów i animacji | zespół (git) | tak |
 | `modules/` | moduły aplikacji | zespół (git) | tak |
-| `platnosci/` | kredyty, plany i paski dostępu | zespół (git) | tak |
+| `payments/` | kredyty, plany i paski dostępu | zespół (git) | tak |
 | `portal/` | portal produktu: strony treści | zespół (git) | tak |
 | `prerender/` | elementy używane tylko przy prerenderze | zespół (git) | tak |
-| `ruch/` | przejścia i animacje widoków | zespół (git) | tak |
+| `motion/` | przejścia i animacje widoków | zespół (git) | tak |
 | `shell/` | powłoka aplikacji: nawigacja, ekrany startu i wylogowania | zespół (git) | tak |
 | `terminal/` | terminal w przeglądarce | zespół (git) | tak |
 | `ui/` | Biblioteka komponentów — `frontend/src/ui` | zespół (git) | tak |
 | `voice/` | tryb głosowy i dyktowanie | zespół (git) | tak |
-| `witryna/` | elementy wspólne stron publicznych | zespół (git) | tak |
-| `adresPubliczny.test.ts` | test wyznaczania adresu publicznego | zespół (git) | tak |
-| `adresPubliczny.ts` | Adres publiczny, z którego budujemy adresy kanoniczne i og:url | zespół (git) | tak |
+| `website/` | elementy wspólne stron publicznych | zespół (git) | tak |
+| `address-public.test.ts` | test wyznaczania adresu publicznego | zespół (git) | tak |
+| `address-public.ts` | Adres publiczny, z którego budujemy adresy kanoniczne i og:url | zespół (git) | tak |
 | `api.ts` | Klient API Danaco Nexus: zapytania JSON, przesyłanie plików z postępem, strumień zdarzeń | zespół (git) | tak |
 | `App.tsx` | Aplikacja: trasy (strona startowa, logowanie, powłoka z modułami, panel osadzony) i stan logowania | zespół (git) | tak |
-| `bledy.ts` | Komunikaty błędów dla klienta: po polsku, bez treści wyjątków i bez nazw narzędzi | zespół (git) | tak |
+| `errors.ts` | Komunikaty błędów dla klienta: po polsku, bez treści wyjątków i bez nazw narzędzi | zespół (git) | tak |
 | `entry-server.tsx` | Wejście serwerowe prerenderu: rysuje stronę produktu (`/`, `/start`) i portal (`/portal/…`) | zespół (git) | tak |
-| `kontoHome.test.tsx` | Logowanie kontem Nexus Home: adresy tras zaplecza, ekran logowania i komunikaty nieudanego logowania | zespół (git) | tak |
-| `kontoHome.ts` | Konto Nexus Home przez trasy zaplecza `/api/auth/home/…`: logowanie, zakładanie konta i panel konta | zespół (git) | tak |
+| `account-home.test.tsx` | Logowanie kontem Nexus Home: adresy tras zaplecza, ekran logowania i komunikaty nieudanego logowania | zespół (git) | tak |
+| `account-home.ts` | Konto Nexus Home przez trasy zaplecza `/api/auth/home/…`: logowanie, zakładanie konta i panel konta | zespół (git) | tak |
 | `main.tsx` | punkt wejścia aplikacji | zespół (git) | tak |
 | `nowosci.ts` | Znacznik „są nowe zmiany”: czy od ostatniego zajrzenia wyszło nowe wydanie | zespół (git) | tak |
-| `preferencje.ts` | Preferencje konta: ustawienia, które jadą za użytkownikiem, a nie za przeglądarką | zespół (git) | tak |
-| `pwa-trasy.ts` | Adresy, które service worker oddaje sieci zamiast powłoki aplikacji (`navigateFallbackDenylist`) | zespół (git) | tak |
+| `preferences.ts` | Preferencje konta: ustawienia, które jadą za użytkownikiem, a nie za przeglądarką | zespół (git) | tak |
+| `pwa-routes.ts` | Adresy, które service worker oddaje sieci zamiast powłoki aplikacji (`navigateFallbackDenylist`) | zespół (git) | tak |
 | `pwa.ts` | Aplikacja instalowana (PWA): rejestracja service workera, aktualizacje i instalacja | zespół (git) | tak |
-| `runState.ts` | Nakładanie zdarzeń strumienia zadania na turę asystenta (funkcja czysta, testowalna) | zespół (git) | tak |
+| `run-state.ts` | Nakładanie zdarzeń strumienia zadania na turę asystenta (funkcja czysta, testowalna) | zespół (git) | tak |
 | `seo.test.ts` | test metadanych SEO | zespół (git) | tak |
 | `seo.ts` | Widoczność w wyszukiwarkach dla ekranów poza portalem: strona produktu | zespół (git) | tak |
 | `share.ts` | Odbiór plików udostępnionych do Nexusa z innych aplikacji (patrz public/share-target.js) | zespół (git) | tak |
-| `sladLogowania.ts` | ślad wcześniejszego logowania na stronie produktu | zespół (git) | tak |
+| `trace-login.ts` | ślad wcześniejszego logowania na stronie produktu | zespół (git) | tak |
 | `styles.css` | arkusz aplikacji (Tailwind CSS 4) | zespół (git) | tak |
 | `theme.ts` | Motyw interfejsu: ciemny (domyślny), jasny albo zgodny z systemem | zespół (git) | tak |
-| `typografia.test.tsx` | test twardych spacji w treściach | zespół (git) | tak |
-| `typografia.ts` | Twarde spacje w tekstach strony produktu i portalu — te same reguły co w wiadomościach | zespół (git) | tak |
+| `typography.test.tsx` | test twardych spacji w treściach | zespół (git) | tak |
+| `typography.ts` | Twarde spacje w tekstach strony produktu i portalu — te same reguły co w wiadomościach | zespół (git) | tak |
 | `vite-env.d.ts` | typy środowiska Vite (`vite/client`) | zespół (git) | tak |
-| `nexusOne.ts`, `nexusOne.test.ts` | integracja z przeglądarką Nexus One w interfejsie i jej test | zespół (git) | tak |
-| `noVNC.d.ts` | typy używanej części klienta noVNC | zespół (git) | tak |
-| `pelnaHistoria.ts` | moduły bez przycisku „starsze wiadomości” czytają całą historię | zespół (git) | tak |
-| `zdarzeniaSse.ts` | typy zdarzeń SSE generowane z `narzedzia/zdarzenia-sse` (nie edytować ręcznie) | zespół (git) | tak |
+| `nexus-one.ts`, `nexus-one.test.ts` | integracja z przeglądarką Nexus One w interfejsie i jej test | zespół (git) | tak |
+| `no-vnc.d.ts` | typy używanej części klienta noVNC | zespół (git) | tak |
+| `full-history.ts` | moduły bez przycisku „starsze wiadomości” czytają całą historię | zespół (git) | tak |
+| `events-sse.ts` | typy zdarzeń SSE generowane z `narzedzia/zdarzenia-sse` (nie edytować ręcznie) | zespół (git) | tak |
 
 ## Sprzątanie
 

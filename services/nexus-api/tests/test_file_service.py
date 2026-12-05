@@ -15,7 +15,7 @@ from sqlalchemy import event, select
 from nexus.config import Settings
 from nexus.db import ADMIN_OWNER, Database, StoredFile
 from nexus.file_service import FileService
-from nexus.platnosci import uprawnienia
+from nexus.payments import permissions as uprawnienia
 from nexus.storage import DiskFileStorage
 from nexus.tools.base import OutputFile, ToolError
 

@@ -21,9 +21,9 @@
 | **Odbiorcy** | projektant · osoba odpowiedzialna za markę |
 | **Przeznaczenie** | Zachowuje pierwotny wybór kierunku znaku Nexus One i kryteria oceny, z których korzystały kolejne decyzje o znaku. |
 | **Zakres** | cztery kierunki znaku, kryteria i ocena, pierwotna decyzja |
-| **Poza zakresem** | obowiązujący znak i paleta — [Strona startowa z rozmową z Nexus i pasek narzędzi Nexus](0042-start-page-and-toolbar-design.md); zasady systemu projektowego — [Marka](../../architecture/nexus-one/design-system/design-system/brand.md) |
+| **Poza zakresem** | obowiązujący znak i paleta — [Strona startowa z rozmową z Nexus i pasek narzędzi Nexus](0042-start-page-and-toolbar-design.md); zasady systemu projektowego — [Marka](../../architecture/nexus-one/design-system/brand.md) |
 | **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
-| **Dokumenty powiązane** | [Znak Nexus One w rodzinie Danaco Nexus](0020-logo-danaco-nexus-family.md) · [Strona startowa z rozmową z Nexus i pasek narzędzi Nexus](0042-start-page-and-toolbar-design.md) · [Marka](../../architecture/nexus-one/design-system/design-system/brand.md) |
+| **Dokumenty powiązane** | [Znak Nexus One w rodzinie Danaco Nexus](0020-logo-danaco-nexus-family.md) · [Strona startowa z rozmową z Nexus i pasek narzędzi Nexus](0042-start-page-and-toolbar-design.md) · [Marka](../../architecture/nexus-one/design-system/brand.md) |
 | **Źródła normatywne** | `system-projektowy/packages/brand/src/logo/directions/` · `system-projektowy/docs/design-system/mockups/` |
 | **Zasada nadrzędna** | Znak marki wynika wyłącznie z decyzji właściciela; ten dokument opisuje wariant zastąpiony. |
 

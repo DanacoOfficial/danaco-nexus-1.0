@@ -64,14 +64,14 @@ Pakiet korzysta z modeli `nexus_home.models` (wspólny `Base`), `nexus_home.db` 
 | `saml.py` | konfiguracja dostawcy tożsamości SAML organizacji i metadane usługodawcy (dawniej `nexus_home/saml.py`) | zespół (git) | tak |
 | `sso.py` | logowanie kontem Google lub Microsoft (OpenID Connect z PKCE) (dawniej `nexus_home/sso.py`) | zespół (git) | tak |
 | `api/__init__.py` | znacznik pakietu tras | zespół (git) | tak |
-| `api/account.py` | `/api/konto/*`: rejestracja, dostępność adresu, logowanie, profil, hasło, adres, usunięcie, eksport, kontakt (dawniej `nexus_home/api/konto.py`) | zespół (git) | tak |
+| `api/account.py` | `/api/konto/*`: rejestracja, dostępność adresu, logowanie, profil, hasło, adres, usunięcie, eksport, kontakt (dawniej `nexus_home/api/account.py`) | zespół (git) | tak |
 | `api/oidc.py` | dostawca OIDC: `/.well-known/*`, `/oauth/*` (dawniej `nexus_home/api/oidc.py`) | zespół (git) | tak |
 | `api/saml.py` | SAML organizacji: konfiguracja i metadane (dawniej `nexus_home/api/saml.py`) | zespół (git) | tak |
 | `api/sso.py` | `/api/konto/sso/*`: logowanie Google i Microsoft (dawniej `nexus_home/api/sso.py`) | zespół (git) | tak |
 | `api/auth.py` | Argon2, skróty tokenów, adres IP klienta, ochrona przed żądaniami z obcych witryn, limity prób (dawniej `nexus_home/api/auth.py`) | zespół (git) | tak |
 | `api/two_factor.py` | `/api/konto/mfa/*`: aplikacja uwierzytelniająca, kody zapasowe, klucze dostępu (dawniej `nexus_home/api/dwuetapowe.py`) | zespół (git) | tak |
 | `api/internal.py` | `/wewnetrzne/program-kont/*`: wewnętrzne API dla Nexus Home z podpisem kluczem usługi (`nexus_home.service_auth`) |
-| `api/sessions.py` | lista i zakończenie sesji, dziennik bezpieczeństwa (dawniej `nexus_home/api/sesje.py`) | zespół (git) | tak |
+| `api/sessions.py` | lista i zakończenie sesji, dziennik bezpieczeństwa (dawniej `nexus_home/api/sessions.py`) | zespół (git) | tak |
 
 ## Sprzątanie
 

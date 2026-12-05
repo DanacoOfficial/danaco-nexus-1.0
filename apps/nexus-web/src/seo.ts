@@ -8,8 +8,8 @@
 // i regułę dla robotów. Ekrany za logowaniem dostają „noindex”, bo gość nie ma tam czego oglądać,
 // oraz własny opis i podgląd — inaczej odsyłacz do logowania pokazywałby treść poprzedniego ekranu.
 
-import { adresBezwzgledny } from "./adresPubliczny";
-import { STRONY_SEO, type WpisSeo } from "./dane/strony-seo";
+import { adresBezwzgledny } from "./address-public";
+import { STRONY_SEO, type WpisSeo } from "./data/pages-seo";
 import { dolaczOferteAplikacji } from "./portal/seo";
 import { SCIEZKA, type Screen } from "./shell/route";
 
@@ -109,7 +109,7 @@ let wywolanie = 0;
  * bez ofert — to dane dodatkowe, nie treść.
  */
 function dopiszOferte(numer: number): void {
-  void import("./platnosci/api")
+  void import("./payments/api")
     .then(({ platnosciApi }) => platnosciApi.cennikPubliczny())
     .then((cennik) => {
       if (numer === wywolanie) dolaczOferteAplikacji(cennik);

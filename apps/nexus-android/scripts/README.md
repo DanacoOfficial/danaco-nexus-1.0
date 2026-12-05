@@ -9,7 +9,7 @@ Skrypty pomocnicze do aplikacji Android: ikony i test mostka między stroną a a
 
 ## Kto korzysta
 
-Zespół Nexusa (programiści i agenci) oraz kontrola wydań `deploy/wydania`.
+Zespół Nexusa (programiści i agenci) oraz kontrola wydań `tools/nexus/release-checks`.
 
 ## Wykaz
 
@@ -17,7 +17,7 @@ Zespół Nexusa (programiści i agenci) oraz kontrola wydań `deploy/wydania`.
 |---|---|---|---|
 | `README.md` | ten opis | zespół (git) | tak |
 | `ikony.py` | Ikony aplikacji Android z pakietu marki (marka/logo/pwa) | zespół (git) | tak |
-| `test-mostek.mjs` | Test skryptów wstrzykiwanych do WebView (assets/nexus/most.js i panel.js) w Node, bez zależności: | zespół (git) | tak |
+| `test-native-api.mjs` | Test skryptów wstrzykiwanych do WebView (assets/nexus/native-api.js i panel.js) w Node, bez zależności: | zespół (git) | tak |
 
 ## Sprzątanie
 

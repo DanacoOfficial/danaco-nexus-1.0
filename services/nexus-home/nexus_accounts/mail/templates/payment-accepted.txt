@@ -1,0 +1,17 @@
+{% from "_macros.txt" import stopka with context %}Płatność przyjęta
+
+Dzień dobry{% if imie %}, {{ imie }}{% endif %}.
+
+Dziękujemy. Przyjęliśmy płatność: {{ opis }}.
+
+Szczegóły płatności
+  Za co:         {{ opis }}
+  Kwota:         {{ kwota }}
+{% if numer_faktury %}  Faktura:       {{ numer_faktury }}
+{% endif %}{% if do_kiedy %}  Opłacony do:   {{ do_kiedy }}
+{% endif %}
+Plan i faktury: {{ link_planow }}
+
+Fakturę w PDF pobierzesz na stronie Plan i płatności.
+
+{{ stopka("Ta wiadomość trafiła na adres " ~ email ~ ", bo na koncie w Danaco Nexus przypisanym do tego adresu zaksięgowano płatność. To wiadomość o Twoim koncie, nie reklama — przychodzi niezależnie od zgód marketingowych.") }}

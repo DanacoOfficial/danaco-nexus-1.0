@@ -5,14 +5,14 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 import { defineConfig } from "vitest/config";
-import { NAWIGACJA_POZA_POWLOKA } from "./src/pwa-trasy.ts";
+import { NAWIGACJA_POZA_POWLOKA } from "./src/pwa-routes.ts";
 
 // Edytory kodu i przeglądarka PDF (Monaco, CodeMirror, pdf.js wraz z procesami roboczymi) ładują się
 // dopiero przy otwarciu pliku – poza wstępnym buforem, żeby nie ważyły na pierwszym uruchomieniu.
 const CIEZKIE_PACZKI_PODGLADU = ["**/monaco-*.js", "**/codemirror-*.js", "**/pdfjs-*.js", "**/editor.worker-*.js", "**/pdf.worker*.js", "**/KodMonaco-*.css"];
 // Budowa serwerowa prerenderu (`vite build --ssr src/entry-server.tsx --outDir dist-ssr`):
 // bez service workera i z zastępnikiem `src/pwa.ts`, którego okno i worker nie mają na serwerze.
-const PWA_SERWER = decodeURIComponent(new URL("./src/prerender/pwa-serwer.ts", import.meta.url).pathname);
+const PWA_SERWER = decodeURIComponent(new URL("./src/prerender/pwa-server.ts", import.meta.url).pathname);
 
 const DESCRIPTION =
   "Osobisty asystent AI: rozmowa i przesyłanie plików – dokumenty, zdjęcia, PDF, OCR, audio, wideo i automatyzacja.";
@@ -135,7 +135,7 @@ export default defineConfig(({ isSsrBuild }) => ({
         // Obrazy i kroje wiadomości e-mail czytają klienci poczty, nie aplikacja.
         globIgnores: ["marka/**", "podglad/**", ...CIEZKIE_PACZKI_PODGLADU],
         navigateFallback: "/index.html",
-        // Adresy z prerenderu serwera i kanały z sieci, reszta tras aplikacji z powłoki (src/pwa-trasy.ts).
+        // Adresy z prerenderu serwera i kanały z sieci, reszta tras aplikacji z powłoki (src/pwa-routes.ts).
         navigateFallbackDenylist: NAWIGACJA_POZA_POWLOKA,
         // Bez tego „/” trafiałoby do wstępnego bufora jako „/index.html” i omijało wykluczenia.
         directoryIndex: null,
@@ -175,7 +175,7 @@ export default defineConfig(({ isSsrBuild }) => ({
   ],
   server: {
     proxy: { "/api": "http://127.0.0.1:8930", "/pobierz": "http://127.0.0.1:8930" },
-    // Test schematu zdarzeń SSE czyta `../../tools/nexus/zdarzenia-sse/zdarzenia-sse.json` (jedno źródło typów
+    // Test schematu zdarzeń SSE czyta `../../tools/nexus/events-sse/events-sse.json` (jedno źródło typów
     // serwera, interfejsu i Androida); bez zgody Vite odmawia plików spoza katalogu interfejsu.
     fs: { allow: [".."] },
   },

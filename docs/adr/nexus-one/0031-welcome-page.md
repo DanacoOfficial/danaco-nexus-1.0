@@ -64,7 +64,7 @@ jest pomijany w `startup_tab_provider.cc`. Rodzaj profilu wpływa na ograniczeni
 - Profilu rodzinnego nie da się odblokować ze strony; pilnują tego test jednostkowy mostka i test przeglądarkowy
   `WelcomePageChoosesProfileKind`.
 - Testy przeglądarkowe działają z `--no-first-run`, więc otwarcie strony przy pierwszym uruchomieniu sprawdza test dymny na czystym
-  katalogu profilu ([Stan weryfikacji](../../architecture/nexus-one/docs/validation/gates.md)).
+  katalogu profilu ([Stan weryfikacji](../../architecture/nexus-one/validation/gates.md)).
 
 ---
 

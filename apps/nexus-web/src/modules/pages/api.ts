@@ -1,0 +1,114 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+// Klient API Twórcy stron.
+
+import { requestJson } from "../_creative/http";
+
+export interface SiteVersion {
+  id: string;
+  created_at: string;
+  note: string;
+  files: number;
+  size: number;
+}
+
+export interface Site {
+  address: string;
+  title: string;
+  description: string;
+  created_at: string;
+  updated_at: string;
+  published_at: string | null;
+  published_version: string | null;
+  publish_request: { requested_at: string; note: string } | null;
+  /** Termin wycofania publikacji ponad limit planu (plan wygasł albo zmienił się na niższy). */
+  wycofanie_po?: string | null;
+  conversation_id: string | null;
+  versions: SiteVersion[];
+  public_url: string;
+}
+
+export interface SiteFile {
+  path: string;
+  size: number;
+  modified: string;
+}
+
+export interface SiteDetail extends Site {
+  files: SiteFile[];
+  preview_url: string;
+}
+
+const base = (address: string) => `/api/strony/${encodeURIComponent(address)}`;
+
+/** Ile stron plan konta pozwala mieć opublikowanych naraz (`limit` = null — bez limitu). */
+export interface StanPublikacji {
+  limit: number | null;
+  opublikowane: number;
+  probny: boolean;
+}
+
+/** Zdanie o limicie publikacji dla listy stron; pusty tekst, gdy limitu nie ma. */
+export function opisLimituPublikacji(stan: StanPublikacji | null): string {
+  if (!stan || typeof stan.limit !== "number") return "";
+  if (stan.limit <= 0) {
+    return stan.probny
+      ? "Publikacja stron jest dostępna w opłaconym planie – bez niego strona zostaje szkicem z podglądem."
+      : "Twój plan nie obejmuje publikacji stron – strona zostaje szkicem z podglądem.";
+  }
+  return `Opublikowane strony: ${stan.opublikowane} z ${stan.limit} w Twoim planie.`;
+}
+
+export interface Preset {
+  preset: string;
+  nazwa: string;
+  opis: string;
+  /** Katalog presetu na serwerze (układ programów rozstrzyga serwer) — do polecenia dla agenta. */
+  sciezka: string;
+}
+
+export interface SzablonKolekcji {
+  id: string;
+  nazwa: string;
+  charakter: string[];
+  podstrony: number;
+  licencja: string;
+  /** Katalog szablonu na serwerze — do polecenia dla agenta. */
+  sciezka: string;
+}
+
+export interface KatalogKitu {
+  dostepny: boolean;
+  presety: Preset[];
+  motywy: string[];
+  /** Szablony otwarte z gotową, zbudowaną witryną — wstawiane do szkicu bez budowania. */
+  szablony: SzablonKolekcji[];
+}
+
+export const sitesApi = {
+  list: () => requestJson<Site[]>("GET", "/api/strony"),
+  /** Presety branżowe zestawu Danaco Web Kit — gotowe układy na start. */
+  kit: () => requestJson<KatalogKitu>("GET", "/api/strony/kit"),
+  publikacja: () => requestJson<StanPublikacji>("GET", "/api/strony/_publikacja"),
+  create: (title: string, description: string, address?: string) =>
+    requestJson<Site>("POST", "/api/strony", { title, description, address: address || null }),
+  get: (address: string) => requestJson<SiteDetail>("GET", base(address)),
+  update: (address: string, values: { title?: string; description?: string }) =>
+    requestJson<Site>("PATCH", base(address), values),
+  remove: (address: string) => requestJson<{ ok: boolean }>("DELETE", base(address)),
+  conversation: (address: string) => requestJson<{ conversation_id: string }>("POST", `${base(address)}/rozmowa`),
+  readFile: (address: string, path: string) =>
+    requestJson<{ path: string; content: string }>("GET", `${base(address)}/pliki/${path.split("/").map(encodeURIComponent).join("/")}`),
+  saveVersion: (address: string, note: string) => requestJson<SiteVersion>("POST", `${base(address)}/wersje`, { note }),
+  restore: (address: string, version: string) =>
+    requestJson<Site>("POST", `${base(address)}/wersje/${encodeURIComponent(version)}/przywroc`),
+  publish: (address: string) => requestJson<Site>("POST", `${base(address)}/publikuj`),
+  unpublish: (address: string) => requestJson<Site>("POST", `${base(address)}/wycofaj`),
+  rejectPublish: (address: string) => requestJson<Site>("POST", `${base(address)}/odrzuc-publikacje`),
+};
+
+export function formatDate(iso: string | null): string {
+  if (!iso) return "";
+  return new Date(iso).toLocaleString("pl-PL", { dateStyle: "medium", timeStyle: "short" });
+}

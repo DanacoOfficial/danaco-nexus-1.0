@@ -33,7 +33,7 @@ from nexus_home import account_events
 from nexus_home.admin_actions import BladAdministracji
 from nexus_home.config import Settings
 from nexus_home.db import Database
-from nexus_home.models.konta import PortalUser
+from nexus_home.models.accounts import PortalUser
 
 ZRODLO = "konta-startowe"
 

@@ -70,7 +70,7 @@ plików sterowany klawiaturą.
 ## 4. Konsekwencje
 
 - Zmiana łatki wymaga przebudowy; wdrażana po zakończeniu budowy oficjalnej, żeby nie unieważniać trwającej kompilacji.
-- Skróty są opisane w [Panel boczny](../../../apps/nexus-one-browser/docs/sidebar.md) i w [Doświadczenie użytkownika](../../architecture/nexus-one/docs/architecture/ux.md).
+- Skróty są opisane w [Panel boczny](../../../apps/nexus-one-browser/docs/sidebar.md) i w [Doświadczenie użytkownika](../../architecture/nexus-one/architecture/ux.md).
 
 ---
 

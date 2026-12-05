@@ -9,7 +9,7 @@ Aplikacja okienkowa Nexusa dla Windows (Electron) z agentem PowerShell.
 
 ## Kto korzysta
 
-Zespół Nexusa (programiści i agenci) oraz kontrola wydań `deploy/wydania`.
+Zespół Nexusa (programiści i agenci) oraz kontrola wydań `tools/nexus/release-checks`.
 
 ## Wykaz
 
@@ -25,8 +25,8 @@ Zespół Nexusa (programiści i agenci) oraz kontrola wydań `deploy/wydania`.
 | `osv-scanner.toml` | wyjątki skanera podatności zależności | zespół (git) | tak |
 | `package-lock.json` | zamrożone wersje zależności npm (generuje npm) | zespół (git) | tak |
 | `package.json` | manifest pakietu npm: zależności i skrypty | zespół (git) | tak |
-| `podpis-hak.js` | hak electron-builder `win.signtoolOptions.sign`: podpis aplikacji, elevate.exe, deinstalatora i instalatora | zespół (git) | tak |
-| `podpisz.sh` | podpis pliku PE osslsigncode (Authenticode) | zespół (git) | tak |
+| `signature-hook.js` | hak electron-builder `win.signtoolOptions.sign`: podpis aplikacji, elevate.exe, deinstalatora i instalatora | zespół (git) | tak |
+| `sign.sh` | podpis pliku PE osslsigncode (Authenticode) | zespół (git) | tak |
 
 ## Sprzątanie
 

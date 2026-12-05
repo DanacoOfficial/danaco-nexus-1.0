@@ -106,13 +106,13 @@ uv pip install --python .venv/bin/python -e ../../nexus-home/backend aiosqlite -
 ```
 
 `NEXUS_HOME_KOD` jest opcjonalnym nadpisaniem katalogu `nexus-home` (domyślnie `nexus-home/` w korzeniu monorepo; tak czyta
-kod `test_specyfikacja.py`). Kontrola: `QUALITY_CHECK_PYTHON=$PWD/.venv/bin/python danaco-quality-check umowy/konta`.
+kod `test_specification.py`). Kontrola: `QUALITY_CHECK_PYTHON=$PWD/.venv/bin/python danaco-quality-check umowy/konta`.
 
 | Plik testu | Co sprawdza |
 |---|---|
-| `test_specyfikacja.py` | poprawność OpenAPI 3.1, `x-stan` przy każdej operacji, zgodność wyliczeń (aplikacje, klienci, zakresy) ze stałymi w kodzie Home, zdarzenia konta, rejestracja, brak limitów poczty w `LimityPlanu`, zgodność `x-stan` z obecnością nazw zdarzeń w kodzie Home |
-| `test_zgodnosc.py` | pełne logowanie na prawdziwym zapleczu (authorize, token, odświeżenie, userinfo, dostęp tokenem i kluczem aplikacji, brak pól planu `nexus_*` w `id_token` i `userinfo`, wylogowanie, zmiana hasła, blokada) i walidacja każdej odpowiedzi (status, nagłówki, treść) względem specyfikacji; test przypominający o zmianie `x-stan`, gdy Home zacznie ogłaszać back-channel logout |
-| `test_rozliczenie.py` | logowanie klientem `nexus-web` (adres powrotu i strona po wylogowaniu na hoście Nexusa, wymiana z kluczem aplikacji), rozliczenie konta, sprawdzenie przed zleceniem, obciążenie jednorazowe po kluczu, konta próbne i błędy tych punktów |
+| `test_specification.py` | poprawność OpenAPI 3.1, `x-stan` przy każdej operacji, zgodność wyliczeń (aplikacje, klienci, zakresy) ze stałymi w kodzie Home, zdarzenia konta, rejestracja, brak limitów poczty w `LimityPlanu`, zgodność `x-stan` z obecnością nazw zdarzeń w kodzie Home |
+| `test_compliance.py` | pełne logowanie na prawdziwym zapleczu (authorize, token, odświeżenie, userinfo, dostęp tokenem i kluczem aplikacji, brak pól planu `nexus_*` w `id_token` i `userinfo`, wylogowanie, zmiana hasła, blokada) i walidacja każdej odpowiedzi (status, nagłówki, treść) względem specyfikacji; test przypominający o zmianie `x-stan`, gdy Home zacznie ogłaszać back-channel logout |
+| `test_settlement.py` | logowanie klientem `nexus-web` (adres powrotu i strona po wylogowaniu na hoście Nexusa, wymiana z kluczem aplikacji), rozliczenie konta, sprawdzenie przed zleceniem, obciążenie jednorazowe po kluczu, konta próbne i błędy tych punktów |
 | `test_schemathesis.py` | Schemathesis na działającym procesie Home: wygenerowane żądania, odpowiedzi zgodne z umową, brak błędów 500 |
 
 Narzędzia kontroli samej specyfikacji (programy serwera):
@@ -141,7 +141,7 @@ Zmiana niezgodna wstecz z 15.11.2026 (decyzja Danaco Official; klientów jeszcze
 (`id_token`, `userinfo`) traci oświadczenia `nexus_plan`, `nexus_active`, `nexus_uslugi`, `nexus_krotnosc_agenta`,
 `nexus_apps` i `nexus_grupa`; wymagane jest tylko `sub`. Aplikacja czyta plan, usługi, limity i dostęp z
 `/api/dostep/ja` albo `/api/dostep/konta/{id}` (schemat `Dostep` bez zmian). `oasdiff breaking` zgłasza usunięcie
-właściwości odpowiedzi; Nexus (`nexus/backend/nexus/home/logowanie.py`, `sesje.py`) pyta o decyzję `/api/dostep`
+właściwości odpowiedzi; Nexus (`nexus/backend/nexus/home/login.py`, `sessions.py`) pyta o decyzję `/api/dostep`
 przy logowaniu i przy odświeżeniu sesji, a Nexus Mail i Nexus One Sync oświadczeń planu z tokenu nie czytają.
 
 Polecenie `oasdiff breaking` względem poprzedniej wersji zgłasza dodanie `nexus-web` do wyliczenia klientów w treści
@@ -174,7 +174,7 @@ Operacje `zalozKonto` (`POST /api/konto/rejestracja`), `sprawdzDostepnoscAdresu`
 | Ponawianie | po 1, 10 i 60 minutach, potem co godzinę do skutku; odmowa trwała (400, 404, 410, 422) kończy ponawianie |
 | Blokada prawna | Nexus Mail odpowiada 409 `legal-hold`, gdy po usunięciu reszty konta zostaje skrzynka pod blokadą prawną; to odpowiedź ponawialna (reszta konta jest już usunięta) |
 | Poczta | bez limitów wysyłania i odbierania, więc `LimityPlanu` nie zawiera limitów poczty |
-| Test | `test_specyfikacja.py` pilnuje zgodności `x-stan` z obecnością nazw zdarzeń w kodzie Home (opcjonalna zmienna `NEXUS_HOME_KOD` kieruje go na inny katalog Home) |
+| Test | `test_specification.py` pilnuje zgodności `x-stan` z obecnością nazw zdarzeń w kodzie Home (opcjonalna zmienna `NEXUS_HOME_KOD` kieruje go na inny katalog Home) |
 
 ---
 
@@ -189,8 +189,8 @@ sprawdza `oasdiff breaking`.
 
 | Warunek sprawdzalny | Sposób sprawdzenia |
 |---|---|
-| Specyfikacja jest poprawnym OpenAPI 3.1 | `test_specyfikacja.py`, `spectral lint openapi.yaml --fail-severity=warn` |
-| Zaplecze Home odpowiada zgodnie ze specyfikacją | `test_zgodnosc.py`, `test_schemathesis.py` |
+| Specyfikacja jest poprawnym OpenAPI 3.1 | `test_specification.py`, `spectral lint openapi.yaml --fail-severity=warn` |
+| Zaplecze Home odpowiada zgodnie ze specyfikacją | `test_compliance.py`, `test_schemathesis.py` |
 | Zmiana nie łamie aplikacji | `oasdiff breaking <stara> openapi.yaml --fail-on ERR` |
 
 ---

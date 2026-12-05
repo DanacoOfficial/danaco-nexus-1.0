@@ -4,7 +4,7 @@
 // API modułu Cloud (chmura osobista Nextcloud przez Nexusa) i przesyłanie dużych plików kawałkami.
 
 import { ApiError, apiFetch, type FileInfo } from "../../api";
-import { call, qs, sendBlob } from "../_biuro/http";
+import { call, qs, sendBlob } from "../_office/http";
 
 export interface CloudEntry {
   path: string;

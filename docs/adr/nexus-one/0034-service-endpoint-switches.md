@@ -21,9 +21,9 @@
 | **Odbiorcy** | deweloper · tester |
 | **Przeznaczenie** | Ustala przełączniki wiersza poleceń zmieniające adresy usług Nexus bez ponownej budowy przeglądarki. |
 | **Zakres** | przełączniki, zasady przyjmowania adresów, miejsca użycia adresów, skutki dla bezpieczeństwa |
-| **Poza zakresem** | wartości domyślne adresów — `przegladarka/build/config/nexus_services.gni`; model zagrożeń — [Model zagrożeń](../../architecture/nexus-one/docs/security/threat-model.md) |
+| **Poza zakresem** | wartości domyślne adresów — `przegladarka/build/config/nexus_services.gni`; model zagrożeń — [Model zagrożeń](../../architecture/nexus-one/security/threat-model.md) |
 | **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
-| **Dokumenty powiązane** | [Uwierzytelnianie przeglądarki przez punkty zgodne z Gaia](0019-browser-authentication.md) · [Dostęp paneli WebUI Nexus do sieci](0035-webui-network-access.md) · [Model zagrożeń](../../architecture/nexus-one/docs/security/threat-model.md) |
+| **Dokumenty powiązane** | [Uwierzytelnianie przeglądarki przez punkty zgodne z Gaia](0019-browser-authentication.md) · [Dostęp paneli WebUI Nexus do sieci](0035-webui-network-access.md) · [Model zagrożeń](../../architecture/nexus-one/security/threat-model.md) |
 | **Źródła normatywne** | `przegladarka/services/service_endpoints.cc` · `przegladarka/services/service_endpoints_unittest.cc` · `przegladarka/build/config/nexus_services.gni` |
 | **Zasada nadrzędna** | Przełącznik przyjmuje wyłącznie adres `https://` albo `http://` hosta pętli zwrotnej; inna wartość jest pomijana. |
 
@@ -60,7 +60,7 @@ ani ich CSP. Testy przeglądarki z lokalnym stosem wymagałyby osobnej pełnej b
 
 - Jedna binarka testowa obsługuje stos lokalny i produkcyjny, więc testy end-to-end w przeglądarce nie wymagają dodatkowej budowy.
 - Przełączniki działają także w wydaniach, jak upstreamowe `--gaia-config`: kto zmienia wiersz poleceń przeglądarki, ma już dostęp
-  do profilu użytkownika, więc nie powstaje nowa granica zaufania. Fakt ten opisuje [Model zagrożeń](../../architecture/nexus-one/docs/security/threat-model.md).
+  do profilu użytkownika, więc nie powstaje nowa granica zaufania. Fakt ten opisuje [Model zagrożeń](../../architecture/nexus-one/security/threat-model.md).
 - Zasada przedsiębiorstwa może w przyszłości zablokować przełączniki w profilach służbowych.
 
 ---

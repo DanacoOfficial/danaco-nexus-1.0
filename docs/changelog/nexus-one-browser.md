@@ -19,13 +19,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersjonowanie:
 - Panel plików nie zapisuje już jawnej kopii profilu (przycisk „Kopia zapasowa profilu” przeniesiony do ustawień jako kopia szyfrowana); pliki kopii w wersji 1 nie są odczytywane.
 - Pierwsze wydanie to Windows x64 i Android; Linux, Windows ARM64 i macOS później ([Platformy i formaty pierwszego wydania](../adr/nexus-one/0057-first-release-platforms.md)).
 - Chromium 156.0.8078.25 -> 157.0.8103.78, wspólna wersja stabilna Linuksa, Windows, Mac i Androida z 15.11.2026
-  ([Raport konfliktów Chromium 157.0.8103.78](../architecture/nexus-one/docs/wydania/chromium-157.0.8103.78-konflikty.md)): przypięcie, łatki `010`, `040`, `090`, `190`, `200`
+  ([Raport konfliktów Chromium 157.0.8103.78](../architecture/nexus-one/releases/chromium-157.0.8103.78-conflicts.md)): przypięcie, łatki `010`, `040`, `090`, `190`, `200`
   przeniesione na kontekst 157, źródła Nexus z `//chrome` kompiluje cel `//nexus:chrome_browser_ui`; `apply-patches.sh` 22 z 22. Niepotwierdzone budową.
 - Chromium 154.0.8037.57 -> 156.0.8078.25 ([Przejście na Chromium 156.0.8078.25](../adr/nexus-one/0073-chromium-156.md)): przypięcie, łatki `010-build-hooks`, `040-side-panel`, `045-pages`, `050-color-mixers`, `070-sync-prefs`, `140-module-rail` przeniesione na kontekst
   156, poprawki dryfu API (`SidePanelUI::From`, `WriteBehavior`, enum omnibox). Niepotwierdzone budową.
 - `update-chromium.py bump` zapisuje `source` z kontroli wszystkich czterech platform.
 - Zasady komputera Windows czytane z `HKLM\Software\Policies\Danaco\NexusOne` zamiast `Software\Policies\Chromium`
-  ([Własny klucz zasad Windows Software\Policies\Danaco\NexusOne](../adr/nexus-one/0075-own-windows-policy-key.md); migracja w `docs/wdrozenie-firmowe.md`).
+  ([Własny klucz zasad Windows Software\Policies\Danaco\NexusOne](../adr/nexus-one/0075-own-windows-policy-key.md); migracja w `docs/deployment-letterhead.md`).
 - MSI instaluje też Nexus One Updater (`INSTALL_UPDATER=0` pomija); generator zasad zapisuje szablon
   `nexus-one-updater.admx` dla `Software\Policies\Danaco\Update` ([Instalator MSI instaluje też Nexus One Updater](../adr/nexus-one/0076-msi-with-updater.md)).
 
@@ -46,13 +46,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersjonowanie:
 ### Dodane
 - Windows: rejestracja przeglądarki w Nexus One Updater (łatki `120-windows-install-identity` i `180-updater-registration`, [Automatyczne aktualizacje na Windows](../adr/nexus-one/0050-windows-auto-update.md)), skrypty `package-windows.sh`
   (instalator, `NexusOneSetup.exe` z oznaczeniem, sumy) i `sign-windows.sh` (Authenticode, po dostarczeniu
-  certyfikatu); publikacja wydań Windows i wykaz pobrań dla strony produktu (`katalog-wydan.py`).
+  certyfikatu); publikacja wydań Windows i wykaz pobrań dla strony produktu (`catalog-releases.py`).
 - Nowa karta jak na makiecie: kolekcje z opisem zawartości („strony, notatki”), przestrzenie robocze
   z dopiskiem „zsynchronizowane” przy aktywnym Sync.
 - Android: nazwa „Nexus One” i ikony aplikacji (zwykła, adaptacyjna, monochromatyczna).
 - Szablony zasad dla administratorów IT generowane z katalogu zasad Nexusa (`scripts/generate-policy-templates.py`):
   ADMX/ADML, `.reg`, profil macOS i JSON; definicja instalatora MSI (`windows-msi/`) i opis wdrożenia
-  (`docs/wdrozenie-firmowe.md`, [Szablony zasad i instalator MSI dla administratorów IT](../adr/nexus-one/0061-enterprise-deployment-templates.md)). Zasady dziecka i organizacji z konta Nexus ([Rodziny i organizacje w Nexusie, zasady jako zasady Chromium](../adr/nexus-one/0059-families-and-organisations-in-nexus.md)).
+  (`docs/deployment-letterhead.md`, [Szablony zasad i instalator MSI dla administratorów IT](../adr/nexus-one/0061-enterprise-deployment-templates.md)). Zasady dziecka i organizacji z konta Nexus ([Rodziny i organizacje w Nexusie, zasady jako zasady Chromium](../adr/nexus-one/0059-families-and-organisations-in-nexus.md)).
 - Znak Nexus One jako ikona kart nowej karty, ustawień Nexus i powitania (makieta).
 - Pasek adresu jak na makiecie: „Zapytaj Nexus, szukaj w … albo wpisz adres”; pod podpowiedziami
   każdego wpisanego pytania (nie adresu) wiersz „@nexus – Zapytaj Nexus” (łatka `190-omnibox-ask`, [„@nexus” w pasku adresu zamiast „@gemini”](../adr/nexus-one/0049-nexus-keyword-in-address-bar.md)).
@@ -117,4 +117,4 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersjonowanie:
   `@nexus.mail.pl` ([Konto przeglądarki to konto Nexus Home z adresem @nexus.mail.pl](../adr/nexus-one/0072-browser-account-is-the-home-account.md)); przeglądarka nie ma własnej rejestracji.
 - Sync: usunięcie konta w Home kasuje od razu konto Nexus One ze wszystkimi danymi i dziennikiem audytowym, bez wpisu
   o usunięciu ([Natychmiastowe usunięcie konta Nexus One po usunięciu konta w Nexus Home](../adr/nexus-one/0070-immediate-account-erasure.md)). Brak opłaty nie usuwa danych Sync, bo plan bezpłatny je obejmuje ([Brak opłaty subskrypcji a dane Sync](../adr/nexus-one/0071-lapse-of-payment-and-sync-data.md)).
-- [Decyzje właściciela z 30.09.2026](../adr/nexus-one/0040-owner-decisions-2026-09-30.md): bez Helm i Terraform, wdrożenie przez Docker Compose i skrypty wydań.
+- [Decyzje właściciela z 30.09.2026](../adr/nexus-one/0040-owner-decisions.md): bez Helm i Terraform, wdrożenie przez Docker Compose i skrypty wydań.

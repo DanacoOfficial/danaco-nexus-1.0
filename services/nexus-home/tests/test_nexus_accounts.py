@@ -20,7 +20,7 @@ from nexus_home.config import Settings
 HASLO = "Bardzo-dlugie-haslo-konta-1"
 HEADERS = {"X-Nexus-Request": "1"}
 BACKEND = Path(__file__).resolve().parents[1]
-MODULY_HOME = ("nexus_home.platnosci", "nexus_home.lejek", "nexus_home.plany_reczne", "nexus_home.dostep")
+MODULY_HOME = ("nexus_home.payments", "nexus_home.funnel", "nexus_home.plans_manual", "nexus_home.access")
 
 
 @pytest.fixture

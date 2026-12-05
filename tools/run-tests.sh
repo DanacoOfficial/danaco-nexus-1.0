@@ -3,9 +3,9 @@
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
 # Kontrole i testy repozytorium. Każdy składnik ma własne polecenia (README składnika); ten skrypt uruchamia je zbiorczo.
-#   tools/run-tests.sh fast    analiza statyczna, kontrola sekretów, testy skryptów i umów (minuty)
+#   tools/run-tests.sh fast    analiza statyczna, kontrola sekretów i standardu projektu (minuty)
 #   tools/run-tests.sh full    fast oraz testy jednostkowe usług i aplikacji (kilkanaście minut)
-#   tools/run-tests.sh <składnik>...  tylko wskazane kroki (nazwy: lint, secrets, release-scripts, contracts, api,
+#   tools/run-tests.sh <składnik>...  tylko wskazane kroki (nazwy: lint, secrets, standard, contracts, api,
 #                              home, web, extension, desktop, mail, one)
 # Wymagania: uv, node >= 24, pnpm 12 (corepack), shellcheck, gitleaks. Brakujące narzędzie kończy krok błędem.
 set -uo pipefail
@@ -34,7 +34,7 @@ lint() {
     git ls-files '*.sh' '.githooks/*' 'deploy/steps/*' | xargs shellcheck -x -S warning
 }
 secrets() { bash tools/secret-scan.sh --tree; }
-release_scripts() { in_dir deploy/server-release python3 -m pytest tests -q -p no:cacheprovider; }
+standard() { bash tests/standard/test-standard.sh; }
 contracts() { in_dir tests/contract/accounts python3 -m pytest -q -p no:cacheprovider; }
 api() {
   in_dir services/nexus-api uv sync --frozen --extra test >/dev/null &&
@@ -64,12 +64,10 @@ for cel in "${wybor[@]}"; do
     fast)
       krok lint lint
       krok secrets secrets
-      krok release-scripts release_scripts
       ;;
     full)
       krok lint lint
       krok secrets secrets
-      krok release-scripts release_scripts
       krok contracts contracts
       krok api api
       krok home home
@@ -79,8 +77,7 @@ for cel in "${wybor[@]}"; do
       krok mail mail
       krok one one
       ;;
-    lint | secrets | contracts | api | home | web | extension | desktop | mail | one) krok "$cel" "$cel" ;;
-    release-scripts) krok release-scripts release_scripts ;;
+    lint | secrets | standard | contracts | api | home | web | extension | desktop | mail | one) krok "$cel" "$cel" ;;
     *)
       echo "run-tests: nieznany cel: $cel" >&2
       exit 2

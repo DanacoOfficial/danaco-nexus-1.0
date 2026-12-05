@@ -114,13 +114,13 @@ describe('SignInFailure', () => {
         registration={{
           text: 'Nie masz konta?',
           linkLabel: 'Załóż konto',
-          href: 'https://home.example/zaloz-konto',
+          href: 'https://home.example/create-account',
         }}
       />,
     );
     expect(screen.getByTestId('znak')).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Załóż konto' }).getAttribute('href')).toBe(
-      'https://home.example/zaloz-konto',
+      'https://home.example/create-account',
     );
   });
 });

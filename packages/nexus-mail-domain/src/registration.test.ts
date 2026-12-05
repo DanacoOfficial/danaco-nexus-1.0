@@ -8,12 +8,12 @@ describe('registrationUrl', () => {
   it('sends the person to the registration page of Home and on to the sign-in request of the app', () => {
     const request = 'https://home.example/oauth/authorize?response_type=code&client_id=nexus-mail-desktop&state=s';
     const url = new URL(registrationUrl(request));
-    expect(url.origin + url.pathname).toBe('https://home.example/zaloz-konto');
+    expect(url.origin + url.pathname).toBe('https://home.example/create-account');
     expect(url.searchParams.get('next')).toBe('/oauth/authorize?response_type=code&client_id=nexus-mail-desktop&state=s');
   });
 
   it('does not cut a request that is too long for Home: the registration page alone', () => {
     const request = `https://home.example/oauth/authorize?state=${'x'.repeat(600)}`;
-    expect(registrationUrl(request)).toBe('https://home.example/zaloz-konto');
+    expect(registrationUrl(request)).toBe('https://home.example/create-account');
   });
 });

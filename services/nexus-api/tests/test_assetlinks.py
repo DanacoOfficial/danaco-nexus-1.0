@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
-from sesja_pomoc import zaloguj_administratora
+from session_help import zaloguj_administratora
 
 from nexus.api.app import create_app
 from nexus.api.modules import assetlinks

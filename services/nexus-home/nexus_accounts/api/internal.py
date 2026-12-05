@@ -68,7 +68,7 @@ async def account(request: Request, konto_id: uuid.UUID) -> dict[str, Any]:
         return _account_json(await directory.account(session, konto_id))
 
 
-@router.get("/konto")
+@router.get("/account")
 async def account_by_email(request: Request, email: str) -> dict[str, Any]:
     async with _database(request).session() as session:
         return _account_json(await directory.account_by_email(session, email))

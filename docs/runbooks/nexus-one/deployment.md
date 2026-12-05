@@ -1,0 +1,79 @@
+# Nexus One — Wdrożenie usług
+
+| | |
+|---|---|
+| **Produkt** | Nexus One |
+| **Rodzaj** | Przeglądarka internetowa z asystentem Nexus |
+| **Opis** | Nexus One jest przeglądarką opartą na Chromium (nakładka łatek i własny kod) z kontem Nexus Home, asystentem Nexus, plikami w chmurze Nexus, synchronizacją danych i własnym systemem projektowym. |
+| **Producent** | Danaco Holding Group Sp. z o.o. |
+| **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
+| **Wersja** | 1.0 |
+| **Status** | Deweloperski |
+| **Data** | 2026-10-12 |
+
+**Informacje szczegółowe dokumentu:**
+
+| | |
+|---|---|
+| **Tytuł** | Wdrożenie usług |
+| **Klasa dokumentu** | Specyfikacja docelowa |
+| **Odbiorcy** | administrator usług · wydawca przeglądarki |
+| **Przeznaczenie** | Opisuje wymagania wdrożenia usług Nexus One (fasada konta, Sync, serwer aktualizacji), monitoring i aktualizację wersji. |
+| **Zakres** | wymagania, monitoring, aktualizacja i wycofanie wersji |
+| **Poza zakresem** | polecenia i układ stosu — [Stos etapu i wydania](../deploy/stos/README.md); zdarzenia operacyjne — [Runbook usług](runbook.md) |
+| **Dokument nadrzędny** | [Infrastruktura Nexus One](../../../tools/nexus-one-stack/README.md) |
+| **Dokumenty powiązane** | [Stos etapu i wydania](../deploy/stos/README.md) · [Runbook usług](runbook.md) · [Kontrola wydań](check-releases.md) · [Usługi na stagingu i production Danaco Nexus oraz jedno logowanie](../../adr/nexus-one/0046-nexus-one2-staging-services.md) |
+| **Źródła normatywne** | `infrastruktura/deploy/stos/compose.yaml` · `infrastruktura/monitoring/alerts.yaml` · `infrastruktura/monitoring/otel-collector.yaml` · `infrastruktura/scripts/host-prereqs.sh` |
+| **Zasada nadrzędna** | Wdrażane są tylko usługi przeglądarki, po jednym stosie na etap, przez systemd i Docker Compose za serwerem Caddy Nexusa. |
+
+---
+
+## Spis treści
+
+1. [Zakres wdrożenia](#1-zakres-wdrożenia)
+2. [Wymagania](#2-wymagania)
+3. [Monitoring](#3-monitoring)
+4. [Aktualizacja i wycofanie wersji](#4-aktualizacja-i-wycofanie-wersji)
+
+---
+
+## 1. Zakres wdrożenia
+
+Konto, asystent i pliki to usługi Danaco Nexus ([Nexus One jako część pakietu połączonych aplikacji Nexus](../../adr/nexus-one/0043-connected-nexus-suite.md)). Wdrażane są tylko usługi przeglądarki:
+fasada konta Chromium (Gaia) z wymianą tokenu Nexus Home, serwer Sync i serwer aktualizacji (lista zagrożeń, pliki wydań Windows i Androida, repozytoria apt i dnf niepubliczne do wydania Linuksa: [Repozytorium apt i dnf niedostępne publicznie do wydania Linuksa](../../adr/nexus-one/0078-package-repository-not-public.md)), na serwerze produkcyjnym przez systemd i `docker compose`, po jednym stosie na etap
+(przedsionek, produkcja), za serwerem Caddy Nexusa. Opis i polecenia: [Stos etapu i wydania](../deploy/stos/README.md). Dawne warianty (`compose/`, `nginx/`, `helm/`, `terraform/`, usługi plików i asystenta) usunięto
+2026-10-11; historia zostaje w git. Nexus One nie ma Helm ani Terraform ([Decyzje właściciela z 30.09.2026](../../adr/nexus-one/0040-owner-decisions.md)).
+
+---
+
+## 2. Wymagania
+
+- Obrazy `account-api` i `account-sync` (ten sam obraz `nexus-account-api`) oraz `update-server` budowane przez wydania Nexus 1.0 (`deploy/server-release/build.sh nexus-one`).
+- PostgreSQL i Valkey ze stosu etapu (`../../../tools/nexus-one-stack/compose.yaml`).
+- Sekrety w `$NEXUS_SECRETS_DIR/nexus-one/`; każda usługa waliduje środowisko schematem przy starcie i nie wstaje przy brakach.
+- Wymagania hosta wymagające roota: `scripts/host-prereqs.sh` (tylko na polecenie właściciela).
+
+---
+
+## 3. Monitoring
+
+`monitoring/otel-collector.yaml` (ślady i metryki OTLP z usług) i `monitoring/alerts.yaml` (reguły Prometheus: `NexusServiceDown`, `NexusHighErrorRate`, `NexusSlowRequests`, `NexusAuthFailuresSpike`).
+Reguły nie są wdrożone do żadnego etapu: wdrożenie, sondy adresów i alarmy prowadzi platforma (`danaco-sondy`, `danaco-powiadom`; alarmy awarii trafiają na adres `support@danaco-nexus.pl`); stos ma kontrolę zdrowia kontenerów
+w `postgres`, `valkey`, `account-api`, `account-sync` i serwerze aktualizacji. Cel dostępności 99,9% z [Wymagania produktu](../../architecture/nexus-one/architecture/prd.md) nie jest mierzony. Logi JSON (`pino`) idą na standardowe wyjście.
+
+---
+
+## 4. Aktualizacja i wycofanie wersji
+
+1. `deploy/server-release/build.sh nexus-one`, potem `promote.sh nexus-one staging` i po teście dymnym `production`.
+2. Wycofanie: `rollback.sh nexus-one [N]`; migracje schematu nie są cofane automatycznie, więc wydanie z migracją niszczącą wymaga osobnej decyzji właściciela, bo kopii zapasowych nie ma
+   (sekcja „Brak kopii zapasowych” w [Runbook usług](runbook.md)).
+
+---
+
+*Koniec dokumentu. Wdrożenie usług — Specyfikacja docelowa, wersja 1.0, 2026-10-12.*
+
+---
+*Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
+*© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
+*Warunki korzystania: [Licencja produktu](../../../LICENSE). Kontakt: support@danaco-group.pl*

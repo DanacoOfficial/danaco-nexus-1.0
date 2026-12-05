@@ -8,7 +8,7 @@ z modelu; z ``--online`` CLI wykonuje jedno krótkie zapytanie testowe. ``--cykl
 wykonuje wyłącznie kontrole lekkie (kontrola z timera, bez ciężkich programów).
 
 Kontrole wbudowane stoją w tym pliku; nowe trafiają do osobnych modułów pakietu
-``nexus.kontrole``, które diagnostyka odkrywa sama.
+``nexus.checks``, które diagnostyka odkrywa sama.
 """
 
 from __future__ import annotations
@@ -28,17 +28,17 @@ from pathlib import Path
 import httpx
 from sqlalchemy import text
 
-from nexus.agent import konta
+from nexus.agent import accounts as konta
+from nexus.checks import CIEZKA, LEKKA, ONLINE, Check, Kontrola, odkryj
+
+# Kontrole przeniesione do modułów zostają dostępne pod dotychczasowymi nazwami.
+from nexus.checks.backup import check_kopia_zapasowa  # noqa: F401 - dotychczasowa nazwa w module doctor
 from nexus.code_cli_profile import ProfileError, environment, profile_command
 from nexus.config import Settings
 from nexus.db import Database
-from nexus.kontrole import CIEZKA, LEKKA, ONLINE, Check, Kontrola, odkryj
-
-# Kontrole przeniesione do modułów zostają dostępne pod dotychczasowymi nazwami.
-from nexus.kontrole.kopia import check_kopia_zapasowa  # noqa: F401 - dotychczasowa nazwa w module doctor
+from nexus.layout import uklad_etapu
 from nexus.ocr.pdf_processor import PdfProcessingError, find_text_layer_font
 from nexus.repo_layout import CODE_ROOT
-from nexus.uklad import uklad_etapu
 
 REQUIRED_TESSERACT_LANGUAGES = ("pol", "eng", "osd")
 TOKEN_PATTERN = konta.WZOR_TOKENU
@@ -293,7 +293,7 @@ def check_qdrant(settings: Settings) -> Check:
 
 async def check_database(settings: Settings, tylko_polaczenie: bool = False) -> Check:
     """Połączenie i rewizja schematu (odczyt); ``tylko_polaczenie`` (cykliczna): samo ``SELECT 1``."""
-    from nexus import migracje
+    from nexus import migrations as migracje
 
     database = Database(settings.database_url)
     opis = settings.database_url.split("@")[-1]
@@ -327,8 +327,8 @@ async def check_poczta_portalu(settings: Settings) -> Check:
     wysyła Nexus Home. Przy wysyłce SMTP kontrola sprawdza, czy nagłówek From jest w domenie konta —
     inaczej wiadomość wychodzi, ale nie przechodzi DMARC.
     """
-    from nexus.portal.poczta_portalu import konto_wysylki, plik_konta, rozjazd_dmarc
-    from nexus.portal.ustawienia import NADAWCA_SMTP, portal_settings
+    from nexus.portal.mail_portal import konto_wysylki, plik_konta, rozjazd_dmarc
+    from nexus.portal.settings import NADAWCA_SMTP, portal_settings
 
     portal = portal_settings(settings)
     adres_konta = konto_wysylki(settings, portal) if portal.mail_sender == NADAWCA_SMTP else ""
@@ -355,8 +355,8 @@ async def check_korespondencja(settings: Settings) -> Check:
     Pusty ``NEXUS_PORTAL_FIRMA_ADRES`` albo ``NEXUS_PORTAL_FIRMA_REJESTR`` nie psuje wiadomości —
     wiersz znika — ale stopka jest wtedy niepełna. Kolejka mówi, czy proces roboczy wysyła pocztę.
     """
-    from nexus.portal import kolejka_poczty
-    from nexus.portal.ustawienia import portal_settings
+    from nexus.portal import queue_mail as kolejka_poczty
+    from nexus.portal.settings import portal_settings
 
     portal = portal_settings(settings)
     uwagi = []
@@ -443,7 +443,7 @@ def check_programy_serwera() -> Check:
     Dziedziny powstają z katalogu serwera przy każdym zadaniu. Pusty katalog nie psuje rozmowy,
     ale agent nie wiedziałby wtedy o żadnym programie — stąd ostrzeżenie w treści.
     """
-    from nexus.programy_serwera import liczba_programow
+    from nexus.programs_server import liczba_programow
 
     liczba = liczba_programow()
     if not liczba:
@@ -624,7 +624,7 @@ def check_claude_online(settings: Settings) -> list[Check]:
 def kontrole_wbudowane(settings: Settings, cykliczny: bool = False) -> list[Kontrola]:
     """Kontrole zapisane w tym pliku z rodzajem i miejscem na liście (co 10).
 
-    Luki w numeracji zajmują kontrole z modułów ``nexus.kontrole``: ścieżki etapu (32), limit
+    Luki w numeracji zajmują kontrole z modułów ``nexus.checks``: ścieżki etapu (32), limit
     czasu zadania (34), pliki konfiguracji (36), kopia zapasowa (100)
     i kolejne — każda w swoim pliku, z miejscem na liście podanym w dekoratorze.
     """
@@ -664,7 +664,7 @@ def kontrole_wbudowane(settings: Settings, cykliczny: bool = False) -> list[Kont
 
 
 def run_checks(settings: Settings, online: bool = False, cykliczny: bool = False) -> list[Check]:
-    """Wykonuje kontrole: wbudowane i z modułów ``nexus.kontrole``.
+    """Wykonuje kontrole: wbudowane i z modułów ``nexus.checks``.
 
     ``online`` dokłada zapytanie do modelu; ``cykliczny`` zostawia wyłącznie kontrole lekkie
     (bez modelu, bez ciężkich programów — kontrola z timera) i wyklucza ``online``.

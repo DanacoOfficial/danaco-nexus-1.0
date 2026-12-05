@@ -21,7 +21,7 @@ Autorzy testów Nexus One i właściciel przy wydaniu. Dane konta testowego: `$N
 
 ## Uruchomienie
 `pnpm install && pnpm test` w tym katalogu (pod `xvfb-run`; panele boczne istnieją tylko w przeglądarce z oknem). Zmienne: `NEXUS_BROWSER` (wymagana: ścieżka pliku wykonywalnego zbudowanej przeglądarki
-Nexus One; bez niej albo ze ścieżką do nieistniejącego pliku testy przeglądarki kończą się czytelnym błędem, a domyślnej ścieżki nie ma) i `NEXUS_E2E_LOOPBACK=1` (na `danaco-nexus`: przeglądarka łączy się
+Nexus One; bez niej albo ze ścieżką do nieistniejącego pliku testy przeglądarki kończą się czytelnym błędem, a domyślnej ścieżki nie ma) i `NEXUS_E2E_LOOPBACK=1` (na serwerze produkcyjnym: przeglądarka łączy się
 z etapem przez `127.0.0.1`, bez hasła Basic). Testy API wymagają etapu, na którym konto testowe ma plan z asystentem i chmurą.
 
 ## Wykaz
@@ -31,7 +31,7 @@ z etapem przez `127.0.0.1`, bez hasła Basic). Testy API wymagają etapu, na kt�
 | `nexus-one.spec.ts` | Playwright: logowanie przeglądarki kontem Home (PKCE), Sync „Active”, panel asystenta, rozmowa z SSE i pliki przez API Nexusa (`/api/cloud`); napisany 2026-10-11, nieuruchomiony | autor testów | tak |
 | `sync-two-browsers.mjs` | Sync między dwiema przeglądarkami: zakładka, kolekcja i przestrzeń robocza (preferencje) oraz historia (ostrzeżenie, gdy profil nie ma włączonej synchronizacji historii); haseł z hasłem synchronizacji nie obejmuje, bo ustawienie hasła wymaga okna ustawień Chromium; napisany, nieuruchomiony | autor testów | tak |
 | `side-panel.ts` | otwieranie panelu bocznego skrótem (`xdotool` pod Xvfb) i sterowanie przez CDP | autor testów | tak |
-| `nexus-staging-smoke.py` | test dymny przez serwer Caddy etapu (część testu dymnego wydania, [Stos etapu i wydania](../../../deploy/nexus-one/deploy/stos/README.md)) | autor testów | tak |
+| `nexus-staging-smoke.py` | test dymny przez serwer Caddy etapu (część testu dymnego wydania, [Stos etapu i wydania](../../../tools/nexus-one-stack/deploy/stos/README.md)) | autor testów | tak |
 | `playwright.config.ts` | konfiguracja Playwright | autor testów | tak |
 | `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml` | zależności i polityki łańcucha dostaw pnpm | pnpm | tak |
 | `.prettierrc.json`, `.gitignore` | konfiguracja formatowania i wyłączenia z gita | człowiek | tak |

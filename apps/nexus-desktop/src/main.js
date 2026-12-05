@@ -16,11 +16,11 @@ const { WindowHelper } = require('./powershell');
 const { PanelController } = require('./panel');
 const { ConfirmManager } = require('./confirm');
 const { OverlayHost } = require('./overlay');
-const { OPEN, downloadAction } = require('./pobrane');
+const { OPEN, downloadAction } = require('./downloaded');
 const { PcTools } = require('./agent/tools');
 const { AgentConnection } = require('./agent/connection');
-const { Aktualizacje } = require('./aktualizacje');
-const { sprawdzWersje } = require('./wersja');
+const { Aktualizacje } = require('./updates');
+const { sprawdzWersje } = require('./version');
 
 const { app, BrowserWindow, Menu, Notification, Tray, dialog, globalShortcut, ipcMain, nativeImage, net, screen, session, shell } = electron;
 
@@ -112,7 +112,7 @@ function uniquePath(directory, name) {
 
 /**
  * Pobrane pliki: zapis w folderze Pobrane bez pytania; otwarcie w domyślnym programie tylko
- * z listy dopuszczeń (src/pobrane.js), inne pliki pokazujemy w folderze z powiadomieniem.
+ * z listy dopuszczeń (src/downloaded.js), inne pliki pokazujemy w folderze z powiadomieniem.
  */
 function handleDownloads(nexusSession) {
   nexusSession.on('will-download', (_event, item) => {

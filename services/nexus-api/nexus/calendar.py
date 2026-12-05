@@ -133,7 +133,7 @@ class CalendarClient:
         # Konto z planem obejmującym synchronizację ma własne konto Nextcloud — tam są jego
         # kalendarze i tam łączy się telefon. ``konto_techniczne`` wymusza stary układ
         # (przedrostek w koncie technicznym), np. przy sprzątaniu po usunięciu konta.
-        from nexus.chmura_konta import konto_chmury
+        from nexus.cloud_accounts import konto_chmury
 
         wlasne = None if konto_techniczne or owner is None else konto_chmury(settings, owner)
         if wlasne is not None:

@@ -13,7 +13,7 @@
 
 ## Cel
 
-Komponenty `<nx-*>` dla stron WebUI przeglądarki w Lit, z tym samym wyglądem i interfejsem co komponenty React ([Komponenty](../../docs/architecture/nexus-one/design-system/design-system/components.md)).
+Komponenty `<nx-*>` dla stron WebUI przeglądarki w Lit, z tym samym wyglądem i interfejsem co komponenty React ([Komponenty](../../docs/architecture/nexus-one/design-system/components.md)).
 
 ## Kto korzysta
 

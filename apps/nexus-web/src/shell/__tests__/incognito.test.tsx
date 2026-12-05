@@ -7,13 +7,13 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setDeviceToken } from "../../api";
-import { kluczWersji, przejmijWersje, wyczyscWersje, zapamietajWersje } from "../../components/wersjeRobocze";
-import { poBezczynnosci } from "../Incognito";
+import { kluczWersji, przejmijWersje, wyczyscWersje, zapamietajWersje } from "../../components/versions-work";
+import { poBezczynnosci } from "../incognito";
 import type { Route } from "../route";
 
 vi.mock("../../voice/player", () => ({ unlockAudio: vi.fn() }));
 
-const { Workspace } = await import("../Workspace");
+const { Workspace } = await import("../workspace");
 
 const ID = "0f5f7a52-7d0e-4c4e-9a59-2d6f1d3c9b11";
 const json = (dane: unknown, status = 200) =>

@@ -21,12 +21,15 @@ from sqlalchemy import select
 
 from nexus.api.auth import client_ip, require_admin, sprawdz_naglowek, token_hash, token_sesji
 from nexus.config import Settings
+from nexus.counter_attempts import LicznikProb
 from nexus.db import ADMIN_OWNER, Database, UserSession, utcnow
-from nexus.licznik_prob import LicznikProb
 from nexus.models.portal import RODZAJE, PortalContent, PortalMessage
-from nexus.portal import kanaly, poczta_portalu, prerender, repozytorium, tresc, zgloszenia
-from nexus.portal.repozytorium import BrakTresci, DaneTresci
-from nexus.portal.ustawienia import PortalSettings, portal_settings
+from nexus.portal import content as tresc
+from nexus.portal import kanaly, prerender, zgloszenia
+from nexus.portal import mail_portal as poczta_portalu
+from nexus.portal import repository as repozytorium
+from nexus.portal.repository import BrakTresci, DaneTresci
+from nexus.portal.settings import PortalSettings, portal_settings
 
 logger = logging.getLogger(__name__)
 
@@ -115,7 +118,7 @@ def _limit(request: Request, nazwa: str, proby: int) -> LicznikProb:
     """Licznik nieudanych prób dla operacji ``nazwa``, wspólny dla replik (Valkey).
 
     Obiekt pamięta liczbę prób, z którą powstał: po zmianie zmiennej środowiskowej powstaje nowy,
-    zgodnie z umową ``nexus.portal.ustawienia``. Zliczenia leżą w Valkey, więc przeżywają restart.
+    zgodnie z umową ``nexus.portal.settings``. Zliczenia leżą w Valkey, więc przeżywają restart.
     """
     liczniki: dict[str, tuple[int, LicznikProb]] | None = getattr(request.app.state, "portal_throttles", None)
     if liczniki is None:
@@ -548,7 +551,7 @@ async def stan_portalu(request: Request) -> dict[str, Any]:
         administrator = (
             record is not None and record.expires_at >= utcnow() and record.owner_id == ADMIN_OWNER
         )
-    from nexus.portal.ustawienia import NADAWCA_SMTP
+    from nexus.portal.settings import NADAWCA_SMTP
 
     # Ta sama reguła co poczta_portalu.nadawca: konto systemowe z własnego pliku albo skrzynka
     # właściciela. Sama skrzynka właściciela (dawny warunek) dawała „nie działa” przy działającej

@@ -1,0 +1,58 @@
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* https://github.com/DanacoOfficial | support@danaco-group.pl */
+/* Dokumenty platformy (regulamin, polityka prywatności, cookies) i kontakt. Zmienne z page.css. */
+
+.naglowek__akcje--prawo { margin-left: auto; }
+
+.dokument { padding: clamp(40px, 7vw, 88px) 0 clamp(64px, 9vw, 120px); }
+.dokument h1 { margin-top: 14px; font-size: clamp(34px, 5vw, 56px); font-weight: 700; letter-spacing: -0.03em; }
+.dokument__opis { margin-top: 16px; max-width: 680px; font-size: clamp(17px, 1.5vw, 19px); color: var(--tekst-2); }
+.dokument__wersja { margin-top: 12px; font-size: 14px; color: var(--tekst-2); }
+
+.dokument__uklad { margin-top: clamp(32px, 5vw, 56px); display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(28px, 5vw, 64px); align-items: start; }
+@media (min-width: 960px) { .dokument__uklad { grid-template-columns: 300px minmax(0, 1fr); } }
+
+.spis { background: var(--karta); border: 1px solid var(--linia); border-radius: 20px; padding: 20px 22px; }
+@media (min-width: 960px) { .spis { position: sticky; top: 92px; max-height: calc(100vh - 116px); overflow-y: auto; } }
+.spis h2 { font: 600 13px/1 var(--krój-tekst); letter-spacing: .08em; text-transform: uppercase; color: var(--tekst-2); }
+.spis ol { margin-top: 14px; display: grid; gap: 2px; }
+.spis a { display: flex; align-items: center; min-height: 40px; color: var(--tekst-2); text-decoration: none; font-size: 15px; }
+.spis a:hover { color: var(--tekst); text-decoration: underline; }
+
+.dokument__tresc { max-width: 760px; }
+.rozdzial { margin-top: clamp(32px, 5vw, 56px); scroll-margin-top: 88px; }
+.rozdzial:first-child { margin-top: 0; }
+.rozdzial h2 { font-size: clamp(24px, 3vw, 32px); font-weight: 700; letter-spacing: -0.02em; }
+.rozdzial > * + * { margin-top: 14px; }
+.rozdzial > h2 + * { margin-top: 18px; }
+.rozdzial ul, .rozdzial ol { padding-left: 1.4em; display: grid; gap: 8px; }
+.rozdzial ul { list-style: disc; }
+.rozdzial ol { list-style: decimal; }
+.rozdzial li::marker { color: var(--tekst-2); }
+.rozdzial code { font: 500 .9em/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--tlo-2); border: 1px solid var(--linia); border-radius: 6px; padding: 1px 6px; overflow-wrap: anywhere; }
+
+.tabela-przewijana { overflow-x: auto; border: 1px solid var(--linia); border-radius: 16px; background: var(--karta); }
+.tabela-przewijana table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 15px; }
+.tabela-przewijana th, .tabela-przewijana td { text-align: left; vertical-align: top; padding: 12px 14px; border-bottom: 1px solid var(--linia); }
+.tabela-przewijana thead th { background: var(--tlo-2); font-weight: 600; white-space: nowrap; }
+.tabela-przewijana tbody tr:last-child td { border-bottom: 0; }
+
+.powiazane { margin-top: clamp(40px, 6vw, 72px); padding-top: 24px; border-top: 1px solid var(--linia); }
+.powiazane h2 { font: 600 16px/1.3 var(--krój-naglowki); }
+.powiazane ul { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 4px 24px; }
+.powiazane a { display: inline-flex; align-items: center; min-height: 44px; }
+
+.kontakt__uklad { margin-top: clamp(28px, 4vw, 48px); display: grid; gap: 24px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 860px) { .kontakt__uklad { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.kontakt__karta { background: var(--karta); border: 1px solid var(--linia); border-radius: 24px; padding: clamp(20px, 3vw, 32px); }
+.kontakt__karta h2 { font-size: 22px; font-weight: 600; }
+.kontakt__adres { margin-top: 14px; font: 600 clamp(20px, 2.4vw, 26px)/1.25 var(--krój-naglowki); overflow-wrap: anywhere; }
+.kontakt__karta address { margin-top: 14px; font-style: normal; color: var(--tekst-2); font-size: 15px; }
+.kontakt__karta address strong { color: var(--tekst); }
+
+.karty-odsylaczy { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); padding: 0; list-style: none; }
+@media (min-width: 860px) { .karty-odsylaczy { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.karta-odsylacz { background: var(--karta); border: 1px solid var(--linia); border-radius: 20px; padding: 20px 22px; }
+.karta-odsylacz a { font: 600 18px/1.3 var(--krój-naglowki); }
+.karta-odsylacz p { margin-top: 6px; color: var(--tekst-2); font-size: 15px; }

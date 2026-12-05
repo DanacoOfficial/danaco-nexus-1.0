@@ -13,7 +13,7 @@
 
 ## Cel
 
-Każda strona to osobny katalog z `index.html`, `main.ts` i komponentem; wzorzec wizualny opisuje [Wzorzec wizualny: nowa karta](../../../../../docs/architecture/nexus-one/docs/design/wzorzec-nowa-karta.md).
+Każda strona to osobny katalog z `index.html`, `main.ts` i komponentem; wzorzec wizualny opisuje [Wzorzec wizualny: nowa karta](../../../../../docs/architecture/nexus-one/design/pattern-new-card.md).
 
 ## Kto korzysta
 

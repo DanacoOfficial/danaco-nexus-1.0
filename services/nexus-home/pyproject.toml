@@ -21,7 +21,7 @@ dependencies = [
     "python-multipart>=0.0.20",
     # Tokeny dostawcy OIDC (nexus_accounts/oidc): podpis i weryfikacja ES256.
     "pyjwt[crypto]>=2.10,<3",
-    # Publiczne API REST Stripe (nexus_home/platnosci/klient.py) bez biblioteki stripe.
+    # Publiczne API REST Stripe (nexus_home/payments/client.py) bez biblioteki stripe.
     "httpx>=0.28,<1",
     # Szablony wiadomości systemowych (nexus_accounts/mail/templates): autoescape i StrictUndefined.
     "jinja2>=3.1,<4",
@@ -39,7 +39,7 @@ nexus-accounts-cli = "nexus_accounts.cli:main"
 include = ["nexus_home*", "nexus_accounts*"]
 
 [tool.setuptools.package-data]
-nexus_home = ["dokumenty_wersje.json"]
+nexus_home = ["documents_versions.json"]
 # Szablon rewizji Alembic (nexus_home/migrations); rewizje to pakiet nexus_home.migrations.versions.
 "nexus_home.migrations" = ["script.py.mako"]
 "nexus_accounts.migrations" = ["script.py.mako"]

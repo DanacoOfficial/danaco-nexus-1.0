@@ -51,7 +51,7 @@ describe('welcome page', () => {
     expect(textOf(element)).toContain('@nexus.mail.pl');
     click(button(element, 'Create account'));
     await until(() => bridge.opened.length === 1);
-    expect(bridge.opened).toEqual(['https://nexus.test/zaloz-konto']);
+    expect(bridge.opened).toEqual(['https://nexus.test/create-account']);
   });
 
   it('offers no registration to a signed-in account', async () => {

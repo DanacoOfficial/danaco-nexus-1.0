@@ -22,10 +22,10 @@ Stan według przebiegu `deploy/server-release/e2e.sh staging --oczekujace` z 18.
 
 | Scenariusz | Co sprawdza | Stan |
 |---|---|---|
-| `zaloz-konto-z-nexusa` | `nexus.` → „Załóż konto” → zakładanie konta Home z parametrem `next` → logowanie → powrót do aplikacji | działa |
+| `create-account-z-nexusa` | `nexus.` → „Załóż konto” → zakładanie konta Home z parametrem `next` → logowanie → powrót do aplikacji | działa |
 | logowanie istniejącym kontem → aplikacja | pokrywa go test `nexus` (przeglądarka: Home → powrót do aplikacji, sesja, wylogowanie) | działa |
 | `cennik` | cennik Home `GET /api/konto/platnosci/cennik` zgodny z umową (plany, kolejność, ceny netto, ceny brutto z VAT 23%, usługa `agent`, krotność, brak pól okresu próbnego i opłaty za miejsce); strona Nexusa i strona platformy pokazują każdy plan i jego cenę netto za miesiąc z Home (pozostałe kwoty raport wymienia bez wymagania: strona Nexusa podaje tylko kwoty netto) | działa, tylko odczyt |
-| `konto-bez-asystenta` | konto na planie bez asystenta dostaje w aplikacji 402 `wymagany_plan_z_asystentem` i odesłanie do `danaco-nexus.pl/konto/plany` | działa |
+| `konto-bez-asystenta` | konto na planie bez asystenta dostaje w aplikacji 402 `wymagany_plan_z_asystentem` i odesłanie do `danaco-nexus.pl/account/plans` | działa |
 | `platnosc-plan` | konto testowe w Home (ze zgodą na regulamin) → podpisane zdarzenie Stripe `customer.subscription.created` (cena `nexus_premium_month`) na webhook Home → plan `premium` i krotność 1 w `/api/dostep/ja`; `id_token` niesie tylko tożsamość (`sub`, adres, nazwa), bez pól `nexus_*` (decyzja D3: plan, limity i dostęp są przy koncie); asystent w Nexusie bez 402; na końcu `customer.subscription.deleted` i usunięcie konta. Tylko staging, na production pominięty | oczekuje na wydanie: Home z tokenem tylko tożsamości (przebiegi 15.11 i 18.11.2026: pozostałe kroki zielone, zapis konta w Nexusie stagingu działa po `DEFAULT false` kolumny `konta_home.konto_probne`) |
 | `usuniecie-konta` | konto testowe loguje się do Home (token `nexus-one-desktop`) i do Nexusa; po `DELETE /api/konto` Home odrzuca token (401), odświeżenie daje `invalid_grant`, Sync (`/nexus-one2/sync`) odrzuca token (401) i sesja Nexusa kończy się (401) w ciągu 150 s. Tylko staging | oczekuje na wydanie: przebiegi 15.11 i 18.11.2026 — Home i Nexus zgodne, Sync Nexus One `nr-9` odpowiada 403 zamiast 401 przez 150 s |
 | `chmura-sso` | konto Professional (zdarzenie Stripe jak w `platnosc-plan`, cena `nexus_professional_month`; konto chmury dostaje tylko plan z synchronizacją plików — Professional, Ultra AI; plan sprawdzany w `/api/dostep/ja?aplikacja=nexus`, D3): bez sesji chmura `test.danaco-nexus.pl/chmura/` nie wpuszcza, z sesją Nexusa wpuszcza bez logowania (Nexus zakłada konto chmury przy pierwszym wejściu, T3); `status.php` 200. Tylko staging | oczekuje na wydanie Nexusa z `main`: przebieg 18.11.2026 07:28 UTC (Nexus `nr-27`) — plan `professional` w `/api/dostep`, z sesją Nexusa chmura stagingu odsyła na `/chmura/login` |
@@ -35,7 +35,7 @@ Stan według przebiegu `deploy/server-release/e2e.sh staging --oczekujace` z 18.
 | `tabela-domen` | `danaco-nexus.pl`, `www.`, `nexus.`, `app.` (poza indeksem), `one.`, `poczta.`, `api.` i stagingi `test-*` (bez hasła 401, z hasłem 200 albo 302) zgodnie z `platforma/caddy/README.md` | działa, tylko odczyt |
 
 Scenariusz zależny od niewydanych zmian jest w pełni napisany, ale ma w rejestrze (`SCENARIUSZE` w
-`scenariusze_platformy.py`) powód w polu `oczekuje`: raport pokazuje stan `OCZEKUJE` z powodem, wynik
+`scenarios_platform.py`) powód w polu `oczekuje`: raport pokazuje stan `OCZEKUJE` z powodem, wynik
 zostaje zielony. Po wydaniu zmiany usuwa się powód z rejestru. Wymuszenie przed wydaniem:
 `deploy/server-release/e2e.sh staging --oczekujace`; wybór scenariuszy bez testów Nexusa i Nexus One:
 `deploy/server-release/e2e.sh staging --tylko tabela-domen,cennik` (scenariusze `cennik`, `tabela-domen` i
@@ -78,18 +78,18 @@ Konto testowe: `$NEXUS_SECRETS_DIR/nexus-home/<production|staging>/smoke-account
 uruchamia testy przez `sudo -n`. Kod wyjścia: 0 — zielone (pominięte nie psują wyniku), 1 — błąd, 2 — złe
 użycie albo brak danych konta.
 
-Logikę testów (bez żywego etapu) sprawdza kontrola repozytorium: `testy/` na mocku usług
+Logikę testów (bez żywego etapu) sprawdza kontrola repozytorium: `tests/` na mocku usług
 (`pytest -n 4 testy-e2e/testy` z katalogu `<korzeń repozytorium>`).
 
 ## Wykaz
 
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `e2e_platformy.py` | uruchomienie testów etapu, test Nexus One, raport i kod wyjścia | człowiek | tak |
-| `nexus_przegladarka.mjs` | test Nexusa w przeglądarce (Playwright z `$NEXUS_PROGRAMS_DIR`) | człowiek | tak |
-| `scenariusze_platformy.py` | scenariusze platformy, rejestr z powodami oczekiwania na wydanie, tabela domen | człowiek | tak |
-| `platforma_przegladarka.mjs` | części przeglądarkowe scenariuszy: wyrenderowana strona, „Załóż konto” → logowanie → aplikacja, linki w aplikacji | człowiek | tak |
-| `testy/` | testy jednostkowe logiki na mocku Home, Nexus One Account i Sync oraz na mocku klienta HTTP dla scenariuszy platformy | człowiek | tak |
+| `e2e_platform.py` | uruchomienie testów etapu, test Nexus One, raport i kod wyjścia | człowiek | tak |
+| `nexus_browser.mjs` | test Nexusa w przeglądarce (Playwright z `$NEXUS_PROGRAMS_DIR`) | człowiek | tak |
+| `scenarios_platform.py` | scenariusze platformy, rejestr z powodami oczekiwania na wydanie, tabela domen | człowiek | tak |
+| `platform_browser.mjs` | części przeglądarkowe scenariuszy: wyrenderowana strona, „Załóż konto” → logowanie → aplikacja, linki w aplikacji | człowiek | tak |
+| `tests/` | testy jednostkowe logiki na mocku Home, Nexus One Account i Sync oraz na mocku klienta HTTP dla scenariuszy platformy | człowiek | tak |
 
 ## Sprzątanie
 

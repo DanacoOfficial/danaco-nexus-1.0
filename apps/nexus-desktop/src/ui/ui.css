@@ -3,17 +3,17 @@
 /* https://github.com/DanacoOfficial | support@danaco-group.pl */
 /* Nexus Desktop – style lokalnych okien.
    Barwy to role semantyczne z design-tokens/dist/tokens.css (motyw ciemny).
-   Kroje z pakietu marki (assets/kroje) — bez nich Windows podstawiłby Segoe UI. */
+   Kroje z pakietu marki (assets/typefaces) — bez nich Windows podstawiłby Segoe UI. */
 
 @font-face {
   font-family: Inter;
-  src: url(../../../nexus-home-web/marka/e-mail/v1/kroje/inter.woff2) format("woff2");
+  src: url(../../../nexus-home-web/brand/e-mail/v1/typefaces/inter.woff2) format("woff2");
   font-weight: 400 600;
   font-display: swap;
 }
 @font-face {
   font-family: "Cascadia Code";
-  src: url(../../assets/kroje/cascadia.woff2) format("woff2");
+  src: url(../../assets/typefaces/cascadia.woff2) format("woff2");
   font-weight: 400;
   font-display: swap;
 }

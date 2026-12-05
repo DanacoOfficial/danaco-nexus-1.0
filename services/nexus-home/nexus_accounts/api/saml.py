@@ -16,7 +16,7 @@ from nexus_accounts import accounts as konta
 from nexus_accounts import saml
 from nexus_home import account_events
 from nexus_home.config import Settings
-from nexus_home.models.konta import PortalUser
+from nexus_home.models.accounts import PortalUser
 
 router = APIRouter(tags=["saml"])
 

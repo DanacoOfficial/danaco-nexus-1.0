@@ -15,7 +15,7 @@ vi.mock("../api", () => ({
     deleteConversation: (...args: unknown[]) => usun(...args),
   },
 }));
-import { wyslijWNowejRozmowie } from "../modules/_tworczy/nowaRozmowa";
+import { wyslijWNowejRozmowie } from "../modules/_creative/new-conversation";
 
 beforeEach(() => {
   utworz.mockReset().mockResolvedValue({ id: "r-1" });

@@ -1,7 +1,7 @@
-// Copies the web assets of the active brand direction (directions/aktywny.txt) into one web application:
+// Copies the web assets of the active brand direction (directions/active.txt) into one web application:
 // favicon, dark favicon, pinned-tab icon and Apple icon to `public/icons/`, the mark of the `Logo` component, the image
 // for link previews (Open Graph) and the signature images of e-mail to `public/brand/`.
-// The files are taken from the set kept in git (`zasoby/<direction>/`); only when it is missing are they generated
+// The files are taken from the set kept in git (`assets/<direction>/`); only when it is missing are they generated
 // into `dist/<direction>/`. They are copied, never edited by hand, and the copies are not kept in git.
 //
 // Usage: node sync-web.mjs <application directory>
@@ -26,16 +26,16 @@ if (!process.argv[2] || !existsSync(join(target, 'package.json'))) {
   process.exit(1);
 }
 
-const direction = readFileSync(join(brand, 'directions/aktywny.txt'), 'utf8').trim();
+const direction = readFileSync(join(brand, 'directions/active.txt'), 'utf8').trim();
 const definition = JSON.parse(readFileSync(join(brand, 'directions', `${direction}.json`), 'utf8'));
 if (definition.status !== 'zatwierdzony') {
   console.error(
-    `The brand direction "${direction}" has the status "${definition.status ?? 'none'}" and cannot be used in an application; set the approved direction in packages/nexus-mail-brand/directions/aktywny.txt.`,
+    `The brand direction "${direction}" has the status "${definition.status ?? 'none'}" and cannot be used in an application; set the approved direction in packages/nexus-mail-brand/directions/active.txt.`,
   );
   process.exit(1);
 }
 
-let dist = join(brand, 'zasoby', direction);
+let dist = join(brand, 'assets', direction);
 if (!existsSync(join(dist, 'index.json'))) {
   dist = join(brand, 'dist', direction);
   if (!existsSync(join(dist, 'index.json'))) {

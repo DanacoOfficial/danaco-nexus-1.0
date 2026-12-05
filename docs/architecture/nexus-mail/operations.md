@@ -20,9 +20,9 @@
 | **Odbiorcy** | Operator · deweloper |
 | **Przeznaczenie** | Opisuje codzienną obsługę instalacji Nexus Mail: stan, alerty, rotację sekretów, zadania portalu, kwarantannę, skrzynki współdzielone i dane osób. |
 | **Zakres** | sprawdzanie stanu, alerty, rotacja kluczy i sekretów, zmiana planu Stalwarta, zadania administracyjne, limity, kwarantanna, skrzynki współdzielone, usunięcie konta, programy pocztowe, doręczalność, dane osób |
-| **Poza zakresem** | wdrożenie i aktualizacje — [Wdrożenie](deployment.md); powrót wersji — [Powrót wersji i skutki braku kopii](dr.md); instalacja od zera — [Instalacja od zera](instalacja-od-zera.md) |
+| **Poza zakresem** | wdrożenie i aktualizacje — [Wdrożenie](deployment.md); powrót wersji — [Powrót wersji i skutki braku kopii](dr.md); instalacja od zera — [Instalacja od zera](installation-from-zero.md) |
 | **Dokument nadrzędny** | [Spis dokumentacji](README.md) |
-| **Dokumenty powiązane** | [Wdrożenie](deployment.md) · [Powrót wersji i skutki braku kopii](dr.md) · [Instalacja od zera](instalacja-od-zera.md) · [Architektura](architektura/README.md) · [API](api.md) |
+| **Dokumenty powiązane** | [Wdrożenie](deployment.md) · [Powrót wersji i skutki braku kopii](dr.md) · [Instalacja od zera](installation-from-zero.md) · [Architektura](architecture/README.md) · [API](api.md) |
 | **Źródła normatywne** | `infrastruktura/compose` · `infrastruktura/scripts/maintenance.sh` · [README serwera](server-overview.md) |
 | **Zasada nadrzędna** | Gdy polecenie z tego dokumentu i skrypt różnią się, rozstrzyga skrypt. |
 
@@ -51,8 +51,8 @@
 
 ## 1. Zasady użycia
 
-Dokument opisuje codzienną obsługę instalacji Compose (`infrastruktura/compose`). Na danaco-nexus stos etapu uruchamia jednostka
-`danaco-nexus-mail@<etap>` ([stos etapu](../../../deploy/nexus-mail/deploy/stos/README.md)), a serwer poczty to usługa hosta `danaco-poczta`. Polecenia wydaje się
+Dokument opisuje codzienną obsługę instalacji Compose (`infrastruktura/compose`). Na serwerze produkcyjnym stos etapu uruchamia jednostka
+`danaco-nexus-mail@<etap>` ([stos etapu](../../../tools/nexus-mail-stack/deploy/stos/README.md)), a serwer poczty to usługa hosta `danaco-poczta`. Polecenia wydaje się
 z katalogu `infrastruktura`; `dc` oznacza `docker compose -f compose/compose.yaml`.
 
 ---
@@ -115,17 +115,17 @@ Ręczne zmiany w WebUI zostaną nadpisane przy następnym starcie — to zamierz
 | Konto przejęte albo spam z konta | Użytkownicy, Skrzynki, „Wstrzymaj wysyłkę” (helpdesk lub wyżej) | zapis w audycie; właściciel zmienia hasło i wylogowuje obce urządzenia w panelu konta Nexus Home (drugi składnik logowania to zakres Home); zakładka „Ślad wiadomości” pokazuje, co wyszło |
 | Grupa (lista dystrybucyjna) w domenie organizacji | Domeny, „Grupy” przy domenie (admin lub owner) | tylko domeny zweryfikowane (rekordy DNS na miejscu) |
 | Blokada prawna (legal hold) | Użytkownicy, Skrzynki, „Zabezpiecz (legal hold)” (admin lub owner, `policies.write`) | skrzynki i jej poczty nie da się usunąć, także przy usunięciu konta (reszta konta jest wtedy usunięta, a skrzynka znika po zdjęciu blokady), do zdjęcia blokady |
-| Retencja poczty | Zasady, „Retencja poczty (dni, puste = bez limitu)” | dobowe zadanie `apply-retention` usuwa wiadomości starsze niż N dni ze skrzynek domen organizacji; skrzynki pod blokadą pomija ([ADR-0028](../../adr/nexus-mail/0028-retencja-poczty.md)); usunięcie jest nieodwracalne |
+| Retencja poczty | Zasady, „Retencja poczty (dni, puste = bez limitu)” | dobowe zadanie `apply-retention` usuwa wiadomości starsze niż N dni ze skrzynek domen organizacji; skrzynki pod blokadą pomija ([ADR-0028](../../adr/nexus-mail/0028-retention-mail.md)); usunięcie jest nieodwracalne |
 | Aliasy skrzynki | Użytkownicy, Skrzynki, „Aliasy” (adresy po przecinku) | płaszczyzna sterowania odrzuca adres zajęty albo w domenie niezweryfikowanej |
-| Zasady logowania | Nexus Home | portal ich nie zmienia ([ADR-0031](../../adr/nexus-mail/0031-konta-nexus-home.md)) |
+| Zasady logowania | Nexus Home | portal ich nie zmienia ([ADR-0031](../../adr/nexus-mail/0031-accounts-nexus-home.md)) |
 
-Przydziału miejsca skrzynki w portalu nie ma — poczta jest bez limitów zależnych od planu i bez przydziałów ([ADR-0101](../../adr/nexus-mail/0101-poczta-bez-limitow-planu.md)).
+Przydziału miejsca skrzynki w portalu nie ma — poczta jest bez limitów zależnych od planu i bez przydziałów ([ADR-0101](../../adr/nexus-mail/0101-mail-without-limits-plan.md)).
 
 ---
 
 ## 7. Limity wysyłki
 
-Limitów wysyłania, odbierania i korzystania ze skrzynki nie ma, także w planie bezpłatnym ([ADR-0101](../../adr/nexus-mail/0101-poczta-bez-limitow-planu.md)).
+Limitów wysyłania, odbierania i korzystania ze skrzynki nie ma, także w planie bezpłatnym ([ADR-0101](../../adr/nexus-mail/0101-mail-without-limits-plan.md)).
 
 | Element | Stan |
 |---|---|
@@ -141,7 +141,7 @@ Limitów wysyłania, odbierania i korzystania ze skrzynki nie ma, także w plani
 ## 8. Kwarantanna
 
 Zakładka „Kwarantanna” w portalu pokazuje wiadomości z folderów Junk skrzynek organizacji: datę, skrzynkę, nadawcę, temat i wynik spamu; treści nie widać
-([ADR-0029](../../adr/nexus-mail/0029-kwarantanna.md)).
+([ADR-0029](../../adr/nexus-mail/0029-quarantine.md)).
 
 | Akcja | Kto | Skutek |
 |---|---|---|
@@ -154,7 +154,7 @@ Komunikat o skrzynkach bez odpowiedzi oznacza błąd serwera poczty dla części
 
 ## 9. Skrzynki współdzielone
 
-Zakładka „Skrzynki współdzielone” w portalu ([ADR-0030](../../adr/nexus-mail/0030-skrzynki-wspoldzielone.md)).
+Zakładka „Skrzynki współdzielone” w portalu ([ADR-0030](../../adr/nexus-mail/0030-mailboxes-shared.md)).
 
 | Akcja | Działanie |
 |---|---|
@@ -179,13 +179,13 @@ Uwagi eksploatacyjne:
 
 ## 10. Konto usunięte w Nexus Home
 
-Po usunięciu konta Home wysyła do Nexus Mail zdarzenie `konto_usuniete`, a Nexus Mail usuwa dane osoby od razu ([ADR-0102](../../adr/nexus-mail/0102-usuniecie-konta-home.md)).
+Po usunięciu konta Home wysyła do Nexus Mail zdarzenie `konto_usuniete`, a Nexus Mail usuwa dane osoby od razu ([ADR-0102](../../adr/nexus-mail/0102-deletion-accounts-home.md)).
 
 | Pozycja | Zapis |
 |---|---|
 | Zakres usunięcia | skrzynki z pocztą, kolejka wychodząca, konta zewnętrzne, grupy i domeny własne, zgoda rezerwacji, klucze WKD, urządzenia powiadomień, wpisy audytu, śladu i dziennika bezpieczeństwa o koncie |
 | Rezerwacja adresu | adres usuniętego konta jest zarezerwowany przez 365 dni (sam adres i data), potem wraca do puli |
-| Blokada prawna | zostaje tylko skrzynka pod blokadą (odpowiedź 409), reszta konta jest usunięta; Home ponawia zdarzenie, aż administrator zdejmie blokadę, wtedy skrzynka znika ([ADR-0110](../../adr/nexus-mail/0110-blokada-prawna-przy-usunieciu-konta.md)) |
+| Blokada prawna | zostaje tylko skrzynka pod blokadą (odpowiedź 409), reszta konta jest usunięta; Home ponawia zdarzenie, aż administrator zdejmie blokadę, wtedy skrzynka znika ([ADR-0110](../../adr/nexus-mail/0110-lock-legal-at-deletion-accounts.md)) |
 | Zabezpieczenie | zadanie `sync-accounts` (co godzinę) usuwa dane kont, których Home już nie zna; wynik zawiera liczbę usuniętych skrzynek (`removed`) i kont, których skrzynka pod blokadą zostaje (`held`); zadanie zwalnia też rezerwacje adresów po upływie karencji |
 | Poza usunięciem | sesje BFF w Valkey wygasają same; dzienniki procesów i członkostwo adresu na cudzych listach dystrybucyjnych zostają |
 
@@ -213,7 +213,7 @@ podaje nazwę programu i dostaje hasło pokazane raz. Odwołanie hasła w tym sa
 | Raporty DMARC i TLS-RPT | zadanie `collect-reports` (co godzinę) pobiera załączniki ze skrzynek `dmarc@` i `tlsrpt@`, parsuje je (RFC 7489, RFC 8460), zapisuje zestawienia w bazie `control` i oznacza wiadomości kluczem `$processed`; `purge-reports` usuwa sparsowane raporty starsze niż `REPORT_DATA_RETENTION_DAYS`; zestawienia: `GET /v1/reports/dmarc` i `GET /v1/reports/tls`, w portalu trasy raportów domeny |
 | Raport, którego nie da się sparsować | wiadomość zostaje w skrzynce bez oznaczenia i trafia do dziennika zadania |
 | Kolejka wychodząca | `GET /v1/queue` (lista wiadomości z liczbą prób i ostatnim błędem), `GET /v1/queue/summary`, `DELETE /v1/queue/{id}`; portal udostępnia je rolom platformy `queue.read` i `queue.write` jako `/v1/platform/queue` |
-| Monitoring | `GET /v1/platform/monitoring` w admin-api (stan usług, ważność certyfikatów z `MONITOR_CERTIFICATE_TARGETS`, rozmiar kolejki); na danaco-nexus uzupełniają go sondy hosta poczty (`danaco-poczta-sondy.timer`) |
+| Monitoring | `GET /v1/platform/monitoring` w admin-api (stan usług, ważność certyfikatów z `MONITOR_CERTIFICATE_TARGETS`, rozmiar kolejki); sondy hosta poczty należą do konfiguracji środowiska |
 
 ---
 
@@ -227,21 +227,21 @@ Administratorem danych jest użytkownik, a Danaco podmiotem przetwarzającym.
 | Eksport kalendarzy, zadań i kontaktów | standardowe protokoły CalDAV i CardDAV albo eksport ICS i vCard w kliencie |
 | Klucze publiczne WKD | `GET /v1/me/openpgp-keys` |
 | Usunięcie | usunięcie konta w Nexus Home ([Konto usunięte w Nexus Home](#10-konto-usunięte-w-nexus-home)) |
-| Wylogowanie z Nexus Home | odbiornik `POST /v1/auth/backchannel-logout` ([ADR-0040](../../adr/nexus-mail/0040-wylogowanie-z-nexus-home.md)) zapisuje unieważnienie sesji; `userinfo` odrzuca tokeny poczty wystawione przed nim |
+| Wylogowanie z Nexus Home | odbiornik `POST /v1/auth/backchannel-logout` ([ADR-0040](../../adr/nexus-mail/0040-logout-with-nexus-home.md)) zapisuje unieważnienie sesji; `userinfo` odrzuca tokeny poczty wystawione przed nim |
 
 ---
 
 ## 14. Aktualizacje aplikacji desktop
 
 Manifest `latest.json` (`version`, `notes`, `pub_date`, `platforms.<platforma>.url` i `.signature`) leży w katalogu `data/desktop-releases` etapu. Bez niego trasa
-`/desktop-releases/` odpowiada 404 ([ADR-0079](../../adr/nexus-mail/0079-trasa-aktualizacji-desktopu.md)). Podpis pakietów składa krok wydania desktopu kluczem właściciela.
+`/desktop-releases/` odpowiada 404 ([ADR-0079](../../adr/nexus-mail/0079-route-updates-desktop.md)). Podpis pakietów składa krok wydania desktopu kluczem właściciela.
 
 ---
 
 ## 15. Kopie zapasowe
 
 Production nie ma kopii zapasowych: [powrót wersji i skutki braku kopii](dr.md). Nieodwracalne są zwłaszcza retencja poczty, usunięcie skrzynki i usunięcie konta.
-Dysk serwera nie jest szyfrowany; szyfrowanie poczty włącza osoba ([ADR-0082](../../adr/nexus-mail/0082-szyfrowanie-poczty-na-zyczenie-osoby.md)).
+Dysk serwera nie jest szyfrowany; szyfrowanie poczty włącza osoba ([ADR-0082](../../adr/nexus-mail/0082-encryption-mail-on-zyczenie-people.md)).
 
 ---
 

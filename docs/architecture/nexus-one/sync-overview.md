@@ -20,7 +20,7 @@ Dane przeglądarki Nexus One przypięte do konta Nexus Home: fasada OAuth/Gaia d
 ## Kto korzysta
 
 Dewelopersi usług konta i Sync, administrator usług (obraz `nexus-account-api` uruchamiany w stosie etapu) oraz kontrola wydań. Opis serwera Sync: [Serwer Sync](sync.md); uruchomienie na etapie:
-[Stos etapu i wydania](../../../deploy/nexus-one/deploy/stos/README.md).
+[Stos etapu i wydania](../../../tools/nexus-one-stack/deploy/stos/README.md).
 
 ## Wykaz
 

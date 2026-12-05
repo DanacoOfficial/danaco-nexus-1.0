@@ -17,7 +17,7 @@ Tokeny, motywy, ruch, komponenty (Lit i React) oraz zasoby marki Nexus One. Jedn
 
 ## Kto korzysta
 
-Projektanci interfejsu, dewelopersi WebUI przeglądarki i portali oraz autorzy wydań (zasoby marki). Dokumentacja: [System projektowy Nexus One — dokumentacja](design-system/design-system/README.md).
+Projektanci interfejsu, dewelopersi WebUI przeglądarki i portali oraz autorzy wydań (zasoby marki). Dokumentacja: [System projektowy Nexus One — dokumentacja](design-system/guide.md).
 
 ## Wykaz
 
@@ -67,7 +67,7 @@ pnpm storybook          # http://localhost:6006
 ## Sprzątanie
 
 `node_modules/`, `dist/` pakietów, raporty Playwright i pokrycia są poza repozytorium (`.gitignore`); usuwa się je przez kosz. Obrazy bazowe w `tests/visual/__snapshots__` aktualizuje się tylko po zamierzonej zmianie wyglądu
-([Testy](design-system/design-system/testing.md)).
+([Testy](design-system/testing.md)).
 
 ---
 

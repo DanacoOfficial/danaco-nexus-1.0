@@ -23,7 +23,7 @@
 | **Zakres** | przycisk „Załóż konto”, teksty zachęty do logowania, komunikat profilu zarządzanego, plan wybierany w Home, instrukcja użytkownika |
 | **Poza zakresem** | logowanie — [Logowanie przeglądarki kontem Nexus (OIDC)](0045-nexus-oidc-in-the-browser.md); konta w Home — [Konta wyłącznie w Nexus Home](0051-accounts-only-in-nexus-home.md) |
 | **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
-| **Dokumenty powiązane** | [Nexus One jako część pakietu połączonych aplikacji Nexus](0043-connected-nexus-suite.md) · [Logowanie przeglądarki kontem Nexus (OIDC)](0045-nexus-oidc-in-the-browser.md) · [Konta wyłącznie w Nexus Home](0051-accounts-only-in-nexus-home.md) · [Instalacja i pierwsze uruchomienie](../../architecture/nexus-one/docs/instalacja-uzytkownik.md) |
+| **Dokumenty powiązane** | [Nexus One jako część pakietu połączonych aplikacji Nexus](0043-connected-nexus-suite.md) · [Logowanie przeglądarki kontem Nexus (OIDC)](0045-nexus-oidc-in-the-browser.md) · [Konta wyłącznie w Nexus Home](0051-accounts-only-in-nexus-home.md) · [Instalacja i pierwsze uruchomienie](../../architecture/nexus-one/installation-user.md) |
 | **Źródła normatywne** | `przegladarka/webui/src/pages/welcome/` · `przegladarka/webui/src/pages/settings/` · `przegladarka/app/strings.json` · `docs/instalacja-uzytkownik.md` |
 | **Zasada nadrzędna** | Przeglądarka nie rejestruje kont; „Załóż konto” otwiera rejestrację w Nexus Home, która tworzy konto, skrzynkę e-mail i konto przeglądarki. |
 
@@ -54,7 +54,7 @@ o „koncie Nexus” bez wskazania, gdzie je założyć.
   kontem prowadzi do `/portal/konto` w Home.
 - Plan wybierany przy rejestracji jest sprawą Home; przeglądarka pokazuje plan i kredyty w ustawieniach
   ([Asystent w przeglądarce](0054-assistant-models-documents-plan.md)).
-- Instrukcja użytkownika ([Instalacja i pierwsze uruchomienie](../../architecture/nexus-one/docs/instalacja-uzytkownik.md)) i wymagania produktu opisują ten przebieg.
+- Instrukcja użytkownika ([Instalacja i pierwsze uruchomienie](../../architecture/nexus-one/installation-user.md)) i wymagania produktu opisują ten przebieg.
 
 ---
 

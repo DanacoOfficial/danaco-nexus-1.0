@@ -56,7 +56,7 @@ describe('NativeAuth registration', () => {
     const { auth, openBrowser, oidc, states } = setup();
     await auth.begin({ register: true });
     const opened = new URL(String(openBrowser.mock.calls[0]?.[0]));
-    expect(opened.origin + opened.pathname).toBe('https://home.example/zaloz-konto');
+    expect(opened.origin + opened.pathname).toBe('https://home.example/create-account');
     expect(opened.searchParams.get('next')).toBe('/authorize?x=1');
     await auth.handleCallback('pl.danaco-core.nexus-mail://callback?code=c&state=s');
     expect(oidc.complete).toHaveBeenCalledOnce();

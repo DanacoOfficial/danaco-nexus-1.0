@@ -7,7 +7,7 @@ import org.json.JSONException
 import org.json.JSONObject
 import pl.danaco.nexus.config.DeviceKeyStore
 
-/** Wiadomości od mostka w oknie aplikacji (`assets/nexus/most.js`). Treść strony to dane – walidowane. */
+/** Wiadomości od mostka w oknie aplikacji (`assets/nexus/native-api.js`). Treść strony to dane – walidowane. */
 sealed interface BridgeMessage {
     data class Hello(val path: String) : BridgeMessage
 

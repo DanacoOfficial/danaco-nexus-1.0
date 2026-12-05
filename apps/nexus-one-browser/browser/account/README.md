@@ -25,7 +25,7 @@ Warstwa interfejsu konta (`browser/ui/account`, `browser/ui/signin`) i konto na 
 | `nexus_account_prefs.cc`, `nexus_account_prefs.h` | preferencje konta | człowiek | tak |
 | `nexus_oidc.cc`, `nexus_oidc.h`, `nexus_oidc_unittest.cc` | żądanie autoryzacji i weryfikacja `id_token` (w tym `nonce`) oraz testy | człowiek | tak |
 | `token_sealer.h` | interfejs szyfrowania tokenów | człowiek | tak |
-| `os_crypt_token_sealer.cc`, `os_crypt_token_sealer.h` | szyfrowanie tokenów przez `os_crypt` | człowiek | tak |
+| `axis_crypt_token_sealer.cc`, `axis_crypt_token_sealer.h` | szyfrowanie tokenów przez `os_crypt` | człowiek | tak |
 
 ## Sprzątanie
 Katalog nie zawiera plików tymczasowych.

@@ -178,7 +178,7 @@ class ProtectionWarningHandler : public content::WebUIMessageHandler {
 };
 
 // The Nexus API is a native-client API without CORS (Nexus contract
-// docs/integracje/nexus-one.md): pages of the browser reach it like an
+// docs/integrations/nexus-one.md): pages of the browser reach it like an
 // extension with host permissions, without preflight requests.
 void AllowNexusApi(Profile* profile,
                    std::string_view host,

@@ -151,17 +151,17 @@ describe("zlozDokument", () => {
 
 describe("arkusze leniwych kawałków", () => {
   const wykaz: Record<string, WpisWykazu> = {
-    "src/landing/Landing.tsx": { file: "assets/Landing.js", css: ["assets/Landing.css"], imports: ["_Plany.js"] },
+    "src/landing/landing.tsx": { file: "assets/Landing.js", css: ["assets/Landing.css"], imports: ["_Plany.js"] },
     "_Plany.js": { file: "assets/Plany.js", css: ["assets/Plany.css"] },
-    "src/portal/Portal.tsx": { file: "assets/Portal.js", dynamicImports: ["src/portal/strony/Cennik.tsx"] },
-    "src/portal/strony/Cennik.tsx": { file: "assets/Cennik.js", imports: ["_Plany.js"] },
+    "src/portal/portal.tsx": { file: "assets/Portal.js", dynamicImports: ["src/portal/pages/pricing.tsx"] },
+    "src/portal/pages/pricing.tsx": { file: "assets/Cennik.js", imports: ["_Plany.js"] },
   };
 
   it("zbiera arkusze kawałka, kawałków importowanych i ładowanych leniwie, bez powtórzeń", () => {
-    expect(arkuszeKawalka(wykaz, "src/landing/Landing.tsx")).toEqual(["assets/Landing.css", "assets/Plany.css"]);
+    expect(arkuszeKawalka(wykaz, "src/landing/landing.tsx")).toEqual(["assets/Landing.css", "assets/Plany.css"]);
     // Kawałek portalu: strony ładowane z niego leniwie też.
-    expect(arkuszeKawalka(wykaz, "src/portal/Portal.tsx", true)).toEqual(["assets/Plany.css"]);
-    expect(arkuszeKawalka(wykaz, "src/portal/Portal.tsx")).toEqual([]);
+    expect(arkuszeKawalka(wykaz, "src/portal/portal.tsx", true)).toEqual(["assets/Plany.css"]);
+    expect(arkuszeKawalka(wykaz, "src/portal/portal.tsx")).toEqual([]);
     expect(arkuszeKawalka(wykaz, "src/nie-ma.tsx")).toEqual([]);
   });
 

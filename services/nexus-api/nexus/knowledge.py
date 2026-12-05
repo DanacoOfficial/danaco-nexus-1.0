@@ -253,7 +253,7 @@ def baza_wiedzy(settings: Settings) -> BazaWiedzy:
     indeksujący trzyma go raz dla API, serwerów narzędzi i poleceń administracyjnych.
     """
     if settings.indexer_gniazdo:
-        from nexus.indexer_klient import ZdalnaBazaWiedzy
+        from nexus.indexer_client import ZdalnaBazaWiedzy
 
         return ZdalnaBazaWiedzy(settings)
     return KnowledgeBase(

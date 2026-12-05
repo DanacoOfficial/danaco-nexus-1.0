@@ -16,7 +16,7 @@ from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from nexus_home.models.administracja import CzynnoscAdministratora
+from nexus_home.models.administration import CzynnoscAdministratora
 
 
 class BladAdministracji(ValueError):

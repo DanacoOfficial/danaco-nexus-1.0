@@ -19,7 +19,7 @@ from typing import Any
 
 from pydantic import Field
 
-from nexus.sciezki_programow import sciezka_programu
+from nexus.paths_programs import sciezka_programu
 from nexus.tools.base import ToolContext, ToolError, ToolInput, ToolResult, registry
 
 KIT = sciezka_programu("web", "kit")

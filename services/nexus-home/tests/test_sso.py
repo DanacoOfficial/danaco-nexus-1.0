@@ -26,7 +26,7 @@ from nexus_accounts import sso
 from nexus_home.api.app import create_app
 from nexus_home.config import Settings
 from nexus_home.db import Database
-from nexus_home.models.konta import PortalUser
+from nexus_home.models.accounts import PortalUser
 from nexus_home.models.sso import PowiazanieSso, PrzebiegSso
 
 HASLO = "klient-portalu-2026"
@@ -213,9 +213,9 @@ def test_start_wysyla_do_dostawcy_z_pkce_stanem_i_nonce(client: TestClient) -> N
 def test_rejestracja_przez_google_zaklada_potwierdzone_konto_z_zgoda_i_loguje(
     client: TestClient, atrapa: AtrapaDostawcy, settings: Settings
 ) -> None:
-    zapytanie, _ = zacznij(client, cel="rejestracja", zgoda="true", next="/konto")
+    zapytanie, _ = zacznij(client, cel="rejestracja", zgoda="true", next="/account")
     odpowiedz = wroc(client, atrapa, zapytanie, **claims_google())
-    assert odpowiedz.status_code == 302 and odpowiedz.headers["location"] == "/konto"
+    assert odpowiedz.status_code == 302 and odpowiedz.headers["location"] == "/account"
     assert client.get("/api/konto/ja").json()["email"] == ADRES
     [konto] = wszystkie(settings, PortalUser)
     assert konto.email_confirmed_at is not None and konto.name == "Osoba Testowa"
@@ -245,7 +245,7 @@ def test_kolejne_logowanie_przez_powiazanie_nie_wymaga_zgody(
 
     zapytanie, _ = zacznij(client)
     odpowiedz = wroc(client, atrapa, zapytanie, **claims_google(email="zmieniony@example.com"))
-    assert odpowiedz.headers["location"] == "/konto"
+    assert odpowiedz.headers["location"] == "/account"
     assert client.get("/api/konto/ja").json()["email"] == ADRES
 
 
@@ -288,7 +288,7 @@ def test_polaczenie_z_panelu_odlaczenie_i_logowanie_po_polaczeniu(
     )
     zapytanie, _ = zacznij(client, "microsoft", cel="polaczenie")
     odpowiedz = wroc(client, atrapa, zapytanie, **claims_microsoft())
-    assert odpowiedz.headers["location"] == "/konto#bezpieczenstwo"
+    assert odpowiedz.headers["location"] == "/account#bezpieczenstwo"
     [polaczenie] = client.get("/api/konto/sso/polaczenia").json()
     assert polaczenie["dostawca"] == "microsoft" and polaczenie["nazwa"] == "Microsoft"
 

@@ -21,10 +21,10 @@
 | **Odbiorcy** | deweloper · projektant |
 | **Przeznaczenie** | Ustala wzorzec wizualny stron WebUI wyprowadzony z nowej karty, dostarczanie odmian ciemnych na strony i stronę ostrzeżenia ochrony jako stronę WebUI. |
 | **Zakres** | wzorzec wizualny, odmiany ciemne na stronach, wspólne części, kolory akcji, strona ostrzeżenia ochrony, dostęp strony ustawień do sieci, podgląd bez budowy Chromium |
-| **Poza zakresem** | opis wzorca — [Wzorzec wizualny stron Nexus One: nowa karta](../../architecture/nexus-one/docs/design/wzorzec-nowa-karta.md); ochrona z list — [Ochrona przed niebezpiecznymi stronami z otwartych list zagrożeń](0044-protection-open-threat-lists.md) |
+| **Poza zakresem** | opis wzorca — [Wzorzec wizualny stron Nexus One: nowa karta](../../architecture/nexus-one/design/pattern-new-card.md); ochrona z list — [Ochrona przed niebezpiecznymi stronami z otwartych list zagrożeń](0044-protection-open-threat-lists.md) |
 | **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
-| **Dokumenty powiązane** | [Strona startowa z rozmową z Nexus i pasek narzędzi Nexus](0042-start-page-and-toolbar-design.md) · [Dostęp paneli WebUI Nexus do sieci](0035-webui-network-access.md) · [Ochrona przed niebezpiecznymi stronami z otwartych list zagrożeń](0044-protection-open-threat-lists.md) · [Wzorzec wizualny stron Nexus One: nowa karta](../../architecture/nexus-one/docs/design/wzorzec-nowa-karta.md) |
-| **Źródła normatywne** | `przegladarka/webui/src/ui/` · `przegladarka/webui/src/theme.ts` · `przegladarka/webui/src/brand.css` · `przegladarka/browser/ui/webui/nexus_panel_ui.cc` · `przegladarka/webui/podglad/` |
+| **Dokumenty powiązane** | [Strona startowa z rozmową z Nexus i pasek narzędzi Nexus](0042-start-page-and-toolbar-design.md) · [Dostęp paneli WebUI Nexus do sieci](0035-webui-network-access.md) · [Ochrona przed niebezpiecznymi stronami z otwartych list zagrożeń](0044-protection-open-threat-lists.md) · [Wzorzec wizualny stron Nexus One: nowa karta](../../architecture/nexus-one/design/pattern-new-card.md) |
+| **Źródła normatywne** | `przegladarka/webui/src/ui/` · `przegladarka/webui/src/theme.ts` · `przegladarka/webui/src/brand.css` · `przegladarka/browser/ui/webui/nexus_panel_ui.cc` · `przegladarka/webui/preview/` |
 | **Zasada nadrzędna** | Wzorcem wizualnym jest nowa karta; kolory pochodzą z tokenów, a stałe są tylko kolory marki. |
 
 ---
@@ -51,20 +51,20 @@ wbudowanym kodem HTML z gradientem wpisanym na stałe.
 
 | Numer | Obszar | Rozstrzygnięcie |
 |---|---|---|
-| 1 | Wzorzec | nowa karta; reguły opisuje [Wzorzec wizualny stron Nexus One: nowa karta](../../architecture/nexus-one/docs/design/wzorzec-nowa-karta.md); strony `settings` i `welcome` są kartami na tle „Laguna”; `history`, `notes`, `collections`, `assistant` i `cloud` to panele boczne z nagłówkiem ze znakiem i wierszami w szkle; paleta „Laguna” i znak „Satelita” nie zmieniają się |
+| 1 | Wzorzec | nowa karta; reguły opisuje [Wzorzec wizualny stron Nexus One: nowa karta](../../architecture/nexus-one/design/pattern-new-card.md); strony `settings` i `welcome` są kartami na tle „Laguna”; `history`, `notes`, `collections`, `assistant` i `cloud` to panele boczne z nagłówkiem ze znakiem i wierszami w szkle; paleta „Laguna” i znak „Satelita” nie zmieniają się |
 | 2 | Odmiana ciemna | `theme.ts` ustawia `data-nx-theme` z preferencji odmiany ciemnej, gdy schemat systemu jest ciemny; wybór w ustawieniach przemalowuje stronę od razu |
 | 3 | Wspólne części | w `webui/src/ui/`: karta (`surface`), wybór jednej wartości (`segmented`), kapsuła stanu (`pill`), rama i wiersze panelu (`pane`), nagłówek strony, ikony liniowe, plakietki plików; kolory wyłącznie z tokenów, stałe tylko kolory marki w `brand.css` |
 | 4 | Akcje | tekst akcji w kolorze akcentu systemu projektowego, nie na gradiencie (biały tekst na jasnoniebieskim końcu gradientu nie spełnia kontrastu 4,5:1); dotyczy przycisku wysyłania w asystencie i na nowej karcie |
 | 5 | Ostrzeżenie ochrony | strona WebUI `chrome://protection-warning/?url=<adres>` (wyświetlana jako `nexus://protection-warning`); blokada w głównej ramce przerywa nawigację i otwiera stronę w karcie, a ramki podrzędne są tylko blokowane; przyciski: „Wróć” (wstecz albo nowa karta), „Przejdź mimo to” (wyjątek dla hosta w danym profilu do zamknięcia profilu, okno incognito ma własny wyjątek: `NexusProtectionService::AllowHost`), „Zgłoś błąd” (`POST /protection/report` serwera aktualizacji z samą nazwą hosta; serwer zapisuje zgłoszenie w katalogu przyjęć `threats/`) |
 | 6 | Strona ustawień | może łączyć się z usługami Nexus ([Dostęp paneli WebUI Nexus do sieci](0035-webui-network-access.md)), bo czyta plan konta (`/api/nexus-one/uprawnienia`, przy starcie i co 15 minut); CSP `connect-src` nadal ogranicza ją do usług Nexus, a strony powitalna i ostrzeżenia nie mają sieci |
-| 7 | Podgląd | `webui/podglad` (Vite, mostek przeglądarki z danymi pokazowymi) służy do oglądania stron i zrzutów; nie zastępuje przebiegu w zbudowanej przeglądarce |
+| 7 | Podgląd | `webui/preview` (Vite, mostek przeglądarki z danymi pokazowymi) służy do oglądania stron i zrzutów; nie zastępuje przebiegu w zbudowanej przeglądarce |
 
 ---
 
 ## 3. Konsekwencje
 
 - Zrzuty wyglądu istnieją w czterech motywach i dwóch językach; zrzuty zbudowanych zasobów w prawdziwej przeglądarce pozostają do
-  obejrzenia po budowie ([Stan weryfikacji](../../architecture/nexus-one/docs/validation/gates.md)).
+  obejrzenia po budowie ([Stan weryfikacji](../../architecture/nexus-one/validation/gates.md)).
 - Test przeglądarkowy `OnlyServicePagesMayUseTheNetwork` obejmuje `nexus-settings`; testy strony ostrzeżenia (strona, „Wróć”,
   „Przejdź mimo to”) zastąpiły trzy wcześniejsze testy `NexusProtectionBrowserTest`; obie zmiany są napisane i nieuruchomione.
 - Klasy `panel*`, `item*`, `turn*` i `chat-input*` w `page.css` (asystent, pliki) nie mają przedrostka komponentu; przy najbliższej

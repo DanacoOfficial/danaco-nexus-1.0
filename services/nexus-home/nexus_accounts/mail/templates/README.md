@@ -9,7 +9,7 @@ Szablony wiadomości systemowych kont w dwóch postaciach (HTML i tekst) oraz wy
 
 ## Kto korzysta
 
-Moduł `mail/messages.py` (wczytanie wykazu i render Jinja2), proces roboczy wysyłki, testy `backend/tests/test_poczta.py`. Opis wiadomości i wyzwalaczy: `dokumentacja/poczta-systemowa.md`.
+Moduł `mail/messages.py` (wczytanie wykazu i render Jinja2), proces roboczy wysyłki, testy `backend/tests/test_mail.py`. Opis wiadomości i wyzwalaczy: `dokumentacja/poczta-systemowa.md`.
 
 ## Wykaz
 
@@ -17,8 +17,8 @@ Moduł `mail/messages.py` (wczytanie wykazu i render Jinja2), proces roboczy wys
 |---|---|---|---|
 | `README.md` | ten opis | zespół (git) | tak |
 | `wiadomosci.json` | wykaz wiadomości: kod, temat, zmienne | zespół (git) | tak |
-| `_uklad.html` | wspólny układ wiadomości HTML (nagłówek, stopka, obrazy z `strona/marka/e-mail/v1/`) | zespół (git) | tak |
-| `_makra.html`, `_makra.txt` | wspólne makra wiadomości: powitanie, akapit, przycisk, odsyłacz, pola ze szczegółami, ramka | zespół (git) | tak |
+| `_layout.html` | wspólny układ wiadomości HTML (nagłówek, stopka, obrazy z `strona/brand/e-mail/v1/`) | zespół (git) | tak |
+| `_macros.html`, `_macros.txt` | wspólne makra wiadomości: powitanie, akapit, przycisk, odsyłacz, pola ze szczegółami, ramka | zespół (git) | tak |
 | `<kod>.html`, `<kod>.txt` | po jednej parze na wiadomość z wykazu `wiadomosci.json` (np. `potwierdzenie-adresu`, `reset-hasla`, `konto-usuniete`, `zmiana-dokumentow`) | zespół (git) | tak |
 
 ## Sprzątanie

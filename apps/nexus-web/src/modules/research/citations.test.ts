@@ -2,7 +2,7 @@
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 import { describe, expect, it } from "vitest";
-import { renderMarkdown } from "../../components/Markdown";
+import { renderMarkdown } from "../../components/markdown";
 import { expandRefs, linkCitations, parseEntry, parseReport, prepareReport } from "./citations";
 
 const REPORT = `# Pompy ciepła w starych domach

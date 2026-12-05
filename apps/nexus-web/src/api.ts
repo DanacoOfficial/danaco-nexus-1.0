@@ -3,11 +3,11 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 // Klient API Danaco Nexus: zapytania JSON, przesyłanie plików z postępem, strumień zdarzeń.
 
-import { adresLogowania } from "./kontoHome";
-import { BRAK_POLACZENIA, czyBladSieci, komunikatHttp, zglosSiec } from "./bledy";
-import { odpowiedzBrakuSrodkow, oznaczBrakSrodkow } from "./platnosci/brakSrodkow";
+import { adresLogowania } from "./account-home";
+import { BRAK_POLACZENIA, czyBladSieci, komunikatHttp, zglosSiec } from "./errors";
+import { odpowiedzBrakuSrodkow, oznaczBrakSrodkow } from "./payments/missing-funds";
 import { fetchEventStream } from "./shell/sse";
-import { EVENT_TYPES, FINAL_EVENTS } from "./zdarzeniaSse";
+import { EVENT_TYPES, FINAL_EVENTS } from "./events-sse";
 
 export interface FileInfo {
   id: string;
@@ -360,8 +360,8 @@ export interface RunEvent {
 }
 
 // Typy zdarzeń pochodzą ze schematu narzedzia/zdarzenia-sse (jedno źródło dla serwera i klientów).
-export { EVENT_TYPES, FINAL_EVENTS } from "./zdarzeniaSse";
-export type { EventData, EventType } from "./zdarzeniaSse";
+export { EVENT_TYPES, FINAL_EVENTS } from "./events-sse";
+export type { EventData, EventType } from "./events-sse";
 
 /**
  * Komunikat śledzących zadanie, gdy strumień zdarzeń padł na dobre (`onFatal` inny niż 401).

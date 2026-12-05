@@ -19,7 +19,7 @@ lista zagrożeń ochrony przeglądarki ([Ochrona oparta na otwartych listach zag
 
 ## Kto korzysta
 
-Autor wydań (wpisy w `releases.json`), administrator usług (klucze, lista zagrożeń, wyjątki) i dewelopersi serwera (`pnpm test`, `pnpm typecheck`, `pnpm lint`). Uruchomienie na etapie opisuje [Stos etapu i wydania](../../deploy/nexus-one/deploy/stos/README.md).
+Autor wydań (wpisy w `releases.json`), administrator usług (klucze, lista zagrożeń, wyjątki) i dewelopersi serwera (`pnpm test`, `pnpm typecheck`, `pnpm lint`). Uruchomienie na etapie opisuje [Stos etapu i wydania](../../tools/nexus-one-stack/deploy/stos/README.md).
 
 ## Wykaz
 
@@ -29,7 +29,7 @@ Autor wydań (wpisy w `releases.json`), administrator usług (klucze, lista zagr
 | `src/`                                                                                                                              | kod serwera: `main.ts`, `server.ts`, `config.ts`, `cup.ts`, `omaha.ts`, `intake.ts`, `threats.ts`, `update-threats.ts`          | człowiek     | tak    |
 | `test/`                                                                                                                             | testy Vitest: `config`, `cup`, `omaha`, `server` (w tym pliki wydań, zakresy bajtów i `HEAD`), `threats`                        | człowiek     | tak    |
 | `Dockerfile`                                                                                                                        | obraz `nexus-update-server`                                                                                                     | człowiek     | tak    |
-| `nexus-one-pakiety.asc`                                                                                                             | publiczny klucz OpenPGP repozytoriów apt i dnf                                                                                  | skrypt wydań | tak    |
+| `nexus-one-packages.asc`                                                                                                             | publiczny klucz OpenPGP repozytoriów apt i dnf                                                                                  | skrypt wydań | tak    |
 | `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`                                                                             | zależności i polityki łańcucha dostaw pnpm ([Polityki łańcucha dostaw pnpm](../../docs/adr/nexus-one/0036-pnpm-supply-chain-policies.md)) | pnpm         | tak    |
 | `tsconfig.json`, `tsconfig.build.json`, `eslint.config.js`, `vitest.config.ts`, `.prettierrc.json`, `.prettierignore`, `.gitignore` | konfiguracja narzędzi                                                                                                           | człowiek     | tak    |
 | `dist/`                                                                                                                             | wynik kompilacji (poza repozytorium)                                                                                            | `pnpm build` | nie    |
@@ -81,7 +81,7 @@ komentarz). Najbliższa dobowa aktualizacja pomija w liście dokładnie te hosty
 ## 4. Klucze
 
 Klucz deweloperski: `dev-keys/cup-1.pem` (poza repozytorium). Klucz publiczny trafia do przeglądarki przez `nexus_cup_public_key` w `przegladarka/build/config/nexus_services.gni`. Klucz produkcyjny (CUP 2) leży
-w katalogu sekretów etapu ([Stos etapu i wydania](../../deploy/nexus-one/deploy/stos/README.md)).
+w katalogu sekretów etapu ([Stos etapu i wydania](../../tools/nexus-one-stack/deploy/stos/README.md)).
 
 ## 5. Testy
 

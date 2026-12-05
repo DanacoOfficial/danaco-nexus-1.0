@@ -7,13 +7,13 @@
 
 import { Suspense } from "react";
 import { prerender } from "react-dom/static";
-import { Landing } from "./landing/Landing";
-import { Portal } from "./portal/Portal";
-import { czyPortal } from "./portal/trasy";
+import { Landing } from "./landing/landing";
+import { Portal } from "./portal/portal";
+import { czyPortal } from "./portal/routes";
 import { znacznikiStrony, type ZnacznikiStrony } from "./portal/seo";
-import { KLUCZ_CENNIKA } from "./landing/ceny";
-import { przeniesienieDoHome } from "./kontoHome";
-import { DostawcaDanych, zapiszDanePoczatkowe, type DanePoczatkowe, type Zbieracz } from "./prerender/kontekst";
+import { KLUCZ_CENNIKA } from "./landing/prices";
+import { przeniesienieDoHome } from "./account-home";
+import { DostawcaDanych, zapiszDanePoczatkowe, type DanePoczatkowe, type Zbieracz } from "./prerender/context";
 
 /** Adresy strony produktu (`/start` pokazuje tę samą treść co `/`). */
 const STRONA_PRODUKTU = new Set(["/", "/start"]);

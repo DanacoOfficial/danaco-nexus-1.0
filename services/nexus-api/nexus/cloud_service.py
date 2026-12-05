@@ -26,7 +26,7 @@ import httpx
 # i odwołania zewnętrzne (XXE, „billion laughs”), których ``xml.etree`` nie odrzuca.
 from defusedxml import ElementTree as BezpieczneXML
 
-from nexus.chmura_konta import KontoChmury
+from nexus.cloud_accounts import KontoChmury
 from nexus.config import Settings
 from nexus.db import ADMIN_OWNER
 from nexus.tools.base import ToolError

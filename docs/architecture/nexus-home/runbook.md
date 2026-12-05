@@ -22,13 +22,13 @@
 | **Zakres** | polecenia `nexus-home-cli` i skutki każdego z nich |
 | **Poza zakresem** | awarie serwera Caddy, bazy i wydań (dokumentacja platformy `danaco-nexus-1.0`), wdrożenie etapu (Wdrożenie) |
 | **Dokument nadrzędny** | [Dokumentacja Nexus Home](README.md) |
-| **Dokumenty powiązane** | [Konta i sesje](konta-i-sesje.md) · [OIDC](oidc.md) · [Poczta systemowa](poczta-systemowa.md) · [Plany i płatności](platnosci/README.md) · Wdrożenie |
-| **Źródła normatywne** | `backend/nexus_home/cli.py`, `deploy/nexus-home-cli.sh`, `deploy/wdrozenie.md` |
+| **Dokumenty powiązane** | [Konta i sesje](accounts-and-sessions.md) · [OIDC](oidc.md) · [Poczta systemowa](mail-system.md) · [Plany i płatności](payments/README.md) · Wdrożenie |
+| **Źródła normatywne** | `backend/nexus_home/cli.py`, `tools/nexus-home/nexus-home-cli.sh`, `deploy/wdrozenie.md` |
 | **Zasada nadrzędna** | Wartości sekretów nie pojawiają się w poleceniach, wynikach ani plikach spoza katalogu sekretów (0600). |
 
-W przykładach `CLI` oznacza `sudo deploy/nexus-home-cli.sh production` uruchomione z katalogu aktualnej
+W przykładach `CLI` oznacza `sudo tools/nexus-home/nexus-home-cli.sh production` uruchomione z katalogu aktualnej
 wersji etapu (`environments/production/nexus-home/current`); dla stagingu ostatni argument to `staging`.
-`deploy/nexus-home-cli.sh ETAP POLECENIE` wybiera wersję i konfigurację etapu oraz konto usług.
+`tools/nexus-home/nexus-home-cli.sh ETAP POLECENIE` wybiera wersję i konfigurację etapu oraz konto usług.
 
 ## Spis treści
 
@@ -53,11 +53,8 @@ wersji etapu (`environments/production/nexus-home/current`); dla stagingu ostatn
 
 `CLI kontrola` uruchamia po kolei kontrole: płatności, usuwania danych Sync, poczty systemowej,
 wylogowań zaplecza, zdarzeń do aplikacji i zachowania danych. Kod 1 znaczy, że któraś wymaga uwagi, a
-wynik wskazuje którą. Cyklicznie robi to `danaco-nexus-home-kontrola.timer` co godzinę, a `OnFailure=`
-wysyła powiadomienie e-mail. Timer działa po instalacji przez platformę (szablony w repozytorium
-głównym: `platforma/jednostki/szablony/danaco-nexus-home-kontrola.*.szablon`, instalacja
-`platforma/jednostki/instaluj.sh`, włączenie `sudo systemctl enable --now
-danaco-nexus-home-kontrola.timer`); do tego czasu kontrolę uruchamia się ręcznie.
+wynik wskazuje którą. Cykliczne uruchamianie (co godzinę) i powiadomienie e-mail o niepowodzeniu należą do konfiguracji
+środowiska; poza nią kontrolę uruchamia się ręcznie.
 
 | Kontrola pojedyncza | Polecenie |
 |---|---|
@@ -191,7 +188,7 @@ Wdrożenie, rozdz. „Usuwanie danych Sync Nexus One”.
 `CLI zdarzenia-aplikacji kontrola` zgłasza kodem 1 zdarzenie zaległe ponad 48 godzin, po 20 próbach albo
 odrzucone na stałe, i wypisuje aplikacje bez adresu lub sekretu. `CLI zdarzenia-aplikacji ponow`
 wysyła wszystkie oczekujące od razu, także odrzucone. Zdarzenia: `konto_usuniete` (Nexus, Mail) i
-`dane_ponad_plan_do_usuniecia` (Nexus, Sync, Mail), [ADR-0011](adr/0011-zdarzenia-konta-do-aplikacji.md).
+`dane_ponad_plan_do_usuniecia` (Nexus, Sync, Mail), [ADR-0011](adr/0011-events-accounts-to-app.md).
 
 | Aplikacja | Adres (zmienna) | Ścieżka | Sekret odbioru (plik) |
 |---|---|---|---|
@@ -213,7 +210,7 @@ ma te same bajty, co ma odbiorca, i jest inny niż sekrety pozostałych tras.
 
 `CLI zachowanie-danych kontrola` zgłasza kodem 1 konta po terminie bez zgłoszenia, a
 `CLI zachowanie-danych wykonaj` robi przegląd od razu (okres: `NEXUS_HOME_ZACHOWANIE_DANYCH_DNI`, 30;
-[ADR-0013](adr/0013-brak-oplaty-30-dni-zachowania-danych.md)) i dopisuje miesięczne przydziały planów
+[ADR-0013](adr/0013-missing-fees-30-days-behavior-data.md)) i dopisuje miesięczne przydziały planów
 ręcznych.
 
 ### 6.3 Rejestracja z adresem w domenie kont
@@ -223,7 +220,7 @@ adres Nexus Mail dopisuje tak samo (`NEXUS_HOME_MAIL_URL`: `http://127.0.0.1:891
 `http://127.0.0.1:8903` w stagingu; nadpisanie opcją `--mail`, Wdrożenie). Rejestracja wymaga
 `NEXUS_HOME_POCZTA_DOMENA_KONT`, `NEXUS_HOME_MAIL_URL` i pliku `NEXUS_HOME_MAIL_SEKRET_PLIK` (klucz
 usługi Home dla płaszczyzny sterowania Nexus Mail). Bez Mail rejestracja odpowiada 503
-`poczta_niedostepna` i nie zakłada konta ([ADR-0010](adr/0010-adres-konta-jest-skrzynka-nexus-mail.md)).
+`poczta_niedostepna` i nie zakłada konta ([ADR-0010](adr/0010-address-accounts-is-mailbox-nexus-mail.md)).
 Osierocona skrzynka (konto nie powstało po założeniu skrzynki) znika od razu, a w razie błędu — w
 uzgodnieniu Mail (`konto_nieznane`).
 
@@ -251,7 +248,7 @@ decyzji właściciela — Home nie ma polecenia zmiany adresu za użytkownika.
 
 ## 8. Konta startowe wydania
 
-Dotyczy kont startowych i planu Pro-gościnnego ([ADR-0015](adr/0015-konta-startowe-i-plan-pro-goscinny.md)). **Krok wykonuje się
+Dotyczy kont startowych i planu Pro-gościnnego ([ADR-0015](adr/0015-accounts-starter-and-plan-pro-guest.md)). **Krok wykonuje się
 przy budowie wydania, w sesji z prawami roota.**
 
 1. Skopiuj `deploy/konta-startowe.json.wzor` do pliku konfiguracji etapu (`Settings.konta_startowe_plik`,
@@ -270,8 +267,8 @@ przy budowie wydania, w sesji z prawami roota.**
 
 Nowa wersja dokumentu obowiązuje od publikacji; zasady zapowiedzi z wyprzedzeniem nie ma.
 
-1. Edycja `deploy/dokumenty/tresc.json` (nowa `wersja`, `obowiazuje_od`).
-2. `python3 deploy/dokumenty/generuj.py` — strony oraz `backend/nexus_home/dokumenty_wersje.json` (nowe
+1. Edycja `deploy/documents/content.json` (nowa `wersja`, `obowiazuje_od`).
+2. `python3 deploy/documents/generate.py` — strony oraz `backend/nexus_home/documents_versions.json` (nowe
    zgody zapisują nową wersję); `--sprawdz` w kontroli pilnuje zgodności.
 3. Wydanie wersji ze zmienionymi stronami.
 4. Informacja do kont (opcjonalna, informacyjna):
@@ -286,12 +283,12 @@ Nowa wersja dokumentu obowiązuje od publikacji; zasady zapowiedzi z wyprzedzeni
 Gdy Nexus One albo Nexus Mail jest wydany: wpis w `NEXUS_HOME_APLIKACJE_WEJSCIA` (adres `https`),
 ewentualnie `NEXUS_HOME_OIDC_ADRESY_KLIENTOW` dla klientów Nexus Mail, przeładowanie etapu. W tym
 samym wydaniu strony zmienia się karta produktu w `strona/index.html` (stan „W przygotowaniu” jest tam
-tekstem statycznym) oraz teksty „w przygotowaniu” w `platnosci/plany.py` (plan Free). Strona
+tekstem statycznym) oraz teksty „w przygotowaniu” w `payments/plans.py` (plan Free). Strona
 `/nexus-mail` pokazuje wejście do poczty sama, z tego samego wpisu `NEXUS_HOME_APLIKACJE_WEJSCIA` co
 panel; ręcznie zostają w niej tylko stany aplikacji na komputer i telefon
 (`strona/nexus-mail.html`, sekcja `#aplikacje`).
 
-Wykaz pobrań Nexus One (Windows x64 i Android: pliki `metainstalator`, `instalator`, `apk` oraz wpis `sklep` z adresem `https` Google Play) trafia na stronę po publikacji skryptami Nexus One (`katalog-wydan.py strona`): `deploy/wykaz-nexus-one.py ŚCIEŻKA/wydania.json` sprawdza wpisy (adres `https`, suma SHA-256 i rozmiar plików) i zapisuje `strona/pobieranie/nexus-one.json`; zmianę zatwierdza się w repozytorium i wydaje razem z kolejną wersją Home (strona działa z niezmiennej wersji). Instalatory Windows nie są podpisane, strona mówi o tym wprost. Powrót logowania Androida (`/oauth/nexus-one/android`, klient `nexus-one-android`) wymaga na domenie głównej pliku `/.well-known/assetlinks.json` z odciskami podpisu aplikacji; plik podaje API Nexusa po uzupełnieniu odcisków przez właściciela, a serwer Caddy musi kierować tę ścieżkę do niego.
+Wykaz pobrań Nexus One (Windows x64 i Android: pliki `metainstalator`, `instalator`, `apk` oraz wpis `sklep` z adresem `https` Google Play) trafia na stronę po publikacji skryptami Nexus One (`catalog-releases.py strona`): `deploy/wykaz-nexus-one.py ŚCIEŻKA/wydania.json` sprawdza wpisy (adres `https`, suma SHA-256 i rozmiar plików) i zapisuje `strona/download/nexus-one.json`; zmianę zatwierdza się w repozytorium i wydaje razem z kolejną wersją Home (strona działa z niezmiennej wersji). Instalatory Windows nie są podpisane, strona mówi o tym wprost. Powrót logowania Androida (`/oauth/nexus-one/android`, klient `nexus-one-android`) wymaga na domenie głównej pliku `/.well-known/assetlinks.json` z odciskami podpisu aplikacji; plik podaje API Nexusa po uzupełnieniu odcisków przez właściciela, a serwer Caddy musi kierować tę ścieżkę do niego.
 
 ---
 
@@ -299,10 +296,8 @@ Wykaz pobrań Nexus One (Windows x64 i Android: pliki `metainstalator`, `instala
 
 Cotygodniowy raport marży planów wysyła Home. `CLI marza --wyslij` składa zestawienie z
 faktur i księgi kredytów i wysyła je kontem SMTP Home na adres `NEXUS_HOME_RAPORT_MARZY_DO` (domyślnie
-`support@danaco-nexus.pl`; pusta zmienna wyłącza wysyłkę). Poniedziałek o 7:00 (czas polski) uruchamia
-go `danaco-nexus-raport-marzy.timer` z jednostką `danaco-nexus-raport-marzy.service`, które instaluje
-platforma (szablony w repozytorium głównym: `platforma/jednostki/szablony/danaco-nexus-raport-marzy.*.szablon`;
-usługa wykonuje `deploy/nexus-home-cli.sh production marza --wyslij`, `OnFailure=` wysyła powiadomienie).
+`support@danaco-nexus.pl`; pusta zmienna wyłącza wysyłkę). Raport uruchamia cyklicznie środowisko (poniedziałek o 7:00 czasu polskiego), poleceniem
+`tools/nexus-home/nexus-home-cli.sh production marza --wyslij`.
 
 ```bash
 CLI marza                                       # tabela na ekran
@@ -320,14 +315,14 @@ usuwa się przez `--usun nazwa`.
 
 Schemat PostgreSQL prowadzą migracje Alembic (`backend/nexus_home/migrations/versions/`). Start usługi i
 pozostałe polecenia CLI schematu nie zmieniają: na bazie w starszej rewizji kończą się błędem
-`SchematNieaktualny` z poleceniem migracji. Haki wydania (`deploy/wydania/aplikacja.sh`) migrują bazę
+`SchematNieaktualny` z poleceniem migracji. Haki wydania (`tools/nexus/release-checks/aplikacja.sh`) migrują bazę
 kodem nowej wersji przed przełączeniem stagingu i produkcji.
 
 | Polecenie | Działanie | Kod wyjścia |
 |---|---|---|
-| `deploy/nexus-home-cli.sh <etap> schemat --stan` | rewizja bazy i rewizja kodu | 0 zgodne, 1 baza starsza albo bez schematu |
-| `deploy/nexus-home-cli.sh <etap> schemat --migruj` | migracja do ostatniej rewizji (jedna transakcja, blokada doradcza) | 0 po migracji |
-| `deploy/nexus-home-cli.sh <etap> schemat --sql` | SQL od pustej bazy, bez łączenia się z bazą | 0 |
+| `tools/nexus-home/nexus-home-cli.sh <etap> schemat --stan` | rewizja bazy i rewizja kodu | 0 zgodne, 1 baza starsza albo bez schematu |
+| `tools/nexus-home/nexus-home-cli.sh <etap> schemat --migruj` | migracja do ostatniej rewizji (jedna transakcja, blokada doradcza) | 0 po migracji |
+| `tools/nexus-home/nexus-home-cli.sh <etap> schemat --sql` | SQL od pustej bazy, bez łączenia się z bazą | 0 |
 
 Baza założona przed wprowadzeniem migracji (dawne `create_schema`, bez tabeli `alembic_version`) dochodzi
 do rewizji `0001` tym samym `--migruj`: istniejące tabele zostają, brakujące tabele i kolumny powstają.
@@ -344,9 +339,9 @@ do rewizji `0001` tym samym `--migruj`: istniejące tabele zostają, brakujące 
 | Logowanie Google i Microsoft | `NEXUS_HOME_SSO_GOOGLE_CLIENT_ID`, `NEXUS_HOME_SSO_MICROSOFT_CLIENT_ID` (+ `…_DZIERZAWA`) i pliki sekretów `sekrety/sso-google-sekret`, `sekrety/sso-microsoft-sekret` (0600); adres powrotu u dostawcy: `<NEXUS_HOME_PUBLIC_URL>/api/konto/sso/<google\|microsoft>/powrot`. Bez wartości przycisków nie ma |
 | Captcha Turnstile | `NEXUS_HOME_TURNSTILE_KLUCZ_WITRYNY` i plik `sekrety/turnstile-sekret`; serwer Caddy dopuszcza `challenges.cloudflare.com` w CSP. Pusty klucz wyłącza kontrolę |
 | Klucze dostępu | `NEXUS_HOME_WEBAUTHN_RP_ID` i `NEXUS_HOME_WEBAUTHN_ORIGINS` (domyślnie z `PUBLIC_URL`); etap pod adresem IP ich nie oferuje |
-| SAML | konfiguracja i metadane działają, odbiór odpowiedzi jest wyłączony [BRAK] do zatwierdzenia biblioteki podpisu XML ([ADR-0006](adr/0006-saml-organizacji-konfiguracja-bez-odbioru.md)) |
-| Wiadomości o blokadzie i odblokowaniu | włączone zawsze ([ADR-0014](adr/0014-wiadomosci-o-blokadzie-domyslnie-wlaczone.md)) |
-| Nowe logowanie i wznowienie planu | wychodzą domyślnie; `NEXUS_HOME_POCZTA_WIADOMOSCI_DODATKOWE=false` wyłącza je na etapie testowym ([ADR-0002](adr/0002-wiadomosci-dodatkowe-za-przelacznikiem.md)) |
+| SAML | konfiguracja i metadane działają, odbiór odpowiedzi jest wyłączony [BRAK] do zatwierdzenia biblioteki podpisu XML ([ADR-0006](adr/0006-saml-organization-configuration-without-acceptance.md)) |
+| Wiadomości o blokadzie i odblokowaniu | włączone zawsze ([ADR-0014](adr/0014-messages-about-lock-default-enabled.md)) |
+| Nowe logowanie i wznowienie planu | wychodzą domyślnie; `NEXUS_HOME_POCZTA_WIADOMOSCI_DODATKOWE=false` wyłącza je na etapie testowym ([ADR-0002](adr/0002-messages-additional-for-switch.md)) |
 
 ---
 

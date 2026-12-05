@@ -77,10 +77,10 @@ import type { NigoriSpecifics } from './nigori_specifics_pb.js';
 import { file_components_sync_protocol_nigori_specifics } from './nigori_specifics_pb.js';
 import type { NotebookSpecifics } from './notebook_specifics_pb.js';
 import { file_components_sync_protocol_notebook_specifics } from './notebook_specifics_pb.js';
-import type { OsPreferenceSpecifics } from './os_preference_specifics_pb.js';
-import { file_components_sync_protocol_os_preference_specifics } from './os_preference_specifics_pb.js';
-import type { OsPriorityPreferenceSpecifics } from './os_priority_preference_specifics_pb.js';
-import { file_components_sync_protocol_os_priority_preference_specifics } from './os_priority_preference_specifics_pb.js';
+import type { OsPreferenceSpecifics } from './axis_preference_specifics_pb.js';
+import { file_components_sync_protocol_os_preference_specifics } from './axis_preference_specifics_pb.js';
+import type { OsPriorityPreferenceSpecifics } from './axis_priority_preference_specifics_pb.js';
+import { file_components_sync_protocol_os_priority_preference_specifics } from './axis_priority_preference_specifics_pb.js';
 import type {
   IncomingPasswordSharingInvitationSpecifics,
   OutgoingPasswordSharingInvitationSpecifics,

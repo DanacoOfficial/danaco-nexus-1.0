@@ -4,7 +4,7 @@
 """Formularz kontaktowy: powiadomienie zespołu, potwierdzenie dla nadawcy, znacznik odpowiedzi.
 
 Szablony obu wiadomości powstają w ``narzedzia/poczta`` (treści korespondencji). Testy pominięcia
-wiadomości bez szablonu usuwają oba opisy z korespondencji (``wiadomosci.json``) na czas testu.
+wiadomości bez szablonu usuwają oba opisy z korespondencji (``messages.json``) na czas testu.
 """
 
 from __future__ import annotations
@@ -18,17 +18,20 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from sesja_pomoc import zaloguj_administratora
+from session_help import zaloguj_administratora
 from sqlalchemy import select
 
 from nexus.api.app import create_app
 from nexus.config import Settings, get_settings
 from nexus.db import Database
-from nexus.models.korespondencja import STAN_WYSLANA, WiadomoscWKolejce
+from nexus.models.correspondence import STAN_WYSLANA, WiadomoscWKolejce
 from nexus.models.portal import PortalMessage
-from nexus.portal import kolejka_poczty, korespondencja, poczta_portalu, zgloszenia
-from nexus.portal.korespondencja import Wiadomosc
-from nexus.portal.ustawienia import portal_settings
+from nexus.portal import correspondence as korespondencja
+from nexus.portal import mail_portal as poczta_portalu
+from nexus.portal import queue_mail as kolejka_poczty
+from nexus.portal import zgloszenia
+from nexus.portal.correspondence import Wiadomosc
+from nexus.portal.settings import portal_settings
 
 HEADERS = {"X-Nexus-Request": "1"}
 HASLO = "bardzo-tajne-haslo-panelu"
@@ -342,7 +345,7 @@ def test_poczta_testowa_z_wiersza_polecen(
 
 
 def test_diagnostyka_formularza_kontaktowego(monkeypatch: pytest.MonkeyPatch) -> None:
-    from nexus.kontrole.poczta import check_formularz_kontaktowy
+    from nexus.checks.mail import check_formularz_kontaktowy
 
     for nazwa in ("KONTAKT_ZESPOL", "KONTAKT_CZAS_ODPOWIEDZI", "MAIL_REPLY_TO"):
         monkeypatch.delenv(f"NEXUS_PORTAL_{nazwa}", raising=False)

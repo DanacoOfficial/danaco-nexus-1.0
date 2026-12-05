@@ -28,13 +28,13 @@ Webmail (Next.js, port 13100): poczta, kalendarz, zadania, kontakty, notatki, us
 ## Wejście, rejestracja i skrzynka
 
 - Niezalogowana osoba widzi stronę powitalną z dwoma przyciskami: „Zaloguj się kontem Nexus” (`/auth/login`) i „Utwórz konto Nexus” (`/auth/register`).
-- `/auth/register` rozpoczyna zwykłe logowanie OIDC, ale przekierowuje na stronę rejestracji Nexus Home (`/zaloz-konto?next=<żądanie logowania>`). Po rejestracji Home odsyła do żądania logowania, więc webmail loguje na nowe konto bez drugiego logowania (decyzje 33 i 34, ADR-0108).
+- `/auth/register` rozpoczyna zwykłe logowanie OIDC, ale przekierowuje na stronę rejestracji Nexus Home (`/create-account?next=<żądanie logowania>`). Po rejestracji Home odsyła do żądania logowania, więc webmail loguje na nowe konto bez drugiego logowania (decyzje 33 i 34, ADR-0108).
 - Webmail nie zakłada skrzynek. Adres konta `…@nexus.mail.pl` jest jednocześnie skrzynką, którą zakłada Home. Gdy skrzynka konta jeszcze powstaje, webmail pokazuje ekran „Przygotowujemy Twoją skrzynkę” z przyciskiem „Odśwież”.
 - Poczta nie ma limitów wysyłania, odbioru ani zajętego miejsca widocznych w aplikacji (decyzja 37, ADR-0109). Zostają ograniczenie tempa żądań serwera aplikacji (ADR-0081) i największy rozmiar przesyłanego pliku.
 
 ## Znak
 
-Znak „Wysyłka” w palecie „Głębia” (zatwierdzony zestaw `packages/nexus-mail-brand/zasoby/wysylka-glebia/`) trafia do webmaila poleceniem `sync-brand` (uruchamianym przed `dev` i `build`):
+Znak „Wysyłka” w palecie „Głębia” (zatwierdzony zestaw `packages/nexus-mail-brand/assets/dispatch-depth/`) trafia do webmaila poleceniem `sync-brand` (uruchamianym przed `dev` i `build`):
 
 - ikony karty (`favicon.svg` i wersja ciemna wybierane przez `prefers-color-scheme`, `favicon.ico`, ikona Apple, ikona przypiętej karty Safari) i ikony manifestu w `public/icons`; kolor ramki przeglądarki to pierwszy przystanek gradientu `#0C7A7E`;
 - znak komponentu `Logo` i obraz podglądu odnośnika (Open Graph, Twitter) w `public/brand`;
@@ -49,7 +49,7 @@ pnpm --filter @nexus-mail/web build
 pnpm --filter @nexus-mail/web typecheck
 ```
 
-Scenariusze end-to-end: [dokumentacja/testy-e2e.md](../../docs/architecture/nexus-mail/testy-e2e.md).
+Scenariusze end-to-end: [dokumentacja/testy-e2e.md](../../docs/architecture/nexus-mail/tests-e2e.md).
 
 ## Sprzątanie
 

@@ -122,7 +122,7 @@ export class NexusSettingsApp extends LitElement {
                 <p class="surface__label">${t('welcomeAccountNote')}</p>
                 <nx-button
                   variant="ghost"
-                  @click=${() => void this.bridge.openUrl(`${config.issuer}/zaloz-konto`)}
+                  @click=${() => void this.bridge.openUrl(`${config.issuer}/create-account`)}
                   >${t('welcomeCreateAccount')}</nx-button
                 >
               </div>`

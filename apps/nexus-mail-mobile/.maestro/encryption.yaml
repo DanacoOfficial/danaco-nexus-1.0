@@ -6,7 +6,7 @@ name: Klucz OpenPGP na telefonie, wiadomość zaszyfrowana do siebie i odszyfrow
 tags: [konto]
 ---
 - runFlow:
-    file: podflowy/logowanie.yaml
+    file: subflows/login.yaml
 - assertVisible: 'Odebrane'
 - tapOn: 'Ustawienia'
 - scrollUntilVisible:

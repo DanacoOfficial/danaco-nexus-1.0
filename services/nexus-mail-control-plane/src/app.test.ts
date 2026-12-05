@@ -110,7 +110,7 @@ describe('configuration', () => {
       'nexus-mail-account-center',
       'nexus-mail-admin',
       'nexus-mail-mobile',
-      // The desktop app is a client of Nexus Home of its own (nexus-home oidc/klienci.py).
+      // The desktop app is a client of Nexus Home of its own (nexus-home oidc/clients.py).
       'nexus-mail-desktop',
     ]);
   });

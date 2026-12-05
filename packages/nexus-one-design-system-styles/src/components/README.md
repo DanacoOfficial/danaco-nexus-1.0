@@ -13,7 +13,7 @@
 
 ## Cel
 
-Reguły CSS komponentów pogrupowane według rodzaju; używają wyłącznie ról tokenów ([Komponenty](../../../../docs/architecture/nexus-one/design-system/design-system/components.md)).
+Reguły CSS komponentów pogrupowane według rodzaju; używają wyłącznie ról tokenów ([Komponenty](../../../../docs/architecture/nexus-one/design-system/components.md)).
 
 ## Kto korzysta
 

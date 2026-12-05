@@ -28,8 +28,8 @@ from nexus_accounts.schema import ACCOUNT_TABLES, HOME_TABLES, accounts_metadata
 from nexus_home import migrations as migracje_home
 from nexus_home.db import Base, Database, utcnow
 from nexus_home.models import extra_columns
-from nexus_home.models.konta import PortalSession, PortalUser
-from nexus_home.models.logowanie_dwuetapowe import PortalProbaLogowania
+from nexus_home.models.accounts import PortalSession, PortalUser
+from nexus_home.models.login_two_step import PortalProbaLogowania
 
 INDEKSY_SPOZA_MODELI = {"ix_oidc_rodziny_sesja_hash", "ux_poczta_kolejka_klucz"}
 

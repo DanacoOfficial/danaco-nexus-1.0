@@ -14,7 +14,7 @@ import uuid
 from typing import Any
 
 from nexus_home.db import Database
-from nexus_home.models.konta import PortalUser
+from nexus_home.models.accounts import PortalUser
 
 
 async def roszczenia_konta(database: Database, owner: uuid.UUID, zakresy: set[str]) -> dict[str, Any]:

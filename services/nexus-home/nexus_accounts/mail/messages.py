@@ -3,8 +3,8 @@
 # https://github.com/DanacoOfficial | support@danaco-group.pl
 """Szablony wiadomości systemowych (Jinja2) i złożenie wiadomości ``multipart/alternative``.
 
-Szablony w ``templates/`` pochodzą z korespondencji stałej Nexusa (``nexus/kod/tools/poczta``) w jasnym
-motywie; ``wiadomosci.json`` podaje temat i zamknięty zestaw zmiennych każdej wiadomości. Brak zmiennej
+Szablony w ``templates/`` pochodzą z korespondencji stałej Nexusa (``nexus/code/tools/mail``) w jasnym
+motywie; ``messages.json`` podaje temat i zamknięty zestaw zmiennych każdej wiadomości. Brak zmiennej
 albo zmienna spoza zestawu to błąd, a nie pusty tekst w wysłanej wiadomości (``StrictUndefined``).
 """
 
@@ -29,8 +29,34 @@ from nexus_home.message_format import data_czas as data_czas
 from nexus_home.message_format import kwota as kwota
 
 KATALOG = Path(__file__).with_name("templates")
-#: Obrazy i kroje wiadomości: katalog wersjonowany, serwowany przez stronę Home (``strona/marka/e-mail/v1``).
-ZASOBY = "/marka/e-mail/v1"
+#: Kod wiadomości (klucz w danych) → nazwa pliku szablonu bez rozszerzenia.
+PLIKI_SZABLONOW = {
+    "_makra": "_macros",
+    "_uklad": "_layout",
+    "dostep-konczy-sie": "access-ends",
+    "dostep-wyczerpany": "access-exhausted",
+    "haslo-zmienione": "password-changed",
+    "konto-odblokowane": "account-unlocked",
+    "konto-usuniete": "account-deleted",
+    "konto-zablokowane": "account-blocked",
+    "nowe-logowanie": "new-login",
+    "odnowienie-zapowiedz": "renewal-announcement",
+    "plan-aktywny": "plan-active",
+    "plan-wznowiony": "plan-resumed",
+    "platnosc-nieudana": "payment-failed",
+    "platnosc-przyjeta": "payment-accepted",
+    "potwierdzenie-adresu": "confirmation-address",
+    "reset-hasla": "reset-passwords",
+    "rezygnacja-przyjeta": "cancellation-accepted",
+    "wiadomosc-z-formularza": "message-with-form",
+    "zabezpieczenia-zmienione": "safeguards-changed",
+    "zmiana-adresu-potwierdz": "change-address-confirm",
+    "zmiana-adresu-prosba": "change-address-request",
+    "zmiana-adresu-wykonana": "change-address-done",
+    "zmiana-dokumentow": "change-documents",
+}
+#: Obrazy i kroje wiadomości: katalog wersjonowany, serwowany przez stronę Home (``strona/brand/e-mail/v1``).
+ZASOBY = "/brand/e-mail/v1"
 NAZWA_NADAWCY = "Danaco Nexus"
 
 KOD_POTWIERDZENIE = "potwierdzenie-adresu"
@@ -69,7 +95,7 @@ _TEKST = Environment(
 
 @lru_cache
 def opisy() -> dict[str, dict[str, Any]]:
-    dane = json.loads((KATALOG / "wiadomosci.json").read_text(encoding="utf-8"))
+    dane = json.loads((KATALOG / "messages.json").read_text(encoding="utf-8"))
     return {pozycja["kod"]: pozycja for pozycja in dane["wiadomosci"]}
 
 
@@ -97,10 +123,10 @@ def wspolne(settings: Settings) -> dict[str, str]:
     return {
         "zasoby": f"{witryna}{ZASOBY}",
         "adres_portalu": witryna,
-        "link_regulaminu": f"{settings.poczta_adres_dokumentow}/regulamin",
-        "link_prywatnosci": f"{settings.poczta_adres_dokumentow}/prywatnosc",
-        "link_odzyskiwania": f"{adres_etapu(settings)}/odzyskaj-haslo",
-        "link_planow": f"{adres_etapu(settings)}/konto/plany",
+        "link_regulaminu": f"{settings.poczta_adres_dokumentow}/terms",
+        "link_prywatnosci": f"{settings.poczta_adres_dokumentow}/privacy",
+        "link_odzyskiwania": f"{adres_etapu(settings)}/recover-password",
+        "link_planow": f"{adres_etapu(settings)}/account/plans",
         "email_pomocy": email_pomocy(settings),
         "firma_nazwa": settings.poczta_firma_nazwa,
         "firma_adres": settings.poczta_firma_adres,
@@ -118,8 +144,8 @@ def zbuduj(kod: str, settings: Settings, zmienne: dict[str, Any]) -> Wiadomosc:
     return Wiadomosc(
         kod=kod,
         temat=" ".join(_TEKST.from_string(opisy()[kod]["temat"]).render(tekst).split()),
-        tekst=_TEKST.get_template(f"{kod}.txt").render(tekst),
-        html=_HTML.get_template(f"{kod}.html").render(kontekst),
+        tekst=_TEKST.get_template(f"{PLIKI_SZABLONOW.get(kod, kod)}.txt").render(tekst),
+        html=_HTML.get_template(f"{PLIKI_SZABLONOW.get(kod, kod)}.html").render(kontekst),
     )
 
 

@@ -36,12 +36,12 @@ for _pakiet in ("nexus_home", "nexus_accounts", "argon2", "sqlalchemy"):
 if POWOD_POMINIECIA is None:
     from nexus_accounts.api.auth import hasher
     from nexus_accounts.oidc.clients import AdresyKlienta
-    from nexus_home import dostep
+    from nexus_home import access as dostep
     from nexus_home.api.app import create_app
     from nexus_home.config import Settings
     from nexus_home.db import Database, utcnow
-    from nexus_home.models.konta import PortalUser
-    from nexus_home.platnosci.model import Subskrypcja
+    from nexus_home.models.accounts import PortalUser
+    from nexus_home.payments.model import Subskrypcja
 
 
 @pytest.hookimpl(hookwrapper=True)

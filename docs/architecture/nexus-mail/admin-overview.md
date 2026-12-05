@@ -20,9 +20,9 @@
 | **Odbiorcy** | deweloper · Operator |
 | **Przeznaczenie** | Opisuje API panelu administratora Nexus Mail, macierz ról portalu, konfigurację i polecenia pracy. |
 | **Zakres** | wykaz katalogu, operacje i trasy portalu, zasady, konfiguracja admin-api, polecenia |
-| **Poza zakresem** | interfejs portalu — `aplikacja/apps/admin`; model uprawnień — Dokumentacja administracji; decyzja o rolach — [ADR-0025](../../adr/nexus-mail/0025-panel-administratora-rbac.md) |
+| **Poza zakresem** | interfejs portalu — `aplikacja/apps/admin`; model uprawnień — Dokumentacja administracji; decyzja o rolach — [ADR-0025](../../adr/nexus-mail/0025-panel-admin-rbac.md) |
 | **Dokument nadrzędny** | [Spis dokumentacji](README.md) |
-| **Dokumenty powiązane** | Dokumentacja administracji · [API](api.md) · [Architektura](architektura/README.md) |
+| **Dokumenty powiązane** | Dokumentacja administracji · [API](api.md) · [Architektura](architecture/README.md) |
 | **Źródła normatywne** | `packages/rbac/src/rbac.ts` · `apps/admin-api/openapi.json` · `apps/admin-api/src` |
 | **Zasada nadrzędna** | Gdy opis i kod różnią się, rozstrzyga kod, a opis poprawia się razem z nim. |
 
@@ -42,7 +42,7 @@
 
 ## 1. Przeznaczenie
 
-API panelu administratora Nexus Mail i macierz ról portalu. Decyzje: [ADR-0025](../../adr/nexus-mail/0025-panel-administratora-rbac.md) (role portalu, sprawdzenie roli przed wykonaniem, klient usługowy, audyt).
+API panelu administratora Nexus Mail i macierz ról portalu. Decyzje: [ADR-0025](../../adr/nexus-mail/0025-panel-admin-rbac.md) (role portalu, sprawdzenie roli przed wykonaniem, klient usługowy, audyt).
 Użytkownicy tego katalogu to zespół Nexus Mail (programiści i agenci) oraz kontrola wydań Nexus Mail.
 
 ---
@@ -67,13 +67,13 @@ Użytkownicy tego katalogu to zespół Nexus Mail (programiści i agenci) oraz k
 Macierz ma 22 operacje: `users.read`, `users.lock`, `domains.read`, `domains.write`, `mailboxes.read`, `mailboxes.write`, `aliases.write`, `groups.write`, `shared.write`, `quarantine.read`,
 `quarantine.release`, `quarantine.write`, `policies.read`, `policies.write`, `legal-hold.write`, `trace.read`, `audit.read`, `monitoring.read`, `admins.manage`, `queue.read`, `queue.write`,
 `reports.read` (dokładna lista i role: `packages/rbac/src/rbac.ts`). Operacji `users.write` i `users.reset-mfa` nie ma: konta i drugi składnik logowania należą do Nexus Home. Operacji
-`quotas.write` nie ma: poczta jest bez przydziałów i limitów zależnych od planu ([ADR-0101](../../adr/nexus-mail/0101-poczta-bez-limitow-planu.md)).
+`quotas.write` nie ma: poczta jest bez przydziałów i limitów zależnych od planu ([ADR-0101](../../adr/nexus-mail/0101-mail-without-limits-plan.md)).
 
 | Obszar | Trasy |
 |---|---|
 | Domeny | `dns`, `verify`, rotacja DKIM, usunięcie |
 | Raporty | raporty DMARC i TLS-RPT domeny |
-| Skrzynki | tworzenie skrzynek w domenach organizacji (`POST /v1/organizations/{org}/users/{id}/mailboxes`) i skrzynek współdzielonych, usuwanie skrzynek; konta osobiste na `@nexus.mail.pl` powstają w Nexus Home i są tylko wyszukiwane i zarządzane ([ADR-0106](../../adr/nexus-mail/0106-panel-administratora-konta-osobiste-tylko-zarzadzanie.md)) |
+| Skrzynki | tworzenie skrzynek w domenach organizacji (`POST /v1/organizations/{org}/users/{id}/mailboxes`) i skrzynek współdzielonych, usuwanie skrzynek; konta osobiste na `@nexus.mail.pl` powstają w Nexus Home i są tylko wyszukiwane i zarządzane ([ADR-0106](../../adr/nexus-mail/0106-panel-admin-accounts-personal-only-management.md)) |
 | Platforma | `GET /v1/platform/monitoring`, `/platform/audit`, `/platform/queue` (z `DELETE /platform/queue/{id}`), `/platform/admins` (role platformy) |
 
 Kontrakt: `apps/admin-api/openapi.json`.
@@ -86,7 +86,7 @@ Kontrakt: `apps/admin-api/openapi.json`.
 |---|---|
 | Operacja z macierzy | każda trasa ma przypisaną operację z macierzy; organizacja celu pochodzi z danych celu (na przykład organizacja domeny skrzynki), nie ze ścieżki żądania |
 | Audyt | odmowa zapada przed wywołaniem płaszczyzny sterowania i trafia do audytu razem z powodem |
-| Konta | to konta Nexus Home: zasady logowania i blokada należą do Home, portal pokazuje ich stan (`active`, `disabled`, `deleted`) i wstrzymuje wysyłkę ze skrzynek; użytkownicy organizacji to właściciele skrzynek w jej domenach ([ADR-0031](../../adr/nexus-mail/0031-konta-nexus-home.md)) |
+| Konta | to konta Nexus Home: zasady logowania i blokada należą do Home, portal pokazuje ich stan (`active`, `disabled`, `deleted`) i wstrzymuje wysyłkę ze skrzynek; użytkownicy organizacji to właściciele skrzynek w jej domenach ([ADR-0031](../../adr/nexus-mail/0031-accounts-nexus-home.md)) |
 | Organizacje | prowadzi je płaszczyzna sterowania; zakłada je właściciel platformy (`POST /v1/organizations`) |
 | Role | rolę nadaje tylko `owner` (`admins.manage`), nigdy powyżej własnej i nigdy sobie; odebranie roli podlega tym samym zasadom |
 
@@ -107,7 +107,7 @@ Kontrakt: `apps/admin-api/openapi.json`.
 
 ## 6. Polecenia
 
-Na danaco-nexus najpierw `. env.sh` z katalogu obszaru roboczego.
+Na serwerze produkcyjnym najpierw `. env.sh` z katalogu obszaru roboczego.
 
 ```bash
 pnpm install

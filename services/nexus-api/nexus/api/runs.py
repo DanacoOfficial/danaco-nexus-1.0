@@ -16,15 +16,16 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
 from fastapi.responses import StreamingResponse
 from sqlalchemy import select, update
 
-from nexus import kolejka_zadan, metryki
+from nexus import metrics as metryki
+from nexus import queue_tasks as kolejka_zadan
 from nexus.agent.runner import conversation_mode
 from nexus.api.auth import oidc_zakres, require_session, wlasciciel
 from nexus.db import Conversation, Database, Run, RunEvent, utcnow
 from nexus.events import EventBus, channel
-from nexus.home import asystent
-from nexus.home.usluga import wymagaj_uslugi
-from nexus.limit_strumieni import LimitStrumieni
-from nexus.zdarzenia_sse import ZDARZENIA_KONCOWE
+from nexus.events_sse import ZDARZENIA_KONCOWE
+from nexus.home import assistant as asystent
+from nexus.home.service import wymagaj_uslugi
+from nexus.limit_streams import LimitStrumieni
 
 router = APIRouter(
     prefix="/api/runs",

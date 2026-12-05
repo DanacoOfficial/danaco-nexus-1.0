@@ -15,7 +15,7 @@ export function homeSecurityUrl(accountUrl: string): string {
 }
 
 /** Page of Nexus Home where an account is registered; the account is also the person's `@nexus.mail.pl` mailbox. */
-export const HOME_REGISTRATION_PATH = '/zaloz-konto';
+export const HOME_REGISTRATION_PATH = '/create-account';
 
 /**
  * The registration page of Nexus Home, on the host of its account page. A mail portal does not create

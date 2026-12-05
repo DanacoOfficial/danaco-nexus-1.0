@@ -4,15 +4,15 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { parseRoute, routePath } from "../shell/route";
-import { czyPortal, parsujTrase, rodzajTresci, sciezka } from "./trasy";
+import { czyPortal, parsujTrase, rodzajTresci, sciezka } from "./routes";
 import { okruszki, tytulZMarka, usePozycjonowanie, witryna } from "./seo";
-import { liczbaSlow, TYTUL_SEO_BLOGA, TYTUL_SEO_DOKUMENTACJI, TYTUL_SEO_WIEDZY, WSTEP_BLOGA, WSTEP_DOKUMENTACJI, WSTEP_WIEDZY } from "./strony/wstepy";
-import { Wpis } from "./strony/Wpis";
+import { liczbaSlow, TYTUL_SEO_BLOGA, TYTUL_SEO_DOKUMENTACJI, TYTUL_SEO_WIEDZY, WSTEP_BLOGA, WSTEP_DOKUMENTACJI, WSTEP_WIEDZY } from "./pages/intros";
+import { Wpis } from "./pages/entry";
 import { portalApi } from "./api";
 import { dataPolska, komunikat } from "./api";
 import { ApiError } from "../api";
-import { adresStronyProduktu } from "./Portal";
-import { Rozwijany } from "./strony/Rozwijany";
+import { adresStronyProduktu } from "./portal";
+import { Rozwijany } from "./pages/expandable";
 import { DostawcaNawigacji, Odsylacz, Okruszki, Pole } from "./ui";
 
 afterEach(() => {
@@ -177,7 +177,7 @@ describe("powłoka portalu", () => {
       const dane = adres.includes("/stan") ? { admin: false } : { items: [], total: 0, page: 1, pages: 1, per_page: 10 };
       return new Response(JSON.stringify(dane), { status: 200, headers: { "Content-Type": "application/json" } });
     });
-    const { Portal } = await import("./Portal");
+    const { Portal } = await import("./portal");
     render(<Portal />);
     expect(screen.getByRole("link", { name: "Przejdź do treści" })).toBeTruthy();
     expect(screen.getByRole("navigation", { name: "Strony portalu" })).toBeTruthy();
@@ -197,7 +197,7 @@ describe("powłoka portalu", () => {
       const dane = adres.includes("/stan") ? { admin: false } : { items: [], total: 0, page: 1, pages: 1, per_page: 10 };
       return new Response(JSON.stringify(dane), { status: 200, headers: { "Content-Type": "application/json" } });
     });
-    const { Portal } = await import("./Portal");
+    const { Portal } = await import("./portal");
     render(<Portal />);
     const pasek = within(screen.getByRole("navigation", { name: "Strony portalu" }));
     const nazwy = pasek.getAllByRole("link").map((odsylacz) => odsylacz.textContent);
@@ -224,7 +224,7 @@ describe("puste sekcje portalu", () => {
         headers: { "Content-Type": "application/json" },
       }),
     );
-    const { ListaWpisow } = await import("./strony/ListaWpisow");
+    const { ListaWpisow } = await import("./pages/list-entries");
     render(
       <DostawcaNawigacji nawiguj={() => {}}>
         <ListaWpisow strona="blog" rodzaj="blog" tytul="Blog" opis="Materiały o pracy z Danaco Nexus." />
@@ -235,7 +235,7 @@ describe("puste sekcje portalu", () => {
       "/api/auth/home/zaloz-konto",
     );
     expect(screen.getByRole("link", { name: "napisz, czego potrzebujesz" }).getAttribute("href")).toBe(
-      "https://danaco-nexus.pl/kontakt",
+      "https://danaco-nexus.pl/contact",
     );
     expect(screen.queryByText(/Zajrzyj do dokumentacji/)).toBeNull();
   });
@@ -247,7 +247,7 @@ describe("puste sekcje portalu", () => {
         headers: { "Content-Type": "application/json" },
       }),
     );
-    const { Dokumentacja } = await import("./strony/Dokumentacja");
+    const { Dokumentacja } = await import("./pages/documentation");
     render(
       <DostawcaNawigacji nawiguj={() => {}}>
         <Dokumentacja slug={null} />

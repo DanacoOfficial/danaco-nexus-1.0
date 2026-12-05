@@ -70,7 +70,7 @@ describe('route handlers', () => {
     const response = await register(new Request(`${PUBLIC}/auth/register`));
     expect(response.status).toBe(302);
     const target = new URL(response.headers.get('location') ?? '');
-    expect(target.origin + target.pathname).toBe('https://accounts.example.com/zaloz-konto');
+    expect(target.origin + target.pathname).toBe('https://accounts.example.com/create-account');
     expect(target.searchParams.get('next')).toBe('/oidc/auth?x=1');
     expect(response.headers.get('set-cookie')).toContain(`${LOGIN_COOKIE}=`);
   });

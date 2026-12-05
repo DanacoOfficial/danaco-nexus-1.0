@@ -18,7 +18,7 @@ from sqlalchemy import delete, func, select
 
 from nexus_home.config import Settings
 from nexus_home.db import Database, utcnow
-from nexus_home.models.logowanie_dwuetapowe import PortalProbaLogowania
+from nexus_home.models.login_two_step import PortalProbaLogowania
 
 OKNO = timedelta(minutes=15)
 

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kontakt — Danaco Nexus</title>
+<meta name="description" content="Odpowiadamy w dni robocze na podany adres. Napisz, co masz do zrobienia i na jakich plikach pracujesz – wskażemy plan i pierwsze zadanie.">
+<meta name="robots" content="index">
+<link rel="canonical" href="https://danaco-nexus.pl/contact">
+<link rel="icon" type="image/svg+xml" href="assets/favicon-32.svg">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pl_PL">
+<meta property="og:site_name" content="Danaco Nexus">
+<meta property="og:title" content="Kontakt — Danaco Nexus">
+<meta property="og:description" content="Odpowiadamy w dni robocze na podany adres. Napisz, co masz do zrobienia i na jakich plikach pracujesz – wskażemy plan i pierwsze zadanie.">
+<meta property="og:url" content="https://danaco-nexus.pl/contact">
+<meta name="color-scheme" content="light">
+<link rel="stylesheet" href="css/page.css">
+<link rel="stylesheet" href="css/documents.css">
+<script type="module" src="js/contact.js"></script>
+</head>
+<body>
+<a class="pomin" href="#tresc">Przejdź do treści</a>
+
+<header class="naglowek">
+  <div class="kontener naglowek__wnetrze">
+    <a class="naglowek__logo" href="/" aria-label="Danaco Nexus — strona główna"><img src="assets/logo-horizontal-on-light.svg" alt="Danaco Nexus" width="152" height="24"></a>
+    <div class="naglowek__akcje naglowek__akcje--prawo">
+      <a class="przycisk przycisk--drugi przycisk--maly" href="login">Zaloguj się</a>
+      <a class="przycisk przycisk--glowny przycisk--maly" href="create-account">Załóż konto</a>
+    </div>
+  </div>
+</header>
+
+<main id="tresc" class="dokument">
+  <div class="kontener">
+    <p class="nadtytul">Kontakt</p>
+    <h1>Napisz, co masz do zrobienia</h1>
+    <p class="dokument__opis">Odpowiadamy w dni robocze na podany adres. Napisz, co masz do zrobienia i na jakich plikach pracujesz – wskażemy plan i pierwsze zadanie.</p>
+    <div class="kontakt__uklad">
+      <section class="kontakt__karta" aria-labelledby="kontakt-poczta">
+        <h2 id="kontakt-poczta">Napisz wprost</h2>
+        <p class="kontakt__adres"><a href="mailto:support@danaco-nexus.pl">support@danaco-nexus.pl</a></p>
+        <p class="dokument__wersja">Trzy rzeczy skracają drogę do odpowiedzi: co ma powstać, na jakich plikach pracujesz i ile osób będzie korzystać.</p>
+      </section>
+      <section class="kontakt__karta" aria-labelledby="kontakt-firma">
+        <h2 id="kontakt-firma">Dane firmy</h2>
+        <address><strong>Danaco Holding Group Sp. z o.o.</strong><br>Siedziba: ul. Gen. J. Hallera 81, 43-400 Cieszyn. Spółka wpisana do rejestru przedsiębiorców Krajowego Rejestru Sądowego prowadzonego przez Sąd Rejonowy w Bielsku-Białej, VIII Wydział Gospodarczy KRS, pod numerem KRS 0000882447; NIP 5482734802, REGON 388115432, kapitał zakładowy 555 000,00 zł.</address>
+      </section>
+    </div>
+    <section class="rozdzial" aria-labelledby="kontakt-formularz-tytul">
+      <h2 id="kontakt-formularz-tytul">Napisz przez formularz</h2>
+      <p>Odpowiedź przyjdzie na podany adres e-mail.</p>
+      <form class="formularz kontakt__formularz" id="kontakt-formularz" method="post" novalidate aria-labelledby="kontakt-formularz-tytul">
+        <div class="pole">
+          <label for="k-imie">Imię lub nazwa <span class="opcjonalne">(opcjonalnie)</span></label>
+          <input id="k-imie" name="imie" type="text" autocomplete="name" maxlength="120">
+        </div>
+        <div class="pole">
+          <label for="k-email">Adres e-mail</label>
+          <input id="k-email" name="email" type="email" autocomplete="email" required aria-describedby="k-email-blad">
+          <p class="blad" id="k-email-blad"></p>
+        </div>
+        <div class="pole">
+          <label for="k-temat">Temat</label>
+          <input id="k-temat" name="temat" type="text" maxlength="150" required aria-describedby="k-temat-blad">
+          <p class="blad" id="k-temat-blad"></p>
+        </div>
+        <div class="pole">
+          <label for="k-tresc">Wiadomość</label>
+          <textarea id="k-tresc" name="tresc" rows="7" maxlength="5000" required aria-describedby="k-tresc-blad"></textarea>
+          <p class="blad" id="k-tresc-blad"></p>
+        </div>
+        <noscript><p class="komunikat">Formularz wymaga włączonego JavaScriptu. Napisz wprost na support@danaco-nexus.pl.</p></noscript>
+        <p class="komunikat" role="alert" data-blad-formularza></p>
+        <p class="komunikat komunikat--sukces" role="status" data-sukces-formularza></p>
+        <button class="przycisk przycisk--glowny" type="submit" data-zajety="Wysyłam…">Wyślij wiadomość</button>
+      </form>
+    </section>
+    <section class="rozdzial" aria-labelledby="zanim-tytul">
+      <h2 id="zanim-tytul">Zanim napiszesz</h2>
+      <p>Najczęstsze sprawy załatwisz od ręki – bez czekania na odpowiedź.</p>
+      <ul class="karty-odsylaczy"><li class="karta-odsylacz"><a href="https://nexus.danaco-nexus.pl/portal/dokumentacja">Dokumentacja</a><p>Pierwsze uruchomienie i opis każdego ekranu krok po kroku.</p></li><li class="karta-odsylacz"><a href="https://nexus.danaco-nexus.pl/portal/wiedza">Centrum wiedzy</a><p>Poradniki i odpowiedzi na pytania, które padają najczęściej.</p></li></ul>
+    </section>
+    <nav class="powiazane" aria-labelledby="powiazane-tytul">
+      <h2 id="powiazane-tytul">Dokumenty platformy</h2>
+      <ul><li><a href="terms">Regulamin</a></li><li><a href="privacy">Polityka prywatności</a></li><li><a href="cookies">Pliki cookie</a></li></ul>
+    </nav>
+  </div>
+</main>
+
+<footer class="stopka">
+  <div class="kontener">
+    <div class="stopka__siatka">
+      <div class="stopka__marka">
+        <img src="assets/logo-horizontal-on-dark.svg" alt="Danaco Nexus" width="152" height="24">
+        <p>Rodzina produktów AI od Danaco. Jedno konto, prywatna przestrzeń, serwery w Polsce.</p>
+      </div>
+      <nav aria-labelledby="st-dokumenty"><h2 id="st-dokumenty">Dokumenty</h2><ul>
+        <li><a href="terms">Regulamin</a></li>
+        <li><a href="privacy">Polityka prywatności</a></li>
+        <li><a href="cookies">Pliki cookie</a></li>
+      </ul></nav>
+      <nav aria-labelledby="st-konto"><h2 id="st-konto">Konto</h2><ul>
+        <li><a href="create-account">Załóż konto</a></li>
+        <li><a href="login">Zaloguj się</a></li>
+        <li><a href="https://danaco-nexus.pl/#plany">Plany</a></li>
+      </ul></nav>
+      <nav aria-labelledby="st-kontakt"><h2 id="st-kontakt">Kontakt</h2><ul>
+        <li><a href="contact">Dane kontaktowe</a></li>
+        <li><a href="mailto:support@danaco-nexus.pl">support@danaco-nexus.pl</a></li>
+        <li><a href="https://danaco-group.pl">Danaco Group</a></li>
+      </ul></nav>
+    </div>
+    <div class="stopka__dol">
+      <p>© 2026 Danaco Holding Group Sp. z o.o. — producent i operator usług Danaco Nexus.</p>
+    </div>
+  </div>
+</footer>
+<script src="/_o.js" defer></script>
+</body>
+</html>

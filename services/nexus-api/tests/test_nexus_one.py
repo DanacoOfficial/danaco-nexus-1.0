@@ -14,18 +14,18 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
-from home_atrapa import ADRES, AtrapaHome
-from sesja_pomoc import zaloguj
+from home_mock import ADRES, AtrapaHome
+from session_help import zaloguj
 from sqlalchemy import select
 
 from nexus.api.app import create_app
 from nexus.config import Settings
 from nexus.db import ADMIN_OWNER, Database, Message, Run, RunEvent
-from nexus.home import zasob
+from nexus.home import asset as zasob
 
 WYSTAWCA = "https://test.danaco-nexus.pl"
 HEADERS = {"X-Nexus-Request": "1"}
-ZAKUP = f"{ADRES}/konto?z=nexus-one"
+ZAKUP = f"{ADRES}/account?z=nexus-one"
 
 
 @pytest.fixture
@@ -164,7 +164,7 @@ def test_odsylacz_zakupu_niesie_aplikacje_klienta(client: TestClient, home: Atra
     for klient, zrodlo in (("nexus-mail-mobile", "nexus-mail"), ("nexus-one-desktop", "nexus-one")):
         naglowek = _bearer(home.token_dostepu(bez_planu, klient=klient))
         odpowiedz = client.get("/api/conversations", headers=naglowek)
-        assert odpowiedz.status_code == 402 and odpowiedz.json()["zakup_url"] == f"{ADRES}/konto?z={zrodlo}"
+        assert odpowiedz.status_code == 402 and odpowiedz.json()["zakup_url"] == f"{ADRES}/account?z={zrodlo}"
 
 
 def test_zrodlo_rozmowy_zalezy_od_klienta_tokenu(client: TestClient, home: AtrapaHome) -> None:

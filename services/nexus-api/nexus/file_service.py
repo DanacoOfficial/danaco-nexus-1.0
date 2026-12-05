@@ -118,7 +118,7 @@ class FileService:
         self, run_id: uuid.UUID | None, conversation_id: uuid.UUID | None, outputs: list[OutputFile]
     ) -> list[dict[str, Any]]:
         """Przenosi wyniki narzędzia do magazynu w granicy przestrzeni planu (całość albo nic)."""
-        from nexus.platnosci.uprawnienia import komunikat_braku_miejsca, limity_uzytkownika
+        from nexus.payments.permissions import komunikat_braku_miejsca, limity_uzytkownika
 
         pliki = [output for output in outputs if output.path.is_file()]
         if not pliki:

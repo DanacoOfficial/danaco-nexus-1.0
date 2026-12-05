@@ -1,4 +1,4 @@
-{% from "_makra.txt" import stopka with context %}Plan się zakończył
+{% from "_macros.txt" import stopka with context %}Plan się zakończył
 
 Dzień dobry{% if imie %}, {{ imie }}{% endif %}.
 

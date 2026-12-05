@@ -1,0 +1,11 @@
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+{% extends "_layout.html" %}
+{% from "_macros.html" import powitanie, akapit, mocno, pola, przycisk, drobne %}
+{% block temat %}Plan {{ nazwa_planu }} jest aktywny{% endblock %}
+{% block podglad %}Płatność przyjęta, plan działa od razu.{% endblock %}
+{% block kategoria %}PLAN I PŁATNOŚCI{% endblock %}
+{% block tytul %}Plan {{ nazwa_planu }} jest aktywny{% endblock %}
+{% block tresc %}{{ powitanie(imie) }}{% call akapit() %}Dziękujemy za płatność. Plan {{ mocno(nazwa_planu) }} działa na koncie {{ mocno(email) }} we wszystkich aplikacjach Nexus.{% endcall %}{% call pola([("Plan", nazwa_planu), ("Rozliczenie", okres), ("Kwota", kwota), ("Faktura", numer_faktury), ("Opłacony do", do_kiedy)]) %}Szczegóły zakupu{% endcall %}{{ przycisk(link_planow, "Plan i faktury") }}{% call drobne() %}Fakturę w PDF pobierzesz na stronie Plan i płatności. Rezygnację zgłosisz tam w każdej chwili; plan działa do końca opłaconego okresu.{% endcall %}{% endblock %}
+{% block powod %}Ta wiadomość trafiła na adres {{ email }}, bo na koncie w Danaco Nexus przypisanym do tego adresu zmieniono plan. To wiadomość o Twoim koncie, nie reklama — przychodzi niezależnie od zgód marketingowych.{% endblock %}

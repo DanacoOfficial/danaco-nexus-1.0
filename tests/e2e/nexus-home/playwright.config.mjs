@@ -7,7 +7,7 @@ const PORT_POCZTY = process.env.E2E_PORT_POCZTY || "19104";
 // Aplikacja na innym początku adresu niż Home: na nią wolno wrócić po logowaniu i założeniu konta.
 const ADRES_APLIKACJI = `http://localhost:${process.env.E2E_PORT_APLIKACJI || "19102"}`;
 const DANE = process.env.E2E_DANE;
-if (!DANE) throw new Error("Uruchom testy przez e2e/uruchom.sh (ustawia katalog danych E2E_DANE).");
+if (!DANE) throw new Error("Uruchom testy przez e2e/run.sh (ustawia katalog danych E2E_DANE).");
 const BAZA = `http://127.0.0.1:${PORT_CADDY}`;
 
 export default defineConfig({
@@ -26,7 +26,7 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: `../.venv/bin/uvicorn --factory nexus_home.api.app:create_app --host 127.0.0.1 --port ${PORT_API}`,
+      command: `../../../services/nexus-home/.venv/bin/uvicorn --factory nexus_home.api.app:create_app --host 127.0.0.1 --port ${PORT_API}`,
       url: `http://127.0.0.1:${PORT_API}/api/konto/stan`,
       reuseExistingServer: false,
       env: {
@@ -53,7 +53,7 @@ export default defineConfig({
     },
     {
       command: "caddy run --config Caddyfile --adapter caddyfile",
-      url: `${BAZA}/zaloguj`,
+      url: `${BAZA}/login`,
       reuseExistingServer: false,
       env: {
         E2E_PORT_CADDY: PORT_CADDY,

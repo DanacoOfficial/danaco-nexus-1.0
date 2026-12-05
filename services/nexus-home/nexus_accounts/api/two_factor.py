@@ -28,8 +28,8 @@ from nexus_accounts.mail import account_notices as zdarzenia_kont
 from nexus_accounts.two_factor import services as uslugi
 from nexus_accounts.two_factor import webauthn
 from nexus_home.db import utcnow
-from nexus_home.models.konta import PortalUser
-from nexus_home.models.logowanie_dwuetapowe import PortalKluczDostepu, PortalWyzwanieLogowania
+from nexus_home.models.accounts import PortalUser
+from nexus_home.models.login_two_step import PortalKluczDostepu, PortalWyzwanieLogowania
 
 router = APIRouter(prefix="/api/konto", tags=["dwuetapowe"])
 

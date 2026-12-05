@@ -9,24 +9,24 @@
 <title>Nexus Mail — poczta, kalendarz i kontakty na koncie Danaco Nexus</title>
 <meta name="description" content="Nexus Mail to poczta z adresem @nexus.mail.pl albo Twoją domeną, kalendarzem, zadaniami, kontaktami i notatkami. Asystent Nexus streszcza wątki i pisze szkice odpowiedzi, a kont Gmail, Microsoft 365 i IMAP używasz obok własnej skrzynki.">
 <link rel="canonical" href="https://danaco-nexus.pl/nexus-mail">
-<link rel="icon" type="image/svg+xml" href="zasoby/nexus-mail/favicon.svg">
-<link rel="icon" href="zasoby/nexus-mail/favicon.ico" sizes="48x48">
-<link rel="apple-touch-icon" href="zasoby/nexus-mail/apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" href="assets/nexus-mail/favicon.svg">
+<link rel="icon" href="assets/nexus-mail/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="assets/nexus-mail/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pl_PL">
 <meta property="og:site_name" content="Danaco Nexus">
 <meta property="og:title" content="Nexus Mail — poczta, kalendarz i kontakty na koncie Danaco Nexus">
 <meta property="og:description" content="Poczta z adresem @nexus.mail.pl, kalendarz, zadania, kontakty, notatki i asystent Nexus.">
 <meta property="og:url" content="https://danaco-nexus.pl/nexus-mail">
-<meta property="og:image" content="https://danaco-nexus.pl/zasoby/nexus-mail/og-image.png">
+<meta property="og:image" content="https://danaco-nexus.pl/assets/nexus-mail/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Znak Nexus Mail: litera m z dwóch łuków i punktem, na tle w odcieniach głębokiego turkusu">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="light">
-<link rel="stylesheet" href="css/strona.css">
-<link rel="stylesheet" href="komponenty/nexus-mail/nexus-mail.css">
-<script type="module" src="komponenty/nexus-mail/nexus-mail.js"></script>
+<link rel="stylesheet" href="css/page.css">
+<link rel="stylesheet" href="components/nexus-mail/nexus-mail.css">
+<script type="module" src="components/nexus-mail/nexus-mail.js"></script>
 </head>
 <body class="nexus-mail-strona">
 <svg width="0" height="0" class="ukryte" aria-hidden="true" focusable="false">
@@ -37,7 +37,7 @@
 
 <header class="naglowek">
   <div class="kontener naglowek__wnetrze">
-    <a class="naglowek__logo" href="/" aria-label="Danaco Nexus — strona główna"><img src="zasoby/logo-horizontal-on-light.svg" alt="Danaco Nexus" width="152" height="24"></a>
+    <a class="naglowek__logo" href="/" aria-label="Danaco Nexus — strona główna"><img src="assets/logo-horizontal-on-light.svg" alt="Danaco Nexus" width="152" height="24"></a>
     <button class="menu-przycisk" type="button" aria-expanded="false" aria-controls="nawigacja" data-menu>
       <svg class="ik" aria-hidden="true"><use href="#i-menu"/></svg><span class="ukryte">Menu</span>
     </button>
@@ -48,14 +48,14 @@
         <li><a href="#aplikacje">Aplikacje</a></li>
         <li><a href="#plany">Plany</a></li>
         <li><a href="#pytania">Pytania</a></li>
-        <li class="nawigacja__logowanie" data-gosc><a href="zaloguj">Zaloguj się</a></li>
-        <li class="nawigacja__logowanie" data-zalogowany hidden><a href="konto">Twoje konto</a></li>
+        <li class="nawigacja__logowanie" data-gosc><a href="login">Zaloguj się</a></li>
+        <li class="nawigacja__logowanie" data-zalogowany hidden><a href="account">Twoje konto</a></li>
       </ul>
     </nav>
     <div class="naglowek__akcje">
-      <a class="przycisk-tekst nexus-mail-wejscie" href="zaloguj" data-gosc>Zaloguj się</a>
-      <a class="przycisk przycisk--glowny przycisk--maly" href="zaloz-konto" data-gosc>Załóż konto</a>
-      <a class="przycisk przycisk--glowny przycisk--maly" href="konto" data-zalogowany hidden>Twoje konto</a>
+      <a class="przycisk-tekst nexus-mail-wejscie" href="login" data-gosc>Zaloguj się</a>
+      <a class="przycisk przycisk--glowny przycisk--maly" href="create-account" data-gosc>Załóż konto</a>
+      <a class="przycisk przycisk--glowny przycisk--maly" href="account" data-zalogowany hidden>Twoje konto</a>
     </div>
   </div>
 </header>
@@ -64,13 +64,13 @@
   <section class="nexus-mail-poczatek" aria-labelledby="poczatek-tytul">
     <div class="kontener nexus-mail-poczatek__siatka">
       <div class="nexus-mail-poczatek__tekst">
-        <img class="nexus-mail-poczatek__logo" src="zasoby/nexus-mail/logo-horizontal-light.svg" alt="Nexus Mail" width="206" height="40">
+        <img class="nexus-mail-poczatek__logo" src="assets/nexus-mail/logo-horizontal-light.svg" alt="Nexus Mail" width="206" height="40">
         <p class="nadtytul">Nexus Mail · poczta</p>
         <h1 id="poczatek-tytul">Poczta, która zostaje Twoja.</h1>
         <p class="nexus-mail-poczatek__opis">Skrzynka z adresem w domenie nexus.mail.pl albo w Twojej własnej, a obok niej kalendarz, zadania, kontakty i notatki. Asystent Nexus streszcza długie wątki i przygotowuje szkice odpowiedzi. Wchodzisz tym samym kontem Danaco Nexus.</p>
         <div class="nexus-mail-poczatek__akcje">
           <a class="przycisk przycisk--glowny" href="#start" data-wejscie hidden>Otwórz Nexus Mail</a>
-          <a class="przycisk przycisk--glowny" href="zaloz-konto" data-gosc>Załóż konto</a>
+          <a class="przycisk przycisk--glowny" href="create-account" data-gosc>Załóż konto</a>
           <a class="przycisk przycisk--drugi" href="#mozliwosci">Zobacz możliwości</a>
         </div>
         <p class="nexus-mail-poczatek__stan" role="status" data-stan-glowny>Wejście do poczty jest jeszcze niedostępne. Poczta ruszy po uruchomieniu produkcji, a stan zobaczysz tu i w panelu konta.</p>
@@ -93,7 +93,7 @@
       <p class="nadtytul">Jak zacząć</p>
       <h2 id="start-tytul">Trzy kroki do pierwszej wiadomości.</h2>
       <ol class="nexus-mail-kroki">
-        <li><strong>Załóż konto Danaco Nexus.</strong><span>Jedno konto działa we wszystkich produktach. <a href="zaloz-konto">Załóż konto</a>.</span></li>
+        <li><strong>Załóż konto Danaco Nexus.</strong><span>Jedno konto działa we wszystkich produktach. <a href="create-account">Załóż konto</a>.</span></li>
         <li><strong>Wybierz adres.</strong><span>Nazwa w domenie nexus.mail.pl albo adres w Twojej domenie, jeśli ją dodasz.</span></li>
         <li><strong>Otwórz pocztę.</strong><span>Zalogujesz się kontem Danaco Nexus, bez osobnego hasła do poczty.</span></li>
       </ol>
@@ -242,7 +242,7 @@
         </details>
         <details>
           <summary>Gdzie są moje wiadomości?</summary>
-          <p>Na serwerze w Polsce. Zasady przetwarzania opisuje <a href="prywatnosc">polityka prywatności</a>.</p>
+          <p>Na serwerze w Polsce. Zasady przetwarzania opisuje <a href="privacy">polityka prywatności</a>.</p>
         </details>
       </div>
     </div>
@@ -253,7 +253,7 @@
   <div class="kontener">
     <div class="stopka__siatka">
       <div class="stopka__marka">
-        <img src="zasoby/logo-horizontal-on-dark.svg" alt="Danaco Nexus" width="152" height="24">
+        <img src="assets/logo-horizontal-on-dark.svg" alt="Danaco Nexus" width="152" height="24">
         <p>Rodzina produktów AI od Danaco. Jedno konto, prywatna przestrzeń, serwery w Polsce.</p>
       </div>
       <nav aria-labelledby="st-produkty"><h2 id="st-produkty">Produkty</h2><ul>
@@ -262,16 +262,16 @@
         <li><a href="nexus-mail">Nexus Mail</a></li>
       </ul></nav>
       <nav aria-labelledby="st-konto"><h2 id="st-konto">Konto</h2><ul>
-        <li><a href="zaloz-konto">Załóż konto</a></li>
-        <li><a href="zaloguj">Zaloguj się</a></li>
+        <li><a href="create-account">Załóż konto</a></li>
+        <li><a href="login">Zaloguj się</a></li>
         <li><a href="/#plany">Plany</a></li>
         <li><a href="/#pytania">Pytania</a></li>
       </ul></nav>
       <nav aria-labelledby="st-spolka"><h2 id="st-spolka">Danaco</h2><ul>
         <li><a href="https://danaco-group.pl">Danaco Group</a></li>
         <li><a href="mailto:support@danaco-nexus.pl">support@danaco-nexus.pl</a></li>
-        <li><a href="https://danaco-nexus.pl/regulamin">Regulamin</a></li>
-        <li><a href="https://danaco-nexus.pl/prywatnosc">Polityka prywatności</a></li>
+        <li><a href="https://danaco-nexus.pl/terms">Regulamin</a></li>
+        <li><a href="https://danaco-nexus.pl/privacy">Polityka prywatności</a></li>
         <li><a href="https://danaco-nexus.pl/cookies">Pliki cookie</a></li>
       </ul></nav>
     </div>

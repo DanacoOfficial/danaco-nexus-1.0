@@ -14,7 +14,7 @@ from nexus_accounts import browser_sessions as sesje_przegladarki
 from nexus_accounts import security_log as dziennik_bezpieczenstwa
 from nexus_accounts.api.auth import token_hash
 from nexus_home.config import Settings
-from nexus_home.models.konta import PortalUser
+from nexus_home.models.accounts import PortalUser
 
 router = APIRouter(prefix="/api/konto", tags=["konto"])
 

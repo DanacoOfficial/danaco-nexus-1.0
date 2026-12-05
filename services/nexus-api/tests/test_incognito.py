@@ -15,8 +15,8 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
-from home_atrapa import AtrapaHome
-from sesja_pomoc import zaloguj
+from home_mock import AtrapaHome
+from session_help import zaloguj
 from sqlalchemy import update
 from test_api import _reset_postgres
 from test_nexus_one import HEADERS, WYSTAWCA, _baza, _bearer

@@ -24,7 +24,7 @@ Projektanci interfejsu i dewelopersi WebUI.
 | Plik/katalog     | Rola                                                                                                                                                          | Kto tworzy | Trwały |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ------ |
 | `README.md`      | ten wykaz                                                                                                                                                     | człowiek   | tak    |
-| `design-system/` | zasady, tokeny, kolor, typografia, układ, ruch, komponenty, dostępność, marka i testy ([System projektowy Nexus One — dokumentacja](design-system/README.md)) | człowiek   | tak    |
+| `design-system/` | zasady, tokeny, kolor, typografia, układ, ruch, komponenty, dostępność, marka i testy ([System projektowy Nexus One — dokumentacja](guide.md)) | człowiek   | tak    |
 
 ## Sprzątanie
 

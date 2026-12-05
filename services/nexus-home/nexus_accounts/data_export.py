@@ -23,9 +23,9 @@ from nexus_accounts import sso
 from nexus_accounts.two_factor import services as dwuetapowe
 from nexus_home import account_events
 from nexus_home.db import Database, utcnow
-from nexus_home.models.konta import PortalSession, PortalUser
+from nexus_home.models.accounts import PortalSession, PortalUser
+from nexus_home.models.consents import PortalZgoda
 from nexus_home.models.oidc import OidcUrzadzenie
-from nexus_home.models.zgody import PortalZgoda
 
 #: Ile ostatnich wpisów dziennika bezpieczeństwa trafia do eksportu.
 WPISOW_DZIENNIKA = 1000

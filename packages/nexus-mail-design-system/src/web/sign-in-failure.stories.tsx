@@ -25,7 +25,7 @@ export const WithRegistration: Story = {
     registration: {
       text: 'Nie masz konta Nexus?',
       linkLabel: 'Załóż konto w Nexus Home',
-      href: 'https://danaco-nexus.pl/zaloz-konto',
+      href: 'https://danaco-nexus.pl/create-account',
     },
   },
 };

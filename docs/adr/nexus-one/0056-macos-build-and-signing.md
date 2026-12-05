@@ -21,9 +21,9 @@
 | **Odbiorcy** | właściciel produktu · wydawca przeglądarki |
 | **Przeznaczenie** | Opisuje stan przygotowania wydania macOS, warianty budowy z rekomendacją i listę tego, czego nie sprawdzono. |
 | **Zakres** | stan repozytorium, warianty budowy, aktualizacje na macOS, lista niesprawdzonych elementów |
-| **Poza zakresem** | platformy pierwszego wydania — [Decyzje właściciela z 30.09.2026](0040-owner-decisions-2026-09-30.md); formaty — [Platformy i formaty pierwszego wydania](0057-first-release-platforms.md) |
+| **Poza zakresem** | platformy pierwszego wydania — [Decyzje właściciela z 30.09.2026](0040-owner-decisions.md); formaty — [Platformy i formaty pierwszego wydania](0057-first-release-platforms.md) |
 | **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
-| **Dokumenty powiązane** | [Decyzje właściciela z 30.09.2026](0040-owner-decisions-2026-09-30.md) · [Nexus Updater](0007-updater.md) · [Dostęp do modułów panelu bocznego z menu i klawiatury](0038-sidebar-module-access.md) · Blokady |
+| **Dokumenty powiązane** | [Decyzje właściciela z 30.09.2026](0040-owner-decisions.md) · [Nexus Updater](0007-updater.md) · [Dostęp do modułów panelu bocznego z menu i klawiatury](0038-sidebar-module-access.md) · Blokady |
 | **Źródła normatywne** | `przegladarka/build/args/mac-arm64.gn` · `przegladarka/build/args/mac-x64.gn` · `przegladarka/build/args/mac.gni` · `przegladarka/patches/210-mac-bundle.patch` · `przegladarka/scripts/package-macos.sh` |
 | **Zasada nadrzędna** | Sposób budowy macOS wymaga decyzji właściciela i zasobów zewnętrznych: sprzętu albo runnera macOS i konta Apple Developer. |
 
@@ -43,10 +43,10 @@
 
 ## 1. Kontekst
 
-[Decyzje właściciela z 30.09.2026](0040-owner-decisions-2026-09-30.md) wymieniają macOS wśród platform pierwszego wydania i zostawiają
+[Decyzje właściciela z 30.09.2026](0040-owner-decisions.md) wymieniają macOS wśród platform pierwszego wydania i zostawiają
 sposób budowy do ustalenia. Chromium nie ma oficjalnej budowy macOS z Linuksa: potrzebuje Xcode z SDK macOS (wersja z
 `build/mac_toolchain.py`, obecnie SDK 26.5 z Xcode 26.6), a pliki wynikowe i podpis Apple wymagają narzędzi tego systemu. Serwer
-`danaco-nexus` nie ma strefy macOS, a `rcodesign` podpisuje i notaryzuje z Linuksa, ale nie zbuduje przeglądarki.
+serwer produkcyjny nie ma strefy macOS, a `rcodesign` podpisuje i notaryzuje z Linuksa, ale nie zbuduje przeglądarki.
 
 ---
 
@@ -59,7 +59,7 @@ sposób budowy do ustalenia. Chromium nie ma oficjalnej budowy macOS z Linuksa: 
 | Łatka `210-mac-bundle.patch` | klucze Keystone w `Info.plist` (`KSProductID` równy identyfikatorowi pakietu) dla każdej budowy z `enable_updater`, bez dawnego adresu Google (`KSUpdateURL`), oraz schemat `nexus://` w `CFBundleURLTypes`; obszar `chrome/BUILD.gn` przeszedł z łatki 010 do 210 |
 | Pakowanie | `scripts/package-macos.sh <wariant>` na Macu: podpis Developer ID, notaryzacja i `.dmg` potokiem Chromium (`chrome/installer/mac/sign_chrome.py`, który z `BRANDING` i `VERSION` bierze produkt, identyfikator pakietu i wersję oraz podpisuje pomocnicze aplikacje z ich uprawnieniami); sekrety to pliki `apple-developer-id.p12`, `apple-developer-id-haslo`, `apple-notary.p8` i `apple-notary.env` w katalogu sekretów serwera albo ścieżki ze zmiennych `NEXUS_ONE_APPLE_*`; bez certyfikatu podpis jest ad hoc (tylko ten Mac), a `--require-signature` kończy się kodem 3 |
 | Skrypty budowy | `sync.sh`, `build.sh` i `apply-patches.sh` działają też na macOS (`getconf`, bez `ionice` i `install -D`); zmienne `NEXUS_CACHE_ROOT`, `DEPOT_TOOLS_DIR` i `CHROMIUM_SRC_PARENT` wskazują katalogi Maca; `export-patches.sh` wymaga bash 4 (Homebrew), bo systemowy bash 3.2 nie ma `mapfile` |
-| Łatki na Chromium 157 | łatka `090` przeniesiona na 157.0.8103.78, `210` nakłada się bez zmian; `apply-patches.sh` na drzewie 157 kod 0 (22 z 22), niepotwierdzone budową ([Raport konfliktów Chromium 157.0.8103.78](../../architecture/nexus-one/docs/wydania/chromium-157.0.8103.78-konflikty.md)) |
+| Łatki na Chromium 157 | łatka `090` przeniesiona na 157.0.8103.78, `210` nakłada się bez zmian; `apply-patches.sh` na drzewie 157 kod 0 (22 z 22), niepotwierdzone budową ([Raport konfliktów Chromium 157.0.8103.78](../../architecture/nexus-one/releases/chromium-157.0.8103.78-conflicts.md)) |
 
 ---
 

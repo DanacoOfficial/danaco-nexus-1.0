@@ -21,7 +21,7 @@ from pathlib import Path
 
 import httpx
 import pytest
-from nexus_home import dostep
+from nexus_home import access as dostep
 
 from conftest import KLUCZ_APLIKACJI, SPECYFIKACJA
 

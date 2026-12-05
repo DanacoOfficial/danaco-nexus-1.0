@@ -25,15 +25,15 @@ from nexus_accounts.two_factor import services as dwuetapowe
 from nexus_home import account_events
 from nexus_home.config import Settings
 from nexus_home.db import Database, utcnow
-from nexus_home.models.konta import PortalUser
+from nexus_home.models.accounts import PortalUser
 from nexus_home.models.sso import PowiazanieSso
 
 router = APIRouter(prefix="/api/konto/sso", tags=["sso"])
 
 BEZ_PAMIECI = {"Cache-Control": "no-store"}
-STRONA_LOGOWANIA = "/zaloguj"
-STRONA_REJESTRACJI = "/zaloz-konto"
-STRONA_KONTA = "/konto"
+STRONA_LOGOWANIA = "/login"
+STRONA_REJESTRACJI = "/create-account"
+STRONA_KONTA = "/account"
 SCIEZKA_CIASTECZKA = "/api/konto/sso"
 
 

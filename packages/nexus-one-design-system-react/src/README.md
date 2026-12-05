@@ -26,10 +26,10 @@ Portale i testy wizualne.
 | `README.md`      | ten wykaz                                                              | człowiek   | tak    |
 | `index.ts`       | eksport pakietu                                                        | człowiek   | tak    |
 | `Button.tsx`     | przycisk i przycisk ikonowy                                            | człowiek   | tak    |
-| `Fields.tsx`     | pole tekstowe, lista wyboru, pole wyboru, przełącznik                  | człowiek   | tak    |
+| `fields.tsx`     | pole tekstowe, lista wyboru, pole wyboru, przełącznik                  | człowiek   | tak    |
 | `Navigation.tsx` | menu i zakładki                                                        | człowiek   | tak    |
-| `Overlays.tsx`   | dialog, podpowiedź, toast                                              | człowiek   | tak    |
-| `Display.tsx`    | karta, znacznik, awatar, alert, pusty stan, wskaźnik ładowania, postęp | człowiek   | tak    |
+| `overlays.tsx`   | dialog, podpowiedź, toast                                              | człowiek   | tak    |
+| `display.tsx`    | karta, znacznik, awatar, alert, pusty stan, wskaźnik ładowania, postęp | człowiek   | tak    |
 
 ## Sprzątanie
 

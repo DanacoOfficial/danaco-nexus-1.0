@@ -42,7 +42,7 @@
 ## 1. Kontekst
 
 Asystent, pliki i konto są usługami Danaco Nexus ([Nexus One jako część pakietu połączonych aplikacji Nexus](0043-connected-nexus-suite.md)).
-Kontrakt Nexusa (`docs/integracje/nexus-one.md`) opisuje przeglądarkę jako publicznego klienta OIDC `nexus-one-desktop`
+Kontrakt Nexusa (`docs/integrations/nexus-one.md`) opisuje przeglądarkę jako publicznego klienta OIDC `nexus-one-desktop`
 (PKCE S256, powrót `<wystawca>/oauth/nexus-one/callback`, rotacja tokenu odświeżania, zasoby `nexus-api` i `nexus-one-sync`).
 API Nexusa jest przeznaczone dla klientów natywnych: nie odpowiada na zapytania wstępne CORS, a na stagingu zapytanie
 wstępne (bez nagłówka `Authorization`) zatrzymuje hasło Basic (`OPTIONS /api/conversations` kończył się kodem 401). Dotychczas

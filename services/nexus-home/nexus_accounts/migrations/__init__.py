@@ -19,7 +19,7 @@ from nexus_home.migrations import SchematNieaktualny, WynikMigracji
 KATALOG = Path(__file__).resolve().parent
 #: Blokada doradcza PostgreSQL migracji programu kont (inna niż migracji Nexus Home).
 BLOKADA_MIGRACJI_ID = 7_314_228
-POLECENIE_MIGRACJI = "deploy/nexus-accounts-cli.sh <etap> schemat --migruj"
+POLECENIE_MIGRACJI = "tools/nexus-home/nexus-accounts-cli.sh <etap> schemat --migruj"
 
 __all__ = ["SchematNieaktualny", "WynikMigracji"]
 

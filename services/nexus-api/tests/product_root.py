@@ -15,7 +15,7 @@ SEGMENTS = {
     "android": "apps/nexus-android",
     "extension": "apps/nexus-extension",
     "design-tokens": "packages/nexus-design-tokens",
-    "deploy": "deploy/nexus",
+    "deploy": "tools/nexus",
     "dokumentacja": "docs/architecture/nexus",
     "marka": "design/brand/nexus",
     "narzedzia": "tools/nexus",

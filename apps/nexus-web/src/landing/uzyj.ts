@@ -2,13 +2,13 @@
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 // Pomocniczy zaczep strony produktu: tło sekcji z pakietu grafik.
-// Widoczność w polu widzenia prowadzi jeden zaczep warstwy ruchu — `useWidocznosc` z `src/ruch`.
+// Widoczność w polu widzenia prowadzi jeden zaczep warstwy ruchu — `useWidocznosc` z `src/motion`.
 
 import { type CSSProperties } from "react";
-import { useRenderZPrerenderu } from "../prerender/kontekst";
-import { WEJSCIE_LOGOWANIA, wejscieDoAplikacji } from "../sladLogowania";
+import { useRenderZPrerenderu } from "../prerender/context";
+import { WEJSCIE_LOGOWANIA, wejscieDoAplikacji } from "../trace-login";
 
-/** Tło sekcji z `landing/tla/grafiki` — AVIF, a gdy go nie ma, WebP. */
+/** Tło sekcji z `landing/backgrounds/grafiki` — AVIF, a gdy go nie ma, WebP. */
 export function tlo(nazwa: string, krycie = 0.55): CSSProperties {
   return {
     "--tlo": `image-set(url("/tla/${nazwa}.avif") type("image/avif"), url("/tla/${nazwa}.webp") type("image/webp"))`,
@@ -32,7 +32,7 @@ export function useTlo(nazwa: string, krycie = 0.55): CSSProperties | undefined 
  * szerokość jednej sekcji to rozjazd widoczny od pierwszego spojrzenia. Margines rośnie ze
  * szerokością okna, żeby na laptopie treść nie kleiła się do krawędzi.
  */
-export { PASMO } from "../ui/pasmo";
+export { PASMO } from "../ui/band";
 
 /**
  * Wejście do aplikacji ze strony produktu. Ślad logowania leży w pamięci przeglądarki, więc

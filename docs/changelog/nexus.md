@@ -207,20 +207,20 @@ Wydanie `2026-10-14_1945_nr-14`, rewizja `a6585df74`; poprzednie wydanie: nr-11.
 - **Migawki sesji CLI:** `NEXUS_MIGAWKI_SESJI` domyślnie włączone przy `NEXUS_STORAGE_BACKEND=s3`;
   usuwane z rozmową, kontem i danymi ponad plan.
 - **Jeden asystent na użytkownika:** Nexus, Nexus One i Nexus Mail dzielą pamięć i kontekst per `sub`;
-  test współdzielenia i izolacji, opis w architekturze i `integracje/nexus-one.md`.
+  test współdzielenia i izolacji, opis w architekturze i `integrations/nexus-one.md`.
 
 ### Izolacja narzędzi, bez szyfrowania dysku, dokumentacja (12.10.2026)
 
 - **Izolacja narzędzi domyślnie włączona:** `NEXUS_NARZEDZIA_IZOLACJA` ma domyślnie wartość `wlaczona`.
   Bez działającego `bwrap` narzędzie nie uruchamia programu i zgłasza czytelny błąd (izolacja nie wyłącza się po
   cichu). Nowa kontrola `izolacja narzędzi` w `nexus-cli doctor`. Potwierdzenie na przedsionku przed produkcją i lista
-  programów do sprawdzenia: `dokumentacja/eksploatacja/IZOLACJA-NARZEDZI.md`.
+  programów do sprawdzenia: `dokumentacja/operations/ISOLATION-TOOLS.md`.
 - **Bez szyfrowania dysku:** usunięta kontrola `szyfrowanie dysku` i ustawienie
   `NEXUS_SZYFROWANIE_DYSKU_WYMAGANE`; architektura, roadmapa i backlog zapisują decyzję.
 - **Godziny dostępu dziecka:** `rodziny_zasady_dzieci.godziny_dostepu` (rewizja `0010`), pole
   `godziny_dostepu` w ustawieniach dziecka (punkt dla panelu Home) i `access_windows` w `zasady-profilu` dla `kind:
   "family"` (kształt z ADR-0060 Nexus One). Panel rodziny jest w Nexus Home; kontrakt dla niego w
-  `dokumentacja/integracje/nexus-one.md`.
+  `dokumentacja/integrations/nexus-one.md`.
 - **Dokumentacja:** README katalogów według standardu (Cel, Kto korzysta, Wykaz, Sprzątanie), usunięte
   dokumenty nieaktualne (projekt dokumentów prawnych 1.4, rozdział witryny, otwarta decyzja o nazwach skrzynek,
   szkice stron zaufania), pulpit lejka i raport marży oznaczone jako historyczne (raport marży prowadzi Nexus Home),
@@ -248,7 +248,7 @@ Wydanie `2026-10-14_1945_nr-14`, rewizja `a6585df74`; poprzednie wydanie: nr-11.
 - **Zdarzenia Home:** `POST /api/wewnetrzne/zdarzenia-konta` (nagłówek `X-Nexus-Sekret` z osobnego pliku `NEXUS_HOME_ZDARZENIA_SEKRET_FILE`, nie ze wspólnego sekretu punktów rodzin i organizacji; umowa kont).
   `konto_usuniete` usuwa natychmiast wszystkie dane konta razem z wpisami jego dziennika audytowego;
   `dane_ponad_plan_do_usuniecia` usuwa dane funkcji płatnych ponad plan bezpłatny (rozmowy asystenta, zadania, baza
-  wiedzy, pliki ponad przydział), konto zostaje. Opis: `dokumentacja/integracje/nexus-home-zdarzenia-konta.md`.
+  wiedzy, pliki ponad przydział), konto zostaje. Opis: `dokumentacja/integrations/nexus-home-events-accounts.md`.
 - **Dziennik audytowy:** rewizja `0008` zmienia funkcję wyzwalacza `audit_log_bez_zmian`: `DELETE` wiersza jest
   dopuszczony tylko dla konta ustawionego w transakcji usuwania (`audyt.usun_wpisy_konta`); `UPDATE` i każde inne
   usunięcie nadal są odrzucane. Zamyka decyzję otwartą o retencji `audit_log` przy usunięciu konta.
@@ -260,7 +260,7 @@ Wydanie `2026-10-14_1945_nr-14`, rewizja `a6585df74`; poprzednie wydanie: nr-11.
   `business` z zasadami organizacji albo `family` z zasadami złożonymi z ustawień rodzica (blokada stron albo
   lista dozwolonych, bezpieczne wyszukiwanie, blokada incognito). Organizacja ma pierwszeństwo przed rodziną;
   dziecko pod nadzorem nie zakłada organizacji i do niej nie dołącza.
-- **Model danych** (`models/rodziny_organizacje.py`, `rodziny_organizacje/`): rodziny z rodzicami i dziećmi,
+- **Model danych** (`models/families_organizations.py`, `rodziny_organizacje/`): rodziny z rodzicami i dziećmi,
   organizacje z administratorami i członkami, zaproszenia jednorazowym kodem (w bazie tylko skrót), dziennik zmian.
   Nowe tabele zakłada rewizja `0004`; usunięcie konta usuwa członkostwa i wpisy dziennika.
 - **Katalog zasad** `GET /api/nexus-one/katalog-zasad` (publiczny) — zasady Chromium ustawiane przez organizację;
@@ -282,7 +282,7 @@ Wydanie `2026-10-14_1945_nr-14`, rewizja `a6585df74`; poprzednie wydanie: nr-11.
 - **Narzędzia**: programy zewnętrzne z `run_command` idą przez `prlimit` (czas procesora, plik, deskryptory,
   opcjonalnie pamięć), a po `NEXUS_NARZEDZIA_IZOLACJA=wlaczona` — przez `bwrap` z dostępem tylko do łańcucha
   narzędzi, katalogu przebiegu i plików z argumentów (domyślnie wyłączone).
-- **Szyfrowanie w spoczynku**: propozycja (wolumen dm-crypt) do decyzji właściciela w `ARCHITEKTURA-DOCELOWA.md`, sekcja „Szyfrowanie danych w spoczynku”; kontrola
+- **Szyfrowanie w spoczynku**: propozycja (wolumen dm-crypt) do decyzji właściciela w `architecture-target.md`, sekcja „Szyfrowanie danych w spoczynku”; kontrola
   `szyfrowanie dysku` w `nexus-cli doctor`. Wolumenu nie założono — to operacja na serwerze.
 - **Skany**: Semgrep (Python), Bandit, OSV-Scanner i Gitleaks bez znalezisk wymagających zmiany logiki; wyciszenia
   z uzasadnieniem (`# nosec`) przy szablonie tekstowym wiadomości, wykazie tabel i stałym adresie arXiv; katalog
@@ -298,12 +298,12 @@ Wydanie `2026-10-14_1945_nr-14`, rewizja `a6585df74`; poprzednie wydanie: nr-11.
   `NEXUS_KLUCZE_OSTRZEGAJ=1` (domyślnie) nie dostają 401 ani 403, tylko wpis `klucz_ostrzezenie` w audycie (najwyżej
   raz na godzinę dla klucza i przedmiotu), a narzędzia agenta tych kluczy nie są ograniczane; nowe klucze podlegają
   regułom od razu. `NEXUS_KLUCZE_OSTRZEGAJ=0` włącza egzekwowanie.
-- **Licznik prób w Valkey:** formularz kontaktowy liczy nieudane próby w Valkey (`nexus/licznik_prob.py`), a bez Valkey
+- **Licznik prób w Valkey:** formularz kontaktowy liczy nieudane próby w Valkey (`nexus/counter_attempts.py`), a bez Valkey
   — w pamięci procesu (rezerwa).
 - **Narzędzia agenta w zakresie klucza:** przebieg zlecony kluczem urządzenia dostaje tylko narzędzia z zakresów tego
   klucza (`runs.zakresy_klucza`, `NEXUS_ZAKRESY_KLUCZA` serwera MCP, `api/zakresy.narzedzie_dozwolone`).
 - **Wylogowanie jednokrotne z Home:** odbiorca back-channel logout `POST /api/auth/home/wylogowanie-zaplecza`
-  (`home/wylogowanie.py`): podpis, wymagane `exp`, `iat` w oknie dwóch godzin, `jti` jednorazowe, koniec sesji po `sid`
+  (`home/logout.py`): podpis, wymagane `exp`, `iat` w oknie dwóch godzin, `jti` jednorazowe, koniec sesji po `sid`
   albo `sub`.
 - **Dziennik audytowy:** los wpisów po usunięciu konta rozstrzyga usunięcie konta (patrz „Konta, skrzynki i dane po przeniesieniu kont do Nexus Home” niżej); retencji czasowej
   dziennika nie ma.
@@ -345,11 +345,11 @@ Wydanie `2026-10-14_1945_nr-14`, rewizja `a6585df74`; poprzednie wydanie: nr-11.
   z pliku konfiguracji).
 - **Przenikanie z Nexus One**: formularz nowego wydarzenia z adresu (`/m/kalendarz?nowe=1&tytul=&opis=`), odnośnik
   „Otwórz w Nexus One” (`GET /api/urzadzenia/nexus-one`), `POST /api/nexus-one/kalendarz/wydarzenia`.
-- **Dokumentacja**: listy kontrolne sprawdzenia na Windows i na telefonie; wykaz `marka/README.md`.
+- **Dokumentacja**: listy kontrolne sprawdzenia na Windows i na telefonie; wykaz `brand/README.md`.
 
 ### Fundament: migracje, procesy pomocnicze, obserwowalność (11.10.2026)
 
-- **Migracje Alembic**: schemat zakładają i zmieniają rewizje w `backend/nexus/migracje`
+- **Migracje Alembic**: schemat zakładają i zmieniają rewizje w `backend/nexus/migrations`
   (`0001` schemat początkowy, idempotentny wobec baz sprzed migracji; `0002` tabela `module_jobs`
   i `runs.utrata_sesji`). API, proces roboczy, CLI i `doctor` nie zmieniają już schematu — sprawdzają
   rewizję i przy rozbieżności kończą się czytelnym błędem. Polecenie: `nexus-cli schemat --migruj|--stan|--sql`.
@@ -357,9 +357,9 @@ Wydanie `2026-10-14_1945_nr-14`, rewizja `a6585df74`; poprzednie wydanie: nr-11.
   i instalacji (`deploy/instalacja.sh`). Usunięto ręczne listy `COLUMNS` z modeli.
 - **Zadania modułów twórczych w bazie**: tabela `module_jobs` zastępuje słownik w pamięci procesu API
   (kolejka z `FOR UPDATE SKIP LOCKED`, sygnał życia, wznowienie porzuconych, rezerwacja kredytów pod
-  blokadą konta). Wykonuje je nowy proces `media` (`proces_media.py`, szablon jednostki w `platforma/jednostki/szablony`).
-- **Proces powiadomień**: nasłuch Valkey wyniesiony z API do `proces_powiadomien.py`; działa jedna instancja
-  naraz (dzierżawa przez blokadę doradczą PostgreSQL, `dzierzawa.py`).
+  blokadą konta). Wykonuje je nowy proces `media` (`process_media.py`, szablon jednostki w `platforma/jednostki/szablony`).
+- **Proces powiadomień**: nasłuch Valkey wyniesiony z API do `process_notifications.py`; działa jedna instancja
+  naraz (dzierżawa przez blokadę doradczą PostgreSQL, `lease.py`).
 - **Obserwowalność**: dzienniki JSON z kontekstem (`run_id`, `conversation_id`, `device_id`, `request_id`,
   `trace_id`) przenoszonym także do serwera MCP narzędzi; `GET /api/ready`; metryki Prometheus na
   osobnych portach wewnętrznych (`/metrics`), metryki narzędzi i licznik utraty sesji CLI; ślady
@@ -418,10 +418,10 @@ Wydanie `2026-10-14_1945_nr-14`, rewizja `a6585df74`; poprzednie wydanie: nr-11.
 - 2026-10-14 · Nexus: testy zbierane tak samo w każdym procesie pytest-xdist; ruff czysty · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `c3f08c522`
 - 2026-10-14 · Nexus: krok „sekrety” bramki uwzględnia wyjątki gitleaks całego monorepo · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `96c4acb43`
 - 2026-10-14 · P10.2–P10.4: nazwy kont, jednostek i ścieżek sekretów, zmiennych DANACO_* (łatki 14.10) · `41c21f5ec`
-- 2026-10-14 · P11.15 C3: klienci.sh i testy wydań Nexusa na monorepo · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `745dbc99a`
+- 2026-10-14 · P11.15 C3: clients.sh i testy wydań Nexusa na monorepo · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `745dbc99a`
 - 2026-10-14 · P11.15 C3: skrypty wydań na monorepo (bez siblingów i git subtree pull) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `d39142b8f`
 - 2026-10-14 · P11.15: zmiany robocze P10.2 z siblingów i drzewa main (nazwy plików sekretów EN, konto danaco-mail) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `f6b6879e3`
-- 2026-10-14 · P11.15 (S-6 B): dowiązanie etapu current w kodzie układu (nexus/uklad.py, deploy/layout.sh, nexus-home-cli.sh, zapisz-poczte.sh) i testach · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `a8ebab91a`
+- 2026-10-14 · P11.15 (S-6 B): dowiązanie etapu current w kodzie układu (nexus/layout.py, deploy/layout.sh, nexus-home-cli.sh, zapisz-poczte.sh) i testach · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `a8ebab91a`
 - 2026-10-14 · P11.15 (S-6 B): dowiązanie etapu programu app → current (mapa p11-c/mapa-app-current-nexus.tsv: 52 wiersze, 23 pliki; deploy/server-release/layout.sh nazwa_dowiazania) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `bec20bc21`
 - 2026-10-14 · P11.15: nazwy W-I nałożone na treść siblingów (mapa p11-c/mapa-w-i-nexus-1.0.tsv: 47 wierszy, 29 plików) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `e6aee33a8`
 - 2026-10-14 · Nexus 1.0: gniazdo brokera maszyn /run/danaco-vm-broker/api.sock (P9, W1) · `576c09d10`
@@ -564,9 +564,9 @@ Wydanie `2026-10-10_2338_nr-10`, rewizja `e8d991e6c`; poprzednie wydanie: nr-8.
   pokazuje listę z postępem i anuluje; wynik trafia do `renders/render-<id>/` projektu. Konto usługi jest
   wspólne dla klientów, więc zgłoszenia znaczy plik `renders/.zlecenia/<id>` w projekcie: lista i anulowanie
   obejmują tylko rendery projektu klienta, limit to dwa rendery w toku na projekt.
-- **Podgląd na żywo w interfejsie**: `api/modules/studio_podglad.py` (lista piaskownic konta, hasło VNC,
+- **Podgląd na żywo w interfejsie**: `api/modules/studio_preview.py` (lista piaskownic konta, hasło VNC,
   WebSocket przekazujący noVNC; tożsamość zadania składa serwer z konta z sesji logowania, kontrola `Origin`,
-  sesji i istnienia piaskownicy co 20 s) oraz panel „Studio” (`components/studio-podglad`, przycisk
+  sesji i istnienia piaskownicy co 20 s) oraz panel „Studio” (`components/studio-preview`, przycisk
   „Pokaż ekran studia” w kroku narzędzia). Nowe zależności: `websockets` (backend, już w locku jako zależność
   uvicorn) i `@novnc/novnc` 1.7.0 (frontend, MPL-2.0).
 - **Dostęp pośrednika do projektów klientów**: `deploy/studio-projektowe-dostep.sh <NEXUS_UZYTKOWNICY_DIR>`
@@ -771,7 +771,7 @@ Wydanie `20261006-185828-b19fccaa`, rewizja `b19fccaaf`; poprzednie wydanie: 202
 
 ### Konfiguracja Claude Code CLI agenta (plan naprawczy, część G; 02.10.2026)
 
-- **Polecenia „/”**: lista dozwolonych w runnerze (`agent/polecenia.py`) zamiast przepuszczania
+- **Polecenia „/”**: lista dozwolonych w runnerze (`agent/commands.py`) zamiast przepuszczania
   wszystkiego — `/config`, `/model`, `/effort`, `/mcp`, `/heapdump` i inne zmieniające konfigurację
   albo konto silnika nie trafiają do CLI; skille pracy (`/simplify`, `/code-review`, `/security-review`,
   `/verify`, `/run`, `/init` w sesji Kod, `/compact`, `/goal`, `/recap`) działają; `/context`, `/usage`,
@@ -788,7 +788,7 @@ Wydanie `20261006-185828-b19fccaa`, rewizja `b19fccaaf`; poprzednie wydanie: 202
   `Agent(model:*)`/`Agent(isolation:*)`, pamięć automatyczna wyłączona, TTL cache 1 h.
 - **Tryb uprawnień jawny** (`dontAsk`, w Kod `acceptEdits`), effort według trybu, `--max-turns`,
   bez zdublowanego `--add-dir`; sesja Kod: zgoda na polecenia Bash z hooka `PreToolUse`
-  (`deploy/claude/hooki/zgoda_bash.py`) zamiast szerokiej reguły.
+  (`deploy/claude/hooks/consent_bash.py`) zamiast szerokiej reguły.
 - **Wbudowani agenci CLI wyłączeni** (`CLAUDE_AGENT_SDK_DISABLE_BUILTIN_AGENTS`), twardy limit
   równoległych podagentów i głębokości.
 - **Izolacja kont**: `CLAUDE_CONFIG_DIR` i `CLAUDE_CODE_PROJECT_DIR_NAME` na konto Nexusa; piaskownica
@@ -933,11 +933,11 @@ Wydanie `20261001-124942-6b56faec`, rewizja `6b56faeca`; poprzednie wydanie: 202
 - **Dostawca OIDC** (`/.well-known/openid-configuration`, `/.well-known/jwks.json`, `/oauth/*`): kod z PKCE,
   rotacja refresh tokenów z wykrywaniem ponownego użycia, `revoke` i `end-session`; zakres i `resource`
   sprawdzane przed zużyciem kodu albo refresh tokenu; klient publiczny z niepustym sekretem dostaje 401.
-  Klucze podpisu: `deploy/nexus-cli.sh oidc-klucze`. Szczegóły: `docs/architektura/NEXUS-ONE-OIDC.md`.
+  Klucze podpisu: `deploy/nexus-cli.sh oidc-klucze`. Szczegóły: `docs/architecture/NEXUS-ONE-OIDC.md`.
 - **API Nexus One** (Bearer): `uprawnienia`, rozmowy i SSE, `/api/cloud/*`, `chmura/dostep` (hasło aplikacji
   Nextcloud urządzenia, usuwane przy wylogowaniu i cofnięciu), `zasady-profilu`, `kalendarz/nastepne`
   (zakres `nexus.calendar`). Konto bez aktywnego planu płatnego dostaje 402 `wymagana_usluga_nexus`.
-  Kontrakt: `docs/integracje/nexus-one.md`.
+  Kontrakt: `docs/integrations/nexus-one.md`.
 - **Chmura testowa przedsionka**: osobny Nextcloud pod `https://test.danaco-nexus.pl/chmura`
   (`deploy/chmura/staging.sh`); Caddy w repozytorium zgodny z bramą.
 - **Zaległości**: `nexus-cli konto-testowe --plan` zakłada aktywną subskrypcję planu; przycisk „Zobacz plany”
@@ -952,7 +952,7 @@ Wydanie `20261001-124942-6b56faec`, rewizja `6b56faeca`; poprzednie wydanie: 202
   `conversations.incognito`. Przełącznik i pasek „Incognito” w aplikacji.
 - **Link z prawem edycji pliku** (`allow_edit` w `/api/cloud/udostepnienia`): Nextcloud 3 dla pliku, 15 dla folderu;
   zapis nowej wersji przez publiczny WebDAV, wybór „Tylko podgląd / Może edytować” w module Chmura.
-  Kontrakt: `docs/integracje/nexus-one.md`, sekcja „Punkty dla przeglądarki”.
+  Kontrakt: `docs/integrations/nexus-one.md`, sekcja „Punkty dla przeglądarki”.
 
 ### Serwer, dane i brama (naprawy po audycie, tor serwerowy)
 
@@ -965,7 +965,7 @@ Wydanie `20261001-124942-6b56faec`, rewizja `6b56faeca`; poprzednie wydanie: 202
 - **Przedsionek:** oddzielenie od produkcji — konto, rola bazy, własny Valkey, token Qdranta; za przełącznikami.
 - **DNS:** gotowe rekordy CAA i harmonogram egzekwowania DMARC/MTA-STS; warianty dla nexus.mail.pl.
 - **Programy agenta:** sumy SHA-256 w rejestrze i kontrola „sumy programów” (część w repozytorium).
-- **Porządki:** test pilnujący braku układu starego serwera; dokumentacja na układ ns341156.
+- **Porządki:** test pilnujący braku układu starego serwera; dokumentacja na układ serwera.
 
 ### Rejestr commitów (674)
 
@@ -985,7 +985,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   i „pliki konfiguracji” z runbookiem rotacji sekretów; przegląd sekretów w katalogu programów;
   archiwa poza repozytorium.
 
-## [2026-09-28] — wydanie 20260928-225754-d8c2131 i wcześniejsze wydania na ns341156
+## [2026-09-28] — wydanie 20260928-225754-d8c2131 i wcześniejsze wydania na serwerze
 
 ### Bezpieczeństwo
 
@@ -994,7 +994,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   ostrzeżenie i uruchamiał Claude Code CLI bez piaskownicy — agent każdego konta widział wtedy
   dysk serwera. Teraz, tak jak terminal modułu Kod, zadanie konta klienta kończy się od razu
   czytelną odmową, bez naliczenia kredytów; to samo przy wyłączniku `agent_piaskownica=false`,
-  który zostaje narzędziem diagnostyki właściciela instalacji. `test_piaskownica.py`
+  który zostaje narzędziem diagnostyki właściciela instalacji. `test_sandbox.py`
   z `NEXUS_WYMAGAJ_PIASKOWNICY=1` nie pomija się przy niedziałającym `bwrap`, tylko kończy błędem.
 - **Agent konta klienta nie sięga już do danych innych kont (24.09.2026).** Serwer narzędzi
   wystawia te same narzędzia każdemu kontu, a kilka z nich nie było zawężonych do konta,
@@ -1009,7 +1009,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   wysyłało tytuł rozmowy na urządzenia wszystkich kont, lista oczekujących maili i usunięć
   wydarzeń pokazywała propozycje wszystkich kont (z adresatami i treścią), a stan zadania
   modułu twórczego dało się odczytać po numerze z innego konta. W produkcji nie było ani
-  subskrypcji push, ani oczekujących działań. Pełny przegląd: `docs/zgodnosc/IZOLACJA-KONT.md`.
+  subskrypcji push, ani oczekujących działań. Pełny przegląd: `docs/compliance/ISOLATION-ACCOUNTS.md`.
 - **Cofnięcie klucza urządzenia wylogowuje okno aplikacji, a zmiana hasła — pozostałe okna.**
   Okno aplikacji na Androidzie i w Nexus Desktop ma własną sesję (do 30 dni), niezwiązaną
   z kluczem urządzenia: po „Cofnij” w module Sprzęt zgubiony telefon dalej pracował w oknie
@@ -1067,20 +1067,20 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   `site_kit_catalog` szuka po całej kolekcji szablonów (`szukaj_szablonu`, `tylko_gotowe`),
   a nie zwraca już jednej listy „kilkudziesięciu”. Instrukcja przestała kierować do Web Kitu jako
   pierwszej drogi: agent porównuje kandydatów i wybiera szablon, sekcje, bibliotekę albo własny
-  projekt. `nexus/biblioteki_serwera.py`.
+  projekt. `nexus/libraries_server.py`.
 - **Generator stron znika (28.09.2026, decyzja właściciela).** `site_from_kit` i `site_from_template`
   zniknęły. Agent sam wybiera szablon w kolekcji, ogląda go i układa stronę przez `run_program`
   z parametrem `strona`. Instrukcja mówi, jak złożyć stronę z gotowej witryny szablonu, ze źródeł
   albo z rdzenia Web Kitu. Moduł Strony nadal pozwala wskazać preset albo szablon, ale jako
   punkt wyjścia dla agenta, a nie polecenie dla narzędzia. Uwagi przed publikacją o zasobach
-  z cudzych serwerów przeszły do `nexus/tworczy/uwagi_witryny.py`.
+  z cudzych serwerów przeszły do `nexus/creative/notes_sites.py`.
 
 ### Dodano
 
 - **Korespondencja stała: 23 wiadomości e-mail w jednej oprawie (28.09.2026).** Wiadomości,
   które Nexus wysyła sam, mają szablony HTML i tekstowe (Jinja2, `multipart/alternative`,
   tryb jasny i ciemny, sygnet w nagłówku, dane spółki w stopce z `NEXUS_PORTAL_FIRMA_*`)
-  z generatora `tools/poczta/`. Poza czterema wiadomościami konta (teraz w nowej oprawie; zmiana
+  z generatora `tools/mail/`. Poza czterema wiadomościami konta (teraz w nowej oprawie; zmiana
   hasła w aplikacji też powiadamia) dochodzą: nowe logowanie z nieznanego urządzenia, okres
   próbny i jego koniec, zakup planu z rachunkiem, odnowienie, zapowiedź odnowienia planu rocznego,
   zmiana planu, rezygnacja i wznowienie, koniec planu, nieudana płatność i potwierdzenie 3-D
@@ -1110,7 +1110,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   bieżącym kroku (CLI w trybie `--input-format stream-json`), stoi w jego turze z oznaczeniem
   „przeczyta po bieżącym kroku” → „przeczytał”. Nieodebrana przed końcem pracy (koniec,
   zatrzymanie, restart) otwiera następne zadanie rozmowy — nie ginie. Wiadomość do zadania
-  w kolejce dołącza do jego treści. `backend/nexus/dopiski.py`, testy `test_dopiski.py`.
+  w kolejce dołącza do jego treści. `backend/nexus/annotations.py`, testy `test_annotations.py`.
 - **Rozmowa głosowa obok zajętej rozmowy.** Głos uruchomiony, gdy bieżąca rozmowa pracuje,
   rusza w nowej rozmowie (równoległe zadanie), zamiast czekać na koniec cudzej pracy.
 - **Wszystkie programy serwera w rozmowie (27.09.2026).** Na serwerze stoi ponad 500 programów,
@@ -1169,9 +1169,9 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   daje więcej miejsca (Pro i Grupa mają po 2 GB na osobę); wysyłka i import z chmury mówią
   tym samym zdaniem. Pasek przestrzeni w module Pliki liczy zajętość tak samo jak wysyłka —
   razem ze skrzynkami poczty.
-- **Animacje w kartach narzędzi.** Karta kroku odtwarzała nagrania `motion/stany/wideo` — plansze
+- **Animacje w kartach narzędzi.** Karta kroku odtwarzała nagrania `motion/states/wideo` — plansze
   specyfikacji z tytułem, podpisami i miniaturą okna — przycięte do paska 112 px. Teraz gra
-  kod referencyjny pakietu (`frontend/src/ruch/stany`, kopia 1:1 `motion/stany/kod`), wersja
+  kod referencyjny pakietu (`frontend/src/motion/states`, kopia 1:1 `motion/states/code`), wersja
   „duża” 160 px, tylko dla rodziny „praca agenta”. Nakładka upuszczania pliku dostała spinacz
   zamiast zmniejszonej planszy.
 - **Rysunki `design_vector` bez fałszywych odmów.** Walidator odrzucał poprawne SVG:
@@ -1259,7 +1259,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   źródłowych na starcie i sprawdza ją ponownie przed skopiowaniem artefaktu; różnica
   przerywa budowę z komunikatem zamiast wydawać niesprawdzony kod. Koszt: 16 ms na
   9 MB źródeł, dwa razy na bieg. Dwa pliki odtwarzane przez haki budowy
-  (`frontend/src/tokens.css`, `frontend/src/dane/narzedzia.ts`) są z pomiaru wyłączone.
+  (`frontend/src/tokens.css`, `frontend/src/data/tools.ts`) są z pomiaru wyłączone.
 
 - **Wydanie zabiera ze sobą źródła klientów.** Artefakt miał dotąd `frontend/dist` — kod
   zbudowany, bez map źródeł — i nie dawało się z niego odtworzyć tego, z czego powstał.
@@ -1410,7 +1410,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   i `:focus-within` — a kapsuły to zwykłe `<span>`, do których fokus nie wchodzi: myszą
   dało się pasek zatrzymać, klawiaturą nie było czym. Pasek ma teraz przycisk
   „Wstrzymaj / Wznów”. (Zatrzymanie poza polem widzenia działało już wcześniej — regułę
-  ma `ruch/wejscia.css`.)
+  ma `motion/inputs.css`.)
 
 - **Logotyp znikał w trybie wysokiego kontrastu.** Wariant logotypu dobiera motyw
   aplikacji, ale przy `forced-colors` barwy narzuca system: jasny napis lądował na białym
@@ -1478,7 +1478,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   zostaje nadpisana, a nie powielona, więc poprawiony plik wystarczy wczytać ponownie.
 
 - **Szkice pierwszych materiałów dokumentacji portalu
-  (`docs/portal/tresci-startowe/`).** Blog, centrum wiedzy i dokumentacja mają dziś zero
+  (`docs/portal/content-starter/`).** Blog, centrum wiedzy i dokumentacja mają dziś zero
   pozycji, więc odwiedzający trafia na puste sekcje. Pięć gotowych tekstów — pierwsze
   uruchomienie, jak zlecać zadania, ustawienia okna, pliki i chmura, mapa modułów —
   opisują wyłącznie zachowanie sprawdzone w działającym wydaniu. Wczytuje je polecenie
@@ -1587,7 +1587,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   przeglądarki ma dostęp do wszystkich adresów i na polecenie użytkownika odczytuje tytuł,
   adres i treść odwiedzanej strony (do 24 000 znaków), a przy włączonym ustawieniu także
   zrzut widocznej karty. W polityce prywatności rozszerzenie pada raz, przy kluczach
-  urządzeń — o czytaniu stron nie ma ani słowa. `docs/zgodnosc/README.md` ma teraz rozdz. 6.3
+  urządzeń — o czytaniu stron nie ma ani słowa. `docs/compliance/README.md` ma teraz rozdz. 6.3
   z gotowym wierszem tabeli i akapitem do wklejenia. Samej polityki nie zmieniam: dokument
   prawny zmienia właściciel.
 
@@ -1658,7 +1658,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   i WhatsApp nie uruchamiają skryptów — widzą wyłącznie HTML z serwera, więc każdy odsyłacz
   do cennika, funkcji czy wpisu bloga pokazywał ten sam tytuł i opis z `index.html`. Serwer
   podmienia teraz znaczniki w serwowanym dokumencie: adresy stałe z wykazu
-  (`backend/nexus/api/znaczniki.py`), a wpisy bloga, artykuły bazy wiedzy i dokumentację —
+  (`backend/nexus/api/markers.py`), a wpisy bloga, artykuły bazy wiedzy i dokumentację —
   z danych w bazie, razem z `og:image` i regułą `noindex` ze szkicu. Adresy aplikacji idą bez
   zmian, więc zachowują żądania warunkowe i nie kosztują ani jednego zapytania do bazy.
 - **Podpowiedź „Strona, która żyje”.** Pusty czat proponował osiem rezultatów, ale żaden nie
@@ -1765,7 +1765,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   (od 2 do 20), a 49 zł mnoży się przez tę liczbę — wcześniej była to cena całej grupy,
   czyli co innego, niż mówi cennik. Liczbę opłaconych miejsc zapisuje webhook i to ona,
   a nie limit z katalogu planów, rozstrzyga, ile osób zmieści się w grupie.
-  Testy: `backend/tests/test_grupy.py`, `frontend/src/platnosci/grupa.test.tsx`.
+  Testy: `backend/tests/test_grupy.py`, `frontend/src/payments/grupa.test.tsx`.
 - **Terminal modułu Kod: nazwa programu, limit tempa, wykaz właścicieli pod blokadą.**
   Trzy usterki zgłoszone przez parę wykonawców. (1) Wykaz dozwolonych programów sprawdzał samą
   nazwę pliku, więc `./git` z własnego projektu przechodził jako „git” — program podaje się
@@ -1783,7 +1783,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   z wykazu dodającego (`piaskownica.srodowisko`): do środka wchodzi `PATH`, `HOME`, język
   i katalog tymczasowy, a proces CLI dodatkowo własne zmienne `CLAUDE_*`, `MCP_*` i `GIT_*`.
   Żadnej zmiennej `NEXUS_*`. Wykaz jest dodający, nie odejmujący — nowa zmienna
-  konfiguracji nie przecieka sama z siebie. Testy: `backend/tests/test_piaskownica.py`
+  konfiguracji nie przecieka sama z siebie. Testy: `backend/tests/test_sandbox.py`
   (podstawiona zmienna z sekretem nie dociera do wnętrza).
   Usterkę zgłosiła para wykonawców z fali „dostępność, wydajność, bezpieczeństwo”.
 - **Agent nie widzi już plików serwera.** Instrukcja trybu Kod mówiła „nie wychodź poza
@@ -1795,7 +1795,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   przestrzeni po prostu nie ma, więc nie da się jej ani odczytać, ani wymienić.
   Serwer narzędzi MCP potrzebuje kodu Nexusa i bazy, więc został **poza** piaskownicą:
   CLI rozmawia z nim przez gniazdo w katalogu zadania (`nexus/agent/most_mcp.py`).
-  Testy: `backend/tests/test_piaskownica.py`.
+  Testy: `backend/tests/test_sandbox.py`.
 - **Agent dostał przeglądarkę.** Miał wyszukiwarkę, odczyt strony po HTTP i jednorazowy
   zrzut — czyli wszystko, co zaczyna się od kliknięcia, było dla niego zamknięte: zakładka,
   rozwijana lista, wyszukiwarka wewnątrz serwisu, formularz, strona doczytywana skryptem.
@@ -1859,7 +1859,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   i kreska; czytnik ekranu dostaje go przez `aria-label` grupy.
 - **Wejście na konto próbne ma to samo domknięcie co logowanie.** Pasek postępu znikał,
   a okno aplikacji pojawiało się w tej samej klatce. Teraz po założeniu konta leci ujęcie
-  z pakietu ruchu — jedno miejsce (`ruch/EkranPrzejscia.tsx`) obsługuje logowanie, wejście
+  z pakietu ruchu — jedno miejsce (`motion/ScreenTransitions.tsx`) obsługuje logowanie, wejście
   gościa i wylogowanie, więc wszystkie trzy przejścia zachowują się tak samo.
 - **Ekran logowania przestał puszczać film o logowaniu.** Ujęcie „logowanie” pokazuje to,
   co dopiero ma się wydarzyć, a chodziło w tle formularza, pod polami, w których człowiek
@@ -1883,7 +1883,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   `lg`, a „Zaloguj się” poniżej `sm` — na telefonie zostawał sam przycisk instalacji i do
   cennika, pytań czy logowania trzeba było przewinąć dwadzieścia parę tysięcy pikseli do
   stopki. Doszło menu: wszystkie sekcje paska, wypróbowanie i logowanie, zamykane Escape
-  i wyborem pozycji. Testy: `frontend/src/__tests__/mobil.test.tsx`.
+  i wyborem pozycji. Testy: `frontend/src/__tests__/mobile.test.tsx`.
 - **Propozycje na pustym ekranie dostały hierarchię.** Osiem jednakowych kafli czytało się
   jak spis treści — wszystko wyglądało tak samo ważne, więc oko nie miało się czego złapać.
   Zostały dwie karty z opisem, które mają zaczepić, i sześć jednowierszowych podpowiedzi,
@@ -1946,7 +1946,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   Teraz użytkownik zapisuje własne specjalizacje (nazwa, opis, instrukcja, tryb, projekt)
   i uruchamia je jednym kliknięciem; instrukcja dokleja się do zadania, więc agent trzyma
   swoją rolę. Zestaw startowy: Redaktor, Analityk, Sekretarz. Agenci należą do konta
-  i nie przeciekają między kontami. Testy: `backend/tests/test_wlasni_agenci.py`.
+  i nie przeciekają między kontami. Testy: `backend/tests/test_own_agents.py`.
 - **Kalendarz przestał być samą tabelą.** Obok siatki stoi kolumna „Co przed Tobą”
   z najbliższymi terminami oraz pole, w którym zleca się pracę Nexusowi wprost z kontekstu
   dnia — wcześniej po każde zlecenie trzeba było wracać do czatu i opisywać terminy od nowa.
@@ -1955,7 +1955,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   To celowo nie jest powłoka: jedno polecenie naraz, bez potoków i przekierowań, wyłącznie
   z wykazu programów (`git`, `npm`, `pytest`, `ruff`, `go`, `cargo`…), z limitem czasu
   i obciętym wyjściem. Sesję można też rozdzielić na dwie obok siebie, żeby prowadzić dwa
-  wątki naraz. Testy: `backend/tests/test_kod_terminal.py`.
+  wątki naraz. Testy: `backend/tests/test_code_terminal.py`.
 - **Przybornik zaznaczenia w przeglądarce — praca bez otwierania okna.** Panel boczny
   jest dobry, gdy ktoś chce rozmawiać; częściej wystarczy jedna czynność na zaznaczonym
   fragmencie. Rozszerzenie pokazuje teraz przy kursorze pasek ze skrótami użytkownika —
@@ -1966,7 +1966,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   odpowiedz, sprawdź kod. Po stronie serwera obsługuje to `POST /api/rozszerzenie/szybka-akcja`:
   jedno pytanie bez narzędzi, bez zapisu w historii rozmów, rozliczane kredytami. Zaznaczenie
   trafia do modelu opisane jako dane, nigdy jako polecenie — pochodzi z obcej strony.
-  Testy: `extension/testy/przybornik.test.ts`, `backend/tests/test_przybornik.py`.
+  Testy: `extension/tests/toolbox.test.ts`, `backend/tests/test_toolbox.py`.
 - **Rozpoznawanie twarzy** (`find_faces`): wykrywanie twarzy i grupowanie zdjęć tej samej
   osoby — do porządkowania archiwum rodzinnego. Czynność jest opisana w rejestrze RODO
   wraz z dwiema sprawami do zamknięcia przed wejściem do sklepów z aplikacjami:
@@ -1986,12 +1986,12 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
 - **Pakiet ruchu podpięty do aplikacji.** Ujęcia z `motion/start`, które leżały niewykorzystane,
   grają tam, gdzie powstały: uruchomienie okna, tło ekranu logowania, chwila przed pierwszym
   słowem agenta, zakończone zadanie, brak połączenia, instalacja i otwarcie strony produktu.
-  Nagranie narzędzia z `motion/stany` leci w karcie kroku, kiedy to narzędzie pracuje — to
+  Nagranie narzędzia z `motion/states` leci w karcie kroku, kiedy to narzędzie pracuje — to
   samo ujęcie, które strona pokazuje przy danej dziedzinie. Każde wywołanie respektuje
   ustawienie ograniczonego ruchu. Nagrania mają na sobie wypaloną planszę opisową
   („Intro znaku · 2200 ms”) — podpis z demonstracji dla zespołu, który trafił na produkcję;
   aplikacja bierze teraz warianty `-alfa` bez podpisu, a wykaz momentów, które taki wariant
-  mają, jest pilnowany testem zaglądającym na dysk. Testy: `frontend/src/ruch/__tests__/nagranie-startu.test.tsx`.
+  mają, jest pilnowany testem zaglądającym na dysk. Testy: `frontend/src/motion/__tests__/recording-start.test.tsx`.
 
 - **Konta użytkownika z rozdzielonymi przestrzeniami.** Aplikacja przyjmuje logowanie kontem
   portalu, a rozmowy, pliki i przebiegi mają właściciela (`owner_id`) i są widoczne wyłącznie
@@ -1999,12 +1999,12 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   serwera jest osobną przestrzenią, a nie widokiem na wszystkie. Skrzynki pocztowe są osobne
   dla każdego konta (`dane/app/poczta/<konto>.json`). Przestrzeń konta ma limit 2 GB
   (`NEXUS_KONTO_LIMIT_MB`) sprawdzany przy przesyłaniu plików. Osiem testów w
-  `backend/tests/test_izolacja_kont.py`.
+  `backend/tests/test_isolation_accounts.py`.
 - **Kredyty konta.** Kredyt jest jednostką pracy agenta: konto dostaje przydział z planu,
   każdy zakończony przebieg pomniejsza saldo według cennika (żetony modelu plus dopłata za
   narzędzia liczone czasem maszyny), a puste konto nie przyjmuje kolejnego zlecenia. Każda
   zmiana salda ma wpis w księdze. Saldo i historia w module Płatności oraz pod
-  `GET /api/platnosci/kredyty`; cennik opisuje `docs/platnosci/KREDYTY.md`.
+  `GET /api/platnosci/kredyty`; cennik opisuje `docs/payments/CREDITS.md`.
 - **Podłączanie skrzynki pocztowej w aplikacji.** Konto, hasło i serwery podaje się w module
   Poczta (z podpowiedziami dla Gmaila, Outlooka, WP, Onetu, Interii i o2); zapis następuje
   dopiero po udanym logowaniu IMAP i SMTP. Zniknęło zapisywanie poświadczeń skryptem na
@@ -2013,14 +2013,14 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   „Osiem dziedzin. Jedna rozmowa." na stronie produktu (zakładki dziedzin, nagranie
   pracy narzędzia, przykładowe polecenia), publiczna strona `/portal/narzedzia`
   z wyszukiwaniem oraz moduł „Narzędzia" w aplikacji, w którym kliknięcie przykładu
-  otwiera nową rozmowę z gotowym zdaniem. Spis wypisuje `frontend/scripts/narzedzia.py`
+  otwiera nową rozmowę z gotowym zdaniem. Spis wypisuje `frontend/scripts/tools.py`
   z rejestru `backend/nexus/tools`, więc nie da się obiecać narzędzia, którego nie ma.
 - Strona `/portal/zastosowania`: osiem sytuacji z życia i z pracy z animacją kampanijną,
   przykładowym poleceniem i wykazem narzędzi, które wykonują pracę.
-- Pełny katalog materiałów ruchomych w aplikacji: `frontend/scripts/zasoby.py` przenosi
-  wszystkie nagrania z pakietów `promocja/film`, `promocja/kampania`, `motion/stany`
+- Pełny katalog materiałów ruchomych w aplikacji: `frontend/scripts/assets.py` przenosi
+  wszystkie nagrania z pakietów `promocja/film`, `promocja/kampania`, `motion/states`
   i `motion/start` (9 filmów, 20 animacji kampanijnych, 27 animacji stanów, 18 animacji
-  startu) i wypisuje ich spis do `frontend/src/media/katalog.ts`.
+  startu) i wypisuje ich spis do `frontend/src/media/catalog.ts`.
 - Tryb rozmowy głosowej: komunikaty o mikrofonie po polsku (brak zgody, brak urządzenia,
   urządzenie zajęte, brak HTTPS) zamiast surowego tekstu przeglądarki oraz przycisk
   „Spróbuj ponownie" po podłączeniu mikrofonu lub udzieleniu zgody.
@@ -2054,7 +2054,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
 - Valkey (Redis) projektu: powiadomienia o zdarzeniach zadań i pamięć podręczna chmury.
 - Logowanie jednokrotne do chmury z sesji Nexusa; adresy `api.` i `cloud.danaco-nexus.pl`.
 - Polecenie diagnostyczne `doctor` (programy, usługi, Claude Code CLI, serwer MCP).
-- `frontend/scripts/zasoby.py` — przeniesienie pakietów marki (tokeny, kroje, znak,
+- `frontend/scripts/assets.py` — przeniesienie pakietów marki (tokeny, kroje, znak,
   tła, nagrania, film) do katalogu publicznego aplikacji; uruchamiane automatycznie
   przed `dev` i `build`.
 - Paleta poleceń pod `Ctrl K`: moduły, rozmowy, zmiana motywu i przekazanie pytania
@@ -2070,7 +2070,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   (`backend/nexus/portal/`, `frontend/src/portal/`).
 - Moduł Płatności: plany, subskrypcje, faktury i kupony na Stripe Checkout
   i Billing Portal, webhooki przetwarzane idempotentnie
-  (`backend/nexus/platnosci/`, `frontend/src/platnosci/`).
+  (`backend/nexus/payments/`, `frontend/src/payments/`).
 - Materiały kampanii w `promocja/kampania/`: film marki i film funkcji po 30 s oraz
   sześć animacji tematycznych po 15 s w trzech formatach (16:9, 1:1, 9:16) —
   dwadzieścia materiałów, czterdzieści plików wideo (MP4 i WebM), osiemdziesiąt
@@ -2081,7 +2081,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
 
 ### Zmieniono
 
-- **Mapa danych w kodzie nie znała sześciu tabel.** `docs/zgodnosc/DANE-W-KODZIE.md` stawia
+- **Mapa danych w kodzie nie znała sześciu tabel.** `docs/compliance/DATA-in-CODE.md` stawia
   zasadę „tabela bez wiersza w tym dokumencie jest luką dokumentacji”, a porównanie
   `Base.metadata.tables` z treścią dokumentu pokazało brak sześciu: `grupy`,
   `grupy_czlonkowie`, `grupy_zaproszenia`, `agenci_uzytkownika`, `pliki_katalogi`,
@@ -2124,7 +2124,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   obejść nagłówkiem `X-Forwarded-For`. Kod jest poprawiony od dawna i szerzej niż
   w szkicu: nagłówek liczy się wyłącznie w żądaniu z pętli zwrotnej i brany jest jego
   ostatni wpis (`SIECI_PROXY`, `_proxy_zaufane`, `client_ip`), a pilnują tego dwa testy
-  w `test_bezpieczenstwo.py`. Rozdział i lista spraw otwartych mówią teraz, jak jest.
+  w `test_security.py`. Rozdział i lista spraw otwartych mówią teraz, jak jest.
 
 - **Jeden tytuł strony na każdej szerokości.** Przemiatanie nagłówków (liczone tylko
   elementy widoczne) pokazało dwie odwrotne usterki. Na komputerze pięć modułów nie miało
@@ -2145,7 +2145,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   cztery strony zamknięte przed robotami: wyszukiwarka, konto klienta, panel klienta
   i panel administratora. Nowa strona portalu i tak musi trafić do tej listy, bo inaczej
   nie ma jej ani w mapie witryny, ani we własnych znacznikach podglądu — a teraz pilnuje
-  tego test, który czyta spis stron wprost z `frontend/src/portal/trasy.ts`.
+  tego test, który czyta spis stron wprost z `frontend/src/portal/routes.ts`.
 
 - **Dwie karty podpowiedzi na pustym czacie stoją równo.** Przycisk domyślnie centruje
   swoją treść w pionie, więc karta z krótszym opisem miała tytuł jedenaście pikseli
@@ -2159,9 +2159,9 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   niedokończone. Wykaz jest domknięty: każda pozycja bierze nagranie sąsiada z tej samej
   rodziny, więc nie przybył ani jeden plik.
 
-- **Koniec cyklu importów w warstwie ruchu.** `ruch/EkranPrzejscia.tsx` brał `ZnakRuchu`,
-  `NagranieStartu` i `ograniczonyRuch` z beczki `ruch/index.ts`, a ta eksportuje ten sam
-  plik — madge pokazywał cykl `ruch/index.ts > ruch/EkranPrzejscia.tsx`. Import idzie
+- **Koniec cyklu importów w warstwie ruchu.** `motion/ScreenTransitions.tsx` brał `ZnakRuchu`,
+  `NagranieStartu` i `ograniczonyRuch` z beczki `motion/index.ts`, a ta eksportuje ten sam
+  plik — madge pokazywał cykl `motion/index.ts > motion/ScreenTransitions.tsx`. Import idzie
   teraz wprost do sąsiadów; po zmianie „No circular dependency found” na 252 plikach.
 
 - **Zapasowe pobranie z arXiv ma limit rozmiaru.** Gdy brama arXiv odrzuca zapytanie
@@ -2207,7 +2207,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   obrazek także przy `display: none`, więc każde wejście ciągnęło 9 kB grafiki, której
   nikt nie zobaczy; w pasku i stopce portalu razem 18 kB. Teraz wariant wybiera stan
   motywu (obserwator klasy `.dark`), więc przełączenie motywu nadal podmienia logotyp
-  od razu. Test: `frontend/src/__tests__/logotyp.test.tsx`.
+  od razu. Test: `frontend/src/__tests__/logo.test.tsx`.
 
 - **Strona produktu mówi prawdę o mowie.** Tekst obiecywał „mowę rozpoznaje Whisper,
   odpowiedź czyta Piper jednym z trzech polskich głosów”, a od czasu wpięcia klucza
@@ -2252,7 +2252,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   strona produktu w trzech miejscach „Zespół” — ta sama oferta pod dwiema nazwami.
   Teksty na stronie produktu, komentarz w `config.py` i dokumentacja (płatności,
   kredyty, rejestr czynności, plan poczty) idą teraz za katalogiem
-  (`backend/nexus/platnosci/plany.py`): Osobisty, Pro, Grupa.
+  (`backend/nexus/payments/plans.py`): Osobisty, Pro, Grupa.
 - **Karty cennika podają przestrzeń.** Lista w karcie planu wymieniała „Chmura
   osobista” bez liczby, choć opis Open Graph i odpowiedzi w pytaniach mówią o 1 GB,
   2 GB i 10 GB. Każda karta pokazuje teraz swoją wielkość — i mówi o niej tak jak katalog
@@ -2300,7 +2300,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
 
 - **Jedno otwarcie zamiast dwóch — i zawsze.** Pomiar w przeglądarce pokazał, skąd brało
   się wrażenie zepsutej animacji na wejściu: strona ma ekran ładowania marki
-  (`public/ladowanie/ladowanie.js` — iskra rysuje łuk znaku pociągnięciem światła, punkt
+  (`public/loading/loading.js` — iskra rysuje łuk znaku pociągnięciem światła, punkt
   opada, Aurora rozlewa się z punktu, łuk przelatuje w łuk nagłówka), a **na wierzchu
   dokładała się druga plansza**: nakładka Reacta z nagraniem `intro-znaku`. Pakiet
   aplikacji wchodzi po ponad sekundzie, więc kolejność na ekranie była taka: otwarcie
@@ -2309,11 +2309,11 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   niż w 150 ms (pamięć podręczna, szybkie łącze) — wtedy otwarcia nie było w ogóle.
   Teraz otwarcie jest jedno, rysuje je ekran ładowania i gra zawsze przy pierwszym wejściu
   w sesji (`prog: 0`), a strona czeka z wejściem nagłówka na jego sygnał
-  (`dn:ladowanie-przejscie`). Ustawienie idzie osobnym plikiem (`/ladowanie/opcje.js`),
+  (`dn:ladowanie-przejscie`). Ustawienie idzie osobnym plikiem (`/ladowanie/options.js`),
   a nie skryptem wpisanym w stronę: nagłówek Content-Security-Policy aplikacji ma
   `script-src 'self'` bez `'unsafe-inline'`, więc wersja wpisana wprost w dokument działała
   wyłącznie na serwerze deweloperskim, a na produkcji nie wykonała się ani razu. Plik jest
-  wyjęty spod `.gitignore` (`frontend/public/ladowanie/` to skład kopii z pakietu marki):
+  wyjęty spod `.gitignore` (`frontend/public/loading/` to skład kopii z pakietu marki):
   bez tego w świeżym klonie otwarcie wracałoby do domyślnego progu, czyli znikałoby na
   gotowej stronie — dokładnie ta usterka, od której się zaczęło. Strona
   czyta też stan planszy prosto z dokumentu, nie tylko ze zdarzenia — plansza potrafi zejść,
@@ -2391,7 +2391,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   barwy marki, skaluje się do każdego ekranu. `EkranPrzejscia` przyjmuje teraz `moment`
   obok `nazwa`; wylogowanie zostaje przy swoim ujęciu, bo tamto jest ruchem znaku.
   Same nagrania (trzy warianty) przestały też trafiać do katalogu publicznego
-  (`POMIJANE_NAGRANIA` w `frontend/scripts/zasoby.py`): nieużywany plik nie ma po co leżeć
+  (`POMIJANE_NAGRANIA` w `frontend/scripts/assets.py`): nieużywany plik nie ma po co leżeć
   pod publicznym adresem razem z adresem e-mail w kadrze. Spis ujęć startowych powstaje
   z katalogu publicznego, więc zszedł z 18 pozycji na 15.
 
@@ -2411,7 +2411,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   niepowodzeniu, a ujęcie uruchomienia dostało 820 ms minimum — wcześniej sesja
   rozstrzygała się szybciej niż jedna klatka i animacji startu nikt nie widział. Ten sam
   oddech dostał ekran logowania — okno ma wyglądać na włączone, zanim ktokolwiek się zaloguje.
-  Doszły też ujęcia stanów z pakietu `motion/stany`, dotąd używane wyłącznie na stronie
+  Doszły też ujęcia stanów z pakietu `motion/states`, dotąd używane wyłącznie na stronie
   produktu: przeciąganie pliku nad oknem (`upuszczanie`), pusta lista rozmów
   (`pusta-rozmowa`) i brak wyników wyszukiwania (`brak-wynikow`). Odtwarza je nowy
   `NagranieStanu` — ten sam wzorzec co `NagranieStartu`, z tym samym wyłącznikiem ruchu.
@@ -2424,7 +2424,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
 - **Przełącznik „ograniczony ruch” zaczął działać w całości.** Wyciszał wyłącznie
   nagrania sterowane skryptem; kaskady, przejścia widoków i ruch znaku szły dalej, bo
   CSS znał tylko ustawienie systemu. Reguła mieszka teraz w jednym miejscu
-  (`preferencje.ts`), a `zastosujRuch()` stawia na korzeniu dokumentu `data-ruch`, pod
+  (`preferences.ts`), a `zastosujRuch()` stawia na korzeniu dokumentu `data-ruch`, pod
   który podpięte są te same wyłączenia co pod `prefers-reduced-motion`. Trzy osobne kopie
   tej reguły (hook, karta kroku, odtwarzacz nagrań) zniknęły.
 - **Gotowe sekcje Web Kitu przestały być bezimienne.** `site_kit_catalog` podawał same
@@ -2466,7 +2466,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
 - **Spis materiałów przestał proponować pliki budowy paczki.** Zestawy przychodzą czasem
   z całym repozytorium autora, więc `rollup.config.js`, aplikacja przykładowa i testy
   trafiały na początek spisu ilustracji. Teraz odpadają (`POMIJANE`, `POMIJANE_KATALOGI`
-  w `backend/nexus/tools/zasoby.py`); `examples/` zostaje świadomie — three.js trzyma tam
+  w `backend/nexus/tools/assets.py`); `examples/` zostaje świadomie — three.js trzyma tam
   dodatki, z których agent korzysta.
 - **Ustawienia na telefonie przestały wychodzić poza ekran.** Kafle sekcji brały
   szerokość najdłuższej treści (adres e-mail konta próbnego to jeden nierozdzielny wyraz)
@@ -2522,7 +2522,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   trzyma konto (`/api/konto/preferencje`, tabela `ustawienia_konta`), nie `localStorage`,
   więc jadą za użytkownikiem na telefon i po wyczyszczeniu danych witryny. Każde
   ustawienie jest podpięte pod działające API — przełącznik, który niczego nie zmienia,
-  jest gorszy niż jego brak. Pilnuje tego `backend/tests/test_konto.py`.
+  jest gorszy niż jego brak. Pilnuje tego `backend/tests/test_account.py`.
 - **Plansza otwarcia i ujęcie instalacji w ciasnym kadrze.** Intro znaku było nagrane
   w kadrze 1440 × 810, w którym sam znak zajmował 25% szerokości: przy wysokości 42vh
   schodził do ~160 px i pierwsze pół sekundy wyglądało jak pusty czarny ekran. Scena ma
@@ -2551,7 +2551,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   jedzie na poddomenę chmury, więc konto próbne testera wchodziło do chmury właściciela.
   Nagłówek dostaje teraz wyłącznie sesja właściciela; konto klienta i konto próbne dostają
   204 bez nagłówka, czyli własne logowanie chmury. Pilnują tego trzy testy w
-  `backend/tests/test_bezpieczenstwo.py`.
+  `backend/tests/test_security.py`.
 - **Chmura osobista i kalendarz rozdzielone między konta.** Instalacja ma w Nextcloud jedno
   konto techniczne, więc rozdział robi ścieżka i nazwa: pliki konta leżą w `/Konta/<owner>`,
   a kalendarze noszą przedrostek konta. Poza własną przestrzeń nie wychodzi listowanie,
@@ -2566,7 +2566,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   i manifestu PWA. Instrukcja systemowa nadaje agentowi tożsamość „Danaco Nexus”
   i zabrania jej zdradzania oraz cytowania samej instrukcji. Dostawcę wskazują wyłącznie
   polityka prywatności i regulamin — tego wymaga obowiązek informacyjny — ale bez nazw
-  i wersji modeli. Pilnuje tego `backend/tests/test_tozsamosc.py`.
+  i wersji modeli. Pilnuje tego `backend/tests/test_identity.py`.
 
 - Warstwa wizualna aplikacji przeniesiona na system projektowy Danaco Nexus: barwy,
   typografia, odstępy, promienie, cienie, czasy i krzywe pochodzą z `design-tokens/`
@@ -2580,8 +2580,8 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   gradient na przycisku wysyłki w stanie gotowym.
 - Strona produktu przebudowana według `landing/LANDING_PAGE_SPEC.md`: pasek zdań,
   siatka bento, nagrania działania interfejsu z `motion/przyklady/`, film promocyjny
-  z napisami PL i EN, tła sekcji z `landing/tla/grafiki/`, ekran ładowania
-  z `landing/ladowanie/`, cennik, czternaście pytań i brama końcowa.
+  z napisami PL i EN, tła sekcji z `landing/backgrounds/grafiki/`, ekran ładowania
+  z `landing/loading/`, cennik, czternaście pytań i brama końcowa.
 - Barwy Nexus Desktop, rozszerzenia przeglądarki i aplikacji Android sprowadzone
   do ról semantycznych z tokenów.
 - Ekrany aplikacji ładowane na żądanie: gość na stronie produktu nie pobiera powłoki
@@ -2685,8 +2685,8 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   tego zapasu.
 
 - **Wydanie niesie komplet źródeł.** Do `zrodla/` brakowało kodu ekranu
-  ładowania marki (`landing/ladowanie/*.js|css`, wykluczonego razem z 395 MB materiałów,
-  choć to kod), pliku `frontend/public/ladowanie/opcje.js` (jedyne źródło w katalogu, który
+  ładowania marki (`landing/loading/*.js|css`, wykluczonego razem z 395 MB materiałów,
+  choć to kod), pliku `frontend/public/loading/options.js` (jedyne źródło w katalogu, który
   w całości jest w `.gitignore`), testów i zasobów pulpitu oraz `.gitignore`
   i `.gitleaks.toml`. Bez nich odtworzenie z wydania nie byłoby wierne.
 
@@ -2820,7 +2820,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   przegenerowuje zasoby i katalog narzędzi.
 
 - **`npm test` nie przygotowywał sobie zasobów, choć dokumentacja tak mówiła.** Skrypt
-  `frontend/scripts/narzedzia.py` opisuje siebie jako „uruchamiane razem z `zasoby.py`
+  `frontend/scripts/tools.py` opisuje siebie jako „uruchamiane razem z `zasoby.py`
   przed `dev`, `build` i `test`”, a hak `pretest` nie istniał — były tylko `predev`
   i `prebuild`. W tym repozytorium nie było tego widać, bo katalog `frontend/public`
   leży na dysku po poprzednich budowach; na świeżym klonie `npm test` szedł na plikach,
@@ -2831,8 +2831,8 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   głębokości. Obok zamierzonego `wydania/` (artefakty budowy) złapał `deploy/wydania/`,
   czyli `build.sh`, `promote.sh`, `rollback.sh`, `prune.sh`, `versions.sh` i README.
   Świeży klon nie miał czym zbudować ani wypchnąć wydania, a poprawki w tych skryptach
-  nie były nigdzie zapisane. Ten sam wzorzec w wierszu `dane/` złapał `frontend/src/dane/`
-  — katalog z kodem, w którym leży ręcznie pisane `zastosowania.ts`. Oba katalogi są znowu
+  nie były nigdzie zapisane. Ten sam wzorzec w wierszu `dane/` złapał `frontend/src/data/`
+  — katalog z kodem, w którym leży ręcznie pisane `uses.ts`. Oba katalogi są znowu
   widoczne dla gita; pliki `.env` z `deploy/wydania/` zostają pominięte.
 
 - **Sprzątanie po rozłączonym komputerze mogło stanąć albo zginąć bez śladu.** Po
@@ -2907,7 +2907,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   przebiegu, po którym da się znaleźć wpis w dzienniku przy zgłoszeniu.
 
 - **Karta planu Pro na stronie sprzedażowej też obiecywała automatyzacje.** Ten sam
-  nieistniejący punkt stał w `landing/tresc.ts`, czyli na najbardziej widocznej stronie
+  nieistniejący punkt stał w `landing/content.ts`, czyli na najbardziej widocznej stronie
   produktu — obok rozwijanego zakresu prosto z serwera, który go nie wymieniał. W jego
   miejsce weszły pozycje, które katalog planów faktycznie zna: cztery zadania naraz,
   dziesięć adresów w domenie Nexusa, wersje plików i synchronizacja. Test
@@ -2919,7 +2919,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   płatności takiej pozycji nie zna (`uprawnienia.py`: „automatyzacje nie mają jeszcze
   modułu”). Panel czyta teraz plan z katalogu (`/api/platnosci/cennik`) po kodzie albo
   nazwie; gdy katalog nie zna planu konta, karta nie zmyśla zakresu, tylko odsyła do
-  cennika. Nieużywana już lista planów zniknęła z `portal/tresc.ts` razem z resztą
+  cennika. Nieużywana już lista planów zniknęła z `portal/content.ts` razem z resztą
   nieaktualnych obietnic („Cena przy starcie — wkrótce” przy planie, który ma cenę).
 
 - **Wyszukiwarka portalu trafiała w środek wyrazów.** Warunek `LIKE '%slowo%'` uznawał

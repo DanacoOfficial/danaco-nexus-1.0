@@ -41,7 +41,7 @@ describe('logo sources', () => {
       '2-open-orbit',
       '3-gate',
       '4-ring',
-      '5-satelita',
+      '5-satellite',
     ]);
     for (const d of sources.directions) {
       expect([d.light.width, d.dark.width, d.mono.width]).toEqual([512, 512, 512]);

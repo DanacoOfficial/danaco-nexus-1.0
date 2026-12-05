@@ -20,10 +20,10 @@
 | **Odbiorcy** | projektant, deweloper aplikacji, osoba przygotowująca materiały z logo, właściciel produktu |
 | **Przeznaczenie** | Opisuje plansze portfolio: gdzie i jak znak Nexus Mail występuje na ekranach, w sklepach i na materiałach firmowych. |
 | **Zakres** | siedem plansz PNG z makietami użycia znaku |
-| **Poza zakresem** | zasady użycia znaku ([Księga znaku](../../../../docs/architecture/nexus-mail/system-projektowy/ksiega-znaku.md)), zrzuty prawdziwych ekranów aplikacji |
+| **Poza zakresem** | zasady użycia znaku ([Księga znaku](../../../../docs/architecture/nexus-mail/design-system/brand-book.md)), zrzuty prawdziwych ekranów aplikacji |
 | **Dokument nadrzędny** | [Marka: księga znaku i portfolio](../README.md) |
-| **Dokumenty powiązane** | [Księga znaku](../../../../docs/architecture/nexus-mail/system-projektowy/ksiega-znaku.md) · [Plansze księgi znaku](../ksiega-znaku/README.md) · [Pakiet brand](../../../../packages/nexus-mail-brand/README.md) |
-| **Źródła normatywne** | `aplikacja/packages/brand/scripts/build-portfolio.py` · `aplikacja/packages/brand/zasoby/wysylka-glebia/` |
+| **Dokumenty powiązane** | [Księga znaku](../../../../docs/architecture/nexus-mail/design-system/brand-book.md) · [Plansze księgi znaku](../brand-book/README.md) · [Pakiet brand](../../../../packages/nexus-mail-brand/README.md) |
+| **Źródła normatywne** | `aplikacja/packages/brand/scripts/build-portfolio.py` · `aplikacja/packages/brand/assets/dispatch-depth/` |
 | **Zasada nadrzędna** | Plansze są rysunkami z treścią przykładową, a nie zrzutami aplikacji; o wyglądzie ekranów rozstrzyga kod aplikacji. |
 
 ## Spis treści
@@ -57,13 +57,13 @@ materiały z logo.
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | ten opis | zespół (git) | tak |
-| `00-przeglad.png` | przegląd: znak, napis, hasło i przystanki gradientu | `build-portfolio.py` | tak |
-| `01-ikona-pulpit-telefon.png` | ikona aplikacji na pasku komputera i na ekranie głównym telefonu | `build-portfolio.py` | tak |
-| `02-ekran-logowania.png` | ekran logowania Account Center w przeglądarce i w aplikacji mobilnej | `build-portfolio.py` | tak |
-| `03-wiadomosc-email.png` | webmail: lista, czytnik i stopka z podpisem | `build-portfolio.py` | tak |
-| `04-strona-produktu.png` | strona główna produktu z nagłówkiem, hasłem i podglądem poczty | `build-portfolio.py` | tak |
-| `05-sklepy.png` | karta aplikacji w App Store i Google Play, grafika funkcji | `build-portfolio.py` | tak |
-| `06-materialy-firmowe.png` | wizytówki, papier firmowy i koperty | `build-portfolio.py` | tak |
+| `00-review.png` | przegląd: znak, napis, hasło i przystanki gradientu | `build-portfolio.py` | tak |
+| `01-icon-desktop-phone.png` | ikona aplikacji na pasku komputera i na ekranie głównym telefonu | `build-portfolio.py` | tak |
+| `02-screen-login.png` | ekran logowania Account Center w przeglądarce i w aplikacji mobilnej | `build-portfolio.py` | tak |
+| `03-message-email.png` | webmail: lista, czytnik i stopka z podpisem | `build-portfolio.py` | tak |
+| `04-page-product.png` | strona główna produktu z nagłówkiem, hasłem i podglądem poczty | `build-portfolio.py` | tak |
+| `05-stores.png` | karta aplikacji w App Store i Google Play, grafika funkcji | `build-portfolio.py` | tak |
+| `06-materials-letterhead.png` | wizytówki, papier firmowy i koperty | `build-portfolio.py` | tak |
 
 ---
 
@@ -106,7 +106,7 @@ więc ręcznie ich nie poprawia się. Plików roboczych i kopii tu się nie zost
 | Warunek | Sposób sprawdzenia |
 |---|---|
 | Wykaz zawiera siedem plansz PNG | `ls dokumentacja/marka/portfolio` |
-| Każda plansza używa znaku aktywnego kierunku | obejrzenie plansz i porównanie z `aplikacja/packages/brand/directions/aktywny.txt` |
+| Każda plansza używa znaku aktywnego kierunku | obejrzenie plansz i porównanie z `aplikacja/packages/brand/directions/active.txt` |
 | Opisy w rozdziale „Opisy plansz” odpowiadają planszom | obejrzenie plansz |
 
 ---

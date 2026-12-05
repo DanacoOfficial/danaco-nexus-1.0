@@ -9,7 +9,7 @@ Dostawca OpenID Connect programu kont Nexus Home (pakiet `nexus_accounts`, dawni
 
 ## Kto korzysta
 
-`nexus_accounts/api/oidc.py` (trasy), `nexus_home/api/dostep.py` i `nexus_home/dostep.py` (zakresy i oświadczenia), `nexus_accounts/accounts.py` (usunięcie danych OIDC konta), `nexus_accounts/backchannel_logout.py`, polecenie `nexus-home-cli oidc-klucze`.
+`nexus_accounts/api/oidc.py` (trasy), `nexus_home/api/access.py` i `nexus_home/access.py` (zakresy i oświadczenia), `nexus_accounts/accounts.py` (usunięcie danych OIDC konta), `nexus_accounts/backchannel_logout.py`, polecenie `nexus-home-cli oidc-klucze`.
 
 ## Wykaz
 

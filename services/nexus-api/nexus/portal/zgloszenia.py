@@ -13,7 +13,7 @@ publiczny, więc takie pole byłoby drogą do wysyłania cudzych treści z adres
 dowolny adres. Treść zgłoszenia idzie wyłącznie do zespołu i nie trafia do dziennika.
 
 Treści obu wiadomości są szablonami korespondencji stałej (``narzedzia/poczta``). Dopóki szablonu
-nie ma w ``szablony_poczty``, wiadomość jest pomijana z ostrzeżeniem w dzienniku i w diagnostyce —
+nie ma w ``mail_templates``, wiadomość jest pomijana z ostrzeżeniem w dzienniku i w diagnostyce —
 brak szablonu nie może zatrzymać przyjęcia zgłoszenia ani zapchać kolejki błędami.
 """
 
@@ -28,9 +28,10 @@ from sqlalchemy import delete, func
 from nexus.config import Settings
 from nexus.db import Database, utcnow
 from nexus.models.portal import PortalMessage
-from nexus.portal import formaty_poczty as formaty
-from nexus.portal import kolejka_poczty, korespondencja
-from nexus.portal.ustawienia import portal_settings
+from nexus.portal import correspondence as korespondencja
+from nexus.portal import formats_mail as formaty
+from nexus.portal import queue_mail as kolejka_poczty
+from nexus.portal.settings import portal_settings
 
 logger = logging.getLogger(__name__)
 

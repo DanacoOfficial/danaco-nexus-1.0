@@ -12,8 +12,9 @@ from typing import Any
 import pytest
 from test_agent import prepare
 
-from nexus.agent import most_mcp, piaskownica
+from nexus.agent import most_mcp
 from nexus.agent import runner as runner_modul
+from nexus.agent import sandbox as piaskownica
 from nexus.agent.runner import AgentRunner
 from nexus.db import Run
 

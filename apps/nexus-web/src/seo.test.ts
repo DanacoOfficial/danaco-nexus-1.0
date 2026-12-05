@@ -2,7 +2,7 @@
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 import { beforeEach, describe, expect, it } from "vitest";
-import { STRONY_SEO } from "./dane/strony-seo";
+import { STRONY_SEO } from "./data/pages-seo";
 import { applyIndexing } from "./seo";
 
 // Wpięcia modułu nie ma: applyIndexing wywołuje się z App.tsx, a ten plik należy do pary P9.

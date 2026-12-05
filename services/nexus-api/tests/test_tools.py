@@ -244,7 +244,7 @@ def _pierwsze_zdanie():
     """Funkcja skracająca opisy z generatora katalogu — ładowana z pliku skryptu."""
     import importlib.util
 
-    sciezka = product_root() / "frontend" / "scripts" / "narzedzia.py"
+    sciezka = product_root() / "frontend" / "scripts" / "tools.py"
     spec = importlib.util.spec_from_file_location("narzedzia_skrypt", sciezka)
     assert spec and spec.loader
     modul = importlib.util.module_from_spec(spec)
@@ -276,7 +276,7 @@ def test_opis_narzedzia_nie_urywa_sie_w_pol_mysli() -> None:
 
 def test_opisy_w_katalogu_sa_calymi_zdaniami() -> None:
     """Żaden opis w katalogu strony nie kończy się dwukropkiem ani otwartym nawiasem."""
-    katalog = (product_root() / "frontend" / "src" / "dane" / "narzedzia.ts").read_text(
+    katalog = (product_root() / "frontend" / "src" / "data" / "tools.ts").read_text(
         encoding="utf-8"
     )
     opisy = re.findall(r'"opis": "((?:[^"\\]|\\.)*)"', katalog)
@@ -292,13 +292,13 @@ def test_opisy_w_katalogu_sa_calymi_zdaniami() -> None:
 def test_katalog_narzedzi_strony_zgadza_sie_z_rejestrem() -> None:
     """Strona produktu obiecuje konkretną liczbę narzędzi — ma się zgadzać z rejestrem.
 
-    `frontend/src/dane/narzedzia.ts` powstaje ze skryptu (`frontend/scripts/narzedzia.py`),
+    `frontend/src/data/tools.ts` powstaje ze skryptu (`frontend/scripts/tools.py`),
     ale nic nie pilnowało, żeby go po dołożeniu narzędzia uruchomić. Liczba `LICZBA_NARZEDZI`
     wchodzi wprost do zdań sprzedażowych („Nexus ma N narzędzi”, „Zobacz wszystkie N”), więc
     rozjazd to nie kosmetyka, tylko nieprawdziwa obietnica na stronie i nagłówek, który nie
     zgadza się z tym, co klient zobaczy po kliknięciu.
     """
-    katalog = (product_root() / "frontend" / "src" / "dane" / "narzedzia.ts").read_text(
+    katalog = (product_root() / "frontend" / "src" / "data" / "tools.ts").read_text(
         encoding="utf-8"
     )
     zadeklarowana = re.search(r"export const LICZBA_NARZEDZI = (\d+);", katalog)
@@ -313,7 +313,7 @@ def test_katalog_narzedzi_strony_zgadza_sie_z_rejestrem() -> None:
     brak_na_stronie = sorted(nazwy_rejestru - nazwy_strony)
     assert brak_na_stronie == [], (
         f"narzędzia z rejestru bez wpisu w katalogu strony: {brak_na_stronie} — "
-        "uruchom `python frontend/scripts/narzedzia.py`"
+        "uruchom `python frontend/scripts/tools.py`"
     )
     # Obok narzędzi katalog ma możliwości, które agent wykonuje sam programami serwera.
     mozliwosci = len(re.findall(r'"id": "program-[a-z0-9-]+"', katalog))

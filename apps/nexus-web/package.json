@@ -5,9 +5,9 @@
   "type": "module",
   "packageManager": "npm@11.19.1",
   "scripts": {
-    "zasoby": "python3 scripts/zasoby.py",
-    "axe": "node scripts/kopiuj-axe.mjs",
-    "narzedzia": "../.venv/bin/python scripts/narzedzia.py",
+    "zasoby": "python3 scripts/assets.py",
+    "axe": "node scripts/install-axe.mjs",
+    "narzedzia": "../../services/nexus-api/.venv/bin/python scripts/tools.py",
     "predev": "npm run zasoby && npm run narzedzia && npm run axe",
     "dev": "vite",
     "prebuild": "npm run zasoby && npm run narzedzia && npm run axe",

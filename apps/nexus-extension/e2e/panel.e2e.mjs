@@ -15,19 +15,19 @@ import { fileURLToPath } from "node:url";
 
 const require = createRequire(import.meta.url);
 // Playwright z modułów globalnych bieżącego Node'a (<node>/lib/node_modules), w każdym układzie
-// $NEXUS_PROGRAMS_DIR — tak jak backend/nexus/tworczy/przegladarka.mjs.
+// $NEXUS_PROGRAMS_DIR — tak jak backend/nexus/creative/browser.mjs.
 const { chromium } = require(
   process.env.PLAYWRIGHT_MODULE ?? join(dirname(process.execPath), "..", "lib", "node_modules", "playwright"),
 );
 
 const KATALOG = dirname(fileURLToPath(import.meta.url));
 const ROZSZERZENIE = resolve(process.argv[2] ?? join(KATALOG, "..", "..", ".tmp", "rozszerzenie", "out", "nexus-rozszerzenie"));
-const STRONA = readFileSync(join(KATALOG, "strona-opinie.html"), "utf8");
-const ATRAPA = readFileSync(join(KATALOG, "atrapa-panelu.html"), "utf8");
+const STRONA = readFileSync(join(KATALOG, "page-reviews.html"), "utf8");
+const ATRAPA = readFileSync(join(KATALOG, "mock-panel.html"), "utf8");
 const ADRES_STRONY = "https://admin.booking.com/hotel/hoteladmin/opinie";
 // Wartość testowa (nie jest kluczem żadnego serwera).
 const KLUCZ_TESTOWY = `nxd_${"t".repeat(43)}`;
-// Nagłówek, który serwer powinien wysyłać dla /?widok=panel (dokumentacja/moduly/rozszerzenie.md).
+// Nagłówek, który serwer powinien wysyłać dla /?widok=panel (dokumentacja/modules/extension.md).
 const NAGLOWEK_ZALECANY =
   process.env.NAGLOWEK_RAMKI ?? "frame-ancestors 'self' https: chrome-extension: moz-extension:";
 

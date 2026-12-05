@@ -10,7 +10,7 @@
 #include "chrome/browser/signin/identity_manager_factory.h"
 #include "components/signin/public/identity_manager/identity_manager.h"
 #include "content/public/browser/storage_partition.h"
-#include "nexus/browser/account/os_crypt_token_sealer.h"
+#include "nexus/browser/account/axis_crypt_token_sealer.h"
 #include "nexus/browser/ui/signin/nexus_signin.h"
 #include "nexus/services/buildflags.h"
 #include "nexus/services/service_endpoints.h"

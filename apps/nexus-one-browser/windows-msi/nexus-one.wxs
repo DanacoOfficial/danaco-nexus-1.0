@@ -42,7 +42,7 @@
          komputera (przełącznik system w ExeCommand); przeglądarka rejestruje się w nim sama (Clients\appid, łatka 180), więc updater
          instaluje się PO przeglądarce (updater bez zarejestrowanej aplikacji sam się odinstalowuje). Administrator
          pomija go parametrem INSTALL_UPDATER=0 (aktualizacje wtedy tylko nowym MSI). Po instalacji aktualizacje
-         wyłącza zasada grupy Software\Policies\Danaco\Update (docs/wdrozenie-firmowe.md). Odinstalowanie
+         wyłącza zasada grupy Software\Policies\Danaco\Update (docs/deployment-letterhead.md). Odinstalowanie
          przeglądarki kończy też updater: kończy się sam, gdy nie ma już zarejestrowanych aplikacji. -->
     <Property Id="INSTALL_UPDATER" Value="1" Secure="yes" />
     <Binary Id="InstalatorAktualizatora" SourceFile="$(var.InstalatorAktualizatora)" />

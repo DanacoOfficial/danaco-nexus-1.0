@@ -4,7 +4,7 @@
 """Interfejs kont dla planów i płatności: moduły kont wołają zdarzenia, płatności rejestrują obsługę.
 
 Moduły kont nie importują ``platnosci``: usunięcie konta i eksport danych przechodzą przez obsługi
-zarejestrowane tu przez pakiet płatności (``nexus_home.platnosci.account_events``). Bez pakietu
+zarejestrowane tu przez pakiet płatności (``nexus_home.payments.account_events``). Bez pakietu
 płatności (program kont osobno) lista obsług jest pusta.
 """
 

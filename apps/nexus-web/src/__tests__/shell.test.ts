@@ -3,12 +3,12 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { apiFetch, authHeaders, setDeviceToken, subscribeRun, type RunEvent } from "../api";
-import { pairingUri } from "../modules/urzadzenia/DevicesPage";
-import { qrMatrix } from "../modules/urzadzenia/Qr";
-import { navEntries, splitForBottomBar, type NavEntry } from "../shell/ModuleNav";
+import { pairingUri } from "../modules/devices/devices-page";
+import { qrMatrix } from "../modules/devices/qr";
+import { navEntries, splitForBottomBar, type NavEntry } from "../shell/module-nav";
 import { deviceLabel, urlBase64ToUint8Array } from "../shell/push";
-import type { ActiveTask } from "../shell/startApi";
-import { elapsedLabel, finishedSince } from "../shell/TasksPanel";
+import type { ActiveTask } from "../shell/start-api";
+import { elapsedLabel, finishedSince } from "../shell/tasks-panel";
 
 const entry = (id: string): NavEntry => ({ id, label: id, description: id, icon: () => null });
 

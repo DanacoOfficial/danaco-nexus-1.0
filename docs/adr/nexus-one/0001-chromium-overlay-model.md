@@ -113,7 +113,7 @@ Google wymagają zmian w istniejących plikach.
 
 Budowa na czystym katalogu (`scripts/sync.sh`, `scripts/apply-patches.sh`, `scripts/build.sh linux-x64`) daje
 uruchamialny plik przeglądarki. Każda łatka nakłada się bez odrzuceń na `CHROMIUM_REVISION`; kontrolę tę wykonuje
-`scripts/update-chromium.py conflicts` oraz kontrola wydań opisana w [Kontrola wydań](../../../deploy/nexus-one/docs/kontrola-wydan.md).
+`scripts/update-chromium.py conflicts` oraz kontrola wydań opisana w [Kontrola wydań](../../runbooks/nexus-one/check-releases.md).
 
 ---
 

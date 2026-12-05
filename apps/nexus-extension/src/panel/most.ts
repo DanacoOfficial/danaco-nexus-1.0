@@ -7,7 +7,7 @@
 // Panel → rodzic: nexus:ready, nexus:insert, nexus:copy – przyjmowane tylko z tej ramki
 // i z pochodzenia serwera.
 
-import type { Kontekst } from "../wspolne/komunikaty";
+import type { Kontekst } from "../common/messages";
 
 export type DoNexusa =
   | { type: "nexus:auth"; token: string }

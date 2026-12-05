@@ -3,7 +3,7 @@
 # https://github.com/DanacoOfficial | support@danaco-group.pl
 """Tabele dostawcy OIDC: kody, urządzenia, rodziny i refresh tokeny.
 
-Klienci są stałym wykazem w ``nexus_home/oidc/klienci.py`` (adresy przekierowań zależą od wystawcy
+Klienci są stałym wykazem w ``nexus_home/oidc/clients.py`` (adresy przekierowań zależą od wystawcy
 etapu), a klucze podpisu leżą w plikach katalogu konfiguracji (``nexus_home/oidc/klucze.py``).
 W bazie są wyłącznie skróty kodów i tokenów.
 """

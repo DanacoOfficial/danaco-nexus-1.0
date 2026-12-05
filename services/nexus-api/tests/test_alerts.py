@@ -15,12 +15,13 @@ import pytest
 from fastapi.testclient import TestClient
 from prometheus_client import REGISTRY
 
-from nexus import alerts, metryki
+from nexus import alerts
+from nexus import metrics as metryki
 from nexus.api.app import create_app
 from nexus.config import Settings
 from nexus.db import Conversation, Database, Run, utcnow
-from nexus.metryki import StanSystemu
-from nexus.models.tworczy import STAN_OCZEKUJE, ZadanieModulu
+from nexus.metrics import StanSystemu
+from nexus.models.creative import STAN_OCZEKUJE, ZadanieModulu
 
 
 def _wartosc(nazwa: str, **etykiety: str) -> float:
@@ -196,7 +197,7 @@ def test_metryki_nie_sa_wystawione_na_publicznym_porcie_api(klient: TestClient) 
 
 
 def test_zadania_http_sa_liczone_po_wzorcu_trasy_a_nie_adresie() -> None:
-    from nexus.api.obserwowalnosc import _trasa
+    from nexus.api.observability import _trasa
 
     class Trasa:
         path = "/api/runs/{run_id}"

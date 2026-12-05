@@ -21,9 +21,9 @@
 | **Odbiorcy** | deweloper · osoba odpowiedzialna za bezpieczeństwo |
 | **Przeznaczenie** | Ustala jawne polityki instalacji zależności pnpm ograniczające ryzyko przejętego wydania pakietu. |
 | **Zakres** | polityki `blockExoticSubdeps`, `minimumReleaseAge` i `trustPolicy`, wyjątki, sprawdzenie zmian |
-| **Poza zakresem** | skany bezpieczeństwa — [Stan weryfikacji](../../architecture/nexus-one/docs/validation/gates.md) |
+| **Poza zakresem** | skany bezpieczeństwa — [Stan weryfikacji](../../architecture/nexus-one/validation/gates.md) |
 | **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
-| **Dokumenty powiązane** | [Narzędzia warstwy klienckiej: TypeScript, Vitest, pnpm](0018-frontend-toolchain.md) · [Stan weryfikacji](../../architecture/nexus-one/docs/validation/gates.md) |
+| **Dokumenty powiązane** | [Narzędzia warstwy klienckiej: TypeScript, Vitest, pnpm](0018-frontend-toolchain.md) · [Stan weryfikacji](../../architecture/nexus-one/validation/gates.md) |
 | **Źródła normatywne** | `sync/pnpm-workspace.yaml` · `przegladarka/webui/pnpm-workspace.yaml` · `infrastruktura/update-server/pnpm-workspace.yaml` · `infrastruktura/e2e/pnpm-workspace.yaml` · `system-projektowy/pnpm-workspace.yaml` |
 | **Zasada nadrzędna** | Zależności przechodnie pochodzą tylko z rejestru, a nowe wydanie pakietu trafia do pliku blokady najwcześniej po dobie. |
 

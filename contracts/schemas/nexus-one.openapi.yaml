@@ -10,7 +10,7 @@ info:
     Przeglądarka Nexus One nie ma własnych kont, planów, chmury ani agenta. Konta i plany są w Nexus Home (umowa `umowy/konta`),
     a chmura, kalendarz i asystent w Nexusie. Przeglądarka loguje się kontem Home (OIDC), a zasoby Nexusa wywołuje tokenem
     dostępu Home w nagłówku `Authorization: Bearer`. Tę samą rozmowę z asystentem Nexusa prowadzi Nexus Mail (umowa `umowy/asystent`).
-    Źródło opisu: `nexus/dokumentacja/integracje/nexus-one.md` i kod `backend/nexus/api/modules/nexus_one.py`,
+    Źródło opisu: `nexus/dokumentacja/integrations/nexus-one.md` i kod `backend/nexus/api/modules/nexus_one.py`,
     `api/conversations.py`, `api/runs.py`, `api/modules/cloud.py`.
 
     ## Stan wdrożenia

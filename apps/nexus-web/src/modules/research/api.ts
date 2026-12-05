@@ -4,7 +4,7 @@
 // Klient API modułów Research i Baza wiedzy (/api/research).
 
 import { bladOdpowiedzi, bladPolaczenia } from "../../api";
-import { komunikatDlaKlienta, zglosSiec } from "../../bledy";
+import { komunikatDlaKlienta, zglosSiec } from "../../errors";
 
 export type ResearchKind = "deep" | "scholar";
 export type ResearchDepth = "quick" | "standard" | "deep";

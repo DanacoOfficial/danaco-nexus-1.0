@@ -17,7 +17,7 @@ const DEFAULTS = {
   allowFiles: true,
   allowScreenshots: true,
   allowPowershell: true,
-  // Automatyczne otwieranie pobranych .docx/.xlsx/.pptx/.odt/.ods/.odp (src/pobrane.js).
+  // Automatyczne otwieranie pobranych .docx/.xlsx/.pptx/.odt/.ods/.odp (src/downloaded.js).
   // Wyłączone do decyzji właściciela; bez pola w ustawieniach, tylko w pliku.
   openOfficeDownloads: false,
   autoUpdate: true,

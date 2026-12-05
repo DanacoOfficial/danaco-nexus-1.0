@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
+# Aktywacja elementu nexus przed restartem jednostek etapu: migracja schematu bazy etapu do rewizji kodu wydania.
+# Wywołanie: activate-nexus ETAP KATALOG_WYDANIA (z katalogu wydania; zmienne bazy z pliku wskazanego przez
+# NEXUS_STAGE_ENV_FILE albo z bieżącego środowiska). Migracje są zgodne wstecz z poprzednim wydaniem.
+set -euo pipefail
+
+stage="${1:?brak etapu}"
+release_dir="${2:?brak katalogu wydania}"
+
+if [ -n "${NEXUS_STAGE_ENV_FILE:-}" ]; then
+  set -a
+  # shellcheck disable=SC1090
+  . "$NEXUS_STAGE_ENV_FILE"
+  set +a
+fi
+
+cd "$release_dir/services/nexus-api"
+echo "activate-nexus: etap ${stage}, migracja schematu bazy"
+.venv/bin/python -m nexus.cli schemat --migruj

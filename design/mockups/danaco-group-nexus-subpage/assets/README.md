@@ -17,4 +17,4 @@ Podstrona `danaco-group-nexus-podstrona`.
 | `js/` | skrypty podstrony | usługa / narzędzie wskazane w roli | tak |
 
 ## Sprzątanie
-Nie sprzątać ręcznie: zawartością zarządzają usługi i skrypty wydań (`deploy/server-release/prune.sh`). Kasowanie wyłącznie przez kosz.
+Kasowanie wyłącznie przez kosz.

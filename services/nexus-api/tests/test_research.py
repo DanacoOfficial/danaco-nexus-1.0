@@ -20,8 +20,8 @@ import httpx
 import pymupdf
 import pytest
 from fastapi.testclient import TestClient
-from home_atrapa import AtrapaHome
-from sesja_pomoc import zaloguj
+from home_mock import AtrapaHome
+from session_help import zaloguj
 from sqlalchemy import select
 
 from nexus.api.app import create_app
@@ -202,7 +202,7 @@ def test_is_public_ip() -> None:
 
 def test_check_url_blocks_public_address_of_the_server_itself(monkeypatch: pytest.MonkeyPatch) -> None:
     # Publiczny adres samego serwera jest tak samo poza zasięgiem jak w proxy piaskownicy.
-    from nexus.agent import proxy_sieci
+    from nexus.agent import proxy_network as proxy_sieci
 
     monkeypatch.setattr(
         proxy_sieci, "adresy_wlasne", lambda: (ipaddress.ip_network(f"{PUBLIC_IP}/32"),)
@@ -1114,7 +1114,7 @@ def test_indeksowanie_zrodla_jest_platne(
     api_client: tuple[TestClient, FakeKnowledge, Settings], home: AtrapaHome
 ) -> None:
     """Dodanie źródła i ponowne indeksowanie kosztują jak narzędzie index_documents — tylko gdy się udało."""
-    from nexus.platnosci import kredyty
+    from nexus.payments import credits as kredyty
 
     client, knowledge, settings = api_client
 

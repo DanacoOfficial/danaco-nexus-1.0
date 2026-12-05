@@ -23,7 +23,7 @@
 | **Zakres** | zmiana klucza w łatce, szablony, klucz zasad aktualizatora, migracja ze starego klucza |
 | **Poza zakresem** | lista zasad i szablony — [Szablony zasad i instalator MSI dla administratorów IT](0061-enterprise-deployment-templates.md); aktualizator — [Instalator MSI instaluje też Nexus One Updater](0076-msi-with-updater.md) |
 | **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
-| **Dokumenty powiązane** | [Szablony zasad i instalator MSI dla administratorów IT](0061-enterprise-deployment-templates.md) · [Rodziny i organizacje w Nexusie, zasady jako zasady Chromium](0059-families-and-organisations-in-nexus.md) · [Przejście na Chromium 156](0073-chromium-156.md) · [Wdrożenie firmowe](../../../apps/nexus-one-browser/docs/wdrozenie-firmowe.md) |
+| **Dokumenty powiązane** | [Szablony zasad i instalator MSI dla administratorów IT](0061-enterprise-deployment-templates.md) · [Rodziny i organizacje w Nexusie, zasady jako zasady Chromium](0059-families-and-organisations-in-nexus.md) · [Przejście na Chromium 156](0073-chromium-156.md) · [Wdrożenie firmowe](../../../apps/nexus-one-browser/docs/deployment-letterhead.md) |
 | **Źródła normatywne** | `przegladarka/patches/090-profiles.patch` · `przegladarka/patches/areas.txt` · `przegladarka/scripts/generate-policy-templates.py` |
 | **Zasada nadrzędna** | Zasady z kluczy `Software\Policies\Chromium` nie wpływają na Nexus One i odwrotnie. |
 
@@ -53,7 +53,7 @@ jednej wpływały na Nexus One i odwrotnie, a szablony ADMX kolidowały z cudzym
 - Zasady aktualizatora są osobno w `Software\Policies\Danaco\Update` ([Instalator MSI instaluje też Nexus One Updater](0076-msi-with-updater.md)),
   czyli w tej samej gałęzi `Danaco`.
 - Migracja: wartości ze starego klucza nie są czytane po aktualizacji do wersji z tą zmianą. Administratorzy ustawiają zasady ponownie z nowych szablonów
-  albo kopiują wartości poleceniem z [Wdrożenie firmowe](../../../apps/nexus-one-browser/docs/wdrozenie-firmowe.md) (sekcja „Migracja z klucza Software\Policies\Chromium”).
+  albo kopiują wartości poleceniem z [Wdrożenie firmowe](../../../apps/nexus-one-browser/docs/deployment-letterhead.md) (sekcja „Migracja z klucza Software\Policies\Chromium”).
   macOS (`app.nexus-one.NexusOne`) i Linux (`/etc/nexus-one/policies`) bez zmian.
 
 ---

@@ -1,0 +1,26 @@
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+# v1
+
+## Cel
+
+Obrazy i kroje wiadomości e-mail Nexus Home w wersji 1. Wiadomości już wysłane wskazują te adresy, więc pliki są niezmienne.
+
+## Kto korzysta
+
+Szablony wiadomości (`{{ zasoby }}/…`), test `test_obrazy_wiadomosci_leza_w_stronie_home` (każdy użyty plik musi istnieć).
+
+## Wykaz
+
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `README.md` | ten opis | zespół (git) | tak |
+| `typefaces/` | kroje pisma wiadomości (Figtree, Inter) z licencją OFL | kopia z marki | tak |
+| `monogram.png` | monogram w stopce wiadomości | kopia z marki | tak |
+| `sygnet.png` | sygnet w nagłówku wiadomości | kopia z marki | tak |
+| `witaj-jasny.png` | obraz powitalny wiadomości o potwierdzeniu adresu | kopia z marki | tak |
+
+## Sprzątanie
+
+Zmiana obrazu to nowy katalog `v2`, nie edycja tych plików.

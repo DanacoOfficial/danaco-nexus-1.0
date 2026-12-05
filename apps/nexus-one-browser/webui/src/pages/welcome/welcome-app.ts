@@ -84,7 +84,7 @@ export class NexusWelcomeApp extends LitElement {
 
   /** The browser has no registration of its own: the account is created on the page of Nexus Home. */
   async createAccount() {
-    if (this.issuer) await this.bridge.openUrl(`${this.issuer}/zaloz-konto`);
+    if (this.issuer) await this.bridge.openUrl(`${this.issuer}/create-account`);
   }
 
   protected override render() {

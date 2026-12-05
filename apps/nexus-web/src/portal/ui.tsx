@@ -12,10 +12,10 @@ import {
   type ButtonHTMLAttributes,
   type ReactNode,
 } from "react";
-import { kaskada, useWidocznosc, ZnakRuchu, type MomentZnaku } from "../ruch";
-import { NaglowekSekcji } from "../witryna/NaglowekSekcji";
-import { Sekcja as SekcjaWitryny } from "../witryna/Sekcja";
-import "../landing/akcja.css";
+import { kaskada, useWidocznosc, ZnakRuchu, type MomentZnaku } from "../motion";
+import { NaglowekSekcji } from "../website/header-sections";
+import { Sekcja as SekcjaWitryny } from "../website/section";
+import "../landing/action.css";
 
 /** Przejście do innej trasy portalu bez przeładowania strony. */
 export type Nawigacja = (sciezka: string) => void;
@@ -99,7 +99,7 @@ export function OdsylaczPrzycisk({
 }
 
 /** Sekcja strony portalu: nagłówek sekcji witryny (kreska z etykietą, tytuł, akapit) i treść
- * wchodząca kaskadą – ten sam wzorzec co sekcje strony produktu (`witryna/`). */
+ * wchodząca kaskadą – ten sam wzorzec co sekcje strony produktu (`website/`). */
 export function Sekcja({
   tytul,
   opis,

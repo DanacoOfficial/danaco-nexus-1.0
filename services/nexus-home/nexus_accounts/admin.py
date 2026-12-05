@@ -25,8 +25,8 @@ from nexus_accounts.two_factor import services as dwuetapowe
 from nexus_home import account_events
 from nexus_home.admin_actions import BladAdministracji, wykonawca, zapisz_czynnosc
 from nexus_home.db import Database, utcnow
-from nexus_home.models.administracja import CzynnoscAdministratora
-from nexus_home.models.konta import PortalPasswordReset, PortalSession, PortalUser
+from nexus_home.models.accounts import PortalPasswordReset, PortalSession, PortalUser
+from nexus_home.models.administration import CzynnoscAdministratora
 from nexus_home.models.oidc import OidcUrzadzenie
 
 __all__ = ["BladAdministracji", "blokuj", "odblokuj", "pokaz", "wykonawca", "wylacz_drugi_skladnik"]

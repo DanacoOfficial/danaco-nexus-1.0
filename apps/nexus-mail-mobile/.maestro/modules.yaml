@@ -1,0 +1,19 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
+appId: pl.danacocore.nexusmail
+name: Zakładki Kalendarz, Zadania, Kontakty i Notatki otwierają się i mają akcję tworzenia
+tags: [konto]
+---
+- runFlow:
+    file: subflows/login.yaml
+- tapOn: 'Kalendarz'
+- assertVisible: 'Nowe wydarzenie'
+- tapOn: 'Zadania'
+- assertVisible: 'Nowe zadanie'
+- tapOn: 'Kontakty'
+- assertVisible: 'Nowy kontakt'
+- tapOn: 'Notatki'
+- assertVisible: 'Nowa notatka'
+- tapOn: 'Poczta'
+- assertVisible: 'Napisz wiadomość'

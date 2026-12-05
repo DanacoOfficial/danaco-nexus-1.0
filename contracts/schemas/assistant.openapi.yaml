@@ -61,11 +61,11 @@ info:
     Gdzie użytkownik jest, tam jest jego osobisty asystent: aplikacja Nexus, Nexus One (API przeglądarki) i Nexus Mail rozmawiają z tym samym
     Nexusem, a kontekst jest izolowany na pamięci per użytkownik. Umowa stwierdza wprost:
     - **Wspólna przestrzeń per `sub`.** Wszystkie trzy klienty trafiają do przestrzeni wyznaczanej jedną funkcją `konta.przestrzen(settings, sub)`
-      (`backend/nexus/home/konta.py`), wołaną zarówno przy sesji aplikacji (`api/auth.py`), jak i przy tokenie Bearer (`home/zasob.py`). `sub` to
+      (`backend/nexus/home/accounts.py`), wołaną zarówno przy sesji aplikacji (`api/auth.py`), jak i przy tokenie Bearer (`home/asset.py`). `sub` to
       identyfikator konta Nexus Home. Rozmowy, pliki, baza wiedzy (Qdrant) i katalog sesji CLI (pamięć rozmów) należą do tej przestrzeni, więc są
       wspólne dla wszystkich klientów tej osoby. Osobnej pamięci modelu per klient nie ma i nie wolno jej dodawać; trwała pamięć asystenta, gdyby
       powstała, będzie per konto, nie per klient.
-    - **Źródło rozmowy w polu `zrodlo`.** Klient wpływa wyłącznie na pole `zrodlo` rozmowy (`meta.zrodlo`; `zrodlo_klienta` w `backend/nexus/home/usluga.py`):
+    - **Źródło rozmowy w polu `zrodlo`.** Klient wpływa wyłącznie na pole `zrodlo` rozmowy (`meta.zrodlo`; `zrodlo_klienta` w `backend/nexus/home/service.py`):
       `nexus-mail` dla klientów `nexus-mail-*`, `nexus-one` dla pozostałych klientów tokenu (`nexus-one-*`), pusty napis dla rozmowy założonej w
       aplikacji Nexus (sesja bez tokenu). Pole służy do rozróżnienia w historii; nigdy nie zmienia właściciela rozmowy ani przestrzeni.
     - **Izolacja między użytkownikami.** Każde zapytanie filtruje po `owner_id`; rozmowa i przebieg innego użytkownika odpowiadają 404 (nie 403),
@@ -74,7 +74,7 @@ info:
       Nexus i z Nexus One (decyzja właściciela z 12.10.2026, zastępuje wcześniejszy tryb incognito). Są widoczne w historii konta ze źródłem `nexus-mail`, w tej samej
       przestrzeni per `sub`; asystent w poczcie jest tym samym asystentem osoby. Materiał osób trzecich z poczty idzie nadal w polu `kontekst_strony` jako dane strony
       (nie polecenia) i nie jest pokazywany w historii rozmowy. Usługa Nexus Mail nie wysyła `incognito: true` i nie usuwa rozmowy po odpowiedzi.
-    Sprawdza to `backend/tests/test_wspolna_przestrzen_asystenta.py` w repozytorium Nexusa oraz `testy/test_umowa_asystent.py` tej umowy (czytanie źródeł obu stron).
+    Sprawdza to `backend/tests/test_common_space_assistant.py` w repozytorium Nexusa oraz `testy/test_umowa_asystent.py` tej umowy (czytanie źródeł obu stron).
 
     ## Plan
     Rozmowy i przebiegi wymagają aktywnego planu z usługą `agent` (umowa `umowy/konta`, sekcja „Kto egzekwuje plan”). Dla tokenu konta bez aktywnego planu Nexus
@@ -100,7 +100,7 @@ paths:
         Usługa Nexus Mail wysyła pusty obiekt (rozmowa zwykła, zapisywana na koncie). Odpowiedź niesie `id` rozmowy, `incognito: false` i `zrodlo`.
         Usługa asystenta Nexus Mail w `main` wysyła pusty obiekt i nie kasuje rozmowy po odpowiedzi (`asystent/apps/assistant/src/nexus-assistant.ts`).
         Źródło rozmowy (`zrodlo`) zależy od klienta tokenu: `nexus-mail` dla klientów `nexus-mail-*` (Nexus Mail), `nexus-one` dla pozostałych (Nexus One); odwzorowanie `zrodlo_klienta`
-        jest w `backend/nexus/home/usluga.py`, a zapis w `api/conversations.py` (`meta.zrodlo`, klient w `meta.klient`). Pole `zrodlo` jest w odpowiedzi; służy tylko do rozróżnienia
+        jest w `backend/nexus/home/service.py`, a zapis w `api/conversations.py` (`meta.zrodlo`, klient w `meta.klient`). Pole `zrodlo` jest w odpowiedzi; służy tylko do rozróżnienia
         w historii, rozmowa należy do przestrzeni konta Home niezależnie od klienta (sekcja „Jeden asystent na użytkownika”). Rozmowa pojawia się na liście rozmów konta.
       x-stan: zaimplementowane
       x-klient: poczta

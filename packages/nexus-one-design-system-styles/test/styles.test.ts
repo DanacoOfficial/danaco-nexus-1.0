@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { baseCss, componentCss, findMotionViolations, stateLayerCss } from '../src/index';
 
 const tokensCss = readFileSync(
-  new URL('../../tokens/dist/css/tokens.css', import.meta.url),
+  new URL('../../nexus-one-design-system-tokens/dist/css/tokens.css', import.meta.url),
   'utf8',
 );
 const definedTokens = new Set([...tokensCss.matchAll(/--(nx-[\w-]+):/g)].map((m) => m[1]));

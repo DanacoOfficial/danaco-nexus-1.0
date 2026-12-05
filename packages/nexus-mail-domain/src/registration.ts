@@ -18,7 +18,7 @@ const MAX_NEXT = 500;
 export function registrationUrl(authorizationUrl: string): string {
   const target = new URL(authorizationUrl);
   const next = `${target.pathname}${target.search}`;
-  const page = `${target.origin}/zaloz-konto`;
+  const page = `${target.origin}/create-account`;
   // A request too long for Home to keep is not cut (that would break the sign-in): the person registers and then
   // signs in from the app as usual.
   return next.length > MAX_NEXT ? page : `${page}?next=${encodeURIComponent(next)}`;

@@ -38,7 +38,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from nexus_home.config import Settings
 from nexus_home.db import Database, utcnow
-from nexus_home.models.zdarzenia_aplikacji import CEL_MAIL, CEL_NEXUS, CEL_SYNC, CELE, ZdarzenieAplikacji
+from nexus_home.models.events_app import CEL_MAIL, CEL_NEXUS, CEL_SYNC, CELE, ZdarzenieAplikacji
 
 logger = logging.getLogger(__name__)
 

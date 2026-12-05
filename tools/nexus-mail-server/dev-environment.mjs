@@ -13,7 +13,7 @@ if (!run) {
 }
 
 const ports = JSON.parse(
-  readFileSync(new URL('../../deploy/nexus-mail-server/stalwart/environments/dev-ports.json', import.meta.url), 'utf8'),
+  readFileSync(new URL('./stalwart/environments/dev-ports.json', import.meta.url), 'utf8'),
 );
 // example.edu signs in with mail tokens of the control plane (OIDC directory); the others use the internal one.
 const localDomains = ['example.com', 'example.net', 'example.edu'];

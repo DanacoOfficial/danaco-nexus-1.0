@@ -18,21 +18,21 @@ Logika w `nexus_home/`, trasy w `api/`, migracje `nexus_home/migrations/` oraz t
 | `README.md` | ten opis | zespół (git) | tak |
 | `__init__.py` | wykrywanie modułów, zbiór `COLUMNS` i `INDEXES` | zespół (git) | tak |
 | `administracja.py` | dziennik czynności administratora na kontach | zespół (git) | tak |
-| `dziennik_bezpieczenstwa.py` | dziennik bezpieczeństwa konta | zespół (git) | tak |
+| `log_security.py` | dziennik bezpieczeństwa konta | zespół (git) | tak |
 | `konta.py` | konta, sesje w przeglądarce, tokeny odzyskiwania hasła, potwierdzenia i zmiany adresu | zespół (git) | tak |
-| `logowanie_dwuetapowe.py` | sekret TOTP, kody zapasowe, klucze dostępu, wyzwania i liczniki prób | zespół (git) | tak |
+| `login_two_step.py` | sekret TOTP, kody zapasowe, klucze dostępu, wyzwania i liczniki prób | zespół (git) | tak |
 | `marza.py` | parametry raportu marży planów | zespół (git) | tak |
 | `oidc.py` | kody autoryzacji, urządzenia, rodziny i refresh tokeny | zespół (git) | tak |
-| `platnosci.py` | rejestracja tabel płatności i kredytów (definicje w `platnosci/`) | zespół (git) | tak |
+| `platnosci.py` | rejestracja tabel płatności i kredytów (definicje w `payments/`) | zespół (git) | tak |
 | `poczta.py` | kolejka wiadomości systemowych kont | zespół (git) | tak |
-| `rezerwacje_nazw.py` | rezerwacje nazw adresów w trakcie rejestracji | zespół (git) | tak |
+| `reservations_names.py` | rezerwacje nazw adresów w trakcie rejestracji | zespół (git) | tak |
 | `sso.py` | powiązania z kontami Google i Microsoft, przebiegi logowania, konfiguracja SAML | zespół (git) | tak |
 | `sync.py` | kolejka usunięć danych kont w serwerze Sync | zespół (git) | tak |
-| `wylogowanie_zaplecza.py` | kolejka wylogowania jednokrotnego klientów OIDC | zespół (git) | tak |
-| `zdarzenia_aplikacji.py` | kolejka zdarzeń konta do aplikacji | zespół (git) | tak |
+| `logout_backoffice.py` | kolejka wylogowania jednokrotnego klientów OIDC | zespół (git) | tak |
+| `events_app.py` | kolejka zdarzeń konta do aplikacji | zespół (git) | tak |
 | `lejek.py` | zdarzenia lejka bez danych osoby | zespół (git) | tak |
 | `zgody.py` | rejestr zgód z wersjami dokumentów | zespół (git) | tak |
-| `znane_urzadzenia.py` | skróty przeglądarek i sieci, z których konto się logowało | zespół (git) | tak |
+| `known_devices.py` | skróty przeglądarek i sieci, z których konto się logowało | zespół (git) | tak |
 
 ## Sprzątanie
 

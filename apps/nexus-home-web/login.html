@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logowanie — Danaco Nexus</title>
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light">
+<link rel="icon" type="image/svg+xml" href="assets/favicon-32.svg">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="css/page.css">
+<link rel="stylesheet" href="css/account.css">
+<link rel="stylesheet" href="components/login-second-factor/login-second-factor.css">
+<link rel="stylesheet" href="components/login-key/login-key.css">
+<link rel="stylesheet" href="components/login-external/login-external.css">
+<script type="module" src="js/login.js"></script>
+</head>
+<body>
+<a class="pomin" href="#tresc">Przejdź do treści</a>
+
+<header class="naglowek">
+  <div class="kontener naglowek__wnetrze">
+    <a class="naglowek__logo" href="/" aria-label="Danaco Nexus — strona główna"><img src="assets/logo-horizontal-on-light.svg" alt="Danaco Nexus" width="152" height="24"></a>
+    <div class="naglowek__akcje naglowek__akcje--prawo">
+      <a class="przycisk przycisk--drugi przycisk--maly" href="create-account" data-link-next>Załóż konto</a>
+    </div>
+  </div>
+</header>
+
+<main id="tresc" class="wejscie">
+  <div class="wejscie__karta">
+    <p class="stan-strony" role="status" data-ladowanie>Wczytuję…</p>
+    <noscript><p class="komunikat">Do logowania potrzebny jest włączony JavaScript.</p></noscript>
+    <form class="formularz" id="logowanie-formularz" method="post" novalidate hidden aria-labelledby="logowanie-tytul">
+      <h1 id="logowanie-tytul">Zaloguj się</h1>
+      <div class="pole">
+        <label for="l-email">Adres e-mail</label>
+        <input id="l-email" name="email" type="email" autocomplete="email" required aria-describedby="l-email-blad">
+        <p class="blad" id="l-email-blad"></p>
+      </div>
+      <div class="pole">
+        <label for="l-haslo">Hasło</label>
+        <div class="pole__wiersz">
+          <input id="l-haslo" name="haslo" type="password" autocomplete="current-password" required aria-describedby="l-haslo-blad">
+          <button class="pokaz" type="button" aria-pressed="false" aria-controls="l-haslo" data-pokaz>Pokaż</button>
+        </div>
+        <p class="blad" id="l-haslo-blad"></p>
+        <p class="link-wiersz"><a href="recover-password">Nie pamiętasz hasła?</a></p>
+      </div>
+      <p class="komunikat" role="alert" data-blad-formularza></p>
+      <button class="przycisk przycisk--glowny" type="submit" data-zajety="Logowanie…">Zaloguj się</button>
+      <p class="link-wiersz link-wiersz--srodek">Nie masz konta? <a href="create-account" data-link-next>Załóż konto</a></p>
+    </form>
+    <div data-komponent="login-external" hidden></div>
+    <div data-komponent="login-key" hidden></div>
+    <div data-komponent="login-second-factor"></div>
+  </div>
+</main>
+</body>
+</html>

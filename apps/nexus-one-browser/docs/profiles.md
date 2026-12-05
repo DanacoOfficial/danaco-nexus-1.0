@@ -20,7 +20,7 @@
 | **Odbiorcy** | deweloper przeglądarki · administrator IT |
 | **Przeznaczenie** | Opisuje rodzaje profili Nexus One, filtr profilu rodzinnego jako zasady Chromium, polityki profilu biznesowego i zasady pobierane z konta Nexus. |
 | **Zakres** | rodzaje profili, filtr profilu rodzinnego, polityki profilu biznesowego, zasady z konta Nexus |
-| **Poza zakresem** | wdrożenie w organizacji — [Wdrożenie Nexus One w organizacji](wdrozenie-firmowe.md); panel rodzica — usługi Nexusa |
+| **Poza zakresem** | wdrożenie w organizacji — [Wdrożenie Nexus One w organizacji](deployment-letterhead.md); panel rodzica — usługi Nexusa |
 | **Dokument nadrzędny** | [Przeglądarka Nexus One](../README.md) |
 | **Dokumenty powiązane** | [Rodzaje profili](../../../docs/adr/nexus-one/0028-profile-kinds-and-family-filter.md) · [Rodziny i organizacje w Nexusie](../../../docs/adr/nexus-one/0059-families-and-organisations-in-nexus.md) · [Zasady profilu z konta Nexus jako zasady Chromium](../../../docs/adr/nexus-one/0048-nexus-profile-policies.md) · [Kontrola czasu u dziecka](../../../docs/adr/nexus-one/0060-child-screen-time-control.md) |
 | **Źródła normatywne** | `przegladarka/browser/profiles/` · `przegladarka/patches/090-profiles.patch` · `przegladarka/patches/160-profile-policy.patch` |
@@ -71,7 +71,7 @@ Linux: `/etc/nexus-one/policies/managed/*.json` i `/etc/nexus-one/policies/recom
 `app.nexus-one.NexusOne`.
 
 Godziny dostępu dziecka (`access_windows`, [Kontrola czasu u dziecka](../../../docs/adr/nexus-one/0060-child-screen-time-control.md)) to osobne pole odpowiedzi `zasady-profilu`, nie zasada Chromium; poza oknem nawigacje kończą się stroną
-`nexus://access-blocked`. Szablony ADMX/ADML, `.reg`, `.mobileconfig` i JSON generuje `scripts/generate-policy-templates.py` z katalogu zasad Nexusa; wdrożenie opisuje [Wdrożenie Nexus One w organizacji](wdrozenie-firmowe.md).
+`nexus://access-blocked`. Szablony ADMX/ADML, `.reg`, `.mobileconfig` i JSON generuje `scripts/generate-policy-templates.py` z katalogu zasad Nexusa; wdrożenie opisuje [Wdrożenie Nexus One w organizacji](deployment-letterhead.md).
 
 ---
 

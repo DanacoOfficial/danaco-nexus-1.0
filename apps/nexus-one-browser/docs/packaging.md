@@ -20,9 +20,9 @@
 | **Odbiorcy** | autor wydań · administrator serwera budującego |
 | **Przeznaczenie** | Opisuje budowę i pakowanie Nexus One dla Linuksa, Windows, macOS i Androida, nazwy wyników, podpisy oraz stan, w jakim każda platforma jest zbudowana. |
 | **Zakres** | pakiety Linux, instalator Windows, Windows ARM64, Linux arm64, macOS, Android, nowa wersja Chromium, instalator MSI |
-| **Poza zakresem** | publikacja wydań na etapy — [Stos etapu i wydania](../../../deploy/nexus-one/deploy/stos/README.md); decyzje o platformach — [Platformy i formaty pierwszego wydania](../../../docs/adr/nexus-one/0057-first-release-platforms.md) |
+| **Poza zakresem** | publikacja wydań na etapy — [Stos etapu i wydania](../../../tools/nexus-one-stack/deploy/stos/README.md); decyzje o platformach — [Platformy i formaty pierwszego wydania](../../../docs/adr/nexus-one/0057-first-release-platforms.md) |
 | **Dokument nadrzędny** | [Przeglądarka Nexus One](../README.md) |
-| **Dokumenty powiązane** | [Kontrola wydań](../../../deploy/nexus-one/docs/kontrola-wydan.md) · [Budowa, podpis i notaryzacja na macOS](../../../docs/adr/nexus-one/0056-macos-build-and-signing.md) · [Automatyczne aktualizacje na Windows](../../../docs/adr/nexus-one/0050-windows-auto-update.md) · Plan wersji Android · Blokady |
+| **Dokumenty powiązane** | [Kontrola wydań](../../../docs/runbooks/nexus-one/check-releases.md) · [Budowa, podpis i notaryzacja na macOS](../../../docs/adr/nexus-one/0056-macos-build-and-signing.md) · [Automatyczne aktualizacje na Windows](../../../docs/adr/nexus-one/0050-windows-auto-update.md) · Plan wersji Android · Blokady |
 | **Źródła normatywne** | `przegladarka/scripts/package.sh` · `przegladarka/scripts/package-windows.sh` · `przegladarka/scripts/package-macos.sh` · `przegladarka/scripts/package-android.sh` · `przegladarka/scripts/sign-windows.sh` |
 | **Zasada nadrzędna** | Wersja pakietu wynika z wersji Chromium i numeru wydania Nexus, a każdy instalator Windows ma wyższą wersję niż zainstalowana. |
 
@@ -116,7 +116,7 @@ Apple Developer (wiersz „komputer Mac i konto Apple Developer” w Blokady). N
 
 ## 6. Android
 
-Plan: [Decyzje właściciela z 30.09.2026](../../../docs/adr/nexus-one/0040-owner-decisions-2026-09-30.md) i Plan wersji Android.
+Plan: [Decyzje właściciela z 30.09.2026](../../../docs/adr/nexus-one/0040-owner-decisions.md) i Plan wersji Android.
 
 ```bash
 scripts/build.sh android-arm64 chrome_public_apk chrome_public_bundle
@@ -139,7 +139,7 @@ Wynik w `../dist/android`: APK (klucz wydania), AAB (klucz wysyłkowy) i `SHA256
 
 ## 8. Instalator MSI dla organizacji
 
-Definicja i skrypt budowy w [Instalator MSI Nexus One](../windows-msi/README.md) (WiX 4, runner Windows); wdrożenie opisuje [Wdrożenie Nexus One w organizacji](wdrozenie-firmowe.md)
+Definicja i skrypt budowy w [Instalator MSI Nexus One](../windows-msi/README.md) (WiX 4, runner Windows); wdrożenie opisuje [Wdrożenie Nexus One w organizacji](deployment-letterhead.md)
 ([Szablony zasad i instalator MSI dla administratorów IT](../../../docs/adr/nexus-one/0061-enterprise-deployment-templates.md)).
 
 ---

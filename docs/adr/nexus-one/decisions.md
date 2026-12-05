@@ -20,9 +20,9 @@
 | **Odbiorcy** | właściciel produktu · deweloper · architekt |
 | **Przeznaczenie** | Wykazuje decyzje architektoniczne i produktowe Nexus One zapisane w katalogu `docs/adr/`, z krótkim stanem każdej. |
 | **Zakres** | 75 decyzji z katalogu `docs/adr/`, ich stan i jednozdaniowe streszczenie; decyzje Danaco Official z 15.11.2026 dotyczące Nexus One, zapisane w planie wykonawczym Danaco Nexus 1.0 |
-| **Poza zakresem** | treść decyzji — dokumenty w katalogu `docs/adr/`; wymagania — [Wymagania produktu](../../architecture/nexus-one/docs/architecture/prd.md) |
-| **Dokument nadrzędny** | [Dokumentacja Nexus One](../../architecture/nexus-one/docs/README.md) |
-| **Dokumenty powiązane** | [Decyzje (katalog)](README.md) · [Wymagania produktu](../../architecture/nexus-one/docs/architecture/prd.md) · [Stan weryfikacji](../../architecture/nexus-one/docs/validation/gates.md) |
+| **Poza zakresem** | treść decyzji — dokumenty w katalogu `docs/adr/`; wymagania — [Wymagania produktu](../../architecture/nexus-one/architecture/prd.md) |
+| **Dokument nadrzędny** | [Dokumentacja Nexus One](../../architecture/nexus-one/README.md) |
+| **Dokumenty powiązane** | [Decyzje (katalog)](README.md) · [Wymagania produktu](../../architecture/nexus-one/architecture/prd.md) · [Stan weryfikacji](../../architecture/nexus-one/validation/gates.md) |
 | **Źródła normatywne** | metryki dokumentów w `docs/adr/` |
 | **Zasada nadrzędna** | Pełny stan decyzji opisuje dokument decyzji; ten rejestr tylko do niego odsyła. |
 
@@ -86,7 +86,7 @@ z odsyłaczem). Stany: „Przyjęta” (obowiązuje), „Przyjęta w części”
 | [Edycja pliku przez link udostępnienia (zastąpiona)](0037-cloud-edit-share-links.md) | Zastąpiona | Zachowuje pierwotny projekt prawa edycji w linku udostępnienia pliku i opisuje, jak funkcję realizuje chmura Nexusa. |
 | [Dostęp do modułów panelu bocznego z menu i klawiatury](0038-sidebar-module-access.md) | Przyjęta | Ustala menu i skróty klawiszowe otwierające moduły panelu bocznego Nexus. |
 | [Budowa Windows na serwerze Linux i maszyna testowa Windows](0039-windows-cross-build-and-test-machine.md) | Przyjęta | Ustala sposób budowy przeglądarki dla Windows na serwerze Linux i maszynę testową do sprawdzania instalacji i uruchomienia. |
-| [Decyzje właściciela z 30.09.2026: platformy, hosting, ochrona, klucze, Android](0040-owner-decisions-2026-09-30.md) | Przyjęta | Zbiera sześć decyzji właściciela o platformach pierwszego wydania, hostingu usług, ochronie przed złośliwymi stronami, kluczach, Androidzie i kontach. |
+| [Decyzje właściciela z 30.09.2026: platformy, hosting, ochrona, klucze, Android](0040-owner-decisions.md) | Przyjęta | Zbiera sześć decyzji właściciela o platformach pierwszego wydania, hostingu usług, ochronie przed złośliwymi stronami, kluczach, Androidzie i kontach. |
 | [Jedno konto z Danaco Nexus i usługi w domenie danaco-nexus.pl](0041-single-account-with-danaco-nexus.md) | Przyjęta | Ustala, że Nexus One używa jednego konta wspólnego z Danaco Nexus i plików z chmury Nexusa, a własnej usługi plików nie ma. |
 | [Strona startowa z rozmową z Nexus i pasek narzędzi Nexus](0042-start-page-and-toolbar-design.md) | Przyjęta | Ustala układ nowej karty z rozmową z Nexus, pasek narzędzi i pasek modułów oraz znak Nexus One („Satelita” na gradiencie „Laguna”). |
 | [Część pakietu połączonych aplikacji Nexus](0043-connected-nexus-suite.md) | Przyjęta | Ustala, że Nexus One jest klientem tych samych usług co pozostałe aplikacje Nexus: konta, asystenta i plików, a własne usługi zachowuje tylko tam, gdzie wymagają ich protokoły Chromium. |
@@ -113,7 +113,7 @@ z odsyłaczem). Stany: „Przyjęta” (obowiązuje), „Przyjęta w części”
 | [Natychmiastowe usunięcie konta Nexus One po usunięciu konta w Nexus Home](0070-immediate-account-erasure.md) | Przyjęta | Ustala, że usunięcie konta w Nexus Home kasuje w Nexus One konto ze wszystkimi danymi, w tym dziennikiem audytowym, natychmiast i bez wpisu o samym usunięciu. |
 | [Brak opłaty subskrypcji a dane Sync](0071-lapse-of-payment-and-sync-data.md) | Przyjęta w części „dane po 30 dniach są usuwane, a konto zostaje” | Ustala, które dane Sync wymagają planu płatnego, i opisuje odbiornik zdarzeń konta Home w Sync. |
 | [Konto przeglądarki to konto Nexus Home z adresem @nexus.mail.pl](0072-browser-account-is-the-home-account.md) | Przyjęta | Ustala, że konto przeglądarki jest kontem Nexus Home z adresem `@nexus.mail.pl`, a rejestracja odbywa się wyłącznie w Home. |
-| [Przejście na Chromium 156.0.8078.25](0073-chromium-156.md) | Zastąpiona 2026-11-15 przejściem na 157.0.8103.78 ([Raport konfliktów Chromium 157.0.8103.78](../../architecture/nexus-one/docs/wydania/chromium-157.0.8103.78-konflikty.md)) | Ustalała przypięcie Chromium 156.0.8078.25, wykaz łatek przeniesionych i sprawdzonych oraz listę tego, czego bez budowy nie sprawdzono. |
+| [Przejście na Chromium 156.0.8078.25](0073-chromium-156.md) | Zastąpiona 2026-11-15 przejściem na 157.0.8103.78 ([Raport konfliktów Chromium 157.0.8103.78](../../architecture/nexus-one/releases/chromium-157.0.8103.78-conflicts.md)) | Ustalała przypięcie Chromium 156.0.8078.25, wykaz łatek przeniesionych i sprawdzonych oraz listę tego, czego bez budowy nie sprawdzono. |
 | [Wydania przez lokalną kontrolę skryptów wydań, bez GitHub Actions](0074-releases-through-the-local-gate.md) | Przyjęta | Ustala, że wydania Nexus One przechodzą przez lokalną kontrolę skryptów wydań repozytorium głównego, a repozytorium nie używa GitHub Actions. |
 | [Własny klucz zasad Windows Software\Policies\Danaco\NexusOne](0075-own-windows-policy-key.md) | Przyjęta | Ustala, że przeglądarka na Windows czyta zasady komputera z własnego klucza rejestru, a nie z klucza wspólnego z innymi przeglądarkami na Chromium. |
 | [Instalator MSI instaluje też Nexus One Updater](0076-msi-with-updater.md) | Przyjęta | Ustala, że instalator MSI instaluje przeglądarkę razem z aktualizatorem, który administrator wyłącza parametrem instalatora albo zasadą grupy. |
@@ -133,15 +133,15 @@ Decyzje Danaco Official z 15.11.2026 obowiązują Nexus One bez osobnego dokumen
 
 | Decyzja | Skutek dla Nexus One |
 |---|---|
-| Najpierw dokończenie kodu i architektury, bez wydań i budowy przeglądarki (D1); testy uruchamia się (D2) | zakaz testów i budów z 11.10.2026 nie obowiązuje; [Stan weryfikacji](../../architecture/nexus-one/docs/validation/gates.md) ma wyniki z 15.11.2026, a kod wymagający budowy stan „wymaga budowy” |
+| Najpierw dokończenie kodu i architektury, bez wydań i budowy przeglądarki (D1); testy uruchamia się (D2) | zakaz testów i budów z 11.10.2026 nie obowiązuje; [Stan weryfikacji](../../architecture/nexus-one/validation/gates.md) ma wyniki z 15.11.2026, a kod wymagający budowy stan „wymaga budowy” |
 | Token logowania służy wyłącznie uwierzytelnieniu (D3) | `id_token` i `userinfo` niosą tylko `sub`, adres i nazwę; plan i limity Sync bierze wyłącznie z `GET /api/dostep/ja` (`sync/apps/api/src/sync/home-token.verifier.ts`); uzupełnia [Konta wyłącznie w Nexus Home](0051-accounts-only-in-nexus-home.md) |
 | Konta klientów prowadzi program kont Nexus Home (D4, D5) | konto przeglądarki pozostaje kontem Nexus Home; wystawca tokenów jest konfigurowalny (`NEXUS_HOME_ISSUER`, `NEXUS_HOME_JWKS_URL`, `NEXUS_HOME_API_URL` w `sync/apps/api/src/config.ts`); [Program kont Nexus Home jako dostawca tożsamości](0081-home-accounts-program.md) |
 | Jednostki systemd i strony Caddy usług Nexus mają źródło w `platforma` repozytorium głównego (D7) | kopie jednostek w `infrastruktura/deploy/stos/` zastępuje odwołanie do szablonów platformy po ich scaleniu |
 | macOS po wersji 1.0 (D9) | bez zmian wobec [Platformy i formaty pierwszego wydania](0057-first-release-platforms.md) |
-| Przejście na bieżącą wersję stabilną Chromium przed budową, w planie tylko łatki i konfiguracja (D10) | pin 157.0.8103.78 (`przegladarka/CHROMIUM_VERSION`) i 22 łatki przeniesione 2026-11-15 bez kompilacji ([Raport konfliktów Chromium 157.0.8103.78](../../architecture/nexus-one/docs/wydania/chromium-157.0.8103.78-konflikty.md)); definicje protokołu Sync odświeżone do 157.0.8103.78; [Przejście na Chromium 156.0.8078.25](0073-chromium-156.md) opisuje stan poprzedni |
+| Przejście na bieżącą wersję stabilną Chromium przed budową, w planie tylko łatki i konfiguracja (D10) | pin 157.0.8103.78 (`przegladarka/CHROMIUM_VERSION`) i 22 łatki przeniesione 2026-11-15 bez kompilacji ([Raport konfliktów Chromium 157.0.8103.78](../../architecture/nexus-one/releases/chromium-157.0.8103.78-conflicts.md)); definicje protokołu Sync odświeżone do 157.0.8103.78; [Przejście na Chromium 156.0.8078.25](0073-chromium-156.md) opisuje stan poprzedni |
 | Klucze Androida wygenerowane, konto Google Play zakłada Danaco Official (D12) | Blokady, wiersz „Android: konto Google Play, klucze i assetlinks” |
 | Gałęzie zamknięte usuwa się lokalnie i zdalnie (D16) | gałęzie `bezpieczenstwo`, `caddy-niezawodnosc`, `jednostki/prefiks-danaco` i `archiwum/infrastruktura/jednostki/{prefiks-danaco,working-directory}` (bez treści do przeniesienia) usunięte 2026-11-15; repozytorium nie ma zdalnych |
-| `system-projektowy` wchodzi do 1.0 (D21) | lint, typy i testy z progiem pokrycia 95% zielone i objęte kontrolą wydań (`infrastruktura/deploy/wydania/aplikacja.sh`, [Kontrola wydań](../../../deploy/nexus-one/docs/kontrola-wydan.md)) |
+| `system-projektowy` wchodzi do 1.0 (D21) | lint, typy i testy z progiem pokrycia 95% zielone i objęte kontrolą wydań (`infrastruktura/tools/nexus/release-checks/aplikacja.sh`, [Kontrola wydań](../../runbooks/nexus-one/check-releases.md)) |
 
 ---
 

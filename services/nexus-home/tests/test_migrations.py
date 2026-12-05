@@ -29,7 +29,7 @@ from nexus_home import cli
 from nexus_home import migrations as migracje
 from nexus_home.db import Base, Database
 from nexus_home.models import extra_columns
-from nexus_home.models.konta import PortalUser
+from nexus_home.models.accounts import PortalUser
 
 POSTGRES_URL = os.environ.get("NEXUS_HOME_TEST_POSTGRES_URL", "")
 INDEKSY_SPOZA_MODELI = {"ix_oidc_rodziny_sesja_hash", "ux_poczta_kolejka_klucz"}

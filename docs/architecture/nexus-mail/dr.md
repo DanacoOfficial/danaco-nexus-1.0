@@ -23,7 +23,7 @@
 | **Poza zakresem** | codzienna obsługa — [Runbook operacyjny](operations.md); wdrożenie — [Wdrożenie](deployment.md) |
 | **Dokument nadrzędny** | [Spis dokumentacji](README.md) |
 | **Dokumenty powiązane** | [Runbook operacyjny](operations.md) · [Wdrożenie](deployment.md) · Rejestr blokad |
-| **Źródła normatywne** | [ADR-0034](../../adr/nexus-mail/0034-bez-helm-terraform-i-kopii.md) · `infrastruktura/deploy/wydania` · `infrastruktura/scripts/smoke.sh` |
+| **Źródła normatywne** | [ADR-0034](../../adr/nexus-mail/0034-without-helm-terraform-and-backup.md) · `infrastruktura/tools/nexus/release-checks` · `infrastruktura/scripts/smoke.sh` |
 | **Zasada nadrzędna** | Production nie ma kopii zapasowych, a powrót wersji nie przywraca danych. |
 
 ---
@@ -39,9 +39,9 @@
 
 ## 1. Stan
 
-Production Nexus Mail nie ma kopii zapasowych ([ADR-0034](../../adr/nexus-mail/0034-bez-helm-terraform-i-kopii.md)). Nie ma więc celu punktu odtworzenia ani celu czasu odtworzenia z kopii: po utracie
+Production Nexus Mail nie ma kopii zapasowych ([ADR-0034](../../adr/nexus-mail/0034-without-helm-terraform-and-backup.md)). Nie ma więc celu punktu odtworzenia ani celu czasu odtworzenia z kopii: po utracie
 danych production odtworzenie z kopii nie jest możliwe. Powrót do poprzedniej wersji aplikacji zapewnia punkt przywracania wydań (`rollback.sh nexus-mail 1`), a nie dane.
-Dysk serwera nie jest szyfrowany ([ADR-0082](../../adr/nexus-mail/0082-szyfrowanie-poczty-na-zyczenie-osoby.md)).
+Dysk serwera nie jest szyfrowany ([ADR-0082](../../adr/nexus-mail/0082-encryption-mail-on-zyczenie-people.md)).
 
 | Co | Zabezpieczenie | Czego nie chroni |
 |---|---|---|
@@ -56,7 +56,7 @@ Dysk serwera nie jest szyfrowany ([ADR-0082](../../adr/nexus-mail/0082-szyfrowan
 
 | Zdarzenie | Postępowanie |
 |---|---|
-| Uszkodzenie wersji aplikacji | `rollback.sh nexus-mail 1`; kontrola `scenariusz_poczty.py --dym` |
+| Uszkodzenie wersji aplikacji | `rollback.sh nexus-mail 1`; kontrola `mail-scenario.py --dym` |
 | Utrata hosta lub danych serwera poczty | dane poczty i baz `control` i `admin` nie dają się odtworzyć; odbudowa: host z repozytorium, `nexus/deploy/poczta/zastosuj.sh --recovery`, `zaloz-etap.sh`, wydanie, ponowne założenie domen (`POST /v1/domains`) i skrzynek; użytkownicy synchronizują klientów od zera, a wiadomości z okna awarii dostarczą ponownie nadawcy; przy nowym adresie IP: rekordy A, AAAA i PTR oraz rozgrzewanie od początku ([wdrożenie](deployment.md), rozdział „Rozgrzewanie adresu IP”) |
 | Wyciek sekretu | rotacja według [runbooku](operations.md); wyciek `mail_token_signing_key` wymaga nowego klucza bez `MAIL_TOKEN_PREVIOUS_KEY` (stare tokeny poczty przestają działać od razu) |
 

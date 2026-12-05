@@ -48,8 +48,8 @@ USABLE_STATUSES = ("zatwierdzony",)
 
 
 def active_direction() -> str:
-    """Id of the approved direction the generators use without `--direction` (`directions/aktywny.txt`)."""
-    return (DIRECTIONS / "aktywny.txt").read_text(encoding="utf-8").strip()
+    """Id of the approved direction the generators use without `--direction` (`directions/active.txt`)."""
+    return (DIRECTIONS / "active.txt").read_text(encoding="utf-8").strip()
 
 
 def approval_status(direction: dict) -> str:

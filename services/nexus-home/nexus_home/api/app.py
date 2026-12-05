@@ -20,13 +20,18 @@ from nexus_accounts.api import oidc, saml, sso
 from nexus_accounts.api import sessions as sesje
 from nexus_accounts.api import two_factor as dwuetapowe
 from nexus_accounts.mail import queue as kolejka_poczty
-from nexus_home import account_directory, account_tables_removal, zachowanie_danych
-from nexus_home.api import administracja, dostep, internal, platnosci, rodzina_firma
+from nexus_home import account_directory, account_tables_removal
+from nexus_home import behavior_data as zachowanie_danych
+from nexus_home.api import access as dostep
+from nexus_home.api import administration as administracja
+from nexus_home.api import family_company as rodzina_firma
+from nexus_home.api import internal
+from nexus_home.api import payments as platnosci
 from nexus_home.config import Settings, get_settings
 from nexus_home.db import Database
 from nexus_home.logging_setup import configure_logging, maskuj_tokeny_w_dzienniku_dostepu
-from nexus_home.platnosci import zdarzenia
-from nexus_home.platnosci.plany import synchronizuj_plany
+from nexus_home.payments import events as zdarzenia
+from nexus_home.payments.plans import synchronizuj_plany
 from nexus_home.service_auth import client_from_settings
 
 BEZ_PROGRAMU_KONT = (

@@ -8,15 +8,15 @@
 import { useRef, useState } from "react";
 import { downloadUrl, type FileInfo } from "../../api";
 import type { ModulePageProps, NexusModule } from "../registry";
-import { ChatPanel } from "../_tworczy/ChatPanel";
-import { errorText } from "../_tworczy/http";
-import { wyslijWNowejRozmowie } from "../_tworczy/nowaRozmowa";
-import { FilmIcon, ScissorsIcon } from "../_tworczy/icons";
-import { ffmpegTime, formatTime, isVideo, parseTime, studioPrompt, type StudioAction, type StudioOptions } from "../_tworczy/logic";
+import { ChatPanel } from "../_creative/chat-panel";
+import { errorText } from "../_creative/http";
+import { wyslijWNowejRozmowie } from "../_creative/new-conversation";
+import { FilmIcon, ScissorsIcon } from "../_creative/icons";
+import { ffmpegTime, formatTime, isVideo, parseTime, studioPrompt, type StudioAction, type StudioOptions } from "../_creative/logic";
 import { Button, Checkbox, Select } from "../../ui";
-import { ErrorBanner, FileDrop, inputClass, labelClass, ModuleHeader } from "../_tworczy/ui";
-import { MontazPanel, montazPrompt, type Kadr, type Ujecie } from "./Montaz";
-import { useConversation } from "../_tworczy/useConversation";
+import { ErrorBanner, FileDrop, inputClass, labelClass, ModuleHeader } from "../_creative/ui";
+import { MontazPanel, montazPrompt, type Kadr, type Ujecie } from "./editing";
+import { useConversation } from "../_creative/use-conversation";
 
 const MEDIA_ACCEPT = ".mp3,.wav,.m4a,.ogg,.flac,.aac,.mp4,.mov,.mkv,.webm,.avi";
 const LANGUAGES = [

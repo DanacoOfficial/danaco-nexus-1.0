@@ -29,8 +29,8 @@ from nexus.api.conversations import file_payload
 from nexus.db import ADMIN_OWNER, Conversation, Database, StoredFile
 from nexus.file_service import blokada_przestrzeni as _blokada_przestrzeni
 from nexus.file_service import zajete_miejsce
-from nexus.lejek.zdarzenia import zapisz_zdarzenie
-from nexus.platnosci.uprawnienia import komunikat_braku_miejsca, limity_uzytkownika, opis_przestrzeni
+from nexus.funnel.events import zapisz_zdarzenie
+from nexus.payments.permissions import komunikat_braku_miejsca, limity_uzytkownika, opis_przestrzeni
 from nexus.storage import FileStorage, guess_mime, safe_filename
 from nexus.tools.common import open_image
 

@@ -1,12 +1,12 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
-"""Alarmy progowe: reguły nad stanem systemu (``nexus.metryki.StanSystemu``) i kod wyjścia dla ``OnFailure=``.
+"""Alarmy progowe: reguły nad stanem systemu (``nexus.metrics.StanSystemu``) i kod wyjścia dla ``OnFailure=``.
 
 ``nexus-cli alerts`` ocenia reguły, wypisuje każdą z wartością i progiem, a przy choć jednym alarmie
-kończy się kodem 1. Jednostka systemd uruchamiana z timera (szablon w ``platforma/jednostki/szablony``) ma
-``OnFailure=danaco-notify@%n.service``, więc alarm trafia e-mailem do Danaco Official tą samą drogą co
-upadek usługi; wypisane wiersze są w dzienniku jednostki, który ta wiadomość dołącza.
+kończy się kodem 1. Środowisko uruchamia polecenie cyklicznie i przekazuje niezerowy kod wyjścia jako
+powiadomienie
+e-mail; wypisane wiersze trafiają do dziennika zadania.
 """
 
 from __future__ import annotations
@@ -16,8 +16,8 @@ from dataclasses import dataclass
 
 from nexus.config import Settings
 from nexus.db import Database
-from nexus.metryki import StanSystemu, zbierz_stan
-from nexus.models.tworczy import STAN_OCZEKUJE
+from nexus.metrics import StanSystemu, zbierz_stan
+from nexus.models.creative import STAN_OCZEKUJE
 
 #: Zapis limitów konta starszy niż tyle sekund nie jest podstawą alarmu — proces roboczy nie pracuje.
 LIMIT_KONTA_WAZNY_S = 6 * 3600

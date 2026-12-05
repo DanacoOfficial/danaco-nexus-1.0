@@ -23,7 +23,7 @@ from nexus_accounts.accounts import sesja_wazna
 from nexus_accounts.mail.messages import urzadzenie as nazwa_urzadzenia
 from nexus_accounts.oidc.service import uniewaznij_sesje
 from nexus_home.db import utcnow
-from nexus_home.models.konta import PortalSession
+from nexus_home.models.accounts import PortalSession
 
 
 class BladSesji(ValueError):

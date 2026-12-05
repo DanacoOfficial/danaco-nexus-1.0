@@ -3,12 +3,12 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 import { StrictMode } from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
-import App from "./App";
-import { GranicaBledu } from "./ui/GranicaBledu";
-import { przenosParametryWejscia, zapamietajWejscie } from "./lejek/wejscie";
+import App from "./app";
+import { GranicaBledu } from "./ui/boundary-error";
+import { przenosParametryWejscia, zapamietajWejscie } from "./funnel/input";
 import { jestOknemAplikacji, setupPwa } from "./pwa";
 import { parseRoute } from "./shell/route";
-import { DostawcaDanych, wczytajDanePoczatkowe } from "./prerender/kontekst";
+import { DostawcaDanych, wczytajDanePoczatkowe } from "./prerender/context";
 import { applyTheme, storedTheme } from "./theme";
 import "./styles.css";
 

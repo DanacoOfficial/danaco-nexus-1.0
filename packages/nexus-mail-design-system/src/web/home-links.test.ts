@@ -6,7 +6,7 @@ import { homeRegistrationUrl, homeSecurityUrl } from './home-links.js';
 
 describe('homeSecurityUrl', () => {
   it('points at the security section of the account page', () => {
-    expect(homeSecurityUrl('https://danaco-nexus.pl/konto')).toBe('https://danaco-nexus.pl/konto#bezpieczenstwo');
+    expect(homeSecurityUrl('https://danaco-nexus.pl/account')).toBe('https://danaco-nexus.pl/account#bezpieczenstwo');
   });
 
   it('replaces another section and keeps the query', () => {
@@ -18,9 +18,9 @@ describe('homeSecurityUrl', () => {
 
 describe('homeRegistrationUrl', () => {
   it('points at the registration page on the host of the account page', () => {
-    expect(homeRegistrationUrl('https://danaco-nexus.pl/konto')).toBe('https://danaco-nexus.pl/zaloz-konto');
+    expect(homeRegistrationUrl('https://danaco-nexus.pl/account')).toBe('https://danaco-nexus.pl/create-account');
     expect(homeRegistrationUrl('https://home.example.com/konto?lang=pl#profil')).toBe(
-      'https://home.example.com/zaloz-konto',
+      'https://home.example.com/create-account',
     );
   });
 });

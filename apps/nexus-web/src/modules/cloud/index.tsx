@@ -5,7 +5,7 @@
 
 import { CloudIcon } from "../../components/icons";
 import type { NexusModule } from "../registry";
-import { CloudPage } from "./CloudPage";
+import { CloudPage } from "./cloud-page";
 
 export const module: NexusModule = {
   id: "cloud",

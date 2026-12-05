@@ -19,11 +19,11 @@
 | **Klasa dokumentu** | Nawigacja |
 | **Odbiorcy** | projektant, deweloper aplikacji web, desktop i mobile, osoba przygotowująca materiały z logo |
 | **Przeznaczenie** | Wskazuje plansze księgi znaku i portfolio makiet użycia, aby odbiorca znalazł rysunek właściwy dla swojego zadania. |
-| **Zakres** | katalogi `ksiega-znaku/` i `portfolio/` oraz sposób ich odtworzenia |
-| **Poza zakresem** | tekst księgi znaku ([Księga znaku](../../../docs/architecture/nexus-mail/system-projektowy/ksiega-znaku.md)), definicja znaku i zasoby (`aplikacja/packages/brand/`) |
+| **Zakres** | katalogi `brand-book/` i `portfolio/` oraz sposób ich odtworzenia |
+| **Poza zakresem** | tekst księgi znaku ([Księga znaku](../../../docs/architecture/nexus-mail/design-system/brand-book.md)), definicja znaku i zasoby (`aplikacja/packages/brand/`) |
 | **Dokument nadrzędny** | [Dokumentacja Nexus Mail](../../../docs/architecture/nexus-mail/README.md) |
-| **Dokumenty powiązane** | [Księga znaku](../../../docs/architecture/nexus-mail/system-projektowy/ksiega-znaku.md) · [Plansze księgi znaku](ksiega-znaku/README.md) · [Portfolio](portfolio/README.md) · [Pakiet brand](../../../packages/nexus-mail-brand/README.md) |
-| **Źródła normatywne** | `aplikacja/packages/brand/scripts/build-ksiega.py` · `aplikacja/packages/brand/scripts/build-portfolio.py` |
+| **Dokumenty powiązane** | [Księga znaku](../../../docs/architecture/nexus-mail/design-system/brand-book.md) · [Plansze księgi znaku](brand-book/README.md) · [Portfolio](portfolio/README.md) · [Pakiet brand](../../../packages/nexus-mail-brand/README.md) |
+| **Źródła normatywne** | `aplikacja/packages/brand/scripts/build-book.py` · `aplikacja/packages/brand/scripts/build-portfolio.py` |
 | **Zasada nadrzędna** | Gdy plansza i tekst księgi znaku różnią się, rozstrzyga tekst księgi, a plansze buduje się ponownie. |
 
 ## Spis treści
@@ -54,7 +54,7 @@ Zespół Nexus Mail (programiści, projektanci i agenci) oraz osoby przygotowuj�
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | ten opis | zespół (git) | tak |
-| `ksiega-znaku/` | osiem plansz księgi znaku (PNG) i jeden plik PDF ([opis](ksiega-znaku/README.md)) | `build-ksiega.py` | tak |
+| `brand-book/` | osiem plansz księgi znaku (PNG) i jeden plik PDF ([opis](brand-book/README.md)) | `build-book.py` | tak |
 | `portfolio/` | siedem plansz makiet użycia znaku (PNG) ([opis](portfolio/README.md)) | `build-portfolio.py` | tak |
 
 ---
@@ -71,7 +71,7 @@ Plansze powstają z generatorów, więc ręcznie ich nie poprawia się. Plików 
 | Warunek | Sposób sprawdzenia |
 |---|---|
 | Każdy katalog wykazu istnieje i ma własny opis | `ls dokumentacja/marka` |
-| Plansze odpowiadają aktywnemu kierunkowi | porównanie z `aplikacja/packages/brand/directions/aktywny.txt` |
+| Plansze odpowiadają aktywnemu kierunkowi | porównanie z `aplikacja/packages/brand/directions/active.txt` |
 
 ---
 

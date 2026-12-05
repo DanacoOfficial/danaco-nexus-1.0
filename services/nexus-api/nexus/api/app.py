@@ -26,24 +26,26 @@ from starlette.responses import Response
 from starlette.routing import Match, Route
 from starlette.types import Receive, Scope, Send
 
-from nexus import __version__, metryki, slady
-from nexus.agent import piaskownica
-from nexus.api import auth, conversations, files, modules, runs, voice, znaczniki
-from nexus.api.obserwowalnosc import Obserwowalnosc, kontekst_ze_sciezki
+from nexus import __version__, slady
+from nexus import metrics as metryki
+from nexus.agent import sandbox as piaskownica
+from nexus.api import auth, conversations, files, modules, runs, voice
+from nexus.api import markers as znaczniki
+from nexus.api.observability import Obserwowalnosc, kontekst_ze_sciezki
 from nexus.config import Settings, get_settings
 from nexus.db import Database
 from nexus.events import EventBus
-from nexus.home import klient as klient_home
-from nexus.home.asystent import WymaganyPlanZAsystentem
-from nexus.home.usluga import OdmowaUslugi
+from nexus.families_organizations.errors import BladNadzoru
+from nexus.home import client as klient_home
+from nexus.home.assistant import WymaganyPlanZAsystentem
+from nexus.home.service import OdmowaUslugi
 from nexus.knowledge import baza_wiedzy
-from nexus.limit_strumieni import LimitStrumieni
-from nexus.limit_zadan import LimitZadan
+from nexus.limit_streams import LimitStrumieni
+from nexus.limit_tasks import LimitZadan
 from nexus.logging_setup import configure_logging, maskuj_tokeny_w_dzienniku_dostepu
+from nexus.pool_connections import ROLA_API, parametry_puli
 from nexus.portal.kanaly import PRZENIESIONE_DO_HOME, host_aplikacji
-from nexus.portal.ustawienia import portal_settings
-from nexus.pula_polaczen import ROLA_API, parametry_puli
-from nexus.rodziny_organizacje.bledy import BladNadzoru
+from nexus.portal.settings import portal_settings
 from nexus.storage import create_storage
 from nexus.voice import utworz_mowe
 
@@ -63,7 +65,7 @@ SECURITY_HEADERS = {
 }
 # Pliki PWA, które przeglądarka musi zawsze sprawdzać (aktualizacje aplikacji).
 NO_CACHE_FILES = frozenset(
-    {"sw.js", "registerSW.js", "share-target.js", "manifest.webmanifest", "index.html", "narzedzia.js"}
+    {"sw.js", "registerSW.js", "share-target.js", "manifest.webmanifest", "index.html", "tools.js"}
 )
 IMMUTABLE = "public, max-age=31536000, immutable"
 # Typy podawane wprost: `mimetypes` zależy od pliku mime.types systemu, a bez poprawnego
@@ -81,7 +83,7 @@ MEDIA_TYPES = {
     ".webm": "video/webm",
 }
 # Materiały marki: kroje, znak, ikony, tła, plakaty, nagrania i napisy. Nazwy są stałe i nie
-# niosą skrótu treści, a `frontend/scripts/zasoby.py` przelicza je przy każdym `prebuild` —
+# niosą skrótu treści, a `frontend/scripts/assets.py` przelicza je przy każdym `prebuild` —
 # wieczysta ważność podawałaby starą treść pod tą samą nazwą. Doba bez zapytania, potem
 # miesiąc podawania z pamięci z jednoczesnym odświeżeniem w tle. Odświeżenie jest tanie,
 # bo trasa `spa` odpowiada na nie kodem 304, gdy plik się nie zmienił.
@@ -171,7 +173,7 @@ BEZ_LIMITU_ZADAN = frozenset({"/api/health", "/api/ready"})
 
 
 class OgraniczenieCzestosci(BaseHTTPMiddleware):
-    """Ogranicza częstość żądań do ``/api/`` (``nexus.limit_zadan``); ponad limit — 429 z ``Retry-After``."""
+    """Ogranicza częstość żądań do ``/api/`` (``nexus.limit_tasks``); ponad limit — 429 z ``Retry-After``."""
 
     async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
         limit: LimitZadan | None = getattr(request.app.state, "limit_zadan", None)
@@ -428,8 +430,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             a ``"nieznane"`` — „baza nie odpowiedziała”. Bez tego rozróżnienia chwilowa awaria
             bazy kazałaby wyszukiwarkom uznać opublikowany wpis za usunięty.
             """
-            from nexus.portal import repozytorium, tresc
-            from nexus.portal.repozytorium import BrakTresci
+            from nexus.portal import content as tresc
+            from nexus.portal import repository as repozytorium
+            from nexus.portal.repository import BrakTresci
 
             baza: Database = app.state.database
             try:
@@ -559,7 +562,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             return HTMLResponse(dokument, headers=naglowki)
 
         async def strona_glowna(request: Request) -> Response:
-            """Strona produktu pod „/”: trasę ``/`` obsługuje ``modules/osadzanie.py``, które tu oddaje."""
+            """Strona produktu pod „/”: trasę ``/`` obsługuje ``modules/embedding.py``, które tu oddaje."""
             return bez_tresci(await _strona_spa(static / "index.html", "", request, settings), request)
 
         app.state.strona_glowna = strona_glowna

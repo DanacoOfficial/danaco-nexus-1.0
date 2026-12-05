@@ -1,4 +1,4 @@
-// Copies the assets of the active brand direction (@nexus-mail/brand, directions/aktywny.txt) into the app:
+// Copies the assets of the active brand direction (@nexus-mail/brand, directions/active.txt) into the app:
 // icons (the layers of the adaptive icon of Android, the three variants of the icon of iOS), splash, notification icon,
 // the logos of the sign-in screen and the images of the store listings. They are taken from the set kept in git
 // (`zasoby/<direction>/`); only when it is missing are they generated into `dist/<direction>/`. The copies are never
@@ -10,13 +10,13 @@ import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const brand = resolve(root, '../../packages/nexus-mail-brand');
-const direction = readFileSync(join(brand, 'directions/aktywny.txt'), 'utf8').trim();
+const direction = readFileSync(join(brand, 'directions/active.txt'), 'utf8').trim();
 
 // Only a direction approved by the owner may be built into the app (see packages/nexus-mail-brand/scripts/mark.py).
 const definition = JSON.parse(readFileSync(join(brand, 'directions', `${direction}.json`), 'utf8'));
 if (definition.status !== 'zatwierdzony') {
   console.error(
-    `The brand direction "${direction}" has the status "${definition.status ?? 'none'}" and cannot be used in the app; set the approved direction in packages/nexus-mail-brand/directions/aktywny.txt.`,
+    `The brand direction "${direction}" has the status "${definition.status ?? 'none'}" and cannot be used in the app; set the approved direction in packages/nexus-mail-brand/directions/active.txt.`,
   );
   process.exit(1);
 }

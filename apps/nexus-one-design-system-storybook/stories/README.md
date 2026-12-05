@@ -24,9 +24,9 @@ Projektanci interfejsu i dewelopersi.
 | Plik/katalog              | Rola                                         | Kto tworzy | Trwały |
 | ------------------------- | -------------------------------------------- | ---------- | ------ |
 | `README.md`               | ten wykaz                                    | człowiek   | tak    |
-| `Introduction.mdx`        | wprowadzenie do systemu projektowego         | człowiek   | tak    |
-| `Foundations.stories.tsx` | podstawy: kolor, typografia, odstępy, tokeny | człowiek   | tak    |
-| `Components.stories.tsx`  | komponenty w stanach i motywach              | człowiek   | tak    |
+| `introduction.mdx`        | wprowadzenie do systemu projektowego         | człowiek   | tak    |
+| `foundations.stories.tsx` | podstawy: kolor, typografia, odstępy, tokeny | człowiek   | tak    |
+| `components.stories.tsx`  | komponenty w stanach i motywach              | człowiek   | tak    |
 
 ## Sprzątanie
 

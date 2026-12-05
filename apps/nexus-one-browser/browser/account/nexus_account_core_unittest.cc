@@ -29,7 +29,7 @@ namespace nexus {
 namespace {
 
 constexpr char kIssuer[] = "https://test.danaco-nexus.pl";
-constexpr char kAccountOrigin[] = "https://test.danaco-nexus.pl/konto";
+constexpr char kAccountOrigin[] = "https://test.danaco-nexus.pl/account";
 constexpr char kBrowserClient[] = "nexus-browser";
 
 std::string IdToken(std::string_view sub,

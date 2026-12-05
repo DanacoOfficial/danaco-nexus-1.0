@@ -18,10 +18,10 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from sesja_pomoc import zaloguj_administratora
+from session_help import zaloguj_administratora
 
 from nexus.api.app import create_app
-from nexus.api.modules.osadzanie import panel_csp
+from nexus.api.modules.embedding import panel_csp
 from nexus.config import Settings
 from nexus.db import ADMIN_OWNER, Database
 from nexus.push_service import ensure_vapid_key, run_finished_message, send_to_owner
@@ -122,7 +122,7 @@ def test_downloads_are_public_and_whitelisted(client: TestClient, settings: Sett
     assert apk["available"] is True and apk["size"] == 7
     assert apk["sha256"] is None, "suma nie jest liczona przy żądaniu — dopiero publikacja ją zapisuje"
 
-    from nexus.api.modules import pobieranie
+    from nexus.api.modules import download as pobieranie
 
     sumy = pobieranie.zapisz_sumy(settings.downloads_dir)
     assert set(sumy) == {"nexus-android.apk"}
@@ -148,7 +148,7 @@ def test_pobieranie_z_wydania_za_przelacznikiem(
     „podpisany”, instalator Windows także bez podpisu; plik wersji o innym rozmiarze niż w manifeście nie jest
     serwowany wcale (także zastępczo).
     """
-    from nexus.api.modules import pobieranie
+    from nexus.api.modules import download as pobieranie
 
     wydanie = tmp_path / "wersja" / "pobieranie"
     wydanie.mkdir(parents=True)
