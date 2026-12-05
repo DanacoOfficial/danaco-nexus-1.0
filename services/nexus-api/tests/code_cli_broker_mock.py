@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/tests/code_cli_broker_mock.py
+# Responsibility:   Implements code_cli_broker_mock.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Mock brokera Code CLI dla testów funkcji, które uruchamiają profile ``nexus/*``.
 
 Mock słucha na gnieździe UNIX w wątku, sprawdza żądanie tak jak broker (``code_cli_broker.parse_request``)
@@ -81,3 +88,7 @@ def stop_brokers() -> None:
 def use_engine_program(settings: Settings, program: Path | str) -> None:
     """Przestawia ``settings`` na mock brokera, który uruchamia ``program`` jako program Claude Code."""
     settings.code_cli_socket = start_broker(program)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

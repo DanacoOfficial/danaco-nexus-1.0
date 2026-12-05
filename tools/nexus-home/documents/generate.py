@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/nexus-home/documents/generate.py
+# Responsibility:   Implements generate.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Generator stron dokumentów platformy z jednego pliku danych `content.json`.
 
 Zapisuje `strona/terms.html`, `privacy.html`, `cookies.html` i `contact.html` oraz wersje dokumentów
@@ -21,9 +28,9 @@ import sys
 from pathlib import Path
 
 KATALOG = Path(__file__).resolve().parent
-STRONA = KATALOG.parents[1] / "strona"
+STRONA = KATALOG.parents[2] / "apps" / "nexus-home-web"
 DANE = KATALOG / "content.json"
-PLIK_WERSJI = KATALOG.parents[1] / "backend" / "nexus_home" / "documents_versions.json"
+PLIK_WERSJI = KATALOG.parents[2] / "services" / "nexus-home" / "nexus_home" / "documents_versions.json"
 
 ADRES_STRONY = "https://danaco-nexus.pl"
 KOLEJNOSC = ("terms", "privacy", "cookies")
@@ -284,11 +291,35 @@ def strona_kontaktu(dane: dict) -> str:
     )
 
 
+NOTA = (
+    "Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.",
+    "Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl",
+)
+KATALOG_STRON = "apps/nexus-home-web"
+
+
+def z_naglowkiem(nazwa: str, tresc: str) -> str:
+    """Dodaje do strony nagłówek i stopkę producenta (reguła headers.required standardu projektu)."""
+    pierwszy, _, reszta = tresc.partition("\n")
+    pola = (
+        ("Module", f"{KATALOG_STRON}/{nazwa}"),
+        ("Responsibility", f"Generated page {nazwa} of the Nexus Home site (tools/nexus-home/documents/generate.py)."),
+        ("Dependencies", "tools/nexus-home/documents/content.json"),
+        ("Author", "Danaco Official"),
+        ("Version", "1.0.0, 2026-12-05"),
+        ("License", "see the LICENSE file or https://www.danaco-group.pl"),
+    )
+    naglowek = [*NOTA, "https://github.com/DanacoOfficial | support@danaco-group.pl", "", *(f"{k + ':':<18}{v}" for k, v in pola)]
+    stopka = [*NOTA, "Support: support@danaco-group.pl"]
+    komentarze = "\n".join(f"<!-- {w} -->" if w else "<!-- -->" for w in naglowek)
+    return f"{pierwszy}\n{komentarze}\n\n{reszta.rstrip(chr(10))}\n\n" + "\n".join(f"<!-- {w} -->" for w in stopka) + "\n"
+
+
 def wygeneruj() -> dict[str, str]:
     dane = wczytaj()
     strony = {f"{k}.html": strona_dokumentu(k, dane) for k in KOLEJNOSC}
     strony["contact.html"] = strona_kontaktu(dane)
-    return strony
+    return {nazwa: z_naglowkiem(nazwa, tresc) for nazwa, tresc in strony.items()}
 
 
 def wersje_dokumentow() -> str:
@@ -319,3 +350,7 @@ def main(argumenty: list[str]) -> int:
 
 if __name__ == "__main__":
     sys.exit(main(sys.argv[1:]))
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

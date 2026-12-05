@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           CONTRIBUTING.md -->
+<!-- Responsibility:   Documents CONTRIBUTING.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Zasady pracy w repozytorium
 
 ## Gałęzie i zmiany
@@ -49,4 +56,12 @@ Kontrole egzekwują haki git (`.githooks/pre-commit`, `.githooks/pre-push`; bez 
 
 ## Konfiguracja środowiska
 Konfiguracja zależna od środowiska pochodzi ze zmiennych środowiska opisanych w `.env.example` (korzeń i składniki).
+Kod nie zawiera ścieżek serwera ani innych wartości zależnych od środowiska; kontrolę wykonuje `tests/environment` (`bash tools/run-tests.sh environment`), opisaną w `tests/environment/README.md`.
+
+## Testy i pliki tymczasowe
+Test, który tworzy katalog albo plik tymczasowy, usuwa go sam: `onTestFinished` albo `afterAll` w testach vitest, `test.after` w testach `node:test`, `tmp_path`, `finally` albo fixture w testach pytest. Przebieg testów nie zostawia nowych wpisów w katalogu tymczasowym; kontrola polega na porównaniu jego zawartości przed przebiegiem i po nim.
 Wartości sekretne nie trafiają do repozytorium.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

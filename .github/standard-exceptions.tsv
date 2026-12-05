@@ -31,3 +31,4 @@ host.paths	services/nexus-one-sync/src/home/home-links.ts	Identyfikator dostawcy
 host.paths	tools/nexus/release-checks/compliance-lock.py	Nazwa projektu pomijana w kontroli licencji zależności (identyfikator pakietu).
 host.paths	tools/nexus/seo/*exceptions.json	Słownik wyjątków sprawdzania pisowni: nazwa produktu jest nazwą własną produktu.
 host.paths	services/nexus-api/tests/**	Dane testowe: nazwy kont i ról (nazwa produktu) oraz ciągi, których wyjście narzędzi nie może zawierać (kontrola wycieku ścieżek serwera).
+host.paths	tests/environment/**	Wzorce kontroli wartości środowiska zawierają przykłady wykrywanych ścieżek i nazw.

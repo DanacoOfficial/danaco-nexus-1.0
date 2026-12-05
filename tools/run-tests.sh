@@ -2,6 +2,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/run-tests.sh
+# Responsibility:   Implements run-tests.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 # Kontrole i testy repozytorium. Każdy składnik ma własne polecenia (README składnika); ten skrypt uruchamia je zbiorczo.
 #   tools/run-tests.sh fast    analiza statyczna, sekrety, standard projektu i wartości środowiska (minuty)
 #   tools/run-tests.sh full    fast oraz testy jednostkowe usług i aplikacji (kilkanaście minut)
@@ -31,7 +38,7 @@ in_dir() {
 
 lint() {
   ruff check --no-cache . &&
-    git ls-files '*.sh' '.githooks/*' 'deploy/steps/*' 'apps/*/e2e/bin/*' 'apps/nexus-one-browser/build/linux/*' 'design/mockups/shared/bin/*' | xargs shellcheck -x -S warning
+    git ls-files '*.sh' '.githooks/*' 'deploy/steps/*' 'apps/*/e2e/bin/*' 'apps/nexus-one-browser/build/linux/postinst' 'apps/nexus-one-browser/build/linux/prerm' 'design/mockups/shared/bin/*' | xargs shellcheck -x -S warning
 }
 secrets() { bash tools/secret-scan.sh --tree; }
 standard() { bash tests/standard/test-standard.sh && python3 -I tools/standard/check-project-standard.py --root "$KORZEN" --full; }
@@ -91,3 +98,7 @@ if [ "${#BLEDY[@]}" -gt 0 ]; then
   exit 1
 fi
 echo "wszystkie kroki zdane"
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl
