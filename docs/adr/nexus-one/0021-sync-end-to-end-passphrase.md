@@ -6,7 +6,7 @@
 <!-- Responsibility:   Documents 0021-sync-end-to-end-passphrase.md. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          1.0.0 -->
+<!-- Version:          1.0.0, 2026-12-05 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
 # Nexus One — Szyfrowanie end-to-end w Sync: hasło synchronizacji dla danych wrażliwych

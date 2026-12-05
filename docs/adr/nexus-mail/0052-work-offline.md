@@ -6,7 +6,7 @@
 <!-- Responsibility:   Documents 0052-work-offline.md. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          1.0.0 -->
+<!-- Version:          1.0.0, 2026-12-05 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0052. Praca offline webmaila: replika, kolejka wychodząca, service worker
 

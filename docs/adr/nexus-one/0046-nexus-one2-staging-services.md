@@ -6,7 +6,7 @@
 <!-- Responsibility:   Documents 0046-nexus-one2-staging-services.md. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          1.0.0 -->
+<!-- Version:          1.0.0, 2026-12-05 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
 # Nexus One — Usługi na stagingu i production Danaco Nexus oraz jedno logowanie

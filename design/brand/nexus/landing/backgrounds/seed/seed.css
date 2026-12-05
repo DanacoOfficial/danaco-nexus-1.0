@@ -6,7 +6,7 @@
 /* Responsibility:   Configures seed.css. */
 /* Dependencies:     none */
 /* Author:           Danaco Official */
-/* Version:          1.0.0 */
+/* Version:          1.0.0, 2026-12-05 */
 /* License:          see the LICENSE file or https://www.danaco-group.pl */
 /* Danaco Nexus — warstwa „ziarno”. Ruch wyłącznie transform w skokach 12 kl./s (warstwa kompozytora). */
 :where(.dn-ziarno) { position: relative; }

@@ -6,7 +6,7 @@
 # Responsibility:   Implements scene.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0
+# Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
 
 """Pudelko produktowe skladane (tuck-end) z kartonu 0,5 mm: zamkniete stojace i drugie otwarte albo lezace.

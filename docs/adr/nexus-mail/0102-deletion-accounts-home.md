@@ -6,7 +6,7 @@
 <!-- Responsibility:   Documents 0102-deletion-accounts-home.md. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          1.0.0 -->
+<!-- Version:          1.0.0, 2026-12-05 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0102: Usunięcie konta Home — natychmiastowe usunięcie danych Nexus Mail
 

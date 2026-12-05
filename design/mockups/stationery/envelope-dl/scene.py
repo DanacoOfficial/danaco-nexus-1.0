@@ -6,7 +6,7 @@
 # Responsibility:   Implements scene.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0
+# Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
 
 """Koperta DL 110x220 mm na blacie: przod z adresem i druga koperta tylem z otwarta klapka i zadrukowanym wnetrzem.

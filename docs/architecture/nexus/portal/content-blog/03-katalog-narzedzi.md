@@ -15,7 +15,7 @@ zmieniono: 2026-09-30
 <!-- Responsibility:   Documents 03-katalog-narzedzi.md. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          1.0.0 -->
+<!-- Version:          1.0.0, 2026-12-05 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Katalog narzędzi agenta otwarty w portalu
 

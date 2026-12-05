@@ -6,7 +6,7 @@
 <!-- Responsibility:   Documents 0002-protocols-clients-jmap.md. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          1.0.0 -->
+<!-- Version:          1.0.0, 2026-12-05 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0002. Protokoły klientów: JMAP dla klientów Nexus, CalDAV/CardDAV/IMAP/POP3 dla zewnętrznych
 

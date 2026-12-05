@@ -6,7 +6,7 @@
 <!-- Responsibility:   Documents asvs-5.0-l2.md. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          1.0.0 -->
+<!-- Version:          1.0.0, 2026-12-05 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
 # Nexus Mail — OWASP ASVS 5.0 poziom 2 — macierz zgodności

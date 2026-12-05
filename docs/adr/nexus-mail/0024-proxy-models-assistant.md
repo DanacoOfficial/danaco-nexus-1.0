@@ -6,7 +6,7 @@
 <!-- Responsibility:   Documents 0024-proxy-models-assistant.md. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          1.0.0 -->
+<!-- Version:          1.0.0, 2026-12-05 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0024: Uwierzytelnianie asystenta i treść poczty jako dane (pierwotnie: proxy modeli)
 

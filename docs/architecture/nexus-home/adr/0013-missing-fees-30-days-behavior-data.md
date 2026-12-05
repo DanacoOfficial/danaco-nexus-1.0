@@ -6,7 +6,7 @@
 <!-- Responsibility:   Documents 0013-missing-fees-30-days-behavior-data.md. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          1.0.0 -->
+<!-- Version:          1.0.0, 2026-12-05 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0013: Brak opłaty — 30 dni zachowania danych, potem usunięcie danych ponad plan bezpłatny
 

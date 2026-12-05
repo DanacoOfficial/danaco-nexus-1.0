@@ -6,7 +6,7 @@
 <!-- Responsibility:   Documents 0017-move-subscription-on-prices-gross.md. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          1.0.0 -->
+<!-- Version:          1.0.0, 2026-12-05 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0017: Przeniesienie subskrypcji ze Stripe Tax na ceny brutto
 

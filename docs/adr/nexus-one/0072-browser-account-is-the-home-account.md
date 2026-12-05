@@ -6,7 +6,7 @@
 <!-- Responsibility:   Documents 0072-browser-account-is-the-home-account.md. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          1.0.0 -->
+<!-- Version:          1.0.0, 2026-12-05 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
 # Nexus One — Konto przeglądarki to konto Nexus Home z adresem @nexus.mail.pl

@@ -6,7 +6,7 @@
 <!-- Responsibility:   Documents 0004-web-portals-react-tailwind.md. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          1.0.0 -->
+<!-- Version:          1.0.0, 2026-12-05 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
 # Nexus One — Portale webowe w React i Tailwind (zastąpione)

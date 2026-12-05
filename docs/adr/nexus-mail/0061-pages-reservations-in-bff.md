@@ -6,7 +6,7 @@
 <!-- Responsibility:   Documents 0061-pages-reservations-in-bff.md. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          1.0.0 -->
+<!-- Version:          1.0.0, 2026-12-05 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0061. Strony rezerwacji terminów obsługiwane przez BFF
 

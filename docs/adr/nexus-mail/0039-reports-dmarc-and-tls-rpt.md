@@ -6,7 +6,7 @@
 <!-- Responsibility:   Documents 0039-reports-dmarc-and-tls-rpt.md. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          1.0.0 -->
+<!-- Version:          1.0.0, 2026-12-05 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0039: Raporty zbiorcze DMARC i TLS-RPT
 

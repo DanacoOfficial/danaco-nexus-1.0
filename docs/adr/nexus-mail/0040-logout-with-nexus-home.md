@@ -6,7 +6,7 @@
 <!-- Responsibility:   Documents 0040-logout-with-nexus-home.md. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          1.0.0 -->
+<!-- Version:          1.0.0, 2026-12-05 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0040: Wylogowanie z Nexus Home (back-channel logout)
 

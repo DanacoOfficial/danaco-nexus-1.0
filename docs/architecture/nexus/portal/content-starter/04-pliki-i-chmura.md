@@ -15,7 +15,7 @@ zmieniono: 2026-10-07
 <!-- Responsibility:   Documents 04-pliki-i-chmura.md. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          1.0.0 -->
+<!-- Version:          1.0.0, 2026-12-05 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Pliki i chmura osobista
 

@@ -15,7 +15,7 @@ zmieniono: 2026-10-01
 <!-- Responsibility:   Documents 11-agent-ai-co-to.md. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          1.0.0 -->
+<!-- Version:          1.0.0, 2026-12-05 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Agent AI – co to jest i czym różni się od czatu
 

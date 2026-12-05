@@ -6,7 +6,7 @@
 # Responsibility:   Implements scene.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0
+# Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
 
 """Koszulka (t-shirt) ulozona plasko na blacie: dzianina z faldami, szwy i lamowka kolnierza, nadruk sitodrukiem albo haft.

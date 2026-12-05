@@ -6,7 +6,7 @@
 <!-- Responsibility:   Documents 0057-first-release-platforms.md. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          1.0.0 -->
+<!-- Version:          1.0.0, 2026-12-05 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
 # Nexus One — Platformy i formaty pierwszego wydania: Windows ARM64 i Linux arm64

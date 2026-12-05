@@ -6,7 +6,7 @@
 <!-- Responsibility:   Documents 0097-protection-keys-private-in-clients.md. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          1.0.0 -->
+<!-- Version:          1.0.0, 2026-12-05 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0097: Ochrona kluczy prywatnych w klientach — hasło klucza, klucz urządzenia i wymuszona kopia
 

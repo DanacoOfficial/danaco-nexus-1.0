@@ -6,7 +6,7 @@
 <!-- Responsibility:   Documents 0061-enterprise-deployment-templates.md. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          1.0.0 -->
+<!-- Version:          1.0.0, 2026-12-05 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
 # Nexus One — Szablony zasad i instalator MSI dla administratorów IT

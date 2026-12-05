@@ -6,7 +6,7 @@
 <!-- Responsibility:   Documents 0059-families-and-organisations-in-nexus.md. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          1.0.0 -->
+<!-- Version:          1.0.0, 2026-12-05 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
 # Nexus One — Rodziny i organizacje w Nexusie, zasady jako zasady Chromium

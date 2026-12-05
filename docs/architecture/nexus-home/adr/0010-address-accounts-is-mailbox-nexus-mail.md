@@ -6,7 +6,7 @@
 <!-- Responsibility:   Documents 0010-address-accounts-is-mailbox-nexus-mail.md. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          1.0.0 -->
+<!-- Version:          1.0.0, 2026-12-05 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0010: Adres konta jest skrzynką Nexus Mail (rejestracja z wyborem nazwy i planu)
 
