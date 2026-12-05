@@ -12,8 +12,8 @@
 | **Data** | 2026-10-12 |
 
 ## Cel
-Wbudowana konfiguracja usług Nexus: adresy Gaia (Nexus Account) i Sync oraz przełączniki adresów w czasie uruchomienia ([Przełączniki adresów usług Nexus w czasie uruchomienia](../../docs/adr/0034-service-endpoint-switches.md),
-[Uwierzytelnianie przeglądarki przez punkty zgodne z Gaia](../../docs/adr/0019-browser-authentication.md)).
+Wbudowana konfiguracja usług Nexus: adresy Gaia (Nexus Account) i Sync oraz przełączniki adresów w czasie uruchomienia ([Przełączniki adresów usług Nexus w czasie uruchomienia](../../../docs/adr/nexus-one/0034-service-endpoint-switches.md),
+[Uwierzytelnianie przeglądarki przez punkty zgodne z Gaia](../../../docs/adr/nexus-one/0019-browser-authentication.md)).
 
 ## Kto korzysta
 Kod przeglądarki (`//nexus/services`) i łatka `030-services.patch`.

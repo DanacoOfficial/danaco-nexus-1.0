@@ -1,4 +1,4 @@
-# sync/apps/api/src/audit — Dziennik audytowy
+# sync/services/nexus-one-sync/src/audit — Dziennik audytowy
 
 |               |                                                                                                                                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -32,7 +32,7 @@ Katalog nie zawiera plików tymczasowych.
 
 ---
 
-_Koniec dokumentu. sync/apps/api/src/audit — Dziennik audytowy — Nawigacja, wersja 1.0, 2026-10-12._
+_Koniec dokumentu. sync/services/nexus-one-sync/src/audit — Dziennik audytowy — Nawigacja, wersja 1.0, 2026-10-12._
 
 ---
 

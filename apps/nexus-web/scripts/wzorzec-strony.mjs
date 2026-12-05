@@ -30,7 +30,7 @@ const opcja = (nazwa, domyslna) => {
   return i >= 0 ? reszta[i + 1] : domyslna;
 };
 const DIST = path.resolve(opcja("--dist", "dist"));
-const WZORZEC = path.resolve(opcja("--wzorzec", path.join(import.meta.dirname, "../../deploy/strona-wzorzec")));
+const WZORZEC = path.resolve(opcja("--wzorzec", path.join(import.meta.dirname, "../../../deploy/nexus/strona-wzorzec")));
 const WYNIK = path.resolve(opcja("--wynik", path.join(process.env.TMPDIR ?? "/tmp", "wzorzec-strony")));
 const BAZA = new URL(process.env.PRERENDER_BAZA ?? "http://127.0.0.1:8930");
 

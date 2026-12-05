@@ -46,7 +46,7 @@ info:
     3. `GET /api/runs/{run_id}/events` - strumień SSE; usługa przekazuje dalej `text.delta` bez `parent_tool_use_id` (fragmenty podagentów pomija), kończy na `run.completed`
        (`done`/`stop`) albo `run.cancelled` (`done`/`other`), a `run.failed` to błąd.
     4. Rozmowa zostaje na koncie po odpowiedzi: usługa Nexus Mail jej nie kasuje. Usunięcie rozmowy należy do osoby (aplikacja Nexus, Nexus One; punkt `DELETE /api/conversations/{id}` opisuje
-       [umowa Nexus z aplikacjami](../nexus-one/openapi.yaml)).
+       [umowa Nexus z aplikacjami](nexus-one.openapi.yaml)).
 
     Limit czasu całej odpowiedzi to `NEXUS_ASSISTANT_TIMEOUT_MS` (domyślnie 120 s, 504 po stronie usługi). Trwające zadanie zajmuje miejsce w limicie zadań naraz planu.
 

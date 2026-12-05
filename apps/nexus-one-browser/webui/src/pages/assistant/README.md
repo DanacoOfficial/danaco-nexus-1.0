@@ -13,7 +13,7 @@
 
 ## Cel
 
-Panel boczny z rozmową z asystentem Nexusa: odpowiedzi w kartach, pytania w dymkach, pole „Napisz do Nexusa…” ([Asystent w przeglądarce: modele wybiera Nexus, dokumenty jako pliki, plan z uprawnień](../../../../../docs/adr/0054-assistant-models-documents-plan.md)).
+Panel boczny z rozmową z asystentem Nexusa: odpowiedzi w kartach, pytania w dymkach, pole „Napisz do Nexusa…” ([Asystent w przeglądarce: modele wybiera Nexus, dokumenty jako pliki, plan z uprawnień](../../../../../../docs/adr/nexus-one/0054-assistant-models-documents-plan.md)).
 
 ## Kto korzysta
 

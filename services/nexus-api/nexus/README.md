@@ -57,7 +57,7 @@ Usługi `danaco-nexus-api` i `danaco-nexus-worker`, zespół Nexusa.
 | `oczekujace.py` | Działania czekające na zatwierdzenie użytkownika (wysłanie e-maila, usunięcie wydarzenia) | zespół (git) | tak |
 | `pochodzenie.py` | Oznaczanie treści generowanych: znacznik IPTC ``DigitalSourceType`` w wynikach programów | zespół (git) | tak |
 | `wizerunek.py` | Zgoda na przetwarzanie wizerunku: rozpoznanie programów twarzy, rejestr zgód, wycofanie z usunięciem danych biometrycznych | zespół (git) | tak |
-| `programy_serwera.py` | Programy serwera a agent: katalog ``/danaco-nexus/danaco-programs`` i droga do każdego programu | zespół (git) | tak |
+| `programy_serwera.py` | Programy serwera a agent: katalog ``$NEXUS_PROGRAMS_DIR`` i droga do każdego programu | zespół (git) | tak |
 | `pulpit.py` | Przekaźnik narzędzi ``pc_*`` między agentem a komputerem z Nexus Desktop | zespół (git) | tak |
 | `push_service.py` | Powiadomienia Web Push o zakończonych zadaniach | zespół (git) | tak |
 | `sciezki_programow.py` | Ścieżki programów serwera | zespół (git) | tak |

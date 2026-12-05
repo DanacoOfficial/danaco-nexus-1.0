@@ -66,7 +66,7 @@ describe('host production environment', () => {
     };
     const administrator = accounts.value['account-administrator-dom-danaco-nexus-pl'];
     expect(administrator?.credentials['0']?.secret).toEqual({
-      '@plik': '/etc/danaco/secrets/danaco-mail/passwords/administrator@danaco-nexus.pl',
+      '@plik': '/opt/test-mail_secrets/passwords/administrator@danaco-nexus.pl',
     });
     const domains = operations.find((operation) => operation['object'] === 'Domain') as {
       value: Record<string, { directoryId: unknown }>;
@@ -75,7 +75,7 @@ describe('host production environment', () => {
   });
 
   it('signs outgoing mail of both host domains with the DKIM keys from the secrets directory', () => {
-    // Keys moved to /etc/danaco/secrets on 10.10.2026; the DkimSignature objects created on 28.09 still pointed to
+    // Keys moved to /opt/test-secrets_root on 10.10.2026; the DkimSignature objects created on 28.09 still pointed to
     // the old directory, so Stalwart could not read them and sent mail unsigned (dkim.build-error).
     for (const argv of [[], ['--without-oidc']]) {
       const { code, operations } = render(argv);
@@ -105,7 +105,7 @@ describe('host production environment', () => {
       ]);
       const file = (domain: string, selector: string) => ({
         '@type': 'File',
-        filePath: `/etc/danaco/secrets/danaco-mail/dkim/${domain}/${selector}.key`,
+        filePath: `/opt/test-mail_secrets/dkim/${domain}/${selector}.key`,
       });
       expect(keys).toEqual([
         ['#dom-danaco-nexus-pl', 'r202609', 'Dkim1RsaSha256', 'active', file('danaco-nexus.pl', 'r202609')],

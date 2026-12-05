@@ -20,10 +20,10 @@
 | **Odbiorcy** | właściciel produktu (wybór kierunku), projektant marki |
 | **Przeznaczenie** | Przedstawia pięć kierunków znaku z kartą strategii i rekomendacją roboczą, aby właściciel mógł wybrać kierunek lub zlecić kolejną rundę. |
 | **Zakres** | powód zestawu, karta strategii, pięć kierunków i ich plansze, rekomendacja robocza, decyzje potrzebne od właściciela, odtworzenie planszy |
-| **Poza zakresem** | pomiary czytelności i test rodziny ([Kierunki znaku](../../../../../dokumentacja/system-projektowy/znak-kierunki.md)), reguły użycia znaku ([Księga znaku](../../../../../dokumentacja/system-projektowy/ksiega-znaku.md)), polecenia generatora ([Pakiet brand](../../README.md)) |
+| **Poza zakresem** | pomiary czytelności i test rodziny ([Kierunki znaku](../../../../docs/architecture/nexus-mail/system-projektowy/znak-kierunki.md)), reguły użycia znaku ([Księga znaku](../../../../docs/architecture/nexus-mail/system-projektowy/ksiega-znaku.md)), polecenia generatora ([Pakiet brand](../../README.md)) |
 | **Dokument nadrzędny** | [Pakiet brand](../../README.md) |
-| **Dokumenty powiązane** | [Pakiet brand](../../README.md) · [Wykaz zasobów marki](../zasoby.md) · [Kierunki znaku](../../../../../dokumentacja/system-projektowy/znak-kierunki.md) · [Wybór znaku Nexus Mail](../../../../../dokumentacja/adr/0089-znak-nexus-mail-wybor.md) |
-| **Źródła normatywne** | `aplikacja/packages/brand/directions/` · `aplikacja/packages/brand/scripts/build-directions.py` · [Zlecenie Nexus Mail](../../../../../dokumentacja/zlecenie.md) |
+| **Dokumenty powiązane** | [Pakiet brand](../../README.md) · [Wykaz zasobów marki](../zasoby.md) · [Kierunki znaku](../../../../docs/architecture/nexus-mail/system-projektowy/znak-kierunki.md) · [Wybór znaku Nexus Mail](../../../../docs/adr/nexus-mail/0089-znak-nexus-mail-wybor.md) |
+| **Źródła normatywne** | `aplikacja/packages/nexus-mail-brand/directions/` · `aplikacja/packages/nexus-mail-brand/scripts/build-directions.py` · [Zlecenie Nexus Mail](../../../../docs/architecture/nexus-mail/zlecenie.md) |
 | **Zasada nadrzędna** | Decyzję o znaku podejmuje wyłącznie właściciel; rekomendacja robocza nie jest decyzją. |
 
 ## Spis treści
@@ -45,7 +45,7 @@ później kierunek „Wysyłka” w palecie „Głębia” (`directions/wysylka-
 Pierwotny stan: propozycja; decyzję o znaku podejmuje wyłącznie właściciel.
 
 Właściciel stwierdził, że Nexus Mail nie ma logotypu. Obecny znak (dwa łuki Nexusa jako m na
-gradiencie Aurora, [decyzja: logotyp Nexus Mail](../../../../../dokumentacja/adr/0013-logo.md))
+gradiencie Aurora, [decyzja: logotyp Nexus Mail](../../../../docs/adr/nexus-mail/0013-logo.md))
 powstał decyzją agenta; gradient Aurora właściciel zatwierdził tylko dla znaku Danaco Nexus
 (koncepcja „Przestrzeń”), a paleta Nexus One (Satelita na Lagunie) jest jego odrębną decyzją. Poprzednie
 „cztery kierunki” były wariantami jednego pomysłu, więc ten zestaw buduje się od zrozumienia marki
@@ -128,12 +128,12 @@ Rekomendacja nie jest decyzją.
 ## 6. Odtworzenie
 
 ```bash
-python3 packages/brand/scripts/build-directions.py packages/brand/dokumentacja/kierunki-2026-10
+python3 packages/nexus-mail-brand/scripts/build-directions.py packages/nexus-mail-brand/dokumentacja/kierunki-2026-10
 ```
 
 Plansze i SVG powstały w studiu projektowym (profil grafika) i były oglądane na arkuszu podglądu.
 Wynik maszynowy arkusza dla 16 px i 32 px podaje
-[Kierunki znaku](../../../../../dokumentacja/system-projektowy/znak-kierunki.md) w korzeniu
+[Kierunki znaku](../../../../docs/architecture/nexus-mail/system-projektowy/znak-kierunki.md) w korzeniu
 repozytorium Nexus Mail.
 
 ---

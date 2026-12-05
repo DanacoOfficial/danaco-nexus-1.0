@@ -84,7 +84,7 @@ asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 markers = [
     "tools: test wymaga programów narzędziowych (LibreOffice, FFmpeg, unpaper, ImageMagick)",
-    "serwer: test czyta żywy katalog programów serwera (/danaco-nexus/danaco-programs); bez niego się pomija",
+    "serwer: test czyta żywy katalog programów serwera (NEXUS_PROGRAMS_DIR); bez niego się pomija",
 ]
 
 # --- moduł agenci ---

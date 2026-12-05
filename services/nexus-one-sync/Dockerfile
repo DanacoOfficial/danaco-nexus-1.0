@@ -1,19 +1,19 @@
 # Nexus Account API (accounts, auth, sessions, subscriptions, Sync server). Build context: the
 # workspace root, like the other service images:
-#   docker build -f sync/apps/api/Dockerfile -t nexus-account-api .
+#   docker build -f sync/services/nexus-one-sync/Dockerfile -t nexus-account-api .
 # One image, two entry points: dist/main.js (API) and dist/sync-main.js (Sync server).
 FROM node:24-alpine AS build
 RUN corepack enable
 WORKDIR /src/sync
 COPY sync/package.json sync/pnpm-lock.yaml sync/pnpm-workspace.yaml sync/tsconfig.base.json ./
-COPY sync/packages/service-kit packages/service-kit
-COPY sync/apps/api apps/api
+COPY sync/packages/nexus-one-service-kit packages/nexus-one-service-kit
+COPY sync/services/nexus-one-sync services/nexus-one-sync
 RUN pnpm install --frozen-lockfile --filter @nexus/account-api... \
-    && pnpm -C packages/service-kit build \
-    && pnpm -C apps/api build \
+    && pnpm -C packages/nexus-one-service-kit build \
+    && pnpm -C services/nexus-one-sync build \
     && pnpm --filter @nexus/account-api deploy --prod --legacy /src/deploy/api/out \
-    && cp -r apps/api/dist /src/deploy/api/out/ \
-    && if [ -d apps/api/drizzle ]; then cp -r apps/api/drizzle /src/deploy/api/out/; fi
+    && cp -r services/nexus-one-sync/dist /src/deploy/api/out/ \
+    && if [ -d services/nexus-one-sync/drizzle ]; then cp -r services/nexus-one-sync/drizzle /src/deploy/api/out/; fi
 
 FROM node:24-alpine
 # Runtime needs only node (package managers of the base image carry advisories).

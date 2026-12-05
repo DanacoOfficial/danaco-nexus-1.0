@@ -22,7 +22,7 @@
 | **Zakres** | import komponentów, zasady wspólne, przegląd komponentów, klawiatura i ARIA, stany, natywna lista wiadomości, `Logo`, podział komponentów między web, panele i natywne |
 | **Poza zakresem** | wartości tokenów ([Kolor, typografia i układ](kolor-typografia-uklad.md)), składanie komponentów w ekrany ([Wzorce](wzorce.md)), pomiary dostępności ([Dostępność](dostepnosc.md)) |
 | **Dokument nadrzędny** | [Księga systemu projektowego](README.md) |
-| **Dokumenty powiązane** | [Wzorce](wzorce.md) · [Dostępność](dostepnosc.md) · [Kolor, typografia i układ](kolor-typografia-uklad.md) · [Ikonografia](ikonografia.md) · [Pakiet design-system](../../aplikacja/packages/design-system/README.md) |
+| **Dokumenty powiązane** | [Wzorce](wzorce.md) · [Dostępność](dostepnosc.md) · [Kolor, typografia i układ](kolor-typografia-uklad.md) · [Ikonografia](ikonografia.md) · [Pakiet design-system](../../../../packages/nexus-mail-design-system/README.md) |
 | **Źródła normatywne** | `aplikacja/packages/design-system/src/web/` · `aplikacja/packages/design-system/src/native/` · `aplikacja/packages/i18n/` |
 | **Zasada nadrzędna** | Gdy opis w tym dokumencie i kod komponentu różnią się, rozstrzyga kod komponentu. |
 
@@ -55,7 +55,7 @@ Zasady wspólne:
   kolorem.
 - Komponenty nie pobierają danych ani nie renderują treści wiadomości: treść HTML przychodzi od
   aplikacji już oczyszczona i odizolowana
-  ([decyzja: renderowanie treści HTML wiadomości](../adr/0020-renderowanie-html.md)).
+  ([decyzja: renderowanie treści HTML wiadomości](../../../adr/nexus-mail/0020-renderowanie-html.md)).
 - Przyciski mają `type="button"`, żeby nie wysyłały formularza przypadkiem.
 - Komponent z hookami stanu, efektów albo kontekstu (`useState`, `useEffect`, `createContext`) zaczyna się dyrektywą `'use client'`; dzięki temu kod serwerowy aplikacji Next.js może importować zbiorczy punkt wejścia (`@nexus-mail/design-system/web`) bez błędu budowy.
 

@@ -3,10 +3,10 @@
 # https://github.com/DanacoOfficial | support@danaco-group.pl
 # shellcheck shell=bash disable=SC2153,SC2034
 # Haki wydań Nexus Home dla wspólnych skryptów repozytorium głównego
-# (repozytorium/wydania, konfiguracja wydania/nexus-home.conf, opis haków w wydania/README.md).
+# (repozytorium/wydania, konfiguracja deploy/server-release/nexus-home.conf, opis haków w wydania/README.md).
 #
-# Plik tylko definiuje funkcje: wczytują go zbuduj.sh i kopia-budowy.sh z drzewa budowy oraz
-# wypchnij.sh, cofnij.sh i dym.sh z wersji, na której działają. Zmienne i funkcje wspólnych
+# Plik tylko definiuje funkcje: wczytują go build.sh i build-copy.sh z drzewa budowy oraz
+# promote.sh, rollback.sh i smoke-test.sh z wersji, na której działają. Zmienne i funkcje wspólnych
 # skryptów: KORZEN_KODU, KATALOG_APLIKACJI, WERSJE, BIEZACA, PRZEDSIONEK, DZIENNIK, BEZ_KONTROLI,
 # TYMCZASOWE, SPRZATANIE, ETAP, DZIENNIK_PROMOCJI, powiedz, mow. Opis wdrożenia: deploy/wdrozenie.md.
 

@@ -22,9 +22,9 @@
 | **Zakres** | wynik nakładania 22 łatek, nadpisania z `overrides/` |
 | **Poza zakresem** | przejście na wersję 156 — [Raport konfliktów łatek: Chromium 156.0.8078.25](chromium-156.0.8078.25-konflikty.md) |
 | **Dokument nadrzędny** | [Wydania Nexus One](README.md) |
-| **Dokumenty powiązane** | [Raport konfliktów łatek: Chromium 156.0.8078.25](chromium-156.0.8078.25-konflikty.md) · [Procedura przejścia na nową wersję Chromium](../adr/0058-chromium-update-procedure.md) |
+| **Dokumenty powiązane** | [Raport konfliktów łatek: Chromium 156.0.8078.25](chromium-156.0.8078.25-konflikty.md) · [Procedura przejścia na nową wersję Chromium](../../../../adr/nexus-one/0058-chromium-update-procedure.md) |
 | **Źródła normatywne** | `przegladarka/scripts/update-chromium.py` · `przegladarka/patches/series` |
-| **Zasada nadrzędna** | Raport nie rozstrzyga o przejściu na wersję 155: pin przeniesiono na 156 ([Przejście na Chromium 156](../adr/0073-chromium-156.md)). |
+| **Zasada nadrzędna** | Raport nie rozstrzyga o przejściu na wersję 155: pin przeniesiono na 156 ([Przejście na Chromium 156](../../../../adr/nexus-one/0073-chromium-156.md)). |
 
 ---
 

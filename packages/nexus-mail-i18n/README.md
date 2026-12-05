@@ -20,10 +20,10 @@
 | **Odbiorcy** | deweloper aplikacji korzystających z tekstów interfejsu, deweloper komponentów design-system |
 | **Przeznaczenie** | Opisuje zasady, użycie i polecenia pakietu tekstów, aby deweloper dodawał teksty, liczebniki i formatowanie zgodnie z jedną logiką. |
 | **Zakres** | klucze i języki `pl` oraz `en`, odmiana przez liczebnik, formatowanie dat i liczb, użycie w aplikacjach z własnymi kluczami i w React, polecenia, wykaz, sprzątanie |
-| **Poza zakresem** | katalogi kluczy Account Center i panelu administratora (`src/` każdej aplikacji), etykiety komponentów poza `componentLabels` ([Katalog komponentów](../../../dokumentacja/system-projektowy/komponenty.md)) |
+| **Poza zakresem** | katalogi kluczy Account Center i panelu administratora (`src/` każdej aplikacji), etykiety komponentów poza `componentLabels` ([Katalog komponentów](../../docs/architecture/nexus-mail/system-projektowy/komponenty.md)) |
 | **Dokument nadrzędny** | [Pakiety klienckie](../README.md) |
-| **Dokumenty powiązane** | [Pakiet design-system](../design-system/README.md) · [Account Center](../../apps/account-center/README.md) · [Panel administratora](../../apps/admin/README.md) · [Wzorce](../../../dokumentacja/system-projektowy/wzorce.md) |
-| **Źródła normatywne** | `aplikacja/packages/i18n/src/` · [Wspólna logika tekstów paneli](../../../dokumentacja/adr/0088-wspolna-logika-tekstow-paneli.md) |
+| **Dokumenty powiązane** | [Pakiet design-system](../nexus-mail-design-system/README.md) · [Account Center](../../apps/nexus-mail-account-center/README.md) · [Panel administratora](../../apps/nexus-mail-admin/README.md) · [Wzorce](../../docs/architecture/nexus-mail/system-projektowy/wzorce.md) |
+| **Źródła normatywne** | `aplikacja/packages/nexus-mail-i18n/src/` · [Wspólna logika tekstów paneli](../../docs/adr/nexus-mail/0088-wspolna-logika-tekstow-paneli.md) |
 | **Zasada nadrzędna** | Gdy opis w tym dokumencie i kod pakietu różnią się, rozstrzyga kod pakietu. |
 
 ## Spis treści
@@ -47,7 +47,7 @@ aplikacji mobilnej i desktopowej.
 
 Aplikacje natywne używają go w całości (katalogi i tłumacz). Account Center i panel administratora
 zostają przy własnych typowanych katalogach kluczy, ale całą logikę biorą stąd
-([decyzja: wspólna logika tekstów paneli](../../../dokumentacja/adr/0088-wspolna-logika-tekstow-paneli.md)):
+([decyzja: wspólna logika tekstów paneli](../../docs/adr/nexus-mail/0088-wspolna-logika-tekstow-paneli.md)):
 język z `Accept-Language`, parametry, liczebniki, rozmiary i czas. Przejście webmaila na tę logikę
 należy do pracy nad webmailem.
 

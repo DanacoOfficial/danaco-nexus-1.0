@@ -22,7 +22,7 @@
 | **Przeznaczenie** | Ustala sposób zapisu ukończonych pobrań i kopii ustawień profilu do plików Nexusa z panelu Cloud przeglądarki. |
 | **Zakres** | wiadomości mostka listy i odczytu pobrań, sekcja „Ostatnio pobrane”, limit rozmiaru, kopia zapasowa ustawień profilu |
 | **Poza zakresem** | warianty kopii profilu — [Kopia profilu: stan i warianty](0055-profile-backup-options.md) |
-| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
 | **Dokumenty powiązane** | [Budowa stron WebUI i panel boczny](0026-webui-build-and-side-panel.md) · [Kopia profilu: stan i warianty](0055-profile-backup-options.md) · [Jedno konto z Danaco Nexus i usługi w domenie danaco-nexus.pl](0041-single-account-with-danaco-nexus.md) |
 | **Źródła normatywne** | `przegladarka/browser/ui/webui/nexus_bridge_handler.cc` · `przegladarka/webui/src/pages/cloud/` · `przegladarka/browser/ui/webui/nexus_bridge_handler_unittest.cc` |
 | **Zasada nadrzędna** | Strona WebUI wskazuje pobranie identyfikatorem GUID, a nie ścieżką, więc nie może odczytać dowolnego pliku. |

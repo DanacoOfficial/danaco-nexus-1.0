@@ -11,8 +11,9 @@ import re
 from pathlib import Path
 
 import pytest
+from product_root import product_root
 
-KORZEN = Path(__file__).resolve().parents[2]
+KORZEN = product_root()
 PRZYKLADY = KORZEN / "frontend" / "public" / "przyklady"
 LIMIT = 300_000
 ODNOSNIK = re.compile(r"/przyklady/[^\s)\"'`<>]+")

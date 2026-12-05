@@ -15,7 +15,7 @@
 Ikona aplikacji macOS i katalog zasobów.
 
 ## Kto korzysta
-Budowa i pakowanie na macOS ([Budowa, podpis i notaryzacja na macOS](../../../../../../../docs/adr/0056-macos-build-and-signing.md)).
+Budowa i pakowanie na macOS ([Budowa, podpis i notaryzacja na macOS](../../../../../../../../docs/adr/nexus-one/0056-macos-build-and-signing.md)).
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

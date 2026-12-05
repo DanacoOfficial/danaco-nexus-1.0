@@ -30,7 +30,7 @@ Właściciel przy wydaniu i wspólne skrypty `repozytorium/wydania` (haki z `wyd
 | `katalog-wydan-test.py` | testy `katalog-wydan.py` (`unittest`) | człowiek | tak |
 
 ## Sprzątanie
-Skrypty nie zostawiają plików poza katalogiem wydań (`releases/nexus-one/repo`); stare wersje usuwa `sprzataj.sh nexus-one --wykonaj`.
+Skrypty nie zostawiają plików poza katalogiem wydań (`releases/nexus-one/repo`); stare wersje usuwa `prune.sh nexus-one --wykonaj`.
 
 ---
 

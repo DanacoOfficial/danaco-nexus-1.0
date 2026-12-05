@@ -22,7 +22,7 @@
 | **Zakres** | schemat `account`, schemat `sync`, tabele używane i nieużywane, dane przeglądarki i ich ochrona |
 | **Poza zakresem** | dane kont, planów i płatności — Nexus Home; dane plików i rozmów — Nexus; migracje — `sync/apps/api/drizzle/` |
 | **Dokument nadrzędny** | [Dokumentacja Nexus One](../README.md) |
-| **Dokumenty powiązane** | [Architektura techniczna](technical-architecture.md) · [Konta wyłącznie w Nexus Home](../adr/0051-accounts-only-in-nexus-home.md) · [Dostęp do Sync a plan płatny](../adr/0062-access-plan-and-leftover-account-tables.md) · [Natychmiastowe usunięcie konta Nexus One](../adr/0070-immediate-account-erasure.md) |
+| **Dokumenty powiązane** | [Architektura techniczna](technical-architecture.md) · [Konta wyłącznie w Nexus Home](../../../../adr/nexus-one/0051-accounts-only-in-nexus-home.md) · [Dostęp do Sync a plan płatny](../../../../adr/nexus-one/0062-access-plan-and-leftover-account-tables.md) · [Natychmiastowe usunięcie konta Nexus One](../../../../adr/nexus-one/0070-immediate-account-erasure.md) |
 | **Źródła normatywne** | `sync/apps/api/src/database/schema.ts` · `sync/apps/api/drizzle/` · `przegladarka/browser/collections/collections_store.cc` · `przegladarka/browser/workspaces/workspaces_store.cc` |
 | **Zasada nadrzędna** | Dane przeglądarki są przypięte do konta lokalnego równego identyfikatorowi `sub` konta Nexus Home; usunięcie konta kasuje je kaskadą. |
 
@@ -42,7 +42,7 @@
 
 Jedna instancja PostgreSQL 18 na etap (staging i production), dwa schematy: `account` (fasada konta Gaia) i `sync` (serwer Sync). Identyfikatory to UUID, a znaczniki czasu to `timestamptz`. Sekrety w bazie
 (klucze podpisu, klucz keystore) są szyfrowane w aplikacji kluczem `NEXUS_KEK` (AES-256-GCM). Wszystkie tabele wskazujące na konto mają `ON DELETE CASCADE`, więc usunięcie wiersza `account.accounts` kasuje dane konta
-([Natychmiastowe usunięcie konta Nexus One](../adr/0070-immediate-account-erasure.md)).
+([Natychmiastowe usunięcie konta Nexus One](../../../../adr/nexus-one/0070-immediate-account-erasure.md)).
 
 Migracje Drizzle: `0000_extensions`, `0001_initial`, `0002_organization_domain_verification`, `0003_sync_keystore_key`, `0004_family`, `0005_plany_nexus_home`.
 
@@ -126,8 +126,8 @@ erDiagram
 
 ## 3. Schemat `account`: tabele nieużywane
 
-Tabele pozostałe po przeniesieniu kont do Nexus Home ([Konta wyłącznie w Nexus Home](../adr/0051-accounts-only-in-nexus-home.md)); nic ich nie czyta ani nie zapisuje. Ich usunięcie jest nieodwracalne i należy do właściciela
-([Dostęp do Sync a plan płatny](../adr/0062-access-plan-and-leftover-account-tables.md)).
+Tabele pozostałe po przeniesieniu kont do Nexus Home ([Konta wyłącznie w Nexus Home](../../../../adr/nexus-one/0051-accounts-only-in-nexus-home.md)); nic ich nie czyta ani nie zapisuje. Ich usunięcie jest nieodwracalne i należy do właściciela
+([Dostęp do Sync a plan płatny](../../../../adr/nexus-one/0062-access-plan-and-leftover-account-tables.md)).
 
 | Tabela | Dawna rola |
 |---|---|
@@ -137,7 +137,7 @@ Tabele pozostałe po przeniesieniu kont do Nexus Home ([Konta wyłącznie w Nexu
 | `subscriptions` | plan konta (kolumna `plan` ma od migracji `0005` kody planów Home: `free`, `standard`, `premium`, `professional`, `ultra`, `bez_limitu`) |
 | `data_exports` | eksport danych |
 | `authorization_codes` | kody autoryzacji klienta publicznego (jednorazowe, 60 sekund) z dawnego logowania w portalu |
-| `family_invites`, `family_links`, `family_filters` | dawny panel rodzica ([Panel rodzica i dostarczanie filtra rodzinnego](../adr/0033-family-parent-panel.md)); rodziny prowadzi Nexus, a stare wiersze zostają |
+| `family_invites`, `family_links`, `family_filters` | dawny panel rodzica ([Panel rodzica i dostarczanie filtra rodzinnego](../../../../adr/nexus-one/0033-family-parent-panel.md)); rodziny prowadzi Nexus, a stare wiersze zostają |
 
 ---
 
@@ -174,7 +174,7 @@ erDiagram
 
 Indeksy: `(account_id, data_type, version)` dla `GET_UPDATES`; unikalny częściowy `(account_id, data_type, client_tag_hash)` tam, gdzie `client_tag_hash` nie jest pusty. Wersje nadaje licznik `next_version` pobierany
 pod blokadą wiersza `stores` (`SELECT … FOR UPDATE`). Typy wrażliwe (hasła, sieci Wi-Fi, portfel, dane kontaktowe) serwer przyjmuje wyłącznie jako szyfrogram z polem `encrypted`; egzekwuje to kod
-(`EncryptionPolicy`), bo baza nie parsuje protobuf ([Szyfrowanie end-to-end w Sync](../adr/0021-sync-end-to-end-passphrase.md)).
+(`EncryptionPolicy`), bo baza nie parsuje protobuf ([Szyfrowanie end-to-end w Sync](../../../../adr/nexus-one/0021-sync-end-to-end-passphrase.md)).
 
 ---
 
@@ -184,7 +184,7 @@ pod blokadą wiersza `stores` (`SELECT … FOR UPDATE`). Typy wrażliwe (hasła,
 |---|---|---|
 | Token odświeżania konta Nexus | preferencje profilu, pole zaszyfrowane `OSCrypt` | DPAPI, Keychain albo libsecret |
 | Zasady profilu i godziny dostępu | `Nexus Profile Policy.json` w katalogu profilu | prawa pliku profilu |
-| Kolekcje i przestrzenie robocze | preferencje `nexus.collections` i `nexus.workspaces` ([Synchronizacja kolekcji przez typ PREFERENCES](../adr/0027-collections-sync-via-preferences.md)) | szyfrowanie dysku systemu; w Sync tylko przy włączonej synchronizacji historii |
+| Kolekcje i przestrzenie robocze | preferencje `nexus.collections` i `nexus.workspaces` ([Synchronizacja kolekcji przez typ PREFERENCES](../../../../adr/nexus-one/0027-collections-sync-via-preferences.md)) | szyfrowanie dysku systemu; w Sync tylko przy włączonej synchronizacji historii |
 | Lista zagrożeń | `Nexus Protection/hosts.txt` w katalogu danych użytkownika | brak sekretów |
 | Rodzaj profilu i organizacja | preferencje `nexus.profile.kind` i `nexus.profile.organization` | prawa pliku profilu |
 

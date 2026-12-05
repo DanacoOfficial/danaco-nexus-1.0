@@ -21,9 +21,9 @@
 | **Odbiorcy** | wydawca przeglądarki · deweloper · administrator serwera budującego |
 | **Przeznaczenie** | Ustala, że wydania Nexus One przechodzą przez lokalną kontrolę skryptów wydań repozytorium głównego, a repozytorium nie używa GitHub Actions. |
 | **Zakres** | zakres kontroli, część Chromium poza kontrolą, brak workflowów, Dependabot, dokumenty |
-| **Poza zakresem** | opis kontroli — [Kontrola wydań](../../infrastruktura/docs/kontrola-wydan.md); stos i wersje — [Stos etapu i wydania](../../infrastruktura/deploy/stos/README.md) |
-| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
-| **Dokumenty powiązane** | [Model nakładki na Chromium](0001-chromium-overlay-model.md) · [Polityki łańcucha dostaw pnpm](0036-pnpm-supply-chain-policies.md) · [Budowa Windows na serwerze Linux i maszyna testowa Windows](0039-windows-cross-build-and-test-machine.md) · [Kontrola wydań](../../infrastruktura/docs/kontrola-wydan.md) |
+| **Poza zakresem** | opis kontroli — [Kontrola wydań](../../../deploy/nexus-one/docs/kontrola-wydan.md); stos i wersje — [Stos etapu i wydania](../../../deploy/nexus-one/deploy/stos/README.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
+| **Dokumenty powiązane** | [Model nakładki na Chromium](0001-chromium-overlay-model.md) · [Polityki łańcucha dostaw pnpm](0036-pnpm-supply-chain-policies.md) · [Budowa Windows na serwerze Linux i maszyna testowa Windows](0039-windows-cross-build-and-test-machine.md) · [Kontrola wydań](../../../deploy/nexus-one/docs/kontrola-wydan.md) |
 | **Źródła normatywne** | `infrastruktura/deploy/wydania/aplikacja.sh` · `infrastruktura/docs/kontrola-wydan.md` · `sync/.github/dependabot.yml` · `przegladarka/.github/dependabot.yml` |
 | **Zasada nadrzędna** | Nexus Mail i Nexus One nie używają GitHub Actions; wydanie przechodzi przez lokalną kontrolę, a testy Chromium wykonują maszyny budujące. |
 
@@ -49,8 +49,8 @@ skryptów wydań.
 
 | Obszar | Rozstrzygnięcie |
 |---|---|
-| Kontrola | wydanie Nexus One przechodzi przez kontrolę skryptów wydań repozytorium głównego (`zbuduj.sh nexus-one`, haki w `infrastruktura/deploy/wydania/aplikacja.sh`); kontrola obejmuje także WebUI przeglądarki (`przegladarka/webui`: zależności z zamrożonego pliku blokady, lint, typy, testy z pokryciem) obok `sync/`, serwera aktualizacji, skryptów wdrożenia i stosu Compose; lokalna kontrola zamiast przepływu CI jest więc przyjęta |
-| Chromium | Chromium nie jest budowane ani testowane w kontroli: `nexus_unittests`, `browser_tests`, `interactive_ui_tests`, `export-patches.sh --check` i pakowanie wykonuje się na maszynach budujących ([Kontrola wydań](../../infrastruktura/docs/kontrola-wydan.md)), a wynik zapisuje w [Stan weryfikacji](../validation/gates.md) |
+| Kontrola | wydanie Nexus One przechodzi przez kontrolę skryptów wydań repozytorium głównego (`build.sh nexus-one`, haki w `infrastruktura/deploy/wydania/aplikacja.sh`); kontrola obejmuje także WebUI przeglądarki (`przegladarka/webui`: zależności z zamrożonego pliku blokady, lint, typy, testy z pokryciem) obok `sync/`, serwera aktualizacji, skryptów wdrożenia i stosu Compose; lokalna kontrola zamiast przepływu CI jest więc przyjęta |
+| Chromium | Chromium nie jest budowane ani testowane w kontroli: `nexus_unittests`, `browser_tests`, `interactive_ui_tests`, `export-patches.sh --check` i pakowanie wykonuje się na maszynach budujących ([Kontrola wydań](../../../deploy/nexus-one/docs/kontrola-wydan.md)), a wynik zapisuje w [Stan weryfikacji](../../architecture/nexus-one/docs/validation/gates.md) |
 | Workflowy | w repozytorium nie ma `.github/workflows`; Dependabot (`.github/dependabot.yml` w czterech obszarach) pilnuje wyłącznie pakietów npm, wpisy `github-actions` usunięto; nieużywany `infrastruktura/github/repositories.json` (lista zadań CI nieistniejących repozytoriów) usunięto, a `branch-protection.json` (bez wymaganych kontroli) zostaje |
 | Dokumenty | dokumenty nie obiecują CI: `ci-runners.md` zastąpiono opisem `kontrola-wydan.md`, a wiersz kontroli wydań w `gates.md` opisuje kontrolę lokalną |
 

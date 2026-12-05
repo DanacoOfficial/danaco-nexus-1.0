@@ -22,8 +22,8 @@
 | **Przeznaczenie** | Ustala, że przeglądarka loguje się przez punkty OAuth zgodne z formatem Gaia i wbudowaną konfigurację Gaia, dzięki czemu silnik Sync działa bez zmian. |
 | **Zakres** | wybór wariantu, punkty fasady, zakresy tokenu, wbudowana konfiguracja Gaia, wstrzyknięcie konta do przeglądarki |
 | **Poza zakresem** | logowanie użytkownika — [Logowanie przeglądarki kontem Nexus (OIDC)](0045-nexus-oidc-in-the-browser.md); tokeny — [Tokeny dostępu i sesje fasady konta](0015-auth-tokens.md) |
-| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
-| **Dokumenty powiązane** | [Logowanie przeglądarki kontem Nexus (OIDC)](0045-nexus-oidc-in-the-browser.md) · [Konta wyłącznie w Nexus Home](0051-accounts-only-in-nexus-home.md) · [Tokeny dostępu i sesje fasady konta](0015-auth-tokens.md) · [Nexus Sync](../../sync/docs/sync.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
+| **Dokumenty powiązane** | [Logowanie przeglądarki kontem Nexus (OIDC)](0045-nexus-oidc-in-the-browser.md) · [Konta wyłącznie w Nexus Home](0051-accounts-only-in-nexus-home.md) · [Tokeny dostępu i sesje fasady konta](0015-auth-tokens.md) · [Nexus Sync](../../architecture/nexus-one/sync.md) |
 | **Źródła normatywne** | `sync/apps/api/src/oauth/oauth.controller.ts` · `sync/apps/api/src/tokens/tokens.service.ts` · `przegladarka/services/gaia_config.cc` · `przegladarka/patches/030-services.patch` |
 | **Zasada nadrzędna** | Silnik Sync, odświeżanie tokenów i obsługa błędów uwierzytelnienia pozostają kodem upstream Chromium. |
 

@@ -1,6 +1,0 @@
-*                         @nexus-one/account
-/apps/api/src/oauth/      @nexus-one/account @nexus-one/security
-/apps/api/src/home/       @nexus-one/account @nexus-one/security
-/apps/api/src/tokens/     @nexus-one/account @nexus-one/security
-/apps/api/src/sync/       @nexus-one/sync
-/.github/                 @nexus-one/devops

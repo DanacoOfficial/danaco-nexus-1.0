@@ -22,7 +22,7 @@
 | **Przeznaczenie** | Ustala sposób budowy przeglądarki dla Windows na serwerze Linux i maszynę testową do sprawdzania instalacji i uruchomienia. |
 | **Zakres** | pakiet narzędzi Microsoftu na serwerze, konfiguracja `.gclient`, maszyna testowa Windows 11, ograniczenia budowy krzyżowej |
 | **Poza zakresem** | aktualizacje na Windows — [Automatyczne aktualizacje Nexus One na Windows](0050-windows-auto-update.md); instalator MSI — [Szablony zasad i instalator MSI dla administratorów IT](0061-enterprise-deployment-templates.md) |
-| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
 | **Dokumenty powiązane** | [Automatyczne aktualizacje Nexus One na Windows](0050-windows-auto-update.md) · [Szablony zasad i instalator MSI dla administratorów IT](0061-enterprise-deployment-templates.md) · [Blokady](../../BLOCKERS.md) |
 | **Źródła normatywne** | `przegladarka/scripts/env.sh` · `przegladarka/scripts/sync.sh` · `przegladarka/scripts/package-windows.sh` · programy serwera `msvc` i `maszyna-windows` |
 | **Zasada nadrzędna** | Narzędzia Microsoftu są zasobem serwera poza repozytorium; repozytorium zawiera tylko skrypty ich użycia. |
@@ -50,11 +50,11 @@ i obsługi aplikacji wymaga ekranu Windows.
 
 | Element | Rozwiązanie |
 |---|---|
-| Narzędzia | zasób serwera `/danaco-nexus/danaco-programs/code/msvc`: MSVC 14.51 z VS 2026 pobrany od Microsoftu przez `msvc-wine` (`vsdownload.py --only-unpack`) i Windows SDK 10.0.28000.2270 (ta sama wersja co pakiet Google) z oficjalnego obrazu ISO rozpakowanego `msiextract`; `zbuduj-pakiet-chromium.py` składa z nich pakiet `<skrót>.zip` według reguł depot_tools |
+| Narzędzia | zasób serwera `$NEXUS_PROGRAMS_DIR/code/msvc`: MSVC 14.51 z VS 2026 pobrany od Microsoftu przez `msvc-wine` (`vsdownload.py --only-unpack`) i Windows SDK 10.0.28000.2270 (ta sama wersja co pakiet Google) z oficjalnego obrazu ISO rozpakowanego `msiextract`; `zbuduj-pakiet-chromium.py` składa z nich pakiet `<skrót>.zip` według reguł depot_tools |
 | Zmienne budowy | `pakiet-chromium/chromium.env` mapuje skrót Google (`GYP_MSVS_HASH_3bfcb536c8`) na pakiet serwera; `scripts/env.sh` go wczytuje |
-| System plików | rozpakowany pakiet trzyma `ciopfs` (system plików bez rozróżniania wielkości liter) w `/danaco-nexus/danaco-cache/msvc-chromium`; profil AppArmor `fusermount3` ma lokalny wyjątek tylko dla `/danaco-nexus/**/win_toolchain/vs_files/` |
+| System plików | rozpakowany pakiet trzyma `ciopfs` (system plików bez rozróżniania wielkości liter) w `$NEXUS_HOST_CACHE_DIR/msvc-chromium`; profil AppArmor `fusermount3` ma lokalny wyjątek tylko dla `<katalog hosta>/**/win_toolchain/vs_files/` |
 | `.gclient` | `target_os = ["linux", "win"]`; `scripts/sync.sh` przyjmuje `NEXUS_TARGET_OS=linux,win` |
-| Maszyna testowa | Windows 11 Enterprise (wersja ewaluacyjna, 90 dni) w kontenerze `dockur/windows` na KVM, zasób `/danaco-nexus/danaco-programs/kod/maszyna-windows`, polecenie `maszyna-windows` (uruchomienie i zatrzymanie, zrzut ekranu, mysz i klawiatura przez VNC, PowerShell przez SSH, folder wymiany); porty tylko na `127.0.0.1` |
+| Maszyna testowa | Windows 11 Enterprise (wersja ewaluacyjna, 90 dni) w kontenerze `dockur/windows` na KVM, zasób `$NEXUS_PROGRAMS_DIR/kod/maszyna-windows`, polecenie `maszyna-windows` (uruchomienie i zatrzymanie, zrzut ekranu, mysz i klawiatura przez VNC, PowerShell przez SSH, folder wymiany); porty tylko na `127.0.0.1` |
 
 ---
 

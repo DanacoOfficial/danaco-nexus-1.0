@@ -9,7 +9,7 @@ Haki budowy wydania Nexus Home dla wspólnych skryptów `repozytorium/wydania` (
 
 ## Kto korzysta
 
-Skrypty `zbuduj.sh nexus-home` i `zbuduj.sh nexus-accounts`, `wypchnij.sh`, `cofnij.sh` i `dym.sh` repozytorium głównego.
+Skrypty `build.sh nexus-home` i `build.sh nexus-accounts`, `promote.sh`, `rollback.sh` i `smoke-test.sh` repozytorium głównego.
 
 ## Wykaz
 
@@ -21,4 +21,4 @@ Skrypty `zbuduj.sh nexus-home` i `zbuduj.sh nexus-accounts`, `wypchnij.sh`, `cof
 
 ## Sprzątanie
 
-Katalog nie zbiera plików roboczych. Wersje wydań sprząta `sprzataj.sh nexus-home --wykonaj` z repozytorium głównego.
+Katalog nie zbiera plików roboczych. Wersje wydań sprząta `prune.sh nexus-home --wykonaj` z repozytorium głównego.

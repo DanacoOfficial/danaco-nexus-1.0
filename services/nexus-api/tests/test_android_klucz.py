@@ -14,11 +14,12 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from product_root import product_root
 
-KORZEN = Path(__file__).resolve().parents[2]
+KORZEN = product_root()
 BUDUJ = KORZEN / "deploy" / "android" / "buduj-apk.sh"
 POROWNAJ = KORZEN / "deploy" / "android" / "porownaj-odcisk.sh"
-KEYTOOL = Path("/danaco-nexus/danaco-programs/code/java/jdk-21/bin/keytool")
+KEYTOOL = Path("/opt/test-programs/code/java/jdk-21/bin/keytool")
 HASLO = "haslo-testowe-7Q2"
 #: Odcisk certyfikatu opublikowanego APK (apksigner verify --print-certs, 29.09.2026).
 OPUBLIKOWANY = "38ad31049d2670c0f85e93378d374a674736c68e14e5c7b37797df9fd990ca0a"

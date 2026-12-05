@@ -8,7 +8,7 @@
 
 Konto testowe: plik testu dymnego Nexus Home etapu (NEXUS_SMOKE_LOGIN, NEXUS_SMOKE_PASSWORD; inny plik:
 E2E_PLIK_KONTA), hasło stagingu z konta testowego Nexus One (NEXUS_ONE_TEST_BASIC_*; inny plik:
-E2E_PLIK_STAGINGU). Pliki czyta tylko root — uruchamia wydania/e2e.sh. Zmienne E2E_EMAIL, E2E_HASLO,
+E2E_PLIK_STAGINGU). Pliki czyta tylko root — uruchamia deploy/server-release/e2e.sh. Zmienne E2E_EMAIL, E2E_HASLO,
 E2E_BASIC_UZYTKOWNIK i E2E_BASIC_HASLO zastępują pliki. Żadna z tych wartości nie trafia na wyjście.
 
 Testy:
@@ -93,7 +93,7 @@ WYMIANA_TOKENU = "urn:ietf:params:oauth:grant-type:token-exchange"
 URZADZENIE_TESTU = "Testy E2E platformy"
 TRESC_NIE_PROTOBUF = b"\xff\xff"
 LIMIT_S = 60
-SEKRETY_PROJEKTU = "/etc/danaco/secrets/danaco-nexus-1.0"
+SEKRETY_PROJEKTU = "$NEXUS_SECRETS_DIR"
 #: Pliki sekretów etapów (nazwy po P10.2).
 PLIKI_KONTA = (SEKRETY_PROJEKTU + "/nexus-home/{srodowisko}/smoke-account.env",)
 PLIKI_STAGINGU = (SEKRETY_PROJEKTU + "/nexus-one/staging-test-account.env",)
@@ -161,7 +161,7 @@ def dane_konta(nazwa_etapu: str, srodowisko: Mapping[str, str]) -> dict[str, str
             wartosci = wczytaj_env(Path(plik))
         except OSError as blad:
             raise BladUzycia(
-                f"Nie mogę przeczytać {plik}: {blad.strerror} (testy uruchamia wydania/e2e.sh)"
+                f"Nie mogę przeczytać {plik}: {blad.strerror} (testy uruchamia deploy/server-release/e2e.sh)"
             ) from blad
         for nasz, ich in klucze.items():
             if not dane.get(nasz) and wartosci.get(ich):

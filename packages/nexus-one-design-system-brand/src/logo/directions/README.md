@@ -1,4 +1,4 @@
-# system-projektowy/packages/brand/src/logo/directions — Warianty kierunków znaku
+# system-projektowy/packages/nexus-one-design-system-brand/src/logo/directions — Warianty kierunków znaku
 
 |               |                                                                                                                                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -13,7 +13,7 @@
 
 ## Cel
 
-Warianty (jasny, ciemny, jednobarwny) pięciu kierunków znaku rozważanych przy wyborze: „Pojedynczy łuk”, „Otwarta orbita”, „Okno”, „Pierścień” i „Satelita” (wybrany). Opis znaku: [Marka](../../../../../docs/design-system/brand.md).
+Warianty (jasny, ciemny, jednobarwny) pięciu kierunków znaku rozważanych przy wyborze: „Pojedynczy łuk”, „Otwarta orbita”, „Okno”, „Pierścień” i „Satelita” (wybrany). Opis znaku: [Marka](../../../../../docs/architecture/nexus-one/design-system/design-system/brand.md).
 
 ## Kto korzysta
 
@@ -32,11 +32,11 @@ Generator zasobów marki i makiety kierunków.
 
 ## Sprzątanie
 
-Pliki odtwarza `pnpm -C packages/brand build`; nie edytuje się ich ręcznie.
+Pliki odtwarza `pnpm -C packages/nexus-one-design-system-brand build`; nie edytuje się ich ręcznie.
 
 ---
 
-_Koniec dokumentu. system-projektowy/packages/brand/src/logo/directions — Warianty kierunków znaku — Nawigacja, wersja 1.0, 2026-10-12._
+_Koniec dokumentu. system-projektowy/packages/nexus-one-design-system-brand/src/logo/directions — Warianty kierunków znaku — Nawigacja, wersja 1.0, 2026-10-12._
 
 ---
 

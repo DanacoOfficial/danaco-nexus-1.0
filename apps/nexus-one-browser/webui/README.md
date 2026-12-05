@@ -14,7 +14,7 @@
 ## Cel
 
 Strony Nexus One w Lit budowane przez Vite do `dist` i pakowane przez GRIT: nowa karta, ustawienia, powitanie, panele boczne (asystent, Cloud, kolekcje, notatki, historia), ostrzeżenie ochrony i blokada dostępu
-([Budowa stron WebUI i panel boczny](../../docs/adr/0026-webui-build-and-side-panel.md)). Strony korzystają z systemu projektowego (`../../system-projektowy`).
+([Budowa stron WebUI i panel boczny](../../../docs/adr/nexus-one/0026-webui-build-and-side-panel.md)). Strony korzystają z systemu projektowego (`../../nexus-one-design-system-storybook`).
 
 ## Kto korzysta
 

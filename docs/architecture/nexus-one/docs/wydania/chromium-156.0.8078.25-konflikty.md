@@ -20,9 +20,9 @@
 | **Odbiorcy** | wydawca przeglądarki · deweloper |
 | **Przeznaczenie** | Zapisuje wynik polecenia `update-chromium.py conflicts 156.0.8078.25` z 2026-10-12 oraz wynik przeniesienia sześciu łatek na kontekst Chromium 156. |
 | **Zakres** | wynik nakładania 22 łatek przed przeniesieniem, nadpisania z `overrides/`, stan AccountManagerDelegate na Androidzie, wynik przeniesienia |
-| **Poza zakresem** | opis przeniesienia i wykaz poprawek interfejsu — [Przejście na Chromium 156](../adr/0073-chromium-156.md) |
+| **Poza zakresem** | opis przeniesienia i wykaz poprawek interfejsu — [Przejście na Chromium 156](../../../../adr/nexus-one/0073-chromium-156.md) |
 | **Dokument nadrzędny** | [Wydania Nexus One](README.md) |
-| **Dokumenty powiązane** | [Przejście na Chromium 156](../adr/0073-chromium-156.md) · [Raport konfliktów łatek: Chromium 155.0.8059.39](chromium-155.0.8059.39-konflikty.md) · [Procedura przejścia na nową wersję Chromium](../adr/0058-chromium-update-procedure.md) · [Android — plan](../android-plan.md) |
+| **Dokumenty powiązane** | [Przejście na Chromium 156](../../../../adr/nexus-one/0073-chromium-156.md) · [Raport konfliktów łatek: Chromium 155.0.8059.39](chromium-155.0.8059.39-konflikty.md) · [Procedura przejścia na nową wersję Chromium](../../../../adr/nexus-one/0058-chromium-update-procedure.md) · [Android — plan](../android-plan.md) |
 | **Źródła normatywne** | `przegladarka/scripts/update-chromium.py` · `przegladarka/patches/series` |
 | **Zasada nadrzędna** | Tabela łatek opisuje stan sprzed przeniesienia; po przeniesieniu każdy hunk wszystkich łatek jest dopasowany do plików 156, niepotwierdzone budową. |
 
@@ -97,7 +97,7 @@ z nową wersją sprawdza, że każdy zmieniony plik należy do obszaru z `patche
 
 Sześć łatek z wynikiem CONFLICT (`010`, `040`, `045`, `050`, `070`, `140`) przeniesiono na kontekst 156.0.8078.25 czytaniem plików z `chromium.googlesource.com` (tylko odczyt).
 Wszystkie hunki wszystkich łatek z `series` dopasowano tekstowo do plików 156 (zero niedopasowań, liczniki hunków i adresy `@@` zgodne). Szczegóły, lista łatek sprawdzonych
-czytaniem kontekstu i poprawki interfejsów: [Przejście na Chromium 156](../adr/0073-chromium-156.md). Budowy Chromium nie wykonano.
+czytaniem kontekstu i poprawki interfejsów: [Przejście na Chromium 156](../../../../adr/nexus-one/0073-chromium-156.md). Budowy Chromium nie wykonano.
 
 ---
 

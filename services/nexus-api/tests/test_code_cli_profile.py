@@ -51,7 +51,7 @@ def test_request_accepts_listed_profile() -> None:
     ("request_data", "fragment"),
     [
         ([], "obiektem"),
-        ({"profile": "danaco-official/danaco-official"}, "nie jest dozwolony"),
+        ({"profile": "operator-account/operator-account"}, "nie jest dozwolony"),
         ({"profile": "nexus/agent"}, "nie jest dozwolony"),
         ({"profile": "nexus/translator", "arguments": "--help"}, "listą tekstów"),
         ({"profile": "nexus/translator", "arguments": ["a\0b"]}, "NUL"),

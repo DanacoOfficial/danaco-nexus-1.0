@@ -36,7 +36,7 @@ def _adres_klienta(adres: str) -> bool:
     return "." in czesci.scheme and bool(czesci.netloc or czesci.path)
 
 
-KORZEN_SEKRETOW = Path(os.environ.get("NEXUS_HOME_KORZEN_SEKRETOW") or "/etc/danaco/secrets/danaco-nexus-1.0")
+KORZEN_SEKRETOW = Path(os.environ.get("NEXUS_HOME_KORZEN_SEKRETOW") or "$NEXUS_SECRETS_DIR")
 ETAPY_SRODOWISK = ("production", "staging")
 
 

@@ -13,7 +13,7 @@
 
 ## Cel
 
-Panel boczny z kolekcjami stron, przestrzeniami roboczymi i wyborem motywu ([Synchronizacja kolekcji przez typ PREFERENCES](../../../../../docs/adr/0027-collections-sync-via-preferences.md)).
+Panel boczny z kolekcjami stron, przestrzeniami roboczymi i wyborem motywu ([Synchronizacja kolekcji przez typ PREFERENCES](../../../../../../docs/adr/nexus-one/0027-collections-sync-via-preferences.md)).
 
 ## Kto korzysta
 

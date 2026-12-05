@@ -21,9 +21,9 @@
 | **Odbiorcy** | deweloper · administrator usług · użytkownik |
 | **Przeznaczenie** | Ustala ochronę przed niebezpiecznymi stronami opartą na otwartych listach zagrożeń scalanych przez serwer aktualizacji zamiast Google Safe Browsing. |
 | **Zakres** | źródła list, scalanie i wystawianie listy, zachowanie przeglądarki, ustawienia, Google Safe Browsing jako wybór użytkownika |
-| **Poza zakresem** | strona ostrzeżenia — [Wzorzec wizualny stron WebUI](0053-webui-visual-pattern.md); eksploatacja serwera — [Serwer aktualizacji Nexus One](../../infrastruktura/update-server/README.md) |
-| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
-| **Dokumenty powiązane** | [Brak kluczy Google API i usług Google](0010-no-google-services.md) · [Decyzje właściciela z 30.09.2026](0040-owner-decisions-2026-09-30.md) · [Wzorzec wizualny stron WebUI](0053-webui-visual-pattern.md) · [Serwer aktualizacji Nexus One](../../infrastruktura/update-server/README.md) |
+| **Poza zakresem** | strona ostrzeżenia — [Wzorzec wizualny stron WebUI](0053-webui-visual-pattern.md); eksploatacja serwera — [Serwer aktualizacji Nexus One](../../../services/nexus-one-update-server/README.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
+| **Dokumenty powiązane** | [Brak kluczy Google API i usług Google](0010-no-google-services.md) · [Decyzje właściciela z 30.09.2026](0040-owner-decisions-2026-09-30.md) · [Wzorzec wizualny stron WebUI](0053-webui-visual-pattern.md) · [Serwer aktualizacji Nexus One](../../../services/nexus-one-update-server/README.md) |
 | **Źródła normatywne** | `przegladarka/browser/protection/` · `przegladarka/browser/ui/protection/nexus_protection.cc` · `infrastruktura/update-server/src/` (`update-threats`, `GET /protection/hosts.txt`) |
 | **Zasada nadrzędna** | Żaden adres odwiedzanej strony nie opuszcza urządzenia; przeglądarka porównuje host z pobraną listą. |
 

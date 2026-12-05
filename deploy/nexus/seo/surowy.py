@@ -18,7 +18,7 @@ Wynik to tabela i suma ``N/M``. Kod wyjścia: 0 – wszystkie adresy przechodzą
 zawodzi, 2 – mapa witryny niedostępna. Skrypt wysyła wyłącznie żądania GET.
 
     python3 deploy/seo/surowy.py http://127.0.0.1:8930
-    python3 deploy/seo/surowy.py https://nexus.danaco-nexus.pl --basic-auth-plik /etc/danaco/secrets/danaco-nexus-1.0/caddy/admin-staging-basic-auth
+    python3 deploy/seo/surowy.py https://nexus.danaco-nexus.pl --basic-auth-plik $NEXUS_SECRETS_DIR/caddy/admin-staging-basic-auth
 
 Plik ``--basic-auth-plik`` ma jedną linię ``login:hasło``; skrypt nie wypisuje z niego niczego.
 """

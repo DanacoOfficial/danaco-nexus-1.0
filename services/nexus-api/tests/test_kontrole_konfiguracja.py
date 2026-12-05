@@ -8,10 +8,12 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from product_root import product_root
+
 from nexus.config import KATALOG_PLATFORMY, Settings
 from nexus.kontrole import konfiguracja
 
-KORZEN = Path(__file__).resolve().parents[2]
+KORZEN = product_root()
 
 
 def _etap(tmp_path: Path, etap: str, pliki: list[str]) -> tuple[Settings, Path]:

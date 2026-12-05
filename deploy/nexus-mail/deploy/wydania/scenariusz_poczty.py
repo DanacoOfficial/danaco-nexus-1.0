@@ -17,7 +17,7 @@ są wymienione), 1 — co najmniej jeden błąd. Moduł można zaimportować: ``
 ``(stan, nazwa, szczegoly)``, gdzie stan to ``OK``, ``BLAD`` albo ``POMINIETY``.
 
 Plik konta testowego (``NEXUS_MAIL_E2E_KONTO``, domyślnie
-``/etc/danaco/secrets/danaco-nexus-1.0/nexus-mail/e2e-konto.json``, prawa 0600):
+``$NEXUS_SECRETS_DIR/nexus-mail/e2e-konto.json``, prawa 0600):
 ``{"adres": "...", "haslo": "..."}``,
 hasło aplikacji skrzynki założonej do prób. Wartości nie są nigdzie wypisywane.
 """
@@ -42,7 +42,7 @@ from pathlib import Path
 
 Wynik = tuple[str, str, str]
 
-KONTO_DOMYSLNE = "/etc/danaco/secrets/danaco-nexus-1.0/nexus-mail/e2e-konto.json"
+KONTO_DOMYSLNE = os.path.join(os.environ.get("NEXUS_SECRETS_DIR", ""), "nexus-mail/e2e-konto.json")
 CZAS = 20
 
 

@@ -18,10 +18,12 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
-PROJEKT_DIR = Path(os.environ.get("NEXUS_PROJEKT_DIR") or "/danaco-nexus/danaco-projects/danaco-nexus-1.0")
+from nexus.host_paths import host_dir
+
+PROJEKT_DIR = Path(os.environ.get("NEXUS_PROJEKT_DIR") or host_dir("NEXUS_PROJECT_DIR"))
 ELEMENT = "nexus"
 #: korzeń sekretów Nexusa na serwerze (``<korzeń>/<production|staging>``); ``NEXUS_SEKRETY_DIR`` go zmienia
-KORZEN_SEKRETOW = "/etc/danaco/secrets/danaco-nexus-1.0/nexus"
+KORZEN_SEKRETOW = str(host_dir("NEXUS_SECRETS_DIR") / "nexus")
 #: katalog etapu w ``environments/`` → nazwa etapu używana w kontrolach i wykazach
 ETAPY_SRODOWISK = {"production": "produkcja", "staging": "przedsionek"}
 KATALOGI_ETAPOW = {etap: katalog for katalog, etap in ETAPY_SRODOWISK.items()}
@@ -93,7 +95,7 @@ def katalog_sekretow(dane: Path | str) -> Path:
     """Katalog sekretów etapu: pojedyncze sekrety (klucze, tokeny, poczta systemowa) i pliki ``*.env``.
 
     W układzie projektu to ``<NEXUS_SEKRETY_DIR>/<production|staging>`` (domyślnie
-    ``/etc/danaco/secrets/danaco-nexus-1.0/nexus``), tak samo jak ``nexus_sekrety_etapu`` w
+    ``<NEXUS_SECRETS_DIR>/nexus``), tak samo jak ``nexus_sekrety_etapu`` w
     ``deploy/uklad.sh``. W poprzednim układzie i poza układem etapów sekrety zostają w katalogu
     konfiguracji (``katalog_konfiguracji``).
     """

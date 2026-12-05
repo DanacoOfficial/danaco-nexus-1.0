@@ -1,4 +1,4 @@
-# system-projektowy/packages/tokens — Tokeny projektowe
+# system-projektowy/packages/nexus-one-design-system-tokens — Tokeny projektowe
 
 |               |                                                                                                                                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -13,7 +13,7 @@
 
 ## Cel
 
-Tokeny W3C (prymitywy, semantyczne wspólne i semantyczne motywu) oraz ich budowa do CSS, Tailwind 4, TypeScript i nagłówka C++ dla Chromium; kontrola kontrastu WCAG ([Tokeny](../../docs/design-system/tokens.md)).
+Tokeny W3C (prymitywy, semantyczne wspólne i semantyczne motywu) oraz ich budowa do CSS, Tailwind 4, TypeScript i nagłówka C++ dla Chromium; kontrola kontrastu WCAG ([Tokeny](../../docs/architecture/nexus-one/design-system/design-system/tokens.md)).
 
 ## Kto korzysta
 
@@ -33,11 +33,11 @@ Dewelopersi systemu projektowego i ramy przeglądarki (nagłówek `nexus_design_
 
 ## Sprzątanie
 
-`dist/` odtwarza `pnpm -C packages/tokens build`; usuwa się go przez kosz.
+`dist/` odtwarza `pnpm -C packages/nexus-one-design-system-tokens build`; usuwa się go przez kosz.
 
 ---
 
-_Koniec dokumentu. system-projektowy/packages/tokens — Tokeny projektowe — Nawigacja, wersja 1.0, 2026-10-12._
+_Koniec dokumentu. system-projektowy/packages/nexus-one-design-system-tokens — Tokeny projektowe — Nawigacja, wersja 1.0, 2026-10-12._
 
 ---
 

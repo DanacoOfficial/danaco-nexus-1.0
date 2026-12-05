@@ -21,9 +21,9 @@
 | **Odbiorcy** | administrator IT · deweloper · wydawca przeglądarki |
 | **Przeznaczenie** | Ustala szablony zasad (ADMX, ADML, rejestr, profil macOS, JSON Linuksa) generowane z katalogu zasad Nexusa oraz instalator MSI dla organizacji. |
 | **Zakres** | źródło listy zasad, klucze zasad na platformach, instalator MSI, wersja MSI, kody wyjścia instalatora przeglądarki |
-| **Poza zakresem** | instalator PKG dla macOS — poza zakresem tego etapu; wdrożenie krok po kroku — [Wdrożenie firmowe](../../przegladarka/docs/wdrozenie-firmowe.md) |
-| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
-| **Dokumenty powiązane** | [Rodzaje profili](0028-profile-kinds-and-family-filter.md) · [Automatyczne aktualizacje Nexus One na Windows](0050-windows-auto-update.md) · [Rodziny i organizacje w Nexusie, zasady jako zasady Chromium](0059-families-and-organisations-in-nexus.md) · [Własny klucz zasad Windows](0075-own-windows-policy-key.md) · [Instalator MSI instaluje też Nexus One Updater](0076-msi-with-updater.md) · [Wdrożenie firmowe](../../przegladarka/docs/wdrozenie-firmowe.md) |
+| **Poza zakresem** | instalator PKG dla macOS — poza zakresem tego etapu; wdrożenie krok po kroku — [Wdrożenie firmowe](../../../apps/nexus-one-browser/docs/wdrozenie-firmowe.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
+| **Dokumenty powiązane** | [Rodzaje profili](0028-profile-kinds-and-family-filter.md) · [Automatyczne aktualizacje Nexus One na Windows](0050-windows-auto-update.md) · [Rodziny i organizacje w Nexusie, zasady jako zasady Chromium](0059-families-and-organisations-in-nexus.md) · [Własny klucz zasad Windows](0075-own-windows-policy-key.md) · [Instalator MSI instaluje też Nexus One Updater](0076-msi-with-updater.md) · [Wdrożenie firmowe](../../../apps/nexus-one-browser/docs/wdrozenie-firmowe.md) |
 | **Źródła normatywne** | `przegladarka/scripts/generate-policy-templates.py` · `przegladarka/windows-msi/nexus-one.wxs` · `przegladarka/windows-msi/build-msi.ps1` · `przegladarka/patches/090-profiles.patch` |
 | **Zasada nadrzędna** | Zasady komputera mają pierwszeństwo przed zasadami z konta Nexus (zakres użytkownika). |
 

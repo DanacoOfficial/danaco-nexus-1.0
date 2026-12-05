@@ -16,6 +16,7 @@ import uuid
 from pathlib import Path
 
 import pytest
+from product_root import product_root
 from sqlalchemy import select, update
 from test_agent import add_run, calls, events, prepare
 
@@ -32,7 +33,7 @@ from nexus.agent.runner import (
 from nexus.config import Settings
 from nexus.db import ADMIN_OWNER, Conversation, Message, Run
 
-KONFIGURACJA = Path(runner.__file__).resolve().parents[3] / "deploy" / "claude"
+KONFIGURACJA = product_root() / "deploy" / "claude"
 
 
 def _opcja(polecenie: list[str], nazwa: str) -> str:

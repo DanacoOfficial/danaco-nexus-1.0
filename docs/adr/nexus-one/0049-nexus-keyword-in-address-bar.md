@@ -22,7 +22,7 @@
 | **Przeznaczenie** | Ustala, że słowo kluczowe pakietu startowego „@gemini” zastępuje „@nexus”, a pasek adresu proponuje zadanie pytania Nexusowi. |
 | **Zakres** | słowo kluczowe `@nexus`, zachowanie nowej karty z parametrem `ask`, wersja danych pakietu startowego, wiersz „Zapytaj Nexus” w podpowiedziach, tekst podpowiedzi w pustym pasku |
 | **Poza zakresem** | ochrona wyszukiwarki domyślnej — [Brak kluczy Google API i usług Google](0010-no-google-services.md); strona nowej karty — [Strona nowej karty](0030-new-tab-page.md) |
-| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
 | **Dokumenty powiązane** | [Strona startowa z rozmową z Nexus i pasek narzędzi Nexus](0042-start-page-and-toolbar-design.md) · [Brak kluczy Google API i usług Google](0010-no-google-services.md) · [Strona nowej karty](0030-new-tab-page.md) |
 | **Źródła normatywne** | `przegladarka/patches/170-nexus-keyword.patch` · `przegladarka/patches/190-omnibox-ask.patch` · `przegladarka/browser/ui/nexus_browsertest.cc` |
 | **Zasada nadrzędna** | Tekst bez słowa `@nexus` szuka w domyślnej wyszukiwarce (DuckDuckGo); pytanie do Nexusa jest zawsze wyborem użytkownika. |

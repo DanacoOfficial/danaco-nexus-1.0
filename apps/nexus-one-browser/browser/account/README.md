@@ -12,7 +12,7 @@
 | **Data** | 2026-10-12 |
 
 ## Cel
-Logowanie kontem Nexus Home (OAuth 2.1 z PKCE i OIDC), preferencje konta oraz zapis tokenów zaszyfrowanych w profilu ([Logowanie przeglądarki kontem Nexus (OIDC) i dostęp stron do API Nexusa](../../../docs/adr/0045-nexus-oidc-in-the-browser.md)).
+Logowanie kontem Nexus Home (OAuth 2.1 z PKCE i OIDC), preferencje konta oraz zapis tokenów zaszyfrowanych w profilu ([Logowanie przeglądarki kontem Nexus (OIDC) i dostęp stron do API Nexusa](../../../../docs/adr/nexus-one/0045-nexus-oidc-in-the-browser.md)).
 
 ## Kto korzysta
 Warstwa interfejsu konta (`browser/ui/account`, `browser/ui/signin`) i konto na Androidzie.

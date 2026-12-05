@@ -39,7 +39,7 @@
 
 ## 1. Wyniki
 
-Wszystkie pomiary pochodzą z 30.09.2026 i z etapu przed [ADR-0031](../adr/0031-konta-nexus-home.md) (usługa kont była częścią stosu). Nowych pomiarów nie wykonuje się poza jednym
+Wszystkie pomiary pochodzą z 30.09.2026 i z etapu przed [ADR-0031](../../../adr/nexus-mail/0031-konta-nexus-home.md) (usługa kont była częścią stosu). Nowych pomiarów nie wykonuje się poza jednym
 przebiegiem końcowym. Host danaco-nexus jest współdzielony z usługami produkcyjnymi, więc wyniki są dolnym oszacowaniem. Każdy pomiar ma co najmniej 10 powtórzeń; podano medianę i 95. percentyl.
 Szczegóły i surowe dane są w dokumentach poszczególnych pomiarów.
 
@@ -67,7 +67,7 @@ Szczegóły i surowe dane są w dokumentach poszczególnych pomiarów.
 ## 3. Procedura pomiaru
 
 Każdy pomiar: stos w stanie opisanym w dokumencie pomiaru (liczba skrzynek, wiadomości, obciążenie hosta zapisane przed startem), co najmniej 10 powtórzeń, raport mediany
-i 95. percentyla oraz liczby błędów; wynik z mniejszą liczbą powtórzeń nie trafia do tabeli. Procedura i polecenia: [pomiary w infrastrukturze](../../infrastruktura/perf/README.md).
+i 95. percentyla oraz liczby błędów; wynik z mniejszą liczbą powtórzeń nie trafia do tabeli. Procedura i polecenia: [pomiary w infrastrukturze](../../../../deploy/nexus-mail/perf/README.md).
 Nie wykonano jeszcze pomiarów nowych elementów serwera: zbierania raportów DMARC i TLS-RPT, kolejki, eksportu skrzynki ani dokumentów domen klientów; pierwszy pomiar każdego z nich
 wymaga stosu z wypełnionymi danymi.
 

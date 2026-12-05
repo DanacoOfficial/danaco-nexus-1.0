@@ -22,7 +22,7 @@
 | **Przeznaczenie** | Zachowuje pierwotny projekt panelu rodzica i dostarczania filtra przez Sync oraz opisuje, co z niego zostało w kodzie. |
 | **Zakres** | pierwotne powiązanie rodzica z dzieckiem, dostarczanie filtra przez Sync, odporność na zdjęcie filtra, stan obecny |
 | **Poza zakresem** | obecne zarządzanie rodziną — [Rodziny i organizacje w Nexusie, zasady jako zasady Chromium](0059-families-and-organisations-in-nexus.md) |
-| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
 | **Dokumenty powiązane** | [Rodzaje profili](0028-profile-kinds-and-family-filter.md) · [Rodziny i organizacje w Nexusie, zasady jako zasady Chromium](0059-families-and-organisations-in-nexus.md) · [Konta wyłącznie w Nexus Home](0051-accounts-only-in-nexus-home.md) · [Kontrola czasu u dziecka](0060-child-screen-time-control.md) |
 | **Źródła normatywne** | `sync/apps/api/src/family/family.controller.ts` · `sync/apps/api/src/database/schema.ts` (tabele rodzin) |
 | **Zasada nadrzędna** | Rodziny i ich filtry prowadzi Nexus; Sync nie czyta danych dawnych rodzin, a dawne API odpowiada kodem 410 albo pustą listą. |

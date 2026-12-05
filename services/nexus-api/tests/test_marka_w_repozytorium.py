@@ -20,8 +20,9 @@ from pathlib import Path
 from types import ModuleType
 
 import pytest
+from product_root import product_root
 
-KORZEN = Path(__file__).resolve().parents[2]
+KORZEN = product_root()
 
 
 def _sledzone() -> list[str]:

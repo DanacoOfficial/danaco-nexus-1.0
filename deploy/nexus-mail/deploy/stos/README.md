@@ -20,9 +20,9 @@
 | **Odbiorcy** | Operator |
 | **Przeznaczenie** | Opisuje stos Docker Compose etapu Nexus Mail na danaco-nexus, wydania, instalację etapu, sekrety, wpisy w Nexus Home i kolejność uruchomienia production. |
 | **Zakres** | etapy, wersja i wydania, instalacja etapu, sekrety etapu, wpisy w Nexus Home, kolejność uruchomienia production, sondy i alarmy, wykaz katalogu |
-| **Poza zakresem** | pliki Compose i polecenia — [Infrastruktura](../../README.md); wdrożenie samodzielnego hosta — [Wdrożenie](../../../dokumentacja/deployment.md) |
+| **Poza zakresem** | pliki Compose i polecenia — [Infrastruktura](../../README.md); wdrożenie samodzielnego hosta — [Wdrożenie](../../../../docs/architecture/nexus-mail/deployment.md) |
 | **Dokument nadrzędny** | [Infrastruktura](../../README.md) |
-| **Dokumenty powiązane** | [Infrastruktura](../../README.md) · [Wdrożenie](../../../dokumentacja/deployment.md) · [Rejestr blokad](../../../dokumentacja/blokady.md) · [Runbook operacyjny](../../../dokumentacja/operations.md) |
+| **Dokumenty powiązane** | [Infrastruktura](../../README.md) · [Wdrożenie](../../../../docs/architecture/nexus-mail/deployment.md) · [Rejestr blokad](../../../dokumentacja/blokady.md) · [Runbook operacyjny](../../../../docs/architecture/nexus-mail/operations.md) |
 | **Źródła normatywne** | `stack.sh` · `zaloz-etap.sh` · `uprawnienia-sekretow.sh` · `production.env` · `staging.env` · `../wydania/aplikacja.sh` |
 | **Zasada nadrzędna** | W opisie są tylko nazwy i ścieżki sekretów, nigdy wartości. |
 
@@ -47,7 +47,7 @@
 ## 1. Przeznaczenie
 
 Jeden stos Docker Compose na etap; wydania wspólnymi skryptami `repozytorium/wydania` z konfiguracją
-`nexus-mail.conf` i hakami `../wydania/aplikacja.sh` ([ADR-0032](../../../dokumentacja/adr/0032-jeden-adres-i-serwer-poczty-hosta.md)). Ten opis zawiera też komplet kroków
+`nexus-mail.conf` i hakami `../wydania/aplikacja.sh` ([ADR-0032](../../../../docs/adr/nexus-mail/0032-jeden-adres-i-serwer-poczty-hosta.md)). Ten opis zawiera też komplet kroków
 uruchomienia production i listę sekretów do założenia (tylko nazwy i ścieżki, nigdy wartości).
 
 ---
@@ -97,14 +97,14 @@ Dawny projekt `nexus-mail-<przedsionek|produkcja>` zajmowałby porty hosta, wię
 i zostają) i wypisuje na stderr „migrating compose project <stary> -> <nowy>”. `stop` i `down` obejmują także dawny projekt, jeśli ma kontenery.
 
 ```bash
-W=/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/wydania
+W=wydania
 $W/zbuduj.sh nexus-mail                        # kontrola (lint, typy, testy z pokryciem, make check, integracyjne, dym Compose) i obrazy; ostatni wiersz: znacznik
 sudo $W/wypchnij.sh nexus-mail staging     # test dymny stagingu, potem E2E
 sudo $W/wypchnij.sh nexus-mail production
 sudo $W/cofnij.sh nexus-mail 1
 ```
 
-Kontrola lokalna zastępuje CI (nie ma GitHub Actions, repozytorium nie ma zdalnego): `zbuduj.sh` uruchamia
+Kontrola lokalna zastępuje CI (nie ma GitHub Actions, repozytorium nie ma zdalnego): `build.sh` uruchamia
 `test:cov` w `aplikacja`, `serwer` i `administracja` (próg 95% linii i gałęzi z `vitest.config.ts`), `make -C infrastruktura check`,
 testy integracyjne serwera na stosie lokalnym (pomija je `NEXUS_MAIL_BEZ_INTEGRACYJNYCH=1`) i test dymny Compose na obrazach
 wersji (pomija go `NEXUS_MAIL_BEZ_DYMU_COMPOSE=1`). Kontrola ma też przygotowane skany gitleaks, osv-scanner i trivy (źródła, zależności, obrazy wersji; ADR-0095);
@@ -116,14 +116,14 @@ pomija je `NEXUS_MAIL_BEZ_SKANOW=1`, a żaden etap realizacji ich nie uruchamia.
 
 | Co | Gdzie |
 |---|---|
-| jednostka | `/etc/systemd/system/danaco-nexus-mail@.service`: jedynym źródłem jest szablon `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/platforma/jednostki/szablony/danaco-nexus-mail@.service.szablon` (decyzja D7), renderowany `platforma/jednostki/renderuj.py` do repozytorium konfiguracji serwera i instalowany `danaco-config-deploy`; włączenie `danaco-nexus-mail@<etap>` przez wiersz `enabled.tsv` tego repozytorium (bez `systemctl enable`) |
-| sekrety | `/etc/danaco/secrets/danaco-nexus-1.0/nexus-mail/<production|staging>/` (`root:root 0700`; pliki `root:root 0640` z wpisem ACL `u:<uid>:r` tylko dla kont kontenerów, które je czytają: 1000 `node` — płaszczyzna sterowania, admin-api, web, account-center, admin (staging); 2000 `stalwart` — `stalwart-init`, `stalwart`; 999 `postgres`; 100 `curl_user` — `maintenance` (staging); 1076 `danaco-nexus-mail` — na produkcji wszystkie usługi w sieci hosta (płaszczyzna sterowania, admin-api, web, account-center, admin, `maintenance`); Compose montuje plik razem z jego właścicielem, trybem i ACL, więc nic nie jest czytelne dla wszystkich); zakłada je `zaloz-etap.sh`, uprawnienia ustawia `uprawnienia-sekretow.sh` (też przy każdym `stack.sh … up` jako root) |
+| jednostka | `/etc/systemd/system/danaco-nexus-mail@.service`: jedynym źródłem jest szablon `platforma/jednostki/szablony/danaco-nexus-mail@.service.szablon` (decyzja D7), renderowany `platforma/jednostki/renderuj.py` do repozytorium konfiguracji serwera i instalowany `danaco-config-deploy`; włączenie `danaco-nexus-mail@<etap>` przez wiersz `enabled.tsv` tego repozytorium (bez `systemctl enable`) |
+| sekrety | `$NEXUS_SECRETS_DIR/nexus-mail/<production|staging>/` (`root:root 0700`; pliki `root:root 0640` z wpisem ACL `u:<uid>:r` tylko dla kont kontenerów, które je czytają: 1000 `node` — płaszczyzna sterowania, admin-api, web, account-center, admin (staging); 2000 `stalwart` — `stalwart-init`, `stalwart`; 999 `postgres`; 100 `curl_user` — `maintenance` (staging); 1076 `danaco-nexus-mail` — na produkcji wszystkie usługi w sieci hosta (płaszczyzna sterowania, admin-api, web, account-center, admin, `maintenance`); Compose montuje plik razem z jego właścicielem, trybem i ACL, więc nic nie jest czytelne dla wszystkich); zakłada je `zaloz-etap.sh`, uprawnienia ustawia `uprawnienia-sekretow.sh` (też przy każdym `stack.sh … up` jako root) |
 | klucz API Stalwarta (staging) | `…/staging/stalwart-credentials/stalwart_api_key` — zapisuje `stalwart-init` (uid 2000, tryb 0640 przez `API_KEY_FILE_MODE`), czyta płaszczyzna sterowania (uid 1000); katalog `2000:2000 0750` z ACL `u:1000:r-x` i domyślnym ACL `u:1000:r`, więc plik nie jest czytelny dla pozostałych kont hosta |
 | klucz API Stalwarta (production) | `…/production/stalwart/stalwart_api_key` — klucz konta `administrator@danaco-nexus.pl` serwera `danaco-poczta`, tworzy go `nexus/deploy/poczta/zastosuj.sh --recovery`; katalog `root:root 0750` z ACL `u:1076:r-x`, plik z `u:1076:r` |
-| konto procesów produkcji | usługi produkcji w sieci hosta (`compose.host-mail.yaml`) działają jako konto hosta `danaco-nexus-mail` (UID i GID 1076; `user: '1076:1076'`, decyzja D32), nie jako `node` obrazu: w sieci hosta UID procesu kontenera jest UID hosta, a UID 1000 (`danaco-breakglass`) ma wyjątek reguły nftables `danaco_api_egress`. Konto zakłada `danaco-accounts create danaco-nexus-mail` (wiersz w `/danaco-nexus/danaco-config/danaco-users-config/accounts.tsv`); proxy ruchu wychodzącego przyjmuje je z listy `clients` w `egress.json` bramy |
-| ruch wychodzący | płaszczyzna sterowania łączy się z FCM i z dostawcami kont zewnętrznych przez proxy `danaco-api-gateway egress`: produkcja `HTTPS_PROXY=http://127.0.0.1:18482` (`compose.host-mail.yaml`), staging `HTTPS_PROXY=http://172.20.0.1:18482` z nasłuchu proxy w sieci `internal` o stałej podsieci `172.20.0.0/16` (`compose.host-staging.yaml`, reguła ufw z decyzji D31); opis ścieżek: `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/platforma/OUTBOUND-TRAFFIC.md` |
-| staging: TLS i DKIM serwera stosu | `/etc/danaco/secrets/danaco-nexus-1.0/nexus-mail/staging/tls/{mail.crt,mail.key,ca.crt}`, `dkim/<domena>/{rsa.key,ed25519.key}` |
-| dane | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/<production|staging>/nexus-mail/data/{postgres,valkey,desktop-releases}` (staging także `stalwart`; poświadczenia `stalwart-credentials` są sekretem i leżą w katalogu sekretów); w `desktop-releases` leży `latest.json` aktualizacji desktopu (ADR-0079) |
+| konto procesów produkcji | usługi produkcji w sieci hosta (`compose.host-mail.yaml`) działają jako konto hosta `danaco-nexus-mail` (UID i GID 1076; `user: '1076:1076'`, decyzja D32), nie jako `node` obrazu: w sieci hosta UID procesu kontenera jest UID hosta, a UID 1000 (`danaco-breakglass`) ma wyjątek reguły nftables `danaco_api_egress`. Konto zakłada `danaco-accounts create danaco-nexus-mail` (wiersz w `konfiguracja serwera`); proxy ruchu wychodzącego przyjmuje je z listy `clients` w `egress.json` bramy |
+| ruch wychodzący | płaszczyzna sterowania łączy się z FCM i z dostawcami kont zewnętrznych przez proxy `danaco-api-gateway egress`: produkcja `HTTPS_PROXY=http://127.0.0.1:18482` (`compose.host-mail.yaml`), staging `HTTPS_PROXY=http://172.20.0.1:18482` z nasłuchu proxy w sieci `internal` o stałej podsieci `172.20.0.0/16` (`compose.host-staging.yaml`, reguła ufw z decyzji D31); opis ścieżek: `platforma/OUTBOUND-TRAFFIC.md` |
+| staging: TLS i DKIM serwera stosu | `$NEXUS_SECRETS_DIR/nexus-mail/staging/tls/{mail.crt,mail.key,ca.crt}`, `dkim/<domena>/{rsa.key,ed25519.key}` |
+| dane | `$NEXUS_PROJECT_DIR/environments/<production|staging>/nexus-mail/data/{postgres,valkey,desktop-releases}` (staging także `stalwart`; poświadczenia `stalwart-credentials` są sekretem i leżą w katalogu sekretów); w `desktop-releases` leży `latest.json` aktualizacji desktopu (ADR-0079) |
 | Nexus Home etapu | `NEXUS_HOME_KLUCZE_APLIKACJI` z `nexus-mail` i `NEXUS_HOME_OIDC_ADRESY_KLIENTOW` — wpisy niżej |
 | serwer Caddy | `repozytorium/platforma/caddy` (`poczta.`, `test-poczta.`); domeny klientów: `caddy-domeny-klientow.caddy` |
 | domeny poczty w płaszczyźnie sterowania | po pierwszym starcie etapu każda domena z `MAIL_DOMAINS` raz: `POST http://127.0.0.1:<PORT_CONTROL_PLANE>/v1/domains` z `{"name": "<domena>"}` i tokenem `control_plane_service_token`; domenę, którą serwer poczty już ma z planu, płaszczyzna przejmuje razem z jej kluczami DKIM. Bez tego zakładanie skrzynek kończy się 404 `domain-not-found` |
@@ -142,20 +142,20 @@ pomija je `NEXUS_MAIL_BEZ_SKANOW=1`, a żaden etap realizacji ich nie uruchamia.
 | `web_valkey_url`, `center_valkey_url`, `admin_valkey_url` | adresy baz Valkey 2, 3 i 4 z hasłem (`redis://:<hasło>@<host>:<port>/<n>`; produkcja `127.0.0.1:8916`, przedsionek `valkey:6379`) dla `VALKEY_URL_FILE` aplikacji web | `zaloz-etap.sh` (razem z hasłem) |
 | `home_service_token` | token Nexus Home dla trasy skrzynki `POST /v1/service/accounts/{sub}/mailbox` (ADR-0100): ta sama wartość jako `HOME_SERVICE_TOKENS` płaszczyzny sterowania i plik `sekrety/nexus-mail-sekret-usluga` w Home; otwiera wyłącznie tę trasę, a serwer Caddy jej nie wystawia | `zaloz-etap.sh` (losowy) |
 | `home_event_secret` | sekret zdarzeń konta Home (`konto_usuniete`, `dane_ponad_plan_do_usuniecia`) w nagłówku `X-Nexus-Sekret` trasy `/wewnetrzne/zdarzenia-konta` (ADR-0102): ta sama wartość jako `HOME_EVENT_SECRETS` i plik `sekrety/zdarzenia-mail` w Home; serwer Caddy trasy nie wystawia | `zaloz-etap.sh` (losowy) |
-| `webhook_secret` | klucz podpisu webhooków Stalwarta; ta sama wartość jako `NEXUS_WEBHOOK_KEY` w `/etc/danaco/secrets/danaco-mail/stalwart.env` | `zaloz-etap.sh` zapisuje oba |
+| `webhook_secret` | klucz podpisu webhooków Stalwarta; ta sama wartość jako `NEXUS_WEBHOOK_KEY` w `$NEXUS_MAIL_SECRETS_DIR/stalwart.env` | `zaloz-etap.sh` zapisuje oba |
 | `web_session_key`, `center_session_key`, `admin_session_key` | klucze sesji aplikacji Next.js | `zaloz-etap.sh` |
 | `platform-owners.env` | `PLATFORM_OWNERS=<sub>[,<sub>…]` — konta Home, które pierwsze otwierają portal | `zaloz-etap.sh --wlasciciele …` |
 | `stalwart/stalwart_api_key` | klucz API konta `administrator` serwera poczty hosta | `zastosuj.sh --recovery` (nexus) |
 | `connector_kek` (opcjonalny) | klucz nadrzędny poświadczeń kont zewnętrznych: 32 bajty base64, kilka po przecinku przy rotacji (pierwszy szyfruje); jego obecność włącza `compose.external-accounts.yaml` (ADR-0070) | `openssl rand -base64 32`, ręcznie |
 | `google_oauth_client_secret`, `microsoft_oauth_client_secret` (z `connector_kek`) | sekrety aplikacji OAuth; pusty plik = dostawca niedostępny. Identyfikatory klientów: `GOOGLE_OAUTH_CLIENT_ID`, `MICROSOFT_OAUTH_CLIENT_ID` (i `MICROSOFT_OAUTH_TENANT`) w `<etap>.env`; adres powrotu aplikacji: `https://<host poczty>/auth/external/callback` | konsola Google Cloud, Azure (właściciel) |
 | `fcm_service_account`, `apns_key` (opcjonalne, razem) | broker powiadomień push (ADR-0074): plik JSON konta usługi projektu Firebase (FCM HTTP v1) i klucz `.p8` uwierzytelniania Apple (APNs); obecność obu plików włącza `compose.push.yaml`, pusty plik = ta platforma wyłączona (log `push-disabled`). Identyfikatory: `PUSH_APNS_KEY_ID`, `PUSH_APNS_TEAM_ID` (i `PUSH_APNS_TOPIC`, `PUSH_APNS_ENVIRONMENT`) w `<etap>.env` | konsola Firebase, Apple Developer (właściciel) |
-| `/etc/danaco/secrets/danaco-nexus-1.0/nexus-mail/e2e-konto.json` | `{"adres": "…", "haslo": "…"}` — hasło aplikacji skrzynki próbnej do obiegu w `scenariusz_poczty.py` (opcjonalny) | ręcznie, po założeniu skrzynki |
+| `$NEXUS_SECRETS_DIR/nexus-mail/e2e-konto.json` | `{"adres": "…", "haslo": "…"}` — hasło aplikacji skrzynki próbnej do obiegu w `scenariusz_poczty.py` (opcjonalny) | ręcznie, po założeniu skrzynki |
 
 `zaloz-etap.sh production --sprawdz` wypisuje, co zostałoby założone i czego brakuje; niczego nie zmienia (kod 1, gdy czegoś brakuje).
 
 ### 4.2 Wpisy w Nexus Home etapu produkcyjnego
 
-Plik `/etc/danaco/secrets/danaco-nexus-1.0/nexus-home/production/nexus-home.env` (sekrety stosu Home; wartości poza repozytorium):
+Plik `$NEXUS_SECRETS_DIR/nexus-home/production/nexus-home.env` (sekrety stosu Home; wartości poza repozytorium):
 
 | Zmienna | Dopisać |
 |---|---|
@@ -188,7 +188,7 @@ Plik `/etc/danaco/secrets/danaco-nexus-1.0/nexus-home/production/nexus-home.env`
 ```
 
 Adres powrotu klientów mobilnego i desktopowego (RFC 8252, schemat własny w odwróconej domenie) musi być identyczny z tym, który buduje
-`makeRedirectUri({ scheme: 'pl.danaco-core.nexus-mail', path: 'callback' })` w `aplikacja/apps/mobile/App.tsx`. Ten sam wpis
+`makeRedirectUri({ scheme: 'pl.danaco-core.nexus-mail', path: 'callback' })` w `aplikacja/apps/nexus-mail-mobile/App.tsx`. Ten sam wpis
 (z adresami `https://test-poczta.danaco-nexus.pl/…` dla klientów web) trzeba dopisać w `…/nexus-home/staging/` — staging też
 nie ma klienta `nexus-mail-mobile`. Po zmianie restart `danaco-nexus-home.service` (i instancji stagingu). Wylogowanie
 jednokrotne: po wdrożeniu odbiorcy w Home klient dostaje `backchannel_logout_uri`
@@ -202,10 +202,10 @@ Nexus Mail przy najbliższej wymianie tokenu albo pętli `sync-accounts`.
 
 Wszystko poniżej wykonuje administrator; nic z tego nie jest uruchamiane przez repozytorium. production nie zatrzymuje żaden
 element zewnętrzny poza pozycjami z [rejestru blokad](../../../dokumentacja/blokady.md). Skróty ścieżek:
-`MONO=/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository`,
+`MONO=<korzeń repozytorium>`,
 `STOS=$MONO/nexus-mail/infrastruktura/deploy/stos`, `POCZTA=$MONO/nexus/deploy/poczta`,
-`SEK=/etc/danaco/secrets/danaco-nexus-1.0/nexus-mail/production`. Jednostek nie włącza się poleceniem `systemctl enable`:
-stan włączenia prowadzi `/danaco-nexus/danaco-config/danaco-server-config/systemd/nexus/enabled.tsv`, a pliki wdraża
+`SEK=$NEXUS_SECRETS_DIR/nexus-mail/production`. Jednostek nie włącza się poleceniem `systemctl enable`:
+stan włączenia prowadzi `konfiguracja serwera`, a pliki wdraża
 `danaco-config-deploy --deploy --area systemd`.
 
 | Nr | Krok | Polecenia (w tej kolejności) | Kontrola przed przejściem dalej |
@@ -215,11 +215,11 @@ stan włączenia prowadzi `/danaco-nexus/danaco-config/danaco-server-config/syst
 | 3 | Sekrety i dane | `sudo $STOS/zaloz-etap.sh production --sprawdz`, potem `sudo $STOS/zaloz-etap.sh production --wlasciciele <sub>[,<sub>…]` (lista plików: rozdz. 4.1) | `sudo $STOS/zaloz-etap.sh production --sprawdz` wypisuje tylko `present:` i `later: …/stalwart/stalwart_api_key` |
 | 4 | Serwer poczty hosta, etap pierwszy | `$MONO/nexus-mail/serwer/scripts/render-host-plan.sh --check $POCZTA`; `sudo $POCZTA/instaluj.sh`; `sudo $POCZTA/zastosuj.sh --sprawdz --start`; `sudo $POCZTA/zastosuj.sh --recovery --start` (tryb recovery kończy restart usługi; klucz API konta `administrator` w `$SEK/stalwart/stalwart_api_key`; webhook, uwierzytelnianie nadawców, nasłuchy 143/995/4190, limity Sieve); `sudo ufw allow 143/tcp`, `sudo ufw allow 995/tcp`, `sudo ufw allow 4190/tcp` | `render-host-plan.sh --check` kod 0; `zastosuj.sh --sprawdz --start` kod 0; `ss -ltn` pokazuje 143, 995 i 4190; `sudo test -s $SEK/stalwart/stalwart_api_key` kod 0 |
 | 5 | Hasła aplikacji kont systemowych | hasła aplikacji dla `noreply@danaco-nexus.pl` (poczta systemowa Nexusa, `poczta-systemowa.json`) i pozostałych używanych kont systemowych — przed krokiem 8, po nim hasła kont przestają działać | wysyłka poczty systemowej Nexusa hasłem aplikacji `noreply@` |
-| 6 | Wydanie | `$MONO/wydania/zbuduj.sh nexus-mail`; `$MONO/wydania/wypchnij.sh nexus-mail staging`; `$MONO/wydania/e2e.sh staging`; `$MONO/wydania/wypchnij.sh nexus-mail production`; wiersz `multi-user.target.wants/danaco-nexus-mail@production.service` z celem `/etc/systemd/system/danaco-nexus-mail@.service` w `enabled.tsv` (gałąź repozytorium konfiguracji serwera), `sudo danaco-config-deploy --deploy --area systemd` | `systemctl is-enabled danaco-nexus-mail@production` → `enabled`; `systemctl is-active danaco-nexus-mail@production` → `active`; `curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8913/health/ready` → `200` |
+| 6 | Wydanie | `$MONO/deploy/server-release/build.sh nexus-mail`; `$MONO/deploy/server-release/promote.sh nexus-mail staging`; `$MONO/deploy/server-release/e2e.sh staging`; `$MONO/deploy/server-release/promote.sh nexus-mail production`; wiersz `multi-user.target.wants/danaco-nexus-mail@production.service` z celem `/etc/systemd/system/danaco-nexus-mail@.service` w `enabled.tsv` (gałąź repozytorium konfiguracji serwera), `sudo danaco-config-deploy --deploy --area systemd` | `systemctl is-enabled danaco-nexus-mail@production` → `enabled`; `systemctl is-active danaco-nexus-mail@production` → `active`; `curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8913/health/ready` → `200` |
 | 7 | Domeny w płaszczyźnie sterowania | `POST http://127.0.0.1:8913/v1/domains` z `{"name": "danaco-nexus.pl"}` i `{"name": "nexus.mail.pl"}` (token `control_plane_service_token`; przejęcie domen z kluczami DKIM `r202609` i `e202609`); pierwsza organizacja z portalu (`PLATFORM_OWNERS`) | `GET http://127.0.0.1:8913/v1/domains` zwraca obie domeny |
 | 8 | Serwer poczty hosta, etap końcowy | `sudo $POCZTA/zastosuj.sh --sprawdz`; `sudo $POCZTA/zastosuj.sh --recovery` (katalog tokenów poczty jako domyślny, konta bez poświadczeń). Przed tym krokiem skrzynki `@nexus.mail.pl` zakłada wyłącznie płaszczyzna sterowania na wywołanie Nexus Home, bo potem Stalwart odmawia ustawiania poświadczeń | `zastosuj.sh --sprawdz` kod 0; logowanie IMAP tokenem poczty z webmaila |
-| 9 | Serwer Caddy | vhost `poczta.danaco-nexus.pl` z `$MONO/platforma/caddy/danaco-nexus-produkty.caddy` (zamiast przekierowania) i `caddy-domeny-klientow.caddy` przez repozytorium konfiguracji serwera i `danaco-config-deploy`; `sudo -u caddy /danaco-nexus/danaco-services/caddy/caddy validate --config /etc/caddy/Caddyfile`; `sudo systemctl reload danaco-caddy` | `validate` → `Valid configuration`; `curl -sI https://poczta.danaco-nexus.pl/` → `200` z nagłówkami bezpieczeństwa |
-| 10 | DNS | `$MONO/platforma/domeny/ustaw-dns.py --sprawdz --strefa danaco-nexus.pl --strefa nexus.mail.pl`, potem to samo bez `--sprawdz` (rekordy hosta i obu domen według [wdrożenia](../../../dokumentacja/deployment.md)); rekordy autoryzacji raportów dla domen klientów (`GET /v1/domains/report-authorizations`); PTR: `ustaw-dns.py --ptr 5.39.69.152 mail.danaco-nexus.pl.` | `ustaw-dns.py --sprawdz` bez różnic; `dig +short -x 5.39.69.152` → `mail.danaco-nexus.pl.` |
+| 9 | Serwer Caddy | vhost `poczta.danaco-nexus.pl` z `$MONO/platforma/caddy/danaco-nexus-produkty.caddy` (zamiast przekierowania) i `caddy-domeny-klientow.caddy` przez repozytorium konfiguracji serwera i `danaco-config-deploy`; `sudo -u caddy $NEXUS_SERVICES_DIR/caddy/caddy validate --config /etc/caddy/Caddyfile`; `sudo systemctl reload danaco-caddy` | `validate` → `Valid configuration`; `curl -sI https://poczta.danaco-nexus.pl/` → `200` z nagłówkami bezpieczeństwa |
+| 10 | DNS | `$MONO/platforma/domeny/ustaw-dns.py --sprawdz --strefa danaco-nexus.pl --strefa nexus.mail.pl`, potem to samo bez `--sprawdz` (rekordy hosta i obu domen według [wdrożenia](../../../../docs/architecture/nexus-mail/deployment.md)); rekordy autoryzacji raportów dla domen klientów (`GET /v1/domains/report-authorizations`); PTR: `ustaw-dns.py --ptr 5.39.69.152 mail.danaco-nexus.pl.` | `ustaw-dns.py --sprawdz` bez różnic; `dig +short -x 5.39.69.152` → `mail.danaco-nexus.pl.` |
 | 11 | Weryfikacja | `python3 $MONO/nexus-mail/infrastruktura/deploy/wydania/scenariusz_poczty.py --host mail.danaco-nexus.pl` (porty, przekaźnik, klienci Home, obieg kontem próbnym z `e2e-konto.json`); `testssl.sh mail.danaco-nexus.pl:465`; EICAR i GTUBE po włączeniu antywirusa; ślad wiadomości w portalu; zadania `maintenance` w dzienniku | `scenariusz_poczty.py` kod 0 (żadnego wiersza `BLAD`) |
 | 12 | Rozgrzewanie IP | opcjonalny pułap dzienny całego serwera (`limits.warmupMessagesPerDay` w `serwer/stalwart/environments/host-production.json`, `render-host-plan.sh $POCZTA`, potem krok 8 bez zmian w poleceniu); harmonogram w `dokumentacja/deployment.md` | `render-host-plan.sh --check $POCZTA` kod 0 po zmianie środowiska hosta |
 

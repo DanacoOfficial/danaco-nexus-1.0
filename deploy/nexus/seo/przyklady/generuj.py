@@ -41,7 +41,7 @@ LIMIT_BAJTOW = 300_000
 MARKA_DOMYSLNA = next(
     (
         k
-        for k in (REPO / "marka", Path("/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/nexus/marka"))
+        for k in (REPO / "marka", REPO / "design/brand/nexus")
         if (k / "landing" / "strona" / "zasoby").is_dir()
     ),
     REPO / "marka",

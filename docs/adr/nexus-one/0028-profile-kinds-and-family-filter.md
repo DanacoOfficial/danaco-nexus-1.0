@@ -22,7 +22,7 @@
 | **Przeznaczenie** | Ustala rodzaje profili przeglądarki (osobisty, służbowy, rodzinny) i wskazuje, skąd pochodzą ich ograniczenia. |
 | **Zakres** | rodzaje profili, pierwotne warianty filtra rodzinnego, profil służbowy |
 | **Poza zakresem** | obecne zasady profilu — [Zasady profilu z konta Nexus jako zasady Chromium](0048-nexus-profile-policies.md); panel rodzica — [Panel rodzica i dostarczanie filtra rodzinnego](0033-family-parent-panel.md) |
-| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
 | **Dokumenty powiązane** | [Strona powitalna i wybór rodzaju profilu](0031-welcome-page.md) · [Panel rodzica i dostarczanie filtra rodzinnego](0033-family-parent-panel.md) · [Zasady profilu z konta Nexus jako zasady Chromium](0048-nexus-profile-policies.md) · [Rodziny i organizacje w Nexusie, zasady jako zasady Chromium](0059-families-and-organisations-in-nexus.md) |
 | **Źródła normatywne** | `przegladarka/browser/profiles/profile_kind.h` · `przegladarka/browser/profiles/profile_policy_provider.h` · `przegladarka/patches/090-profiles.patch` · `przegladarka/patches/160-profile-policy.patch` |
 | **Zasada nadrzędna** | Rodzaj profilu jest znacznikiem dla interfejsu; ograniczenia profili służbowych i rodzinnych wynikają z zasad Chromium dostarczanych przez konto Nexus. |

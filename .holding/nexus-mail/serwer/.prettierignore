@@ -1,6 +1,0 @@
-node_modules
-dist
-coverage
-pnpm-lock.yaml
-*.ndjson
-apps/control-plane/openapi.json

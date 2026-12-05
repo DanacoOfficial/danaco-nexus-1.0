@@ -9,9 +9,9 @@ import json
 import re
 import subprocess
 import sys
-from pathlib import Path
 
 import pytest
+from product_root import product_root
 
 from nexus.api import runs
 from nexus.zdarzenia_sse import (
@@ -21,7 +21,7 @@ from nexus.zdarzenia_sse import (
     sprawdz_typ_zdarzenia,
 )
 
-KORZEN = Path(__file__).resolve().parents[2]
+KORZEN = product_root()
 GENERATOR = KORZEN / "narzedzia" / "zdarzenia-sse" / "generuj.py"
 SCHEMAT = KORZEN / "narzedzia" / "zdarzenia-sse" / "zdarzenia-sse.json"
 KOD = KORZEN / "backend" / "nexus"

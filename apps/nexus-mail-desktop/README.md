@@ -82,12 +82,12 @@ przez kolegę; kalendarz i kontakty zostają własne.
 
 ## Polecenia
 
-Magazyn pakietów Rust (crate) w `/danaco-nexus/danaco-programs/code/rust` jest tylko do odczytu, więc `CARGO_HOME` wskazuje
+Magazyn pakietów Rust (crate) w `$NEXUS_PROGRAMS_DIR/code/rust` jest tylko do odczytu, więc `CARGO_HOME` wskazuje
 pamięć podręczną konta:
 
 ```bash
-export PATH=/danaco-nexus/danaco-programs/code/rust/cargo/bin:$PATH CARGO_HOME=/danaco-nexus/danaco-cache/accounts/$USER/cargo
-cd apps/desktop
+export PATH=$NEXUS_PROGRAMS_DIR/code/rust/cargo/bin:$PATH CARGO_HOME=$NEXUS_HOST_CACHE_DIR/accounts/$USER/cargo
+cd apps/nexus-mail-desktop
 pnpm run typecheck                # interfejs i testy E2E
 pnpm run check                    # ikony marki i cargo check
 cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
@@ -95,7 +95,7 @@ pnpm run build:linux              # pakiety deb i AppImage w src-tauri/target/re
 ```
 
 Ikony pakietów (ICO, ICNS, PNG i kafle Windows) i znak do interfejsu pochodzą z zatwierdzonego zestawu `wysylka-glebia`
-(`packages/brand/zasoby/`): `pnpm run icons` kopiuje je do `src-tauri/icons` i `src/brand`, a kopie nie wchodzą do gita.
+(`packages/nexus-mail-brand/zasoby/`): `pnpm run icons` kopiuje je do `src-tauri/icons` i `src/brand`, a kopie nie wchodzą do gita.
 Znak widać na ekranie startowym (`components/splash`), na ekranie logowania i w ustawieniach, w dziale „O aplikacji”
 (`components/about-panel`: logo poziome 32 px, wersja, producent, prawa).
 
@@ -107,16 +107,16 @@ Stan opisują ścieżki w kodzie; to, co zależy od serwera i nie było sprawdzo
 | Obszar | Gdzie |
 | --- | --- |
 | okno wiadomości: edytor HTML (TipTap), tryb tekstowy, podpis i szablony, „odpowiedzi na”, ważność, potwierdzenie odczytu, wysyłka o wybranej godzinie, pomoc asystenta | `src/components/compose-window/`, `src/components/rich-editor/`, `src/components/compose-assistant/` |
-| załączniki: przesył fragmentami z rejestrem i postępem, przeciąganie plików, obrazy w treści jako części `cid:` | `src/components/compose-window/compose-window.tsx` (`UploadQueue` z `client-core`); przesył wznawialny — niepotwierdzone uruchomieniem (`Blob/upload`, `packages/jmap-client/src/upload.ts:125`) |
-| czytnik: ostrzeżenie o podszywaniu, karta zaproszenia, druk, źródło, zapis `.eml`, potwierdzenie odczytu według ustawienia konta, zgłoszenie phishingu, zadanie, wydarzenie i notatka z wiadomości | `src/components/reader-pane/`, `src/components/invitation-card/`; potwierdzenie odczytu — niepotwierdzone uruchomieniem (`MDN/send`, `packages/jmap-client/src/mail.ts:207`) |
+| załączniki: przesył fragmentami z rejestrem i postępem, przeciąganie plików, obrazy w treści jako części `cid:` | `src/components/compose-window/compose-window.tsx` (`UploadQueue` z `client-core`); przesył wznawialny — niepotwierdzone uruchomieniem (`Blob/upload`, `packages/nexus-mail-jmap-client/src/upload.ts:125`) |
+| czytnik: ostrzeżenie o podszywaniu, karta zaproszenia, druk, źródło, zapis `.eml`, potwierdzenie odczytu według ustawienia konta, zgłoszenie phishingu, zadanie, wydarzenie i notatka z wiadomości | `src/components/reader-pane/`, `src/components/invitation-card/`; potwierdzenie odczytu — niepotwierdzone uruchomieniem (`MDN/send`, `packages/nexus-mail-jmap-client/src/mail.ts:207`) |
 | lista: przypięte na górze, pomoc składni wyszukiwania (`label:`), przeciąganie na folder, kategorię, „Zadania” i „Kalendarz”, kategorie w nawigacji | `src/components/message-list-pane/`, `src/components/folder-list/`, `src/components/mail-view/` |
 | foldery: zakładanie, nazwa, przeniesienie, subskrypcja, usunięcie z potwierdzeniem | `src/components/folder-list/folder-list.tsx` |
 | ustawienia konta jak w webmailu: czas na cofnięcie wysłania, potwierdzenia odczytu, adres do zgłaszania phishingu, strefa, pierwszy dzień tygodnia, przypomnienie nowego wydarzenia (ADR-0121) | `src/components/sending-panel/`, `src/components/calendar-preferences/`, `loadUserSettings` w `client-core` |
 | skróty klawiszowe z pomocą pod „?” i własnymi przypisaniami (Ustawienia → Skróty klawiszowe) | `src/components/shortcuts/`, `src/settings.ts` |
 | tożsamości i podpisy HTML, szablony (Ustawienia) | `src/components/identities-panel/`, `src/components/templates-panel/` |
-| kalendarz (dzień, tydzień, miesiąc, agenda, wiele kalendarzy z nazwą i kolorem, subskrypcje kalendarzy z internetu, powtarzanie z zakresem serii, goście, sale, wolne terminy, udostępnianie, ICS), zadania, kontakty, notatki | `src/components/{calendar-view,event-dialog,calendars-dialog,tasks-view,task-dialog,contacts-view,notes-view}/` (zadania z listami zapisanymi w koncie); wolne terminy i udostępnianie — niepotwierdzone uruchomieniem (`Principal/getAvailability`, `packages/jmap-client/src/principals.ts:89`; `shareWith`, `packages/jmap-client/src/calendars.ts:247`) |
+| kalendarz (dzień, tydzień, miesiąc, agenda, wiele kalendarzy z nazwą i kolorem, subskrypcje kalendarzy z internetu, powtarzanie z zakresem serii, goście, sale, wolne terminy, udostępnianie, ICS), zadania, kontakty, notatki | `src/components/{calendar-view,event-dialog,calendars-dialog,tasks-view,task-dialog,contacts-view,notes-view}/` (zadania z listami zapisanymi w koncie); wolne terminy i udostępnianie — niepotwierdzone uruchomieniem (`Principal/getAvailability`, `packages/nexus-mail-jmap-client/src/principals.ts:89`; `shareWith`, `packages/nexus-mail-jmap-client/src/calendars.ts:247`) |
 | przypomnienia wydarzeń i zadań: powiadomienie systemowe i komunikat w chwili terminu, także zapadłe, gdy aplikacja była zamknięta (`ReminderScheduler` z `client-core`) | `src/components/app-shell/app-shell-body.tsx` |
-| asystent Nexus: wszystkie zadania, propozycje po potwierdzeniu | `src/components/assistant-sidebar/`, `packages/client-core/src/assistant-session.ts` |
+| asystent Nexus: wszystkie zadania, propozycje po potwierdzeniu | `src/components/assistant-sidebar/`, `packages/nexus-mail-client-core/src/assistant-session.ts` |
 | obrazy zdalne i kalendarze z adresu przez proxy serwera | `src/runtime.ts` (`serverProxy`), `src/data/use-replica.ts`; trasy serwera: ADR-0077 |
 
 ## Pakiety
@@ -141,7 +141,7 @@ Podpisy kodu są przygotowane, ale bez certyfikatów pakiety zostają niepodpisa
 
 ## Testy
 
-Testy jednostkowe: `pnpm exec vitest run --project unit apps/desktop` z katalogu monorepo.
+Testy jednostkowe: `pnpm exec vitest run --project unit apps/nexus-mail-desktop` z katalogu monorepo.
 
 Testy E2E (`e2e/`, WebdriverIO przez `tauri-driver`): `launch.e2e.ts` sprawdza okno, ekran logowania, motyw, język i jedną
 instancję przy `mailto:`; `mailbox.e2e.ts`, `nowe-funkcje.e2e.ts` i `poczta-desktop.e2e.ts` (skróty i ich pomoc, tożsamości,

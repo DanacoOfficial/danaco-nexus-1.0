@@ -22,7 +22,7 @@
 | **Zakres** | kontekst systemu, kontenery, komponenty usług i przeglądarki, przekroje (bezpieczeństwo, obserwowalność, wdrożenie, wersjonowanie API) |
 | **Poza zakresem** | model danych — [Model danych usług](data-model.md); kontrakty API — [Kontrakty API](api-contracts.md); przebiegi — [Diagramy sekwencji](sequences.md) |
 | **Dokument nadrzędny** | [Dokumentacja Nexus One](../README.md) |
-| **Dokumenty powiązane** | [Wymagania produktu](prd.md) · [Model danych usług](data-model.md) · [Kontrakty API](api-contracts.md) · [Diagramy sekwencji](sequences.md) · [Nexus One jako część pakietu połączonych aplikacji Nexus](../adr/0043-connected-nexus-suite.md) |
+| **Dokumenty powiązane** | [Wymagania produktu](prd.md) · [Model danych usług](data-model.md) · [Kontrakty API](api-contracts.md) · [Diagramy sekwencji](sequences.md) · [Nexus One jako część pakietu połączonych aplikacji Nexus](../../../../adr/nexus-one/0043-connected-nexus-suite.md) |
 | **Źródła normatywne** | `sync/apps/api/src/` · `infrastruktura/deploy/stos/compose.yaml` · `infrastruktura/update-server/src/` · `przegladarka/browser/` · `przegladarka/services/` |
 | **Zasada nadrzędna** | Nexus One jest klientem usług Nexusa i Nexus Home; własne usługi obejmują tylko Sync, punkty OAuth dla Chromium i serwer aktualizacji. |
 
@@ -47,7 +47,7 @@
 
 Nexus One należy do pakietu Danaco Nexus: konto, asystent, pliki i kalendarz to usługi Nexusa i Nexus Home, a Nexus One wdraża tylko usługi wynikające z protokołów Chromium: fasadę konta Gaia z wymianą
 tokenu Nexus Home na sesję Sync, serwer Sync i serwer aktualizacji (Omaha 4 z CUP, lista zagrożeń, pliki wydań: instalatory Windows, plik APK, repozytoria apt i dnf niepubliczne do wydania Linuksa) na serwerze `danaco-nexus` przez systemd i Docker Compose
-([Usługi na stagingu i production Danaco Nexus oraz jedno logowanie](../adr/0046-nexus-one2-staging-services.md)).
+([Usługi na stagingu i production Danaco Nexus oraz jedno logowanie](../../../../adr/nexus-one/0046-nexus-one2-staging-services.md)).
 
 ```mermaid
 flowchart LR
@@ -69,8 +69,8 @@ flowchart LR
 ```
 
 Legenda: ramki to usługi, nawiasy okrągłe to magazyny, strzałki opisują protokoły. Szczegóły kontraktów: [Kontrakty API](api-contracts.md) oraz kontrakt `dokumentacja/integracje/nexus-one.md` w repozytorium Nexusa;
-przepływy przeglądarki: [Logowanie przeglądarki kontem Nexus (OIDC)](../adr/0045-nexus-oidc-in-the-browser.md), [Zasady profilu z konta Nexus jako zasady Chromium](../adr/0048-nexus-profile-policies.md),
-[„@nexus” w pasku adresu zamiast „@gemini”](../adr/0049-nexus-keyword-in-address-bar.md).
+przepływy przeglądarki: [Logowanie przeglądarki kontem Nexus (OIDC)](../../../../adr/nexus-one/0045-nexus-oidc-in-the-browser.md), [Zasady profilu z konta Nexus jako zasady Chromium](../../../../adr/nexus-one/0048-nexus-profile-policies.md),
+[„@nexus” w pasku adresu zamiast „@gemini”](../../../../adr/nexus-one/0049-nexus-keyword-in-address-bar.md).
 
 ---
 
@@ -120,7 +120,7 @@ flowchart LR
 ```
 
 Wspólny pakiet `sync/packages/service-kit` dostarcza konfigurację, błędy RFC 9457, logi `pino`, telemetrię, weryfikację JWT, limity, kontrolę zdrowia, OpenAPI i plany
-([Wspólny pakiet usług](../adr/0022-shared-service-kit.md)).
+([Wspólny pakiet usług](../../../../adr/nexus-one/0022-shared-service-kit.md)).
 
 ---
 
@@ -162,7 +162,7 @@ flowchart TB
 ```
 
 Legenda: `browser/android` zawiera rdzeń konta, aktywności i skróty Androida ([Android — plan](../android-plan.md)); `app/` zawiera teksty i ikony wektorowe; `overrides/` i `patches/` zmieniają drzewo Chromium
-([Model nakładki na Chromium](../adr/0001-chromium-overlay-model.md)).
+([Model nakładki na Chromium](../../../../adr/nexus-one/0001-chromium-overlay-model.md)).
 
 ---
 
@@ -170,8 +170,8 @@ Legenda: `browser/android` zawiera rdzeń konta, aktywności i skróty Androida 
 
 ### 6.1 Bezpieczeństwo
 
-TLS 1.3 na serwerze Caddy, JWT ES256 Nexus Home weryfikowane przez JWKS, JWT EdDSA fasady ([Tokeny dostępu i sesje fasady konta](../adr/0015-auth-tokens.md)), CSP stron WebUI z Trusted Types, szyfrowanie sekretów w bazie
-kluczem `NEXUS_KEK`, szyfrowanie end-to-end danych wrażliwych Sync ([Szyfrowanie end-to-end w Sync](../adr/0021-sync-end-to-end-passphrase.md)). Szczegóły: [Model zagrożeń](../security/threat-model.md).
+TLS 1.3 na serwerze Caddy, JWT ES256 Nexus Home weryfikowane przez JWKS, JWT EdDSA fasady ([Tokeny dostępu i sesje fasady konta](../../../../adr/nexus-one/0015-auth-tokens.md)), CSP stron WebUI z Trusted Types, szyfrowanie sekretów w bazie
+kluczem `NEXUS_KEK`, szyfrowanie end-to-end danych wrażliwych Sync ([Szyfrowanie end-to-end w Sync](../../../../adr/nexus-one/0021-sync-end-to-end-passphrase.md)). Szczegóły: [Model zagrożeń](../security/threat-model.md).
 
 ### 6.2 Obserwowalność
 
@@ -180,8 +180,8 @@ adresach wysyła platforma (`danaco-sondy`); alarmy awarii trafiają na adres `s
 
 ### 6.3 Wdrożenie
 
-Systemd i Docker Compose na `danaco-nexus`, po jednym stosie na etap, za serwerem Caddy platformy; wersje i promocje przez wspólne skrypty wydań ([Stos etapu i wydania](../../infrastruktura/deploy/stos/README.md),
-[Wydania Nexus One przez lokalną kontrolę skryptów wydań](../adr/0074-releases-through-the-local-gate.md)). Dawny wariant Kubernetes z Helm i Terraform oraz serwer nginx usunięto 2026-10-11; historia zostaje w git.
+Systemd i Docker Compose na `danaco-nexus`, po jednym stosie na etap, za serwerem Caddy platformy; wersje i promocje przez wspólne skrypty wydań ([Stos etapu i wydania](../../../../../deploy/nexus-one/deploy/stos/README.md),
+[Wydania Nexus One przez lokalną kontrolę skryptów wydań](../../../../adr/nexus-one/0074-releases-through-the-local-gate.md)). Dawny wariant Kubernetes z Helm i Terraform oraz serwer nginx usunięto 2026-10-11; historia zostaje w git.
 
 ### 6.4 Wersjonowanie API
 

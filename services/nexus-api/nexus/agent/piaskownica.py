@@ -14,9 +14,9 @@ Co widać w środku:
 
 * ``/usr`` tylko do odczytu — biblioteki systemowe;
 * z ``/etc`` wyłącznie wykaz ``ETC_DOZWOLONE`` (certyfikaty, kroje, konsolidator, DNS, klucze
-  darmowych API w ``/etc/danaco/klucze``) oraz generowane ``passwd``, ``group`` i ``hosts`` —
+  darmowych API z katalogu ``NEXUS_API_KEYS_DIR``) oraz generowane ``passwd``, ``group`` i ``hosts`` —
   konfiguracji serwera i jego usług nie widać;
-* ``/danaco-nexus/danaco-programs`` tylko do odczytu — łańcuch narzędzi (node, python, git, pnpm,
+* katalog programów (``NEXUS_PROGRAMS_DIR``) tylko do odczytu — łańcuch narzędzi (node, python, git, pnpm,
   linters), bez którego moduł Kod nie miałby czym budować ani testować; pliki z sekretami
   w nim (``.env`` wydań wzorcowych, ``gh.env``, dane logowania do rejestrów) są zasłonięte
   pustym plikiem (``pliki_sekretow``);
@@ -55,6 +55,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from nexus.host_paths import host_dir
 from nexus.sciezki_programow import sciezka_programu
 
 if TYPE_CHECKING:
@@ -135,10 +136,9 @@ ETC_DOZWOLONE = (
     "debian_version",
     "mtab",
     # Klucze darmowych API (pixabay, freesound, smithsonian): programy ``pixabay``, ``freesound``
-    # i ``muzea-cc0`` czytają ``/etc/danaco/klucze/<nazwa>``. Decyzja właściciela:
-    # program w piaskownicy może je odczytać. Tylko ten podkatalog — reszta ``/etc/danaco``
+    # i ``muzea-cc0`` czytają ``<NEXUS_API_KEYS_DIR>/<nazwa>``. Decyzja właściciela:
+    # program w piaskownicy może je odczytać. Tylko ten podkatalog — reszta ``/etc``
     # (hasła usług, klucze repozytoriów, konfiguracja Caddy) zostaje za progiem.
-    "danaco/klucze",
 )
 PRLIMIT = "/usr/bin/prlimit"
 #: Nazwa hosta w piaskownicy: prawdziwa nazwa serwera zostaje za progiem.
@@ -151,7 +151,7 @@ SYSTEM_LINKS = (
     ("usr/lib64", "/lib64"),
 )
 # Łańcuch narzędzi serwera: programy, nie dane. Bez tego moduł Kod nie ma czym pracować.
-TOOLCHAIN = Path("/danaco-nexus/danaco-programs")
+TOOLCHAIN = host_dir("NEXUS_PROGRAMS_DIR")
 
 # --- pliki z sekretami w łańcuchu narzędzi -------------------------------------------------
 #
@@ -229,7 +229,8 @@ def srodowisko(dodatkowe: dict[str, str] | None = None, *, dom: str = "") -> dic
     uzupełniać przy każdej nowej zmiennej, a zapomnienie kończy się wyciekiem.
     """
     czyste = {nazwa: os.environ[nazwa] for nazwa in ZMIENNE_DOZWOLONE if nazwa in os.environ}
-    czyste.setdefault("PATH", "/danaco-nexus/danaco-programs/bin:/usr/local/bin:/usr/bin:/bin")
+    czyste.setdefault("PATH", f"{TOOLCHAIN}/bin:/usr/local/bin:/usr/bin:/bin")
+    czyste.setdefault("NEXUS_PROGRAMS_DIR", str(TOOLCHAIN))
     if dom:
         czyste["HOME"] = dom
         czyste["TMPDIR"] = dom
@@ -239,9 +240,9 @@ def srodowisko(dodatkowe: dict[str, str] | None = None, *, dom: str = "") -> dic
 # --- środowisko programów serwera ----------------------------------------------------------
 #
 # Programy łańcucha narzędzi biorą położenia SDK i pamięci podręcznych z ``/etc/environment``
-# (pełny PATH, Rust, Java, Go, Android, modele). W piaskownicy ``/danaco-nexus/danaco-programs``
-# i ``/danaco-nexus/danaco-cache`` są tylko do odczytu, więc każda zmienna wskazująca katalog, do którego
-# program pisze, dostaje
+# (pełny PATH, Rust, Java, Go, Android, modele). W piaskownicy katalog programów
+# i pamięć podręczna (``NEXUS_HOST_CACHE_DIR``) są tylko do odczytu, więc każda zmienna wskazująca katalog,
+# do którego program pisze, dostaje
 # katalog zapisu uruchomienia. Inaczej ``pnpm add`` kończył się „Failed to write cafs … Read-only
 # file system”, a ``mvn`` i ``npm`` błędem ``EROFS`` (audyt zapisu programów, N1).
 
@@ -261,10 +262,10 @@ DO_ZAPISU = {
 }
 #: Zależności budów → podkatalog pamięci budów (``srodowisko_programow(pamiec=…)``), a bez niej
 #: katalogu domowego. Ustawiane zawsze: bez zmiennej nakładka podstawia katalog wspólny, w
-#: piaskownicy tylko do odczytu (``/danaco-nexus/danaco-cache/packages/pnpm``,
-#: ``/danaco-nexus/danaco-cache/npm``,
-#: ``/danaco-nexus/danaco-cache/gradle``). Tectonic przy każdym uruchomieniu zakłada plik blokady
-#: w pamięci pakietów TeX, więc wspólna ``/danaco-nexus/danaco-cache/tectonic`` tylko do odczytu
+#: piaskownicy tylko do odczytu (``<pamięć>/packages/pnpm``,
+#: ``<pamięć>/npm``,
+#: ``<pamięć>/gradle``). Tectonic przy każdym uruchomieniu zakłada plik blokady
+#: w pamięci pakietów TeX, więc wspólna ``<pamięć>/tectonic`` tylko do odczytu
 #: kończyła kompilację błędem „Read-only file system”.
 ZALEZNOSCI_BUDOW = {
     "GRADLE_USER_HOME": "gradle",
@@ -274,7 +275,7 @@ ZALEZNOSCI_BUDOW = {
     "TECTONIC_CACHE_DIR": "tectonic",
 }
 #: Wspólne pamięci serwera (modele, moduły Go, zależności Gradle i Mavena): w piaskownicy tylko do odczytu.
-PAMIEC_SERWERA = Path("/danaco-nexus/danaco-cache")
+PAMIEC_SERWERA = host_dir("NEXUS_HOST_CACHE_DIR")
 #: Pamięci kont serwera (``danaco-official``, ``danaco-nexus``) w ``PAMIEC_SERWERA``: w piaskownicy
 #: zawsze pusty ``tmpfs``. Katalog konta usługi jest czytelny dla procesu w piaskownicy, a zbierałby
 #: pliki programów uruchamianych dla wszystkich klientów poza piaskownicą. Katalogiem jest ``accounts``;
@@ -431,7 +432,7 @@ def bazelrc(pamiec: Path | None) -> str:
 # zakłada ``.gradle``, ``build`` i ``.kotlin`` w katalogu wtyczki Gradle
 # ``packages/flutter_tools/gradle`` (Gradle buduje go jako „included build” i wymaga zapisywalnego
 # katalogu — bez tego „The settings are not yet available for build.”); Lighthouse (``smokehouse``)
-# pisze w ``lighthouse/.tmp``. Programu się nie kopiuje (zasada właściciela: ``/danaco-nexus/danaco-programs``
+# pisze w ``lighthouse/.tmp``. Programu się nie kopiuje (zasada właściciela: katalog programów
 # bez zapisu i bez kopii programów w zadaniach):
 #
 # * plik zmieniany w miejscu (blokada) — pusty plik zadania podpięty na jego miejsce;

@@ -1,4 +1,4 @@
-# sync/apps/api/proto — Definicje protokołu Sync
+# sync/services/nexus-one-sync/proto — Definicje protokołu Sync
 
 | | |
 |---|---|
@@ -13,10 +13,10 @@
 
 ## Cel
 Kopia definicji protobuf protokołu Chromium Sync w wersji przypiętej do budowy. Serwer mówi protokołem źródłowym bajt w bajt, więc pliki `.proto` są wzięte bez zmian z Chromium
-([Serwer protokołu Sync](../../../../docs/adr/0005-sync-protocol-server.md)). Katalog `chromium/` jest odtwarzany w całości skryptem `scripts/sync-proto.sh`, dlatego nie zawiera własnych plików opisowych.
+([Serwer protokołu Sync](../../../docs/adr/nexus-one/0005-sync-protocol-server.md)). Katalog `chromium/` jest odtwarzany w całości skryptem `scripts/sync-proto.sh`, dlatego nie zawiera własnych plików opisowych.
 
 ## Kto korzysta
-Generator klas protobuf (`buf generate`, protoc-gen-es) i dewelopersi serwera Sync ([Serwer Sync](../../../docs/sync.md)).
+Generator klas protobuf (`buf generate`, protoc-gen-es) i dewelopersi serwera Sync ([Serwer Sync](../../../docs/architecture/nexus-one/sync.md)).
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
@@ -30,7 +30,7 @@ Zawartość `chromium/` nie jest edytowana ręcznie; przy podniesieniu wersji Ch
 
 ---
 
-*Koniec dokumentu. sync/apps/api/proto — Definicje protokołu Sync — Nawigacja, wersja 1.0, 2026-10-12.*
+*Koniec dokumentu. sync/services/nexus-one-sync/proto — Definicje protokołu Sync — Nawigacja, wersja 1.0, 2026-10-12.*
 
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*

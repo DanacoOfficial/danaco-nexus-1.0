@@ -22,7 +22,7 @@
 | **Przeznaczenie** | Ustala cztery funkcje domykające luki wskazane przez właściciela: edycję plików w chmurze, kalendarz na nowej karcie, repozytoria pakietów i przełącznik Google Safe Browsing. |
 | **Zakres** | edycja plików tekstowych w panelu plików, karta kalendarza, repozytorium apt i dnf, Google Safe Browsing jako wybór użytkownika |
 | **Poza zakresem** | ochrona z otwartych list — [Ochrona przed niebezpiecznymi stronami z otwartych list zagrożeń](0044-protection-open-threat-lists.md); klucz Google — [Blokady](../../BLOCKERS.md) |
-| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
 | **Dokumenty powiązane** | [Nexus One jako część pakietu połączonych aplikacji Nexus](0043-connected-nexus-suite.md) · [Ochrona przed niebezpiecznymi stronami z otwartych list zagrożeń](0044-protection-open-threat-lists.md) · [Brak kluczy Google API i usług Google](0010-no-google-services.md) · [Blokady](../../BLOCKERS.md) |
 | **Źródła normatywne** | `przegladarka/webui/src/pages/cloud/` · `infrastruktura/deploy/publish-packages.sh` · `przegladarka/build/linux/nexus-one.spec.in` · `przegladarka/scripts/package.sh` |
 | **Zasada nadrzędna** | Przełącznik Google Safe Browsing jest nieaktywny w budowie bez klucza Google API; klucz jest decyzją właściciela. |

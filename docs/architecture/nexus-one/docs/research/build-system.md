@@ -20,9 +20,9 @@
 | **Odbiorcy** | deweloper · wydawca przeglądarki |
 | **Przeznaczenie** | Zbiera elementy systemu budowy Chromium, na których opiera się nakładka, i warianty budowy Nexus. |
 | **Zakres** | elementy systemu budowy, pliki argumentów wariantów Nexus, obserwacje z hosta |
-| **Poza zakresem** | procedura wydania — [Kontrola wydań](../../infrastruktura/docs/kontrola-wydan.md) |
+| **Poza zakresem** | procedura wydania — [Kontrola wydań](../../../../../deploy/nexus-one/docs/kontrola-wydan.md) |
 | **Dokument nadrzędny** | [Badania kodu Chromium](README.md) |
-| **Dokumenty powiązane** | [Środowisko budujące i przypięta wersja Chromium](environment.md) · [Model nakładki na Chromium](../adr/0001-chromium-overlay-model.md) · [Pakowanie](../../przegladarka/docs/packaging.md) |
+| **Dokumenty powiązane** | [Środowisko budujące i przypięta wersja Chromium](environment.md) · [Model nakładki na Chromium](../../../../adr/nexus-one/0001-chromium-overlay-model.md) · [Pakowanie](../../../../../apps/nexus-one-browser/docs/packaging.md) |
 | **Źródła normatywne** | `przegladarka/build/args/` · `przegladarka/scripts/build.sh` · `przegladarka/scripts/env.sh` |
 | **Zasada nadrzędna** | Warianty budowy Nexus zmieniają się wyłącznie przez pliki `przegladarka/build/args/`, a nie przez ręczne argumenty GN. |
 

@@ -22,7 +22,7 @@
 | **Zakres** | granice zaufania, zagrożenia i środki, ryzyka otwarte, przegląd powierzchni wejścia z 2026-10-10 i 2026-10-11 |
 | **Poza zakresem** | zgodność z listą ASVS — [OWASP ASVS 5.0 poziom 2](asvs-l2.md); zagrożenia usług Nexusa i Nexus Home — ich repozytoria |
 | **Dokument nadrzędny** | [Dokumentacja Nexus One](../README.md) |
-| **Dokumenty powiązane** | [OWASP ASVS 5.0 poziom 2](asvs-l2.md) · [Stan weryfikacji](../validation/gates.md) · [Dostęp paneli WebUI Nexus do sieci](../adr/0035-webui-network-access.md) · [Konta wyłącznie w Nexus Home](../adr/0051-accounts-only-in-nexus-home.md) |
+| **Dokumenty powiązane** | [OWASP ASVS 5.0 poziom 2](asvs-l2.md) · [Stan weryfikacji](../validation/gates.md) · [Dostęp paneli WebUI Nexus do sieci](../../../../adr/nexus-one/0035-webui-network-access.md) · [Konta wyłącznie w Nexus Home](../../../../adr/nexus-one/0051-accounts-only-in-nexus-home.md) |
 | **Źródła normatywne** | `przegladarka/browser/ui/webui/nexus_bridge_handler.cc` · `przegladarka/browser/account/` · `sync/apps/api/src/` · `infrastruktura/update-server/src/` |
 | **Zasada nadrzędna** | Konto, asystent i pliki to usługi Nexusa i Nexus Home; granice zaufania Nexus One obejmują przeglądarkę, Sync, fasadę konta i serwer aktualizacji. |
 
@@ -41,7 +41,7 @@
 ## 1. Zakres i stan
 
 Zakres: przeglądarka (nakładka Chromium), fasada konta z Sync, serwer aktualizacji i infrastruktura stosu. Asystent (rozmowy Nexusa), pliki (API plików Nexusa) i konto
-(Nexus Home) są usługami zewnętrznymi wobec Nexus One ([Nexus One jako część pakietu połączonych aplikacji Nexus](../adr/0043-connected-nexus-suite.md)).
+(Nexus Home) są usługami zewnętrznymi wobec Nexus One ([Nexus One jako część pakietu połączonych aplikacji Nexus](../../../../adr/nexus-one/0043-connected-nexus-suite.md)).
 Dokument opisuje stan z 2026-09-30, uzupełniony 2026-10-01 o integrację z Danaco Nexus i 2026-10-12 o konta w Nexus Home i godziny dostępu dziecka.
 
 ---
@@ -64,30 +64,30 @@ Dokument opisuje stan z 2026-09-30, uzupełniony 2026-10-01 o integrację z Dana
 
 | Kategoria STRIDE | Zagrożenie | Środek |
 |---|---|---|
-| Podszycie się | podszycie się pod serwer aktualizacji | CUP ECDSA P-256; klucz Nexus tylko dla hosta Nexus ([Serwer aktualizacji](../adr/0029-update-server.md)); klucz produkcyjny 2 |
-| Podszycie się | przechwycenie kodu logowania | PKCE S256 i `state` (kod bez weryfikatora jest bezużyteczny), powrót tylko na adres zwrotny klienta u wystawcy, kod wymieniany raz, `nonce` sprawdzany w `id_token` ([Logowanie przeglądarki kontem Nexus (OIDC)](../adr/0045-nexus-oidc-in-the-browser.md)) |
+| Podszycie się | podszycie się pod serwer aktualizacji | CUP ECDSA P-256; klucz Nexus tylko dla hosta Nexus ([Serwer aktualizacji](../../../../adr/nexus-one/0029-update-server.md)); klucz produkcyjny 2 |
+| Podszycie się | przechwycenie kodu logowania | PKCE S256 i `state` (kod bez weryfikatora jest bezużyteczny), powrót tylko na adres zwrotny klienta u wystawcy, kod wymieniany raz, `nonce` sprawdzany w `id_token` ([Logowanie przeglądarki kontem Nexus (OIDC)](../../../../adr/nexus-one/0045-nexus-oidc-in-the-browser.md)) |
 | Ujawnienie informacji | kradzież tokenu odświeżania z profilu | zaszyfrowany `OSCrypt` (klucz systemowy); rotacja po stronie wystawcy; unieważnienie sesji po stronie Nexus Home i back-channel logout |
-| Modyfikacja | podmiana zasad profilu w drodze albo z obcego serwera | zasady tylko od wystawcy po HTTPS z tokenem konta; tylko odpowiedź 200 o poprawnym kształcie; wylogowanie nie zdejmuje zasad ([Zasady profilu z konta Nexus jako zasady Chromium](../adr/0048-nexus-profile-policies.md)) |
-| Modyfikacja | zapis pliku w plikach Nexusa nadpisuje zmiany z Nexusa | `If-Match` z SHA-256 wczytanej treści; konflikt pokazany użytkownikowi, a poprzednia wersja zostaje w wersjach pliku ([Domknięcie luk z decyzji właściciela](../adr/0047-closing-owner-gaps.md)) |
-| Podszycie się | przekierowanie logowania i paneli na obcy serwer przełącznikami `--nexus-*` | wymaga kontroli nad wierszem poleceń (czyli dostępu do profilu, jak upstreamowe `--gaia-config`); przyjmowane tylko `https://` albo `http://` pętli zwrotnej ([Przełączniki adresów usług Nexus w czasie uruchomienia](../adr/0034-service-endpoint-switches.md)) |
-| Podniesienie uprawnień | proces strony WebUI z dostępem do sieci | cztery hosty na liście Chromium: panele plików i asystenta, nowa karta i ustawienia ([Dostęp paneli WebUI Nexus do sieci](../adr/0035-webui-network-access.md), test `OnlyServicePagesMayUseTheNetwork`); `connect-src` ogranicza cele do API usług |
-| Podszycie się | obca strona wywołuje mostek WebUI | mostek tylko na hostach `chrome://nexus-*`; CSP `connect-src` do usług Nexus, Trusted Types ([Budowa stron WebUI i panel boczny](../adr/0026-webui-build-and-side-panel.md)) |
-| Modyfikacja | dziecko zdejmuje filtr (zmiana ustawień, wylogowanie) | filtr to zasady obowiązkowe użytkownika z konta Nexus; wylogowanie ich nie zdejmuje; strona powitalna nie zmienia rodzaju profilu zarządzanego ([Strona powitalna i wybór rodzaju profilu](../adr/0031-welcome-page.md), [Rodziny i organizacje w Nexusie, zasady jako zasady Chromium](../adr/0059-families-and-organisations-in-nexus.md)) |
-| Modyfikacja | dziecko omija godziny dostępu zmianą zegara lub strefy czasowej | ograniczenie znane: filtr czyta czas urządzenia ([Kontrola czasu u dziecka](../adr/0060-child-screen-time-control.md)); strona otwarta przed końcem okna zostaje otwarta |
+| Modyfikacja | podmiana zasad profilu w drodze albo z obcego serwera | zasady tylko od wystawcy po HTTPS z tokenem konta; tylko odpowiedź 200 o poprawnym kształcie; wylogowanie nie zdejmuje zasad ([Zasady profilu z konta Nexus jako zasady Chromium](../../../../adr/nexus-one/0048-nexus-profile-policies.md)) |
+| Modyfikacja | zapis pliku w plikach Nexusa nadpisuje zmiany z Nexusa | `If-Match` z SHA-256 wczytanej treści; konflikt pokazany użytkownikowi, a poprzednia wersja zostaje w wersjach pliku ([Domknięcie luk z decyzji właściciela](../../../../adr/nexus-one/0047-closing-owner-gaps.md)) |
+| Podszycie się | przekierowanie logowania i paneli na obcy serwer przełącznikami `--nexus-*` | wymaga kontroli nad wierszem poleceń (czyli dostępu do profilu, jak upstreamowe `--gaia-config`); przyjmowane tylko `https://` albo `http://` pętli zwrotnej ([Przełączniki adresów usług Nexus w czasie uruchomienia](../../../../adr/nexus-one/0034-service-endpoint-switches.md)) |
+| Podniesienie uprawnień | proces strony WebUI z dostępem do sieci | cztery hosty na liście Chromium: panele plików i asystenta, nowa karta i ustawienia ([Dostęp paneli WebUI Nexus do sieci](../../../../adr/nexus-one/0035-webui-network-access.md), test `OnlyServicePagesMayUseTheNetwork`); `connect-src` ogranicza cele do API usług |
+| Podszycie się | obca strona wywołuje mostek WebUI | mostek tylko na hostach `chrome://nexus-*`; CSP `connect-src` do usług Nexus, Trusted Types ([Budowa stron WebUI i panel boczny](../../../../adr/nexus-one/0026-webui-build-and-side-panel.md)) |
+| Modyfikacja | dziecko zdejmuje filtr (zmiana ustawień, wylogowanie) | filtr to zasady obowiązkowe użytkownika z konta Nexus; wylogowanie ich nie zdejmuje; strona powitalna nie zmienia rodzaju profilu zarządzanego ([Strona powitalna i wybór rodzaju profilu](../../../../adr/nexus-one/0031-welcome-page.md), [Rodziny i organizacje w Nexusie, zasady jako zasady Chromium](../../../../adr/nexus-one/0059-families-and-organisations-in-nexus.md)) |
+| Modyfikacja | dziecko omija godziny dostępu zmianą zegara lub strefy czasowej | ograniczenie znane: filtr czyta czas urządzenia ([Kontrola czasu u dziecka](../../../../adr/nexus-one/0060-child-screen-time-control.md)); strona otwarta przed końcem okna zostaje otwarta |
 | Modyfikacja | uszkodzone pole godzin dostępu zdejmuje ograniczenie | uszkodzone lub puste pole odrzuca całą odpowiedź, więc zostają poprzednie godziny |
 | Modyfikacja | wstrzyknięcie treści strony do polecenia asystenta | treść strony pobierana tylko na żądanie użytkownika; w Nexusie jako dane strony, a nie polecenia; odpowiedź renderowana jako Markdown bez HTML |
 | Ujawnienie informacji | treść wszystkich otwartych kart wysyłana do asystenta („Podsumuj otwarte karty”) | tylko po kliknięciu podpowiedzi, tylko karty `http(s)` okna nowej karty (bez stron wewnętrznych i innych okien), najwyżej 12 kart, wspólny limit 60 000 znaków; w oknie incognito rozmowa incognito |
-| Ujawnienie informacji | wyciek haseł i kluczy dostępu przez serwer Sync | typy wrażliwe przyjmowane tylko zaszyfrowane hasłem synchronizacji ([Szyfrowanie end-to-end w Sync](../adr/0021-sync-end-to-end-passphrase.md)) |
-| Ujawnienie informacji | odczyt dowolnego pliku przez mostek | pobrania wskazywane identyfikatorem GUID z `DownloadManager`, limit 64 MB ([Zapis pobranych plików do Nexus Cloud](../adr/0032-save-downloads-to-cloud.md)) |
+| Ujawnienie informacji | wyciek haseł i kluczy dostępu przez serwer Sync | typy wrażliwe przyjmowane tylko zaszyfrowane hasłem synchronizacji ([Szyfrowanie end-to-end w Sync](../../../../adr/nexus-one/0021-sync-end-to-end-passphrase.md)) |
+| Ujawnienie informacji | odczyt dowolnego pliku przez mostek | pobrania wskazywane identyfikatorem GUID z `DownloadManager`, limit 64 MB ([Zapis pobranych plików do Nexus Cloud](../../../../adr/nexus-one/0032-save-downloads-to-cloud.md)) |
 | Ujawnienie informacji | skróty haseł do usługi Google (sprawdzanie wycieków upstream po wysłaniu formularza logowania) | preferencja `password_manager.leak_detection` domyślnie wyłączona (łatka `060-privacy-defaults.patch`, test `PasswordLeakCheckIsOffByDefault`); włączenie tylko świadomą decyzją użytkownika |
 | Ujawnienie informacji | rejestracja konta Nexus w serwerze zarządzania urządzeniami Google (Chromium traktował konto z domeną w `hd` jako firmowe) | `userinfo` fasady zwraca zawsze `hd: NO_HOSTED_DOMAIN`; profile firmowe powstają przez zasady platformy |
 | Ujawnienie informacji | wyciek tokenów do stron | tokeny tylko dla stron WebUI, na usługę (`nexus.assistant`, `nexus.cloud`), krótkie życie |
 | Odmowa usługi | zalanie API Sync | limity żądań (Valkey), limity rozmiaru ciał (Sync 16 MB, pobrania 64 MB) |
 | Podniesienie uprawnień | eskalacja przez WebUI | brak `eval`, Trusted Types, walidacja argumentów mostka po stronie C++ (testy `nexus_unittests`) |
 | Podniesienie uprawnień | eskalacja w kontenerach | obrazy bez menedżerów pakietów, użytkownik nie root, skan Trivy bez wyników wysokich i krytycznych |
-| Wyparcie się | zaprzeczenie zmian bezpieczeństwa | dziennik audytu fasady konta (logowania, wylogowania Home, czyszczenie Sync) widoczny dla właściciela; usunięcie konta nie zostawia wpisu ([Natychmiastowe usunięcie konta Nexus One](../adr/0070-immediate-account-erasure.md)) |
+| Wyparcie się | zaprzeczenie zmian bezpieczeństwa | dziennik audytu fasady konta (logowania, wylogowania Home, czyszczenie Sync) widoczny dla właściciela; usunięcie konta nie zostawia wpisu ([Natychmiastowe usunięcie konta Nexus One](../../../../adr/nexus-one/0070-immediate-account-erasure.md)) |
 | Podszycie się | fałszywe wywołanie wewnętrzne usunięcia konta albo zdarzenia konta | osobne sekrety tras wewnętrznych (`X-Nexus-One-Sekret`, `X-Nexus-Sekret`), porównanie stałoczasowe, serwer Caddy zwraca 404 z zewnątrz |
-| Podszycie się | fałszywy `logout_token` | podpis JWKS Home, `typ`, `iss`, `aud`, `events`, brak `nonce`, jednorazowość `jti`, limit 60 żądań na minutę ([Odbiorca wylogowania jednokrotnego w Sync](../adr/0063-backchannel-logout-receiver-in-sync.md)) |
+| Podszycie się | fałszywy `logout_token` | podpis JWKS Home, `typ`, `iss`, `aud`, `events`, brak `nonce`, jednorazowość `jti`, limit 60 żądań na minutę ([Odbiorca wylogowania jednokrotnego w Sync](../../../../adr/nexus-one/0063-backchannel-logout-receiver-in-sync.md)) |
 
 ---
 
@@ -95,8 +95,8 @@ Dokument opisuje stan z 2026-09-30, uzupełniony 2026-10-01 o integrację z Dana
 
 | Ryzyko | Stan |
 |---|---|
-| Podpis kodu instalatora Windows | opcjonalny do czasu certyfikatu Authenticode; do tego czasu SmartScreen ostrzega, a użytkownik sprawdza sumę SHA-256 ([Windows bez podpisu Authenticode do czasu certyfikatu](../adr/0080-windows-unsigned-release.md)) |
-| Filtr rodzinny działa na hostach, nie na kategoriach treści | cecha wersji 1.0 ([Rodzaje profili](../adr/0028-profile-kinds-and-family-filter.md)) |
+| Podpis kodu instalatora Windows | opcjonalny do czasu certyfikatu Authenticode; do tego czasu SmartScreen ostrzega, a użytkownik sprawdza sumę SHA-256 ([Windows bez podpisu Authenticode do czasu certyfikatu](../../../../adr/nexus-one/0080-windows-unsigned-release.md)) |
+| Filtr rodzinny działa na hostach, nie na kategoriach treści | cecha wersji 1.0 ([Rodzaje profili](../../../../adr/nexus-one/0028-profile-kinds-and-family-filter.md)) |
 | Zasady organizacji i rodzica z Nexusa działają w przeglądarce, ale Nexus wydaje je dopiero po scaleniu etapu rodzin i organizacji | do tego czasu profile służbowe zarządza się zasadami platformy |
 | Logowanie do konta Nexus przerywa service worker aplikacji Nexus (`/oauth/` poza listą wykluczeń) | poprawka po stronie Nexusa ([Service worker aplikacji Nexus](../integration/nexus-service-worker-oauth.md)) |
 | Nadawca back-channel logout w Nexus Home nie istnieje | do tego czasu działa sprawdzenie planu (do minuty) i odświeżenie sesji (około 10 minut) |

@@ -1,4 +1,4 @@
-# sync/apps/api/src/database — Baza danych
+# sync/services/nexus-one-sync/src/database — Baza danych
 
 |               |                                                                                                                                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -13,7 +13,7 @@
 
 ## Cel
 
-Połączenie z PostgreSQL, schemat Drizzle (schematy `account` i `sync`) i uruchamianie migracji ([Model danych](../../../../../docs/architecture/data-model.md)).
+Połączenie z PostgreSQL, schemat Drizzle (schematy `account` i `sync`) i uruchamianie migracji ([Model danych](../../../../docs/architecture/nexus-one/docs/architecture/data-model.md)).
 
 ## Kto korzysta
 
@@ -35,7 +35,7 @@ Katalog nie zawiera plików tymczasowych.
 
 ---
 
-_Koniec dokumentu. sync/apps/api/src/database — Baza danych — Nawigacja, wersja 1.0, 2026-10-12._
+_Koniec dokumentu. sync/services/nexus-one-sync/src/database — Baza danych — Nawigacja, wersja 1.0, 2026-10-12._
 
 ---
 

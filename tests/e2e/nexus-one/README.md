@@ -13,10 +13,10 @@
 
 ## Cel
 Testy na żywo na etapie Danaco Nexus (przedsionek albo staging) z kontem testowym: logowanie, Sync, asystent, pliki. Dawne testy end-to-end portali (`stack.spec.ts`, `browser.spec.ts`, `helpers.ts`) i lokalny stos
-`compose/` usunięto 2026-10-11; wynik „5 z 5 (2026-09-30)” cytowany w starych dokumentach nie opisuje obecnego systemu ([Konta wyłącznie w Nexus Home](../../docs/adr/0051-accounts-only-in-nexus-home.md)).
+`compose/` usunięto 2026-10-11; wynik „5 z 5 (2026-09-30)” cytowany w starych dokumentach nie opisuje obecnego systemu ([Konta wyłącznie w Nexus Home](../../../docs/adr/nexus-one/0051-accounts-only-in-nexus-home.md)).
 
 ## Kto korzysta
-Autorzy testów Nexus One i właściciel przy wydaniu. Dane konta testowego: `/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/<etap>-konto-testowe.env` (`NEXUS_ONE_TEST_ADRES`, `NEXUS_ONE_TEST_EMAIL`,
+Autorzy testów Nexus One i właściciel przy wydaniu. Dane konta testowego: `$NEXUS_SECRETS_DIR/nexus-one/<etap>-konto-testowe.env` (`NEXUS_ONE_TEST_ADRES`, `NEXUS_ONE_TEST_EMAIL`,
 `NEXUS_ONE_TEST_HASLO`); inny plik wskazuje `NEXUS_ONE_TEST_ENV`.
 
 ## Uruchomienie
@@ -31,7 +31,7 @@ z etapem przez `127.0.0.1`, bez hasła Basic). Testy API wymagają etapu, na kt�
 | `nexus-one.spec.ts` | Playwright: logowanie przeglądarki kontem Home (PKCE), Sync „Active”, panel asystenta, rozmowa z SSE i pliki przez API Nexusa (`/api/cloud`); napisany 2026-10-11, nieuruchomiony | autor testów | tak |
 | `sync-two-browsers.mjs` | Sync między dwiema przeglądarkami: zakładka, kolekcja i przestrzeń robocza (preferencje) oraz historia (ostrzeżenie, gdy profil nie ma włączonej synchronizacji historii); haseł z hasłem synchronizacji nie obejmuje, bo ustawienie hasła wymaga okna ustawień Chromium; napisany, nieuruchomiony | autor testów | tak |
 | `side-panel.ts` | otwieranie panelu bocznego skrótem (`xdotool` pod Xvfb) i sterowanie przez CDP | autor testów | tak |
-| `nexus-staging-smoke.py` | test dymny przez serwer Caddy etapu (część testu dymnego wydania, [Stos etapu i wydania](../deploy/stos/README.md)) | autor testów | tak |
+| `nexus-staging-smoke.py` | test dymny przez serwer Caddy etapu (część testu dymnego wydania, [Stos etapu i wydania](../../../deploy/nexus-one/deploy/stos/README.md)) | autor testów | tak |
 | `playwright.config.ts` | konfiguracja Playwright | autor testów | tak |
 | `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml` | zależności i polityki łańcucha dostaw pnpm | pnpm | tak |
 | `.prettierrc.json`, `.gitignore` | konfiguracja formatowania i wyłączenia z gita | człowiek | tak |

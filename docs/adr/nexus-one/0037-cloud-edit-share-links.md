@@ -22,7 +22,7 @@
 | **Przeznaczenie** | Zachowuje pierwotny projekt prawa edycji w linku udostępnienia pliku i opisuje, jak funkcję realizuje chmura Nexusa. |
 | **Zakres** | pierwotne uprawnienie `edit`, zasady limitów, stan obecny w chmurze Nexusa |
 | **Poza zakresem** | obsługa plików w przeglądarce — [Domknięcie luk z decyzji właściciela](0047-closing-owner-gaps.md) |
-| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
 | **Dokumenty powiązane** | [Nexus One jako część pakietu połączonych aplikacji Nexus](0043-connected-nexus-suite.md) · [Domknięcie luk z decyzji właściciela](0047-closing-owner-gaps.md) · [Zapis pobranych plików do Nexus Cloud](0032-save-downloads-to-cloud.md) |
 | **Źródła normatywne** | kontrakt udostępnień w repozytorium Nexus (`/api/cloud/udostepnienia`) · historia gałęzi repozytorium (usługa plików Nexus One usunięta) |
 | **Zasada nadrzędna** | Udostępnianie plików osobom z zewnątrz, także z prawem edycji, obsługuje chmura Nexusa; przeglądarka korzysta z jej API. |

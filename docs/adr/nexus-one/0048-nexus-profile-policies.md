@@ -22,8 +22,8 @@
 | **Przeznaczenie** | Ustala, że zasady profilu służbowego i rodzinnego pochodzą z konta Nexus i działają w przeglądarce jako zasady Chromium. |
 | **Zakres** | odpowiedź `zasady-profilu`, dostawca zasad, przechowywanie ostatniej odpowiedzi, odświeżanie, rodzaj profilu |
 | **Poza zakresem** | Rodziny i organizacje po stronie Nexusa — [Rodziny i organizacje w Nexusie, zasady jako zasady Chromium](0059-families-and-organisations-in-nexus.md); godziny dostępu dziecka — [Kontrola czasu u dziecka](0060-child-screen-time-control.md) |
-| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
-| **Dokumenty powiązane** | [Rodzaje profili](0028-profile-kinds-and-family-filter.md) · [Rodziny i organizacje w Nexusie, zasady jako zasady Chromium](0059-families-and-organisations-in-nexus.md) · [Kontrola czasu u dziecka](0060-child-screen-time-control.md) · [Zasady profilu](../../przegladarka/docs/profiles.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
+| **Dokumenty powiązane** | [Rodzaje profili](0028-profile-kinds-and-family-filter.md) · [Rodziny i organizacje w Nexusie, zasady jako zasady Chromium](0059-families-and-organisations-in-nexus.md) · [Kontrola czasu u dziecka](0060-child-screen-time-control.md) · [Zasady profilu](../../../apps/nexus-one-browser/docs/profiles.md) |
 | **Źródła normatywne** | `przegladarka/browser/profiles/profile_policy_provider.cc` · `przegladarka/patches/160-profile-policy.patch` · `przegladarka/browser/account/nexus_account_core.cc` · kontrakt `GET /api/nexus-one/zasady-profilu` w repozytorium Nexus |
 | **Zasada nadrzędna** | Odpowiedź inna niż 200 zostawia dotychczasowe zasady; wylogowanie ich nie zdejmuje. |
 

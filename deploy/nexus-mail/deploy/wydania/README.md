@@ -5,8 +5,8 @@
 
 ## Cel
 
-Haki, którymi wspólne skrypty wydań platformy (`zbuduj.sh`, `wypchnij.sh`) wydają Nexus Mail: lokalna kontrola wydań i dym production.
-Wydania wykonuje wyłącznie lokalna kontrola, bez GitHub Actions ([ADR-0038](../../../dokumentacja/adr/0038-kontrola-lokalna-zamiast-ci.md)).
+Haki, którymi wspólne skrypty wydań platformy (`build.sh`, `promote.sh`) wydają Nexus Mail: lokalna kontrola wydań i dym production.
+Wydania wykonuje wyłącznie lokalna kontrola, bez GitHub Actions ([ADR-0038](../../../../docs/adr/nexus-mail/0038-kontrola-lokalna-zamiast-ci.md)).
 
 ## Kto korzysta
 

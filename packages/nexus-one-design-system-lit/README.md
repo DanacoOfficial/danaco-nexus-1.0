@@ -1,4 +1,4 @@
-# system-projektowy/packages/lit — Komponenty Lit
+# system-projektowy/packages/nexus-one-design-system-lit — Komponenty Lit
 
 |               |                                                                                                                                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -13,7 +13,7 @@
 
 ## Cel
 
-Komponenty `<nx-*>` dla stron WebUI przeglądarki w Lit, z tym samym wyglądem i interfejsem co komponenty React ([Komponenty](../../docs/design-system/components.md)).
+Komponenty `<nx-*>` dla stron WebUI przeglądarki w Lit, z tym samym wyglądem i interfejsem co komponenty React ([Komponenty](../../docs/architecture/nexus-one/design-system/design-system/components.md)).
 
 ## Kto korzysta
 
@@ -31,11 +31,11 @@ Strony WebUI przeglądarki (`przegladarka/webui`) i dewelopersi systemu projekto
 
 ## Sprzątanie
 
-`dist/` odtwarza `pnpm -C packages/lit build`; usuwa się go przez kosz.
+`dist/` odtwarza `pnpm -C packages/nexus-one-design-system-lit build`; usuwa się go przez kosz.
 
 ---
 
-_Koniec dokumentu. system-projektowy/packages/lit — Komponenty Lit — Nawigacja, wersja 1.0, 2026-10-12._
+_Koniec dokumentu. system-projektowy/packages/nexus-one-design-system-lit — Komponenty Lit — Nawigacja, wersja 1.0, 2026-10-12._
 
 ---
 

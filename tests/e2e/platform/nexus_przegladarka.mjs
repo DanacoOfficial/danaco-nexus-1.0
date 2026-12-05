@@ -6,7 +6,7 @@ import { createRequire } from "node:module";
 
 // Playwright z katalogu programów serwera: testy nie mają własnego node_modules w repozytorium.
 const require = createRequire(
-  `${process.env.E2E_PLAYWRIGHT_MODULY || "/danaco-nexus/danaco-programs/code/node/lib/node_modules"}/`,
+  `${process.env.E2E_PLAYWRIGHT_MODULY || "$NEXUS_PROGRAMS_DIR/code/node/lib/node_modules"}/`,
 );
 const { chromium } = require("playwright");
 

@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "sync-brand": "node ../../packages/brand/scripts/sync-web.mjs .",
+    "sync-brand": "node ../../packages/nexus-mail-brand/scripts/sync-web.mjs .",
     "predev": "pnpm run sync-brand",
     "dev": "next dev --hostname 127.0.0.1 --port 13101",
     "prebuild": "pnpm run sync-brand",

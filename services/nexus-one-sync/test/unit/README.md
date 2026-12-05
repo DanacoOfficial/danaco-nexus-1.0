@@ -1,4 +1,4 @@
-# sync/apps/api/test/unit — Testy jednostkowe API
+# sync/services/nexus-one-sync/test/unit — Testy jednostkowe API
 
 |               |                                                                                                                                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -37,7 +37,7 @@ Testy nie zostawiają plików.
 
 ---
 
-_Koniec dokumentu. sync/apps/api/test/unit — Testy jednostkowe API — Nawigacja, wersja 1.0, 2026-10-12._
+_Koniec dokumentu. sync/services/nexus-one-sync/test/unit — Testy jednostkowe API — Nawigacja, wersja 1.0, 2026-10-12._
 
 ---
 

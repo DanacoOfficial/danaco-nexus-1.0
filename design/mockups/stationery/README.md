@@ -13,4 +13,4 @@ Końcowe podglądy (1600×1067, 160 próbek) są w `podglady/`.
 
 Czasy zmierzono na współdzielonym serwerze (load ~30). Znane ograniczenia każdej sceny opisuje jej README. Wersje `scena.py` w tym archiwum są najnowsze: po ostatnim renderze zmieniły się tylko docstring koperty i usunięta opcja `--tyl` teczki.
 
-Wpisów w `/danaco-nexus/danaco-programs` ani w rejestrze nie było.
+Wpisów w `$NEXUS_PROGRAMS_DIR` ani w rejestrze nie było.

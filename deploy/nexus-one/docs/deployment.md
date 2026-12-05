@@ -22,7 +22,7 @@
 | **Zakres** | wymagania, monitoring, aktualizacja i wycofanie wersji |
 | **Poza zakresem** | polecenia i układ stosu — [Stos etapu i wydania](../deploy/stos/README.md); zdarzenia operacyjne — [Runbook usług](runbook.md) |
 | **Dokument nadrzędny** | [Infrastruktura Nexus One](../README.md) |
-| **Dokumenty powiązane** | [Stos etapu i wydania](../deploy/stos/README.md) · [Runbook usług](runbook.md) · [Kontrola wydań](kontrola-wydan.md) · [Usługi na stagingu i production Danaco Nexus oraz jedno logowanie](../../docs/adr/0046-nexus-one2-staging-services.md) |
+| **Dokumenty powiązane** | [Stos etapu i wydania](../deploy/stos/README.md) · [Runbook usług](runbook.md) · [Kontrola wydań](kontrola-wydan.md) · [Usługi na stagingu i production Danaco Nexus oraz jedno logowanie](../../../docs/adr/nexus-one/0046-nexus-one2-staging-services.md) |
 | **Źródła normatywne** | `infrastruktura/deploy/stos/compose.yaml` · `infrastruktura/monitoring/alerts.yaml` · `infrastruktura/monitoring/otel-collector.yaml` · `infrastruktura/scripts/host-prereqs.sh` |
 | **Zasada nadrzędna** | Wdrażane są tylko usługi przeglądarki, po jednym stosie na etap, przez systemd i Docker Compose za serwerem Caddy Nexusa. |
 
@@ -39,18 +39,18 @@
 
 ## 1. Zakres wdrożenia
 
-Konto, asystent i pliki to usługi Danaco Nexus ([Nexus One jako część pakietu połączonych aplikacji Nexus](../../docs/adr/0043-connected-nexus-suite.md)). Wdrażane są tylko usługi przeglądarki:
-fasada konta Chromium (Gaia) z wymianą tokenu Nexus Home, serwer Sync i serwer aktualizacji (lista zagrożeń, pliki wydań Windows i Androida, repozytoria apt i dnf niepubliczne do wydania Linuksa: [Repozytorium apt i dnf niedostępne publicznie do wydania Linuksa](../../docs/adr/0078-package-repository-not-public.md)), na `danaco-nexus` przez systemd i `docker compose`, po jednym stosie na etap
+Konto, asystent i pliki to usługi Danaco Nexus ([Nexus One jako część pakietu połączonych aplikacji Nexus](../../../docs/adr/nexus-one/0043-connected-nexus-suite.md)). Wdrażane są tylko usługi przeglądarki:
+fasada konta Chromium (Gaia) z wymianą tokenu Nexus Home, serwer Sync i serwer aktualizacji (lista zagrożeń, pliki wydań Windows i Androida, repozytoria apt i dnf niepubliczne do wydania Linuksa: [Repozytorium apt i dnf niedostępne publicznie do wydania Linuksa](../../../docs/adr/nexus-one/0078-package-repository-not-public.md)), na `danaco-nexus` przez systemd i `docker compose`, po jednym stosie na etap
 (przedsionek, produkcja), za serwerem Caddy Nexusa. Opis i polecenia: [Stos etapu i wydania](../deploy/stos/README.md). Dawne warianty (`compose/`, `nginx/`, `helm/`, `terraform/`, usługi plików i asystenta) usunięto
-2026-10-11; historia zostaje w git. Nexus One nie ma Helm ani Terraform ([Decyzje właściciela z 30.09.2026](../../docs/adr/0040-owner-decisions-2026-09-30.md)).
+2026-10-11; historia zostaje w git. Nexus One nie ma Helm ani Terraform ([Decyzje właściciela z 30.09.2026](../../../docs/adr/nexus-one/0040-owner-decisions-2026-09-30.md)).
 
 ---
 
 ## 2. Wymagania
 
-- Obrazy `account-api` i `account-sync` (ten sam obraz `nexus-account-api`) oraz `update-server` budowane przez wydania Nexus 1.0 (`repozytorium/wydania/zbuduj.sh nexus-one`).
+- Obrazy `account-api` i `account-sync` (ten sam obraz `nexus-account-api`) oraz `update-server` budowane przez wydania Nexus 1.0 (`deploy/server-release/build.sh nexus-one`).
 - PostgreSQL i Valkey ze stosu etapu (`../deploy/stos/compose.yaml`).
-- Sekrety w `/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/`; każda usługa waliduje środowisko schematem przy starcie i nie wstaje przy brakach.
+- Sekrety w `$NEXUS_SECRETS_DIR/nexus-one/`; każda usługa waliduje środowisko schematem przy starcie i nie wstaje przy brakach.
 - Wymagania hosta wymagające roota: `scripts/host-prereqs.sh` (tylko na polecenie właściciela).
 
 ---
@@ -59,14 +59,14 @@ fasada konta Chromium (Gaia) z wymianą tokenu Nexus Home, serwer Sync i serwer 
 
 `monitoring/otel-collector.yaml` (ślady i metryki OTLP z usług) i `monitoring/alerts.yaml` (reguły Prometheus: `NexusServiceDown`, `NexusHighErrorRate`, `NexusSlowRequests`, `NexusAuthFailuresSpike`).
 Reguły nie są wdrożone do żadnego etapu: wdrożenie, sondy adresów i alarmy prowadzi platforma (`danaco-sondy`, `danaco-powiadom`; alarmy awarii trafiają na adres `support@danaco-nexus.pl`); stos ma kontrolę zdrowia kontenerów
-w `postgres`, `valkey`, `account-api`, `account-sync` i serwerze aktualizacji. Cel dostępności 99,9% z [Wymagania produktu](../../docs/architecture/prd.md) nie jest mierzony. Logi JSON (`pino`) idą na standardowe wyjście.
+w `postgres`, `valkey`, `account-api`, `account-sync` i serwerze aktualizacji. Cel dostępności 99,9% z [Wymagania produktu](../../../docs/architecture/nexus-one/docs/architecture/prd.md) nie jest mierzony. Logi JSON (`pino`) idą na standardowe wyjście.
 
 ---
 
 ## 4. Aktualizacja i wycofanie wersji
 
-1. `repozytorium/wydania/zbuduj.sh nexus-one`, potem `wypchnij.sh nexus-one staging` i po teście dymnym `production`.
-2. Wycofanie: `cofnij.sh nexus-one [N]`; migracje schematu nie są cofane automatycznie, więc wydanie z migracją niszczącą wymaga osobnej decyzji właściciela, bo kopii zapasowych nie ma
+1. `deploy/server-release/build.sh nexus-one`, potem `promote.sh nexus-one staging` i po teście dymnym `production`.
+2. Wycofanie: `rollback.sh nexus-one [N]`; migracje schematu nie są cofane automatycznie, więc wydanie z migracją niszczącą wymaga osobnej decyzji właściciela, bo kopii zapasowych nie ma
    (sekcja „Brak kopii zapasowych” w [Runbook usług](runbook.md)).
 
 ---

@@ -15,7 +15,7 @@ odcinane od ścieżek, bo potrafią nieść tokeny i adresy e-mail.
 
 Użycie (dziennik czyta konto ``caddy`` albo root):
 
-    agregaty_dziennika.py --dziennik /danaco-nexus/danaco-services/logs/danaco-nexus-1.0/nexus-home/production/caddy/danaco-nexus.access.log \\
+    agregaty_dziennika.py --dziennik $NEXUS_LOGS_DIR/nexus-home/production/caddy/danaco-nexus.access.log \\
         --wyniki /var/lib/danaco-nexus-seo/dziennik [--dns]
 
 Wynik ``<wyniki>/<RRRR-MM-DD>.json`` jest nadpisywany przy każdym przebiegu, więc skrypt

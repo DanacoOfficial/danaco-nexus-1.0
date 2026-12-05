@@ -9,14 +9,14 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const brand = resolve(root, '../../packages/brand');
+const brand = resolve(root, '../../packages/nexus-mail-brand');
 const direction = readFileSync(join(brand, 'directions/aktywny.txt'), 'utf8').trim();
 
-// Only a direction approved by the owner may be built into the app (see packages/brand/scripts/mark.py).
+// Only a direction approved by the owner may be built into the app (see packages/nexus-mail-brand/scripts/mark.py).
 const definition = JSON.parse(readFileSync(join(brand, 'directions', `${direction}.json`), 'utf8'));
 if (definition.status !== 'zatwierdzony') {
   console.error(
-    `The brand direction "${direction}" has the status "${definition.status ?? 'none'}" and cannot be used in the app; set the approved direction in packages/brand/directions/aktywny.txt.`,
+    `The brand direction "${direction}" has the status "${definition.status ?? 'none'}" and cannot be used in the app; set the approved direction in packages/nexus-mail-brand/directions/aktywny.txt.`,
   );
   process.exit(1);
 }

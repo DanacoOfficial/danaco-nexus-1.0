@@ -9,14 +9,16 @@ import importlib.util
 import json
 from pathlib import Path
 
-SKRYPT = Path(__file__).resolve().parents[2] / "deploy" / "seo" / "jezyk_witryny.py"
+from product_root import product_root
+
+SKRYPT = product_root() / "deploy" / "seo" / "jezyk_witryny.py"
 _spec = importlib.util.spec_from_file_location("jezyk_witryny", SKRYPT)
 assert _spec and _spec.loader
 jw = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(jw)
 
 
-SKRYPT_LT = Path(__file__).resolve().parents[2] / "deploy" / "seo" / "languagetool_witryny.py"
+SKRYPT_LT = product_root() / "deploy" / "seo" / "languagetool_witryny.py"
 _spec_lt = importlib.util.spec_from_file_location("languagetool_witryny", SKRYPT_LT)
 assert _spec_lt and _spec_lt.loader
 lt = importlib.util.module_from_spec(_spec_lt)

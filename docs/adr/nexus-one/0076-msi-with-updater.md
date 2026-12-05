@@ -22,8 +22,8 @@
 | **Przeznaczenie** | Ustala, że instalator MSI instaluje przeglądarkę razem z aktualizatorem, który administrator wyłącza parametrem instalatora albo zasadą grupy. |
 | **Zakres** | kolejność instalacji, parametr `INSTALL_UPDATER`, zasady grupy aktualizatora, odrzucony wariant, niesprawdzone elementy |
 | **Poza zakresem** | pozostałe cechy MSI — [Szablony zasad i instalator MSI dla administratorów IT](0061-enterprise-deployment-templates.md) |
-| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
-| **Dokumenty powiązane** | [Automatyczne aktualizacje Nexus One na Windows](0050-windows-auto-update.md) · [Szablony zasad i instalator MSI dla administratorów IT](0061-enterprise-deployment-templates.md) · [Własny klucz zasad Windows](0075-own-windows-policy-key.md) · [Instalator MSI](../../przegladarka/windows-msi/README.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
+| **Dokumenty powiązane** | [Automatyczne aktualizacje Nexus One na Windows](0050-windows-auto-update.md) · [Szablony zasad i instalator MSI dla administratorów IT](0061-enterprise-deployment-templates.md) · [Własny klucz zasad Windows](0075-own-windows-policy-key.md) · [Instalator MSI](../../../apps/nexus-one-browser/windows-msi/README.md) |
 | **Źródła normatywne** | `przegladarka/windows-msi/nexus-one.wxs` · `przegladarka/windows-msi/build-msi.ps1` · `przegladarka/scripts/generate-policy-templates.py` · kod Chromium Updater 156.0.8078.25 (`policy_manager.cc`, `win_constants.h`) |
 | **Zasada nadrzędna** | Błąd instalacji aktualizatora przerywa MSI, żeby komputer nie został bez aktualizacji bez wiedzy administratora. |
 

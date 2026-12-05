@@ -5,11 +5,11 @@
 
 ## Cel
 
-Usługa NestJS (127.0.0.1:13004) panelu administratora: weryfikacja tokenów Nexus Home klienta `nexus-mail-admin`, sprawdzenie roli przed wykonaniem, audyt, operacje w płaszczyźnie sterowania. Opis, trasy i konfiguracja: [README administracji](../../README.md).
+Usługa NestJS (127.0.0.1:13004) panelu administratora: weryfikacja tokenów Nexus Home klienta `nexus-mail-admin`, sprawdzenie roli przed wykonaniem, audyt, operacje w płaszczyźnie sterowania. Opis, trasy i konfiguracja: [README administracji](../../docs/architecture/nexus-mail/admin-overview.md).
 
 ## Kto korzysta
 
-Portal administratora (`aplikacja/apps/admin`), zespół Nexus Mail (programiści i agenci) oraz kontrola wydań Nexus Mail.
+Portal administratora (`aplikacja/apps/nexus-mail-admin`), zespół Nexus Mail (programiści i agenci) oraz kontrola wydań Nexus Mail.
 
 ## Wykaz
 

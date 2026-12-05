@@ -260,7 +260,7 @@ up() {
     SYSTEM_DOMAINS=example.edu SELF_SERVICE_DOMAINS=example.edu \
     REPORT_DOMAIN=example.com MAIL_HOST=mail.example.com WEB_HOST=mail.example.com MAIL_HOST_IPV4=127.0.0.1 \
     DNS_RESOLVER="$DEV_DNS" PROBATION_DAYS=0 \
-    node "$SERVER/apps/control-plane/dist/main.js"
+    node "$SERVER/services/nexus-mail-control-plane/dist/main.js"
   wait_http "$CONTROL_PLANE_URL/mail-tokens/.well-known/openid-configuration" control-plane
 
   # Bearer tokens are verified only by Stalwart's default directory. After this switch the development
@@ -286,7 +286,7 @@ up() {
   wait_http "http://127.0.0.1:$PORT_NEXUS_API/health" nexus-api
   start assistant env NODE_ENV=development PORT=$PORT_ASSISTANT HOST=127.0.0.1 \
     HOME_ISSUER="$HOME_URL" NEXUS_API_URL="http://127.0.0.1:$PORT_NEXUS_API" RATE_LIMIT_BURST=100 \
-    node "$ASSISTANT/apps/assistant/dist/main.js"
+    node "$ASSISTANT/services/nexus-mail-assistant/dist/main.js"
   wait_http "http://127.0.0.1:$PORT_ASSISTANT/health" assistant
 
   # Administration portal (ADR-0025): the administration API with the control plane's service token.
@@ -294,21 +294,21 @@ up() {
     DATABASE_URL="$(database_url nexus_e2e_admin)" HOME_ISSUER="$HOME_URL" HOME_APP_KEY="$app_key" \
     PLATFORM_OWNERS="$E2E_PLATFORM_OWNER" \
     CONTROL_PLANE_URL="$CONTROL_PLANE_URL" CONTROL_PLANE_TOKEN="$(secret control-service 48)" \
-    node "$ADMIN/apps/admin-api/dist/main.js"
+    node "$ADMIN/services/nexus-mail-admin-api/dist/main.js"
   wait_http "http://127.0.0.1:$PORT_ADMIN_API/health" admin-api
 
   start web env NODE_ENV=production PUBLIC_URL="$WEB_URL" HOME_ISSUER="$HOME_URL" \
     CONTROL_PLANE_URL="$CONTROL_PLANE_URL" ACCOUNT_CENTER_URL="$CENTER_URL" \
     JMAP_URL="$STALWART_HTTP_URL" VALKEY_URL="$VALKEY/6" SESSION_KEY="$(secret session-key)" \
     ASSISTANT_URL="http://127.0.0.1:$PORT_ASSISTANT" REQUEST_LIMITS=off \
-    bash -c "cd '$ROOT/apps/web' && exec npx next start -H 127.0.0.1 -p $PORT_WEB"
+    bash -c "cd '$ROOT/apps/nexus-mail-web' && exec npx next start -H 127.0.0.1 -p $PORT_WEB"
   start account-center env NODE_ENV=production PUBLIC_URL="$CENTER_URL" HOME_ISSUER="$HOME_URL" \
     HOME_ACCOUNT_URL="$HOME_URL/konto" CONTROL_PLANE_URL="$CONTROL_PLANE_URL" WEBMAIL_URL="$WEB_URL" \
     MAIL_DOMAINS=example.edu VALKEY_URL="$VALKEY/7" SESSION_KEY="$(secret center-session-key)" \
-    bash -c "cd '$ROOT/apps/account-center' && exec npx next start -H 127.0.0.1 -p $PORT_CENTER"
+    bash -c "cd '$ROOT/apps/nexus-mail-account-center' && exec npx next start -H 127.0.0.1 -p $PORT_CENTER"
   start admin env NODE_ENV=production PUBLIC_URL="$ADMIN_URL" HOME_ISSUER="$HOME_URL" \
     ADMIN_API_URL="http://127.0.0.1:$PORT_ADMIN_API" VALKEY_URL="$VALKEY/8" SESSION_KEY="$(secret admin-session-key)" \
-    bash -c "cd '$ROOT/apps/admin' && exec npx next start -H 127.0.0.1 -p $PORT_ADMIN"
+    bash -c "cd '$ROOT/apps/nexus-mail-admin' && exec npx next start -H 127.0.0.1 -p $PORT_ADMIN"
   wait_http "http://127.0.0.1:$PORT_WEB/signed-out" web
   wait_http "http://127.0.0.1:$PORT_CENTER/ustawienia/signed-out" account-center
   wait_http "http://127.0.0.1:$PORT_ADMIN/admin/signed-out" admin

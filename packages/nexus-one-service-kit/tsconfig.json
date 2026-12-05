@@ -1,5 +1,5 @@
 {
-  "extends": "../../tsconfig.base.json",
+  "extends": "../../tools/workspace-config/nexus-one-sync/tsconfig.base.json",
   "compilerOptions": {
     "rootDir": ".",
     "noEmit": true

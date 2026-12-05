@@ -16,7 +16,7 @@ import { SidePanel } from './side-panel';
 // Tokens and passwords are never printed.
 const CREDENTIALS =
   process.env.NEXUS_ONE_TEST_ENV ??
-  '/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/staging-test-account.env';
+  '/opt/test-secrets/nexus-one/staging-test-account.env';
 // The built browser has no fixed place in the repository, so its path is required, not guessed.
 const BROWSER = process.env.NEXUS_BROWSER ?? '';
 const CLIENT_ID = 'nexus-one-desktop';

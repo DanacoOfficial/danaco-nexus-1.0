@@ -1,4 +1,4 @@
-# system-projektowy/packages/tokens/scripts — Budowa tokenów
+# system-projektowy/packages/nexus-one-design-system-tokens/scripts — Budowa tokenów
 
 |               |                                                                                                                                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -17,7 +17,7 @@ Budowa tokenów do wszystkich formatów oraz generator palety OKLCH.
 
 ## Kto korzysta
 
-Polecenie `pnpm -C packages/tokens build` i testy.
+Polecenie `pnpm -C packages/nexus-one-design-system-tokens build` i testy.
 
 ## Wykaz
 
@@ -34,7 +34,7 @@ Skrypty piszą wyłącznie do `dist/` pakietu i do `tokens/primitives/palette.js
 
 ---
 
-_Koniec dokumentu. system-projektowy/packages/tokens/scripts — Budowa tokenów — Nawigacja, wersja 1.0, 2026-10-12._
+_Koniec dokumentu. system-projektowy/packages/nexus-one-design-system-tokens/scripts — Budowa tokenów — Nawigacja, wersja 1.0, 2026-10-12._
 
 ---
 

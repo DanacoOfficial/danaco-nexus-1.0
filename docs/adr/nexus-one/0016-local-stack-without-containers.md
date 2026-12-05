@@ -21,9 +21,9 @@
 | **Odbiorcy** | deweloper |
 | **Przeznaczenie** | Ustala, że testy integracyjne usług uruchamiają PostgreSQL i Valkey wyłącznie przez Testcontainers. |
 | **Zakres** | sposób uruchamiania infrastruktury testowej, obrazy testowe |
-| **Poza zakresem** | kontrola wydań — [Kontrola wydań](../../infrastruktura/docs/kontrola-wydan.md) |
-| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
-| **Dokumenty powiązane** | [Kontrola wydań](../../infrastruktura/docs/kontrola-wydan.md) · [Nexus Sync](../../sync/docs/sync.md) |
+| **Poza zakresem** | kontrola wydań — [Kontrola wydań](../../../deploy/nexus-one/docs/kontrola-wydan.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
+| **Dokumenty powiązane** | [Kontrola wydań](../../../deploy/nexus-one/docs/kontrola-wydan.md) · [Nexus Sync](../../architecture/nexus-one/sync.md) |
 | **Źródła normatywne** | `sync/packages/service-kit/src/testing/index.ts` |
 | **Zasada nadrzędna** | Testy integracyjne używają prawdziwych usług w kontenerach, lokalnie i w kontroli wydań identycznie. |
 
@@ -56,7 +56,7 @@ wyłącznie Testcontainers z obrazami przypiętymi wersją, zdefiniowanymi w `sy
 | Valkey | `valkey/valkey:9-alpine` |
 
 Jedna ścieżka uruchamiania infrastruktury eliminuje ryzyko rozjazdu między lokalnym uruchomieniem a kontrolą wydań.
-Obraz Valkey stosu produkcyjnego opisuje [Stos etapu i wydania](../../infrastruktura/deploy/stos/README.md).
+Obraz Valkey stosu produkcyjnego opisuje [Stos etapu i wydania](../../../deploy/nexus-one/deploy/stos/README.md).
 
 ---
 

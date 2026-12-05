@@ -5,7 +5,7 @@
 
 ## Cel
 
-Generator deklaratywnego planu konfiguracji Stalwarta (NDJSON dla `stalwart-cli apply`): listenery, TLS, DKIM, SPF, DMARC, antyspam, ClamAV, webhooki, konta systemowe. Plan dla Compose powstaje ze zmiennych środowiska (`--container`), plan hosta danaco-nexus z pliku `serwer/stalwart/environments/host-production.json`. Plan nie ustawia limitów na konto ani progu nowych kont ([ADR-0101](../../../dokumentacja/adr/0101-poczta-bez-limitow-planu.md)).
+Generator deklaratywnego planu konfiguracji Stalwarta (NDJSON dla `stalwart-cli apply`): listenery, TLS, DKIM, SPF, DMARC, antyspam, ClamAV, webhooki, konta systemowe. Plan dla Compose powstaje ze zmiennych środowiska (`--container`), plan hosta danaco-nexus z pliku `serwer/stalwart/environments/host-production.json`. Plan nie ustawia limitów na konto ani progu nowych kont ([ADR-0101](../../docs/adr/nexus-mail/0101-poczta-bez-limitow-planu.md)).
 
 ## Kto korzysta
 

@@ -2,11 +2,11 @@
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import adres from '../../../brand/dokumentacja/kierunki-2026-10/1-adres/logo-mark.json' with { type: 'json' };
-import odebrane from '../../../brand/dokumentacja/kierunki-2026-10/2-odebrane/logo-mark.json' with { type: 'json' };
-import golab from '../../../brand/dokumentacja/kierunki-2026-10/3-golab/logo-mark.json' with { type: 'json' };
-import znaczek from '../../../brand/dokumentacja/kierunki-2026-10/4-znaczek/logo-mark.json' with { type: 'json' };
-import dwaKafle from '../../../brand/dokumentacja/kierunki-2026-10/5-dwa-kafle/logo-mark.json' with { type: 'json' };
+import adres from '../../../nexus-mail-brand/dokumentacja/kierunki-2026-10/1-adres/logo-mark.json' with { type: 'json' };
+import odebrane from '../../../nexus-mail-brand/dokumentacja/kierunki-2026-10/2-odebrane/logo-mark.json' with { type: 'json' };
+import golab from '../../../nexus-mail-brand/dokumentacja/kierunki-2026-10/3-golab/logo-mark.json' with { type: 'json' };
+import znaczek from '../../../nexus-mail-brand/dokumentacja/kierunki-2026-10/4-znaczek/logo-mark.json' with { type: 'json' };
+import dwaKafle from '../../../nexus-mail-brand/dokumentacja/kierunki-2026-10/5-dwa-kafle/logo-mark.json' with { type: 'json' };
 import { ThemeGrid } from '../test-support/theme-grid.js';
 import { Logo, type LogoMark } from './logo.js';
 

@@ -11,12 +11,13 @@ z ``frontend/src/portal/trasy.ts``, żeby mapa i trasowanie nie rozjechały się
 from __future__ import annotations
 
 import re
-from pathlib import Path
+
+from product_root import product_root
 
 from nexus.portal import kanaly
 
 BAZA = "https://danaco-nexus.pl"
-TRASY = Path(__file__).resolve().parents[2] / "frontend" / "src" / "portal" / "trasy.ts"
+TRASY = product_root() / "frontend" / "src" / "portal" / "trasy.ts"
 # Dokumenty prawne i kontakt są dokumentami platformy w Nexus Home; dawne adresy portalu odsyłają tam 301.
 ZGODNOSC = ("/portal/prywatnosc", "/portal/regulamin", "/portal/cookies", "/portal/kontakt")
 # Klucz wpisu w stałej trasowania: gołe słowo albo słowo w cudzysłowie (także puste — strona główna

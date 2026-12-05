@@ -29,6 +29,7 @@ from fastapi import APIRouter, HTTPException, Request, status
 from fastapi.responses import JSONResponse
 
 from nexus.config import Settings
+from nexus.repo_layout import CODE_ROOT
 from nexus.uklad import katalog_konfiguracji
 
 router = APIRouter(prefix="/.well-known", tags=["assetlinks"])
@@ -37,7 +38,7 @@ logger = logging.getLogger(__name__)
 PAKIET_NEXUS = "pl.danaco.nexus"
 NAZWA_PLIKU = "assetlinks.json"
 RELACJA = "delegate_permission/common.handle_all_urls"
-ODCISK_OPUBLIKOWANY = Path(__file__).resolve().parents[4] / "deploy" / "android" / "odcisk-certyfikatu.txt"
+ODCISK_OPUBLIKOWANY = CODE_ROOT / "deploy" / "nexus" / "android" / "odcisk-certyfikatu.txt"
 _PAKIET = re.compile(r"^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$")
 _ODCISK = re.compile(r"^[0-9A-F]{64}$")
 

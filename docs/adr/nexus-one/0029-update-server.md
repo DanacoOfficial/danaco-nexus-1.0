@@ -21,9 +21,9 @@
 | **Odbiorcy** | deweloper · administrator usług · wydawca przeglądarki |
 | **Przeznaczenie** | Ustala budowę serwera aktualizacji dla Nexus Updater: lekka usługa Node z podpisem odpowiedzi CUP. |
 | **Zakres** | wybór technologii serwera, podpis CUP, wybór klucza po stronie klienta, format pakietów |
-| **Poza zakresem** | mechanizm aktualizacji na platformach — [Nexus Updater](0007-updater.md); eksploatacja serwera — [Serwer aktualizacji Nexus One](../../infrastruktura/update-server/README.md) |
-| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
-| **Dokumenty powiązane** | [Nexus Updater](0007-updater.md) · [Warstwa serwerowa: NestJS, PostgreSQL, Valkey](0006-backend-nestjs-postgres-redis.md) · [Serwer aktualizacji Nexus One](../../infrastruktura/update-server/README.md) · [Blokady](../../BLOCKERS.md) |
+| **Poza zakresem** | mechanizm aktualizacji na platformach — [Nexus Updater](0007-updater.md); eksploatacja serwera — [Serwer aktualizacji Nexus One](../../../services/nexus-one-update-server/README.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
+| **Dokumenty powiązane** | [Nexus Updater](0007-updater.md) · [Warstwa serwerowa: NestJS, PostgreSQL, Valkey](0006-backend-nestjs-postgres-redis.md) · [Serwer aktualizacji Nexus One](../../../services/nexus-one-update-server/README.md) · [Blokady](../../BLOCKERS.md) |
 | **Źródła normatywne** | `infrastruktura/update-server/src/` · `przegladarka/patches/080-updater.patch` · `przegladarka/build/config/nexus_services.gni` |
 | **Zasada nadrzędna** | Odpowiedzi serwera aktualizacji są podpisane CUP, a klient wybiera klucz według hosta serwera. |
 
@@ -62,7 +62,7 @@ klucz nie może zostać podmieniony globalnie.
 ## 3. Konsekwencje
 
 - Wydanie publikuje CRX3 i łatki w katalogu wydań serwera i dopisuje wpis do katalogu Omaha
-  ([Serwer aktualizacji Nexus One](../../infrastruktura/update-server/README.md)).
+  ([Serwer aktualizacji Nexus One](../../../services/nexus-one-update-server/README.md)).
 - Klucz produkcyjny CUP powstał w magazynie sekretów serwera; klucz deweloperski leży lokalnie poza repozytorium
   ([Blokady](../../BLOCKERS.md)).
 - Raporty awarii i dzienniki zdarzeń trafiają na wolumen; dalsze przetwarzanie należy do platformy.

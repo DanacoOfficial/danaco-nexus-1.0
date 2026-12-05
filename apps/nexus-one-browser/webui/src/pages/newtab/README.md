@@ -13,7 +13,7 @@
 
 ## Cel
 
-Strona nowej karty (`chrome://nexus-newtab` pod `chrome://newtab`) z rozmową z Nexus, kafelkami, kolekcjami i przestrzeniami roboczymi ([Strona nowej karty](../../../../../docs/adr/0030-new-tab-page.md)).
+Strona nowej karty (`chrome://nexus-newtab` pod `chrome://newtab`) z rozmową z Nexus, kafelkami, kolekcjami i przestrzeniami roboczymi ([Strona nowej karty](../../../../../../docs/adr/nexus-one/0030-new-tab-page.md)).
 
 ## Kto korzysta
 

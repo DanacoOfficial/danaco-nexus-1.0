@@ -22,8 +22,8 @@
 | **Przeznaczenie** | Ustala, że usunięcie konta w Nexus Home kasuje w Nexus One konto ze wszystkimi danymi, w tym dziennikiem audytowym, natychmiast i bez wpisu o samym usunięciu. |
 | **Zakres** | punkt `POST /wewnetrzne/konta/{sub}/usun`, zakres kasowanych danych, idempotencja, karencja, skutki dla umowy Sync |
 | **Poza zakresem** | dane Sync po braku opłaty — [Brak opłaty subskrypcji a dane Sync](0071-lapse-of-payment-and-sync-data.md); blokada prawna — po stronie Nexus Home |
-| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
-| **Dokumenty powiązane** | [Konta wyłącznie w Nexus Home](0051-accounts-only-in-nexus-home.md) · [Dostęp do Sync a plan płatny](0062-access-plan-and-leftover-account-tables.md) · [Brak opłaty subskrypcji a dane Sync](0071-lapse-of-payment-and-sync-data.md) · [Nexus Sync](../../sync/docs/sync.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
+| **Dokumenty powiązane** | [Konta wyłącznie w Nexus Home](0051-accounts-only-in-nexus-home.md) · [Dostęp do Sync a plan płatny](0062-access-plan-and-leftover-account-tables.md) · [Brak opłaty subskrypcji a dane Sync](0071-lapse-of-payment-and-sync-data.md) · [Nexus Sync](../../architecture/nexus-one/sync.md) |
 | **Źródła normatywne** | `sync/apps/api/src/accounts/account-erasure.service.ts` · `sync/apps/api/src/sync/internal.controller.ts` · `sync/apps/api/test/integration/sync-internal.test.ts` |
 | **Zasada nadrzędna** | Po usunięciu konta w Nexus Home w Nexus One nie zostaje żaden ślad konta, także wpis o samym usunięciu. |
 

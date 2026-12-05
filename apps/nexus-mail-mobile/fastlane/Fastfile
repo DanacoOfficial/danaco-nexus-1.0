@@ -1,4 +1,4 @@
-# Release lanes of the Nexus Mail mobile app. Run from apps/mobile: `fastlane android aab`.
+# Release lanes of the Nexus Mail mobile app. Run from apps/nexus-mail-mobile: `fastlane android aab`.
 # Secrets come only from the environment (see fastlane/.env.example); nothing here is signed or sent without them.
 default_platform(:android)
 

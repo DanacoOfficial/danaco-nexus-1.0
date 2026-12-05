@@ -20,9 +20,9 @@
 | **Odbiorcy** | deweloper · zespoły Nexusa i Nexus One |
 | **Przeznaczenie** | Opisuje trasy API Nexusa, które przeglądarka Nexus One wywołuje tokenem dostępu Nexus Home |
 | **Zakres** | uprawnienia konta, zasady profilu, dostęp WebDAV urządzenia do chmury, wydarzenia kalendarza, rozmowy i przebiegi asystenta (strumień SSE), pliki konta, kolejność sprawdzeń, kody odmów 402, tabela zakresów |
-| **Poza zakresem** | asystent w Nexus Mail — [Umowa asystenta](../asystent/README.md); logowanie i tokeny — [Umowa kont Nexus Home](../konta/README.md); zasady rodzin i organizacji — [Umowa rodzin i organizacji](../rodzina-firma/README.md) |
+| **Poza zakresem** | asystent w Nexus Mail — [Umowa asystenta](../assistant/README.md); logowanie i tokeny — [Umowa kont Nexus Home](../accounts/README.md); zasady rodzin i organizacji — [Umowa rodzin i organizacji](../family-organization/README.md) |
 | **Dokument nadrzędny** | [Umowy między aplikacjami](../README.md) |
-| **Dokumenty powiązane** | [Umowa asystenta](../asystent/README.md) · [Umowa kont Nexus Home](../konta/README.md) · [Umowa rodzin i organizacji](../rodzina-firma/README.md) |
+| **Dokumenty powiązane** | [Umowa asystenta](../assistant/README.md) · [Umowa kont Nexus Home](../accounts/README.md) · [Umowa rodzin i organizacji](../family-organization/README.md) |
 | **Źródła normatywne** | `umowy/nexus-one/openapi.yaml` · `umowy/nexus-one/testy/` · routery Nexusa (`NEXUS_KOD`) · kod Nexus Home (`NEXUS_HOME_KOD`) · kod przeglądarki (`NEXUS_ONE_KOD`) |
 | **Zasada nadrzędna** | Pole `x-stan` oddziela to, co działa w Nexusie, od propozycji; `x-klient` mówi, czy przeglądarka już wywołuje punkt |
 
@@ -66,10 +66,10 @@ koszem, wersjami i linkami są opisane ogólnie (obiekt dowolny).
 |---|---|
 | Nexus | udostępnia |
 | Nexus One (przeglądarka) | klient |
-| Nexus Mail | rozmowy z asystentem prowadzi też Nexus Mail; jego użycie opisuje [Umowa asystenta](../asystent/README.md) |
+| Nexus Mail | rozmowy z asystentem prowadzi też Nexus Mail; jego użycie opisuje [Umowa asystenta](../assistant/README.md) |
 
-Logowanie i tokeny: [Umowa kont Nexus Home](../konta/README.md); zasady organizacji i rodzin składane do
-`zasady-profilu`: [Umowa rodzin i organizacji](../rodzina-firma/README.md).
+Logowanie i tokeny: [Umowa kont Nexus Home](../accounts/README.md); zasady organizacji i rodzin składane do
+`zasady-profilu`: [Umowa rodzin i organizacji](../family-organization/README.md).
 
 ---
 

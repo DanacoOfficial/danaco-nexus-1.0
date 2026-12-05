@@ -13,7 +13,7 @@
 
 ## Cel
 Jeden stos Docker Compose na etap (staging, production) uruchamia fasadę konta Chromium (Gaia) z wymianą tokenu Nexus Home, serwer Sync i serwer aktualizacji z listą zagrożeń. Wydania przechodzą jak w całym
-Nexus 1.0: wspólne skrypty `repozytorium/wydania` z konfiguracją `nexus-one.conf` i hakami [`../wydania/aplikacja.sh`](../wydania/aplikacja.sh) ([Wydania Nexus One przez lokalną kontrolę skryptów wydań](../../../docs/adr/0074-releases-through-the-local-gate.md)).
+Nexus 1.0: wspólne skrypty `repozytorium/wydania` z konfiguracją `nexus-one.conf` i hakami [`../wydania/aplikacja.sh`](../wydania/aplikacja.sh) ([Wydania Nexus One przez lokalną kontrolę skryptów wydań](../../../../docs/adr/nexus-one/0074-releases-through-the-local-gate.md)).
 
 ## Kto korzysta
 Właściciel i administrator usług na serwerze `danaco-nexus` (wydanie, cofnięcie, uruchomienie stosu); autor wydania przeglądarki (katalog pobrań). Polecenia dyżurne: [Runbook usług](../../docs/runbook.md); wymagania: [Wdrożenie usług](../../docs/deployment.md).
@@ -43,7 +43,7 @@ Trasy Caddy (`repozytorium/platforma/caddy`, fragment `danaco-nexus-one2`) zdejm
 ## 2. Wersja
 
 Wersja to obrazy `nexus-account-api:<znacznik>` i `nexus-update-server:<znacznik>` (znacznik `RRRR-MM-DD_GGMM_nr-N`, etykiety `pl.danaco.nexus-one.wydanie` i `pl.danaco.nexus-one.commit`) oraz katalog
-`/danaco-nexus/danaco-projects/danaco-nexus-1.0/releases/nexus-one/<znacznik>`:
+`$NEXUS_PROJECT_DIR/releases/nexus-one/<znacznik>`:
 
 | Ścieżka w wersji | Co |
 |---|---|
@@ -55,24 +55,24 @@ Wersja to obrazy `nexus-account-api:<znacznik>` i `nexus-update-server:<znacznik
 | `infrastruktura/e2e/nexus-staging-smoke.py` | test przez serwer Caddy z kontem testowym (część testu dymnego) |
 | `WYDANIE-*`, `MANIFEST.sha256` | źródło, kontrola i sumy plików (wspólne skrypty) |
 
-Kontrola budowy (`zbuduj.sh nexus-one`): `pnpm install --frozen-lockfile`, lint, typy i testy z progami pokrycia (jednostkowe i integracyjne z kontenerami PostgreSQL i Valkey) w `sync/` i
+Kontrola budowy (`build.sh nexus-one`): `pnpm install --frozen-lockfile`, lint, typy i testy z progami pokrycia (jednostkowe i integracyjne z kontenerami PostgreSQL i Valkey) w `sync/` i
 `infrastruktura/update-server/`, `shellcheck` i `shfmt` skryptów `infrastruktura/deploy`, składnia testu przez serwer Caddy, `docker compose config` obu etapów; potem budowa obu obrazów ([Kontrola wydań](../../docs/kontrola-wydan.md)).
 Konto budujące musi mieć dostęp do Dockera (grupa `docker`).
 
 Kontenery `account-api` i `account-sync` mają kontrolę zdrowia (`/health/ready`, co 30 s), tak jak `postgres`, `valkey` i `update-server` (w jego obrazie); niezdrowy kontener widać w `docker ps` i w sondach
 platformy. Jednostka `Type=oneshot` nie zmienia stanu po upadku kontenera, więc alarm o niedziałającym adresie wysyła platforma (`danaco-sondy`).
 
-Jednostka `danaco-nexus-one@<etap>` uruchamia `stack.sh` z wersji, na którą wskazuje etap (`environments/production/nexus-one/current`, `environments/staging/nexus-one/current`). Promocja (`wypchnij.sh`) i cofnięcie (`cofnij.sh`) przestawiają dowiązanie
+Jednostka `danaco-nexus-one@<etap>` uruchamia `stack.sh` z wersji, na którą wskazuje etap (`environments/production/nexus-one/current`, `environments/staging/nexus-one/current`). Promocja (`promote.sh`) i cofnięcie (`rollback.sh`) przestawiają dowiązanie
 i restartują jednostkę, więc zmiana obrazów etapu to zawsze zmiana wersji. Projekt compose: `nexus-one-<staging|production>` (`przedsionek` → `staging`, `produkcja` → `production`), kontenery `nexus-one-<staging|production>-<usługa>-1`, sieć `nexus-one-<staging|production>_default`; pliki ustawień nazywają się `staging.env` i `production.env` (`ETAP=staging|production`), a `stack.sh` przyjmuje etap w obu pisowniach; wartość `SERVER_NAME` w odpowiedziach serwera aktualizacji zostaje dotychczasowa (`przedsionek`, `produkcja`), bo klienci znają ją od pierwszych wydań.
 Dawny projekt `nexus-one-<przedsionek|produkcja>` zajmowałby porty hosta, więc `up` najpierw likwiduje go jednorazowo (`docker compose -p <stary> down --remove-orphans`, bez `-v`; dane leżą w montowaniach bind etapu i zostają) i wypisuje na stderr „migrating compose project <stary> -> <nowy>”.
 `stop` i `down` obejmują także dawny projekt, jeśli ma kontenery; `threats` używa nowego projektu, a dawnego tylko wtedy, gdy nowy nie ma działających kontenerów.
 
-Test dymny po restarcie (`dym.sh nexus-one <etap>`): `/health/ready` konta i Sync (baza i Valkey), `/healthz` serwera aktualizacji, klucze `/.well-known/jwks.json`, kontenery na obrazach wersji, a gdy istnieje plik
-konta testowego `/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/<etap>-konto-testowe.env`, także `nexus-staging-smoke.py` przez serwer Caddy. Brak pliku to ostrzeżenie (`NEXUS_ONE_DYM_KONTO_WYMAGANE=1` robi z niego błąd),
+Test dymny po restarcie (`smoke-test.sh nexus-one <etap>`): `/health/ready` konta i Sync (baza i Valkey), `/healthz` serwera aktualizacji, klucze `/.well-known/jwks.json`, kontenery na obrazach wersji, a gdy istnieje plik
+konta testowego `$NEXUS_SECRETS_DIR/nexus-one/<etap>-konto-testowe.env`, także `nexus-staging-smoke.py` przez serwer Caddy. Brak pliku to ostrzeżenie (`NEXUS_ONE_DYM_KONTO_WYMAGANE=1` robi z niego błąd),
 `NEXUS_ONE_DYM_E2E=0` pomija test przez serwer Caddy. Na production nieudany test dymny cofa wersję do `przywracanie/1`.
 
 ```bash
-W=/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/wydania
+W=wydania
 $W/zbuduj.sh nexus-one                       # wersja z main; ostatni wiersz: znacznik
 sudo $W/wypchnij.sh nexus-one staging    # test dymny stagingu
 sudo $W/wypchnij.sh nexus-one production      # po teście end-to-end, od razu
@@ -81,34 +81,34 @@ $W/wersje.sh nexus-one
 $W/sprzataj.sh nexus-one --wykonaj           # usuwa też obrazy usuniętych wersji
 ```
 
-Dzienniki: `/danaco-nexus/danaco-services/logs/danaco-nexus-1.0/nexus-one/{build,staging,production}`.
+Dzienniki: `$NEXUS_SERVICES_DIR/logs/danaco-nexus-1.0/nexus-one/{build,staging,production}`.
 
 ## 3. Instalacja etapu
 
 | Co | Gdzie |
 |---|---|
-| jednostki | `danaco-nexus-one@.service` (stos etapu, `Type=oneshot`), `danaco-nexus-one-threats@.service` i `danaco-nexus-one-threats@.timer` (lista zagrożeń codziennie o 03:20) z szablonów `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/platforma/jednostki/szablony/<jednostka>.szablon` (renderowanie `platforma/jednostki/renderuj.py`); pliki w `/etc/systemd/system` wdraża `danaco-config-deploy` z katalogu konfiguracji serwera, a stan włączenia (`danaco-nexus-one@<etap>`, `danaco-nexus-one-threats@<etap>.timer`) prowadzi `/danaco-nexus/danaco-config/danaco-server-config/systemd/nexus/enabled.tsv`; ręcznej instalacji (`install`, `systemctl enable`) się nie wykonuje |
-| kontrola Chromium (nie jest etapem) | jednostki `danaco-nexus-one-chromium-check.service` i `danaco-nexus-one-chromium-check.timer` należą do platformy: szablony w `platforma/jednostki/szablony/` repozytorium `danaco-nexus-1.0` (konto bez uprawnień administratora, `OnFailure=` z alarmem, skrypt z ustalonej ścieżki repozytorium przeglądarki), wdrożenie jak jednostek stosu, włączony tylko timer. Dwa razy na dobę (07:00 i 19:00 czasu warszawskiego) uruchamia `przegladarka/scripts/update-chromium.py check`. Wyjście 10 (są nowsze wydania, żaden termin nie minął) to wpis w dzienniku, wyjście 11 (termin minął: 7 dni dla nowej wersji głównej, 48 godzin dla łatek bezpieczeństwa) kończy jednostkę błędem i uruchamia alarm (`OnFailure=`). Szablony są w gałęzi `main` repozytorium głównego; jednostek nie zainstalowano ([Procedura aktualizacji Chromium](../../../docs/adr/0058-chromium-update-procedure.md)) |
-| sekrety etapu | `/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/<etap>.env` (`root:danaco-official 0640`): `POSTGRES_PASSWORD`, `NEXUS_KEK`, `NEXUS_HOME_APP_KEY` |
-| klucze | `/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/cup-2.pem` (CUP; publiczny w `nexus_cup_public_key` przeglądarki), `gpg/` i `gpg-fingerprint` (OpenPGP repozytoriów pakietów, publiczny `../../update-server/nexus-one-pakiety.asc`), `crx-wydania.der` ([Automatyczne aktualizacje w Windows](../../../docs/adr/0050-windows-auto-update.md)); pliki `root:danaco-official 0640`, katalog `gpg/` `root:danaco-official 0750`, `gpg-fingerprint` (odcisk klucza publicznego) `root:root 0644`; `cup-2.pem` ma dodatkowo ACL `g:1001:r`, bo kontener `update-server` działa jako `1000:1001` |
-| dane etapu | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/<production\|staging>/nexus-one/data/{postgres,update}` |
-| konto testowe (opcjonalnie) | `/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/<etap>-konto-testowe.env` (`NEXUS_ONE_TEST_ADRES`, `_EMAIL`, `_HASLO`, na stagingu `_BASIC_UZYTKOWNIK`, `_BASIC_HASLO`, na production `NEXUS_ONE_TEST_USLUGI=https://api.danaco-nexus.pl`) |
+| jednostki | `danaco-nexus-one@.service` (stos etapu, `Type=oneshot`), `danaco-nexus-one-threats@.service` i `danaco-nexus-one-threats@.timer` (lista zagrożeń codziennie o 03:20) z szablonów `platforma/jednostki/szablony/<jednostka>.szablon` (renderowanie `platforma/jednostki/renderuj.py`); pliki w `/etc/systemd/system` wdraża `danaco-config-deploy` z katalogu konfiguracji serwera, a stan włączenia (`danaco-nexus-one@<etap>`, `danaco-nexus-one-threats@<etap>.timer`) prowadzi `konfiguracja serwera`; ręcznej instalacji (`install`, `systemctl enable`) się nie wykonuje |
+| kontrola Chromium (nie jest etapem) | jednostki `danaco-nexus-one-chromium-check.service` i `danaco-nexus-one-chromium-check.timer` należą do platformy: szablony w `platforma/jednostki/szablony/` repozytorium `danaco-nexus-1.0` (konto bez uprawnień administratora, `OnFailure=` z alarmem, skrypt z ustalonej ścieżki repozytorium przeglądarki), wdrożenie jak jednostek stosu, włączony tylko timer. Dwa razy na dobę (07:00 i 19:00 czasu warszawskiego) uruchamia `przegladarka/scripts/update-chromium.py check`. Wyjście 10 (są nowsze wydania, żaden termin nie minął) to wpis w dzienniku, wyjście 11 (termin minął: 7 dni dla nowej wersji głównej, 48 godzin dla łatek bezpieczeństwa) kończy jednostkę błędem i uruchamia alarm (`OnFailure=`). Szablony są w gałęzi `main` repozytorium głównego; jednostek nie zainstalowano ([Procedura aktualizacji Chromium](../../../../docs/adr/nexus-one/0058-chromium-update-procedure.md)) |
+| sekrety etapu | `$NEXUS_SECRETS_DIR/nexus-one/<etap>.env` (`root:danaco-official 0640`): `POSTGRES_PASSWORD`, `NEXUS_KEK`, `NEXUS_HOME_APP_KEY` |
+| klucze | `$NEXUS_SECRETS_DIR/nexus-one/cup-2.pem` (CUP; publiczny w `nexus_cup_public_key` przeglądarki), `gpg/` i `gpg-fingerprint` (OpenPGP repozytoriów pakietów, publiczny `../../../../services/nexus-one-update-server/nexus-one-pakiety.asc`), `crx-wydania.der` ([Automatyczne aktualizacje w Windows](../../../../docs/adr/nexus-one/0050-windows-auto-update.md)); pliki `root:danaco-official 0640`, katalog `gpg/` `root:danaco-official 0750`, `gpg-fingerprint` (odcisk klucza publicznego) `root:root 0644`; `cup-2.pem` ma dodatkowo ACL `g:1001:r`, bo kontener `update-server` działa jako `1000:1001` |
+| dane etapu | `$NEXUS_PROJECT_DIR/environments/<production\|staging>/nexus-one/data/{postgres,update}` |
+| konto testowe (opcjonalnie) | `$NEXUS_SECRETS_DIR/nexus-one/<etap>-konto-testowe.env` (`NEXUS_ONE_TEST_ADRES`, `_EMAIL`, `_HASLO`, na stagingu `_BASIC_UZYTKOWNIK`, `_BASIC_HASLO`, na production `NEXUS_ONE_TEST_USLUGI=https://api.danaco-nexus.pl`) |
 
 ## 4. Usuwanie danych Sync i zdarzenia konta
 
-- Usuwanie danych Sync kont usuniętych w Nexusie (`POST 127.0.0.1:<port Sync>/wewnetrzne/konta/<sub>/usun`, [Natychmiastowe usunięcie konta Nexus One](../../../docs/adr/0070-immediate-account-erasure.md)): kontener Sync montuje
-  kopię sekretu `SYNC_SEKRET_PLIK` (`/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/sync-secret`, w stagingu `sync-sekret-test`; `root:nexus-one-sync` 0640, grupa `SYNC_SEKRET_GID` dołączana do kontenera).
+- Usuwanie danych Sync kont usuniętych w Nexusie (`POST 127.0.0.1:<port Sync>/wewnetrzne/konta/<sub>/usun`, [Natychmiastowe usunięcie konta Nexus One](../../../../docs/adr/nexus-one/0070-immediate-account-erasure.md)): kontener Sync montuje
+  kopię sekretu `SYNC_SEKRET_PLIK` (`$NEXUS_SECRETS_DIR/nexus-one/sync-secret`, w stagingu `sync-sekret-test`; `root:nexus-one-sync` 0640, grupa `SYNC_SEKRET_GID` dołączana do kontenera).
   Sekret jest czytany przy starcie: po `deploy/nexus-one/sekret-sync.sh rotuj` w repozytorium Nexusa `sudo systemctl restart danaco-nexus-one@<etap>`.
-- Zdarzenia konta Home (`POST 127.0.0.1:<port Sync>/wewnetrzne/zdarzenia-konta`, nagłówek `X-Nexus-Sekret`; usunięcie konta, dane ponad plan bezpłatny, [Natychmiastowe usunięcie konta Nexus One](../../../docs/adr/0070-immediate-account-erasure.md)
-  i [Wygaśnięcie płatności i dane Sync](../../../docs/adr/0071-lapse-of-payment-and-sync-data.md)) mają osobny sekret: kontener Sync montuje kopię pliku Home `sekrety/zdarzenia-sync` spod
+- Zdarzenia konta Home (`POST 127.0.0.1:<port Sync>/wewnetrzne/zdarzenia-konta`, nagłówek `X-Nexus-Sekret`; usunięcie konta, dane ponad plan bezpłatny, [Natychmiastowe usunięcie konta Nexus One](../../../../docs/adr/nexus-one/0070-immediate-account-erasure.md)
+  i [Wygaśnięcie płatności i dane Sync](../../../../docs/adr/nexus-one/0071-lapse-of-payment-and-sync-data.md)) mają osobny sekret: kontener Sync montuje kopię pliku Home `sekrety/zdarzenia-sync` spod
   `ZDARZENIA_KONTA_SEKRET_PLIK` (`…/nexus-one/zdarzenia-konta-sekret`, w stagingu `zdarzenia-konta-sekret-test`; ta sama grupa `SYNC_SEKRET_GID`, prawa 0640) i czyta go przy starcie jako
   `ZDARZENIA_KONTA_SEKRET_FILE`. Plik trzeba założyć przed pierwszym uruchomieniem stosu (`docker compose` nie ruszy bez niego), wartość ta sama co w Home; po rotacji `sudo systemctl restart danaco-nexus-one@<etap>`.
 
 ## 5. Wydanie przeglądarki: katalogi i skrypty
 
-Jedna ścieżka dla każdego pliku. Artefakty obu etapów leżą w jednym katalogu `/danaco-nexus/danaco-projects/danaco-nexus-1.0/releases/nexus-one/repo` (zmienna `NEXUS_ONE_REPO_DIR`), który `compose.yaml` montuje
+Jedna ścieżka dla każdego pliku. Artefakty obu etapów leżą w jednym katalogu `$NEXUS_PROJECT_DIR/releases/nexus-one/repo` (zmienna `NEXUS_ONE_REPO_DIR`), który `compose.yaml` montuje
 tylko do odczytu jako `/repo`; serwer aktualizacji wystawia go pod `<adres usług>/repo/` (pliki, zakresy bajtów, `HEAD`). Do wydania Linuksa ścieżki Linuksa (`dists`, `pool`, `rpm`, `linux`, `nexus-one.asc`, `nexus-one.repo`) zamyka serwer Caddy
-odpowiedzią 404, a pakiety zostają na dysku ([Repozytorium apt i dnf niedostępne publicznie do wydania Linuksa](../../../docs/adr/0078-package-repository-not-public.md)); `windows/` i `wydania.json` zostają dostępne. Katalog nie należy do wersji stosu. Katalog wydań Omaha jest osobny dla etapu: `<DATA_DIR>/update/releases.json`
+odpowiedzią 404, a pakiety zostają na dysku ([Repozytorium apt i dnf niedostępne publicznie do wydania Linuksa](../../../../docs/adr/nexus-one/0078-package-repository-not-public.md)); `windows/` i `wydania.json` zostają dostępne. Katalog nie należy do wersji stosu. Katalog wydań Omaha jest osobny dla etapu: `<DATA_DIR>/update/releases.json`
 (`RELEASES_FILE: /data/releases.json`), czyli `environments/staging|production/nexus-one/data/update/releases.json`. Nowe wydanie trafia najpierw do katalogu stagingu, po kontroli do katalogu production.
 
 | Plik | Co | Kto zapisuje |
@@ -128,8 +128,8 @@ adresy trafiają tam z kopią i sama strona nie ma adresów do zmiany; plików H
 Adresy publiczne (production): `https://api.danaco-nexus.pl/nexus-one2/update/repo/…`. Prefiks `/nexus-one2` zostaje: jest wkompilowany w wydane przeglądarki, a nazwa pliku instalatora go nie dotyczy, więc plik nie ma już członu „2”.
 
 Kolejność wydania (każdy krok wykonuje właściciel, żaden nie jest wykonywany w ramach prac nad kodem):
-Pierwsze wydanie to Windows x64 i Android ([Platformy i formaty pierwszego wydania](../../../docs/adr/0057-first-release-platforms.md)); kroki Linuksa (2 i pakowanie `package.sh`) zostają w skryptach i wykonuje się je dopiero z wydaniem Linuksa.
-1. Budowa i pakowanie: Windows `win-x64`: `przegladarka/scripts/package-windows.sh ../dist` (podpis Authenticode dodaje się sam, gdy certyfikat jest w katalogu sekretów; bez niego powstaje niepodpisany instalator i `NexusOneSetup.exe` z podpisem nośnikowym oznaczenia, [Windows bez podpisu Authenticode do czasu certyfikatu](../../../docs/adr/0080-windows-unsigned-release.md); `--require-signature` wymusza certyfikat); Android: `przegladarka/scripts/package-android.sh --require-signature android-arm64 ../dist` ([Pakowanie przeglądarki](../../../przegladarka/docs/packaging.md)). Dla Linuksa (później): `przegladarka/scripts/package.sh linux-x64 ../dist`.
+Pierwsze wydanie to Windows x64 i Android ([Platformy i formaty pierwszego wydania](../../../../docs/adr/nexus-one/0057-first-release-platforms.md)); kroki Linuksa (2 i pakowanie `package.sh`) zostają w skryptach i wykonuje się je dopiero z wydaniem Linuksa.
+1. Budowa i pakowanie: Windows `win-x64`: `przegladarka/scripts/package-windows.sh ../dist` (podpis Authenticode dodaje się sam, gdy certyfikat jest w katalogu sekretów; bez niego powstaje niepodpisany instalator i `NexusOneSetup.exe` z podpisem nośnikowym oznaczenia, [Windows bez podpisu Authenticode do czasu certyfikatu](../../../../docs/adr/nexus-one/0080-windows-unsigned-release.md); `--require-signature` wymusza certyfikat); Android: `przegladarka/scripts/package-android.sh --require-signature android-arm64 ../dist` ([Pakowanie przeglądarki](../../../../apps/nexus-one-browser/docs/packaging.md)). Dla Linuksa (później): `przegladarka/scripts/package.sh linux-x64 ../dist`.
 2. Linux (poza pierwszym wydaniem): `../publish-packages.sh ../../dist` (apt, dnf, archiwum, wpis w `wydania.json`). Repozytorium apt i dnf z wydaniami 1002 i 1003 leży w `repo/`, ale do wydania Linuksa nie jest dostępne publicznie (serwer Caddy odpowiada na nie 404); ten krok dopisuje nowe wydanie, a wydanie Linuksa wymaga zdjęcia reguły serwera Caddy.
 3. Windows na staging: `../publish-windows.sh staging ../../dist/windows`; sprawdzenie na maszynie Windows (instalacja `NexusOneSetup.exe`, potem aktualizacja poprzedniej wersji do nowej przez `updater --wake`, CUP).
 4. Android na staging: `../publish-android.sh staging ../../dist/android`; instalacja pliku APK z `https://test.danaco-nexus.pl/nexus-one2/update/repo/android/staging/…` na telefonie i logowanie. Plik AAB: `przegladarka/scripts/publish-play.sh` (ścieżka wewnętrzna, wersja robocza).
@@ -141,19 +141,19 @@ Wycofanie wydania Androida: usunięcie pliku APK z `repo/android/production/` (p
 
 Wycofanie wydania Windows: w katalogu etapu ustaw `"pulled": true` we wpisie (ponowna publikacja tej wersji zachowuje znacznik) i wyślij `SIGHUP` do `nexus-one-<staging|production>-update-server-1` (`publish-windows.sh` próbuje także dawnej nazwy `nexus-one-<etap>-update-server-1`).
 
-Jednorazowo klucz wydań CRX ([Automatyczne aktualizacje w Windows](../../../docs/adr/0050-windows-auto-update.md)):
-`openssl genrsa 4096 | openssl pkcs8 -topk8 -nocrypt -outform DER -out /etc/danaco/secrets/danaco-nexus-1.0/nexus-one/crx-wydania.der` (`root:danaco-official 0640`). Podpis Authenticode: certyfikat PKCS#12
+Jednorazowo klucz wydań CRX ([Automatyczne aktualizacje w Windows](../../../../docs/adr/nexus-one/0050-windows-auto-update.md)):
+`openssl genrsa 4096 | openssl pkcs8 -topk8 -nocrypt -outform DER -out $NEXUS_SECRETS_DIR/nexus-one/crx-wydania.der` (`root:danaco-official 0640`). Podpis Authenticode: certyfikat PKCS#12
 `authenticode.pfx` i plik hasła `authenticode-haslo` w tym samym katalogu sekretów (`root:danaco-official 0640`), opcjonalnie, gdy właściciel dostarczy certyfikat (wiersz „certyfikat Authenticode” w [Blokady](../../../BLOCKERS.md)).
 
 ## 6. Konta w Nexus Home
 
-Konta prowadzi wyłącznie Nexus Home; stos tylko je weryfikuje i pyta o dostęp ([Konta wyłącznie w Nexus Home](../../../docs/adr/0051-accounts-only-in-nexus-home.md)).
+Konta prowadzi wyłącznie Nexus Home; stos tylko je weryfikuje i pyta o dostęp ([Konta wyłącznie w Nexus Home](../../../../docs/adr/nexus-one/0051-accounts-only-in-nexus-home.md)).
 
 | Zmienna | Gdzie | Znaczenie |
 |---|---|---|
 | `NEXUS_HOME_ISSUER` | `<etap>.env` (dawniej `NEXUS_ISSUER`) | wystawca Home: `https://danaco-nexus.pl` (production), `https://test.danaco-nexus.pl` (staging) |
 | `NEXUS_HOME_API_URL` | `<etap>.env`, opcjonalnie | adres `/api/dostep/*`, gdy wystawca nie jest osiągalny z hosta; domyślnie wystawca |
-| `NEXUS_HOME_APP_KEY` | `/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/<etap>.env` (sekret, `nxa_…`) | klucz aplikacji Nexus One z `nexus-home-cli klucz-aplikacji nexus-one`; bez niego `docker compose` nie ruszy |
+| `NEXUS_HOME_APP_KEY` | `$NEXUS_SECRETS_DIR/nexus-one/<etap>.env` (sekret, `nxa_…`) | klucz aplikacji Nexus One z `nexus-home-cli klucz-aplikacji nexus-one`; bez niego `docker compose` nie ruszy |
 | `NEXUS_HOME_JWKS_URL`, `NEXUS_HOME_CLIENT_IDS` | nie ustawiane | domyślnie `<wystawca>/.well-known/jwks.json` i `nexus-one-desktop,nexus-one-android` |
 
 Usunięte z konfiguracji: `WEBAUTHN_RP_ID` (plik publiczny), `CSRF_SECRET` (plik sekretów; wiersz można zostawić, nic go nie czyta), poczta, portal i adresy usług plików i asystenta (zaszyte w compose).
@@ -161,9 +161,9 @@ Usunięte z konfiguracji: `WEBAUTHN_RP_ID` (plik publiczny), `CSRF_SECRET` (plik
 Kolejność wdrożenia etapu:
 1. Nexus Home działa na etapie, z `/.well-known/jwks.json`, `/oauth/*` i `/api/dostep/*` (pod adresem wystawcy).
 2. Konta przeniesione do Home z zachowaniem identyfikatorów (`przeniesienie_kont`), by `sub` zgadzał się z powiązaniami `external_identities` w bazie Sync.
-3. Klucz aplikacji `nexus-one` w Home; wiersz `NEXUS_HOME_APP_KEY=…` w `/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/<etap>.env` (`root:danaco-official 0640`).
+3. Klucz aplikacji `nexus-one` w Home; wiersz `NEXUS_HOME_APP_KEY=…` w `$NEXUS_SECRETS_DIR/nexus-one/<etap>.env` (`root:danaco-official 0640`).
 4. W `<etap>.env` zmiana `NEXUS_ISSUER` → `NEXUS_HOME_ISSUER`, usunięcie `WEBAUTHN_RP_ID`.
-5. Wersja z `main` (`zbuduj.sh nexus-one`, migracje bez zmian) wypchnięta na etap.
+5. Wersja z `main` (`build.sh nexus-one`, migracje bez zmian) wypchnięta na etap.
 6. Staging: test dymny z `nexus-staging-smoke.py`; dopiero potem production.
 
 Sesje Chromium kont niepowiązanych z Home kończą się przy najbliższym odświeżeniu (około 10 minut); osoba loguje się w przeglądarce kontem Home, a dane Sync wracają do niej przez powiązanie po potwierdzonym
@@ -171,7 +171,7 @@ adresie e-mail. Sync dostaje usunięcia kont od Home na `POST /wewnetrzne/konta/
 polecenie `nexus-home-cli usuwanie-sync`). Pełny przebieg na stagingu nie został sprawdzony na żywo.
 
 ## Sprzątanie
-Pliki `obrazy.env` i `obrazy.id` należą do wersji wydania, nie do repozytorium; stare wersje i obrazy usuwa `sprzataj.sh nexus-one --wykonaj` (kosz). Katalogu danych etapu (`postgres`, `update`) nie usuwa się bez polecenia
+Pliki `obrazy.env` i `obrazy.id` należą do wersji wydania, nie do repozytorium; stare wersje i obrazy usuwa `prune.sh nexus-one --wykonaj` (kosz). Katalogu danych etapu (`postgres`, `update`) nie usuwa się bez polecenia
 właściciela; kopii zapasowych nie ma ([Runbook usług](../../docs/runbook.md)).
 
 ---

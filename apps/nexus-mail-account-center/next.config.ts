@@ -8,7 +8,7 @@ import { BASE_PATH } from './src/base-path';
 const config: NextConfig = {
   // Container images build a self-contained server (`NEXT_OUTPUT=standalone`); `next start` otherwise.
   ...(process.env['NEXT_OUTPUT'] === 'standalone' ? { output: 'standalone' as const } : {}),
-  outputFileTracingRoot: fileURLToPath(new URL('../../', import.meta.url)),
+  outputFileTracingRoot: fileURLToPath(new URL('../../tests/nexus-mail-client/', import.meta.url)),
   basePath: BASE_PATH,
   poweredByHeader: false,
   reactStrictMode: true,

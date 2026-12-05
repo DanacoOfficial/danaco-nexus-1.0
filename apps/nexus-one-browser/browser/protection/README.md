@@ -12,7 +12,7 @@
 | **Data** | 2026-10-12 |
 
 ## Cel
-Lista zagrożeń pobierana z serwera aktualizacji raz na dobę oraz preferencje ochrony ([Ochrona przed niebezpiecznymi stronami z otwartych list zagrożeń](../../../docs/adr/0044-protection-open-threat-lists.md)).
+Lista zagrożeń pobierana z serwera aktualizacji raz na dobę oraz preferencje ochrony ([Ochrona przed niebezpiecznymi stronami z otwartych list zagrożeń](../../../../docs/adr/nexus-one/0044-protection-open-threat-lists.md)).
 
 ## Kto korzysta
 Warstwa interfejsu ochrony (`browser/ui/protection`) i strona ostrzeżenia.

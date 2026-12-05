@@ -4,7 +4,7 @@
 """Kontrola „ścieżki etapu”: etap nie wskazuje w zmiennych środowiska plików innego etapu.
 
 Przedsionek i produkcja stoją obok siebie w
-``/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/<etap>/nexus`` (układ etapu:
+``<NEXUS_PROJECT_DIR>/environments/<etap>/nexus`` (układ etapu:
 ``nexus.uklad``). Do pełnego oddzielenia przedsionek dzieli z produkcją wyłącznie gniazda bazy i Valkey
 w ``data/run`` produkcji. Każde inne wskazanie produkcji w zmiennych przedsionka — katalog danych,
 ``TMPDIR``, pamięć podręczna, plik klucza aplikacji Home, token chmury — znaczy, że test na przedsionku

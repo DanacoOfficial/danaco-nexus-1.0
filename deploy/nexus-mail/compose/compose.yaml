@@ -267,7 +267,7 @@ services:
     image: ${REGISTRY:-nexus-mail}/account-center:${TAG:-dev}
     environment:
       PORT: '13101'
-      # The application lives under its base path (`apps/account-center/src/base-path.ts`).
+      # The application lives under its base path (`apps/nexus-mail-account-center/src/base-path.ts`).
       PUBLIC_URL: https://konto.${DOMAIN}/ustawienia
       HOME_ISSUER: ${HOME_URL}
       HOME_ACCOUNT_URL: ${HOME_URL}/konto

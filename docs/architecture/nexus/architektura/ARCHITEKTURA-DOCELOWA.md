@@ -20,7 +20,7 @@
 | **Odbiorcy** | architekt · zespół warstwy serwerowej · administrator serwera · osoba decydująca o kosztach |
 | **Przeznaczenie** | Rozstrzyga, jak system ma być zbudowany, żeby dało się go utrzymywać, skalować i odtwarzać. Z tego dokumentu wynikają etapy [Roadmapy](ROADMAPA.md) i pozycje [Backlogu](BACKLOG.md). |
 | **Zakres** | Warstwy i granice, model wykonania zadań, trwałość, magazyn plików, tożsamość i uprawnienia, obserwowalność, strategia wdrożeń, zabezpieczenia, koszty i wybory technologiczne |
-| **Poza zakresem** | Kolejność prac — [Roadmapa](ROADMAPA.md); wycena zadań — [Backlog](BACKLOG.md); warstwa projektowa — [System projektowy](../../marka/design-system/DESIGN_SYSTEM.md) |
+| **Poza zakresem** | Kolejność prac — [Roadmapa](ROADMAPA.md); wycena zadań — [Backlog](BACKLOG.md); warstwa projektowa — [System projektowy](../../../../design/brand/nexus/design-system/DESIGN_SYSTEM.md) |
 | **Dokumenty powiązane** | [Roadmapa](ROADMAPA.md) · [Backlog](BACKLOG.md) · [README pakietu](README.md) |
 | **Źródła normatywne** | kod repozytorium; odsyłacze wskazują pliki, których dotyczy zmiana (numerów wierszy nie podajemy: starzeją się z każdym commitem) |
 | **Zasada nadrzędna** | Każda zmiana architektury ma nazwane ograniczenie, które usuwa. Bez takiego ograniczenia zmiana nie wchodzi do dokumentu. |
@@ -152,7 +152,7 @@ Zmiany względem stanu obecnego, wprost:
 
 | Element | Dziś | Docelowo |
 |---|---|---|
-| API | jeden proces (`/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/platforma/jednostki/szablony/danaco-nexus-api.service.szablon`) | pula replik, bezstanowa |
+| API | jeden proces (`platforma/jednostki/szablony/danaco-nexus-api.service.szablon`) | pula replik, bezstanowa |
 | Obliczenia mowy i osadzeń | w procesie API (`app.py`) | osobne procesy warstwy wykonania |
 | Zadania modułów twórczych | pamięć procesu API (`tworczy/zadania.py`) | tabela zadań + proces `media` |
 | Powiadomienia push | każda replika (`modules/push.py`) | jeden proces `notifier` z wyborem przez blokadę |
@@ -453,7 +453,7 @@ To dobry wybór i nie wymaga zmiany. Zmieniają się trzy rzeczy.
   z zakresów tego klucza (`api/zakresy.narzedzie_dozwolone`): klucz rozszerzenia nie ma w rozmowie poczty,
   kalendarza, stron ani przekaźnika `pc_*`.
 - **Integracja** — nowy rodzaj podmiotu dla automatyzacji korzystających z
-  `api.danaco-nexus.pl` (`/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/platforma/caddy/danaco-nexus-aplikacja.caddy`), z wąskim zakresem
+  `api.danaco-nexus.pl` (`platforma/caddy/danaco-nexus-aplikacja.caddy`), z wąskim zakresem
   i obowiązkowym audytem.
 
 ### 10.2 Autoryzacja
@@ -638,7 +638,7 @@ commit ──► kontrole jakości ──► budowa artefaktów ──► wydani
 
 Kontrole istnieją w repozytorium jako polecenia (`backend/pyproject.toml`,
 `frontend/package.json`, `extension/e2e/uruchom.sh`) i są spięte w jeden bieg przez
-`/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/wydania/zbuduj.sh`, który bez kompletu zielonych nie tworzy wydania. Automatycznego
+`deploy/server-release/build.sh`, który bez kompletu zielonych nie tworzy wydania. Automatycznego
 wyzwalania tego biegu nie będzie (decyzja właściciela: testy najwyżej raz w całym procesie, bez
 automatycznego uruchamiania) — kontrolę wywołuje człowiek przy wydaniu. Bieg może działać na tym samym serwerze — nie wymaga usługi
 zewnętrznej.
@@ -649,7 +649,7 @@ zewnętrznej.
 |---|---|
 | Migracja bazy | osobny krok przed wdrożeniem, zgodna wstecz |
 | API | wdrożenie kroczące replika po replice, z kontrolą gotowości |
-| Proces roboczy | `SIGTERM`, dokończenie bieżących przebiegów, start nowej wersji — mechanizm już jest (`worker.py`, `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/platforma/jednostki/szablony/danaco-nexus-worker.service.szablon`) |
+| Proces roboczy | `SIGTERM`, dokończenie bieżących przebiegów, start nowej wersji — mechanizm już jest (`worker.py`, `platforma/jednostki/szablony/danaco-nexus-worker.service.szablon`) |
 | Interfejs | zasoby z sumą w nazwie są niezmienne (`app.py`, `app.py`); powiadomienie o nowej wersji obsługuje klient (`frontend/src/pwa.ts`) |
 | Klienci | wersja minimalna sprawdzana po stronie serwera — wzorzec istnieje dla rozszerzenia (`config.py`, `modules/rozszerzenie.py`); do rozszerzenia na Desktop i Android |
 | Wycofanie | poprzednia wersja pozostaje na dysku; wycofanie to przełączenie dowiązania i restart |
@@ -702,7 +702,7 @@ Skutki uboczne skalowania, które trzeba przewidzieć:
 | Uwierzytelnianie klientów | klucze urządzeń z zakresem i terminem | wspólny klucz, klucz bezterminowy | dziś klucz jest bezterminowy i pełnozakresowy (`db.py`) |
 | Wielodostępność | konta i plany prowadzi Nexus Home; Nexus rozdziela dane kont | własny system kont i planów w Nexusie | konto powstaje w Home przy rejestracji; Nexus tylko izoluje dane i audytuje działania |
 | Klucz obiektu w magazynie | ścieżka z bazy (`storage_path`, `xx/<uuid>.<rozszerzenie>`) w obu implementacjach | osobny identyfikator obiektu, zmiana kolumny | przełączenie dysk ↔ S3 jest konfiguracją, a migracja plików nie dotyka rekordów |
-| Poświadczenia S3 | plik z kluczem (`ACCESS_KEY_ID=`, `SECRET_ACCESS_KEY=`, prawa 0600) wskazany `NEXUS_S3_CREDENTIALS_FILE` | zmienne środowiska, klucz w pliku konfiguracji | sekrety nie trafiają do środowiska procesów ani do logów; usługi czytają plik z `/etc/danaco/secrets` |
+| Poświadczenia S3 | plik z kluczem (`ACCESS_KEY_ID=`, `SECRET_ACCESS_KEY=`, prawa 0600) wskazany `NEXUS_S3_CREDENTIALS_FILE` | zmienne środowiska, klucz w pliku konfiguracji | sekrety nie trafiają do środowiska procesów ani do logów; usługi czytają plik z `$NEXUS_SECRETS_DIR` |
 | Pliki dla narzędzi z magazynu obiektowego | pobranie kopii do katalogu roboczego (`FileStorage.fetch`), sprzątanie razem z katalogiem | montowanie kubełka jako systemu plików | narzędzia zostają bez zmian (`FileRef.path`), a magazyn dyskowy oddaje sam plik bez kopiowania |
 | Kolejność w kolejce | „wirtualny wiek” = czas utworzenia − priorytet × waga (`kolejka_waga_priorytetu_s`) | ścisły priorytet; osobne kolejki | zadanie głosowe wyprzedza badanie, a badanie nie głodnieje; jedno zapytanie `SKIP LOCKED` bez zmiany modelu kolejki |
 | Ponowienia zadań | tylko błąd przejściowy (przeciążenie usługi, sieć, start CLI), z opóźnieniem podwajanym i wznowieniem tej samej sesji CLI; po wyczerpaniu `runs.martwe_at` | ponawianie każdego błędu; nowy status „martwe” | błąd modelu lub zlecenia ponowiony dałby ten sam wynik i kolejny koszt; osobny status zepsułby zdarzenia końcowe i klientów (`failed` zostaje) |

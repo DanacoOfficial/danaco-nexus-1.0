@@ -22,7 +22,7 @@
 | **Przeznaczenie** | Zachowuje pierwotne decyzje projektowe usługi plików Nexus One: szyfrowanie segmentowe, wznawialne wysyłanie, skanowanie antywirusowe. |
 | **Zakres** | pierwotne decyzje o szyfrowaniu, wysyłaniu i skanowaniu plików |
 | **Poza zakresem** | obecna obsługa plików — [Jedno konto z Danaco Nexus i usługi w domenie danaco-nexus.pl](0041-single-account-with-danaco-nexus.md) i [Zapis pobranych plików do Nexus Cloud](0032-save-downloads-to-cloud.md) |
-| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
 | **Dokumenty powiązane** | [Jedno konto z Danaco Nexus i usługi w domenie danaco-nexus.pl](0041-single-account-with-danaco-nexus.md) · [Zapis pobranych plików do Nexus Cloud](0032-save-downloads-to-cloud.md) |
 | **Źródła normatywne** | historia gałęzi repozytorium (usługa `chmura/` usunięta 2026-10-11) |
 | **Zasada nadrzędna** | Pliki użytkownika przechowuje i skanuje usługa plików Nexusa; Nexus One nie ma własnego magazynu plików. |

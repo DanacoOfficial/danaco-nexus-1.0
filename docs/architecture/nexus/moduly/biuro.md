@@ -64,7 +64,7 @@ Konto zapisuje administrator (hasło czytane bez echa, plik 600 tylko dla `danac
 
 ```bash
 sudo -u danaco-nexus deploy/zapisz-poczte.sh      # zapis produkcja/dane/poczta.json + test logowania IMAP i SMTP
-sudo -u danaco-nexus /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/current/.venv/bin/python -m nexus.mail sprawdz   # ponowny test
+sudo -u danaco-nexus $NEXUS_PROJECT_DIR/environments/production/nexus/current/.venv/bin/python -m nexus.mail sprawdz   # ponowny test
 ```
 
 Format pliku (`NEXUS_POCZTA_CONFIG_FILE`, domyślnie `poczta.json` w katalogu danych):
@@ -121,7 +121,7 @@ Zależności Pythona: `icalendar`, `segno`. Tabelę `biuro_oczekujace` zakłada 
 cd backend
 python -m pytest tests/test_biuro_cloud.py tests/test_biuro_poczta.py tests/test_biuro_kalendarz.py
 # z prawdziwym Nextcloud (na serwerze, jako danaco-nexus):
-NEXUS_TEST_CHMURA_TOKEN_FILE=/etc/danaco/secrets/danaco-nexus-1.0/nexus/production/cloud-token python -m pytest tests/test_biuro_*.py
+NEXUS_TEST_CHMURA_TOKEN_FILE=$NEXUS_SECRETS_DIR/nexus/production/cloud-token python -m pytest tests/test_biuro_*.py
 cd ../frontend && npx vitest run src/__tests__/biuro.test.tsx
 ```
 

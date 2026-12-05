@@ -1,4 +1,4 @@
-# system-projektowy/packages/react/test — Testy komponentów React
+# system-projektowy/packages/nexus-one-design-system-react/test — Testy komponentów React
 
 |               |                                                                                                                                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -32,7 +32,7 @@ Testy nie zostawiają plików.
 
 ---
 
-_Koniec dokumentu. system-projektowy/packages/react/test — Testy komponentów React — Nawigacja, wersja 1.0, 2026-10-12._
+_Koniec dokumentu. system-projektowy/packages/nexus-one-design-system-react/test — Testy komponentów React — Nawigacja, wersja 1.0, 2026-10-12._
 
 ---
 

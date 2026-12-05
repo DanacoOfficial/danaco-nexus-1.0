@@ -1,4 +1,4 @@
-# system-projektowy/packages/styles/test — Testy stylów
+# system-projektowy/packages/nexus-one-design-system-styles/test — Testy stylów
 
 |               |                                                                                                                                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -33,7 +33,7 @@ Testy nie zostawiają plików.
 
 ---
 
-_Koniec dokumentu. system-projektowy/packages/styles/test — Testy stylów — Nawigacja, wersja 1.0, 2026-10-12._
+_Koniec dokumentu. system-projektowy/packages/nexus-one-design-system-styles/test — Testy stylów — Nawigacja, wersja 1.0, 2026-10-12._
 
 ---
 

@@ -20,9 +20,9 @@
 | **Odbiorcy** | deweloper · zespoły Nexus Home i Nexus One |
 | **Przeznaczenie** | Opisuje trasy wewnętrzne serwera Sync, które woła Nexus Home przez pętlę zwrotną ze współdzielonymi sekretami |
 | **Zakres** | usunięcie danych konta usuniętego w Home, widok i czyszczenie danych Sync w panelu konta, odbiornik zdarzeń konta Home |
-| **Poza zakresem** | zdarzenia konta w pełnym brzmieniu — [Umowa kont Nexus Home](../konta/README.md); wylogowanie jednokrotne — odbiorcą jest konto Nexus One, opis w umowie kont |
+| **Poza zakresem** | zdarzenia konta w pełnym brzmieniu — [Umowa kont Nexus Home](../accounts/README.md); wylogowanie jednokrotne — odbiorcą jest konto Nexus One, opis w umowie kont |
 | **Dokument nadrzędny** | [Umowy między aplikacjami](../README.md) |
-| **Dokumenty powiązane** | [Umowa kont Nexus Home](../konta/README.md) · [Umowa rodzin i organizacji](../rodzina-firma/README.md) |
+| **Dokumenty powiązane** | [Umowa kont Nexus Home](../accounts/README.md) · [Umowa rodzin i organizacji](../family-organization/README.md) |
 | **Źródła normatywne** | `umowy/sync/openapi.yaml` · `umowy/sync/testy/` · `nexus_accounts/sync_deletion.py` · `nexus_accounts/app_events.py` · `sync/apps/api/src/sync/internal.controller.ts` |
 | **Zasada nadrzędna** | Pola `x-stan`, `x-potwierdzenia` i `x-limit-czasu-s` przy operacjach są wiążące dla klienta |
 

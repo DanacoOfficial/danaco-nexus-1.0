@@ -21,6 +21,7 @@ from typing import Any
 
 import pytest
 import pytest_asyncio
+from product_root import product_root
 from sqlalchemy import select, update
 
 from nexus.config import Settings
@@ -32,7 +33,7 @@ from nexus.portal.korespondencja import BladSzablonu, Wiadomosc
 from nexus.portal.ustawienia import PortalSettings, portal_settings
 
 BACKEND = Path(__file__).resolve().parent.parent
-KORZEN = BACKEND.parent
+KORZEN = product_root()
 NBSP = formaty.NBSP
 POTWIERDZENIE = "kontakt-potwierdzenie"
 ZMIENNE_PORTALU = (

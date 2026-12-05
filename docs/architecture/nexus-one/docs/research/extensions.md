@@ -20,9 +20,9 @@
 | **Odbiorcy** | deweloper |
 | **Przeznaczenie** | Zbiera elementy systemu rozszerzeń Chromium i wnioski dla Nexus One. |
 | **Zakres** | rejestr, usługa, manifest, service workery, blokowanie treści, instalacja ze sklepu, adresy sklepu, zasady |
-| **Poza zakresem** | decyzja o rozszerzeniach — [Rozszerzenia Manifest V3 z Chrome Web Store](../adr/0008-extensions-mv3-cws.md) |
+| **Poza zakresem** | decyzja o rozszerzeniach — [Rozszerzenia Manifest V3 z Chrome Web Store](../../../../adr/nexus-one/0008-extensions-mv3-cws.md) |
 | **Dokument nadrzędny** | [Badania kodu Chromium](README.md) |
-| **Dokumenty powiązane** | [Rozszerzenia Manifest V3 z Chrome Web Store](../adr/0008-extensions-mv3-cws.md) · [Zasady i preferencje](prefs-and-policy.md) |
+| **Dokumenty powiązane** | [Rozszerzenia Manifest V3 z Chrome Web Store](../../../../adr/nexus-one/0008-extensions-mv3-cws.md) · [Zasady i preferencje](prefs-and-policy.md) |
 | **Źródła normatywne** | drzewo Chromium 157.0.8103.78 (`extensions/`, `chrome/browser/extensions/`; ścieżki sprawdzone 2026-11-15, opis mechanizmów z badania wersji 154.0.8037.57) |
 | **Zasada nadrzędna** | System rozszerzeń Chromium pozostaje bez zmian funkcjonalnych. |
 
@@ -53,7 +53,7 @@
 ## 2. Wnioski dla Nexus
 
 - Rozszerzenia działają na profil natywnie, więc zmian nie ma.
-- Sklep pozostaje ([Rozszerzenia Manifest V3 z Chrome Web Store](../adr/0008-extensions-mv3-cws.md)); w budowie bez kluczy Google instalacja ze sklepu działa, bo nie wymaga klucza API.
+- Sklep pozostaje ([Rozszerzenia Manifest V3 z Chrome Web Store](../../../../adr/nexus-one/0008-extensions-mv3-cws.md)); w budowie bez kluczy Google instalacja ze sklepu działa, bo nie wymaga klucza API.
 - Test przeglądarkowy instaluje rozszerzenie Manifest V3 przez `webstorePrivate` i sprawdza service worker.
 
 ---

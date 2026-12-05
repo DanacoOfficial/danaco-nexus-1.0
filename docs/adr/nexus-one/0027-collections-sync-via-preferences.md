@@ -22,7 +22,7 @@
 | **Przeznaczenie** | Ustala, że kolekcje i przestrzenie robocze synchronizują się jako preferencje profilu typu PREFERENCES, bez zmian serwera Sync. |
 | **Zakres** | wybór mechanizmu, identyfikatory preferencji, czułość i zachowanie przy scalaniu |
 | **Poza zakresem** | pierwotne własne typy Sync — [Własne typy synchronizacji](0013-custom-sync-types.md); szyfrowanie — [Szyfrowanie end-to-end w Sync](0021-sync-end-to-end-passphrase.md) |
-| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
 | **Dokumenty powiązane** | [Własne typy synchronizacji](0013-custom-sync-types.md) · [Szyfrowanie end-to-end w Sync](0021-sync-end-to-end-passphrase.md) · [Budowa stron WebUI i panel boczny](0026-webui-build-and-side-panel.md) |
 | **Źródła normatywne** | `przegladarka/patches/070-sync-prefs.patch` · `przegladarka/browser/collections/collections_store.cc` · `przegladarka/browser/workspaces/workspaces_store.cc` |
 | **Zasada nadrzędna** | Kolekcje i przestrzenie robocze są preferencjami `nexus.collections` i `nexus.workspaces`; konflikt rozstrzyga ostatni zapis. |

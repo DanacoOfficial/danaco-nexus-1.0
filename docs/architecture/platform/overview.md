@@ -11,12 +11,12 @@
 | **Data** | 2026-11-15 |
 | **Odbiorcy** | Danaco Official · konto `danaco-official` · sesje Danaco Agent pracujące w projekcie |
 | **Zakres** | aplikacje Nexus 1.0, adresy, konta, repozytoria, układ katalogów projektu, wydania, platforma serwera |
-| **Poza zakresem** | szczegóły aplikacji (dokumenty w repozytoriach aplikacji); spis wszystkich dokumentów: `/danaco-nexus/danaco-projects/danaco-nexus-1.0/docs/README.md` |
+| **Poza zakresem** | szczegóły aplikacji (dokumenty w repozytoriach aplikacji); spis wszystkich dokumentów: `$NEXUS_PROJECT_DIR/docs/README.md` |
 
 Opis całości: z jakich aplikacji składa się Nexus 1.0, gdzie działają, jak się ze sobą łączą i jak się je wydaje.
 Szczegóły każdej aplikacji są w jej katalogu (`README.md` i `dokumentacja/`, w Nexus One `docs/`). Ścieżki w tekście są
-bezwzględne; skróty: `$PROJ` = `/danaco-nexus/danaco-projects/danaco-nexus-1.0`, `$MONO` =
-`/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository`.
+bezwzględne; skróty: `$PROJ` = `$NEXUS_PROJECT_DIR`, `$MONO` =
+`<korzeń repozytorium>`.
 
 ## Spis treści
 
@@ -33,7 +33,7 @@ bezwzględne; skróty: `$PROJ` = `/danaco-nexus/danaco-projects/danaco-nexus-1.0
 | Aplikacja (element wydania) | Co robi | Adres publiczny | Zaplecze na serwerze |
 |---|---|---|---|
 | Nexus Home (`nexus-home`) | strona marki `danaco-nexus.pl` (decyzja 41), prezentacja produktów, zakładanie konta (adres `@nexus.mail.pl` i wybór planu, decyzja 33), dostawca OIDC dla wszystkich aplikacji, plany, płatności (Stripe), kredyty | `danaco-nexus.pl` (`www.` → 301) | `danaco-nexus-home.service` 127.0.0.1:8920, staging `danaco-nexus-home-staging.service` 127.0.0.1:8921 |
-| Program kont (`nexus-accounts`) | baza i zarządzanie kontami klientów Nexus Home, logowanie, sesje, drugi składnik, OIDC, SSO i SAML jako osobny program (decyzje D4, D5 planu wykonawczego); w przygotowaniu (pakiet P1) | trasy kont pod `danaco-nexus.pl` (blok tras w `$MONO/platforma/caddy/danaco-nexus-home.caddy`) | konto systemowe `danaco-nexus-auth` (UID 1070); planowane `danaco-nexus-accounts.service` 127.0.0.1:8922 i `danaco-nexus-accounts-staging.service` 127.0.0.1:8923, sekrety `/etc/danaco/secrets/danaco-nexus-1.0/nexus-accounts/<etap>/`; katalogi `releases/nexus-accounts` i `environments/<etap>/nexus-accounts` powstają przy pierwszym wydaniu |
+| Program kont (`nexus-accounts`) | baza i zarządzanie kontami klientów Nexus Home, logowanie, sesje, drugi składnik, OIDC, SSO i SAML jako osobny program (decyzje D4, D5 planu wykonawczego); w przygotowaniu (pakiet P1) | trasy kont pod `danaco-nexus.pl` (blok tras w `$MONO/platforma/caddy/danaco-nexus-home.caddy`) | konto systemowe `danaco-nexus-auth` (UID 1070); planowane `danaco-nexus-accounts.service` 127.0.0.1:8922 i `danaco-nexus-accounts-staging.service` 127.0.0.1:8923, sekrety `$NEXUS_SECRETS_DIR/nexus-accounts/<etap>/`; katalogi `releases/nexus-accounts` i `environments/<etap>/nexus-accounts` powstają przy pierwszym wydaniu |
 | Nexus (`nexus`) | aplikacja z agentem AI: czat, moduły, pliki, poczta, Kod, chmura | `app.danaco-nexus.pl`, API `api.danaco-nexus.pl` | `danaco-nexus-api.service` 127.0.0.1:8930, `danaco-nexus-worker.service`; staging `danaco-nexus-staging.service` 127.0.0.1:8950 |
 | Witryna Nexusa | strona produktu Nexus, część aplikacji Nexus (`nexus/frontend/src/landing`, portal), wydawana razem z Nexusem | `nexus.danaco-nexus.pl` | `danaco-nexus-api.service` 127.0.0.1:8930 |
 | Nexus One (`nexus-one`) | przeglądarka (Chromium) z kontem, Sync i aktualizacjami; Windows x64 i Android w 1.0, macOS po 1.0 (D9) | `one.danaco-nexus.pl` (302 na prezentację w Nexus Home); usługi pod `api.danaco-nexus.pl/nexus-one2/…` | stos Docker etapu (konto/Gaia, Sync, serwer aktualizacji), `danaco-nexus-one@<etap>.service` |
@@ -42,7 +42,7 @@ bezwzględne; skróty: `$PROJ` = `/danaco-nexus/danaco-projects/danaco-nexus-1.0
 | Serwer poczty | Stalwart dla `danaco-nexus.pl` i `nexus.mail.pl` (IMAP, SMTP); poza wydaniami Nexus 1.0 | `mail.danaco-nexus.pl` (MX), `nexus.mail.pl` | `danaco-mail-server.service` |
 
 Staging (test przed produkcją, za hasłem): `test.` (Nexus Home), `test-app.` (Nexus), `test-nexus.` (witryna),
-`test-one.` (Nexus One), `test-poczta.` (Nexus Mail). Testy end-to-end stagingu: `wydania/e2e.sh staging`
+`test-one.` (Nexus One), `test-poczta.` (Nexus Mail). Testy end-to-end stagingu: `deploy/server-release/e2e.sh staging`
 (opis: `$MONO/testy-e2e/README.md`).
 
 Adresy usług Nexus One `…/nexus-one2/…` są wkompilowane w wydaną przeglądarkę i zostają bez zmian, choć po stronie
@@ -90,7 +90,7 @@ Zasady:
 ## 4. Układ katalogów projektu
 
 ```text
-/danaco-nexus/danaco-projects/danaco-nexus-1.0/
+$NEXUS_PROJECT_DIR/
 ├── repository/                    repozytorium (monorepo): nexus/, nexus-home/, nexus-mail/, nexus-one/
 ├── worktrees/<repozytorium>/<gałąź>/   drzewa robocze gałęzi w toku
 ├── releases/<element>/            wersje (tylko do odczytu) i rollback/ (punkty przywracania 1…20 i bazowy)
@@ -103,35 +103,35 @@ Zasady:
 ```
 
 Elementy wydań: `nexus`, `nexus-home`, `nexus-mail`, `nexus-one`; `nexus-accounts` dochodzi przy pierwszym
-wydaniu programu kont. Sekrety etapów: `/etc/danaco/secrets/danaco-nexus-1.0/<element>/{staging,production}`.
-Dzienniki: `/danaco-nexus/danaco-services/logs/danaco-nexus-1.0/<element>/{build,staging,production}` (dzienniki
+wydaniu programu kont. Sekrety etapów: `$NEXUS_SECRETS_DIR/<element>/{staging,production}`.
+Dzienniki: `$NEXUS_SERVICES_DIR/logs/danaco-nexus-1.0/<element>/{build,staging,production}` (dzienniki
 serwera Caddy w podkatalogach `caddy/`). Źródła Chromium są programem serwera
-(`/danaco-nexus/danaco-programs/code/chromium`), drzewo budowy przeglądarki — w `$PROJ/build/`.
+(`$NEXUS_PROGRAMS_DIR/code/chromium`), drzewo budowy przeglądarki — w `$PROJ/build/`.
 
 ## 5. Wydania
 
 Wspólne skrypty w `$MONO/wydania/` (opis: `$MONO/wydania/README.md`), konfiguracja elementu w
 `$MONO/wydania/<element>.conf`:
 
-1. `wydania/zbuduj.sh <element>` — czysta kopia `origin/main`, pełna kontrola (testy aplikacji, umowy), wersja
+1. `deploy/server-release/build.sh <element>` — czysta kopia `origin/main`, pełna kontrola (testy aplikacji, umowy), wersja
    w `releases/<element>/`.
-2. `wydania/wypchnij.sh <element> staging` — wersja na staging i test dymny z logowaniem; `wydania/e2e.sh staging`
-   — testy end-to-end; `wydania/wypchnij.sh <element> production` — to, co stoi na stagingu.
-3. `wydania/cofnij.sh <element> N` — powrót produkcji do punktu przywracania N bez budowania.
+2. `deploy/server-release/promote.sh <element> staging` — wersja na staging i test dymny z logowaniem; `deploy/server-release/e2e.sh staging`
+   — testy end-to-end; `deploy/server-release/promote.sh <element> production` — to, co stoi na stagingu.
+3. `deploy/server-release/rollback.sh <element> N` — powrót produkcji do punktu przywracania N bez budowania.
 
 ## 6. Platforma serwera
 
 `$MONO/platforma/` jest źródłem wszystkiego, co dotyczy usług Nexus (D7): rekordy DNS (`domeny/`), konfiguracje
 Caddy domen Nexus (`caddy/`), szablony jednostek systemd (`jednostki/`), kontrole serwera i powiadomienia
 (`kontrole/`). Pliki na serwerze wdraża `danaco-config-deploy` z repozytorium konfiguracji
-`/danaco-nexus/danaco-config`; stan włączenia jednostek prowadzi
-`/danaco-nexus/danaco-config/danaco-server-config/systemd/nexus/enabled.tsv`.
+`konfiguracja serwera`; stan włączenia jednostek prowadzi
+`konfiguracja serwera`.
 
 ## 7. Kryteria odbioru
 
 | Warunek | Sprawdzenie |
 |---|---|
-| Ścieżki z rozdz. 4 istnieją | `ls -d /danaco-nexus/danaco-projects/danaco-nexus-1.0/{repository/nexus-home,worktrees,releases,environments/staging,environments/production,build,materials,docs/project}` — kod 0 |
-| Nexus nie ma repozytorium wewnętrznego | `test -d /danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/nexus && test ! -e /danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/nexus/.git` — kod 0 |
-| Brak repozytoriów wewnętrznych | `test ! -e /danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/internal-repositories` — kod 0 |
+| Ścieżki z rozdz. 4 istnieją | `ls -d $NEXUS_PROJECT_DIR/{repository/nexus-home,worktrees,releases,environments/staging,environments/production,build,materials,docs/project}` — kod 0 |
+| Nexus nie ma repozytorium wewnętrznego | `test -d nexus && test ! -e nexus/.git` — kod 0 |
+| Brak repozytoriów wewnętrznych | `test ! -e internal-repositories` — kod 0 |
 | Odnośniki względne dokumentu wskazują istniejące pliki | dla każdego wyniku `rg -o '\]\(([^)#]+)' --replace '$1' dokumentacja/README.md` — `test -e dokumentacja/<odnośnik>` kod 0 |

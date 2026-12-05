@@ -9,7 +9,7 @@
 # Compose project nexus-mail-<staging|production>: compose.yaml with compose.host.yaml and the stage overlay
 # (production: compose.host-mail.yaml — the host mail server; staging: compose.host-staging.yaml — its own).
 # Public settings: <stage>.env next to this file; secrets and data: SECRETS_DIR and DATA_DIR of that file;
-# image tags of the release: obrazy.env, written by the release build (repozytorium/wydania/zbuduj.sh
+# image tags of the release: obrazy.env, written by the release build (deploy/server-release/build.sh
 # nexus-mail). A working tree has no obrazy.env, so the stack never runs from unreleased files.
 # PLATFORM_OWNERS (sub of Nexus Home accounts) comes from SECRETS_DIR/platform-owners.env.
 # `up` as root first runs uprawnienia-sekretow.sh (owner, mode and ACL of the secret files and of the credentials
@@ -41,7 +41,7 @@ case "$stage" in
 esac
 action="${2:-}"
 if [ ! -f "$here/obrazy.env" ]; then
-  echo "$here/obrazy.env is missing: the stack runs only from a release (repozytorium/wydania/zbuduj.sh nexus-mail)" >&2
+  echo "$here/obrazy.env is missing: the stack runs only from a release (deploy/server-release/build.sh nexus-mail)" >&2
   exit 1
 fi
 # Public settings: staging.env or production.env; releases built before the rename carry <przedsionek|produkcja>.env.

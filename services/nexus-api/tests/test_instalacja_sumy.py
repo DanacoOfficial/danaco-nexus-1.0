@@ -10,9 +10,10 @@ z decyzji właściciela (04.10.2026): wydawca podmienia plik wydania pod tym sam
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
-INSTALACJA = Path(__file__).resolve().parents[2] / "deploy" / "instalacja.sh"
+from product_root import product_root
+
+INSTALACJA = product_root() / "deploy" / "instalacja.sh"
 
 
 def _krok(tresc: str, nazwa: str) -> str:

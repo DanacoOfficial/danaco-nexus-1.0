@@ -481,10 +481,10 @@ z tabelami kont (`nexus-cli tabele-kont --usun`).
 
 ## 7. Baza `nexus_one_sync`
 
-W klastrze PostgreSQL Nexusa (port 5433, gniazdo `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/data/run`, tylko gniazdo
+W klastrze PostgreSQL Nexusa (port 5433, gniazdo `$NEXUS_PROJECT_DIR/environments/production/nexus/data/run`, tylko gniazdo
 uniksowe): baza `nexus_one_sync` należąca do roli `nexus_one_sync` (LOGIN, bez uprawnień administracyjnych, hasło
 scram-sha-256). Pozostałe role klastra nie mają do niej dostępu, a rola `nexus_one_sync` — do innych baz.
-Dane połączenia dla zespołu Nexus One: `/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/sync-db.env` (`root:root`, 0640;
+Dane połączenia dla zespołu Nexus One: `$NEXUS_SECRETS_DIR/nexus-one/sync-db.env` (`root:root`, 0640;
 `EnvironmentFile=` w jednostce systemd). Katalog gniazda ma prawa 0750 `danaco-nexus:danaco-nexus`, więc proces
 Sync musi mieć grupę `danaco-nexus`. Skrypt: `deploy/postgres/rola-nexus-one-sync.sql`; wpis w
 `deploy/postgres/pg_hba.conf.szablon` (`local nexus_one_sync nexus_one_sync scram-sha-256`).

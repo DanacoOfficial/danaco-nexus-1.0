@@ -2,7 +2,7 @@
 /* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
 /* https://github.com/DanacoOfficial | support@danaco-group.pl */
 @font-face { font-family: Figtree; src: url(../kroje/figtree.woff2) format("woff2"); font-weight: 500 800; font-display: swap; }
-@font-face { font-family: Inter; src: url(../kroje/inter.woff2) format("woff2"); font-weight: 400 600; font-display: swap; }
+@font-face { font-family: Inter; src: url(../../nexus-desktop/assets/kroje/inter.woff2) format("woff2"); font-weight: 400 600; font-display: swap; }
 
 :root {
   color-scheme: light;

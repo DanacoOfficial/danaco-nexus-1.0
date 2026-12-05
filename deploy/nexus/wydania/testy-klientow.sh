@@ -9,11 +9,11 @@
 # W każdym katalogu: zależności z blokady, `npm run --if-present typecheck` (rozszerzenie:
 # tsc --noEmit) i `npm test`. Pełne wyjście idzie na standardowe wyjście, a podsumowanie
 # (przypadki, zaliczone, pominięte, niezaliczone) i ostrzeżenia na standardowe wyjście błędów:
-# zbuduj.sh kieruje pierwsze do dziennika wydania, drugie do dziennika i na ekran. Kod ≠ 0,
+# build.sh kieruje pierwsze do dziennika wydania, drugie do dziennika i na ekran. Kod ≠ 0,
 # gdy zawiódł którykolwiek krok, testy nie wykonały ani jednego przypadku albo node_modules
 # rozjechały się z package-lock.json.
 #
-# Zależności: katalog bez node_modules (kopia z kopia-budowy.sh, świeże drzewo) dostaje
+# Zależności: katalog bez node_modules (kopia z build-copy.sh, świeże drzewo) dostaje
 # `npm ci` — nikomu nic nie zabiera. Istniejących node_modules (drzewo wspólne) skrypt nie
 # przeinstalowuje, bo `npm ci` usunąłby je komuś, kto akurat buduje rozszerzenie albo pulpit;
 # sprawdza tylko dryf (narzedzia/kontrola/dryf-node-modules.mjs) i przy rozjeździe odmawia.

@@ -12,7 +12,7 @@
 | **Data** | 2026-10-12 |
 
 ## Cel
-Magazyn kolekcji stron w preferencjach profilu, synchronizowany przez typ preferencji ([Synchronizacja kolekcji przez typ PREFERENCES](../../../docs/adr/0027-collections-sync-via-preferences.md)).
+Magazyn kolekcji stron w preferencjach profilu, synchronizowany przez typ preferencji ([Synchronizacja kolekcji przez typ PREFERENCES](../../../../docs/adr/nexus-one/0027-collections-sync-via-preferences.md)).
 
 ## Kto korzysta
 Most `NexusBridgeHandler` i panel kolekcji.

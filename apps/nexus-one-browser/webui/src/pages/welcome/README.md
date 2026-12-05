@@ -13,7 +13,7 @@
 
 ## Cel
 
-Strona pierwszego uruchomienia: konto Nexus (zakładanie konta w Nexus Home) i wybór rodzaju profilu ([Strona powitalna i wybór rodzaju profilu](../../../../../docs/adr/0031-welcome-page.md)).
+Strona pierwszego uruchomienia: konto Nexus (zakładanie konta w Nexus Home) i wybór rodzaju profilu ([Strona powitalna i wybór rodzaju profilu](../../../../../../docs/adr/nexus-one/0031-welcome-page.md)).
 
 ## Kto korzysta
 

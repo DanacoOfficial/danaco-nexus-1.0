@@ -9,7 +9,7 @@ Biblioteka adapterów poczty innych dostawców (IMAP/SMTP, Gmail API, Microsoft 
 
 ## Kto korzysta
 
-`apps/control-plane` (moduł `external-accounts`) oraz testy kontraktowe.
+`services/nexus-mail-control-plane` (moduł `external-accounts`) oraz testy kontraktowe.
 
 ## Wykaz
 

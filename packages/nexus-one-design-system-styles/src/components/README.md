@@ -1,4 +1,4 @@
-# system-projektowy/packages/styles/src/components — Reguły CSS komponentów
+# system-projektowy/packages/nexus-one-design-system-styles/src/components — Reguły CSS komponentów
 
 |               |                                                                                                                                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -13,7 +13,7 @@
 
 ## Cel
 
-Reguły CSS komponentów pogrupowane według rodzaju; używają wyłącznie ról tokenów ([Komponenty](../../../../docs/design-system/components.md)).
+Reguły CSS komponentów pogrupowane według rodzaju; używają wyłącznie ról tokenów ([Komponenty](../../../../docs/architecture/nexus-one/design-system/design-system/components.md)).
 
 ## Kto korzysta
 
@@ -39,7 +39,7 @@ Katalog nie zawiera plików tymczasowych.
 
 ---
 
-_Koniec dokumentu. system-projektowy/packages/styles/src/components — Reguły CSS komponentów — Nawigacja, wersja 1.0, 2026-10-12._
+_Koniec dokumentu. system-projektowy/packages/nexus-one-design-system-styles/src/components — Reguły CSS komponentów — Nawigacja, wersja 1.0, 2026-10-12._
 
 ---
 

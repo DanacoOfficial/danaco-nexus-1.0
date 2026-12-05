@@ -31,7 +31,7 @@ def _sesja(zadanie: str, profil: str, **dodatkowe: Any) -> dict[str, Any]:
         "rola": "nexus",
         "gniazdo": 1,
         "profil": profil,
-        "projekt": "/danaco-nexus/cudzy/projekt",
+        "projekt": "/opt/test-host_root/cudzy/projekt",
         "gotowa": True,
         "trwa_s": 5,
         "bezczynna_s": 1,
@@ -53,7 +53,7 @@ def _strefy(
     wynik: dict[str, Any] = {
         nazwa: {
             "strefa": nazwa,
-            "katalog": f"/danaco-nexus/danaco-vm/design-studio/{nazwa}",
+            "katalog": f"/opt/test-host_root/danaco-vm/design-studio/{nazwa}",
             "rodzaj": rodzaj,
             "profile": profile,
             "gniazda": 2,
@@ -132,7 +132,7 @@ def test_start_wymaga_profilu(kontekst: ToolContext, usluga: AtrapaUslugi) -> No
 def test_start_nie_przyjmuje_sciezki_projektu_od_modelu(kontekst: ToolContext, usluga: AtrapaUslugi) -> None:
     # `projekt` to nazwa projektu konta; ścieżka nie jest poprawną nazwą i nie dociera do brokera.
     with pytest.raises(ToolError):
-        _wywolaj(kontekst, operacja="start", profil="grafika", projekt="/danaco-nexus/cudzy")
+        _wywolaj(kontekst, operacja="start", profil="grafika", projekt="/opt/test-host_root/cudzy")
     with pytest.raises(ToolError):
         _wywolaj(kontekst, operacja="start", profil="grafika", projekt="../cudzy")
     assert "start" not in _operacje(usluga)
@@ -146,12 +146,12 @@ def test_wynik_startu_bez_sciezek_hasla_i_konta(kontekst: ToolContext, usluga: A
             "profil": "grafika",
             "rodzaj": "grafika i strony",
             "profile": ["grafika", "strony"],
-            "projekt": "/danaco-nexus/projekty/klient/projekt",
+            "projekt": "/opt/test-host_root/projekty/klient/projekt",
             "katalog_pracy": "/praca",
             "projekt_w_piaskownicy": "/projekt",
             "sesja": {"konto": "danaco-nexus", "zadanie": "nexus:a:b"},
             "podglad": {
-                "gniazdo": "/danaco-nexus/danaco-vm/podglad/novnc.sock",
+                "gniazdo": "/opt/test-host_root/danaco-vm/podglad/novnc.sock",
                 "haslo_vnc": "tajne123",
                 "tunel": "ssh",
             },
@@ -319,9 +319,9 @@ def test_podglad_nie_ujawnia_gniazda_ani_hasla(kontekst: ToolContext, usluga: At
         "wynik": {
             "rodzaj": "grafika i strony",
             "profil": "grafika",
-            "projekt": "/danaco-nexus/klient/projekt",
+            "projekt": "/opt/test-host_root/klient/projekt",
             "podglad": {
-                "gniazdo": "/danaco-nexus/x/novnc.sock",
+                "gniazdo": "/opt/test-host_root/x/novnc.sock",
                 "haslo_vnc": "tajne123",
                 "adres": "http://127.0.0.1:16080",
             },
@@ -343,7 +343,10 @@ def test_stan_studia_nie_pokazuje_cudzych_sesji_projektow_i_kont(
     kontekst: ToolContext, usluga: AtrapaUslugi
 ) -> None:
     cudza = _sesja(
-        "nexus:inny-klient:rozmowa", "grafika", konto="danaco-nexus", projekt="/danaco-nexus/inny/projekt"
+        "nexus:inny-klient:rozmowa",
+        "grafika",
+        konto="danaco-nexus",
+        projekt="/opt/test-host_root/inny/projekt",
     )
     usluga.odpowiedzi["strefy"] = {
         "ok": True,
@@ -360,7 +363,7 @@ def test_stan_studia_nie_pokazuje_cudzych_sesji_projektow_i_kont(
 def test_odmowa_projektu_nie_ujawnia_sciezek_serwera(kontekst: ToolContext, usluga: AtrapaUslugi) -> None:
     usluga.odpowiedzi["start"] = {
         "ok": False,
-        "blad": "projekt /a/b leży poza katalogami dostępnymi dla roli nexus: /danaco-nexus/korzen",
+        "blad": "projekt /a/b leży poza katalogami dostępnymi dla roli nexus: /opt/test-host_root/korzen",
     }
     with pytest.raises(ToolError) as blad:
         _wywolaj(kontekst, operacja="start", profil="grafika")
@@ -461,7 +464,7 @@ def test_arkusz_zwraca_ocene_i_obraz_oraz_zapisuje_go_w_projekcie(
     _otworz_grafike(usluga, kontekst)
     usluga.odpowiedzi["arkusz"] = {
         "ok": True,
-        "wynik": _opis_arkusza(katalog="/danaco-nexus/x"),
+        "wynik": _opis_arkusza(katalog="/opt/test-host_root/x"),
         "dane": _png(),
     }
     wynik = _wywolaj(kontekst, operacja="arkusz")
@@ -630,7 +633,7 @@ def test_renderuj_dla_innego_projektu_niz_sesji_anuluje_render(
     _otworz_3d(usluga, kontekst)
     usluga.odpowiedzi["renderuj"] = {
         "ok": True,
-        "wynik": _zgloszony_render(katalog_wynikow="/danaco-nexus/inny/renders"),
+        "wynik": _zgloszony_render(katalog_wynikow="/opt/test-host_root/inny/renders"),
     }
     with pytest.raises(ToolError, match="innego projektu") as blad:
         _wywolaj(kontekst, operacja="renderuj", plik="scena.blend")
@@ -685,8 +688,8 @@ def test_lista_renderow_obejmuje_tylko_rendery_projektu_bez_sciezek_serwera(
     projekt = str(_projekt())
     wlasny = _zgloszony_render(
         stan="gotowe",
-        wyniki=[f"{projekt}/renders/render-{ID_RENDERU}/klatka.png", "/danaco-nexus/inny/plik.png"],
-        komunikat=f"wyniki w {projekt}/renders/render-{ID_RENDERU}; log /danaco-nexus/danaco-vm/x.log",
+        wyniki=[f"{projekt}/renders/render-{ID_RENDERU}/klatka.png", "/opt/test-host_root/inny/plik.png"],
+        komunikat=f"wyniki w {projekt}/renders/render-{ID_RENDERU}; log /opt/test-host_root/danaco-vm/x.log",
         postep={"procent": 100.0},
     )
     cudzy = _zgloszony_render(id=INNY_ID_RENDERU, plik="cudza-scena.blend")
@@ -899,7 +902,9 @@ def test_pobierz_render_odmowa_uslugi_nie_ujawnia_sciezek_serwera(
     _znacznik(ID_RENDERU)
     usluga.odpowiedzi["render-pobierz"] = {
         "ok": False,
-        "blad": f"wyniki renderu {ID_RENDERU} trafiły do projektu (wyniki w /danaco-nexus/cudzy/renders)",
+        "blad": (
+            f"wyniki renderu {ID_RENDERU} trafiły do projektu (wyniki w /opt/test-host_root/cudzy/renders)"
+        ),
     }
     with pytest.raises(ToolError, match="trafiły do projektu") as blad:
         _wywolaj(kontekst, operacja="renderuj", dzialanie="pobierz", render=ID_RENDERU)

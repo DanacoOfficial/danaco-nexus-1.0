@@ -22,7 +22,7 @@
 | **Zakres** | rodzaje profili, filtr profilu rodzinnego, polityki profilu biznesowego, zasady z konta Nexus |
 | **Poza zakresem** | wdrożenie w organizacji — [Wdrożenie Nexus One w organizacji](wdrozenie-firmowe.md); panel rodzica — usługi Nexusa |
 | **Dokument nadrzędny** | [Przeglądarka Nexus One](../README.md) |
-| **Dokumenty powiązane** | [Rodzaje profili](../../docs/adr/0028-profile-kinds-and-family-filter.md) · [Rodziny i organizacje w Nexusie](../../docs/adr/0059-families-and-organisations-in-nexus.md) · [Zasady profilu z konta Nexus jako zasady Chromium](../../docs/adr/0048-nexus-profile-policies.md) · [Kontrola czasu u dziecka](../../docs/adr/0060-child-screen-time-control.md) |
+| **Dokumenty powiązane** | [Rodzaje profili](../../../docs/adr/nexus-one/0028-profile-kinds-and-family-filter.md) · [Rodziny i organizacje w Nexusie](../../../docs/adr/nexus-one/0059-families-and-organisations-in-nexus.md) · [Zasady profilu z konta Nexus jako zasady Chromium](../../../docs/adr/nexus-one/0048-nexus-profile-policies.md) · [Kontrola czasu u dziecka](../../../docs/adr/nexus-one/0060-child-screen-time-control.md) |
 | **Źródła normatywne** | `przegladarka/browser/profiles/` · `przegladarka/patches/090-profiles.patch` · `przegladarka/patches/160-profile-policy.patch` |
 | **Zasada nadrzędna** | Przeglądarka nie ma własnego filtra stron dziecka; filtr to zasady Chromium składane przez Nexus. |
 
@@ -39,7 +39,7 @@
 
 ## 1. Rodzaje
 
-Kod: `browser/profiles/` ([Rodzaje profili](../../docs/adr/0028-profile-kinds-and-family-filter.md)).
+Kod: `browser/profiles/` ([Rodzaje profili](../../../docs/adr/nexus-one/0028-profile-kinds-and-family-filter.md)).
 
 | Rodzaj | Pref `nexus.profile.kind` | Zachowanie |
 |---|---|---|
@@ -54,7 +54,7 @@ Pref rodzaju nie synchronizuje się przez Sync: rodzaj profilu i zasady przychod
 ## 2. Filtr profilu rodzinnego
 
 Przeglądarka nie ma własnego filtra stron dziecka. Filtr to wyłącznie zasady Chromium `URLBlocklist` i `URLAllowlist`, które Nexus składa z ustawień rodzica, a `ProfilePolicyProvider` stosuje jako zasady obowiązkowe
-profilu ([Rodziny i organizacje w Nexusie](../../docs/adr/0059-families-and-organisations-in-nexus.md)).
+profilu ([Rodziny i organizacje w Nexusie](../../../docs/adr/nexus-one/0059-families-and-organisations-in-nexus.md)).
 
 - Tryb blokady: `URLBlocklist` ze wskazanych stron. Tryb „tylko wskazane strony”: `URLBlocklist: ["*"]` i `URLAllowlist` ze wskazanych stron oraz ze stron Nexus One (`chrome://nexus-newtab`,
   `chrome://nexus-settings`, `chrome://nexus-welcome`), żeby nowa karta i ustawienia działały.
@@ -67,10 +67,10 @@ profilu ([Rodziny i organizacje w Nexusie](../../docs/adr/0059-families-and-orga
 ## 3. Polityki profilu biznesowego
 
 Linux: `/etc/nexus-one/policies/managed/*.json` i `/etc/nexus-one/policies/recommended/*.json` (łatka `090-profiles.patch`, osobny katalog niż Chromium). Hosty natywne rozszerzeń:
-`/etc/nexus-one/native-messaging-hosts`. Windows: rejestr `HKLM\Software\Policies\Danaco\NexusOne` ([Własny klucz zasad Windows](../../docs/adr/0075-own-windows-policy-key.md)); macOS: profil konfiguracyjny z domeną
+`/etc/nexus-one/native-messaging-hosts`. Windows: rejestr `HKLM\Software\Policies\Danaco\NexusOne` ([Własny klucz zasad Windows](../../../docs/adr/nexus-one/0075-own-windows-policy-key.md)); macOS: profil konfiguracyjny z domeną
 `app.nexus-one.NexusOne`.
 
-Godziny dostępu dziecka (`access_windows`, [Kontrola czasu u dziecka](../../docs/adr/0060-child-screen-time-control.md)) to osobne pole odpowiedzi `zasady-profilu`, nie zasada Chromium; poza oknem nawigacje kończą się stroną
+Godziny dostępu dziecka (`access_windows`, [Kontrola czasu u dziecka](../../../docs/adr/nexus-one/0060-child-screen-time-control.md)) to osobne pole odpowiedzi `zasady-profilu`, nie zasada Chromium; poza oknem nawigacje kończą się stroną
 `nexus://access-blocked`. Szablony ADMX/ADML, `.reg`, `.mobileconfig` i JSON generuje `scripts/generate-policy-templates.py` z katalogu zasad Nexusa; wdrożenie opisuje [Wdrożenie Nexus One w organizacji](wdrozenie-firmowe.md).
 
 ---
@@ -78,7 +78,7 @@ Godziny dostępu dziecka (`access_windows`, [Kontrola czasu u dziecka](../../doc
 ## 4. Zasady z konta Nexus
 
 Zalogowany członek organizacji albo dziecko w rodzinie dostaje z `GET /api/nexus-one/zasady-profilu` rodzaj profilu (`business`, `family`) i zasady Chromium, które `ProfilePolicyProvider` stosuje jako zasady obowiązkowe
-użytkownika ([Zasady profilu z konta Nexus jako zasady Chromium](../../docs/adr/0048-nexus-profile-policies.md)). Dla dziecka filtr stron to `URLBlocklist` i `URLAllowlist` Chromium (jedyna ścieżka). Zasady odświeżają się
+użytkownika ([Zasady profilu z konta Nexus jako zasady Chromium](../../../docs/adr/nexus-one/0048-nexus-profile-policies.md)). Dla dziecka filtr stron to `URLBlocklist` i `URLAllowlist` Chromium (jedyna ścieżka). Zasady odświeżają się
 przy starcie, po logowaniu i co 3 godziny.
 
 ---

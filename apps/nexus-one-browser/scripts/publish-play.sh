@@ -10,7 +10,7 @@
 # (/wydanie). Metadata, screenshots and the store entry are kept in Play Console.
 #
 # The service account of the Google Play Developer API is a JSON key file; its path is
-# NEXUS_ONE_PLAY_KEY, default /etc/danaco/secrets/danaco-nexus-1.0/nexus-one/google-play-konto.json.
+# NEXUS_ONE_PLAY_KEY, default $NEXUS_SECRETS_DIR/nexus-one/google-play-konto.json.
 # The account needs the permission to release apps in the Play Console of pl.danaco.nexusone.
 # Needs fastlane (supply) and the AAB of package-android.sh.
 set -euo pipefail
@@ -18,7 +18,7 @@ set -euo pipefail
 aab="$(realpath "${1:?usage: publish-play.sh <file.aab> [track] [release status]}")"
 track="${2:-internal}"
 status="${3:-draft}"
-export NEXUS_ONE_PLAY_KEY="${NEXUS_ONE_PLAY_KEY:-/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/google-play-konto.json}"
+export NEXUS_ONE_PLAY_KEY="${NEXUS_ONE_PLAY_KEY:-${NEXUS_SECRETS_DIR:?ustaw NEXUS_SECRETS_DIR}/nexus-one/google-play-konto.json}"
 [[ -r "${NEXUS_ONE_PLAY_KEY}" ]] || {
   echo "the service account key is not readable: ${NEXUS_ONE_PLAY_KEY}" >&2
   exit 3

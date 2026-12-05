@@ -13,10 +13,10 @@
 
 ## Cel
 Plik `aplikacja.sh` dostarcza wspólnym skryptom `repozytorium/wydania` kroki specyficzne dla Nexus One: kontrolę (lint, typy, testy, kontrola skryptów i plików compose), budowę obrazów, kontrole etapu, test dymny
-i sprzątanie obrazów ([Wydania Nexus One przez lokalną kontrolę skryptów wydań](../../../docs/adr/0074-releases-through-the-local-gate.md)).
+i sprzątanie obrazów ([Wydania Nexus One przez lokalną kontrolę skryptów wydań](../../../../docs/adr/nexus-one/0074-releases-through-the-local-gate.md)).
 
 ## Kto korzysta
-Wspólne skrypty wydań (`zbuduj.sh`, `wypchnij.sh`, `cofnij.sh`, `dym.sh`, `sprzataj.sh`); autor zmian kontroli. Opis kroków: [Kontrola wydań](../../docs/kontrola-wydan.md).
+Wspólne skrypty wydań (`build.sh`, `promote.sh`, `rollback.sh`, `smoke-test.sh`, `prune.sh`); autor zmian kontroli. Opis kroków: [Kontrola wydań](../../docs/kontrola-wydan.md).
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
@@ -25,7 +25,7 @@ Wspólne skrypty wydań (`zbuduj.sh`, `wypchnij.sh`, `cofnij.sh`, `dym.sh`, `spr
 | `aplikacja.sh` | haki wydań Nexus One (funkcje wywoływane przez wspólne skrypty) | człowiek | tak |
 
 ## Sprzątanie
-Plik nie tworzy plików; obrazy i wersje porządkuje `sprzataj.sh nexus-one`.
+Plik nie tworzy plików; obrazy i wersje porządkuje `prune.sh nexus-one`.
 
 ---
 

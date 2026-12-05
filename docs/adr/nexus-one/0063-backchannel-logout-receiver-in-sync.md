@@ -22,8 +22,8 @@
 | **Przeznaczenie** | Ustala punkt `POST /oauth2/backchannel-logout` w fasadzie konta, który kończy sesje Nexus One po wylogowaniu zgłoszonym przez Nexus Home. |
 | **Zakres** | punkt odbiorcy, sprawdzanie `logout_token`, jednorazowość, skutki dla sesji i tokenów, wymagania wobec Nexus Home i serwera Caddy |
 | **Poza zakresem** | sprawdzanie planu — [Konta wyłącznie w Nexus Home](0051-accounts-only-in-nexus-home.md) |
-| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
-| **Dokumenty powiązane** | [Konta wyłącznie w Nexus Home](0051-accounts-only-in-nexus-home.md) · [Tokeny dostępu i sesje fasady konta](0015-auth-tokens.md) · [Natychmiastowe usunięcie konta Nexus One](0070-immediate-account-erasure.md) · [Nexus Sync](../../sync/docs/sync.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
+| **Dokumenty powiązane** | [Konta wyłącznie w Nexus Home](0051-accounts-only-in-nexus-home.md) · [Tokeny dostępu i sesje fasady konta](0015-auth-tokens.md) · [Natychmiastowe usunięcie konta Nexus One](0070-immediate-account-erasure.md) · [Nexus Sync](../../architecture/nexus-one/sync.md) |
 | **Źródła normatywne** | `sync/apps/api/src/oauth/backchannel-logout.service.ts` · `sync/apps/api/src/home/home-logout.ts` · `sync/apps/api/src/sync/home-token.verifier.ts` · umowa kont w repozytorium głównym (`umowy/konta`, operacja `przyjmijWylogowanieZaplecza`) |
 | **Zasada nadrzędna** | `logout_token` jest sprawdzany jak w umowie kont i działa jednokrotnie; skutek obejmuje sesję Home (`sid`) albo wszystkie sesje konta (`sub`). |
 

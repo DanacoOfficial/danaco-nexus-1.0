@@ -22,7 +22,7 @@
 | **Zakres** | procesy, IPC przez Mojo, wnioski dla kodu Nexus |
 | **Poza zakresem** | model bezpieczeństwa stron — [Badanie Chromium: izolacja witryn](site-isolation.md); sandbox — [Badanie Chromium: sandbox](sandbox.md) |
 | **Dokument nadrzędny** | [Badania kodu Chromium](README.md) |
-| **Dokumenty powiązane** | [Badanie Chromium: izolacja witryn](site-isolation.md) · [Badanie Chromium: sandbox](sandbox.md) · [Budowa stron WebUI i panel boczny](../adr/0026-webui-build-and-side-panel.md) |
+| **Dokumenty powiązane** | [Badanie Chromium: izolacja witryn](site-isolation.md) · [Badanie Chromium: sandbox](sandbox.md) · [Budowa stron WebUI i panel boczny](../../../../adr/nexus-one/0026-webui-build-and-side-panel.md) |
 | **Źródła normatywne** | drzewo Chromium 157.0.8103.78 (`content/browser/`, `content/renderer/`, `services/`, `mojo/`; ścieżki sprawdzone 2026-11-15, opis mechanizmów z badania wersji 154.0.8037.57) · `przegladarka/browser/ui/webui/nexus_bridge_handler.cc` |
 | **Zasada nadrzędna** | Logika konta, Sync i przestrzeni roboczych działa w procesie przeglądarki; strony WebUI komunikują się z nim wyłącznie wiadomościami mostka. |
 
@@ -65,7 +65,7 @@ Uruchamianie procesów potomnych: `content/browser/child_process_launcher.cc`; s
 | Decyzja | Uzasadnienie |
 |---|---|
 | Logika konta, Sync, przestrzeni roboczych i kolekcji działa w procesie przeglądarki jako usługa na profil | dostęp do sieci, `OSCrypt` i profilu wyłącznie z procesu przeglądarki |
-| Strony `nexus://` są stronami WebUI; zamiast interfejsów Mojo używają wiadomości `chrome.send` obsługiwanych przez `NexusBridgeHandler` ([Budowa stron WebUI i panel boczny](../adr/0026-webui-build-and-side-panel.md)) | renderer WebUI nie ma dostępu do plików ani sieci poza mostkiem, a wiązania Mojo powstawałyby po budowie Vite |
+| Strony `nexus://` są stronami WebUI; zamiast interfejsów Mojo używają wiadomości `chrome.send` obsługiwanych przez `NexusBridgeHandler` ([Budowa stron WebUI i panel boczny](../../../../adr/nexus-one/0026-webui-build-and-side-panel.md)) | renderer WebUI nie ma dostępu do plików ani sieci poza mostkiem, a wiązania Mojo powstawałyby po budowie Vite |
 | Ekstrakcja treści strony dla asystenta w rendererze karty, przekazywana przez proces przeglądarki | treść strony nigdy nie trafia bezpośrednio do renderera WebUI innej witryny |
 | Brak nowych typów procesów | każdy nowy proces to nowa polityka sandboxu do utrzymania |
 

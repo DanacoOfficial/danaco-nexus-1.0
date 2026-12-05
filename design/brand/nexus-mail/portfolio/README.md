@@ -20,9 +20,9 @@
 | **Odbiorcy** | projektant, deweloper aplikacji, osoba przygotowująca materiały z logo, właściciel produktu |
 | **Przeznaczenie** | Opisuje plansze portfolio: gdzie i jak znak Nexus Mail występuje na ekranach, w sklepach i na materiałach firmowych. |
 | **Zakres** | siedem plansz PNG z makietami użycia znaku |
-| **Poza zakresem** | zasady użycia znaku ([Księga znaku](../../system-projektowy/ksiega-znaku.md)), zrzuty prawdziwych ekranów aplikacji |
+| **Poza zakresem** | zasady użycia znaku ([Księga znaku](../../../../docs/architecture/nexus-mail/system-projektowy/ksiega-znaku.md)), zrzuty prawdziwych ekranów aplikacji |
 | **Dokument nadrzędny** | [Marka: księga znaku i portfolio](../README.md) |
-| **Dokumenty powiązane** | [Księga znaku](../../system-projektowy/ksiega-znaku.md) · [Plansze księgi znaku](../ksiega-znaku/README.md) · [Pakiet brand](../../../aplikacja/packages/brand/README.md) |
+| **Dokumenty powiązane** | [Księga znaku](../../../../docs/architecture/nexus-mail/system-projektowy/ksiega-znaku.md) · [Plansze księgi znaku](../ksiega-znaku/README.md) · [Pakiet brand](../../../../packages/nexus-mail-brand/README.md) |
 | **Źródła normatywne** | `aplikacja/packages/brand/scripts/build-portfolio.py` · `aplikacja/packages/brand/zasoby/wysylka-glebia/` |
 | **Zasada nadrzędna** | Plansze są rysunkami z treścią przykładową, a nie zrzutami aplikacji; o wyglądzie ekranów rozstrzyga kod aplikacji. |
 

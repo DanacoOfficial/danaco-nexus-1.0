@@ -5,10 +5,10 @@ import type { INestApplication } from '@nestjs/common';
 import { randomBytes } from 'node:crypto';
 import type { AddressInfo } from 'node:net';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createApp } from '../../apps/control-plane/src/bootstrap.js';
-import { migrate, type SqlPool } from '../../apps/control-plane/src/database/database.js';
-import { externalMailRuntime } from '../../apps/control-plane/src/external-accounts/runtime.js';
-import { FakeHome, memoryPool, testConfig } from '../../apps/control-plane/src/test-support/harness.js';
+import { createApp } from '../../services/nexus-mail-control-plane/src/bootstrap.js';
+import { migrate, type SqlPool } from '../../services/nexus-mail-control-plane/src/database/database.js';
+import { externalMailRuntime } from '../../services/nexus-mail-control-plane/src/external-accounts/runtime.js';
+import { FakeHome, memoryPool, testConfig } from '../../services/nexus-mail-control-plane/src/test-support/harness.js';
 import {
   adminClient,
   createMailbox,

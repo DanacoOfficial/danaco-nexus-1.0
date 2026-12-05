@@ -1,4 +1,4 @@
-# system-projektowy/packages/brand/test — Testy marki
+# system-projektowy/packages/nexus-one-design-system-brand/test — Testy marki
 
 |               |                                                                                                                                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -33,7 +33,7 @@ Testy nie zostawiają plików.
 
 ---
 
-_Koniec dokumentu. system-projektowy/packages/brand/test — Testy marki — Nawigacja, wersja 1.0, 2026-10-12._
+_Koniec dokumentu. system-projektowy/packages/nexus-one-design-system-brand/test — Testy marki — Nawigacja, wersja 1.0, 2026-10-12._
 
 ---
 

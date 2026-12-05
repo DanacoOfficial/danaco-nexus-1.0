@@ -1,6 +1,6 @@
 # P11.15 (S-12 A): trafienia gitleaks w historii siblingów scalonych do monorepo, ocenione 14.10.2026 jako fałszywe:
 # hasła fikcyjne w testach (2), e2e (1), tekst interfejsu z nagłówkiem PGP bez treści klucza (1), ścieżka katalogu w DECYZJE.md (1);
-# 0 dopasowań do plików /etc/danaco/secrets (grep -F, bez wypisywania wartości).
+# 0 dopasowań do plików $NEXUS_SECRETS_ROOT (grep -F, bez wypisywania wartości).
 62399dabc5175d91998d3f5f2b152957a6cf5441:backend/tests/test_administracja_kont.py:generic-api-key:94
 28c5362acfa035459a7e66afa08eab96d1f0d95b:aplikacja/packages/client-core/src/messages-crypto.ts:private-key:17
 62399dabc5175d91998d3f5f2b152957a6cf5441:backend/tests/test_dziennik.py:generic-api-key:106
@@ -10,7 +10,7 @@ cb4463ed3dc8c3d5ac1aea697a998bad045e8654:DECYZJE.md:generic-api-key:3
 b487f39de731d94280d2fcfb87f2a7dcac4306cd:e2e/uruchom.sh:generic-api-key:20
 # Kontrola wydań nexus (14.10.2026): archiwalna gałąź siblinga nexus-one (refs/p11-siblingi/nexus-one/jednostki/prefiks-danaco,
 # tylko lokalnie w repozytorium projektu) — dane testowe nexus-account i nexus-copilot: hasła i tokeny fikcyjne w testach
-# oraz klucz fikcyjnego dostawcy SAML w test/fixtures; 0 dopasowań do plików /etc/danaco/secrets (grep -F, bez wypisywania wartości).
+# oraz klucz fikcyjnego dostawcy SAML w test/fixtures; 0 dopasowań do plików $NEXUS_SECRETS_ROOT (grep -F, bez wypisywania wartości).
 b5c77b78106270e6aed4a27e93bd8ea9129778d5:nexus-account/service/test/nexus-sync.test.ts:generic-api-key:25
 360a9e88a38da168a55a5a048ca0714c24442279:nexus-account/portal/test/unit/family-pages.test.tsx:generic-api-key:130
 1d7a66ddb760fa4ade912c58b3abbc5f2fbafe2f:nexus-copilot/service/test/chat.test.ts:generic-api-key:222
@@ -19,7 +19,7 @@ bbfae1159bc4af0fd34c40532650fb619e26e9cb:nexus-account/portal/test/e2e/account.s
 b492a3002a279048d41131f6c60b16eeff5638e8:nexus-account/service/test/fixtures/saml-idp.key:private-key:1
 3fd75eecf4a4e3321196cf980666a2052ece2711:nexus-account/service/test/passkeys.test.ts:generic-api-key:100
 # Luki G5 (14.10.2026): ocena raportu gitleaks repozytorium danaco-nexus-1.0 bez wypisywania wartości; każde trafienie porównane
-# z plikami /etc/danaco/secrets obu serwerów (sudo grep -F, wartości tylko na stdin): 0 dopasowań do żywych sekretów.
+# z plikami $NEXUS_SECRETS_ROOT obu serwerów (sudo grep -F, wartości tylko na stdin): 0 dopasowań do żywych sekretów.
 # artefakty budowy Next.js (.next: klucze trybu podglądu i szyfrowania akcji serwera generowane losowo przy każdej budowie; katalog wyników budowy, nie sekrety usług) — 15
 10cd9dae1e7056d83a9a845df9e9a55112daa97d:aplikacja/apps/account-center/.next/cache/.previewinfo:generic-api-key:1
 10cd9dae1e7056d83a9a845df9e9a55112daa97d:aplikacja/apps/account-center/.next/cache/.rscinfo:generic-api-key:1

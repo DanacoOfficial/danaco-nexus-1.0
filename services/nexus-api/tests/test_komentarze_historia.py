@@ -10,7 +10,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-KORZEN = Path(__file__).resolve().parents[2]
+from product_root import product_root
+
+KORZEN = product_root()
 SKRYPT = KORZEN / "narzedzia" / "kontrola" / "komentarze-historia.py"
 
 

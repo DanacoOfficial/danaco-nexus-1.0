@@ -26,7 +26,7 @@ jeden węzeł `Organization`. Powłoka zostaje przy adresie z parametrem `widok`
 
 Prerender powstaje w dwóch miejscach:
 
-1. **Budowa wydania** (`repozytorium/wydania/zbuduj.sh`, krok `prerender`): `vite build --ssr` i
+1. **Budowa wydania** (`deploy/server-release/build.sh`, krok `prerender`): `vite build --ssr` i
    `npm run prerender` zapisują `frontend/dist/prerender`, które wydanie zabiera razem z `dist`.
    Dane (cennik, treści portalu, mapę witryny) skrypt czyta z działającej instancji:
    `PRERENDER_BAZA`, domyślnie production na `http://127.0.0.1:8930`. Kontrola staje, gdy plików jest
@@ -36,7 +36,7 @@ Prerender powstaje w dwóch miejscach:
    ostrzeżenie na ekranie (`NEXUS_WYDANIE_LANGUAGETOOL=wymagany` zmienia je w przerwanie).
    `NEXUS_WYDANIE_PRERENDER=0` pomija oba kroki.
    Wynik kroku zapisuje plik `WYDANIE-JEZYK` wersji (`wynik=sprawdzony`, `niedostepny` albo
-   `pominiety`). Przy wydaniu produkcyjnym `wypchnij.sh` odmawia wersji bez
+   `pominiety`). Przy wydaniu produkcyjnym `promote.sh` odmawia wersji bez
    `WYDANIE-JEZYK: wynik=sprawdzony`, czyli zbudowanej przy niedostępnej usłudze, z
    `NEXUS_WYDANIE_PRERENDER=0`, z `--bez-kontroli` albo sprzed zapisu wyniku; na staging tylko
    ostrzega. Obejście na wyraźne polecenie właściciela: `NEXUS_WYPCHNIJ_BEZ_JEZYKA=1` (zapis w
@@ -48,15 +48,15 @@ Prerender powstaje w dwóch miejscach:
    serwer czyta go przed `<static>/prerender`, ale tylko gdy powstał z powłoki bieżącego wydania
    (plik `.odcisk-powloki`) – pliki odwołują się do skryptów z odciskiem w nazwie. Wydanie niesie
    środowisko skryptu w `zrodla/frontend` (`dist-ssr` i pakiety z `pakiet-prerenderu.mjs`);
-   Node bierze z `NEXUS_NODE`, `PATH` albo `/danaco-nexus/danaco-programs/code/node`. Brak któregoś elementu albo
+   Node bierze z `NEXUS_NODE`, `PATH` albo `$NEXUS_PROGRAMS_DIR/code/node`. Brak któregoś elementu albo
    błąd skryptu to ostrzeżenie w dzienniku (`<logi>/prerender.log`), nie błąd publikacji. Adres
    instancji, z której skrypt czyta dane: `NEXUS_PRERENDER_BAZA` (domyślnie `http://127.0.0.1:8930`;
    dla stagingu `http://127.0.0.1:8950`); `--bez-prerenderu` pomija odświeżenie.
 
 ### Kolejność po wydaniu treści
 
-1. budowa (`zbuduj.sh`: interfejs → prerender → język witryny),
-2. wypchnięcie (`wypchnij.sh staging`, po oględzinach `production`),
+1. budowa (`build.sh`: interfejs → prerender → język witryny),
+2. wypchnięcie (`promote.sh staging`, po oględzinach `production`),
 3. wczytanie materiałów: `deploy/nexus-cli.sh materialy-portalu --katalog dokumentacja/portal/tresci-<rodzaj> --rodzaj <rodzaj> --opublikuj`
    (dla czterech rodzajów: `dokumentacja` z `tresci-startowe`, `blog`, `wiedza`, `strona` z `tresci-strony`);
    ostatnie wywołanie odświeża prerender całej mapy witryny, wcześniejsze można wykonać z `--bez-prerenderu`,
@@ -72,7 +72,7 @@ GET (bez JavaScriptu, ciasteczek i przekierowań) i sprawdza: kod 200, jeden `<h
 100 słów treści, co najmniej 10 odnośników, JSON-LD strony oraz dokładnie jeden `<title>`, adres
 kanoniczny i węzeł `Organization`. Wypisuje tabelę i wynik `N/M`; kod wyjścia 0 – wszystkie
 przechodzą, 1 – któryś nie, 2 – mapa witryny niedostępna. Staging: `--basic-auth-plik
-/etc/danaco/secrets/danaco-nexus-1.0/caddy/admin-staging-basic-auth` (plik `login:hasło`, skrypt niczego z niego nie wypisuje).
+$NEXUS_SECRETS_DIR/caddy/admin-staging-basic-auth` (plik `login:hasło`, skrypt niczego z niego nie wypisuje).
 Wysyła wyłącznie GET, więc może czytać production. `render_kontrola.py` to osobna kontrola
 z przeglądarką (JavaScript, robots) – `surowy.py` jej nie zastępuje.
 
@@ -168,7 +168,7 @@ obecność kwot i odpowiedź FAQ o cenie. Do czasu Search Console to jedyny spos
 czy artykuły nie renderują się jako „nie znaleziono” z „noindex”.
 
 ```bash
-PLAYWRIGHT_BROWSERS_PATH=/danaco-nexus/danaco-programs/web/playwright TMPDIR=/tmp /danaco-nexus/danaco-programs/bin/python-przegladarka deploy/seo/render_kontrola.py https://nexus.danaco-nexus.pl
+PLAYWRIGHT_BROWSERS_PATH=$NEXUS_PROGRAMS_DIR/web/playwright TMPDIR=/tmp $NEXUS_PROGRAMS_DIR/bin/python-przegladarka deploy/seo/render_kontrola.py https://nexus.danaco-nexus.pl
 ```
 
 ## Google Search Console i Bing Webmaster Tools

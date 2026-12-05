@@ -22,7 +22,7 @@
 | **Zakres** | wykaz umów, plany i uprawnienia, wspólne pliki umowy, uruchomienie testów umów |
 | **Poza zakresem** | treść poszczególnych umów — dokumenty z pola „Dokumenty powiązane” |
 | **Dokument nadrzędny** | [Repozytorium główne Danaco Nexus 1.0](../README.md) |
-| **Dokumenty powiązane** | [Umowa kont Nexus Home](konta/README.md) · [Umowa usuwania i widoku danych Sync](sync/README.md) · [Umowa rodzin i organizacji](rodzina-firma/README.md) · [Umowa Nexus z aplikacjami](nexus-one/README.md) · [Umowa asystenta](asystent/README.md) · [Umowa skrzynek](skrzynki/README.md) · [Platforma Nexus 1.0](../dokumentacja/README.md) |
+| **Dokumenty powiązane** | [Umowa kont Nexus Home](konta/README.md) · [Umowa usuwania i widoku danych Sync](sync/README.md) · [Umowa rodzin i organizacji](rodzina-firma/README.md) · [Umowa Nexus z aplikacjami](nexus-one/README.md) · [Umowa asystenta](asystent/README.md) · [Umowa skrzynek](skrzynki/README.md) · [Platforma Nexus 1.0](../docs/architecture/platform/overview.md) |
 | **Źródła normatywne** | `umowy/*/openapi.yaml` · `umowy/*/testy/` |
 | **Zasada nadrzędna** | Aplikacja udostępniająca API sprawdza w kontroli, że zmiana nie łamie umowy; aplikacje korzystające sprawdzają, że działają z wersją z produkcji |
 
@@ -98,7 +98,7 @@ Nexus Home.
 | `.venv/` | środowisko testów (nie w repozytorium) |
 
 Zmianę łamiącą sprawdza `oasdiff breaking <stara> openapi.yaml --fail-on ERR`. Sekrety wspólne aplikacji leżą w
-`/etc/danaco/secrets/danaco-nexus-1.0/...` (ścieżki w opisach umów); wartości nigdy nie trafiają do repozytorium.
+`$NEXUS_SECRETS_DIR/...` (ścieżki w opisach umów); wartości nigdy nie trafiają do repozytorium.
 
 ---
 

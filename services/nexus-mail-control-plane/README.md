@@ -5,7 +5,7 @@
 
 ## Cel
 
-Usługa NestJS (127.0.0.1:13002) zarządzająca serwerem poczty: domeny, klucze DKIM, skrzynki, aliasy, listy, ślad wiadomości, organizacje, tokeny serwera poczty, trasy dla Nexus Home. Trasy i konfiguracja: [README serwera](../../README.md).
+Usługa NestJS (127.0.0.1:13002) zarządzająca serwerem poczty: domeny, klucze DKIM, skrzynki, aliasy, listy, ślad wiadomości, organizacje, tokeny serwera poczty, trasy dla Nexus Home. Trasy i konfiguracja: [README serwera](../../docs/architecture/nexus-mail/server-overview.md).
 
 ## Kto korzysta
 

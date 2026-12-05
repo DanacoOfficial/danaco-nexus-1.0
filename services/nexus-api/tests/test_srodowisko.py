@@ -18,8 +18,9 @@ import sys
 from pathlib import Path
 
 import pytest
+from product_root import product_root
 
-KORZEN = Path(__file__).resolve().parents[2]
+KORZEN = product_root()
 WZOR = KORZEN / ".env.example"
 #: Wzory plików etapów wdrożenia. Prawdziwe pliki czyta systemd i sięgają po nie skrypty, ale
 #: do repozytorium nie należą (na nowym serwerze leżą w `konfiguracja/` etapu) — świeży klon
@@ -147,7 +148,7 @@ def test_diagnostyka_liczy_wydania_i_wolne_miejsce(tmp_path: Path, monkeypatch: 
         ile = len(list(wersje.iterdir()))
         assert f"wydań na dysku: {ile}" in wynik.detail or f"{ile} wydań" in wynik.detail
         if ile > WYDAN_PROG:
-            assert "sprzataj.sh" in wynik.detail
+            assert "prune.sh" in wynik.detail
 
 
 def test_kontrola_kopii_zapasowej_tylko_informuje(tmp_path: Path) -> None:
@@ -179,9 +180,8 @@ def test_ograniczony_ruch_zeruje_takze_opoznienia() -> None:
     ruchu ma chronić. Sprawdzenie stoi po stronie Pythona, bo jsdom nie liczy kaskady CSS,
     a projekt interfejsu nie ma typów ``node`` do czytania plików.
     """
-    from pathlib import Path
 
-    arkusz = (Path(__file__).resolve().parents[2] / "frontend" / "src" / "styles.css").read_text(
+    arkusz = (product_root() / "frontend" / "src" / "styles.css").read_text(
         encoding="utf-8"
     )
 
@@ -207,10 +207,9 @@ def test_kaskada_milczy_w_czasie_przejscia_widoku() -> None:
     zdjęciu znacznika wraca i rusza od początku, więc kaskada gra po przejściu, nie razem
     z nim.
     """
-    from pathlib import Path
 
     arkusz = (
-        Path(__file__).resolve().parents[2] / "frontend" / "src" / "ruch" / "wejscia.css"
+        product_root() / "frontend" / "src" / "ruch" / "wejscia.css"
     ).read_text(encoding="utf-8")
 
     for selektor in (

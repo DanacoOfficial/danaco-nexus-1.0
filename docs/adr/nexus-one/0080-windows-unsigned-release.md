@@ -22,8 +22,8 @@
 | **Przeznaczenie** | Ustala, że instalatory Windows wychodzą bez podpisu Authenticode, jak dotąd, opisuje sposób oznaczenia metainstalatora bez prawdziwego certyfikatu i zachowanie skryptów pakowania i publikacji. |
 | **Zakres** | `package-windows.sh`, `publish-windows.sh`, oznaczenie `tag_exe`, ostrzeżenie w dzienniku, instrukcja użytkownika |
 | **Poza zakresem** | aktualizacje (CRX3 podpisany kluczem wydań) — [Automatyczne aktualizacje Nexus One na Windows](0050-windows-auto-update.md); podpis Androida — [Publikacja pliku APK Androida na serwer i wpis w wykazie pobrań](0077-android-apk-publication.md) |
-| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
-| **Dokumenty powiązane** | [Automatyczne aktualizacje Nexus One na Windows](0050-windows-auto-update.md) · [Platformy i formaty pierwszego wydania](0057-first-release-platforms.md) · [Blokady](../../BLOCKERS.md) · [Instalacja i pierwsze uruchomienie](../instalacja-uzytkownik.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
+| **Dokumenty powiązane** | [Automatyczne aktualizacje Nexus One na Windows](0050-windows-auto-update.md) · [Platformy i formaty pierwszego wydania](0057-first-release-platforms.md) · [Blokady](../../BLOCKERS.md) · [Instalacja i pierwsze uruchomienie](../../architecture/nexus-one/docs/instalacja-uzytkownik.md) |
 | **Źródła normatywne** | `przegladarka/scripts/package-windows.sh` · `przegladarka/scripts/sign-windows.sh` · `infrastruktura/deploy/publish-windows.sh` · `chrome/updater/tools/tag_main.cc` i `chrome/updater/tag.cc` (Chromium 156.0.8078.25) |
 | **Zasada nadrzędna** | Brak certyfikatu Authenticode nie blokuje wydania Windows; prawdziwy podpis pojawia się sam, gdy certyfikat trafi do katalogu sekretów. |
 
@@ -58,7 +58,7 @@ dojść automatycznie, gdy certyfikat trafi do katalogu sekretów.
 | Prawdziwy certyfikat | po dodaniu `authenticode.pfx` i `authenticode-haslo` do katalogu sekretów `sign-windows.sh` podpisuje oba pliki, a oznaczenie trafia do pliku z prawdziwym podpisem; nic w skryptach nie trzeba zmieniać |
 | `--require-signature` | zostaje: bez certyfikatu pakowanie kończy się kodem 3 |
 | Publikacja | `publish-windows.sh` publikuje na staging i production także bez podpisu; dla każdego pliku bez podpisu zaufanego przez publiczny urząd (`osslsigncode verify`) wypisuje ostrzeżenie do dziennika; brak `NexusOneSetup.exe` w katalogu (starsze pakowanie) zatrzymuje publikację |
-| Instrukcja | [Instalacja i pierwsze uruchomienie](../instalacja-uzytkownik.md): „Więcej informacji”, potem „Uruchom mimo to”, po sprawdzeniu sumy SHA-256 |
+| Instrukcja | [Instalacja i pierwsze uruchomienie](../../architecture/nexus-one/docs/instalacja-uzytkownik.md): „Więcej informacji”, potem „Uruchom mimo to”, po sprawdzeniu sumy SHA-256 |
 
 Rozważony i odrzucony wariant: `UpdaterSetup.exe --install=<oznaczenie>` (przełącznik `kInstallSwitch` przyjmuje oznaczenie z wiersza poleceń, `chrome/updater/constants.h`) wymagałby od użytkownika
 uruchomienia z parametrem albo dodatkowego programu uruchamiającego; plik o stałej nazwie, który użytkownik klika, daje tylko oznaczenie w obrazie.

@@ -19,6 +19,20 @@ import numpy as np
 import pymupdf
 import pytest
 
+# Katalogi hosta w testach: zmienne środowiska wskazują katalogi testowe (moduły czytają je przy imporcie).
+for _variable, _value in {
+    "NEXUS_PROGRAMS_DIR": "/opt/test-programs",
+    "NEXUS_SERVICES_DIR": "/opt/test-services",
+    "NEXUS_HOST_CACHE_DIR": "/opt/test-cache",
+    "NEXUS_MAIL_SERVER_DIR": "/opt/test-mail-server",
+    "NEXUS_PROJECT_DIR": "/opt/test-project",
+    "NEXUS_SECRETS_DIR": "/opt/test-secrets",
+    "NEXUS_RULES_DIR": "/opt/test-rules",
+    "NEXUS_API_KEYS_DIR": "/opt/test-api-keys",
+    "NEXUS_RUNTIME_DIR": "/opt/test-runtime",
+}.items():
+    os.environ.setdefault(_variable, _value)
+
 BACKEND = Path(__file__).resolve().parent.parent
 if str(BACKEND) not in sys.path:
     sys.path.insert(0, str(BACKEND))
@@ -270,7 +284,7 @@ PRODUCTION_ONLY_SETTINGS = (
 
 
 # Testy narzędzi, które sprawdzają zachowanie **po** kontroli piaskownicy (bubblewrap).
-# Na runnerze CI (bez bwrap i bez /danaco-nexus/danaco-programs) narzędzie odmawia wcześniej — „piaskownica
+# Na runnerze CI (bez bwrap i bez /opt/test-programs) narzędzie odmawia wcześniej — „piaskownica
 # nie działa na tym serwerze” — i test nie ma czego sprawdzić. Na serwerze biegną w kontroli wydań.
 WYMAGAJA_PIASKOWNICY = frozenset(
     {

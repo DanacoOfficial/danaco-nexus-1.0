@@ -22,7 +22,7 @@
 | **Przeznaczenie** | Ustala technologię każdej warstwy interfejsu przeglądarki: rama natywna w Views, strony wewnętrzne w WebUI z Lit i Mojo. |
 | **Zakres** | wybór technologii ramy i stron wewnętrznych, sposób użycia tokenów systemu projektowego w obu warstwach |
 | **Poza zakresem** | budowa i pakowanie stron WebUI — [Budowa stron WebUI i panel boczny](0026-webui-build-and-side-panel.md); wygląd stron — [Wzorzec wizualny stron WebUI](0053-webui-visual-pattern.md) |
-| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
 | **Dokumenty powiązane** | [Schemat nexus://](0011-nexus-url-scheme.md) · [Budowa stron WebUI i panel boczny](0026-webui-build-and-side-panel.md) · [Wzorzec wizualny stron WebUI](0053-webui-visual-pattern.md) |
 | **Źródła normatywne** | `przegladarka/browser/ui/color/nexus_color_mixer.cc` · `przegladarka/webui/src/` · `system-projektowy/packages/lit/` |
 | **Zasada nadrzędna** | Rama jest natywna (Views), strony wewnętrzne są WebUI; oba poziomy czerpią kolory z jednego zestawu tokenów. |

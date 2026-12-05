@@ -7,11 +7,11 @@ from __future__ import annotations
 
 import re
 import subprocess
-from pathlib import Path
 
 import pytest
+from product_root import product_root
 
-KORZEN = Path(__file__).resolve().parents[2]
+KORZEN = product_root()
 HAKI = KORZEN / "deploy" / "wydania" / "aplikacja.sh"
 #: Pliki powłoki spoza zakresu: wrapper generowany przez Gradle.
 POZA_ZAKRESEM = {"android/android/gradlew"}

@@ -3,12 +3,12 @@
 # https://github.com/DanacoOfficial | support@danaco-group.pl
 # shellcheck shell=bash disable=SC2153,SC2034
 # Release hooks of the Nexus One services (account/Gaia facade, Sync, update server) for the shared
-# release scripts of the main repository (repozytorium/wydania, configuration wydania/nexus-one.conf,
+# release scripts of the main repository (repozytorium/wydania, configuration deploy/server-release/nexus-one.conf,
 # hook contract in wydania/README.md). Release layout and stage installation:
 # infrastruktura/deploy/stos/README.md.
 #
-# The file only defines functions: zbuduj.sh loads it from the build tree, wypchnij.sh, cofnij.sh,
-# dym.sh and sprzataj.sh from the release they act on. Variables and functions of the shared scripts:
+# The file only defines functions: build.sh loads it from the build tree, promote.sh, rollback.sh,
+# smoke-test.sh and prune.sh from the release they act on. Variables and functions of the shared scripts:
 # KORZEN_KODU, KATALOG_APLIKACJI, WERSJE, BIEZACA, PRZEDSIONEK, ZNACZNIK, DOCELOWY, DZIENNIK,
 # BEZ_KONTROLI, SPRZATANIE, ETAP, DZIENNIK_PROMOCJI, powiedz, mow.
 #
@@ -132,7 +132,7 @@ artefakt_aplikacji() {
 # Before release $1 goes to $ETAP: the stage's secrets file exists and is not readable by others,
 # the unit is installed, and the images still are the ones the release was built with.
 kontrole_etapu_aplikacji() {
-  local wersja="$WERSJE/$1" katalog="${NEXUS_ONE_SEKRETY:-/etc/danaco/secrets/danaco-nexus-1.0/nexus-one}" sekrety
+  local wersja="$WERSJE/$1" katalog="${NEXUS_ONE_SEKRETY:-${NEXUS_SECRETS_DIR:?ustaw NEXUS_SECRETS_DIR}/nexus-one}" sekrety
   local prawa obraz oczekiwany obecny
   # The secrets file carries the stage name staging or production; the former name $ETAP.env is a fallback.
   sekrety="$katalog/$(stage_name).env"
@@ -170,7 +170,7 @@ kontrole_etapu_aplikacji() {
 # the gateway (infrastruktura/e2e/nexus-staging-smoke.py of the release). Nothing here changes data
 # except what the end-to-end check does with its own test account.
 #
-# NEXUS_ONE_DYM_KONTO: credentials of the test account (default /etc/danaco/secrets/danaco-nexus-1.0/nexus-one/<etap>-konto-testowe.env);
+# NEXUS_ONE_DYM_KONTO: credentials of the test account (default $NEXUS_SECRETS_DIR/nexus-one/<etap>-konto-testowe.env);
 # NEXUS_ONE_DYM_KONTO_WYMAGANE=1 makes a missing file an error (default: a warning on both stages);
 # NEXUS_ONE_DYM_E2E=0 skips the end-to-end check.
 dym_aplikacji() {
@@ -245,8 +245,8 @@ dym_aplikacji() {
 
   # The test account file carries the stage name staging or production; the former <etap>-konto-testowe.env is a fallback.
   konto="$etap_en-test-account.env"
-  konto="/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/$konto"
-  [ -e "$konto" ] || konto="/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/$etap-konto-testowe.env"
+  konto="${NEXUS_SECRETS_DIR:?ustaw NEXUS_SECRETS_DIR}/nexus-one/$konto"
+  [ -e "$konto" ] || konto="${NEXUS_SECRETS_DIR:?ustaw NEXUS_SECRETS_DIR}/nexus-one/$etap-konto-testowe.env"
   konto="${NEXUS_ONE_DYM_KONTO:-$konto}"
   if [ "${NEXUS_ONE_DYM_E2E:-1}" = 0 ]; then
     echo "dym: test przez serwer Caddy pominięty (NEXUS_ONE_DYM_E2E=0)"
@@ -269,7 +269,7 @@ dym_aplikacji() {
   [ "$bledy" -eq 0 ]
 }
 
-# After sprzataj.sh removed release $1: its image tags go too (an image shared with another tag stays).
+# After prune.sh removed release $1: its image tags go too (an image shared with another tag stays).
 po_usunieciu_wersji_aplikacji() {
   local obraz tagi=()
   for obraz in "${NEXUS_ONE_OBRAZY[@]}"; do

@@ -20,7 +20,7 @@
 | **Odbiorcy** | użytkownik |
 | **Przeznaczenie** | Instruuje użytkownika, jak zainstalować Nexus One na Windows i Androidzie (pierwsze wydanie), jak się zalogować i co zrobić, gdy logowanie się nie udaje. |
 | **Zakres** | instalacja na Windows i Androidzie, stan Linuksa i macOS, pierwsze uruchomienie, problem z logowaniem |
-| **Poza zakresem** | instalacja dla właściciela i administratora — [Instalacja i sprawdzenie](instalacja-wlasciciel.md); wdrożenie firmowe — [Wdrożenie firmowe](../przegladarka/docs/wdrozenie-firmowe.md) |
+| **Poza zakresem** | instalacja dla właściciela i administratora — [Instalacja i sprawdzenie](instalacja-wlasciciel.md); wdrożenie firmowe — [Wdrożenie firmowe](../../../../apps/nexus-one-browser/docs/wdrozenie-firmowe.md) |
 | **Dokument nadrzędny** | [Dokumentacja Nexus One](README.md) |
 | **Dokumenty powiązane** | [Instalacja i sprawdzenie](instalacja-wlasciciel.md) · [Konto przeglądarki to konto Nexus Home](adr/0072-browser-account-is-the-home-account.md) · [Platformy i formaty pierwszego wydania](adr/0057-first-release-platforms.md) · [Android: plan i stan](android-plan.md) |
 | **Źródła normatywne** | `infrastruktura/update-server/README.md` · `przegladarka/scripts/package-windows.sh` · `infrastruktura/deploy/publish-android.sh` |

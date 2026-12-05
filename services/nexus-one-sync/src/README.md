@@ -1,4 +1,4 @@
-# sync/apps/api/src — Kod fasady konta i serwera Sync
+# sync/services/nexus-one-sync/src — Kod fasady konta i serwera Sync
 
 |               |                                                                                                                                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -17,7 +17,7 @@ Kod TypeScript aplikacji NestJS: punkty wejścia dwóch procesów, moduł aplika
 
 ## Kto korzysta
 
-Dewelopersi usług konta i Sync. Opis serwera Sync: [Serwer Sync](../../../docs/sync.md).
+Dewelopersi usług konta i Sync. Opis serwera Sync: [Serwer Sync](../../../docs/architecture/nexus-one/sync.md).
 
 ## Wykaz
 
@@ -44,11 +44,11 @@ Dewelopersi usług konta i Sync. Opis serwera Sync: [Serwer Sync](../../../docs/
 
 ## Sprzątanie
 
-Katalog nie zawiera plików tymczasowych; `proto/generated` odtwarza `pnpm -C apps/api proto`.
+Katalog nie zawiera plików tymczasowych; `proto/generated` odtwarza `pnpm -C services/nexus-one-sync proto`.
 
 ---
 
-_Koniec dokumentu. sync/apps/api/src — Kod fasady konta i serwera Sync — Nawigacja, wersja 1.0, 2026-10-12._
+_Koniec dokumentu. sync/services/nexus-one-sync/src — Kod fasady konta i serwera Sync — Nawigacja, wersja 1.0, 2026-10-12._
 
 ---
 

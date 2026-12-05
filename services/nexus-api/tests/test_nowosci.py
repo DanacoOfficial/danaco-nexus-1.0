@@ -10,6 +10,8 @@ brał się z najnowszej sekcji — nie z całej historii.
 
 from __future__ import annotations
 
+from product_root import product_root
+
 from nexus.api.modules.nowosci import czytaj_nowosci
 
 DZIENNIK = """# Dziennik zmian
@@ -144,7 +146,7 @@ ZLY_DZIENNIK = """# Dziennik zmian
 ### Serwer
 
 - **Certyfikat poczty:** kopia z katalogu wystawcy w
-  /danaco-nexus/danaco-services (`deploy/poczta/PROBA.md`).
+  /opt/test-services (`deploy/poczta/PROBA.md`).
 """
 
 
@@ -199,7 +201,7 @@ def test_odpowiedz_nie_ma_sciezek_serwerow_ani_numerow_zadan(tmp_path: Path) -> 
     wpis = (
         NOWOSCI
         + "- **Poprawka w frontend/src/api.ts.** Zmiana w pliku.\n"
-        + "- **Serwer danaco-nexus.** Kopia na danaco-server.\n"
+        + "- **Serwer danaco-nexus.** Kopia na other-server.\n"
         + "- **Certyfikat (Z77).** Numer zadania w tytule.\n"
         + "- **Wpis z karty 4.5.** Odwołanie do planu.\n"
     )
@@ -207,14 +209,14 @@ def test_odpowiedz_nie_ma_sciezek_serwerow_ani_numerow_zadan(tmp_path: Path) -> 
 
     tekst = str(klient.get("/api/nowosci").json())
 
-    for zakazane in ("frontend/", "danaco-nexus", "danaco-server", "Z77", "4.5", "/danaco", ".ts"):
+    for zakazane in ("frontend/", "danaco-nexus", "other-server", "Z77", "4.5", "/danaco", ".ts"):
         assert zakazane not in tekst, zakazane
     assert "Ustawienia przewijają się do końca" in tekst
 
 
 def test_plik_nowosci_z_repozytorium_jest_czysty_dla_klienta() -> None:
     """Pierwszy wpis (szkic zmian etapu 0) przechodzi filtr w całości."""
-    korzen = Path(__file__).resolve().parents[2]
+    korzen = product_root()
     tresc = (korzen / "NOWOSCI.md").read_text(encoding="utf-8")
 
     dane = czytaj_nowosci(tresc)

@@ -12,7 +12,7 @@ i przykład użycia są tu, bo rejestr ich nie zna.
 Uruchamiane razem z `zasoby.py` przed `dev`, `build` i `test`.
 
 Liczba programów serwera na stronie (`LICZBA_PROGRAMOW`) to hasło „ponad 1200” (decyzja właściciela
-10.10.2026), nie liczba z rejestru; rejestr (`/danaco-nexus/danaco-programs/catalog/registry`) daje liczbę
+10.10.2026), nie liczba z rejestru; rejestr (`$NEXUS_PROGRAMS_DIR/catalog/registry`) daje liczbę
 dziedzin, a gdy ma mniej programów niż hasło, skrypt to zgłasza. Bez rejestru budowa staje
 (NEXUS_REJESTR_PROGRAMOW wskazuje inny).
 """
@@ -539,7 +539,7 @@ HASLO_LICZBY_PROGRAMOW = 1200
 
 def rejestr_programow() -> Path:
     """Rejestr programów serwera; inny katalog wskazuje ``NEXUS_REJESTR_PROGRAMOW``."""
-    return Path(os.environ.get("NEXUS_REJESTR_PROGRAMOW", "/danaco-nexus/danaco-programs/catalog/registry"))
+    return Path(os.environ.get("NEXUS_REJESTR_PROGRAMOW") or Path(os.environ.get("NEXUS_PROGRAMS_DIR", "")) / "catalog/registry")
 
 
 def liczba_wpisow_rejestru(rejestr: Path) -> int:

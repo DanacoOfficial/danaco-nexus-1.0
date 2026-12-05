@@ -11,11 +11,10 @@ tutaj, bo testy frontendu (Vite) nie mogą czytać plików spoza katalogu ``fron
 
 from __future__ import annotations
 
-from pathlib import Path
-
 import pytest
+from product_root import product_root
 
-KORZEN = Path(__file__).resolve().parents[2]
+KORZEN = product_root()
 
 
 @pytest.mark.parametrize("nazwa", ["ruch.js", "narzedzia.js", "stany.css"])

@@ -1,4 +1,4 @@
-# system-projektowy/packages/styles/scripts — Budowa arkusza
+# system-projektowy/packages/nexus-one-design-system-styles/scripts — Budowa arkusza
 
 |               |                                                                                                                                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -17,7 +17,7 @@ Skrypt `build-css.mjs` zapisuje `dist/nexus.css`: tokeny, podstawy dokumentu i r
 
 ## Kto korzysta
 
-Polecenie `pnpm -C packages/styles build`.
+Polecenie `pnpm -C packages/nexus-one-design-system-styles build`.
 
 ## Wykaz
 
@@ -32,7 +32,7 @@ Skrypt pisze wyłącznie do `dist/`.
 
 ---
 
-_Koniec dokumentu. system-projektowy/packages/styles/scripts — Budowa arkusza — Nawigacja, wersja 1.0, 2026-10-12._
+_Koniec dokumentu. system-projektowy/packages/nexus-one-design-system-styles/scripts — Budowa arkusza — Nawigacja, wersja 1.0, 2026-10-12._
 
 ---
 

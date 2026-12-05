@@ -17,7 +17,7 @@ na końcu zamykają.
 
 Scenariusze platformy (umowa planów i dostępu z 07.10.2026: wejście do aplikacji wyłącznie z kontem Nexus Home):
 
-Stan według przebiegu `wydania/e2e.sh staging --oczekujace` z 18.11.2026 (staging: Nexus `nr-27`, Nexus Home
+Stan według przebiegu `deploy/server-release/e2e.sh staging --oczekujace` z 18.11.2026 (staging: Nexus `nr-27`, Nexus Home
 `nr-18`, Nexus One `nr-9`; wyniki scenariuszy oczekujących bez zmian od 15.11.2026).
 
 | Scenariusz | Co sprawdza | Stan |
@@ -32,16 +32,16 @@ Stan według przebiegu `wydania/e2e.sh staging --oczekujace` z 18.11.2026 (stagi
 | `nexus-mail` | konto Premium zakładane nazwą w domenie kont `nexus.mail.pl` (skrzynkę osobistą zakłada Home przy rejestracji, ADR-0100 Nexus Mail; `POST /v1/me/mailboxes` wycofane, ADR-0104); tokeny Home klienta `nexus-mail-mobile` z zakresami `nexus.mail` i `nexus.assistant`; plan w `/api/dostep/ja?aplikacja=nexus-mail` (D3); token poczty, sesja JMAP, wysyłka do siebie i odbiór w Inbox, asystent (`/v1/assistant/improve`, strumień `start`…`done`). Tylko staging | oczekuje na wydanie Home stagingu z `NEXUS_HOME_POCZTA_DOMENA_KONT=nexus.mail.pl`: przebieg 18.11.2026 07:28 UTC (Home `nr-18`) — rejestracja nazwą 422; klient `nexus-mail-mobile` (302), tokeny i plan zielone od zmiany stagingu T1 (06:20 UTC) |
 | `wyprobuj-zamkniete` | `/wyprobuj` nie otwiera aplikacji bez konta i nie zakłada sesji; strona Nexusa może przekierować `/wyprobuj` na aplikację (301 na `app.`) | działa, tylko odczyt |
 | `linki-prawne` | linki regulaminu, polityki, cookies i kontaktu na stronie platformy, w formularzu zakładania konta, na stronie Nexusa i w aplikacji prowadzą do `danaco-nexus.pl` i dają 200; kotwice sekcji tej samej strony (np. `#prywatnosc`) nie są linkami prawnymi | działa |
-| `tabela-domen` | `danaco-nexus.pl`, `www.`, `nexus.`, `app.` (poza indeksem), `one.`, `poczta.`, `api.` i stagingi `test-*` (bez hasła 401, z hasłem 200 albo 302) zgodnie z `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/platforma/caddy/README.md` | działa, tylko odczyt |
+| `tabela-domen` | `danaco-nexus.pl`, `www.`, `nexus.`, `app.` (poza indeksem), `one.`, `poczta.`, `api.` i stagingi `test-*` (bez hasła 401, z hasłem 200 albo 302) zgodnie z `platforma/caddy/README.md` | działa, tylko odczyt |
 
 Scenariusz zależny od niewydanych zmian jest w pełni napisany, ale ma w rejestrze (`SCENARIUSZE` w
 `scenariusze_platformy.py`) powód w polu `oczekuje`: raport pokazuje stan `OCZEKUJE` z powodem, wynik
 zostaje zielony. Po wydaniu zmiany usuwa się powód z rejestru. Wymuszenie przed wydaniem:
-`wydania/e2e.sh staging --oczekujace`; wybór scenariuszy bez testów Nexusa i Nexus One:
-`wydania/e2e.sh staging --tylko tabela-domen,cennik` (scenariusze `cennik`, `tabela-domen` i
+`deploy/server-release/e2e.sh staging --oczekujace`; wybór scenariuszy bez testów Nexusa i Nexus One:
+`deploy/server-release/e2e.sh staging --tylko tabela-domen,cennik` (scenariusze `cennik`, `tabela-domen` i
 `wyprobuj-zamkniete` tylko czytają; `platnosc-plan`, `usuniecie-konta`, `chmura-sso` i `nexus-mail` zakładają i
 usuwają konto testowe, a `nexus-mail` zostawia skrzynkę do dobowego uzgadniania kont; pozostałe logują się i na
-końcu zamykają sesje). `wydania/e2e.sh` przekazuje pod `sudo` tylko zmienne z listy w skrypcie; `E2E_DOMENA_KONT`
+końcu zamykają sesje). `deploy/server-release/e2e.sh` przekazuje pod `sudo` tylko zmienne z listy w skrypcie; `E2E_DOMENA_KONT`
 i `E2E_MAIL_REDIRECT_URI` są na tej liście od rundy 4 (T2, rewizja `ab668ab3b`).
 
 Konta testowe scenariuszy `platnosc-plan`, `usuniecie-konta`, `chmura-sso` i `nexus-mail` zakłada sam scenariusz
@@ -55,38 +55,38 @@ etap Home z ustawioną domeną kont przyjmuje rejestrację tylko nazwą, więc p
 konta scenariusze czytają z `/api/dostep/ja?aplikacja=<aplikacja>` (decyzja D3), nie z tokenu.
 
 Konto bez asystenta (`konto-bez-asystenta`): hasło i login jak konto dymne, z pliku
-`/etc/danaco/secrets/danaco-nexus-1.0/nexus-home/<production|staging>/smoke-account-without-assistant.env` (`NEXUS_SMOKE_LOGIN`, `NEXUS_SMOKE_PASSWORD`; inny plik:
+`$NEXUS_SECRETS_DIR/nexus-home/<production|staging>/smoke-account-without-assistant.env` (`NEXUS_SMOKE_LOGIN`, `NEXUS_SMOKE_PASSWORD`; inny plik:
 `E2E_PLIK_KONTA_BEZ_ASYSTENTA`) albo ze zmiennych `E2E_EMAIL_BEZ_ASYSTENTA`, `E2E_HASLO_BEZ_ASYSTENTA`.
 Konto musi leżeć na planie Nexus Free i nie może być kontem własnym ani kontem z planem `bez_limitu`.
 
 Płatność planu (`platnosc-plan`) nie używa kluczy Stripe: podpisuje zdarzenia sekretem webhooka stagingu z pliku
-`/etc/danaco/secrets/danaco-nexus-1.0/nexus-home/staging/secrets/stripe-webhook-secret` (inny plik: `E2E_PLIK_SEKRETU_WEBHOOKA`; czyta go
+`$NEXUS_SECRETS_DIR/nexus-home/staging/secrets/stripe-webhook-secret` (inny plik: `E2E_PLIK_SEKRETU_WEBHOOKA`; czyta go
 root, więc przez `e2e.sh`). Konto testowe zakłada i usuwa sam scenariusz (adres `e2e-platnosc-…@test.invalid`);
 w bazie Home zostają wpisy dziennika zdarzeń i rekord subskrypcji z identyfikatorami `cus_e2e_…`/`sub_e2e_…`.
 
 ## Kto korzysta
 
-`wydania/wypchnij.sh` po teście dymnym stagingu (zielony wynik jest warunkiem promocji na production)
+`deploy/server-release/promote.sh` po teście dymnym stagingu (zielony wynik jest warunkiem promocji na production)
 i operator wydań ręcznie:
 
 ```bash
-wydania/e2e.sh staging     # albo production; opcje: --tylko scenariusze, --oczekujace
+deploy/server-release/e2e.sh staging     # albo production; opcje: --tylko scenariusze, --oczekujace
 ```
 
-Konto testowe: `/etc/danaco/secrets/danaco-nexus-1.0/nexus-home/<production|staging>/smoke-account.env`, hasło stagingu:
-`/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/staging-test-account.env` (inny plik: `E2E_PLIK_STAGINGU`). Pliki czyta root, więc `e2e.sh` z konta bez roota
+Konto testowe: `$NEXUS_SECRETS_DIR/nexus-home/<production|staging>/smoke-account.env`, hasło stagingu:
+`$NEXUS_SECRETS_DIR/nexus-one/staging-test-account.env` (inny plik: `E2E_PLIK_STAGINGU`). Pliki czyta root, więc `e2e.sh` z konta bez roota
 uruchamia testy przez `sudo -n`. Kod wyjścia: 0 — zielone (pominięte nie psują wyniku), 1 — błąd, 2 — złe
 użycie albo brak danych konta.
 
 Logikę testów (bez żywego etapu) sprawdza kontrola repozytorium: `testy/` na mocku usług
-(`pytest -n 4 testy-e2e/testy` z katalogu `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository`).
+(`pytest -n 4 testy-e2e/testy` z katalogu `<korzeń repozytorium>`).
 
 ## Wykaz
 
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `e2e_platformy.py` | uruchomienie testów etapu, test Nexus One, raport i kod wyjścia | człowiek | tak |
-| `nexus_przegladarka.mjs` | test Nexusa w przeglądarce (Playwright z `/danaco-nexus/danaco-programs`) | człowiek | tak |
+| `nexus_przegladarka.mjs` | test Nexusa w przeglądarce (Playwright z `$NEXUS_PROGRAMS_DIR`) | człowiek | tak |
 | `scenariusze_platformy.py` | scenariusze platformy, rejestr z powodami oczekiwania na wydanie, tabela domen | człowiek | tak |
 | `platforma_przegladarka.mjs` | części przeglądarkowe scenariuszy: wyrenderowana strona, „Załóż konto” → logowanie → aplikacja, linki w aplikacji | człowiek | tak |
 | `testy/` | testy jednostkowe logiki na mocku Home, Nexus One Account i Sync oraz na mocku klienta HTTP dla scenariuszy platformy | człowiek | tak |

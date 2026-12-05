@@ -14,8 +14,8 @@
 ## Cel
 Notatki z badania kodu Chromium: gdzie leżą mechanizmy, które łatki i kod Nexus One zmieniają albo z których korzystają, i jakie wnioski z tego płyną dla kodu
 Nexus. Opis mechanizmów powstał na wersji 154.0.8037.57 (commit `73c14f6228d7`). Ścieżki odnoszą się do drzewa przypiętej wersji 157.0.8103.78
-(commit `4b3d0dabb825`, `/danaco-nexus/danaco-projects/danaco-nexus-1.0/build/nexus-one/chromium/src`) i sprawdza je skrypt
-`/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/internal-repositories/nexus-one/tools/check-chromium-paths.py` (domyślnie to
+(commit `4b3d0dabb825`, `$NEXUS_PROJECT_DIR/build/nexus-one/chromium/src`) i sprawdza je skrypt
+`internal-repositories/nexus-one/tools/check-chromium-paths.py` (domyślnie to
 drzewo; inne wskazuje zmienna `CHROMIUM_SRC`). Stan 2026-11-15: 133 ze 133 cytowanych ścieżek istnieje w drzewie 157; ORB leży od wersji 157 w
 `services/network/public/cpp/orb/` (w 154 w katalogu services/network/orb), więc na czystym drzewie 154 skrypt zgłasza tę jedną ścieżkę. Treść opisu
 mechanizmów potwierdzi budowa Chromium 157 (etap następny planu wykonawczego).
@@ -42,7 +42,7 @@ cytowanych ścieżek.
 | `build-system.md` | GN, Ninja, Siso i warianty budowy Nexus | człowiek | tak |
 
 ## Sprzątanie
-Dokumenty odświeża się przy przejściu na nową wersję Chromium po zainstalowaniu jej drzewa na serwerze ([Procedura przejścia na nową wersję Chromium](../adr/0058-chromium-update-procedure.md));
+Dokumenty odświeża się przy przejściu na nową wersję Chromium po zainstalowaniu jej drzewa na serwerze ([Procedura przejścia na nową wersję Chromium](../../../../adr/nexus-one/0058-chromium-update-procedure.md));
 nieaktualnych kopii nie zostawia się obok, a stare wersje zastępuje się w miejscu.
 
 ---

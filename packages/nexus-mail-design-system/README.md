@@ -20,10 +20,10 @@
 | **Odbiorcy** | deweloper komponentów web i React Native, deweloper aplikacji korzystających z komponentów, projektant interfejsu |
 | **Przeznaczenie** | Opisuje zawartość pakietu design-system, jego eksporty i polecenia, aby deweloper zbudował tokeny, uruchomił Storybook i testy. |
 | **Zakres** | tokeny, komponenty web i React Native, katalog Storybook, testy wizualne, polecenia, wykaz plików, sprzątanie |
-| **Poza zakresem** | reguły systemu (kolor, typografia, komponenty, wzorce, dostępność) w [Księdze systemu projektowego](../../../dokumentacja/system-projektowy/README.md), znak ([Pakiet brand](../brand/README.md)), teksty ([Pakiet i18n](../i18n/README.md)) |
+| **Poza zakresem** | reguły systemu (kolor, typografia, komponenty, wzorce, dostępność) w [Księdze systemu projektowego](../../docs/architecture/nexus-mail/system-projektowy/README.md), znak ([Pakiet brand](../nexus-mail-brand/README.md)), teksty ([Pakiet i18n](../nexus-mail-i18n/README.md)) |
 | **Dokument nadrzędny** | [Pakiety klienckie](../README.md) |
-| **Dokumenty powiązane** | [Księga systemu projektowego](../../../dokumentacja/system-projektowy/README.md) · [Katalog komponentów](../../../dokumentacja/system-projektowy/komponenty.md) · [Pakiet i18n](../i18n/README.md) · [Pakiet brand](../brand/README.md) |
-| **Źródła normatywne** | `aplikacja/packages/design-system/tokens/` · `aplikacja/packages/design-system/src/` · `aplikacja/packages/design-system/package.json` |
+| **Dokumenty powiązane** | [Księga systemu projektowego](../../docs/architecture/nexus-mail/system-projektowy/README.md) · [Katalog komponentów](../../docs/architecture/nexus-mail/system-projektowy/komponenty.md) · [Pakiet i18n](../nexus-mail-i18n/README.md) · [Pakiet brand](../nexus-mail-brand/README.md) |
+| **Źródła normatywne** | `aplikacja/packages/nexus-mail-design-system/tokens/` · `aplikacja/packages/nexus-mail-design-system/src/` · `aplikacja/packages/nexus-mail-design-system/package.json` |
 | **Zasada nadrzędna** | Gdy opis w tym dokumencie i kod pakietu różnią się, rozstrzyga kod pakietu. |
 
 ## Spis treści
@@ -44,7 +44,7 @@
 
 Tokeny w formacie W3C Design Tokens (DTCG), komponenty web (React) i React Native oraz katalog
 Storybook. Księga systemu:
-[Księga systemu projektowego](../../../dokumentacja/system-projektowy/README.md) w korzeniu
+[Księga systemu projektowego](../../docs/architecture/nexus-mail/system-projektowy/README.md) w korzeniu
 repozytorium Nexus Mail.
 
 Eksporty pakietu:

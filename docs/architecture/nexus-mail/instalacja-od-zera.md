@@ -72,7 +72,7 @@ i `infrastruktura/`; polecenia wydaje się w katalogu danej części.
 Konta użytkowników istnieją wyłącznie w Nexus Home; żadna część nie ma własnego rejestru kont.
 
 Pełna kontrola lokalna wydania (testy z progiem pokrycia, `make check`, testy integracyjne, dym Compose): `infrastruktura/deploy/wydania/aplikacja.sh`
-wywoływany przez `zbuduj.sh nexus-mail`. Testy end-to-end klientów: [testy end-to-end](testy-e2e.md). Wdrożenie produkcyjne i DNS: [wdrożenie](deployment.md).
+wywoływany przez `build.sh nexus-mail`. Testy end-to-end klientów: [testy end-to-end](testy-e2e.md). Wdrożenie produkcyjne i DNS: [wdrożenie](deployment.md).
 
 
 ---
@@ -84,7 +84,7 @@ wytworzenie kompilatorowi SWC. Wtyczka ładuje jego natywny dodatek `@swc/core`.
 
 | Sprawa | Ustalenie |
 |---|---|
-| Przyczyna dawnej porażki | dodatek `@swc/core` 1.16.12 rozpakowuje się do katalogu pamięci i odrzuca każdy korzeń, w którego ścieżce jest dowiązanie albo katalog nadrzędny innego właściciela; `/danaco-nexus/danaco-cache/konta` jest dowiązaniem do `accounts`, a w piaskownicy sesji właściciel katalogów administratora jest odwzorowany na `nobody`, więc odrzucony był też `/run/user/<uid>/swc-native`; tryb `SWC_NATIVE_BINDING_CACHE=0` używa tego samego sprawdzenia |
+| Przyczyna dawnej porażki | dodatek `@swc/core` 1.16.12 rozpakowuje się do katalogu pamięci i odrzuca każdy korzeń, w którego ścieżce jest dowiązanie albo katalog nadrzędny innego właściciela; `$NEXUS_HOST_CACHE_DIR/konta` jest dowiązaniem do `accounts`, a w piaskownicy sesji właściciel katalogów administratora jest odwzorowany na `nobody`, więc odrzucony był też `/run/user/<uid>/swc-native`; tryb `SWC_NATIVE_BINDING_CACHE=0` używa tego samego sprawdzenia |
 | Naprawa | `@swc/core` 1.16.18 w `serwer`, `asystent` i `administracja`; wersja ma `SWC_NATIVE_BINDING_CACHE_SKIP_SECURITY_CHECK=1`, który `env.sh` ustawia dla konta jednoosobowego; korzeń pamięci zostaje prywatny (0700) |
 | Sprawdzone | załadowanie dodatku i przekształcenie TypeScript z dekoratorami w trzech częściach, z korzeniem `/run/user/<uid>/swc-native`, z korzeniem nieistniejącym i z domyślnym; same testy nie były uruchamiane |
 | Testy jednostkowe | bez Dockera i bez PostgreSQL: baza to `pg-mem`, serwer poczty to atrapa (`test-support`) |

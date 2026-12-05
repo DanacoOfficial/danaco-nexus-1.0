@@ -20,10 +20,10 @@
 | **Odbiorcy** | deweloper zasobów znaku, deweloper aplikacji web, desktop i mobile |
 | **Przeznaczenie** | Wykazuje zasoby tworzone przez generator znaku i miejsca, do których trafiają po decyzji właściciela, a deweloper na tej podstawie przenosi je do aplikacji. |
 | **Zakres** | grupy zasobów w `dist/<id>/`, ich cele w repozytorium, pobieranie zasobów przez aplikacje web, zasady generowania |
-| **Poza zakresem** | wybór znaku ([Kierunki znaku](../../../../dokumentacja/system-projektowy/znak-kierunki.md)), reguły użycia znaku ([Księga znaku](../../../../dokumentacja/system-projektowy/ksiega-znaku.md)), polecenia generatora ([Pakiet brand](../README.md)) |
+| **Poza zakresem** | wybór znaku ([Kierunki znaku](../../../docs/architecture/nexus-mail/system-projektowy/znak-kierunki.md)), reguły użycia znaku ([Księga znaku](../../../docs/architecture/nexus-mail/system-projektowy/ksiega-znaku.md)), polecenia generatora ([Pakiet brand](../README.md)) |
 | **Dokument nadrzędny** | [Pakiet brand](../README.md) |
-| **Dokumenty powiązane** | [Pakiet brand](../README.md) · [Pięć kierunków do wyboru](kierunki-2026-10/README.md) · [Ikonografia](../../../../dokumentacja/system-projektowy/ikonografia.md) · [Zasoby znaku w aplikacjach web](../../../../dokumentacja/adr/0091-zasoby-znaku-w-aplikacjach-web.md) |
-| **Źródła normatywne** | `aplikacja/packages/brand/scripts/build-assets.py` · `aplikacja/packages/brand/scripts/sync-web.mjs` |
+| **Dokumenty powiązane** | [Pakiet brand](../README.md) · [Pięć kierunków do wyboru](kierunki-2026-10/README.md) · [Ikonografia](../../../docs/architecture/nexus-mail/system-projektowy/ikonografia.md) · [Zasoby znaku w aplikacjach web](../../../docs/adr/nexus-mail/0091-zasoby-znaku-w-aplikacjach-web.md) |
+| **Źródła normatywne** | `aplikacja/packages/nexus-mail-brand/scripts/build-assets.py` · `aplikacja/packages/nexus-mail-brand/scripts/sync-web.mjs` |
 | **Zasada nadrzędna** | Gdy wykaz i wyjście generatora różnią się, obowiązuje `dist/<id>/index.json`. |
 
 ## Spis treści
@@ -43,12 +43,12 @@ właściciela; kopiowanie należy do osobnego, sprawdzonego kroku, bo `apps/*` p
 
 | Grupa w `dist/<id>/` | Pliki | Cel w repozytorium |
 |---|---|---|
-| `svg/` | `mark-{jasny,ciemny,mono-czarny,mono-bialy}`, `logo-horizontal-*`, `logo-vertical-*`, `glyph`, `app-icon` | komponent `Logo` (`packages/design-system`), dokumentacja |
-| `web/` | `favicon.svg`, `favicon-dark.svg`, `favicon.ico`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `safari-pinned-tab.svg`, `og-image.png`, `manifest.webmanifest`, `head.html` | `apps/web/public`, `apps/account-center/public`, `apps/admin/public` (ikony w `public/icons`, manifest w korzeniu `public`); `head.html` zawiera znaczniki do `layout.tsx` |
-| `desktop/` | `icon.ico`, `icon.icns`, `icon.png`, `32x32.png`, `128x128.png`, `128x128@2x.png`, `Square*Logo.png`, `StoreLogo.png` | `apps/desktop/src-tauri/icons` |
+| `svg/` | `mark-{jasny,ciemny,mono-czarny,mono-bialy}`, `logo-horizontal-*`, `logo-vertical-*`, `glyph`, `app-icon` | komponent `Logo` (`packages/nexus-mail-design-system`), dokumentacja |
+| `web/` | `favicon.svg`, `favicon-dark.svg`, `favicon.ico`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `safari-pinned-tab.svg`, `og-image.png`, `manifest.webmanifest`, `head.html` | `apps/nexus-mail-web/public`, `apps/nexus-mail-account-center/public`, `apps/nexus-mail-admin/public` (ikony w `public/icons`, manifest w korzeniu `public`); `head.html` zawiera znaczniki do `layout.tsx` |
+| `desktop/` | `icon.ico`, `icon.icns`, `icon.png`, `32x32.png`, `128x128.png`, `128x128@2x.png`, `Square*Logo.png`, `StoreLogo.png` | `apps/nexus-mail-desktop/src-tauri/icons` |
 | `ios/AppIcon.appiconset/` | wszystkie rozmiary iPhone i iPad, `marketing-1024`, wariant ciemny i jednobarwny (tinted), `Contents.json` | projekt iOS po `expo prebuild` (`Images.xcassets`) |
 | `android/` | `mipmap-*` (`ic_launcher`, `ic_launcher_round`, `ic_launcher_foreground`, `ic_launcher_background`, `ic_launcher_monochrome`), `mipmap-anydpi-v26/*.xml`, `drawable-*/ic_stat_notification.png`, `values/ic_launcher_background.xml` | `android/app/src/main/res` po `expo prebuild` |
-| `expo/` | `icon.png`, `android-icon-background.png`, `android-icon-foreground.png`, `android-icon-monochrome.png`, `splash-icon.png`, `splash-icon-dark.png`, `favicon.png`, `logo-signet-*@{1,2,3}x.png`, `logo-horizontal-*@{1,2,3}x.png` (do komponentu `Logo` React Native) | `apps/mobile/assets` (nazwy jak dotychczas) |
+| `expo/` | `icon.png`, `android-icon-background.png`, `android-icon-foreground.png`, `android-icon-monochrome.png`, `splash-icon.png`, `splash-icon-dark.png`, `favicon.png`, `logo-signet-*@{1,2,3}x.png`, `logo-horizontal-*@{1,2,3}x.png` (do komponentu `Logo` React Native) | `apps/nexus-mail-mobile/assets` (nazwy jak dotychczas) |
 | `svg/logo-mark.json` | markup znaku i logo poziomego w wariantach jasnym i ciemnym | `Logo` web: parametr `mark` |
 | `splash/` | pełnoekranowe jasne i ciemne (1290 × 2796, 2048 × 2048) i z logo (2400 × 1350) | `app.json` (wtyczka `expo-splash-screen`), okno desktop |
 | `store/` | `app-store-1024.png`, `play-store-icon-512.png`, `feature-graphic-{light,dark}-1024x500.png` | metadane sklepów (Fastlane) |

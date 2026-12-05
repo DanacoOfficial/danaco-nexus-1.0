@@ -21,12 +21,13 @@ from typing import Any
 
 import httpx
 import pytest
+from product_root import product_root
 from sqlalchemy import select, text
 
 from nexus.db import Conversation, Database, Run, ToolCall, utcnow
 from nexus.models.konta_home import ObciazenieHome
 
-KORZEN = Path(__file__).resolve().parents[2]
+KORZEN = product_root()
 SKRYPT = KORZEN / "narzedzia" / "pomiar" / "koszyk.py"
 
 

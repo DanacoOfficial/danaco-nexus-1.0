@@ -21,9 +21,9 @@
 | **Odbiorcy** | deweloper · tester |
 | **Przeznaczenie** | Ustala menu i skróty klawiszowe otwierające moduły panelu bocznego Nexus. |
 | **Zakres** | podmenu w menu aplikacji, skróty `Alt+Shift+1…5`, domyślne przypięcie akcji, testy |
-| **Poza zakresem** | budowa macOS — [Budowa, podpis i notaryzacja na macOS](0056-macos-build-and-signing.md); opis modułów — [Panel boczny](../../przegladarka/docs/sidebar.md) |
-| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
-| **Dokumenty powiązane** | [Budowa stron WebUI i panel boczny](0026-webui-build-and-side-panel.md) · [Budowa, podpis i notaryzacja na macOS](0056-macos-build-and-signing.md) · [Panel boczny](../../przegladarka/docs/sidebar.md) |
+| **Poza zakresem** | budowa macOS — [Budowa, podpis i notaryzacja na macOS](0056-macos-build-and-signing.md); opis modułów — [Panel boczny](../../../apps/nexus-one-browser/docs/sidebar.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
+| **Dokumenty powiązane** | [Budowa stron WebUI i panel boczny](0026-webui-build-and-side-panel.md) · [Budowa, podpis i notaryzacja na macOS](0056-macos-build-and-signing.md) · [Panel boczny](../../../apps/nexus-one-browser/docs/sidebar.md) |
 | **Źródła normatywne** | `przegladarka/patches/040-side-panel.patch` · `przegladarka/browser/ui/nexus_interactive_uitest.cc` · `przegladarka/docs/sidebar.md` |
 | **Zasada nadrzędna** | Każdy moduł panelu bocznego ma pozycję w menu i skrót; pasek narzędzi pozostaje bez zmian względem upstreamu. |
 
@@ -70,7 +70,7 @@ plików sterowany klawiaturą.
 ## 4. Konsekwencje
 
 - Zmiana łatki wymaga przebudowy; wdrażana po zakończeniu budowy oficjalnej, żeby nie unieważniać trwającej kompilacji.
-- Skróty są opisane w [Panel boczny](../../przegladarka/docs/sidebar.md) i w [Doświadczenie użytkownika](../architecture/ux.md).
+- Skróty są opisane w [Panel boczny](../../../apps/nexus-one-browser/docs/sidebar.md) i w [Doświadczenie użytkownika](../../architecture/nexus-one/docs/architecture/ux.md).
 
 ---
 

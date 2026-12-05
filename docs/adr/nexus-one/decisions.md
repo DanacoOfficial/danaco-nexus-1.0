@@ -128,7 +128,7 @@ z odsyłaczem). Stany: „Przyjęta” (obowiązuje), „Przyjęta w części”
 ## 3. Decyzje z planu wykonawczego Danaco Nexus 1.0
 
 Decyzje Danaco Official z 15.11.2026 obowiązują Nexus One bez osobnego dokumentu w `docs/adr/`. Źródło:
-`/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/dokumentacja/plan-wykonawczy/README.md`
+`dokumentacja/plan-wykonawczy/README.md`
 (rozdz. 2).
 
 | Decyzja | Skutek dla Nexus One |

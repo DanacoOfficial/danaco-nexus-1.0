@@ -22,7 +22,7 @@
 | **Zakres** | rozstrzygnięcia dotychczasowe, metoda pracy, pięć kierunków, pomiary czytelności, test rodziny, ocena według kryteriów zlecenia, czynności po wyborze |
 | **Poza zakresem** | plansze i pliki SVG kierunków (`aplikacja/packages/brand/dokumentacja/kierunki-2026-10/`), reguły użycia wybranego znaku ([Księga znaku](ksiega-znaku.md)), warianty litery m z kolejnych rund (`aplikacja/packages/brand/dokumentacja/`) |
 | **Dokument nadrzędny** | [Księga systemu projektowego](README.md) |
-| **Dokumenty powiązane** | [Księga znaku](ksiega-znaku.md) · [Ikonografia](ikonografia.md) · [Wybór znaku Nexus Mail](../adr/0089-znak-nexus-mail-wybor.md) · [Logotyp Nexus Mail](../adr/0013-logo.md) |
+| **Dokumenty powiązane** | [Księga znaku](ksiega-znaku.md) · [Ikonografia](ikonografia.md) · [Wybór znaku Nexus Mail](../../../adr/nexus-mail/0089-znak-nexus-mail-wybor.md) · [Logotyp Nexus Mail](../../../adr/nexus-mail/0013-logo.md) |
 | **Źródła normatywne** | `aplikacja/packages/brand/dokumentacja/kierunki-2026-10/README.md` · `aplikacja/packages/brand/directions/` · `repository/nexus/marka/logo/LOGO_CONCEPTS.md` · [Zlecenie Nexus Mail](../zlecenie.md) |
 | **Zasada nadrzędna** | Wybór znaku należał do właściciela produktu; dokument jest historią wyboru i nie zmienia zatwierdzonego znaku. |
 
@@ -52,7 +52,7 @@ Plansze, SVG i makiety: `aplikacja/packages/brand/dokumentacja/kierunki-2026-10/
 |---|---|
 | Gradient Aurora zatwierdził właściciel tylko dla znaku Danaco Nexus (koncepcja „Przestrzeń”) | `repository/nexus/marka/logo/LOGO_CONCEPTS.md`, rozdz. 2 |
 | Paleta Nexus One (Satelita na Lagunie) jest decyzją właściciela z 1.10.2026 | decyzja o palecie Nexus One w repozytorium Nexus One |
-| Znak Nexus Mail (dwa łuki jako m na Aurorze) wybrał agent 29.09.2026, bez zapisu zgody | [Logotyp Nexus Mail](../adr/0013-logo.md) |
+| Znak Nexus Mail (dwa łuki jako m na Aurorze) wybrał agent 29.09.2026, bez zapisu zgody | [Logotyp Nexus Mail](../../../adr/nexus-mail/0013-logo.md) |
 | Właściciel: Nexus Mail nie ma logotypu | audyt 2026-10-11, ustalenie przekrojowe o braku logotypu Nexus Mail |
 | Cztery kierunki z decyzji o logotypie Nexus Mail to warianty jednego pomysłu | audyt 2026-10-11, ustalenie o znaku Nexus Mail |
 
@@ -141,7 +141,7 @@ Generator (`packages/brand`) zbudował komplet zasobów zatwierdzonego kierunku 
 Po wyborze powstały:
 
 1. księga znaku: pole ochronne, rozmiary minimalne, zakazy użycia ([Księga znaku](ksiega-znaku.md));
-2. decyzja zastępująca [decyzję o logotypie](../adr/0013-logo.md): [wybór znaku](../adr/0089-znak-nexus-mail-wybor.md);
+2. decyzja zastępująca [decyzję o logotypie](../../../adr/nexus-mail/0013-logo.md): [wybór znaku](../../../adr/nexus-mail/0089-znak-nexus-mail-wybor.md);
 3. wdrożenie plików do `apps/*` według `aplikacja/packages/brand/dokumentacja/zasoby.md` (Account Center i panel administratora: `pnpm sync-brand`);
 4. komponent `Logo` z zatwierdzonym znakiem.
 
@@ -153,7 +153,7 @@ Po wyborze powstały:
 |---|---|
 | Każdy z pięciu kierunków ma planszę, pliki SVG i definicję | porównanie wykazu z rozdziału „Kierunki” z `aplikacja/packages/brand/dokumentacja/kierunki-2026-10/` i `aplikacja/packages/brand/directions/` |
 | Pomiary z rozdziału „Pomiary” są odtwarzalne | ponowne uruchomienie arkusza podglądu studia na znakach jasnych kierunków |
-| Wybrany kierunek jest zapisany | [Wybór znaku Nexus Mail](../adr/0089-znak-nexus-mail-wybor.md) ze statusem „przyjęta” |
+| Wybrany kierunek jest zapisany | [Wybór znaku Nexus Mail](../../../adr/nexus-mail/0089-znak-nexus-mail-wybor.md) ze statusem „przyjęta” |
 
 ---
 

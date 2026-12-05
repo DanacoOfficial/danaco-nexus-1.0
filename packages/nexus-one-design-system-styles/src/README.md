@@ -1,4 +1,4 @@
-# system-projektowy/packages/styles/src — Kod stylów
+# system-projektowy/packages/nexus-one-design-system-styles/src — Kod stylów
 
 |               |                                                                                                                                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -38,7 +38,7 @@ Katalog nie zawiera plików tymczasowych.
 
 ---
 
-_Koniec dokumentu. system-projektowy/packages/styles/src — Kod stylów — Nawigacja, wersja 1.0, 2026-10-12._
+_Koniec dokumentu. system-projektowy/packages/nexus-one-design-system-styles/src — Kod stylów — Nawigacja, wersja 1.0, 2026-10-12._
 
 ---
 

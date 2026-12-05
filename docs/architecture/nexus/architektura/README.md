@@ -22,7 +22,7 @@
 | **Zakres** | Trzy dokumenty pakietu, ich role, granice i wzajemne zależności |
 | **Poza zakresem** | Treść merytoryczna — w dokumentach składowych; opisy funkcjonalne modułów — [`dokumentacja/moduly/`](../moduly/) |
 | **Dokument nadrzędny** | brak |
-| **Dokumenty powiązane** | [`README.md`](../../README.md) repozytorium · [System projektowy](../../marka/design-system/DESIGN_SYSTEM.md) |
+| **Dokumenty powiązane** | [`README.md`](../overview.md) repozytorium · [System projektowy](../../../../design/brand/nexus/design-system/DESIGN_SYSTEM.md) |
 | **Źródła normatywne** | kod repozytorium `nexus` |
 | **Zasada nadrzędna** | Gdy dokument i kod się rozchodzą, rozstrzyga kod — a dokument poprawia się tego samego dnia. |
 
@@ -72,7 +72,7 @@ Dokument aktualizuje się razem ze zmianą w katalogu; nieaktualny fragment popr
 | [BACKLOG.md](BACKLOG.md) | rejestr zadań | Co konkretnie trzeba zrobić, w jakich plikach i jakim nakładem? |
 
 Pakiet nie opisuje funkcji produktu. Te opisują [`dokumentacja/moduly/`](../moduly/) i
-[`README.md`](../../README.md) repozytorium.
+[`README.md`](../overview.md) repozytorium.
 
 ---
 

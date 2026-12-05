@@ -145,7 +145,7 @@ def test_narzedzia_przegladarki_wolaja_sterownik(
 def test_sterownik_nie_dostaje_konfiguracji_serwera(monkeypatch: pytest.MonkeyPatch) -> None:
     """Proces serwera MCP ma adres bazy i ścieżki kluczy; sterownik i Chromium ich nie widzą."""
     monkeypatch.setenv("NEXUS_DATABASE_URL", "postgresql://nexus@127.0.0.1/baza")
-    monkeypatch.setenv("NEXUS_STRIPE_KEY_FILE", "/etc/danaco/stripe")
+    monkeypatch.setenv("NEXUS_STRIPE_KEY_FILE", "/opt/test-host-config/stripe")
     srodowisko = Przegladarka(uuid.uuid4())._srodowisko()
     assert "NEXUS_DATABASE_URL" not in srodowisko
     assert "NEXUS_STRIPE_KEY_FILE" not in srodowisko

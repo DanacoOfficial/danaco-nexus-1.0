@@ -41,7 +41,7 @@ yarn-error.*
 /android
 /src/reader/sanitizer-script.generated.ts
 
-# images generated from packages/brand by scripts/sync-brand.mjs
+# images generated from packages/nexus-mail-brand by scripts/sync-brand.mjs
 /assets/brand
 /fastlane/metadata/android/pl-PL/images
 /fastlane/metadata/android/en-US/images

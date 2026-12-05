@@ -362,4 +362,4 @@ wydań opisuje dokumentacja platformy (`danaco-nexus-1.0`).
 ---
 *Danaco Nexus Home — konta, logowanie, plany i płatności · v1.0.0 · status Deweloperski*
 *© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.*
-*Warunki korzystania: [Licencja produktu](../LICENSE). Kontakt: support@danaco-nexus.pl*
+*Warunki korzystania: [Licencja produktu](../../../apps/nexus-one-browser/LICENSE). Kontakt: support@danaco-nexus.pl*

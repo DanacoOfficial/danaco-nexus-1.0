@@ -22,8 +22,8 @@
 | **Przeznaczenie** | Ustala, które strony WebUI Nexus mogą wysyłać żądania sieciowe do usług Nexus, i jak ogranicza je CSP. |
 | **Zakres** | lista wyjątków `IsWebUIAllowedToMakeNetworkRequests`, zakres żądań, test pilnujący listy |
 | **Poza zakresem** | przełączniki adresów — [Przełączniki adresów usług Nexus w czasie uruchomienia](0034-service-endpoint-switches.md) |
-| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
-| **Dokumenty powiązane** | [Budowa stron WebUI i panel boczny](0026-webui-build-and-side-panel.md) · [Przełączniki adresów usług Nexus w czasie uruchomienia](0034-service-endpoint-switches.md) · [Model zagrożeń](../security/threat-model.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
+| **Dokumenty powiązane** | [Budowa stron WebUI i panel boczny](0026-webui-build-and-side-panel.md) · [Przełączniki adresów usług Nexus w czasie uruchomienia](0034-service-endpoint-switches.md) · [Model zagrożeń](../../architecture/nexus-one/docs/security/threat-model.md) |
 | **Źródła normatywne** | `przegladarka/browser/ui/webui/nexus_panel_ui.cc` (`IsNexusWebUIAllowedToMakeNetworkRequests`) · `przegladarka/patches/040-side-panel.patch` · `przegladarka/browser/ui/nexus_browsertest.cc` |
 | **Zasada nadrzędna** | Żądania sieciowe mogą wysyłać wyłącznie strony asystenta, plików w chmurze, nowej karty i ustawień; cel żądań ogranicza CSP. |
 
@@ -69,7 +69,7 @@ każdej usługi osobno (`nexus.cloud`, `nexus.assistant`).
 
 - Panele działają w przeglądarce z prawdziwymi usługami.
 - Proces panelu może łączyć się z siecią: przejęcie renderera panelu daje dostęp do tego, na co pozwalają CSP i token usługi,
-  tak samo jak w osobnej aplikacji tej usługi; fakt ten opisuje [Model zagrożeń](../security/threat-model.md).
+  tak samo jak w osobnej aplikacji tej usługi; fakt ten opisuje [Model zagrożeń](../../architecture/nexus-one/docs/security/threat-model.md).
 - Test przeglądarkowy `OnlyServicePagesMayUseTheNetwork` pilnuje, by lista się nie rozrosła.
 
 ---

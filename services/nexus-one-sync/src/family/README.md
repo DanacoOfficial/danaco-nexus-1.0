@@ -1,4 +1,4 @@
-# sync/apps/api/src/family — Dawny panel rodzica
+# sync/services/nexus-one-sync/src/family — Dawny panel rodzica
 
 |               |                                                                                                                                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -13,7 +13,7 @@
 
 ## Cel
 
-Kontroler dawnych tras panelu rodzica. Rodziny i filtry prowadzi Nexus ([Rodziny i organizacje w Nexusie](../../../../../docs/adr/0059-families-and-organisations-in-nexus.md)): zapisy odpowiadają 410, odczyty puste. Wiersze starych tabel
+Kontroler dawnych tras panelu rodzica. Rodziny i filtry prowadzi Nexus ([Rodziny i organizacje w Nexusie](../../../../docs/adr/nexus-one/0059-families-and-organisations-in-nexus.md)): zapisy odpowiadają 410, odczyty puste. Wiersze starych tabel
 zostają do decyzji właściciela, nic ich nie czyta.
 
 ## Kto korzysta
@@ -33,7 +33,7 @@ Katalog do usunięcia razem ze starymi tabelami po decyzji właściciela.
 
 ---
 
-_Koniec dokumentu. sync/apps/api/src/family — Dawny panel rodzica — Nawigacja, wersja 1.0, 2026-10-12._
+_Koniec dokumentu. sync/services/nexus-one-sync/src/family — Dawny panel rodzica — Nawigacja, wersja 1.0, 2026-10-12._
 
 ---
 

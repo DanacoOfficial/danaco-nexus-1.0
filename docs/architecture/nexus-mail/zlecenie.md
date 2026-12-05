@@ -22,7 +22,7 @@
 | **Zakres** | rola i cel, tryb pracy, uczciwość wykonania, decyzje bazowe, struktura, fazy i kontrole, standardy, definicja ukończenia, raport końcowy |
 | **Poza zakresem** | aktualny stan wdrożenia — [Wymagania produktowe](prd.md), [Architektura](architektura/README.md) i [Rejestr blokad](blokady.md); rozstrzygnięcia — [Rejestr decyzji](adr/README.md) |
 | **Dokument nadrzędny** | [Spis dokumentacji](README.md) |
-| **Dokumenty powiązane** | [Wymagania produktowe](prd.md) · [Rejestr blokad](blokady.md) · [Rejestr decyzji](adr/README.md) · [Decyzje](../DECYZJE.md) |
+| **Dokumenty powiązane** | [Wymagania produktowe](prd.md) · [Rejestr blokad](blokady.md) · [Rejestr decyzji](adr/README.md) · [Decyzje](../../adr/nexus-mail/decisions.md) |
 | **Źródła normatywne** | zlecenie właściciela z 29.09.2026 · decyzje właściciela z 11.10.2026 i 12.10.2026 zapisane w notach i w [rejestrze decyzji](adr/README.md) |
 | **Zasada nadrzędna** | Treść zlecenia zostaje bez zmian; późniejsze decyzje właściciela są w notach i mają pierwszeństwo przed treścią, której dotyczą. |
 

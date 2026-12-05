@@ -5,11 +5,11 @@
 
 ## Cel
 
-Logika wspólna aplikacji natywnych Nexus Mail: desktopu (`apps/desktop`) i aplikacji mobilnej (`apps/mobile`). Obejmuje logowanie kontem Nexus (w tym wejście do rejestracji konta Nexus Home), konto i token serwera poczty, folder i listę wiadomości, redaktor, kalendarz, zadania, kontakty, notatki, asystenta Nexus, powiadomienia, pracę bez połączenia oraz szyfrowanie wiadomości. Pakiet nie zależy od DOM ani od React Native; haki Reacta są w osobnym wejściu `@nexus-mail/client-core/react`.
+Logika wspólna aplikacji natywnych Nexus Mail: desktopu (`apps/nexus-mail-desktop`) i aplikacji mobilnej (`apps/nexus-mail-mobile`). Obejmuje logowanie kontem Nexus (w tym wejście do rejestracji konta Nexus Home), konto i token serwera poczty, folder i listę wiadomości, redaktor, kalendarz, zadania, kontakty, notatki, asystenta Nexus, powiadomienia, pracę bez połączenia oraz szyfrowanie wiadomości. Pakiet nie zależy od DOM ani od React Native; haki Reacta są w osobnym wejściu `@nexus-mail/client-core/react`.
 
 ## Kto korzysta
 
-- aplikacje `apps/desktop` i `apps/mobile`; część modułów (teksty, błędy) czyta także `apps/web`;
+- aplikacje `apps/nexus-mail-desktop` i `apps/nexus-mail-mobile`; część modułów (teksty, błędy) czyta także `apps/nexus-mail-web`;
 - programiści i agenci Nexus Mail.
 
 ## Wykaz
@@ -55,14 +55,14 @@ Pakiet używa funkcji serwera, których nie sprawdzono na działającym Stalwarc
 
 | Funkcja | Gdzie w kodzie |
 |---|---|
-| przesył fragmentami `Blob/upload` | `packages/jmap-client/src/upload.ts` (`uploadFile`) |
-| potwierdzenie odczytu `MDN/send` | `packages/jmap-client/src/mail.ts` (`MailApi`) |
-| dostępność osób i sal `Principal/getAvailability` | `packages/jmap-client/src/principals.ts` (`PrincipalsApi`) |
-| udostępnianie kalendarzy `shareWith` | `packages/jmap-client/src/calendars.ts` (`CalendarApi`) |
-| zaproszenia `sendSchedulingMessages` | `packages/jmap-client/src/calendars.ts` (`CalendarApi`) |
-| zmiany wydarzeń `CalendarEvent/changes` | `packages/jmap-client/src/calendars.ts` (`CalendarApi`) |
-| folder `Notes` | `packages/jmap-client/src/notes.ts` (`NotesApi`) |
-| powiadomienia `PushSubscription/set` | `packages/jmap-client/src/web-push.ts` (`WebPushApi`) |
+| przesył fragmentami `Blob/upload` | `packages/nexus-mail-jmap-client/src/upload.ts` (`uploadFile`) |
+| potwierdzenie odczytu `MDN/send` | `packages/nexus-mail-jmap-client/src/mail.ts` (`MailApi`) |
+| dostępność osób i sal `Principal/getAvailability` | `packages/nexus-mail-jmap-client/src/principals.ts` (`PrincipalsApi`) |
+| udostępnianie kalendarzy `shareWith` | `packages/nexus-mail-jmap-client/src/calendars.ts` (`CalendarApi`) |
+| zaproszenia `sendSchedulingMessages` | `packages/nexus-mail-jmap-client/src/calendars.ts` (`CalendarApi`) |
+| zmiany wydarzeń `CalendarEvent/changes` | `packages/nexus-mail-jmap-client/src/calendars.ts` (`CalendarApi`) |
+| folder `Notes` | `packages/nexus-mail-jmap-client/src/notes.ts` (`NotesApi`) |
+| powiadomienia `PushSubscription/set` | `packages/nexus-mail-jmap-client/src/web-push.ts` (`WebPushApi`) |
 
 ## Polecenia
 

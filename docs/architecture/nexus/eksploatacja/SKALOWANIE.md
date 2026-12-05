@@ -45,8 +45,8 @@ i indeksowania działają wyłącznie na production.
    wyłącznie dodające, więc poprzednia wersja kodu działa na nowym schemacie.
 2. Zależności: `boto3` (magazyn S3) jest w `backend/pyproject.toml` i `uv.lock`; środowisko wydania buduje kontrola.
 3. Jednostki: szablony platformy renderuje `platforma/jednostki/renderuj.py` do repozytorium konfiguracji serwera
-   (`/danaco-nexus/danaco-config/danaco-server-config/systemd/nexus/danaco-nexus`), stan włączenia prowadzi
-   `/danaco-nexus/danaco-config/danaco-server-config/systemd/nexus/enabled.tsv`, a pliki wdraża `danaco-config-deploy`
+   (`konfiguracja serwera`), stan włączenia prowadzi
+   `konfiguracja serwera`, a pliki wdraża `danaco-config-deploy`
    (bez ręcznego `systemctl enable`). Procesy `media`, powiadomień, porządków, mowy i indeksowania oraz timer alarmów są w
    `Wants=` celu `danaco-nexus.target`; `danaco-nexus-api-replika` i `danaco-nexus-worker-2` włącza się osobno i świadomie.
    Hak wydań odmawia promocji, gdy w systemie brak jednostek `media`, powiadomień (i na production porządków) oraz
@@ -62,7 +62,7 @@ Nexus Desktop (dzierżawa `nexus:pc:socket:<urządzenie>`), limit strumieni na k
 `GET /api/ready` (PostgreSQL i Valkey) służy serwerowi Caddy do wyłączania repliki z rotacji.
 
 Serwer Caddy bez powinowactwa — fragment `danaco-nexus-aplikacja-repliki` w
-`/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/platforma/caddy/00-nexus-wspolne.caddy`
+`platforma/caddy/00-nexus-wspolne.caddy`
 (obok `danaco-nexus-aplikacja-proxy`), wywołany w witrynie `app.` pliku `danaco-nexus-aplikacja.caddy` jako
 `import danaco-nexus-aplikacja-repliki 127.0.0.1:8930 127.0.0.1:8931`. Dopóki jednostka repliki nie działa, kontrola
 `health_uri` wyłącza ją z rotacji, a `lb_try_duration` ponawia żądanie na pierwszej replice (próba 15.11.2026: 20 z 20
@@ -129,9 +129,9 @@ produkcji:
 
 | Element | Miejsce | Wartość |
 |---|---|---|
-| włączenie jednostek | `/danaco-nexus/danaco-config/danaco-server-config/systemd/nexus/enabled.tsv` | `danaco-nexus.target.wants/danaco-nexus-api-replika.service` i `danaco-nexus.target.wants/danaco-nexus-worker-2.service` (dowiązania zakłada `danaco-config-deploy --deploy`; jednostki startują z `danaco-nexus.target`) |
+| włączenie jednostek | `konfiguracja serwera` | `danaco-nexus.target.wants/danaco-nexus-api-replika.service` i `danaco-nexus.target.wants/danaco-nexus-worker-2.service` (dowiązania zakłada `danaco-config-deploy --deploy`; jednostki startują z `danaco-nexus.target`) |
 | podział pamięci | nadpisanie `danaco-nexus-worker.service.d/memory.conf` | `MemoryHigh=16%`, `MemoryMax=20%` |
-| budżet połączeń i równoległość | plik wartości etapu `/etc/danaco/secrets/danaco-nexus-1.0/nexus/production/production.env` (czytany po pliku `nexus.env`, więc nadpisuje jego wartości) | `NEXUS_BAZA_REPLIKI_API=2`, `NEXUS_BAZA_PROCESY_ROBOCZE=2`, `NEXUS_WORKER_CONCURRENCY=2` (każda z dwóch instancji; łącznie 4 zadania naraz zamiast 3), `NEXUS_BAZA_PULA=8` i `NEXUS_BAZA_NADMIAR=4` (przy domyślnych 10/5 budżet wynosi 89 połączeń przy `max_connections` 80; po zmianie 77 — `baza-polaczenia` 15.11.2026: „mieści się”) |
+| budżet połączeń i równoległość | plik wartości etapu `$NEXUS_SECRETS_DIR/nexus/production/production.env` (czytany po pliku `nexus.env`, więc nadpisuje jego wartości) | `NEXUS_BAZA_REPLIKI_API=2`, `NEXUS_BAZA_PROCESY_ROBOCZE=2`, `NEXUS_WORKER_CONCURRENCY=2` (każda z dwóch instancji; łącznie 4 zadania naraz zamiast 3), `NEXUS_BAZA_PULA=8` i `NEXUS_BAZA_NADMIAR=4` (przy domyślnych 10/5 budżet wynosi 89 połączeń przy `max_connections` 80; po zmianie 77 — `baza-polaczenia` 15.11.2026: „mieści się”) |
 
 Wartości z pliku etapu obowiązują po ponownym uruchomieniu procesów (wdrożenie wydania albo
 `deploy/wdrozenie-kroczace.sh`). Kontrola po wdrożeniu: `systemctl is-active danaco-nexus-api-replika
@@ -155,7 +155,7 @@ zmianie liczby replik albo `NEXUS_WORKER_CONCURRENCY` polecenie uruchamia się p
 
 `NEXUS_STORAGE_BACKEND=disk` (domyślnie) albo `s3`. Dla S3: `NEXUS_S3_ENDPOINT_URL`, `NEXUS_S3_BUCKET`,
 `NEXUS_S3_REGION`, `NEXUS_S3_PREFIX`, `NEXUS_S3_PATH_STYLE` oraz `NEXUS_S3_CREDENTIALS_FILE` — plik z prawami 0600
-zawierający wiersze `ACCESS_KEY_ID=…` i `SECRET_ACCESS_KEY=…` (leży w `/etc/danaco/secrets`, nigdy w zmiennej
+zawierający wiersze `ACCESS_KEY_ID=…` i `SECRET_ACCESS_KEY=…` (leży w `$NEXUS_SECRETS_DIR`, nigdy w zmiennej
 środowiska). Usługi S3 repozytorium nie stawia; kubełek zakłada administrator.
 
 `NEXUS_S3_PREFIX` jest wymagany przy `NEXUS_STORAGE_BACKEND=s3` (pusty przedrostek zatrzymuje start procesu): proces

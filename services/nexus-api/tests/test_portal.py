@@ -17,6 +17,7 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
+from product_root import product_root
 from sesja_pomoc import zaloguj_administratora
 from sqlalchemy import func, select
 
@@ -729,7 +730,7 @@ def test_diagnostyka_pilnuje_zgodnosci_naglowka_from_z_koperta(
 # --- potwierdzenie adresu poczty ------------------------------------------------------------------
 
 
-KORZEN = Path(__file__).resolve().parents[2]
+KORZEN = product_root()
 MATERIAL = """# Pierwsze uruchomienie
 
 Pierwszy akapit materiału.

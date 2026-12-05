@@ -7,8 +7,8 @@
 #   stack.sh staging|production|przedsionek|produkcja up|stop|down|threats|ps|config
 #
 # Compose project nexus-one-<staging|production>. Public settings: <stage>.env next to this file; secrets:
-# /etc/danaco/secrets/danaco-nexus-1.0/nexus-one/<stage>.env (NEXUS_ONE_SECRETS_DIR changes the directory); image tags of the
-# release: obrazy.env, written by the release build (repozytorium/wydania/zbuduj.sh nexus-one). A
+# $NEXUS_SECRETS_DIR/nexus-one/<stage>.env (NEXUS_ONE_SECRETS_DIR changes the directory); image tags of the
+# release: obrazy.env, written by the release build (deploy/server-release/build.sh nexus-one). A
 # working tree has no obrazy.env, so the stack never runs from uncommitted or unreleased files.
 set -euo pipefail
 
@@ -37,11 +37,11 @@ esac
 action="${2:-}"
 # The secrets file carries the stage name staging or production; the former name <etap>.env is read only
 # when the current one is missing (the threats unit passes a directory with the former name).
-secrets_dir="${NEXUS_ONE_SECRETS_DIR:-/etc/danaco/secrets/danaco-nexus-1.0/nexus-one}"
+secrets_dir="${NEXUS_ONE_SECRETS_DIR:-${NEXUS_SECRETS_DIR:?ustaw NEXUS_SECRETS_DIR}/nexus-one}"
 secrets="$secrets_dir/$secrets_name.env"
 [ -f "$secrets" ] || secrets="$secrets_dir/$stage.env"
 if [ ! -f "$here/obrazy.env" ]; then
-  echo "$here/obrazy.env is missing: the stack runs only from a release (repozytorium/wydania/zbuduj.sh nexus-one)" >&2
+  echo "$here/obrazy.env is missing: the stack runs only from a release (deploy/server-release/build.sh nexus-one)" >&2
   exit 1
 fi
 # The image tags come last, so a stray line in the other files cannot point the stage at other images.

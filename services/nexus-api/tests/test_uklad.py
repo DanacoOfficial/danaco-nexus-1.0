@@ -71,8 +71,8 @@ def test_zmienna_nadpisuje_katalog_konfiguracji(monkeypatch: pytest.MonkeyPatch,
 @pytest.mark.parametrize(
     ("dane", "sekrety"),
     [
-        ("p/environments/production/nexus/data", "/etc/danaco/secrets/danaco-nexus-1.0/nexus/production"),
-        ("p/environments/staging/nexus/data", "/etc/danaco/secrets/danaco-nexus-1.0/nexus/staging"),
+        ("p/environments/production/nexus/data", "/opt/test-secrets/nexus/production"),
+        ("p/environments/staging/nexus/data", "/opt/test-secrets/nexus/staging"),
         # Poprzedni układ i katalog poza układem etapów: sekrety zostają w konfiguracji.
         ("p/nexus/produkcja/dane", "p/nexus/produkcja/konfiguracja"),
         ("dane/app", "dane/konfiguracja"),

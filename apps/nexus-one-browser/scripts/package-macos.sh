@@ -18,7 +18,7 @@
 #   NEXUS_ONE_APPLE_P12_PASSWORD_FILE    the password of that file
 #   NEXUS_ONE_APPLE_NOTARY_KEY           App Store Connect API key (.p8) for notarytool
 #   NEXUS_ONE_APPLE_NOTARY_ENV           file with NOTARY_KEY_ID= and NOTARY_ISSUER_ID= lines
-# Defaults are the files in /etc/danaco/secrets/danaco-nexus-1.0/nexus-one (apple-developer-id.p12,
+# Defaults are the files in $NEXUS_SECRETS_DIR/nexus-one (apple-developer-id.p12,
 # apple-developer-id-haslo, apple-notary.p8, apple-notary.env); a Mac copies them there or sets
 # the variables. Without the certificate the disk image is signed ad hoc and runs on this Mac only;
 # --require-signature turns the missing certificate into exit status 3. Without the notarization
@@ -54,7 +54,7 @@ packaging="${out}/${product} Packaging"
 [[ -d "${out}/${product}.app" ]] || { echo "missing ${out}/${product}.app; run build.sh ${variant} chrome chrome/installer/mac" >&2; exit 2; }
 [[ -f "${packaging}/sign_chrome.py" ]] || { echo "missing ${packaging}; build the target chrome/installer/mac" >&2; exit 2; }
 
-secrets=/etc/danaco/secrets/danaco-nexus-1.0/nexus-one
+secrets=${NEXUS_SECRETS_DIR:?ustaw NEXUS_SECRETS_DIR}/nexus-one
 p12="${NEXUS_ONE_APPLE_P12:-${secrets}/apple-developer-id.p12}"
 p12_password_file="${NEXUS_ONE_APPLE_P12_PASSWORD_FILE:-${secrets}/apple-developer-id-haslo}"
 notary_key="${NEXUS_ONE_APPLE_NOTARY_KEY:-${secrets}/apple-notary.p8}"

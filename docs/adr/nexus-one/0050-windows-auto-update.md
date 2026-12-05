@@ -22,7 +22,7 @@
 | **Przeznaczenie** | Ustala rejestrację przeglądarki w Nexus One Updater na Windows, instalator online, własne identyfikatory COM, pakiety CRX3 i sprawdzenie w maszynie testowej. |
 | **Zakres** | instalator online, rejestracja przeglądarki w aktualizatorze, identyfikatory COM, serwer i pakiety, sprawdzenie |
 | **Poza zakresem** | instalator MSI dla organizacji — [Instalator MSI instaluje też Nexus One Updater](0076-msi-with-updater.md); mechanizm ogólny — [Nexus Updater](0007-updater.md) |
-| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
 | **Dokumenty powiązane** | [Nexus Updater](0007-updater.md) · [Serwer aktualizacji](0029-update-server.md) · [Instalator MSI instaluje też Nexus One Updater](0076-msi-with-updater.md) · [Budowa Windows na serwerze Linux i maszyna testowa Windows](0039-windows-cross-build-and-test-machine.md) · [Blokady](../../BLOCKERS.md) |
 | **Źródła normatywne** | `przegladarka/patches/080-updater.patch` · `przegladarka/patches/120-windows-install-identity.patch` · `przegladarka/patches/180-updater-registration.patch` · `przegladarka/scripts/package-windows.sh` · `infrastruktura/deploy/publish-windows.sh` |
 | **Zasada nadrzędna** | Aktualizator rozpoznaje przeglądarkę po własnym identyfikatorze aplikacji `{8a4e2b91-5c3d-4f76-a1e8-6b9d0c2f4e37}` i nie koliduje z innymi przeglądarkami na Chromium. |

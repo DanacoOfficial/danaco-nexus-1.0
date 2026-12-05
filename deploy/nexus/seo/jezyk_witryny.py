@@ -24,7 +24,7 @@ Sprawdza teksty dla klienta strony produktu i portalu. Dwa tryby:
 
 Kod wyjścia: 0 – brak uwag, 1 – są uwagi, 2 – błąd wywołania (np. LanguageTool niedostępny).
 Kontrola wydania sprawdza wyrenderowane strony osobnym skryptem `languagetool_witryny.py` (katalog
-prerenderu, wyjątki z uzasadnieniem w `languagetool_wyjatki.json`); wpięcie do zbuduj.sh – poza tym plikiem.
+prerenderu, wyjątki z uzasadnieniem w `languagetool_wyjatki.json`); wpięcie do build.sh – poza tym plikiem.
 
 Odbudowa listy wyjątków z zestawienia audytu:
     python3 deploy/seo/jezyk_witryny.py wyjatki-z-audytu ZESTAWIENIE.json

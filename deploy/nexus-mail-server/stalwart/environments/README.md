@@ -5,11 +5,11 @@
 
 ## Cel
 
-Pliki środowisk, z których generator planu tworzy konfigurację Stalwarta ([generator planu](../../packages/stalwart-plan/README.md)).
+Pliki środowisk, z których generator planu tworzy konfigurację Stalwarta ([generator planu](../../packages/nexus-mail-stalwart-plan/README.md)).
 
 ## Kto korzysta
 
-`serwer/packages/stalwart-plan`, `serwer/scripts/render-host-plan.sh`, `serwer/scripts/dev-environment.mjs` i zespół Nexus Mail.
+`serwer/packages/nexus-mail-stalwart-plan`, `serwer/scripts/render-host-plan.sh`, `serwer/scripts/dev-environment.mjs` i zespół Nexus Mail.
 
 ## Wykaz
 

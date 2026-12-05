@@ -28,6 +28,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from product_root import product_root
 from qdrant_client.http.exceptions import UnexpectedResponse
 
 from nexus import doctor, knowledge
@@ -210,7 +211,7 @@ def test_pusta_zmienna_znaczy_bez_klucza(monkeypatch: pytest.MonkeyPatch) -> Non
     assert ustawienia.qdrant_api_key == ""
 
 
-SKRYPT_KLUCZA = Path(__file__).resolve().parents[2] / "deploy" / "zapisz-klucz-qdrant.sh"
+SKRYPT_KLUCZA = product_root() / "deploy" / "zapisz-klucz-qdrant.sh"
 
 
 def _zapisz_klucz(
@@ -328,7 +329,7 @@ def test_zapis_klucza_tylko_z_konta_uslug(tmp_path: Path) -> None:
     assert list(tmp_path.iterdir()) == []
 
 
-SKRYPT_TOKENU = Path(__file__).resolve().parents[2] / "deploy" / "save-qdrant-token-staging.sh"
+SKRYPT_TOKENU = product_root() / "deploy" / "save-qdrant-token-staging.sh"
 
 
 class _ObslugaKolekcji(BaseHTTPRequestHandler):

@@ -1,1 +1,1 @@
-{ "extends": "./tsconfig.json", "exclude": ["src/**/*.test.ts"] }
+{ "extends": "../nexus-mail-sync/tsconfig.json", "exclude": ["src/**/*.test.ts"] }

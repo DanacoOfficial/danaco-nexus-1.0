@@ -20,9 +20,9 @@
 | **Odbiorcy** | zespół Nexusa · zespół Nexus Home · właściciel produktu |
 | **Przeznaczenie** | Opisuje objaw, przyczynę i poprawkę konfiguracji service workera aplikacji Nexus, który przejmuje nawigację do punktów OAuth, i wskazuje sprawdzenie poprawki. |
 | **Zakres** | objaw, przyczyna, poprawka listy wykluczeń Workbox, sprawdzenie |
-| **Poza zakresem** | edycja aplikacji Nexus — wykonuje ją zespół tego repozytorium; logowanie w przeglądarce — [Logowanie przeglądarki kontem Nexus (OIDC)](../adr/0045-nexus-oidc-in-the-browser.md) |
+| **Poza zakresem** | edycja aplikacji Nexus — wykonuje ją zespół tego repozytorium; logowanie w przeglądarce — [Logowanie przeglądarki kontem Nexus (OIDC)](../../../../adr/nexus-one/0045-nexus-oidc-in-the-browser.md) |
 | **Dokument nadrzędny** | [Integracje Nexus One z innymi aplikacjami](README.md) |
-| **Dokumenty powiązane** | [Logowanie przeglądarki kontem Nexus (OIDC)](../adr/0045-nexus-oidc-in-the-browser.md) · [Usługi Danaco Nexus dla Nexus One](nexus-staging.md) · [Blokady](../../BLOCKERS.md) |
+| **Dokumenty powiązane** | [Logowanie przeglądarki kontem Nexus (OIDC)](../../../../adr/nexus-one/0045-nexus-oidc-in-the-browser.md) · [Usługi Danaco Nexus dla Nexus One](nexus-staging.md) · [Blokady](../../BLOCKERS.md) |
 | **Źródła normatywne** | `sw.js` aplikacji Nexus (Workbox) · `infrastruktura/e2e/sync-two-browsers.mjs` |
 | **Zasada nadrzędna** | Nawigacja do `/oauth/` i `/.well-known/` musi trafiać do serwera, a nie do routera aplikacji jednostronicowej. |
 

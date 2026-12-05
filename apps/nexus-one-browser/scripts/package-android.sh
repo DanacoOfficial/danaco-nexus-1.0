@@ -24,7 +24,7 @@
 #   NEXUS_ONE_ANDROID_APK_PASSWORD_FILE       default <secrets>/android-apk-haslo
 #   NEXUS_ONE_ANDROID_UPLOAD_KEYSTORE         default <secrets>/android-upload.p12
 #   NEXUS_ONE_ANDROID_UPLOAD_PASSWORD_FILE    default <secrets>/android-upload-haslo
-# <secrets> is /etc/danaco/secrets/danaco-nexus-1.0/nexus-one. Both keys use the alias "nexusone".
+# <secrets> is $NEXUS_SECRETS_DIR/nexus-one. Both keys use the alias "nexusone".
 # Without the keystores the files are copied unsigned unless --require-signature turns that into
 # exit status 3. Keys are generated once with keytool on danaco-nexus (docs/android-plan.md).
 set -euo pipefail
@@ -49,7 +49,7 @@ done
 version="$(awk -F= '{v[$1]=$2} END {print v["MAJOR"]"."v["MINOR"]"."v["BUILD"]"."v["PATCH"]}' \
   "${NEXUS_BROWSER_ROOT}/overrides/chrome/VERSION")"
 
-secrets=/etc/danaco/secrets/danaco-nexus-1.0/nexus-one
+secrets=${NEXUS_SECRETS_DIR:?ustaw NEXUS_SECRETS_DIR}/nexus-one
 apk_keystore="${NEXUS_ONE_ANDROID_APK_KEYSTORE:-${secrets}/android-apk.p12}"
 apk_password="${NEXUS_ONE_ANDROID_APK_PASSWORD_FILE:-${secrets}/android-apk-haslo}"
 upload_keystore="${NEXUS_ONE_ANDROID_UPLOAD_KEYSTORE:-${secrets}/android-upload.p12}"

@@ -38,6 +38,8 @@ from urllib.parse import quote
 from fastapi import APIRouter, HTTPException, Request, status
 from fastapi.responses import FileResponse
 
+from nexus.repo_layout import CODE_ROOT
+
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/pobierz", tags=["pobieranie"])
@@ -77,7 +79,7 @@ def katalog_wydania() -> Path | None:
     z interpreterem ``<wersja>/.venv`` — obie drogi prowadzą do tej samej wersji. W repozytorium
     i w testach żadna z nich nie ma ``pobieranie/MANIFEST.json``.
     """
-    for wersja in (Path(__file__).resolve().parents[4], Path(sys.prefix).resolve().parent):
+    for wersja in (CODE_ROOT, Path(sys.prefix).resolve().parent):
         katalog = wersja / "pobieranie"
         if (katalog / "MANIFEST.json").is_file():
             return katalog

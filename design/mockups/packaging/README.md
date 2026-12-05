@@ -19,4 +19,4 @@ Projekt makiet, strony produktu.
 | `wspolne` | dowiązanie do `../wspolne` — wspólne narzędzia i zasoby renderów | wydania | tak |
 
 ## Sprzątanie
-Nie sprzątać ręcznie: zawartością zarządzają usługi i skrypty wydań (`wydania/sprzataj.sh`). Kasowanie wyłącznie przez kosz.
+Nie sprzątać ręcznie: zawartością zarządzają usługi i skrypty wydań (`deploy/server-release/prune.sh`). Kasowanie wyłącznie przez kosz.

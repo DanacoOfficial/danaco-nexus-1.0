@@ -150,7 +150,7 @@ Zespół Nexusa (programiści i agenci) oraz kontrola wydań `deploy/wydania`.
 | `test_runner_node_bin.py` | Wybór binarki Node dla proxy MCP: brak dostępu do katalogu wersji Code CLI nie przerywa przebiegu (zapas z PATH) | zespół (git) | tak |
 | `test_scena_hero.py` | Scena hero strony produktu: wycinek filmu budowany przy zasobach (frontend/scripts/scena-hero.py) | zespół (git) | tak |
 | `test_sciezki_instalacji.py` | Ścieżki instalacji w ustawieniach: domyślnie układ serwera ns341156, nadpisywane zmiennymi | zespół (git) | tak |
-| `test_sciezki_programow.py` | Ścieżki programów serwera: /danaco-nexus/danaco-programs według dziedzin, usługi samego Nexusa w /danaco-nexus/danaco-services | zespół (git) | tak |
+| `test_sciezki_programow.py` | Ścieżki programów serwera: $NEXUS_PROGRAMS_DIR według dziedzin, usługi samego Nexusa w $NEXUS_SERVICES_DIR | zespół (git) | tak |
 | `test_serwer_narzedzi_bledy.py` | Serwer narzędzi MCP: nieoczekiwany błąd narzędzia nie przekazuje modelowi i klientowi wnętrza serwera | zespół (git) | tak |
 | `test_sesja_bez_konta.py` | Sesja okna albo klucz urządzenia konta, którego Nexus Home już nie zna, nie dostaje żadnych danych | zespół (git) | tak |
 | `test_skrzynki.py` | Moduł skrzynek: założenie przy opłaconym planie, nazwy i kolizje, wyłączony moduł (atrapa Stalwarta) | zespół (git) | tak |

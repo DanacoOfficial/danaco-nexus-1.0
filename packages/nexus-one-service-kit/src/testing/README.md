@@ -1,4 +1,4 @@
-# sync/packages/service-kit/src/testing — Infrastruktura testowa
+# sync/packages/nexus-one-service-kit/src/testing — Infrastruktura testowa
 
 |               |                                                                                                                                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -32,7 +32,7 @@ Kontenery znikają po przebiegu testów.
 
 ---
 
-_Koniec dokumentu. sync/packages/service-kit/src/testing — Infrastruktura testowa — Nawigacja, wersja 1.0, 2026-10-12._
+_Koniec dokumentu. sync/packages/nexus-one-service-kit/src/testing — Infrastruktura testowa — Nawigacja, wersja 1.0, 2026-10-12._
 
 ---
 

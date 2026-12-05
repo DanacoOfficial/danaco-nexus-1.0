@@ -22,8 +22,8 @@
 | **Przeznaczenie** | Ustala, że dane wrażliwe synchronizują się wyłącznie jako szyfrogram wyprowadzony z hasła synchronizacji, którego serwer nie zna. |
 | **Zakres** | porównanie trybów szyfrowania Nigori, zasady przyjmowania typów wrażliwych, obsługa odrzuceń, krok w przeglądarce |
 | **Poza zakresem** | protokół Sync — [Serwer protokołu Chromium Sync](0005-sync-protocol-server.md); odzyskiwanie hasła przez zaufane urządzenia — kierunek rozwoju opisany w rozdziale „Konsekwencje” |
-| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
-| **Dokumenty powiązane** | [Serwer protokołu Chromium Sync](0005-sync-protocol-server.md) · [Tokeny dostępu i sesje fasady konta](0015-auth-tokens.md) · [Nexus Sync](../../sync/docs/sync.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
+| **Dokumenty powiązane** | [Serwer protokołu Chromium Sync](0005-sync-protocol-server.md) · [Tokeny dostępu i sesje fasady konta](0015-auth-tokens.md) · [Nexus Sync](../../architecture/nexus-one/sync.md) |
 | **Źródła normatywne** | `sync/apps/api/src/sync/sync.service.ts` · `sync/apps/api/test/integration/sync.test.ts` · `sync/docs/sync.md` |
 | **Zasada nadrzędna** | Serwer wydaje klucze keystore wymagane przez protokół, ale nie używa ich do odczytu danych wrażliwych. |
 

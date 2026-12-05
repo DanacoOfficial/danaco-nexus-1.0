@@ -16,10 +16,11 @@ from pathlib import Path
 from types import ModuleType
 
 import pytest
+from product_root import product_root
 
 from nexus.config import KATALOG_PLATFORMY
 
-KORZEN = Path(__file__).resolve().parents[2]
+KORZEN = product_root()
 SZABLONY = KATALOG_PLATFORMY / "jednostki" / "szablony"
 RENDERER = KATALOG_PLATFORMY / "jednostki" / "renderuj.py"
 WARTOSCI = KATALOG_PLATFORMY / "kontrole" / "wartosci-ns341156.env"

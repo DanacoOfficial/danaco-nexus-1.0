@@ -1,4 +1,4 @@
-# system-projektowy/packages/brand/scripts — Skrypty marki
+# system-projektowy/packages/nexus-one-design-system-brand/scripts — Skrypty marki
 
 |               |                                                                                                                                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -32,7 +32,7 @@ Skrypt nie zostawia plików tymczasowych.
 
 ---
 
-_Koniec dokumentu. system-projektowy/packages/brand/scripts — Skrypty marki — Nawigacja, wersja 1.0, 2026-10-12._
+_Koniec dokumentu. system-projektowy/packages/nexus-one-design-system-brand/scripts — Skrypty marki — Nawigacja, wersja 1.0, 2026-10-12._
 
 ---
 

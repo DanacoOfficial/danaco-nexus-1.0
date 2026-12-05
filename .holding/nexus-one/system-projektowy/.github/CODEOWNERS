@@ -1,4 +1,0 @@
-*                         @nexus-one/design-system
-/packages/tokens/         @nexus-one/design-system @nexus-one/accessibility
-/packages/brand/          @nexus-one/design-system @nexus-one/brand
-/.github/                 @nexus-one/devops

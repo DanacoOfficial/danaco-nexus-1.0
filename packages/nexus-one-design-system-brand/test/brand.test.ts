@@ -28,7 +28,7 @@ import { buildIcns, readIcnsTypes } from '../src/icns';
 import { buildIco, readIcoEntries } from '../src/ico';
 import { readPngInfo } from '../src/png';
 
-const logoDir = fileURLToPath(new URL('../src/logo', import.meta.url));
+const logoDir = fileURLToPath(new URL('../assets', import.meta.url));
 const sources = loadSources(logoDir);
 const outDir = mkdtempSync(join(tmpdir(), 'nx-brand-'));
 const result = generateAssets(sources, outDir);

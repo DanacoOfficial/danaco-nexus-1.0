@@ -13,7 +13,7 @@
 
 ## Cel
 Plik `dependabot.yml` utrzymuje aktualność pakietów npm serwera aktualizacji i testów end-to-end (cotygodniowo, do 10 otwartych zgłoszeń). Przepływów GitHub Actions nie ma
-([Wydania Nexus One przez lokalną kontrolę skryptów wydań](../../docs/adr/0074-releases-through-the-local-gate.md)).
+([Wydania Nexus One przez lokalną kontrolę skryptów wydań](../../../docs/adr/nexus-one/0074-releases-through-the-local-gate.md)).
 
 ## Kto korzysta
 GitHub Dependabot i osoby przeglądające jego zgłoszenia.

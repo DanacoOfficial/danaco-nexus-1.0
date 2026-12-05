@@ -22,7 +22,7 @@
 | **Przeznaczenie** | Zachowuje pierwotny projekt własnych typów Sync dla kolekcji i przestrzeni roboczych i wskazuje decyzję, która go zastąpiła. |
 | **Zakres** | pierwotne warianty synchronizacji kolekcji i przestrzeni roboczych, numeracja pól `EntitySpecifics` |
 | **Poza zakresem** | obowiązujący sposób synchronizacji — [Synchronizacja kolekcji przez typ PREFERENCES Chromium Sync](0027-collections-sync-via-preferences.md) |
-| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
 | **Dokumenty powiązane** | [Synchronizacja kolekcji przez typ PREFERENCES Chromium Sync](0027-collections-sync-via-preferences.md) · [Serwer protokołu Chromium Sync](0005-sync-protocol-server.md) |
 | **Źródła normatywne** | `sync/apps/api/src/sync/data-types.ts` · `przegladarka/patches/070-sync-prefs.patch` |
 | **Zasada nadrzędna** | Kolekcje i przestrzenie robocze synchronizują się jako preferencje `nexus.collections` i `nexus.workspaces`; własne typy 500000001 i 500000002 nie są używane. |

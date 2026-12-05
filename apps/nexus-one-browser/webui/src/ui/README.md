@@ -13,7 +13,7 @@
 
 ## Cel
 
-Części interfejsu używane przez więcej niż jedną stronę, zgodne z wzorcem [Wzorzec wizualny: nowa karta](../../../../docs/design/wzorzec-nowa-karta.md).
+Części interfejsu używane przez więcej niż jedną stronę, zgodne z wzorcem [Wzorzec wizualny: nowa karta](../../../../../docs/architecture/nexus-one/docs/design/wzorzec-nowa-karta.md).
 
 ## Kto korzysta
 

@@ -1,4 +1,4 @@
-# system-projektowy/packages/tokens/test — Testy tokenów
+# system-projektowy/packages/nexus-one-design-system-tokens/test — Testy tokenów
 
 |               |                                                                                                                                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -34,7 +34,7 @@ Testy nie zostawiają plików poza `dist/`.
 
 ---
 
-_Koniec dokumentu. system-projektowy/packages/tokens/test — Testy tokenów — Nawigacja, wersja 1.0, 2026-10-12._
+_Koniec dokumentu. system-projektowy/packages/nexus-one-design-system-tokens/test — Testy tokenów — Nawigacja, wersja 1.0, 2026-10-12._
 
 ---
 

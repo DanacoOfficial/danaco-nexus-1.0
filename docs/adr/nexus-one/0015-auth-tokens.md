@@ -22,7 +22,7 @@
 | **Przeznaczenie** | Ustala rodzaje i czas życia tokenów wystawianych przez fasadę konta Nexus One oraz zasady podpisywania i unieważniania. |
 | **Zakres** | token dostępu, publikacja kluczy, przechowywanie kluczy prywatnych, token odświeżania, ważność sesji |
 | **Poza zakresem** | logowanie kontem Nexus Home — [Konta wyłącznie w Nexus Home](0051-accounts-only-in-nexus-home.md); protokół fasady — [Uwierzytelnianie przeglądarki](0019-browser-authentication.md) |
-| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
 | **Dokumenty powiązane** | [Uwierzytelnianie przeglądarki](0019-browser-authentication.md) · [Konta wyłącznie w Nexus Home](0051-accounts-only-in-nexus-home.md) · [Odbiorca wylogowania jednokrotnego w Sync](0063-backchannel-logout-receiver-in-sync.md) |
 | **Źródła normatywne** | `sync/apps/api/src/tokens/tokens.service.ts` · `sync/apps/api/src/keys/signing-keys.service.ts` · `sync/apps/api/src/keys/jwks.controller.ts` |
 | **Zasada nadrzędna** | Usługi weryfikują tokeny lokalnie przez JWKS, a kradzież tokenu odświeżania ogranicza unieważnienie sesji. |

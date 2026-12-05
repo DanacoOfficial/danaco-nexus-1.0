@@ -1043,7 +1043,7 @@ components:
       type: apiKey
       in: header
       name: X-Nexus-Sekret
-      description: Sekret współdzielony Home i danej aplikacji (osobny na aplikację), w pliku o prawach 600 w `/etc/danaco/secrets/danaco-nexus-1.0/…`.
+      description: Sekret współdzielony Home i danej aplikacji (osobny na aplikację), w pliku o prawach 600 w `${NEXUS_SECRETS_DIR:?ustaw NEXUS_SECRETS_DIR}/…`.
     sesjaPrzegladarki:
       type: apiKey
       in: cookie

@@ -22,7 +22,7 @@
 | **Przeznaczenie** | Ustala kompilator, narzędzia testowe i menedżer pakietów dla kodu TypeScript w repozytorium. |
 | **Zakres** | wersja kompilatora, testy jednostkowe, testy komponentów, testy wizualne, menedżer pakietów, rozwiązywanie źródeł w repozytorium |
 | **Poza zakresem** | polityki łańcucha dostaw pnpm — [Polityki łańcucha dostaw pnpm](0036-pnpm-supply-chain-policies.md) |
-| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
 | **Dokumenty powiązane** | [Polityki łańcucha dostaw pnpm](0036-pnpm-supply-chain-policies.md) · [Budowa stron WebUI i panel boczny](0026-webui-build-and-side-panel.md) |
 | **Źródła normatywne** | `sync/package.json` · `przegladarka/webui/package.json` · `system-projektowy/package.json` |
 | **Zasada nadrzędna** | Testy komponentów działają w prawdziwym silniku Blink, a nie w emulatorze DOM. |

@@ -23,7 +23,7 @@
 | **Poza zakresem** | schematy tabel — [Model danych](dane.md); diagramy sekwencji — [Sekwencje](sequences.md); diagramy kontekstu — [C4](c4.md) |
 | **Dokument nadrzędny** | [Spis dokumentacji](../README.md) |
 | **Dokumenty powiązane** | [Model danych](dane.md) · [Sekwencje](sequences.md) · [C4](c4.md) · [Wymagania produktowe](../prd.md) · [API](../api.md) |
-| **Źródła normatywne** | kod w `serwer/`, `asystent/`, `administracja/`, `aplikacja/`, `infrastruktura/` · [Rejestr decyzji](../adr/README.md) |
+| **Źródła normatywne** | kod w `serwer/`, `asystent/`, `administracja/`, `aplikacja/`, `infrastruktura/` · [Rejestr decyzji](../../../adr/nexus-mail/README.md) |
 | **Zasada nadrzędna** | Gdy opis i kod różnią się, rozstrzyga kod, a opis poprawia się razem z nim. |
 
 ---
@@ -74,16 +74,16 @@ i sesje; liczby w nawiasach to porty usług w sieci Compose.
 
 | Składnik | Katalog w repozytorium | Rola | Decyzje |
 |---|---|---|---|
-| Stalwart 0.16.24 | `serwer/stalwart` (plan jako kod) | wszystkie protokoły poczty, kalendarza i kontaktów; antyspam; DKIM, SPF, DMARC, ARC | [ADR-0001](../adr/0001-serwer-pocztowy-stalwart.md), [ADR-0002](../adr/0002-protokoly-klientow-jmap.md), [ADR-0003](../adr/0003-reguly-sieve.md) |
-| generator planu, `stalwart-init` | `serwer/packages/stalwart-plan`, `serwer/docker` | konfiguracja serwera jako kod, nakładana w trybie recovery | [ADR-0026](../adr/0026-wdrozenie-compose.md), [ADR-0036](../adr/0036-plan-hosta-z-jednego-generatora.md) |
-| control-plane | `serwer/apps/control-plane` | domeny i kreator DNS, skrzynki, aliasy, ślad wiadomości, organizacje, tokeny serwera poczty (`/mail-tokens`), trasy dla Nexus Home (skrzynka przy rejestracji, zdarzenia konta) | [ADR-0019](../adr/0019-slad-wiadomosci-i-organizacje.md), [ADR-0031](../adr/0031-konta-nexus-home.md), [ADR-0100](../adr/0100-skrzynka-osobista-zaklada-home.md), [ADR-0102](../adr/0102-usuniecie-konta-home.md) |
-| Nexus Home (poza Nexus Mail) | repozytorium Nexus Home | konta, logowanie OIDC, drugi składnik, urządzenia, plany, rejestracja | [ADR-0031](../adr/0031-konta-nexus-home.md) |
-| assistant | `asystent/apps` | proxy do asystenta Nexusa: weryfikacja tokenu Home, limity żądań, treść poczty jako dane, filtr akcji | [ADR-0012](../adr/0012-nazwa-asystenta.md), [ADR-0073](../adr/0073-asystent-wylacznie-przez-asystenta-nexusa.md) |
-| admin-api i portal | `administracja/apps/admin-api`, `aplikacja/apps/admin` | cztery role, 22 operacje, audyt | [ADR-0025](../adr/0025-panel-administratora-rbac.md) |
-| webmail i Account Center | `aplikacja/apps/web`, `aplikacja/apps/account-center` | Next.js z BFF: tokeny tylko na serwerze, sesje szyfrowane w Valkey | [ADR-0007](../adr/0007-monorepo-web.md), [ADR-0020](../adr/0020-renderowanie-html.md), [ADR-0021](../adr/0021-uwierzytelnianie-klientow-web.md) |
-| komputer i telefon | `aplikacja/apps/desktop`, `aplikacja/apps/mobile` | Tauri 2 (okno webmaila, powiadomienia), Expo (PKCE, magazyn kluczy systemu) | [ADR-0005](../adr/0005-desktop-tauri.md), [ADR-0006](../adr/0006-mobile-react-native.md) |
-| wspólne pakiety | `aplikacja/packages` | klient JMAP, domena, synchronizacja, system projektowy (4 motywy), teksty, znak | [ADR-0009](../adr/0009-design-system.md), [ADR-0017](../adr/0017-kontrakty-api.md) |
-| wdrożenie | `infrastruktura` | Docker Compose, stos etapów na danaco-nexus, monitoring, lokalna kontrola wydań; bez Helm, Terraform i kopii zapasowych | [ADR-0026](../adr/0026-wdrozenie-compose.md), [ADR-0032](../adr/0032-jeden-adres-i-serwer-poczty-hosta.md), [ADR-0034](../adr/0034-bez-helm-terraform-i-kopii.md), [ADR-0038](../adr/0038-kontrola-lokalna-zamiast-ci.md) |
+| Stalwart 0.16.24 | `serwer/stalwart` (plan jako kod) | wszystkie protokoły poczty, kalendarza i kontaktów; antyspam; DKIM, SPF, DMARC, ARC | [ADR-0001](../../../adr/nexus-mail/0001-serwer-pocztowy-stalwart.md), [ADR-0002](../../../adr/nexus-mail/0002-protokoly-klientow-jmap.md), [ADR-0003](../../../adr/nexus-mail/0003-reguly-sieve.md) |
+| generator planu, `stalwart-init` | `serwer/packages/stalwart-plan`, `serwer/docker` | konfiguracja serwera jako kod, nakładana w trybie recovery | [ADR-0026](../../../adr/nexus-mail/0026-wdrozenie-compose.md), [ADR-0036](../../../adr/nexus-mail/0036-plan-hosta-z-jednego-generatora.md) |
+| control-plane | `serwer/apps/control-plane` | domeny i kreator DNS, skrzynki, aliasy, ślad wiadomości, organizacje, tokeny serwera poczty (`/mail-tokens`), trasy dla Nexus Home (skrzynka przy rejestracji, zdarzenia konta) | [ADR-0019](../../../adr/nexus-mail/0019-slad-wiadomosci-i-organizacje.md), [ADR-0031](../../../adr/nexus-mail/0031-konta-nexus-home.md), [ADR-0100](../../../adr/nexus-mail/0100-skrzynka-osobista-zaklada-home.md), [ADR-0102](../../../adr/nexus-mail/0102-usuniecie-konta-home.md) |
+| Nexus Home (poza Nexus Mail) | repozytorium Nexus Home | konta, logowanie OIDC, drugi składnik, urządzenia, plany, rejestracja | [ADR-0031](../../../adr/nexus-mail/0031-konta-nexus-home.md) |
+| assistant | `asystent/apps` | proxy do asystenta Nexusa: weryfikacja tokenu Home, limity żądań, treść poczty jako dane, filtr akcji | [ADR-0012](../../../adr/nexus-mail/0012-nazwa-asystenta.md), [ADR-0073](../../../adr/nexus-mail/0073-asystent-wylacznie-przez-asystenta-nexusa.md) |
+| admin-api i portal | `administracja/apps/admin-api`, `aplikacja/apps/admin` | cztery role, 22 operacje, audyt | [ADR-0025](../../../adr/nexus-mail/0025-panel-administratora-rbac.md) |
+| webmail i Account Center | `aplikacja/apps/web`, `aplikacja/apps/account-center` | Next.js z BFF: tokeny tylko na serwerze, sesje szyfrowane w Valkey | [ADR-0007](../../../adr/nexus-mail/0007-monorepo-web.md), [ADR-0020](../../../adr/nexus-mail/0020-renderowanie-html.md), [ADR-0021](../../../adr/nexus-mail/0021-uwierzytelnianie-klientow-web.md) |
+| komputer i telefon | `aplikacja/apps/desktop`, `aplikacja/apps/mobile` | Tauri 2 (okno webmaila, powiadomienia), Expo (PKCE, magazyn kluczy systemu) | [ADR-0005](../../../adr/nexus-mail/0005-desktop-tauri.md), [ADR-0006](../../../adr/nexus-mail/0006-mobile-react-native.md) |
+| wspólne pakiety | `aplikacja/packages` | klient JMAP, domena, synchronizacja, system projektowy (4 motywy), teksty, znak | [ADR-0009](../../../adr/nexus-mail/0009-design-system.md), [ADR-0017](../../../adr/nexus-mail/0017-kontrakty-api.md) |
+| wdrożenie | `infrastruktura` | Docker Compose, stos etapów na danaco-nexus, monitoring, lokalna kontrola wydań; bez Helm, Terraform i kopii zapasowych | [ADR-0026](../../../adr/nexus-mail/0026-wdrozenie-compose.md), [ADR-0032](../../../adr/nexus-mail/0032-jeden-adres-i-serwer-poczty-hosta.md), [ADR-0034](../../../adr/nexus-mail/0034-bez-helm-terraform-i-kopii.md), [ADR-0038](../../../adr/nexus-mail/0038-kontrola-lokalna-zamiast-ci.md) |
 
 ---
 
@@ -108,7 +108,7 @@ i sesje; liczby w nawiasach to porty usług w sieci Compose.
 | Przyjęcie poczty | MX → Stalwart (SPF, DKIM, DMARC, reguły antyspamowe, milter ClamAV) → Sieve użytkownika → skrzynka; webhook do control-plane zapisuje ślad (bez treści) |
 | Wysyłka | klient (JMAP `EmailSubmission` albo SMTP 587/465) → podpis DKIM (RSA i Ed25519) → doręczenie do MX odbiorcy; wobec STARTTLS, MTA-STS i DANE odbiorcy działa domyślne zachowanie Stalwarta; bez limitów ilości poczty zależnych od planu |
 | Rejestracja | konto w Nexus Home (także z aplikacji Nexus Mail) → Home woła control-plane → skrzynka `<login>@nexus.mail.pl` → logowanie kontem Home do webmaila |
-| Usunięcie konta | Home wysyła zdarzenie `konto_usuniete` → control-plane usuwa skrzynkę i dane konta od razu; skrzynka pod blokadą prawną zostaje (odpowiedź 409, [ADR-0110](../adr/0110-blokada-prawna-przy-usunieciu-konta.md)), reszta konta znika od razu, a Home ponawia zdarzenie, aż administrator zdejmie blokadę i skrzynka zniknie |
+| Usunięcie konta | Home wysyła zdarzenie `konto_usuniete` → control-plane usuwa skrzynkę i dane konta od razu; skrzynka pod blokadą prawną zostaje (odpowiedź 409, [ADR-0110](../../../adr/nexus-mail/0110-blokada-prawna-przy-usunieciu-konta.md)), reszta konta znika od razu, a Home ponawia zdarzenie, aż administrator zdejmie blokadę i skrzynka zniknie |
 | Czas rzeczywisty | JMAP push (EventSource) do webmaila i desktopu |
 
 Diagramy sekwencji: [sekwencje](sequences.md).
@@ -132,9 +132,9 @@ Schematy tabel: [model danych](dane.md).
 
 | Granica | Zapis |
 |---|---|
-| Kopie zapasowe | produkcja ich nie ma ([ADR-0034](../adr/0034-bez-helm-terraform-i-kopii.md)); usunięcie skrzynki lub konta jest nieodwracalne |
-| Szyfrowanie dysku | dysk serwera nie jest szyfrowany; poczta jest szyfrowana na życzenie osoby jej kluczem ([ADR-0082](../adr/0082-szyfrowanie-poczty-na-zyczenie-osoby.md)) |
-| Limity poczty | brak limitów wysyłania, odbierania i korzystania ze skrzynki zależnych od planu; zostają zabezpieczenia API i limity protokołu ([ADR-0101](../adr/0101-poczta-bez-limitow-planu.md)) |
+| Kopie zapasowe | produkcja ich nie ma ([ADR-0034](../../../adr/nexus-mail/0034-bez-helm-terraform-i-kopii.md)); usunięcie skrzynki lub konta jest nieodwracalne |
+| Szyfrowanie dysku | dysk serwera nie jest szyfrowany; poczta jest szyfrowana na życzenie osoby jej kluczem ([ADR-0082](../../../adr/nexus-mail/0082-szyfrowanie-poczty-na-zyczenie-osoby.md)) |
+| Limity poczty | brak limitów wysyłania, odbierania i korzystania ze skrzynki zależnych od planu; zostają zabezpieczenia API i limity protokołu ([ADR-0101](../../../adr/nexus-mail/0101-poczta-bez-limitow-planu.md)) |
 | Wdrożenie | Docker Compose i skrypty wydań; bez Helm, Terraform i GitHub Actions |
 
 ---

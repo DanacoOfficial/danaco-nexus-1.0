@@ -20,6 +20,7 @@ from typing import Any, Literal, Self
 from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from nexus.host_paths import host_dir
 from nexus.sciezki_programow import sciezka_programu
 from nexus.uklad import (
     dowiazanie_produkcji,
@@ -43,7 +44,7 @@ KATALOG_PLATFORMY = katalog_platformy()
 def _w_sekretach(nazwa: str) -> Callable[[dict[str, Any]], Path]:
     """Wartość domyślna pliku z sekretem: katalog sekretów etapu (``nexus.uklad.katalog_sekretow``).
 
-    W układzie projektu to ``/etc/danaco/secrets/danaco-nexus-1.0/nexus/<production|staging>``; w poprzednim
+    W układzie projektu to ``<NEXUS_SECRETS_DIR>/nexus/<production|staging>``; w poprzednim
     układzie i poza układem etapów — katalog konfiguracji obok danych.
     """
     return lambda pola: katalog_sekretow(pola["data_dir"]) / nazwa
@@ -61,12 +62,12 @@ class Settings(BaseSettings):
     logi_dir: Path = Field(default_factory=lambda pola: pola["data_dir"] / "logs")
 
     # Bez NEXUS_CLAUDE_BIN: polecenie ``claude`` z PATH (na serwerze
-    # /danaco-nexus/danaco-services/code-cli/bin/claude =
-    # wersja produkcji). Usługi Nexusa ustawiają pełną ścieżkę ``bin/claude-<etap>`` magazynu Code CLI.
+    # <usługi>/code-cli/bin/claude = wersja produkcji). Usługi Nexusa ustawiają pełną ścieżkę
+    # ``bin/claude-<etap>`` magazynu Code CLI.
     claude_bin: str = "claude"
     # Gniazdo brokera Code CLI (jednostka danaco-nexus-code-cli), przez które pomocnicze funkcje modelu
     # (szybkie pytanie, tłumacz, kontrola kont) uruchamiają profile ``nexus/*`` launchera.
-    code_cli_socket: Path = Path("/run/danaco-nexus-code-cli/socket")
+    code_cli_socket: Path = host_dir("NEXUS_RUNTIME_DIR") / "code-cli.sock"
     # Gniazdo strumienia agenta (jednostka danaco-nexus-agent-cli): agent idzie przez launcher
     # (profil nexus/agent) i bramę API, bez bwrap i tokenów kont Nexusa. Puste — dawna ścieżka (testy).
     agent_cli_socket: Path | None = None
@@ -89,10 +90,10 @@ class Settings(BaseSettings):
     # profilu (czat, kod). Bez wartości — katalog deploy/claude obok kodu, z którego działa proces.
     claude_konfiguracja_dir: Path | None = None
     # Trwałe zasady serwera i instrukcja właściciela dla modelu Nexusa w jednym pliku: sekcje `nexus`
-    # z /etc/danaco/zasady/serwer.md i treść /etc/danaco/zasady/CLAUDE-nexus.md (odpowiednik
+    # z serwer.md i treść CLAUDE-nexus.md z katalogu NEXUS_RULES_DIR (odpowiednik
     # CLAUDE.md, edytuje właściciel). Plik składa `danaco-zasady.service`; runner dołącza go do
     # instrukcji systemowej każdego przebiegu i podagenta (nad granicą cache).
-    claude_zasady_serwera: Path = Path("/etc/danaco/danaco-nexus-agent/rules/nexus.md")
+    claude_zasady_serwera: Path = host_dir("NEXUS_RULES_DIR") / "nexus.md"
     max_output_tokens: int = 0
     max_tool_output_tokens: int = 60000
     # Doba na jedno zadanie: debugowanie i pisanie dużego kodu trwają nieraz kilkanaście godzin.
@@ -289,8 +290,8 @@ class Settings(BaseSettings):
     # Gniazdo brokera occ etapu (jednostka danaco-nexus-occ-<etap>); puste — occ.sh wprost.
     chmura_occ_socket: Path | None = None
     realesrgan_dir: Path = sciezka_programu("realesrgan")
-    voice_stt_model_dir: Path = Path("/danaco-nexus/danaco-programs/models/whisper-large-v3-turbo")
-    voice_tts_dir: Path = Path("/danaco-nexus/danaco-programs/models/piper")
+    voice_stt_model_dir: Path = host_dir("NEXUS_PROGRAMS_DIR") / "models/whisper-large-v3-turbo"
+    voice_tts_dir: Path = host_dir("NEXUS_PROGRAMS_DIR") / "models/piper"
     voice_default: str = ""
     voice_google_key_file: Path = Field(default_factory=_w_sekretach("google-api-key"))
     voice_threads: int = 16
@@ -314,7 +315,7 @@ class Settings(BaseSettings):
     indexer_gniazdo: str = ""
     indexer_limit_czasu_s: float = 300.0
     whisper_python: str = str(sciezka_programu("mowa", "bin", "python"))
-    whisper_model_dir: Path = Path("/danaco-nexus/danaco-programs/models/mowa")
+    whisper_model_dir: Path = host_dir("NEXUS_PROGRAMS_DIR") / "models/mowa"
 
     session_days: int = 30
     cookie_secure: bool = True
@@ -491,7 +492,7 @@ class Settings(BaseSettings):
     proxy_adresy_wlasne: str = ""
     # Pule maszyn wirtualnych (W1, P9): gniazdo brokera danaco-vm-broker, z którym
     # łączy się narzędzie ``srodowisko`` (serwer MCP poza piaskownicą). Pusty = narzędzie wyłączone.
-    srodowiska_gniazdo: str = "/run/danaco-vm-broker/api.sock"
+    srodowiska_gniazdo: str = str(host_dir("NEXUS_RUNTIME_DIR") / "environments-broker.sock")
     claude_web_tools: bool = True
     claude_subagent_model: str = ""
     agenci_max_podagentow: int = 15
@@ -554,7 +555,7 @@ class Settings(BaseSettings):
     # niższy) jest wycofywana; do tego czasu moduł Strony podaje datę wycofania.
     strony_karencja_dni: int = 14
     # Usuwanie tła obrazów: uruchamiacz rembg i model (pusty = domyślny model rembg).
-    tworczy_rembg_bin: str = "/danaco-nexus/danaco-programs/bin/rembg"
+    tworczy_rembg_bin: str = str(host_dir("NEXUS_PROGRAMS_DIR") / "bin/rembg")
     tworczy_rembg_model: str = ""
     tworczy_rembg_fast_model: str = "isnet-general-use"
     # Tłumacz (Claude Code CLI): limit czasu partii, gdy miejsce go nie ustawia, i rozmiar partii w znakach.

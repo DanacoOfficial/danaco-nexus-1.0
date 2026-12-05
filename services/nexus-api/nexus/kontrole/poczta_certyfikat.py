@@ -16,10 +16,11 @@ import subprocess
 from pathlib import Path
 
 from nexus.config import Settings
+from nexus.host_paths import host_dir
 from nexus.kontrole import LEKKA, Check, kontrola
 
 #: Dane serwera poczty; bez tego katalogu serwera poczty na tym komputerze nie ma.
-KATALOG_POCZTY = Path("/danaco-nexus/danaco-mail/server")
+KATALOG_POCZTY = host_dir("NEXUS_MAIL_SERVER_DIR")
 TIMER = "danaco-mail-cert.timer"
 NAZWA = "certyfikat poczty"
 

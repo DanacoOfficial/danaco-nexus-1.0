@@ -1,4 +1,4 @@
-# system-projektowy/packages/tokens/tokens/primitives — Prymitywy
+# system-projektowy/packages/nexus-one-design-system-tokens/tokens/primitives — Prymitywy
 
 |               |                                                                                                                                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -35,7 +35,7 @@ Tokeny semantyczne i budowa tokenów.
 
 ---
 
-_Koniec dokumentu. system-projektowy/packages/tokens/tokens/primitives — Prymitywy — Nawigacja, wersja 1.0, 2026-10-12._
+_Koniec dokumentu. system-projektowy/packages/nexus-one-design-system-tokens/tokens/primitives — Prymitywy — Nawigacja, wersja 1.0, 2026-10-12._
 
 ---
 

@@ -11,7 +11,7 @@ import {
   type Mailbox,
   type StateChange,
   subscribe,
-} from '../../packages/jmap-client/src/index.js';
+} from '../../packages/nexus-mail-jmap-client/src/index.js';
 
 /**
  * The shared JMAP client against the local Stalwart stack of nexus-mail-server

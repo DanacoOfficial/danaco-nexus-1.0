@@ -26,6 +26,7 @@ from sqlalchemy import delete, select, update
 from nexus import audyt
 from nexus.config import Settings
 from nexus.db import Database, StoredFile, utcnow
+from nexus.host_paths import host_dir
 from nexus.models.zgody import Zgoda
 from nexus.storage import create_storage
 
@@ -55,7 +56,7 @@ TRESC = (
 _WZOR_TWARZY = re.compile(
     r"(?:^|[\s/;&|('\"=])(?:danaco-twarze|python-twarze|python-awatar-[\w-]+|awatar-[\w-]+)(?![\w.-])"
     r"|/srodowiska/(?:twarze|awatar-)"
-    r"|/danaco-nexus/danaco-programs/(?:images/twarze/|video/awatary/)"
+    r"|" + re.escape(str(host_dir("NEXUS_PROGRAMS_DIR"))) + r"/(?:images/twarze/|video/awatary/)"
     r"|python \((?:twarze|awatar-)"
 )
 

@@ -20,9 +20,9 @@
 | **Odbiorcy** | deweloper · zespół Nexusa · właściciel produktu |
 | **Przeznaczenie** | Zbiera akcje, którymi użytkownik przechodzi między przeglądarką a aplikacją Nexus, z rozdziałem na to, co wykonuje Nexus One, i zadania dla repozytorium Nexusa. |
 | **Zakres** | zasady integracji, akcje z Nexus One do Nexusa, akcje z Nexusa do Nexus One, zadania dla Nexusa, propozycje dla poczty, badań i szybkich akcji rozszerzenia |
-| **Poza zakresem** | kontrakt punktów API — repozytorium Nexus (`dokumentacja/integracje/nexus-one.md`); decyzja o pakiecie aplikacji — [Nexus One jako część pakietu połączonych aplikacji Nexus](../adr/0043-connected-nexus-suite.md) |
+| **Poza zakresem** | kontrakt punktów API — repozytorium Nexus (`dokumentacja/integracje/nexus-one.md`); decyzja o pakiecie aplikacji — [Nexus One jako część pakietu połączonych aplikacji Nexus](../../../../adr/nexus-one/0043-connected-nexus-suite.md) |
 | **Dokument nadrzędny** | [Integracje Nexus One z innymi aplikacjami](README.md) |
-| **Dokumenty powiązane** | [Nexus One jako część pakietu połączonych aplikacji Nexus](../adr/0043-connected-nexus-suite.md) · [„@nexus” w pasku adresu zamiast „@gemini”](../adr/0049-nexus-keyword-in-address-bar.md) · [Zapis pobranych plików do Nexus Cloud](../adr/0032-save-downloads-to-cloud.md) · [Usługi Danaco Nexus dla Nexus One](nexus-staging.md) |
+| **Dokumenty powiązane** | [Nexus One jako część pakietu połączonych aplikacji Nexus](../../../../adr/nexus-one/0043-connected-nexus-suite.md) · [„@nexus” w pasku adresu zamiast „@gemini”](../../../../adr/nexus-one/0049-nexus-keyword-in-address-bar.md) · [Zapis pobranych plików do Nexus Cloud](../../../../adr/nexus-one/0032-save-downloads-to-cloud.md) · [Usługi Danaco Nexus dla Nexus One](nexus-staging.md) |
 | **Źródła normatywne** | `przegladarka/webui/src/pages/assistant/` · `przegladarka/patches/020-url-scheme.patch` · `przegladarka/patches/045-pages.patch` · `przegladarka/windows-msi/nexus-one.wxs` · aplikacja Nexus (`frontend/src/shell/route.ts`) |
 | **Zasada nadrzędna** | Przeglądarka nie dostaje nowych uprawnień do API Nexusa; treść strony trafia do Nexusa wyłącznie na jawną akcję użytkownika. |
 
@@ -57,7 +57,7 @@
 | Wyślij stronę do Nexusa („Zapamiętaj w Nexusie”) | panel asystenta, „Przekaż do Nexusa” | wiadomość „Zapisz tę stronę w mojej bazie wiedzy…” z `kontekst_strony`; dla PDF plik przez pliki Nexusa | kod gotowy; zużywa kredyty jak każda rozmowa |
 | Zapisz w plikach | panel asystenta, „Przekaż do Nexusa” | strona jako Markdown w `/Nexus One/Strony/<tytuł>.md`, PDF jako `/Nexus One/<nazwa>.pdf` (`PUT /api/cloud/plik`) | kod gotowy |
 | Dodaj do kalendarza | panel asystenta, „Przekaż do Nexusa” | otwiera `<issuer>/m/kalendarz?nowe=1&tytul=<tytuł strony>&opis=<adres>` | przeglądarka gotowa; formularz z danymi czeka na zadanie „Formularz kalendarza” (bez niego otwiera się sam kalendarz) |
-| Zapisz w Cloud (pobrania) | panel Cloud | `readDownload` i wysyłanie ([Zapis pobranych plików do Nexus Cloud](../adr/0032-save-downloads-to-cloud.md)) | kod gotowy |
+| Zapisz w Cloud (pobrania) | panel Cloud | `readDownload` i wysyłanie ([Zapis pobranych plików do Nexus Cloud](../../../../adr/nexus-one/0032-save-downloads-to-cloud.md)) | kod gotowy |
 | Otwórz Nexus Cloud, kalendarz | panel Cloud, nowa karta | `openUrl` na `/m/cloud` i `/m/kalendarz` | kod gotowy |
 
 Menu kontekstowe strony (prawy przycisk) nie istnieje: wymaga łatki Chromium i budowy; te same akcje są w panelu asystenta.
@@ -69,7 +69,7 @@ Menu kontekstowe strony (prawy przycisk) nie istnieje: wymaga łatki Chromium i 
 | Akcja | Mechanizm | Stan |
 |---|---|---|
 | Otwórz w Nexus One | odnośnik `nexus://nexus-newtab/?open=<adres zakodowany>`; system przekazuje go przeglądarce (`x-scheme-handler/nexus` w `build/linux/nexus-one.desktop`), łatka `020` zamienia `nexus://` na `chrome://`, a łatka `045` dopuszcza w `startup::ValidateLaunchUrlWebUnsafe` dokładnie `chrome://nexus-newtab/?open=<adres http(s)>` (jedna strona, jeden parametr `open`, adres tylko `http` albo `https`, bez fragmentu; inne strony `chrome://` zostają odrzucone, a ten sam adres z karty internetowej odrzuca `ValidateLaunchUrlWebSafe`); nowa karta otwiera adres w karcie i zostaje nową kartą (`addressToOpen`) | po stronie Nexus One kod i łatka gotowe (test `url_util_unittest.cc` nieuruchomiony); odnośniki czekają na zadanie „Akcja w aplikacji Nexus”; rejestracja protokołu `nexus` w Windows: instalator Chromium zapisuje klucz `Software\Classes\nexus` (HKCU przy instalacji użytkownika z `NexusOneSetup.exe`, HKLM przy instalacji na komputer), bo łatka `120-windows-install-identity.patch` ustawia `direct_launch_url_scheme = "nexus"` (`ShellUtil::GetDirectLaunchEntries` w `chrome/installer/util/shell_util.cc` Chromium 156); MSI dopisuje ten sam klucz własnym składnikiem (`windows-msi/nexus-one.wxs`); niesprawdzone w maszynie Windows (wymaga budowy) |
-| Zapytaj w Nexus One | `nexus://nexus-newtab/?ask=<pytanie>` ([„@nexus” w pasku adresu zamiast „@gemini”](../adr/0049-nexus-keyword-in-address-bar.md)) | kod gotowy |
+| Zapytaj w Nexus One | `nexus://nexus-newtab/?ask=<pytanie>` ([„@nexus” w pasku adresu zamiast „@gemini”](../../../../adr/nexus-one/0049-nexus-keyword-in-address-bar.md)) | kod gotowy |
 
 ---
 

@@ -20,10 +20,10 @@
 | **Odbiorcy** | wydawca przeglądarki · administrator serwera budującego · deweloper |
 | **Przeznaczenie** | Opisuje lokalną kontrolę skryptów wydań, przez którą przechodzi wydanie Nexus One, jej zakres, część Chromium poza kontrolą, maszyny budujące i sekrety podpisu. |
 | **Zakres** | kroki kontroli, część sprawdzana na maszynach budujących, maszyny budujące, sekrety podpisu |
-| **Poza zakresem** | decyzja o braku GitHub Actions — [Wydania Nexus One przez lokalną kontrolę skryptów wydań](../../docs/adr/0074-releases-through-the-local-gate.md); stos i wersje — [Stos etapu i wydania](../deploy/stos/README.md) |
+| **Poza zakresem** | decyzja o braku GitHub Actions — [Wydania Nexus One przez lokalną kontrolę skryptów wydań](../../../docs/adr/nexus-one/0074-releases-through-the-local-gate.md); stos i wersje — [Stos etapu i wydania](../deploy/stos/README.md) |
 | **Dokument nadrzędny** | [Infrastruktura Nexus One](../README.md) |
-| **Dokumenty powiązane** | [Wydania Nexus One przez lokalną kontrolę skryptów wydań](../../docs/adr/0074-releases-through-the-local-gate.md) · [Stos etapu i wydania](../deploy/stos/README.md) · [Stan weryfikacji](../../docs/validation/gates.md) · [Blokady](../../BLOCKERS.md) |
-| **Źródła normatywne** | `infrastruktura/deploy/wydania/aplikacja.sh` · wspólne skrypty wydań repozytorium głównego (`repozytorium/wydania`, `wydania/nexus-one.conf`, `zbuduj.sh nexus-one`) |
+| **Dokumenty powiązane** | [Wydania Nexus One przez lokalną kontrolę skryptów wydań](../../../docs/adr/nexus-one/0074-releases-through-the-local-gate.md) · [Stos etapu i wydania](../deploy/stos/README.md) · [Stan weryfikacji](../../../docs/architecture/nexus-one/docs/validation/gates.md) · [Blokady](../../BLOCKERS.md) |
+| **Źródła normatywne** | `infrastruktura/deploy/wydania/aplikacja.sh` · wspólne skrypty wydań repozytorium głównego (`repozytorium/wydania`, `deploy/server-release/nexus-one.conf`, `build.sh nexus-one`) |
 | **Zasada nadrzędna** | Nexus One nie używa GitHub Actions ani innego CI w chmurze; wydanie przechodzi przez kontrolę lokalną, a Chromium sprawdzają maszyny budujące. |
 
 ---
@@ -40,8 +40,8 @@
 ## 1. Decyzja
 
 Właściciel zdecydował (2026-10-12), że Nexus One nie używa GitHub Actions ani innego CI w chmurze
-([Wydania Nexus One przez lokalną kontrolę skryptów wydań](../../docs/adr/0074-releases-through-the-local-gate.md)). Wydania przechodzą przez lokalną kontrolę skryptów wydań repozytorium głównego
-(`repozytorium/wydania`, konfiguracja `wydania/nexus-one.conf`, polecenie `zbuduj.sh nexus-one`). Przepływy CI usunięto 2026-10-07 (commit `8aaa239`); w repozytorium nie ma katalogów
+([Wydania Nexus One przez lokalną kontrolę skryptów wydań](../../../docs/adr/nexus-one/0074-releases-through-the-local-gate.md)). Wydania przechodzą przez lokalną kontrolę skryptów wydań repozytorium głównego
+(`repozytorium/wydania`, konfiguracja `deploy/server-release/nexus-one.conf`, polecenie `build.sh nexus-one`). Przepływy CI usunięto 2026-10-07 (commit `8aaa239`); w repozytorium nie ma katalogów
 `.github/workflows`, a Dependabot pilnuje tylko pakietów npm.
 
 ---
@@ -52,13 +52,13 @@ Kroki w `infrastruktura/deploy/wydania/aplikacja.sh` (`zbuduj_aplikacji`), bez p
 
 | Obszar | Kroki |
 |---|---|
-| `system-projektowy` (pierwszy: WebUI przeglądarki linkuje system projektowy po ścieżce, a `typecheck` buduje tokeny `@nexus/tokens`) | `pnpm install --frozen-lockfile`, lint, typy, testy z progami pokrycia 95% (decyzja D21 z 15.11.2026); testy komponentów w Chromium Playwright (`PLAYWRIGHT_BROWSERS_PATH=/danaco-nexus/danaco-programs/web/playwright`) |
+| `system-projektowy` (pierwszy: WebUI przeglądarki linkuje system projektowy po ścieżce, a `typecheck` buduje tokeny `@nexus/tokens`) | `pnpm install --frozen-lockfile`, lint, typy, testy z progami pokrycia 95% (decyzja D21 z 15.11.2026); testy komponentów w Chromium Playwright (`PLAYWRIGHT_BROWSERS_PATH=$NEXUS_PROGRAMS_DIR/web/playwright`) |
 | `sync/`, `infrastruktura/update-server/`, `przegladarka/webui/` | `pnpm install --frozen-lockfile`, lint, typy, testy z progami pokrycia |
 | skrypty wdrożenia | `shellcheck`, `shfmt`; składnia testu dymnego; `docker compose config` obu etapów |
 | obrazy | `nexus-account-api` i `nexus-update-server` oznaczone nazwą wydania |
 
 Kontrola nie buduje i nie testuje Chromium: `nexus_unittests`, `browser_tests`, `interactive_ui_tests`, kontrolę łatek (`przegladarka/scripts/export-patches.sh --check`,
-`update-chromium.py conflicts`) i pakowanie (`package.sh`, `package-windows.sh`) wykonuje się na maszynach budujących (rozdział „Maszyny budujące Chromium”), a wynik trafia do [Stan weryfikacji](../../docs/validation/gates.md).
+`update-chromium.py conflicts`) i pakowanie (`package.sh`, `package-windows.sh`) wykonuje się na maszynach budujących (rozdział „Maszyny budujące Chromium”), a wynik trafia do [Stan weryfikacji](../../../docs/architecture/nexus-one/docs/validation/gates.md).
 
 ---
 
@@ -68,7 +68,7 @@ Budowa Chromium potrzebuje około 100 GB drzewa źródeł, ciepłej pamięci pod
 
 | Maszyna | System | Warianty |
 |---|---|---|
-| host `danaco-nexus` | Linux x64 | `linux-x64`, `linux-x64-testing`, `linux-arm64` (kompilacja skrośna), `win-x64` i `win-arm64` (kompilacja skrośna, [Budowa Windows na serwerze Linux i maszyna testowa Windows](../../docs/adr/0039-windows-cross-build-and-test-machine.md)) |
+| host `danaco-nexus` | Linux x64 | `linux-x64`, `linux-x64-testing`, `linux-arm64` (kompilacja skrośna), `win-x64` i `win-arm64` (kompilacja skrośna, [Budowa Windows na serwerze Linux i maszyna testowa Windows](../../../docs/adr/nexus-one/0039-windows-cross-build-and-test-machine.md)) |
 | Mac z Apple Silicon (brak, [Blokady](../../BLOCKERS.md)) | macOS 15, Xcode | `mac-x64`, `mac-arm64` |
 | maszyna `windows` (KVM) | Windows 11 | próby instalatora i MSI (WiX 4 z podpisem) |
 
@@ -79,7 +79,7 @@ Wymagania maszyny Linux: co najmniej 32 rdzenie, 64 GB RAM i 500 GB SSD; zmienna
 
 ## 4. Sekrety podpisu
 
-Podpis Windows (Authenticode) wykonuje `przegladarka/scripts/sign-windows.sh` z certyfikatem w katalogu sekretów `/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/`; podpis macOS (Developer ID,
+Podpis Windows (Authenticode) wykonuje `przegladarka/scripts/sign-windows.sh` z certyfikatem w katalogu sekretów `$NEXUS_SECRETS_DIR/nexus-one/`; podpis macOS (Developer ID,
 notaryzacja) wymaga konta Apple i maszyny macOS ([Blokady](../../BLOCKERS.md)). Do czasu ich otrzymania binarki powstają bez podpisu.
 
 ---

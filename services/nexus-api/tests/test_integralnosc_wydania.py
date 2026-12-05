@@ -16,7 +16,7 @@ from nexus.kontrole import integralnosc_wydania as modul
 
 
 def _wersja(katalog: Path, pliki: dict[str, bytes]) -> Path:
-    """Wersja z plikami i MANIFEST.sha256 w formacie `sha256sum` (jak w zbuduj.sh)."""
+    """Wersja z plikami i MANIFEST.sha256 w formacie `sha256sum` (jak w build.sh)."""
     wiersze = []
     for nazwa, tresc in sorted(pliki.items()):
         plik = katalog / nazwa

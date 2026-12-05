@@ -23,7 +23,7 @@
 | **Poza zakresem** | projekt architektury — [Architektura](architektura/README.md); decyzje szczegółowe — [Rejestr decyzji](adr/README.md) |
 | **Dokument nadrzędny** | [Spis dokumentacji](README.md) |
 | **Dokumenty powiązane** | [Architektura](architektura/README.md) · [Interfejs użytkownika](ux.md) · [Rejestr blokad](blokady.md) · [Zlecenie](zlecenie.md) |
-| **Źródła normatywne** | [Zlecenie](zlecenie.md) · [Rejestr decyzji](../DECYZJE.md) · [ADR](adr/README.md) |
+| **Źródła normatywne** | [Zlecenie](zlecenie.md) · [Rejestr decyzji](../../adr/nexus-mail/decisions.md) · [ADR](adr/README.md) |
 | **Zasada nadrzędna** | Gdy treść tego dokumentu i kodu różnią się, rozstrzyga kod, a dokument poprawia się razem z nim. |
 
 ---

@@ -43,12 +43,13 @@ class Znaczniki:
 
 
 #: Plik ze wspólnym źródłem tytułów i opisów stron stałych. Czyta go także przeglądarka
-#: (``frontend/src/seo.ts``, ``frontend/src/portal/seo.ts``), więc robot bez JavaScriptu
-#: i klient widzą ten sam tytuł i opis. W repozytorium plik leży w ``frontend/src/dane``, a w wersji
-#: wydania (``repozytorium/wydania/zbuduj.sh``) źródła interfejsu są w ``zrodla/frontend/src`` obok
-#: ``backend`` — ``frontend/`` wersji ma wyłącznie ``dist``.
-_KORZEN = Path(__file__).resolve().parents[3]
-_WZGLEDNA_STRON_SEO = Path("frontend", "src", "dane", "strony-seo.json")
+#: (``apps/nexus-web/src/seo.ts``, ``apps/nexus-web/src/portal/seo.ts``), więc robot bez JavaScriptu
+#: i klient widzą ten sam tytuł i opis. W repozytorium plik leży w ``apps/nexus-web/src/dane``, a w wersji
+#: wydania źródła interfejsu są w ``zrodla/apps/nexus-web/src``;
+#: ``apps/nexus-web/`` wersji ma tylko ``dist``.
+from nexus.repo_layout import CODE_ROOT as _KORZEN  # noqa: E402
+
+_WZGLEDNA_STRON_SEO = Path("apps", "nexus-web", "src", "dane", "strony-seo.json")
 KANDYDACI_STRON_SEO = (_KORZEN / _WZGLEDNA_STRON_SEO, _KORZEN / "zrodla" / _WZGLEDNA_STRON_SEO)
 
 

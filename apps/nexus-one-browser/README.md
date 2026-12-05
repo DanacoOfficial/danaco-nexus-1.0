@@ -12,7 +12,7 @@
 | **Data** | 2026-10-12 |
 
 ## Cel
-Nakładka na Chromium ([Model nakładki na Chromium](../docs/adr/0001-chromium-overlay-model.md)): repozytorium zawiera wyłącznie kod Nexus, łatki i nadpisania plików, nakładane na przypiętą wersję Chromium
+Nakładka na Chromium ([Model nakładki na Chromium](../../docs/adr/nexus-one/0001-chromium-overlay-model.md)): repozytorium zawiera wyłącznie kod Nexus, łatki i nadpisania plików, nakładane na przypiętą wersję Chromium
 (`CHROMIUM_VERSION`, `CHROMIUM_REVISION`). Drzewo Chromium leży obok (`../chromium/src`), a ten katalog jest w nim widoczny jako `//nexus`.
 
 ## Kto korzysta
@@ -46,11 +46,11 @@ scripts/build.sh linux-x64-testing chrome nexus_unittests
 scripts/export-patches.sh         # zmiany w drzewie Chromium do patches/<obszar>.patch
 ```
 
-Łatki Windows aktualizacji automatycznych ([Automatyczne aktualizacje na Windows](../docs/adr/0050-windows-auto-update.md)): `120-windows-install-identity.patch` (identyfikator aplikacji `app_guid` w trybie instalacji)
+Łatki Windows aktualizacji automatycznych ([Automatyczne aktualizacje na Windows](../../docs/adr/nexus-one/0050-windows-auto-update.md)): `120-windows-install-identity.patch` (identyfikator aplikacji `app_guid` w trybie instalacji)
 i `180-updater-registration.patch` (rejestracja w aktualizatorze: ścieżka `Software\Danaco\Update\Clients`, strona „O programie” przez `version_updater_win.cc`).
 
 Każda zmiana w plikach Chromium musi należeć do obszaru z `patches/areas.txt` (`export-patches.sh --check` przy zmianie łatek). Chmurowego CI nie ma: wydania przechodzą przez lokalną kontrolę skryptów wydań
-([Kontrola wydań](../infrastruktura/docs/kontrola-wydan.md)), wyniki w [Stan weryfikacji](../docs/validation/gates.md). Nazwa „Chromium” w tekstach interfejsu jest podmieniana skryptem przy nakładaniu, nie łatką;
+([Kontrola wydań](../../deploy/nexus-one/docs/kontrola-wydan.md)), wyniki w [Stan weryfikacji](../../docs/architecture/nexus-one/docs/validation/gates.md). Nazwa „Chromium” w tekstach interfejsu jest podmieniana skryptem przy nakładaniu, nie łatką;
 pliki tłumaczeń zmieniają się w każdym wydaniu.
 
 ## 2. Testy
@@ -66,16 +66,16 @@ python3 scripts/syntax-check.py browser/x.cc patches/160-profile-policy.patch  #
 błędy kompilacji widać w minutę, także w trakcie budowy.
 
 Testy UI (`browser_tests`, `interactive_ui_tests`) kodu Nexus: filtr `--gtest_filter='Nexus*'`, każdy test w osobnym procesie pod `xvfb-run -a`. Filtr stron dziecka to zasady Chromium z Nexusa
-([Rodziny i organizacje w Nexusie](../docs/adr/0059-families-and-organisations-in-nexus.md)), więc przeglądarka nie ma osobnego testu dostarczania prefów rodzinnych przez Sync.
+([Rodziny i organizacje w Nexusie](../../docs/adr/nexus-one/0059-families-and-organisations-in-nexus.md)), więc przeglądarka nie ma osobnego testu dostarczania prefów rodzinnych przez Sync.
 
-WebUI (`webui/`, Lit) korzysta z sąsiedniego katalogu `../system-projektowy` (zbudowany: `pnpm install && pnpm build`); bez niego `pnpm -C webui build` nie rozwiąże importów. Asystent, pliki i kalendarz to API Danaco Nexus
-([Część pakietu połączonych aplikacji Nexus](../docs/adr/0043-connected-nexus-suite.md), [Logowanie przeglądarki kontem Nexus (OIDC) i dostęp stron do API Nexusa](../docs/adr/0045-nexus-oidc-in-the-browser.md)), konto i Sync to Nexus One Account
-([Usługi na stagingu i production Danaco Nexus oraz jedno logowanie](../docs/adr/0046-nexus-one2-staging-services.md)). `pnpm -C webui test` (Vitest w Chromium, axe, pokrycie co najmniej 95%). GRIT pakuje `webui/dist`, więc po zmianach
+WebUI (`webui/`, Lit) korzysta z sąsiedniego katalogu `../nexus-one-design-system-storybook` (zbudowany: `pnpm install && pnpm build`); bez niego `pnpm -C webui build` nie rozwiąże importów. Asystent, pliki i kalendarz to API Danaco Nexus
+([Część pakietu połączonych aplikacji Nexus](../../docs/adr/nexus-one/0043-connected-nexus-suite.md), [Logowanie przeglądarki kontem Nexus (OIDC) i dostęp stron do API Nexusa](../../docs/adr/nexus-one/0045-nexus-oidc-in-the-browser.md)), konto i Sync to Nexus One Account
+([Usługi na stagingu i production Danaco Nexus oraz jedno logowanie](../../docs/adr/nexus-one/0046-nexus-one2-staging-services.md)). `pnpm -C webui test` (Vitest w Chromium, axe, pokrycie co najmniej 95%). GRIT pakuje `webui/dist`, więc po zmianach
 najpierw `pnpm -C webui build`, potem cel `chrome` (nie tylko `browser_tests`), inaczej binarka ma stare strony.
 
 Pakiety Linux i pomiary wydajności: [Pakowanie przeglądarki](docs/packaging.md), [Pomiary wydajności](docs/performance.md).
 
-Test dymny zbudowanej przeglądarki (strona wersji, User-Agent, brak ruchu do Google przy starcie poza wyjątkami z [Brak kluczy Google API i usług Google](../docs/adr/0010-no-google-services.md), z logu sieciowego procesu przeglądarki):
+Test dymny zbudowanej przeglądarki (strona wersji, User-Agent, brak ruchu do Google przy starcie poza wyjątkami z [Brak kluczy Google API i usług Google](../../docs/adr/nexus-one/0010-no-google-services.md), z logu sieciowego procesu przeglądarki):
 
 ```bash
 pnpm -C webui install
@@ -85,7 +85,7 @@ pnpm -C webui smoke ../chromium/src/out/linux-x64-testing/chrome
 ## 3. Adresy usług
 
 Domyślnie produkcyjne (`build/config/nexus_services.gni`): wystawca i API Nexusa `https://danaco-nexus.pl`, usługi Nexus One `https://api.danaco-nexus.pl/nexus-one2/{konto,sync,update}`. Budowy testowe z `build/args/staging.gni` używają
-stagingu `https://test.danaco-nexus.pl`. W czasie działania nadpisują je przełączniki ([Przełączniki adresów usług Nexus w czasie uruchomienia](../docs/adr/0034-service-endpoint-switches.md), tylko `https://` albo `http://` pętli zwrotnej):
+stagingu `https://test.danaco-nexus.pl`. W czasie działania nadpisują je przełączniki ([Przełączniki adresów usług Nexus w czasie uruchomienia](../../docs/adr/nexus-one/0034-service-endpoint-switches.md), tylko `https://` albo `http://` pętli zwrotnej):
 
 ```bash
 chrome --nexus-issuer=https://test.danaco-nexus.pl \

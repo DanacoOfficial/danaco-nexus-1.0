@@ -31,6 +31,7 @@ import re
 from collections.abc import Callable
 from pathlib import Path
 
+from nexus.host_paths import host_dir
 from nexus.sciezki_programow import sciezka_programu
 
 logger = logging.getLogger(__name__)
@@ -75,7 +76,7 @@ _WZOR_GENERATYWNYCH = re.compile(
     + "|".join(re.escape(nazwa) for nazwa in GENERATYWNE_CALE_NAZWY)
     + r")(?![\w.-])|(?:/srodowiska/|python \()(?:"
     + "|".join(re.escape(nazwa) for nazwa in SRODOWISKA_GENERATYWNE)
-    + r")|/danaco-nexus/danaco-programs/(?:"
+    + r")|" + re.escape(str(host_dir("NEXUS_PROGRAMS_DIR"))) + r"/(?:"
     + "|".join(re.escape(katalog) for katalog in KATALOGI_GENERATYWNE)
     + r")"
 )

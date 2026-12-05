@@ -22,8 +22,8 @@
 | **Przeznaczenie** | Zachowuje pierwotną decyzję o współdzieleniu podstawy usług między repozytoriami i opisuje obecne użycie pakietu. |
 | **Zakres** | warianty współdzielenia pakietu, pierwotna decyzja, stan obecny |
 | **Poza zakresem** | warstwa serwerowa — [Warstwa serwerowa: NestJS, PostgreSQL, Valkey](0006-backend-nestjs-postgres-redis.md) |
-| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
-| **Dokumenty powiązane** | [Warstwa serwerowa: NestJS, PostgreSQL, Valkey](0006-backend-nestjs-postgres-redis.md) · [Nexus Sync](../../sync/README.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
+| **Dokumenty powiązane** | [Warstwa serwerowa: NestJS, PostgreSQL, Valkey](0006-backend-nestjs-postgres-redis.md) · [Nexus Sync](../../architecture/nexus-one/sync-overview.md) |
 | **Źródła normatywne** | `sync/packages/service-kit/` · `sync/apps/api/package.json` |
 | **Zasada nadrzędna** | Jedna implementacja weryfikacji tokenów, błędów i konfiguracji żyje w pakiecie `sync/packages/service-kit`. |
 

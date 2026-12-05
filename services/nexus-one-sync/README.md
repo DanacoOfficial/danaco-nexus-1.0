@@ -1,4 +1,4 @@
-# sync/apps/api — Fasada konta Chromium i serwer Sync
+# sync/services/nexus-one-sync — Fasada konta Chromium i serwer Sync
 
 |               |                                                                                                                                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -14,11 +14,11 @@
 ## Cel
 
 Aplikacja NestJS (Fastify) w dwóch procesach: fasada Gaia dla Chromium z wymianą tokenu Nexus Home (`main.ts`, port `PORT`) i serwer Sync (`sync-main.ts`, port `SYNC_PORT`); wspólna baza PostgreSQL, Valkey i klucze
-([Uwierzytelnianie przeglądarki](../../../docs/adr/0019-browser-authentication.md), [Umiejscowienie modułu Sync](../../../docs/adr/0012-sync-module-placement.md)).
+([Uwierzytelnianie przeglądarki](../../docs/adr/nexus-one/0019-browser-authentication.md), [Umiejscowienie modułu Sync](../../docs/adr/nexus-one/0012-sync-module-placement.md)).
 
 ## Kto korzysta
 
-Dewelopersi usług konta i Sync oraz kontrola wydań. Opis serwera Sync: [Serwer Sync](../../docs/sync.md); polecenia: [Konto i Sync Nexus One](../README.md).
+Dewelopersi usług konta i Sync oraz kontrola wydań. Opis serwera Sync: [Serwer Sync](../../docs/architecture/nexus-one/sync.md); polecenia: [Konto i Sync Nexus One](../README.md).
 
 ## Wykaz
 
@@ -42,7 +42,7 @@ Dewelopersi usług konta i Sync oraz kontrola wydań. Opis serwera Sync: [Serwer
 
 ---
 
-_Koniec dokumentu. sync/apps/api — Fasada konta Chromium i serwer Sync — Nawigacja, wersja 1.0, 2026-10-12._
+_Koniec dokumentu. sync/services/nexus-one-sync — Fasada konta Chromium i serwer Sync — Nawigacja, wersja 1.0, 2026-10-12._
 
 ---
 

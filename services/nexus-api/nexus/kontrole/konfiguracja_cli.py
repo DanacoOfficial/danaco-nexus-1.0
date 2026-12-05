@@ -4,7 +4,7 @@
 """Kontrola „konfiguracja CLI agenta”: pliki wydania, zasady serwera i instrukcja przebiegu.
 
 Wiążące ustalenia trafiają do agenta przez pliki: ``--settings`` i zmienne profilu z wydania
-(``deploy/claude``), zasady serwera z instrukcją właściciela (``/etc/danaco/zasady/nexus.md``).
+(``deploy/claude``), zasady serwera z instrukcją właściciela (plik ``nexus.md`` w katalogu zasad serwera).
 Brak któregoś pliku nie zatrzymuje pracy agenta (runner pisze ostrzeżenie), ale agent pracuje
 wtedy bez części ustaleń — to ma być widać w diagnostyce. Kontrola składa też instrukcję tak jak
 przebieg i sprawdza, że granica cache stoi w niej dokładnie raz.

@@ -22,7 +22,7 @@
 | **Zakres** | mechanizmy sandboxu według platform, wnioski dla Nexus |
 | **Poza zakresem** | izolacja witryn — [Badanie Chromium: izolacja witryn](site-isolation.md) |
 | **Dokument nadrzędny** | [Badania kodu Chromium](README.md) |
-| **Dokumenty powiązane** | [Badanie Chromium: izolacja witryn](site-isolation.md) · [Brak formatu AppImage](../adr/0052-no-appimage.md) · [Model zagrożeń](../security/threat-model.md) |
+| **Dokumenty powiązane** | [Badanie Chromium: izolacja witryn](site-isolation.md) · [Brak formatu AppImage](../../../../adr/nexus-one/0052-no-appimage.md) · [Model zagrożeń](../security/threat-model.md) |
 | **Źródła normatywne** | drzewo Chromium 157.0.8103.78 (`sandbox/`; ścieżki sprawdzone 2026-11-15, opis mechanizmów z badania wersji 154.0.8037.57) |
 | **Zasada nadrzędna** | Żadna łatka Nexus nie dotyka katalogu `sandbox/`. |
 

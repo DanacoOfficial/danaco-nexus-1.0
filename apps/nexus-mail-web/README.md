@@ -34,7 +34,7 @@ Webmail (Next.js, port 13100): poczta, kalendarz, zadania, kontakty, notatki, us
 
 ## Znak
 
-Znak „Wysyłka” w palecie „Głębia” (zatwierdzony zestaw `packages/brand/zasoby/wysylka-glebia/`) trafia do webmaila poleceniem `sync-brand` (uruchamianym przed `dev` i `build`):
+Znak „Wysyłka” w palecie „Głębia” (zatwierdzony zestaw `packages/nexus-mail-brand/zasoby/wysylka-glebia/`) trafia do webmaila poleceniem `sync-brand` (uruchamianym przed `dev` i `build`):
 
 - ikony karty (`favicon.svg` i wersja ciemna wybierane przez `prefers-color-scheme`, `favicon.ico`, ikona Apple, ikona przypiętej karty Safari) i ikony manifestu w `public/icons`; kolor ramki przeglądarki to pierwszy przystanek gradientu `#0C7A7E`;
 - znak komponentu `Logo` i obraz podglądu odnośnika (Open Graph, Twitter) w `public/brand`;
@@ -49,7 +49,7 @@ pnpm --filter @nexus-mail/web build
 pnpm --filter @nexus-mail/web typecheck
 ```
 
-Scenariusze end-to-end: [dokumentacja/testy-e2e.md](../../../dokumentacja/testy-e2e.md).
+Scenariusze end-to-end: [dokumentacja/testy-e2e.md](../../docs/architecture/nexus-mail/testy-e2e.md).
 
 ## Sprzątanie
 

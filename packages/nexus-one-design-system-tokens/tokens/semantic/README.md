@@ -1,4 +1,4 @@
-# system-projektowy/packages/tokens/tokens/semantic — Tokeny semantyczne wspólne
+# system-projektowy/packages/nexus-one-design-system-tokens/tokens/semantic — Tokeny semantyczne wspólne
 
 |               |                                                                                                                                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -32,7 +32,7 @@ Katalog nie zawiera plików tymczasowych.
 
 ---
 
-_Koniec dokumentu. system-projektowy/packages/tokens/tokens/semantic — Tokeny semantyczne wspólne — Nawigacja, wersja 1.0, 2026-10-12._
+_Koniec dokumentu. system-projektowy/packages/nexus-one-design-system-tokens/tokens/semantic — Tokeny semantyczne wspólne — Nawigacja, wersja 1.0, 2026-10-12._
 
 ---
 

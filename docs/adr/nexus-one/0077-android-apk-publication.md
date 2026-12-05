@@ -21,8 +21,8 @@
 | **Odbiorcy** | wydawca przeglądarki · administrator serwera · zespół strony Nexus Home |
 | **Przeznaczenie** | Ustala, jak podpisany plik APK Androida trafia na serwer (staging i production), jak wpisuje się go w wykaz pobrań strony produktu oraz jaką umowę ze stroną ma wpis „sklep” z adresem Google Play. |
 | **Zakres** | skrypt `publish-android.sh`, układ katalogów, kontrola podpisu, wpisy `apk` i `sklep` w `wydania.json`, brak wpisu w katalogu Omaha, typ pliku w serwerze aktualizacji |
-| **Poza zakresem** | budowa i podpis — [Android: plan i stan](../android-plan.md); wysyłka AAB do Google Play — `przegladarka/scripts/publish-play.sh`; plik `assetlinks.json` — [Android App Links](../integration/android-assetlinks.md) |
-| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
+| **Poza zakresem** | budowa i podpis — [Android: plan i stan](../android-plan.md); wysyłka AAB do Google Play — `przegladarka/scripts/publish-play.sh`; plik `assetlinks.json` — [Android App Links](../../architecture/nexus-one/docs/integration/android-assetlinks.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
 | **Dokumenty powiązane** | [Android: plan i stan](../android-plan.md) · [Platformy i formaty pierwszego wydania](0057-first-release-platforms.md) · [Automatyczne aktualizacje Nexus One na Windows](0050-windows-auto-update.md) · [Wydania Nexus One przez lokalną kontrolę skryptów wydań](0074-releases-through-the-local-gate.md) · [Repozytorium apt i dnf niedostępne publicznie do wydania Linuksa](0078-package-repository-not-public.md) · [Blokady](../../BLOCKERS.md) |
 | **Źródła normatywne** | `infrastruktura/deploy/publish-android.sh` · `infrastruktura/deploy/katalog-wydan.py` · `infrastruktura/deploy/katalog-wydan-test.py` · `przegladarka/scripts/package-android.sh` · `infrastruktura/update-server/src/server.ts` |
 | **Zasada nadrzędna** | Android jest częścią pierwszego wydania, więc plik APK z serwera ma ten sam przebieg co Windows: najpierw staging, potem production, a publikacja na staging niczego nie zmienia w tym, co serwuje production. |

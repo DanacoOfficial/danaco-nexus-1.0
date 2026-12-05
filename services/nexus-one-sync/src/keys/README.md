@@ -1,4 +1,4 @@
-# sync/apps/api/src/keys — Klucze podpisu tokenów
+# sync/services/nexus-one-sync/src/keys — Klucze podpisu tokenów
 
 |               |                                                                                                                                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -14,7 +14,7 @@
 ## Cel
 
 Klucze Ed25519 podpisujące tokeny fasady, z zaplanowaną rotacją (klucz podpisuje 30 dni, następca jest publikowany dzień wcześniej, wycofane klucze zostają w JWKS do wygaśnięcia ich tokenów), i punkt JWKS
-([Tokeny uwierzytelniające](../../../../../docs/adr/0015-auth-tokens.md)).
+([Tokeny uwierzytelniające](../../../../docs/adr/nexus-one/0015-auth-tokens.md)).
 
 ## Kto korzysta
 
@@ -34,7 +34,7 @@ Katalog nie zawiera plików tymczasowych.
 
 ---
 
-_Koniec dokumentu. sync/apps/api/src/keys — Klucze podpisu tokenów — Nawigacja, wersja 1.0, 2026-10-12._
+_Koniec dokumentu. sync/services/nexus-one-sync/src/keys — Klucze podpisu tokenów — Nawigacja, wersja 1.0, 2026-10-12._
 
 ---
 

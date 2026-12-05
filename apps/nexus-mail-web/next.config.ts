@@ -7,7 +7,7 @@ import type { NextConfig } from 'next';
 const config: NextConfig = {
   // Container images build a self-contained server (`NEXT_OUTPUT=standalone`); `next start` otherwise.
   ...(process.env['NEXT_OUTPUT'] === 'standalone' ? { output: 'standalone' as const } : {}),
-  outputFileTracingRoot: fileURLToPath(new URL('../../', import.meta.url)),
+  outputFileTracingRoot: fileURLToPath(new URL('../../tests/nexus-mail-client/', import.meta.url)),
   poweredByHeader: false,
   reactStrictMode: true,
   // JMAP URLs from the session (`/bff/jmap/`, `/bff/jmap/eventsource/`) are proxied as they are.

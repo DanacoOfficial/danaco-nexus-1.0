@@ -9,10 +9,10 @@ katalogów w skillach i w instrukcji agenta, ``danaco-zasoby`` zwracające zawsz
 z kodem 0, wykrywanie ciężkich modeli ślepe na nowy układ oraz programy okienkowe, które nie
 startują bez ekranu. Każda z tych usterek była cicha — agent dostawał złą ścieżkę albo pusty wynik
 i nic tego nie zgłaszało. Te testy sprawdzają to samo na żywym katalogu serwera przy każdej kontroli
-wydania (``repozytorium/wydania/zbuduj.sh`` uruchamia cały pytest), więc usterka zatrzymuje wydanie,
+wydania (``deploy/server-release/build.sh`` uruchamia cały pytest), więc usterka zatrzymuje wydanie,
 zamiast wyjść w rozmowie z klientem.
 
-Czytają ``/danaco-nexus/danaco-programs`` wprost; na maszynie bez katalogu programów (świeży klon, CI) się
+Czytają ``/opt/test-programs`` wprost; na maszynie bez katalogu programów (świeży klon, CI) się
 pomijają. Opis poprawki przy każdej porażce mówi, co zrobić.
 """
 
@@ -30,16 +30,17 @@ from pathlib import Path
 
 import pytest
 from conftest import ToolHarness
+from product_root import product_root
 
 from nexus import programy_serwera
 from nexus.agent import piaskownica
 from nexus.tools.base import registry
 
-PROGRAMY = Path("/danaco-nexus/danaco-programs")
+PROGRAMY = Path("/opt/test-programs")
 KATALOG = PROGRAMY / "katalog"
 REJESTR = KATALOG / "rejestr"
 SKILLE = KATALOG / "skille"
-REPO = Path(__file__).resolve().parents[2]
+REPO = product_root()
 
 pytestmark = [
     pytest.mark.serwer,
@@ -47,13 +48,13 @@ pytestmark = [
 ]
 
 #: Ścieżka programu w tekście (skill, instrukcja agenta, opis narzędzia).
-SCIEZKA = re.compile(r"/danaco-nexus/danaco-programs/[A-Za-z0-9_.@+\-/]+")
+SCIEZKA = re.compile(r"/opt/test-programs/[A-Za-z0-9_.@+\-/]+")
 #: Znak tuż za ścieżką, który robi z niej wzorzec, a nie ścieżkę (``…/<nazwa>/``, ``kroje/*.ttf``).
 WZORZEC_ZA = set("<*${[…")
 #: Ścieżki w skillach, które celowo nie istnieją — przykład komunikatu błędu albo miejsce, którego
 #: program nie może założyć. Każda z uzasadnieniem; lista ma być krótka.
 CELOWO_NIEISTNIEJACE = {
-    "/danaco-nexus/danaco-programs/graphics/fontforge/program/app/usr/skrypt.py": (
+    "/opt/test-programs/graphics/fontforge/program/app/usr/skrypt.py": (
         "fontforge: komunikat błędu"
     ),
     f"{PROGRAMY}/serwery/pocketbase/program/pb_data": "pocketbase: komunikat braku uprawnień",
@@ -161,7 +162,7 @@ def test_skille_maja_poprawny_naglowek() -> None:
 
 
 def test_sciezki_w_skillach_istnieja() -> None:
-    """Każda ścieżka ``/danaco-nexus/danaco-programs/…`` w skillu prowadzi do czegoś, co jest na dysku."""
+    """Każda ścieżka ``/opt/test-programs/…`` w skillu prowadzi do czegoś, co jest na dysku."""
     zle: dict[str, set[str]] = {}
     for plik in _pliki_skilli():
         tekst = plik.read_text(encoding="utf-8", errors="replace")
@@ -187,8 +188,7 @@ def test_skille_nie_opisuja_przeprowadzki() -> None:
 
 #: Fakty o starym serwerze (ns3066572), które skille podawały jako fakty o „tym serwerze”: nazwa
 #: maszyny i zajętość dysku 91%. Obecne liczby się zmieniają — skill ich nie podaje. Nazwa
-#: ``danaco-server`` wróciła jako jeden z pięciu obecnych serwerów (danaco-nexus, danaco-server,
-#: danaco-system, danaco-web, danaco-data; skille ``ssh`` i ``ansible``) — nie jest już znakiem
+#: nazwa jednego z pięciu serwerów wróciła do obiegu (skille ``ssh`` i ``ansible``) — nie jest już znakiem
 #: starego układu.
 STARY_SERWER = re.compile(r"ns3066572|zaj[eę]t\w* w 91 ?%|91 ?% zaj[eę]to", re.IGNORECASE)
 
@@ -281,11 +281,11 @@ def test_jconsole_dziala_przez_nakladke_i_jdk_jest_narzedziem_agenta() -> None:
     """Program jconsole naprawdę działa na wirtualnym ekranie, także dla agenta.
 
     Próba czeka na prawdziwe okno (``xdotool search``), nie na ``-version``; nakładka zakłada ekran
-    sama. JDK 21 agenta to osobna instalacja w /danaco-nexus/danaco-programs/code/java/jdk-21 (katalog, nie
-    dowiązanie do JDK usług w /danaco-nexus/danaco-services), więc nie jest usługą Nexusa.
+    sama. JDK 21 agenta to osobna instalacja w /opt/test-programs/code/java/jdk-21 (katalog, nie
+    dowiązanie do JDK usług w /opt/test-services), więc nie jest usługą Nexusa.
     """
     wpis = next(w for w in _wpisy_rejestru() if w["polecenie"] == "jconsole")
-    assert wpis["sciezka"] == "/danaco-nexus/danaco-programs/bin/jconsole"
+    assert wpis["sciezka"] == "/opt/test-programs/bin/jconsole"
     assert "xdotool search" in wpis["proba"] and "xvfb-run -a" in wpis["proba"]
     assert "--list-modules" not in wpis["proba"] and "timeout" in wpis["proba"]
     assert "wisi po starcie" not in wpis["do_czego"]
@@ -306,14 +306,14 @@ def test_jconsole_dziala_przez_nakladke_i_jdk_jest_narzedziem_agenta() -> None:
     reason="brak bwrap albo JDK",
 )
 def test_piaskownica_run_program_ma_jdk_tylko_do_odczytu(harness: ToolHarness) -> None:
-    """W ``run_program`` działają java, javac i jconsole z /danaco-nexus/danaco-programs;
-    /danaco-nexus/danaco-services
+    """W ``run_program`` działają java, javac i jconsole z /opt/test-programs;
+    /opt/test-services
     nie istnieje."""
     skrypt = (
         "java -version 2>&1 | head -1; javac -version 2>&1; "
         "echo JAVA=$(command -v java) JAVA_HOME=$JAVA_HOME; "
-        "[ -e /danaco-nexus/danaco-services ] && echo WIDAC-USLUGI; "
-        "touch /danaco-nexus/danaco-programs/code/java/jdk-21/proba 2>/dev/null && echo ZAPIS-W-JDK; "
+        "[ -e /opt/test-services ] && echo WIDAC-USLUGI; "
+        "touch /opt/test-programs/code/java/jdk-21/proba 2>/dev/null && echo ZAPIS-W-JDK; "
         "timeout -k 2 40 xvfb-run -a sh -c '"
         "jconsole >/dev/null 2>&1 & p=$!; ok=1; "
         "for i in $(seq 1 60); do "
@@ -330,20 +330,20 @@ def test_piaskownica_run_program_ma_jdk_tylko_do_odczytu(harness: ToolHarness) -
     assert "WIDAC-USLUGI" not in wyjscie, wyjscie
     assert re.search(r'^(openjdk|java) version "21\.', wyjscie, re.MULTILINE), wyjscie
     assert re.search(r"^javac 21\.", wyjscie, re.MULTILINE), wyjscie
-    assert "JAVA=/danaco-nexus/danaco-programs/bin/java" in wyjscie, wyjscie
+    assert "JAVA=/opt/test-programs/bin/java" in wyjscie, wyjscie
     assert "JCONSOLE-KOD:0" in wyjscie, wyjscie
 
 
 def test_programy_pdf_czytaja_pliki_w_katalogach_danaco() -> None:
     """Profile AppArmor `gs` i `qpdf` wpuszczały tylko $HOME, /tmp, /mnt i /media — katalog roboczy
-    zadania Nexusa (/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus/…) dostawał „Permission denied”,
+    zadania Nexusa (/opt/test-project/nexus/…) dostawał „Permission denied”,
     a z nim
     rasteryzacja PDF w ImageMagick i ocrmypdf (28.09.2026, naprawa: /etc/apparmor.d/local/{gs,qpdf})."""
     katalog = Path(
         tempfile.mkdtemp(prefix="test-pdf-", dir=REPO / ".tmp" if (REPO / ".tmp").is_dir() else REPO)
     )
     try:
-        assert str(katalog).startswith(("/danaco/", "/danaco-nexus/danaco-projects/")), katalog
+        assert str(katalog).startswith(("/danaco/", "/opt/test-host_root/danaco-projects/")), katalog
         pdf = katalog / "proba.pdf"
         subprocess.run(["magick", "-size", "120x60", "xc:white", str(pdf)], check=True, timeout=60)
         for polecenie in (
@@ -422,7 +422,7 @@ def test_wspolne_pamieci_podreczne_sa_zapisywalne() -> None:
     wspolne = [
         Path(os.environ[nazwa])
         for nazwa in ("NPM_CONFIG_CACHE", "PIP_CACHE_DIR", "UV_CACHE_DIR", "NLTK_DATA", "HF_HOME")
-        if os.environ.get(nazwa, "").startswith("/danaco-nexus/danaco-cache/")
+        if os.environ.get(nazwa, "").startswith("/opt/test-cache/")
     ]
     if not wspolne:
         pytest.skip("środowisko bez zmiennych pamięci podręcznych serwera")

@@ -56,8 +56,8 @@ SLADY_WEWNETRZNE = re.compile(
 def _plik_nowosci(request: Request) -> Path:
     """Ścieżka pliku nowości dla klienta: obok katalogu z gotowym interfejsem."""
     statyczne = Path(request.app.state.settings.static_dir).resolve()
-    # <wydanie>/frontend/dist -> <wydanie>/NOWOSCI.md
-    return statyczne.parent.parent / "NOWOSCI.md"
+    # <wydanie>/apps/nexus-web/dist -> <wydanie>/docs/release-notes/nexus.md
+    return statyczne.parent.parent.parent / "docs" / "release-notes" / "nexus.md"
 
 
 def _oczysc(tekst: str) -> str:

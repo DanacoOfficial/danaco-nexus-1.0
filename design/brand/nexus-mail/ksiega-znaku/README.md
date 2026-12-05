@@ -20,9 +20,9 @@
 | **Odbiorcy** | projektant, deweloper aplikacji, osoba przygotowująca materiały z logo |
 | **Przeznaczenie** | Wymienia plansze księgi znaku i wskazuje rozdział tekstu księgi, który każda z nich rysuje. |
 | **Zakres** | osiem plansz PNG i plik PDF z kompletem plansz |
-| **Poza zakresem** | tekst i wartości księgi ([Księga znaku](../../system-projektowy/ksiega-znaku.md)), makiety użycia ([Portfolio](../portfolio/README.md)) |
+| **Poza zakresem** | tekst i wartości księgi ([Księga znaku](../../../../docs/architecture/nexus-mail/system-projektowy/ksiega-znaku.md)), makiety użycia ([Portfolio](../portfolio/README.md)) |
 | **Dokument nadrzędny** | [Marka: księga znaku i portfolio](../README.md) |
-| **Dokumenty powiązane** | [Księga znaku](../../system-projektowy/ksiega-znaku.md) · [Portfolio](../portfolio/README.md) · [Pakiet brand](../../../aplikacja/packages/brand/README.md) |
+| **Dokumenty powiązane** | [Księga znaku](../../../../docs/architecture/nexus-mail/system-projektowy/ksiega-znaku.md) · [Portfolio](../portfolio/README.md) · [Pakiet brand](../../../../packages/nexus-mail-brand/README.md) |
 | **Źródła normatywne** | `aplikacja/packages/brand/scripts/build-ksiega.py` · `aplikacja/packages/brand/directions/wysylka-glebia.json` |
 | **Zasada nadrzędna** | Wartości liczbowe na planszach pochodzą z tekstu księgi znaku; gdy się różnią, obowiązuje tekst. |
 

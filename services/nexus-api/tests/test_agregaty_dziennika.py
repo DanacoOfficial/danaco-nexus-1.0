@@ -9,7 +9,9 @@ import importlib.util
 import json
 from pathlib import Path
 
-SKRYPT = Path(__file__).resolve().parents[2] / "deploy" / "seo" / "agregaty_dziennika.py"
+from product_root import product_root
+
+SKRYPT = product_root() / "deploy" / "seo" / "agregaty_dziennika.py"
 _spec = importlib.util.spec_from_file_location("agregaty_dziennika", SKRYPT)
 assert _spec and _spec.loader
 agregaty = importlib.util.module_from_spec(_spec)

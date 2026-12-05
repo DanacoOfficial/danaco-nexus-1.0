@@ -1,5 +1,5 @@
 
-# sync/apps/api/src/accounts — Konta lokalne
+# sync/services/nexus-one-sync/src/accounts — Konta lokalne
 
 |               |                                                                                                                                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -15,7 +15,7 @@
 ## Cel
 
 Konta lokalne, do których przypięte są dane przeglądarki (Sync, sesje, urządzenia), oraz natychmiastowe usunięcie konta Nexus One po usunięciu konta w Nexus Home
-([Natychmiastowe usunięcie konta Nexus One](../../../../../docs/adr/0070-immediate-account-erasure.md)).
+([Natychmiastowe usunięcie konta Nexus One](../../../../docs/adr/nexus-one/0070-immediate-account-erasure.md)).
 
 ## Kto korzysta
 
@@ -35,7 +35,7 @@ Katalog nie zawiera plików tymczasowych.
 
 ---
 
-_Koniec dokumentu. sync/apps/api/src/accounts — Konta lokalne — Nawigacja, wersja 1.0, 2026-10-12._
+_Koniec dokumentu. sync/services/nexus-one-sync/src/accounts — Konta lokalne — Nawigacja, wersja 1.0, 2026-10-12._
 
 ---
 

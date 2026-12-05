@@ -22,8 +22,8 @@
 | **Przeznaczenie** | Ustala, że konta, hasła, logowanie i dostęp do aplikacji prowadzi wyłącznie Nexus Home, a Nexus One zachowuje tylko fasadę Gaia, Sync i dane przeglądarki. |
 | **Zakres** | zakres usuniętych funkcji kont, zakres pozostawiony, powiązanie danych przeglądarki z kontem Home, weryfikacja tokenów, odświeżanie sesji, unieważnianie, konfiguracja, tabele |
 | **Poza zakresem** | rejestracja i usunięcie konta — [Konto przeglądarki to konto Nexus Home](0072-browser-account-is-the-home-account.md) i [Natychmiastowe usunięcie konta Nexus One](0070-immediate-account-erasure.md); dostęp a plan — [Dostęp do Sync a plan płatny](0062-access-plan-and-leftover-account-tables.md) |
-| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
-| **Dokumenty powiązane** | [Nexus One jako część pakietu połączonych aplikacji Nexus](0043-connected-nexus-suite.md) · [Odbiorca wylogowania jednokrotnego w Sync](0063-backchannel-logout-receiver-in-sync.md) · [Natychmiastowe usunięcie konta Nexus One](0070-immediate-account-erasure.md) · [Nexus Sync](../../sync/docs/sync.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
+| **Dokumenty powiązane** | [Nexus One jako część pakietu połączonych aplikacji Nexus](0043-connected-nexus-suite.md) · [Odbiorca wylogowania jednokrotnego w Sync](0063-backchannel-logout-receiver-in-sync.md) · [Natychmiastowe usunięcie konta Nexus One](0070-immediate-account-erasure.md) · [Nexus Sync](../../architecture/nexus-one/sync.md) |
 | **Źródła normatywne** | `sync/apps/api/src/home/` · `sync/apps/api/src/oauth/` · `sync/apps/api/src/sync/home-token.verifier.ts` · `sync/apps/api/src/config.ts` · `sync/apps/api/test/integration/home-contract.test.ts` · umowa kont w repozytorium głównym (`umowy/konta/openapi.yaml`) |
 | **Zasada nadrzędna** | Konto prowadzi wyłącznie Nexus Home; Nexus One przechowuje tylko dane przeglądarki przypięte do identyfikatora `sub` konta Home. |
 

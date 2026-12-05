@@ -68,16 +68,16 @@ Stan opisują ścieżki w kodzie; funkcje zależne od serwera, których nie spra
 „niepotwierdzone uruchomieniem”.
 
 - Zmiany z drugiego klienta: w pierwszym planie aplikacja trzyma strumień zmian JMAP (`EventSource` przez `expo/fetch`,
-  `packages/jmap-client/src/push.ts`, `src/runtime/account-provider.tsx`), po zdarzeniu uruchamia rundę synchronizacji,
+  `packages/nexus-mail-jmap-client/src/push.ts`, `src/runtime/account-provider.tsx`), po zdarzeniu uruchamia rundę synchronizacji,
   a odpytywanie co 30 s zostaje jako rezerwa. Pomiar „widoczne w mniej niż 2 s” robi `tests/e2e/latency.spec.ts` (web);
   pomiar na telefonie — niepotwierdzony uruchomieniem.
 - Foldery: zakładanie, podfoldery, przeniesienie, subskrypcja, usunięcie z potwierdzeniem (`src/components/folder-manager.tsx`).
 - Poczta: przypięte wiadomości na górze (`client-core/src/pager.ts`), pomoc składni wyszukiwania z `label:`, wysyłka o wybranej
   godzinie, ostrzeżenie o podszywaniu, potwierdzenie odczytu (niepotwierdzone uruchomieniem: `MDN/send`,
-  `packages/jmap-client/src/mail.ts:207`), zapis `.eml`, zadanie i wydarzenie z wiadomości (`createTaskFromMessage`, `createEventFromMessage`), źródło wiadomości (`sourceText` z `client-core`) i druk przez systemowe okno drukowania (`expo-print`) w `src/app/message/[id].tsx`.
+  `packages/nexus-mail-jmap-client/src/mail.ts:207`), zapis `.eml`, zadanie i wydarzenie z wiadomości (`createTaskFromMessage`, `createEventFromMessage`), źródło wiadomości (`sourceText` z `client-core`) i druk przez systemowe okno drukowania (`expo-print`) w `src/app/message/[id].tsx`.
 - Okno wiadomości (`src/app/compose.tsx`): zwykły tekst z podpisem tożsamości, szablony, opcje (odpowiedzi na, ważność, potwierdzenie odczytu),
   załączniki przesyłane fragmentami z ponawianiem (`uploadFile`, `bytesSource`, `memoryLedger`; przesył wznawialny — niepotwierdzony uruchomieniem:
-  `Blob/upload`, `packages/jmap-client/src/upload.ts`). Wiadomość w HTML powstaje w webmailu i na komputerze (ADR-0120).
+  `Blob/upload`, `packages/nexus-mail-jmap-client/src/upload.ts`). Wiadomość w HTML powstaje w webmailu i na komputerze (ADR-0120).
 - Ustawienia konta jak w webmailu: Ustawienia → „Wysyłanie” (czas na cofnięcie, potwierdzenia odczytu, adres do zgłaszania phishingu) i „Kalendarz”
   (strefa, pierwszy dzień tygodnia, przypomnienie nowego wydarzenia), `src/app/settings-sending.tsx`, `src/app/settings-calendar.tsx` (ADR-0121); „Zgłoś jako phishing”
   w czytniku.
@@ -89,7 +89,7 @@ Stan opisują ścieżki w kodzie; funkcje zależne od serwera, których nie spra
 - Kalendarz (widoki dnia, tygodnia, miesiąca i agendy, wiele kalendarzy z nazwą i kolorem, subskrypcje kalendarzy z internetu (`client-core/src/calendar-feeds.ts`), powtarzanie z zakresem serii, goście, sale, wolne
   terminy, udostępnianie, ICS), zadania, kontakty (karta, grupy, katalog, vCard i CSV, duplikaty) i notatki (foldery, etykiety,
   przypięcie, powiązania, formatowanie znacznikami — ADR-0087); wolne terminy i udostępnianie — niepotwierdzone uruchomieniem
-  (`Principal/getAvailability`, `packages/jmap-client/src/principals.ts:89`; `shareWith`, `packages/jmap-client/src/calendars.ts:247`).
+  (`Principal/getAvailability`, `packages/nexus-mail-jmap-client/src/principals.ts:89`; `shareWith`, `packages/nexus-mail-jmap-client/src/calendars.ts:247`).
 - Asystent Nexus ze wszystkimi zadaniami i pomocą w redaktorze (`src/app/assistant.tsx`, ADR-0085).
 - Blokada biometryczna używa też kodu urządzenia; urządzenie bez żadnej blokady dostaje komunikat zamiast cichego odblokowania
   (`src/security/biometric.ts`, `src/security/lock-gate.tsx`).
@@ -119,8 +119,8 @@ Poza HTTPS dopuszczony jest tylko loopback stosu deweloperskiego (`127.0.0.1`, w
 
 ## Ikony, ekran startowy, grafiki sklepów
 
-Pochodzą z zatwierdzonego zestawu `wysylka-glebia` (`packages/brand/zasoby/`, kierunek aktywny w
-`packages/brand/directions/aktywny.txt`). `pnpm run brand` (`scripts/sync-brand.mjs`) kopiuje je do `assets/brand/` i
+Pochodzą z zatwierdzonego zestawu `wysylka-glebia` (`packages/nexus-mail-brand/zasoby/`, kierunek aktywny w
+`packages/nexus-mail-brand/directions/aktywny.txt`). `pnpm run brand` (`scripts/sync-brand.mjs`) kopiuje je do `assets/brand/` i
 `fastlane/metadata/*/images/`; kopie nie wchodzą do gita. Ikona Androida ma osobne warstwy (tło, pierwszy plan, warstwa
 jednobarwna), ikona iOS trzy warianty (jasny, ciemny, jednobarwny), a ekran startowy ma kolor pierwszego ekranu (tokeny
 `theme.bg.canvas`), jasny i ciemny. Kolor powiadomień (`ACCENT` w `app.config.ts`) to akcent motywu jasnego `#0B7378`.
@@ -129,12 +129,12 @@ Ekran logowania pokazuje logo poziome 48 px (`assets/brand/logo-horizontal-*`).
 ## Polecenia
 
 Na `danaco-nexus` najpierw `. env.sh` z katalogu obszaru roboczego: wspólne Android SDK serwera
-`/danaco-nexus/danaco-programs/code/android/sdk` (tylko do odczytu; NDK 28.2.13676358 przypięty zmienną
+`$NEXUS_PROGRAMS_DIR/code/android/sdk` (tylko do odczytu; NDK 28.2.13676358 przypięty zmienną
 `ORG_GRADLE_PROJECT_ndkVersion`, CMake 3.22.1), JDK 21, Gradle w pamięci konta. Brakującego składnika
 Gradle nie doinstaluje (`The SDK directory is not writable`) — instaluje go administrator. Expo zapisuje
 stan w `~/.expo`, a dom jest zamknięty do zapisu, więc polecenia `expo` uruchamiaj z
-`HOME=/danaco-nexus/danaco-cache/accounts/$USER`. Gradle potrzebuje wspólnych zależności z
-`GRADLE_RO_DEP_CACHE=/danaco-nexus/danaco-cache/packages/gradle/caches` i własnego `GRADLE_USER_HOME` (zapisywalny
+`HOME=$NEXUS_HOST_CACHE_DIR/accounts/$USER`. Gradle potrzebuje wspólnych zależności z
+`GRADLE_RO_DEP_CACHE=$NEXUS_HOST_CACHE_DIR/packages/gradle/caches` i własnego `GRADLE_USER_HOME` (zapisywalny
 katalog w pamięci konta). Z ustawieniami domyślnymi konta budowa admina kończyła się błędem
 `Unresolved reference 'KtfmtCheckTask'` we wtyczce Gradle React Native; z czystym `GRADLE_USER_HOME` i tą pamięcią
 zależności AAB i APK zbudowały się.
@@ -166,7 +166,7 @@ kluczem wysyłki, który buduje maszyna z sekretami: `NEXUS_MAIL_UPLOAD_STORE_FI
 
 ## Testy
 
-Testy jednostkowe: `pnpm exec vitest run --project unit apps/mobile` z katalogu monorepo.
+Testy jednostkowe: `pnpm exec vitest run --project unit apps/nexus-mail-mobile` z katalogu monorepo.
 
 Scenariusze Maestro (`.maestro/`): `launch.yaml` działa bez konta; pozostałe wymagają konta testowego stosu
 deweloperskiego; na emulatorze ze stosem e2e uruchamia je `scripts/maestro-stack.sh` (konto, przekierowania portów,

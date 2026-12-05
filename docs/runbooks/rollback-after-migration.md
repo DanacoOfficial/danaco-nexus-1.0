@@ -42,7 +42,7 @@
 
 ## 1. Cel
 
-Skrypt `cofnij.sh` (i automatyczne cofnięcie po nieudanym teście dymnym) przywraca kod: przestawia dowiązanie etapu na
+Skrypt `rollback.sh` (i automatyczne cofnięcie po nieudanym teście dymnym) przywraca kod: przestawia dowiązanie etapu na
 wersję z `rollback/N`, restartuje jednostki i uruchamia test dymny. Nie dotyka danych ani schematu bazy. Dokument
 opisuje, co z tego wynika dla każdej aplikacji, gdy nowa wersja zdążyła zmienić schemat, i jaką regułę musi spełniać
 każda migracja, żeby cofnięcie było bezpieczne.
@@ -103,7 +103,7 @@ Zasada „rozszerz, potem zwęź”. Migracja nowej wersji ma być zgodna z kode
 Przed promocją należy sprawdzić migracje różniące nową wersję od produkcji. Dla Nexus One:
 
 ```bash
-git -C /danaco-nexus/danaco-projects/danaco-nexus-1.0/repository diff <commit produkcji>..<commit wersji> \
+git -C <korzeń repozytorium> diff <commit produkcji>..<commit wersji> \
   -- nexus-one/sync/apps/api/drizzle | grep -nE 'DROP|RENAME|ALTER COLUMN|SET NOT NULL'
 ```
 
@@ -118,7 +118,7 @@ promocja idzie z `--pilne` i wpisem w dzienniku).
 |---|---|
 | 1 | Automatyczne cofnięcie (porażka testu dymnego na produkcji) przywraca poprzedni kod i uruchamia dla niego test dymny; wpis w `promocje.log` i powiadomienie pokazują wynik. Jeśli test dymny po cofnięciu też nie przechodzi, przyczyną jest najpewniej niezgodność poprzedniego kodu ze schematem: `journalctl -u <jednostka>` pokaże błąd SQL |
 | 2 | Wtedy nie cofa się dalej: naprawa idzie do przodu — poprawka w nowej wersji (druga promocja z `--pilne`, jeśli testy E2E stagingu nie zdążą) albo ręczne zapytanie SQL przywracające zgodność (decyzja właściciela, bo zmienia dane produkcji). Kopii zapasowych bazy nie robi się (decyzja właściciela z 2026-10-11), więc treść zapytania zapisuje się najpierw w dzienniku promocji, a dopiero potem wykonuje |
-| 3 | Po naprawie `wersje.sh <aplikacja>` ma pokazywać zgodny stan: produkcja na wersji, która przeszła test dymny |
+| 3 | Po naprawie `versions.sh <aplikacja>` ma pokazywać zgodny stan: produkcja na wersji, która przeszła test dymny |
 
 ---
 
@@ -144,4 +144,4 @@ trzeba poprawić wiersz tej aplikacji w tabeli z rozdz. 3.
 ---
 *Danaco Nexus 1.0 — platforma aplikacji · v1.0 · status Deweloperski*
 *© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.*
-*Warunki korzystania: [Licencja produktu](../LICENSE). Kontakt: support@danaco-group.pl*
+*Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*

@@ -21,9 +21,9 @@
 | **Odbiorcy** | deweloper · administrator usług |
 | **Przeznaczenie** | Ustala miejsce serwera Sync w kodzie: moduł wspólnego projektu z fasadą konta, uruchamiany jako osobny proces. |
 | **Zakres** | porównanie wariantów umiejscowienia, punkty wejścia, wspólna baza |
-| **Poza zakresem** | protokół Sync — [Serwer protokołu Chromium Sync](0005-sync-protocol-server.md); wdrożenie kontenerów — [Stos etapu i wydania](../../infrastruktura/deploy/stos/README.md) |
-| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
-| **Dokumenty powiązane** | [Serwer protokołu Chromium Sync](0005-sync-protocol-server.md) · [Nexus Sync](../../sync/docs/sync.md) · [Stos etapu i wydania](../../infrastruktura/deploy/stos/README.md) |
+| **Poza zakresem** | protokół Sync — [Serwer protokołu Chromium Sync](0005-sync-protocol-server.md); wdrożenie kontenerów — [Stos etapu i wydania](../../../deploy/nexus-one/deploy/stos/README.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
+| **Dokumenty powiązane** | [Serwer protokołu Chromium Sync](0005-sync-protocol-server.md) · [Nexus Sync](../../architecture/nexus-one/sync.md) · [Stos etapu i wydania](../../../deploy/nexus-one/deploy/stos/README.md) |
 | **Źródła normatywne** | `sync/apps/api/src/main.ts` · `sync/apps/api/src/sync-main.ts` · `sync/apps/api/src/sync/` · `infrastruktura/deploy/stos/compose.yaml` |
 | **Zasada nadrzędna** | Sync i fasada konta dzielą kod, bazę i klucze, a działają w osobnych procesach. |
 

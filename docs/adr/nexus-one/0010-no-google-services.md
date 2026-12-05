@@ -22,7 +22,7 @@
 | **Przeznaczenie** | Ustala, które usługi Google przeglądarka wyłącza lub zastępuje, i jakie połączenia z Google zostają. |
 | **Zakres** | klucze API, Sync, logowanie, metryki, Safe Browsing, wyszukiwarka, tłumaczenie, powiadomienia push, aktualizacje komponentów, sklep z rozszerzeniami |
 | **Poza zakresem** | ochrona z otwartych list — [Ochrona przed niebezpiecznymi stronami z otwartych list zagrożeń](0044-protection-open-threat-lists.md); opcjonalny klucz Google dla Safe Browsing — [Blokady](../../BLOCKERS.md) |
-| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
 | **Dokumenty powiązane** | [Rozszerzenia Manifest V3 z Chrome Web Store](0008-extensions-mv3-cws.md) · [Serwer protokołu Chromium Sync](0005-sync-protocol-server.md) · [Ochrona przed niebezpiecznymi stronami z otwartych list zagrożeń](0044-protection-open-threat-lists.md) · [Domknięcie luk z decyzji właściciela](0047-closing-owner-gaps.md) |
 | **Źródła normatywne** | `przegladarka/patches/030-services.patch` · `przegladarka/patches/060-privacy-defaults.patch` · `przegladarka/patches/110-no-api-keys-infobar.patch` · `przegladarka/build/args/` |
 | **Zasada nadrzędna** | Dane użytkownika nie trafiają do Google poza jawnie wybranymi funkcjami: sklepem z rozszerzeniami i listą unieważnionych certyfikatów. |

@@ -67,7 +67,7 @@ def test_gniazda_mostow_mieszcza_sie_przy_tmpdir_produkcji() -> None:
     """TMPDIR usług to katalog danych etapu; gniazdo (katalog/8 znaków/nazwa) mieści się w 107 bajtach."""
     from nexus.agent import proxy_sieci
 
-    tmpdir = "/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/data/tmp"
+    tmpdir = "/opt/test-project/environments/production/nexus/data/tmp"
     gniazda = ((most_mcp.KATALOG_GNIAZD, most_mcp.NAZWA_GNIAZDA), (proxy_sieci.KATALOG_GNIAZD, "s"))
     for katalog, nazwa in gniazda:
         sciezka = f"{tmpdir}/{katalog.name}/{'x' * 8}/{nazwa}"

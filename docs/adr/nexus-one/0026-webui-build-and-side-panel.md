@@ -22,7 +22,7 @@
 | **Przeznaczenie** | Ustala sposób budowy stron WebUI Nexus (Lit, Vite, GRIT), kanał komunikacji z przeglądarką i użycie panelu bocznego upstream. |
 | **Zakres** | porównanie wariantów budowy, układ projektu `webui`, kontrolery C++, mostek wiadomości, zasady CSP, moduły panelu bocznego |
 | **Poza zakresem** | wygląd stron — [Wzorzec wizualny stron WebUI](0053-webui-visual-pattern.md); dostęp stron do sieci — [Dostęp paneli WebUI Nexus do sieci](0035-webui-network-access.md) |
-| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
 | **Dokumenty powiązane** | [Interfejs przeglądarki: rama w Views, strony w WebUI](0002-browser-ui-views-and-webui-lit.md) · [Schemat nexus://](0011-nexus-url-scheme.md) · [Dostęp paneli WebUI Nexus do sieci](0035-webui-network-access.md) · [Wzorzec wizualny stron WebUI](0053-webui-visual-pattern.md) |
 | **Źródła normatywne** | `przegladarka/webui/` · `przegladarka/browser/ui/webui/nexus_panel_ui.cc` · `przegladarka/browser/ui/webui/nexus_bridge_handler.cc` · `przegladarka/scripts/build.sh` |
 | **Zasada nadrzędna** | Strony WebUI komunikują się z przeglądarką wyłącznie wiadomościami JSON obsługiwanymi na stronach `chrome://nexus-*` z jawnie dozwolonym JavaScriptem. |

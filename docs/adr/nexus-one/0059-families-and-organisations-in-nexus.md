@@ -22,7 +22,7 @@
 | **Przeznaczenie** | Ustala, że rodziny i organizacje prowadzi Nexus, a zasady dziecka i organizacji docierają do przeglądarki wyłącznie jako zasady Chromium. |
 | **Zakres** | zarządzanie rodzinami i organizacjami, zasady jako zasady Chromium, usunięcie dawnego filtra z preferencji, panel w Nexus Home, dane Sync, usunięcie konta |
 | **Poza zakresem** | godziny dostępu dziecka — [Kontrola czasu u dziecka](0060-child-screen-time-control.md); dostarczanie zasad do przeglądarki — [Zasady profilu z konta Nexus jako zasady Chromium](0048-nexus-profile-policies.md) |
-| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
 | **Dokumenty powiązane** | [Rodzaje profili](0028-profile-kinds-and-family-filter.md) · [Panel rodzica i dostarczanie filtra rodzinnego](0033-family-parent-panel.md) · [Zasady profilu z konta Nexus jako zasady Chromium](0048-nexus-profile-policies.md) · [Konta wyłącznie w Nexus Home](0051-accounts-only-in-nexus-home.md) · [Kontrola czasu u dziecka](0060-child-screen-time-control.md) |
 | **Źródła normatywne** | `przegladarka/browser/profiles/profile_policy_provider.cc` · `sync/apps/api/src/family/family.controller.ts` · `sync/apps/api/src/sync/internal.controller.ts` · umowa rodzin i organizacji w repozytorium głównym (`umowy/rodzina-firma`) |
 | **Zasada nadrzędna** | Zasady dziecka i organizacji docierają do przeglądarki wyłącznie jako zasady Chromium z `zasady-profilu`; dane starych rodzin w Sync zostają, a nic ich nie czyta. |

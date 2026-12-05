@@ -13,7 +13,7 @@
 
 ## Cel
 Definicja pakietu MSI do wdrożeń firmowych (GPO, Intune, SCCM). MSI osadza instalator przeglądarki (`mini_installer.exe` z budowy `win-x64`) i uruchamia go dla całego komputera (`--system-level`); potem instaluje Nexus One
-Updater (osadzony `UpdaterSetup.exe`, `--install --system --silent`), który prowadzi kolejne aktualizacje ([Instalator MSI instaluje też Nexus One Updater](../../docs/adr/0076-msi-with-updater.md)). Pakiet nie jest zbudowany
+Updater (osadzony `UpdaterSetup.exe`, `--install --system --silent`), który prowadzi kolejne aktualizacje ([Instalator MSI instaluje też Nexus One Updater](../../../docs/adr/nexus-one/0076-msi-with-updater.md)). Pakiet nie jest zbudowany
 ani podpisany: budowę wykonuje runner Windows z WiX Toolset 4 i certyfikatem podpisu (wiersz „certyfikat Authenticode” w [Blokady](../../BLOCKERS.md)); na hoście Linux nie da się go zbudować.
 
 ## Kto korzysta
@@ -30,7 +30,7 @@ Zespół wydań (budowa na runnerze Windows) i administratorzy IT organizacji (w
 
 - **Wersja MSI** to `MAJOR.(PATCH-1000).BUILD`, na przykład 156.4.8078 dla przeglądarki 156.0.8078.1004. MSI porównuje tylko trzy pierwsze pola, a numer wydania Nexus mieści się w drugim; `MajorUpgrade` zastępuje starszą wersję.
 - **Kod aktualizacji** (`UpgradeCode`) jest stały dla całego produktu; zmiana odłączyłaby nowe pakiety od zainstalowanych.
-- **Aktualizacje po instalacji** prowadzi Nexus One Updater ([Automatyczne aktualizacje na Windows](../../docs/adr/0050-windows-auto-update.md)), instalowany razem z przeglądarką (po niej: updater bez zarejestrowanej aplikacji
+- **Aktualizacje po instalacji** prowadzi Nexus One Updater ([Automatyczne aktualizacje na Windows](../../../docs/adr/nexus-one/0050-windows-auto-update.md)), instalowany razem z przeglądarką (po niej: updater bez zarejestrowanej aplikacji
   sam się odinstalowuje). Parametr `INSTALL_UPDATER=0` (`msiexec /i … INSTALL_UPDATER=0`) pomija updater, gdy aktualizacjami zarządza administrator. Zainstalowany updater wyłącza zasada grupy
   `Software\Policies\Danaco\Update` (`Update{appid}=0`), szablon `nexus-one-updater.admx` z generatora zasad. Kolejne MSI służą do ponownego wdrożenia.
 - **Odinstalowanie** z MSI wykonuje polecenie z `UninstallString` w kluczu `HKLM\Software\Microsoft\Windows\CurrentVersion\Uninstall\Nexus One` (zapisuje je `setup.exe`), więc działa także po aktualizacji przez updater. Nazwa

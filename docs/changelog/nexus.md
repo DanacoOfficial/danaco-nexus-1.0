@@ -6,7 +6,7 @@
 Format zgodny z [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/),
 numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
 
-Sekcje wydań odpowiadają katalogom `/danaco-nexus/danaco-projects/danaco-nexus-1.0/releases/nexus/<wydanie>`
+Sekcje wydań odpowiadają katalogom `$NEXUS_PROJECT_DIR/releases/nexus/<wydanie>`
 (rewizja w pliku `WYDANIE-COMMIT`, czas w `WYDANIE-DATA`, UTC). Rejestr commitów wydania obejmuje commity katalogu
 `nexus/` monorepo (do 14.10.2026 — repozytorium samodzielnego Nexusa) od rewizji poprzedniego wydania do rewizji
 wydania, bez commitów scalających; wpisy z autoryzacją pochodzą z rejestru `danaco-changelog` (06–17.10.2026).
@@ -65,7 +65,7 @@ Wydanie `2026-11-05_2203_nr-25`, rewizja `49313a409`; poprzednie wydanie: nr-24.
 - 2026-11-05 · fix(nexus): remove temporary directories and lock files left by the backend tests · `31d26d75d`
 - 2026-11-05 · fix(nexus): fall back to node from PATH when the Code CLI version store is not readable · `a8e3e9aab`
 - 2026-11-05 · refactor(nexus): rename the mail secret paths hasla and zarzadzanie.env to passwords and management.env · `f0db59aa4`
-- 2026-11-05 · fix(config): read the Nexus server rules from /etc/danaco/danaco-nexus-agent/rules · `7e5b42596`
+- 2026-11-05 · fix(config): read the Nexus server rules from $NEXUS_RULES_DIR/rules · `7e5b42596`
 
 ## [nr-24] — 2026-11-05
 
@@ -99,7 +99,7 @@ Wydanie `2026-11-05_0551_nr-22`, rewizja `864f711f8`; poprzednie wydanie: nr-18.
 - 2026-11-05 · refactor(nexus): migrate program and engine paths to the current server layout · `9c81e76e1`
 - 2026-10-19 · Podział kont: test usług pomocniczych w formacie ruff (po skróceniu nazwy konta w 783a92f9a) · `db127d192`
 - 2026-10-19 · Poczta nexusa: test planu oczekuje podpisu DKIM obu domen kluczami z katalogu sekretów · `ba6dea08b`
-- 2026-10-19 · Poczta nexusa: plan Stalwarta z podpisem DKIM (upsert DkimSignature, klucze z /etc/danaco/secrets) · `3fd2599e9`
+- 2026-10-19 · Poczta nexusa: plan Stalwarta z podpisem DKIM (upsert DkimSignature, klucze z $NEXUS_SECRETS_DIR) · `3fd2599e9`
 - 2026-10-19 · Poczta nexusa: zastosuj.sh woła logowanie_curl (literówka logowania_curl wyłączała kontrolę schematu) · `07ad00ac4`
 - 2026-10-19 · Nexus: przywrócony pełny dziennik zmian (CHANGELOG.md nadpisany 17.10 przez danaco-changelog) · `3bd32ef8f`
 - 2026-10-19 · Podział kont: konto i rola usług Nexusa 1.0 to danaco-nexus, etap B przejściowo na danaco-nexus-agent · `783a92f9a`
@@ -112,7 +112,7 @@ Wydanie `2026-11-05_0551_nr-22`, rewizja `864f711f8`; poprzednie wydanie: nr-18.
 - 2026-10-17 · Nazwy kont 17.10.2026 (danaco-nexus) · Autoryzował: Danaco Official (17.10.2026, tabela konta-nazwy-docelowe-2026-10-17.md, przekazane przez sesję kont usługowych) · `a8b06f1d8`
 - 2026-10-16 · Okno nexusa: domyślne konto usług danaco-nexus-agent w skryptach wdrożeń i wartościach jednostek · Autoryzował: Danaco Official (17.10.2026, „No to działaj … wszystko zatwierdzone”) · `937f817dd`
 - 2026-10-16 · Okno nexusa: konto danaco-nexus -> danaco-nexus-agent (UID 999), rola bazy Nexusa 1.0 razem z kontem · Autoryzował: Danaco Official (16.10.2026, „Przygotuj okno nexusa: zmiana nazwy roli bazy danaco-nexus na danaco-nexus-agent razem z kontem”) · `ac76e29be`
-- 2026-10-14 · O43: katalog danaco-server-config w komunikacie wydania (dawniej danaco-serwer-config) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `34e8f5aa6`
+- 2026-10-14 · O43: katalog konfiguracja serwera w komunikacie wydania (dawniej danaco-serwer-config) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `34e8f5aa6`
 
 ## [nr-18] — 2026-10-14
 
@@ -121,7 +121,7 @@ Wydanie `2026-10-15_0140_nr-18`, rewizja `fdd88769d`; poprzednie wydanie: nr-17.
 ### Rejestr commitów (2)
 
 - 2026-10-14 · Nexus: test adresu bazy w granicy długości wiersza (ruff E501, po fdbe0d5f5) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `fdd88769d`
-- 2026-10-14 · Drugi katalog gniazd bazy Nexusa 1.0: /run/danaco-nexus-sockets/nexus-1.0 (dawniej /run/danaco-nexus-gniazda, decyzja D03) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `fdbe0d5f5`
+- 2026-10-14 · Drugi katalog gniazd bazy Nexusa 1.0: /run$NEXUS_SOCKETS_DIR/nexus-1.0 (dawniej /run/danaco-nexus-gniazda, decyzja D03) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `fdbe0d5f5`
 
 ## [nr-17] — 2026-10-14
 
@@ -190,7 +190,7 @@ Wydanie `2026-10-14_1945_nr-14`, rewizja `a6585df74`; poprzednie wydanie: nr-11.
 ### Sekrety etapu poza projektem, umowy powierzenia, porządek w komentarzach (12.10.2026)
 
 - **Sekrety etapu:** klucze, tokeny i pliki `*.env` etapów leżą w katalogu sekretów
-  (`/etc/danaco/secrets/danaco-nexus-1.0/nexus/<production|staging>`, `nexus.uklad.katalog_sekretow`); domyślne
+  (`$NEXUS_SECRETS_DIR/nexus/<production|staging>`, `nexus.uklad.katalog_sekretow`); domyślne
   ścieżki w `config.py`, skrypty zapisu kluczy, instalacja, przedsionek, chmura i wykaz kontroli „pliki
   konfiguracji” zgodne z tym układem (scalona gałąź `sekrety-poza-projektem`).
 - **Umowy powierzenia:** `DPA.md`, rejestr czynności i zgodność opisują model z decyzji właściciela z 12.10.2026:
@@ -421,8 +421,8 @@ Wydanie `2026-10-14_1945_nr-14`, rewizja `a6585df74`; poprzednie wydanie: nr-11.
 - 2026-10-14 · P11.15 C3: klienci.sh i testy wydań Nexusa na monorepo · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `745dbc99a`
 - 2026-10-14 · P11.15 C3: skrypty wydań na monorepo (bez siblingów i git subtree pull) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `d39142b8f`
 - 2026-10-14 · P11.15: zmiany robocze P10.2 z siblingów i drzewa main (nazwy plików sekretów EN, konto danaco-mail) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `f6b6879e3`
-- 2026-10-14 · P11.15 (S-6 B): dowiązanie etapu current w kodzie układu (nexus/uklad.py, deploy/uklad.sh, nexus-home-cli.sh, zapisz-poczte.sh) i testach · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `a8ebab91a`
-- 2026-10-14 · P11.15 (S-6 B): dowiązanie etapu programu app → current (mapa p11-c/mapa-app-current-nexus.tsv: 52 wiersze, 23 pliki; wydania/uklad.sh nazwa_dowiazania) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `bec20bc21`
+- 2026-10-14 · P11.15 (S-6 B): dowiązanie etapu current w kodzie układu (nexus/uklad.py, deploy/layout.sh, nexus-home-cli.sh, zapisz-poczte.sh) i testach · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `a8ebab91a`
+- 2026-10-14 · P11.15 (S-6 B): dowiązanie etapu programu app → current (mapa p11-c/mapa-app-current-nexus.tsv: 52 wiersze, 23 pliki; deploy/server-release/layout.sh nazwa_dowiazania) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `bec20bc21`
 - 2026-10-14 · P11.15: nazwy W-I nałożone na treść siblingów (mapa p11-c/mapa-w-i-nexus-1.0.tsv: 47 wierszy, 29 plików) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `e6aee33a8`
 - 2026-10-14 · Nexus 1.0: gniazdo brokera maszyn /run/danaco-vm-broker/api.sock (P9, W1) · `576c09d10`
 - 2026-10-13 · Zmiana nazw (W-I, E11d): nazwy plikow sekretow bramy staging w Caddy, instalacji i dokumentacji · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `0b70e1adc`
@@ -518,7 +518,7 @@ Wydanie `2026-10-14_1945_nr-14`, rewizja `a6585df74`; poprzednie wydanie: nr-11.
 - 2026-10-11 · Fundament: migracje Alembic, zadania modułów w bazie, procesy media i powiadomień, obserwowalność · `ddaf9036f`
 - 2026-10-11 · Rodziny i organizacje (E5): członkostwo, zaproszenia, zasady profilu Chromium, katalog zasad, punkty dla panelu Home · `ce939b7ac`
 - 2026-10-11 · Poczta hosta: plan z generatora stalwart-plan w dwóch etapach, POP3S/IMAP/ManageSieve, klucz API, sondy i listy DNSBL · `ee16f7e02`
-- 2026-10-11 · Nexus 1.0: instalatory, jednostki poczty, plan Stalwarta, wzory env i testy wskazują /etc/danaco/secrets wprost, polecenie właściciela 11.10 · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `8e1197eaa`
+- 2026-10-11 · Nexus 1.0: instalatory, jednostki poczty, plan Stalwarta, wzory env i testy wskazują $NEXUS_SECRETS_DIR wprost, polecenie właściciela 11.10 · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `8e1197eaa`
 - 2026-10-11 · ścieżka sekretu wprost, polecenie właściciela 11.10 · `5261626d0`
 - 2026-10-10 · Miejsca Code CLI: właściwości jednostki ze spacjami w wartości · `a71e96ec3`
 - 2026-10-10 · Pomocnicze funkcje modelu biorą program Claude z miejsc Code CLI · `d2d220e0f`
@@ -647,14 +647,14 @@ Wydanie `2026-10-10_2338_nr-10`, rewizja `e8d991e6c`; poprzednie wydanie: nr-8.
 - 2026-10-10 · Przeprowadzka: ścieżki serwera pod /danaco-nexus i opisy katalogów · `8d99e7c5c`
 - 2026-10-10 · Przeprowadzka: docs/ → dokumentacja/, tools/ → narzedzia/ · `c59b3ba01`
 - 2026-10-10 · Poczta: ścieżki po przeprowadzce (data/, logs/, app/config.json, sekrety w danaco-config/secrets/danaco-mail) · `825774515`
-- 2026-10-10 · Ruch kroków: programy dźwięku rozpoznawane pod /danaco-nexus/danaco-programs · `acc63e758`
+- 2026-10-10 · Ruch kroków: programy dźwięku rozpoznawane pod $NEXUS_PROGRAMS_DIR · `acc63e758`
 - 2026-10-10 · Ścieżki po przeprowadzce: wartości domyślne skryptów, montowanie /danaco-nexus i dokumentacja na układzie /danaco-nexus · `1cf896437`
 - 2026-10-10 · Poczta: jednostki i skrypty wdrożenia na ścieżkach /danaco-nexus · `06d0dfee1`
 - 2026-10-08 · Agent: limit opisów MCP 32 000 znaków, bo drzewo dziedzin z wykazem maszyn ma już ok. 8,5 tys. · `b84684c29`
 - 2026-10-08 · Zawinięcie wierszy po zamianie ścieżek usług, JDK usług w runtimes/java · `52a54980b`
-- 2026-10-08 · Usługi Nexusa pod /danaco-nexus/danaco-services: katalog usług, JDK usług i testy zgodne z platformą · `152603e06`
+- 2026-10-08 · Usługi Nexusa pod $NEXUS_SERVICES_DIR: katalog usług, JDK usług i testy zgodne z platformą · `152603e06`
 - 2026-10-08 · Zawinięcie wierszy wydłużonych przez nowe ścieżki (ruff E501) · `ba9d40b1f`
-- 2026-10-08 · Ścieżki środowiska po przeprowadzce: /danaco-nexus/danaco-projects, /danaco-nexus/danaco-services, /danaco-nexus/danaco-programs · `8a55b9234`
+- 2026-10-08 · Ścieżki środowiska po przeprowadzce: $NEXUS_HOST_ROOT/danaco-projects, $NEXUS_SERVICES_DIR, $NEXUS_PROGRAMS_DIR · `8a55b9234`
 - 2026-10-07 · Pomiar czasu na stronie: skrypt /_o.js w index.html frontendu · `b246faa43`
 - 2026-10-07 · Karty planów: przycisk w jednym wierszu, kwota mniejsza w rzędzie czterech kart · `390cd2b3b`
 - 2026-10-07 · Teksty witryny po kontroli LanguageTool; prerender bez stron przeniesionych do Nexus Home · `3a886c384`
@@ -778,7 +778,7 @@ Wydanie `20261006-185828-b19fccaa`, rewizja `b19fccaaf`; poprzednie wydanie: 202
   `/status`, `/agents`, `/tasks`, `/insights`, `/help`, `/rename`, `/btw`, `/plan` wykonuje Nexus.
   Menu poleceń w polu wiadomości po wpisaniu „/” (`GET /api/polecenia`, grupy i opisy po polsku).
 - **Instrukcja w plikach z granicą cache**: `--system-prompt-file` (rdzeń, zasady serwera
-  `/etc/danaco/zasady/nexus.md` z instrukcją właściciela, biblioteki i indeks programów nad
+  `$NEXUS_RULES_DIR/nexus.md` z instrukcją właściciela, biblioteki i indeks programów nad
   `__SYSTEM_PROMPT_DYNAMIC_BOUNDARY__`, część konta pod nim), `--system-prompt-snapshot off` (wznowiona
   rozmowa dostaje bieżącą instrukcję), fragment trybu `--append-system-prompt-file`, podagenci
   `--append-subagent-system-prompt-file`, definicje podagentów w pliku.
@@ -800,15 +800,15 @@ Wydanie `20261006-185828-b19fccaa`, rewizja `b19fccaaf`; poprzednie wydanie: 202
 
 ### Piaskownica programów: zapis, klucze darmowych API, porządki katalogu (02.10.2026)
 
-- **Klucze darmowych API** (`/etc/danaco/klucze`: pixabay, freesound, smithsonian) widoczne w piaskownicy tylko
-  do odczytu — `pixabay`, `freesound` i `muzea-cc0` działają w `run_program`; reszta `/etc/danaco` niewidoczna.
+- **Klucze darmowych API** (`$NEXUS_API_KEYS_DIR`: pixabay, freesound, smithsonian) widoczne w piaskownicy tylko
+  do odczytu — `pixabay`, `freesound` i `muzea-cc0` działają w `run_program`; reszta `$NEXUS_HOST_CONFIG_DIR` niewidoczna.
 - **Zapis programów w piaskownicy** (audyt zapisu programów): zmienne `/etc/environment` wskazujące katalogi
   zapisu dostają katalog uruchomienia (`piaskownica.srodowisko_programow`), także w terminalu i poleceniach modułu
   Kod; pnpm, npm, Gradle i Maven piszą do **trwałej pamięci budów konta** (`<cache_dir>/budowy-kont/<konto>`,
   limit 6 GB, znika z kontem); Flutter dostaje zapisywalne kopie blokady i wtyczki Gradle
   (`flutter build appbundle`) w `run_program`, terminalu i CLI agenta; Chrome przez nakładkę z `--no-sandbox`
   (mmdc, marp, lighthouse), katalog gniazd `/run/user/<uid>` dla gpg-agent, `~/.bazelrc` z katalogiem
-  wyjściowym Bazela poza projektem; pamięci kont serwera (`/danaco-nexus/danaco-cache/konta`) w piaskownicy puste;
+  wyjściowym Bazela poza projektem; pamięci kont serwera (`$NEXUS_HOST_CACHE_DIR/konta`) w piaskownicy puste;
   Java dostaje przekaźnik sieci (Maven: `MAVEN_OPTS` z transportem `wagon`, Gradle: `gradle.properties`).
 - **ffmpeg 9** (`wideo/ffmpeg-9/program/bin`) zamiast usuniętego 7.0.2.
 - **Katalog programów**: bez klientów płatnych API obrazu, wideo i mowy, XTTS-v2 i ACE-Step w Pythonie;
@@ -850,7 +850,7 @@ Wydanie `20261006-185828-b19fccaa`, rewizja `b19fccaaf`; poprzednie wydanie: 202
 - 2026-10-04 · [aplikacja] Wznowiony przebieg nie płaci drugi raz za rozliczone narzędzia · `5c274cde6`
 - 2026-10-04 · [aplikacja] Most MCP: limit połączeń i uruchomień serwera narzędzi na przebieg · `a88197b0f`
 - 2026-10-04 · [ci] shellcheck wszystkich skryptów powłoki, Python 3.12 jak produkcja · `3509d1e2f`
-- 2026-10-04 · [wydania] sprzataj.sh --wykonaj przycina dziennik promocji do 90 dni · `d4f3716d3`
+- 2026-10-04 · [wydania] prune.sh --wykonaj przycina dziennik promocji do 90 dni · `d4f3716d3`
 - 2026-10-04 · [aplikacja] Przeglądarka agenta w piaskownicy, bez środowiska serwera · `021e207a6`
 - 2026-10-04 · [aplikacja] Katalog zadania usuwany w wątku, poza pętlą zdarzeń procesu roboczego · `4558fcdf8`
 - 2026-10-04 · [aplikacja] Kontrola limitu czasu zadania czyta plik wartości bieżącego serwera (NEXUS_SERWER) · `1b66f59f8`
@@ -898,8 +898,8 @@ Wydanie `20261006-185828-b19fccaa`, rewizja `b19fccaaf`; poprzednie wydanie: 202
 - 2026-10-04 · [aplikacja] Logowanie liczy tyle samo weryfikacji Argon2 dla każdego loginu · `b166d8886`
 - 2026-10-04 · [deploy] Klucz API Qdranta: zmienna w plikach etapów, instalacja i diagnostyka · `e20f83f66`
 - 2026-10-04 · [aplikacja] Usunięcie danych Sync potwierdza tylko 200, 202 albo 204 · `6be427e88`
-- 2026-10-04 · [deploy] Sekrety Caddy tylko w /etc/danaco/caddy, bez dowiązań w /etc/danaco · `73fbb319b`
-- 2026-10-04 · [deploy] Poświadczenia OVH skryptu DNS z ~admin/.sekrety zamiast dowiązania w /etc/danaco · `44bc90942`
+- 2026-10-04 · [deploy] Sekrety Caddy tylko w $NEXUS_HOST_CONFIG_DIR/caddy, bez dowiązań w $NEXUS_HOST_CONFIG_DIR · `73fbb319b`
+- 2026-10-04 · [deploy] Poświadczenia OVH skryptu DNS z ~admin/.sekrety zamiast dowiązania w $NEXUS_HOST_CONFIG_DIR · `44bc90942`
 - 2026-10-04 · [aplikacja] Orkiestracja (Workflow) w agencie Nexusa włączona, do 256 agentów naraz · `facadbbd4`
 - 2026-10-03 · [aplikacja] Maszyny stref w instrukcji serwera narzędzi, srodowisko: wykaz i instrukcja maszyny obowiązkowa przed wejściem · `9b009e2b5`
 - 2026-10-03 · [aplikacja] CLI agenta: granica instrukcji serwera MCP 16 000 znaków, żeby drzewo dziedzin nie było ucinane · `53bc73f4a`
@@ -941,7 +941,7 @@ Wydanie `20261001-124942-6b56faec`, rewizja `6b56faeca`; poprzednie wydanie: 202
 - **Chmura testowa przedsionka**: osobny Nextcloud pod `https://test.danaco-nexus.pl/chmura`
   (`deploy/chmura/staging.sh`); Caddy w repozytorium zgodny z bramą.
 - **Zaległości**: `nexus-cli konto-testowe --plan` zakłada aktywną subskrypcję planu; przycisk „Zobacz plany”
-  przy kroku `browser_*` odrzuconym dla konta próbnego; serwery agenta jako osobne kopie w `/danaco-nexus/danaco-programs`;
+  przy kroku `browser_*` odrzuconym dla konta próbnego; serwery agenta jako osobne kopie w `$NEXUS_PROGRAMS_DIR`;
   `wgraj.sh` nie zostawia kopii zapasowych po udanym wgraniu.
 
 ### Nexus One: rozmowy incognito i link z edycją
@@ -970,7 +970,7 @@ Wydanie `20261001-124942-6b56faec`, rewizja `6b56faeca`; poprzednie wydanie: 202
 ### Rejestr commitów (674)
 
 - Rejestr nie jest wypisany: obejmuje 674 commity repozytorium samodzielnego Nexusa od wydania
-  20260929-010654-ab8663d; zmiany opisują podsekcje powyżej. Wykaz: `git -C /danaco-nexus/danaco-projects/danaco-nexus-1.0/repository
+  20260929-010654-ab8663d; zmiany opisują podsekcje powyżej. Wykaz: `git -C <korzeń repozytorium>
   log --no-merges --oneline ab8663d40..6b56faeca`.
 
 ## [2026-09-29] — wydanie 20260929-010654-ab8663d (naprawy po audycie)
@@ -1026,7 +1026,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
 
 - **Indeks programów zamiast pełnego wykazu, instrukcje programów na żądanie (28.09.2026).**
   Pełny wykaz programów z opisem i przykładem zajmował ok. 54 tys. z 76 tys. znaków instrukcji
-  agenta. Teraz instrukcja ma zwięzły indeks według dziedzin nowego układu `/danaco-nexus/danaco-programs`
+  agenta. Teraz instrukcja ma zwięzły indeks według dziedzin nowego układu `$NEXUS_PROGRAMS_DIR`
   (obraz, grafika, wideo, dźwięk, 3D, dokumenty, web, kod, bezpieczeństwo, serwery, Danaco,
   system) — nazwa, kilka słów opisu i znacznik `[s]`, gdy program ma pełną instrukcję (skill);
   aliasy jednego skilla i programy o tym samym opisie stoją w jednym wierszu, a programy
@@ -1036,13 +1036,13 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   dział rejestru. Nowa stała sekcja „Środowisko pracy” mówi, co widzi piaskownica
   `run_program`, jak działa sieć, liczba wątków procesora, limity, położenie modeli
   i materiałów, ekran dla programów z oknem i brak kosza. Pełną instrukcję programu agent
-  pobiera nowym narzędziem `program_instrukcja` (skille z `/danaco-nexus/danaco-programs/katalog/skille`,
+  pobiera nowym narzędziem `program_instrukcja` (skille z `$NEXUS_PROGRAMS_DIR/katalog/skille`,
   mapa polecenie → skill w `indeks.json` z generatora `deploy/serwer/indeks-skilli.py`);
   bez katalogu skilli indeks nie ma znaczników, a narzędzie mówi to wprost.
 - **Agent bez gotowców — pracuje programami serwera (28.09.2026).** Decyzja właściciela: agent
   nie dostaje narzędzi, które robią pracę za model. Ma w instrukcji pełny wykaz programów
   serwera (ok. 540 pozycji z opisem i przykładem wywołania, budowany z katalogu
-  `/danaco-nexus/danaco-programs/katalog/rejestr` przy każdym zadaniu) i sam z nich korzysta przez
+  `$NEXUS_PROGRAMS_DIR/katalog/rejestr` przy każdym zadaniu) i sam z nich korzysta przez
   `run_program`. Z rejestru zniknęło 40 nakładek (m.in. `generate_image`, `generate_music`,
   `voice_over`, `master_audio`, `print_ready_pdf`, `render_diagram`, `design_vector`,
   `design_compose`, `video_compose`, `colorize_photo`, `restore_faces`, `transcribe_speakers`,
@@ -1101,7 +1101,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   zaznaczeniu obiektu agent pokazuje maskę i czeka na potwierdzenie, zanim zmieni obraz.
 - **Programy bez uruchamiaczy `python-*` (28.09.2026).** Serwer zdejmuje uruchamiacze
   `python-*`, `moss-tts`, `comfyui`, `rife`, `rvm` i `wav2lip`. `run_program` przyjmuje teraz
-  program podany pełną ścieżką z /danaco-nexus/danaco-programs (np. `srodowiska/dzwiek/bin/python`), kolejka
+  program podany pełną ścieżką z $NEXUS_PROGRAMS_DIR (np. `srodowiska/dzwiek/bin/python`), kolejka
   ciężkich modeli rozpoznaje je po ścieżce, także w skryptach bash, a piaskownica nie dostaje
   wspólnego ekranu serwera (`DISPLAY`) i ma własne katalogi numba i matplotlib.
 
@@ -1124,7 +1124,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   `render_diagram` (D2, Mermaid i PlantUML) i `cut_silence` — z ustawieniami zawodowymi,
   kontrolą licencji wag na każdym wyniku i oznaczeniem treści AI. Ciężkie modele liczą po jednym
   naraz na całym serwerze, a przerwanie zabija też proces potomny nakładki, który liczy model.
-  Tryb Kod dostał wskazanie spisu `/danaco-nexus/danaco-programs/INDEKS.md`, a diagnostyka i bramka budowy —
+  Tryb Kod dostał wskazanie spisu `$NEXUS_PROGRAMS_DIR/INDEKS.md`, a diagnostyka i bramka budowy —
   kontrolę „programy serwera”, która wypisuje programy dołożone na serwer, a jeszcze
   nierozpatrzone (`docs/LUKA-NARZEDZI.md`). Programy dostają środowisko systemu
   (`/etc/environment`: pełny `PATH`, położenia Rusta, Javy, Go, przeglądarek i modeli), więc
@@ -1308,7 +1308,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   8 w chwili jego końca.
 
 - **Diagnostyka pilnuje miejsca na dysku i liczby wydań.** Każde wydanie waży ok. 0,65 GB,
-  a powstaje ich po kilkanaście dziennie; nic ich nie kasuje samoczynnie — `sprzataj.sh`
+  a powstaje ich po kilkanaście dziennie; nic ich nie kasuje samoczynnie — `prune.sh`
   uruchamia człowiek. Brak miejsca odbija się naraz na bazie i pracy
   agenta, a widać go dopiero po awarii. Nowa kontrola „miejsce na dysku” podaje wolne
   miejsce, liczy wydania i przy ponad dwudziestu podpowiada sprzątanie; poniżej 10%
@@ -1485,7 +1485,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   opisane wyżej; README w katalogu podaje drogę publikacji, znaczenie nazw plików
   i zasadę pisania akapitów w jednym wierszu.
 
-- **Sprzątanie starych wydań (`deploy/wydania/sprzataj.sh`).** Każde wydanie to pełna
+- **Sprzątanie starych wydań (`deploy/deploy/server-release/prune.sh`).** Każde wydanie to pełna
   kopia artefaktu — z nagraniami kampanii 652 MB — a bramka buduje je kilka razy
   dziennie: na dysku leżało 56 wydań, razem 36 GB, bez żadnego mechanizmu kasowania.
   Skrypt bez argumentów wyłącznie pokazuje, co poszłoby do usunięcia; zostawia pięć
@@ -1508,7 +1508,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   promocyjny z tych zdjęć” nie miał czym odpowiedzieć. Narzędzie bierze listę ujęć,
   każde zdjęcie ożywia ruchem kamery (najazd, odjazd, panorama), nakłada napis
   z przyciemnieniem pod spodem, spina ujęcia przenikaniem i podkłada muzykę z biblioteki
-  serwera (`/danaco-nexus/danaco-programs/media-zasoby/muzyka`, 148 nagrań w odmianach: firmowy,
+  serwera (`$NEXUS_PROGRAMS_DIR/media-zasoby/muzyka`, 148 nagrań w odmianach: firmowy,
   spokojny, energetyczny, kinowy, sygnały). Kadr do wyboru: 16:9, 9:16, 1:1, 4:5.
   Napisy rysuje Pillow do przezroczystej nakładki, nie `drawtext` FFmpeg — polskie znaki
   i cudzysłowy w tekście użytkownika łamały cytowanie filtru. W Studiu doszła zakładka
@@ -1566,7 +1566,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   odwiedzających, jakie dane wychodzą przy odwołaniach do cudzych serwerów i czym to
   ograniczamy.
 - **Szablony aplikacji przestały być niewidoczne (`app_templates`, `app_from_template`).**
-  W `/danaco-nexus/danaco-programs/web/kit/apps` leżą kompletne aplikacje webowe z opisem
+  W `$NEXUS_PROGRAMS_DIR/web/kit/apps` leżą kompletne aplikacje webowe z opisem
   `danaco-szablon.json` (marka, tokeny, kroje, polecenia dev/build), ale **żadne narzędzie
   ich nie czytało** — na „zrób mi panel” agent pisał aplikację od zera zamiast wziąć gotową.
   Teraz jeden spis pokazuje, co jest, a drugie narzędzie zakłada z wybranej pozycji projekt
@@ -1612,7 +1612,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   Ścieżka materiału jest rozwiązywana wyłącznie wewnątrz katalogu działu — „..” odpada.
   Same biblioteki (ilustracje unDraw, Carbon, Twemoji, Open Peeps, Humaaans, wzory, tekstury,
   gradienty, makiety, tła WebGL, shadery, dźwięki, podkłady, LUT-y, przejścia) leżą
-  w `/danaco-nexus/danaco-programs`, nie w repozytorium — korzysta z nich każdy projekt na serwerze,
+  w `$NEXUS_PROGRAMS_DIR`, nie w repozytorium — korzysta z nich każdy projekt na serwerze,
   a repozytorium nie puchnie. Materiał, którego tutejsze programy nie otworzą (dziewięć LUT-ów
   ACES z niestandardowym zakresem wejścia), leży osobno w `nieobslugiwane-ffmpeg` i nie trafia
   do spisu — dla programów do montażu jest poprawny, więc go nie kasujemy. Stan po instalacji: grafika 27 zestawów (m.in. unDraw 1415
@@ -1670,11 +1670,11 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   na środku pustego ekranu.
 - **Strefa robocza, przedsionek i produkcja.** Do tej pory usługa serwowała wprost z katalogu
   repozytorium: każdy zapis pliku był natychmiast produkcją, nie było czego obejrzeć przed
-  wypuszczeniem i nie było do czego wrócić po awarii. Teraz `deploy/wydania/zbuduj.sh` robi
+  wypuszczeniem i nie było do czego wrócić po awarii. Teraz `deploy/deploy/server-release/build.sh` robi
   z drzewa roboczego niezmienny artefakt — ale dopiero po bramce (ruff, pytest, tsc, vitest),
-  więc wydanie z czerwonym testem w ogóle nie powstaje. `wypchnij.sh przedsionek` wystawia je
+  więc wydanie z czerwonym testem w ogóle nie powstaje. `promote.sh przedsionek` wystawia je
   pod `https://test.danaco-nexus.pl` (hasło, `noindex`, osobna baza `nexus_przedsionek`
-  i osobne dane), `wypchnij.sh produkcja` promuje to, co stoi w przedsionku, a `cofnij.sh`
+  i osobne dane), `promote.sh produkcja` promuje to, co stoi w przedsionku, a `rollback.sh`
   wraca do poprzedniego sprawnego wydania przestawieniem dowiązania — w kilka sekund, bez
   budowania. Opis: `deploy/wydania/README.md`.
 
@@ -1791,7 +1791,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   bezwzględne, więc sesja programistyczna mogła przeczytać kod samego Nexusa, cudze projekty
   na dysku i katalog producenta. Teraz proces CLI startuje w osobnej przestrzeni montowań
   (`bwrap`): widzi katalog projektu użytkownika, profil sesji, katalog roboczy zadania oraz
-  łańcuch narzędzi `/danaco-nexus/danaco-programs` do odczytu — i nic poza tym. Reszty dysku w tej
+  łańcuch narzędzi `$NEXUS_PROGRAMS_DIR` do odczytu — i nic poza tym. Reszty dysku w tej
   przestrzeni po prostu nie ma, więc nie da się jej ani odczytać, ani wymienić.
   Serwer narzędzi MCP potrzebuje kodu Nexusa i bazy, więc został **poza** piaskownicą:
   CLI rozmawia z nim przez gniazdo w katalogu zadania (`nexus/agent/most_mcp.py`).
@@ -2098,7 +2098,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   to 1,4 MB. Przy kilkunastu wydaniach dziennie katalog `wydania` urósł do 48 GB. Kopia
   gotowego interfejsu idzie teraz przez `rsync --link-dest` do poprzedniego wydania: plik
   bez zmian staje się twardym dowiązaniem, zmieniony kopiuje się normalnie. Wydania są
-  tylko do odczytu, a `sprzataj.sh` usuwa całe katalogi — współdzielenie i-węzłów niczego nie psuje.
+  tylko do odczytu, a `prune.sh` usuwa całe katalogi — współdzielenie i-węzłów niczego nie psuje.
   Bez rsynca albo przy pierwszym wydaniu skrypt kopiuje po staremu. Przy okazji znika
   koszt po stronie użytkownika: dowiązany plik zachowuje czas modyfikacji z poprzedniego
   wydania, więc ETag nagrania przestaje się zmieniać po każdym wdrożeniu i przeglądarka
@@ -2115,7 +2115,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
 - **Trzy inne miejsca w dokumentacji mówiły o stanie sprzed wdrożeń.** Płatności:
   „brakuje wyłącznie konfiguracji Stripe”, a cennik na produkcji odpowiada
   `sprzedaz_aktywna: true`. Roadmapa i architektura docelowa: „bramki istnieją,
-  brakuje automatu” — bez wzmianki, że `deploy/wydania/zbuduj.sh` spina je w jeden
+  brakuje automatu” — bez wzmianki, że `deploy/deploy/server-release/build.sh` spina je w jeden
   bieg i bez kompletu zielonych nie wypuszcza wydania. Wszystkie trzy opisują teraz
   stan z dzisiaj.
 
@@ -2509,7 +2509,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   wszystkich i podpowiedzią, czym zawęzić. Zawężanie działa też po stosie — „react”, „vue”,
   „next” dają odpowiednio po sześć pozycji.
 - **Wykaz szablonów przestał kłamać o stanie zbudowania.** 21 pozycji w
-  `/danaco-nexus/danaco-programs/web/kolekcja` miało w `meta.json` `zbudowany: true` bez katalogu
+  `$NEXUS_PROGRAMS_DIR/web/kolekcja` miało w `meta.json` `zbudowany: true` bez katalogu
   `witryna/` na dysku. Sam katalog narzędzia czytał ze stanu plików, więc agent nie był
   wprowadzany w błąd, ale wpisy czytają też inne projekty serwera — zostały poprawione.
 
@@ -2829,7 +2829,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
 - **Cała obsługa wdrożenia była poza repozytorium.** `.gitignore` miał wiersz `wydania/`
   — bez ukośnika, a taki wzorzec dopasowuje **każdy** katalog o tej nazwie, na dowolnej
   głębokości. Obok zamierzonego `wydania/` (artefakty budowy) złapał `deploy/wydania/`,
-  czyli `zbuduj.sh`, `wypchnij.sh`, `cofnij.sh`, `sprzataj.sh`, `wersje.sh` i README.
+  czyli `build.sh`, `promote.sh`, `rollback.sh`, `prune.sh`, `versions.sh` i README.
   Świeży klon nie miał czym zbudować ani wypchnąć wydania, a poprawki w tych skryptach
   nie były nigdzie zapisane. Ten sam wzorzec w wierszu `dane/` złapał `frontend/src/dane/`
   — katalog z kodem, w którym leży ręcznie pisane `zastosowania.ts`. Oba katalogi są znowu
@@ -2881,7 +2881,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   Po poprawce `deploy/nexus-cli.sh doctor` przechodzi 23 kontrole bez błędu.
 
 - **Osiem programów leżało poza ścieżką usług, więc całe funkcje odmawiały pracy.**
-  `PATH` w `.env` wymieniał trzy katalogi `/danaco-nexus/danaco-programs`, a narzędzia agenta wywołują
+  `PATH` w `.env` wymieniał trzy katalogi `$NEXUS_PROGRAMS_DIR`, a narzędzia agenta wywołują
   programy z sześciu. Skutek widać było dopiero przy użyciu: `typeset_document` odpowiadał
   „Skład dokumentów (Typst) jest niedostępne na tym serwerze” — czyli cały skład do druku
   nie działał; `video_to_gif` tak samo; `code_check` tracił pięć kontroli z siedmiu
@@ -2968,8 +2968,8 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
 - **Produkcyjny proces roboczy chodził na stanie roboczym repozytorium.** Usługa API bierze
   kod z wydania (`wydania/produkcja/backend`), ale proces roboczy — czyli sam agent — miał
   `WorkingDirectory` ustawione na `backend/` w repozytorium. Pracował więc na kodzie, który
-  nie przeszedł bramki, zmieniał się przy każdej edycji pliku i którego `cofnij.sh` nie
+  nie przeszedł bramki, zmieniał się przy każdej edycji pliku i którego `rollback.sh` nie
   cofał: cofnięcie przywracało poprzednie API i zostawiało agenta na nowym kodzie. Teraz
-  obie jednostki biorą kod z tego samego wydania, a `wypchnij.sh` i `cofnij.sh` restartują
+  obie jednostki biorą kod z tego samego wydania, a `promote.sh` i `rollback.sh` restartują
   je obie (`daemon-reload` przed restartem, bo jednostki są dowiązaniami do repozytorium;
   brakującą jednostkę skrypt pomija z komunikatem zamiast przerywać wypchnięcie).

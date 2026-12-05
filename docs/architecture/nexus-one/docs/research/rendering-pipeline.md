@@ -20,9 +20,9 @@
 | **Odbiorcy** | deweloper · projektant |
 | **Przeznaczenie** | Zbiera etapy potoku renderowania Blink, cc i Viz oraz wnioski o animacjach i pomiarze startu. |
 | **Zakres** | etapy potoku, wnioski dla animacji stron i ramy, pomiar zimnego startu |
-| **Poza zakresem** | pomiary wydajności — [Wydajność](../../przegladarka/docs/performance.md) |
+| **Poza zakresem** | pomiary wydajności — [Wydajność](../../../../../apps/nexus-one-browser/docs/performance.md) |
 | **Dokument nadrzędny** | [Badania kodu Chromium](README.md) |
-| **Dokumenty powiązane** | [Wydajność](../../przegladarka/docs/performance.md) · [Wzorzec wizualny stron Nexus One: nowa karta](../design/wzorzec-nowa-karta.md) |
+| **Dokumenty powiązane** | [Wydajność](../../../../../apps/nexus-one-browser/docs/performance.md) · [Wzorzec wizualny stron Nexus One: nowa karta](../design/wzorzec-nowa-karta.md) |
 | **Źródła normatywne** | drzewo Chromium 157.0.8103.78 (`third_party/blink/renderer/`, `cc/`, `components/viz/`, `ui/`; ścieżki sprawdzone 2026-11-15, opis mechanizmów z badania wersji 154.0.8037.57) |
 | **Zasada nadrzędna** | Animacje stron i ramy używają wyłącznie `transform` i `opacity`, wykonywanych na wątku kompozytora. |
 

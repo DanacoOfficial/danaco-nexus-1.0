@@ -1,24 +1,24 @@
 # Trafienia gitleaks ocenione 11.10.2026 (S3): żaden nie jest żywym sekretem; wartości nie są tu zapisywane.
 # - DECYZJE.md:3 i serwer/.../config.ts:70: długi tekst i napis schematu zod ("-----BEGIN PRIVATE KEY-----" jako warunek formatu).
-# - serwer/packages/dns-zone/src/dns-zone.test.ts: wartość próbna testu.
+# - serwer/packages/nexus-mail-dns-zone/src/dns-zone.test.ts: wartość próbna testu.
 # - konta/test/…: dane próbne usuniętego składnika (ADR-0031), tylko w historii.
 # - aplikacja/apps/*/.next/…: klucze budowy Next.js (identyfikatory akcji serwera i podglądu), tylko w historii; katalog jest w .gitignore.
 # Format: odcisk z raportu gitleaks (commit:plik:reguła:wiersz albo plik:reguła:wiersz).
 cb4463ed3dc8c3d5ac1aea697a998bad045e8654:DECYZJE.md:generic-api-key:3
-6fe6db5f3b4e2f47822b2c80448854335ac78f5e:serwer/apps/control-plane/src/config.ts:private-key:64
-6c19859e265a4a56be6cb8efc44deb188f994090:aplikacja/apps/web/.next/server/server-reference-manifest.js:generic-api-key:2
-10cd9dae1e7056d83a9a845df9e9a55112daa97d:aplikacja/apps/account-center/.next/cache/.rscinfo:generic-api-key:1
-10cd9dae1e7056d83a9a845df9e9a55112daa97d:aplikacja/apps/account-center/.next/cache/.previewinfo:generic-api-key:1
-10cd9dae1e7056d83a9a845df9e9a55112daa97d:aplikacja/apps/account-center/.next/prerender-manifest.json:generic-api-key:37
-10cd9dae1e7056d83a9a845df9e9a55112daa97d:aplikacja/apps/account-center/.next/prerender-manifest.json:generic-api-key:38
-10cd9dae1e7056d83a9a845df9e9a55112daa97d:aplikacja/apps/account-center/.next/server/server-reference-manifest.js:generic-api-key:2
-10cd9dae1e7056d83a9a845df9e9a55112daa97d:aplikacja/apps/account-center/.next/server/server-reference-manifest.json:generic-api-key:4
-10cd9dae1e7056d83a9a845df9e9a55112daa97d:aplikacja/apps/web/.next/server/server-reference-manifest.js:generic-api-key:2
-c7b50a8747f452c56e3d50bd5acab267ccaa5596:aplikacja/apps/web/.next/cache/.rscinfo:generic-api-key:1
-c7b50a8747f452c56e3d50bd5acab267ccaa5596:aplikacja/apps/web/.next/cache/.previewinfo:generic-api-key:1
-c7b50a8747f452c56e3d50bd5acab267ccaa5596:aplikacja/apps/web/.next/prerender-manifest.json:generic-api-key:37
-c7b50a8747f452c56e3d50bd5acab267ccaa5596:aplikacja/apps/web/.next/prerender-manifest.json:generic-api-key:38
-c7b50a8747f452c56e3d50bd5acab267ccaa5596:aplikacja/apps/web/.next/server/server-reference-manifest.json:generic-api-key:4
+6fe6db5f3b4e2f47822b2c80448854335ac78f5e:serwer/services/nexus-mail-control-plane/src/config.ts:private-key:64
+6c19859e265a4a56be6cb8efc44deb188f994090:aplikacja/apps/nexus-mail-web/.next/server/server-reference-manifest.js:generic-api-key:2
+10cd9dae1e7056d83a9a845df9e9a55112daa97d:aplikacja/apps/nexus-mail-account-center/.next/cache/.rscinfo:generic-api-key:1
+10cd9dae1e7056d83a9a845df9e9a55112daa97d:aplikacja/apps/nexus-mail-account-center/.next/cache/.previewinfo:generic-api-key:1
+10cd9dae1e7056d83a9a845df9e9a55112daa97d:aplikacja/apps/nexus-mail-account-center/.next/prerender-manifest.json:generic-api-key:37
+10cd9dae1e7056d83a9a845df9e9a55112daa97d:aplikacja/apps/nexus-mail-account-center/.next/prerender-manifest.json:generic-api-key:38
+10cd9dae1e7056d83a9a845df9e9a55112daa97d:aplikacja/apps/nexus-mail-account-center/.next/server/server-reference-manifest.js:generic-api-key:2
+10cd9dae1e7056d83a9a845df9e9a55112daa97d:aplikacja/apps/nexus-mail-account-center/.next/server/server-reference-manifest.json:generic-api-key:4
+10cd9dae1e7056d83a9a845df9e9a55112daa97d:aplikacja/apps/nexus-mail-web/.next/server/server-reference-manifest.js:generic-api-key:2
+c7b50a8747f452c56e3d50bd5acab267ccaa5596:aplikacja/apps/nexus-mail-web/.next/cache/.rscinfo:generic-api-key:1
+c7b50a8747f452c56e3d50bd5acab267ccaa5596:aplikacja/apps/nexus-mail-web/.next/cache/.previewinfo:generic-api-key:1
+c7b50a8747f452c56e3d50bd5acab267ccaa5596:aplikacja/apps/nexus-mail-web/.next/prerender-manifest.json:generic-api-key:37
+c7b50a8747f452c56e3d50bd5acab267ccaa5596:aplikacja/apps/nexus-mail-web/.next/prerender-manifest.json:generic-api-key:38
+c7b50a8747f452c56e3d50bd5acab267ccaa5596:aplikacja/apps/nexus-mail-web/.next/server/server-reference-manifest.json:generic-api-key:4
 7d50de278f06124c61ee83483c2687f987d834b4:konta/test/support/flows.ts:generic-api-key:5
 7d50de278f06124c61ee83483c2687f987d834b4:konta/test/integration/account-api.test.ts:generic-api-key:108
 7d50de278f06124c61ee83483c2687f987d834b4:konta/test/integration/account-api.test.ts:generic-api-key:112
@@ -27,26 +27,26 @@ c7b50a8747f452c56e3d50bd5acab267ccaa5596:aplikacja/apps/web/.next/server/server-
 7d50de278f06124c61ee83483c2687f987d834b4:konta/test/integration/services.test.ts:generic-api-key:115
 7d50de278f06124c61ee83483c2687f987d834b4:konta/test/integration/services.test.ts:generic-api-key:159
 ed6d8ef808b3c2380fc31c2bafc804094e756720:konta/test/integration/oidc-flow.test.ts:generic-api-key:17
-3a635585da05b699d9df33b6ef6233e3d2714ca4:serwer/packages/dns-zone/src/dns-zone.test.ts:generic-api-key:76
+3a635585da05b699d9df33b6ef6233e3d2714ca4:serwer/packages/nexus-mail-dns-zone/src/dns-zone.test.ts:generic-api-key:76
 DECYZJE.md:generic-api-key:3
-serwer/packages/dns-zone/src/dns-zone.test.ts:generic-api-key:78
-serwer/apps/control-plane/src/config.ts:private-key:89
-serwer/apps/control-plane/src/config.ts:private-key:91
+serwer/packages/nexus-mail-dns-zone/src/dns-zone.test.ts:generic-api-key:78
+serwer/services/nexus-mail-control-plane/src/config.ts:private-key:89
+serwer/services/nexus-mail-control-plane/src/config.ts:private-key:91
 # Trafienia gitleaks widoczne przy skanie z katalogu komponentu: `gitleaks git .` w kopii budowy czyta całą historię monorepo,
 # a nie tylko katalog nexus-mail. Poniższe odciski zostały ocenione w pliku .gitleaksignore korzenia repozytorium (komentarze
 # oceny przepisane bez zmian); żaden nie jest żywym sekretem, wartości nie są tu zapisywane.
 # P11.15 (S-12 A): trafienia gitleaks w historii siblingów scalonych do monorepo, ocenione 14.10.2026 jako fałszywe:
 # hasła fikcyjne w testach (2), e2e (1), tekst interfejsu z nagłówkiem PGP bez treści klucza (1), ścieżka katalogu w DECYZJE.md (1);
-# 0 dopasowań do plików /etc/danaco/secrets (grep -F, bez wypisywania wartości).
+# 0 dopasowań do plików $NEXUS_SECRETS_ROOT (grep -F, bez wypisywania wartości).
 62399dabc5175d91998d3f5f2b152957a6cf5441:backend/tests/test_administracja_kont.py:generic-api-key:94
-28c5362acfa035459a7e66afa08eab96d1f0d95b:aplikacja/packages/client-core/src/messages-crypto.ts:private-key:17
+28c5362acfa035459a7e66afa08eab96d1f0d95b:aplikacja/packages/nexus-mail-client-core/src/messages-crypto.ts:private-key:17
 62399dabc5175d91998d3f5f2b152957a6cf5441:backend/tests/test_dziennik.py:generic-api-key:106
 6b848dfdbd57a3cda193a1f15050b1b687419bfb:e2e/tests/rodzina-firma.spec.mjs:generic-api-key:162
 # Kontrola wydań nexus (14.10.2026): Nexus Home, E2E z Mailpitem — stałe hasło fikcyjnej skrzynki lokalnego serwera testowego.
 b487f39de731d94280d2fcfb87f2a7dcac4306cd:e2e/uruchom.sh:generic-api-key:20
 # Kontrola wydań nexus (14.10.2026): archiwalna gałąź siblinga nexus-one (refs/p11-siblingi/nexus-one/jednostki/prefiks-danaco,
 # tylko lokalnie w repozytorium projektu) — dane testowe nexus-account i nexus-copilot: hasła i tokeny fikcyjne w testach
-# oraz klucz fikcyjnego dostawcy SAML w test/fixtures; 0 dopasowań do plików /etc/danaco/secrets (grep -F, bez wypisywania wartości).
+# oraz klucz fikcyjnego dostawcy SAML w test/fixtures; 0 dopasowań do plików $NEXUS_SECRETS_ROOT (grep -F, bez wypisywania wartości).
 b5c77b78106270e6aed4a27e93bd8ea9129778d5:nexus-account/service/test/nexus-sync.test.ts:generic-api-key:25
 360a9e88a38da168a55a5a048ca0714c24442279:nexus-account/portal/test/unit/family-pages.test.tsx:generic-api-key:130
 1d7a66ddb760fa4ade912c58b3abbc5f2fbafe2f:nexus-copilot/service/test/chat.test.ts:generic-api-key:222

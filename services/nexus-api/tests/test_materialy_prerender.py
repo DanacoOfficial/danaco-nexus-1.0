@@ -20,6 +20,7 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
+from product_root import product_root
 from sesja_pomoc import zaloguj_administratora
 
 from nexus import cli
@@ -30,7 +31,7 @@ from nexus.portal import prerender
 
 HASLO = "bardzo-tajne-haslo-2026"
 HEADERS = {"X-Nexus-Request": "1"}
-KORZEN = Path(__file__).resolve().parents[2]
+KORZEN = product_root()
 
 ATRAPA = textwrap.dedent(
     """

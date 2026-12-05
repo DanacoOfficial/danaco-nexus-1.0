@@ -1,4 +1,4 @@
-# system-projektowy/packages/lit/src — Kod komponentów Lit
+# system-projektowy/packages/nexus-one-design-system-lit/src — Kod komponentów Lit
 
 |               |                                                                                                                                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -35,7 +35,7 @@ Katalog nie zawiera plików tymczasowych.
 
 ---
 
-_Koniec dokumentu. system-projektowy/packages/lit/src — Kod komponentów Lit — Nawigacja, wersja 1.0, 2026-10-12._
+_Koniec dokumentu. system-projektowy/packages/nexus-one-design-system-lit/src — Kod komponentów Lit — Nawigacja, wersja 1.0, 2026-10-12._
 
 ---
 

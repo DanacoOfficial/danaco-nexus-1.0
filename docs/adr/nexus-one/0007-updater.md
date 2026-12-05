@@ -22,8 +22,8 @@
 | **Przeznaczenie** | Ustala mechanizm aktualizacji przeglądarki na każdej platformie: aktualizator Chromium z serwerem Omaha 4 na Windows i macOS, repozytoria pakietów na Linuksie. |
 | **Zakres** | mechanizm aktualizacji według platform, aktualizacje różnicowe, kanały, wycofanie wersji, podpis odpowiedzi serwera |
 | **Poza zakresem** | serwer aktualizacji — [Serwer aktualizacji](0029-update-server.md); aktualizacje na Windows — [Automatyczne aktualizacje Nexus One na Windows](0050-windows-auto-update.md); budowa macOS — [Budowa, podpis i notaryzacja na macOS](0056-macos-build-and-signing.md) |
-| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
-| **Dokumenty powiązane** | [Serwer aktualizacji](0029-update-server.md) · [Automatyczne aktualizacje Nexus One na Windows](0050-windows-auto-update.md) · [Budowa, podpis i notaryzacja na macOS](0056-macos-build-and-signing.md) · [Serwer aktualizacji Nexus One](../../infrastruktura/update-server/README.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
+| **Dokumenty powiązane** | [Serwer aktualizacji](0029-update-server.md) · [Automatyczne aktualizacje Nexus One na Windows](0050-windows-auto-update.md) · [Budowa, podpis i notaryzacja na macOS](0056-macos-build-and-signing.md) · [Serwer aktualizacji Nexus One](../../../services/nexus-one-update-server/README.md) |
 | **Źródła normatywne** | `przegladarka/patches/080-updater.patch` · `przegladarka/patches/180-updater-registration.patch` · `infrastruktura/update-server/` · `infrastruktura/deploy/publish-packages.sh` |
 | **Zasada nadrzędna** | Odpowiedzi serwera aktualizacji są podpisane protokołem CUP, a klucz publiczny jest wkompilowany w przeglądarkę. |
 

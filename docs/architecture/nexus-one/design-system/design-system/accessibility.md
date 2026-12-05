@@ -20,7 +20,7 @@
 | **Odbiorcy**            | projektant interfejsu · deweloper WebUI i portali · recenzent dostępności                                                                            |
 | **Przeznaczenie**       | Zbiera wymagania dostępności systemu projektowego Nexus One i sposób ich weryfikacji.                                                                |
 | **Zakres**              | wymagania WCAG 2.2, realizacja, weryfikacja                                                                                                          |
-| **Poza zakresem**       | audyt dostępności stron produktu — [Stan weryfikacji](../../../docs/validation/gates.md)                                                             |
+| **Poza zakresem**       | audyt dostępności stron produktu — [Stan weryfikacji](../../docs/validation/gates.md)                                                             |
 | **Dokument nadrzędny**  | [System projektowy Nexus One — dokumentacja](README.md)                                                                                              |
 | **Dokumenty powiązane** | [Kolor](color.md) · [Komponenty](components.md) · [Testy](testing.md) · [Ruch](motion.md)                                                            |
 | **Źródła normatywne**   | `system-projektowy/packages/tokens/test/contrast.test.ts` · `system-projektowy/tests/visual/accessibility.spec.ts` · `system-projektowy/.storybook/` |

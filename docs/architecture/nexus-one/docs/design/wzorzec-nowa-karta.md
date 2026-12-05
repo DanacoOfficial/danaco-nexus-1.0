@@ -20,9 +20,9 @@
 | **Odbiorcy** | projektant · deweloper stron WebUI · kontrola wyglądu |
 | **Przeznaczenie** | Ustala jeden opis wyglądu stron WebUI wyprowadzony z nowej karty, którą właściciel uznał za wzorzec, oraz zasady zrzutów kontrolnych. |
 | **Zakres** | elementy wzorca (tło, znak, karta, rytm, typografia, akcje, stany, ruch, fokus), motywy, czego unikać, zrzuty |
-| **Poza zakresem** | decyzja o wzorcu — [Wzorzec wizualny stron WebUI, motywy na stronach i strona ostrzeżenia ochrony](../adr/0053-webui-visual-pattern.md); tokeny i komponenty systemu projektowego — [Dokumentacja systemu projektowego](../../system-projektowy/docs/design-system/README.md) |
+| **Poza zakresem** | decyzja o wzorcu — [Wzorzec wizualny stron WebUI, motywy na stronach i strona ostrzeżenia ochrony](../../../../adr/nexus-one/0053-webui-visual-pattern.md); tokeny i komponenty systemu projektowego — [Dokumentacja systemu projektowego](../../design-system/design-system/README.md) |
 | **Dokument nadrzędny** | [Projekt wizualny Nexus One](README.md) |
-| **Dokumenty powiązane** | [Wzorzec wizualny stron WebUI, motywy na stronach i strona ostrzeżenia ochrony](../adr/0053-webui-visual-pattern.md) · [Strona startowa z rozmową z Nexus i pasek narzędzi Nexus](../adr/0042-start-page-and-toolbar-design.md) · [Dokumentacja systemu projektowego](../../system-projektowy/docs/design-system/README.md) |
+| **Dokumenty powiązane** | [Wzorzec wizualny stron WebUI, motywy na stronach i strona ostrzeżenia ochrony](../../../../adr/nexus-one/0053-webui-visual-pattern.md) · [Strona startowa z rozmową z Nexus i pasek narzędzi Nexus](../../../../adr/nexus-one/0042-start-page-and-toolbar-design.md) · [Dokumentacja systemu projektowego](../../design-system/design-system/README.md) |
 | **Źródła normatywne** | `przegladarka/webui/src/page.css` · `przegladarka/webui/src/brand.css` · `przegladarka/webui/src/ui/` · `przegladarka/webui/src/theme.ts` |
 | **Zasada nadrzędna** | Kolory tekstu, obrysu, statusu i powierzchni pochodzą wyłącznie z tokenów; stała jest tylko paleta marki „Laguna”. |
 
@@ -40,9 +40,9 @@
 
 ## 1. Cel i obowiązywanie
 
-Wzorzec obowiązuje od 2026-10-11 ([Wzorzec wizualny stron WebUI, motywy na stronach i strona ostrzeżenia ochrony](../adr/0053-webui-visual-pattern.md)). Zastępuje makiety z katalogu `propozycje-2026-10-01/`, których
+Wzorzec obowiązuje od 2026-10-11 ([Wzorzec wizualny stron WebUI, motywy na stronach i strona ostrzeżenia ochrony](../../../../adr/nexus-one/0053-webui-visual-pattern.md)). Zastępuje makiety z katalogu `propozycje-2026-10-01/`, których
 nie ma w repozytorium. Jeden opis wyglądu stron WebUI wyprowadzono z nowej karty (`chrome://nexus-newtab`), którą właściciel uznał za wzorzec
-([Strona startowa z rozmową z Nexus i pasek narzędzi Nexus](../adr/0042-start-page-and-toolbar-design.md)). Każda strona poza nową kartą (ustawienia, powitanie, historia, notatki, kolekcje, asystent, pliki,
+([Strona startowa z rozmową z Nexus i pasek narzędzi Nexus](../../../../adr/nexus-one/0042-start-page-and-toolbar-design.md)). Każda strona poza nową kartą (ustawienia, powitanie, historia, notatki, kolekcje, asystent, pliki,
 ostrzeżenie ochrony, godziny dostępu) jest zbudowana według tego opisu.
 
 ---

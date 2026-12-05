@@ -6,7 +6,7 @@ ustawienia PHP chmury) i skrypty chmury.
 
 PostgreSQL, Valkey i Qdrant nie rozwijają zmiennych, więc instalacja renderuje szablony
 (``*.szablon``) z wartościami serwera ns341156 do ``config/`` produkcji: konto danaco-nexus
-i dane w /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/data.
+i dane w /opt/test-project/environments/production/nexus/data.
 Repozytorium nie trzyma gotowych plików.
 
 ``deploy/chmura/occ.sh`` woła Nexus przy zakładaniu kont chmury. Bez parametrów działa na koncie
@@ -27,11 +27,12 @@ from pathlib import Path
 from types import ModuleType
 
 import pytest
+from product_root import product_root
 
 from nexus.config import KATALOG_PLATFORMY
 from nexus.sciezki_programow import sciezka_programu
 
-KORZEN = Path(__file__).resolve().parents[2]
+KORZEN = product_root()
 DEPLOY = KORZEN / "deploy"
 RENDERER = KATALOG_PLATFORMY / "kontrole" / "renderuj.py"
 #: Katalog plików wartości serwera (``wartosci-<serwer>.env``, wspólnych z jednostkami systemd).
@@ -47,8 +48,8 @@ SZABLONY = {
     "chmura/Caddyfile.szablon": "chmura/Caddyfile",
     "chmura/php.szablon/nextcloud.ini.szablon": "chmura/php/nextcloud.ini",
 }
-DANE_NS341156 = "/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/data/"
-KONFIGURACJA_NS341156 = "/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/config/"
+DANE_NS341156 = "/opt/test-project/environments/production/nexus/data/"
+KONFIGURACJA_NS341156 = "/opt/test-project/environments/production/nexus/config/"
 # Wzorzec ścieżek w teście zaczyna dopasowanie od „/danaco/”, więc przedrostek /etc/ nie wchodzi do wyniku.
 SEKRETY_NS341156 = "/danaco/secrets/danaco-nexus-1.0/nexus/production/"
 
@@ -239,10 +240,10 @@ def test_occ_przekazuje_przez_sudo_ustawione_parametry(tmp_path: Path) -> None:
     parametry = {
         "NEXUS_CHMURA_KONTO": "konto-testowe-occ",
         "NEXUS_CHMURA_KATALOG": (
-            "/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/data/nextcloud"
+            "/opt/test-project/environments/production/nexus/data/nextcloud"
         ),
         "NEXUS_CHMURA_TMP": (
-            "/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/data/tmp"
+            "/opt/test-project/environments/production/nexus/data/tmp"
         ),
     }
 
@@ -380,8 +381,8 @@ STARE_SCIEZKI_CHMURY = "'datadirectory' => '/stary/dane', 'dbhost' => '/stary/ru
 
 def _frankenphp_konfiguracji() -> Path | None:
     for sciezka in (
-        Path("/danaco-nexus/danaco-services/frankenphp/frankenphp"),
-        Path("/danaco-nexus/danaco-programs/bin/frankenphp"),
+        Path("/opt/test-services/frankenphp/frankenphp"),
+        Path("/opt/test-programs/bin/frankenphp"),
     ):
         if os.access(sciezka, os.X_OK):
             return sciezka
@@ -471,7 +472,7 @@ def _parametry_instalacji(**wartosci: str) -> dict[str, dict[str, str]]:
 
 @pytest.mark.parametrize(
     "uzytkownicy",
-    ["/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/data/uzytkownicy", ""],
+    ["/opt/test-project/environments/production/nexus/data/uzytkownicy", ""],
 )
 def test_instalacja_przekazuje_skryptom_chmury_i_cli_komplet_parametrow(uzytkownicy: str) -> None:
     """Parametry instalacji pod nazwami, które czytają skrypty pomocnicze.
@@ -479,20 +480,20 @@ def test_instalacja_przekazuje_skryptom_chmury_i_cli_komplet_parametrow(uzytkown
     Bez któregokolwiek z nich deploy/nexus-cli.sh albo deploy/chmura/*.sh po cichu wraca do
     swoich wartości domyślnych, a te nie muszą zgadzać się z NEXUS_KONTO czy NEXUS_DANE instalacji.
     """
-    dane = "/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/data"
+    dane = "/opt/test-project/environments/production/nexus/data"
     tablice = _parametry_instalacji(
         USLUGA_UZYTKOWNIK="danaco-nexus",
-        WYDANIE_PRODUKCJI="/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/current",
+        WYDANIE_PRODUKCJI="/opt/test-project/environments/production/nexus/current",
         ENV_WSPOLNE="/k/nexus.env",
         ENV_ETAPU="/k/produkcja.env",
         DANE=dane,
         UZYTKOWNICY=uzytkownicy,
-        KONFIGURACJA_USLUG="/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/config",
+        KONFIGURACJA_USLUG="/opt/test-project/environments/production/nexus/config",
     )
     assert tablice["CLI"] == {
         "NEXUS_USLUGA_UZYTKOWNIK": "danaco-nexus",
         "NEXUS_PRODUKCJA_WERSJA": (
-            "/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/current"
+            "/opt/test-project/environments/production/nexus/current"
         ),
         "NEXUS_PRODUKCJA_KONFIGURACJA": "/k/nexus.env:/k/produkcja.env",
         "NEXUS_PRODUKCJA_DOM": dane,
@@ -504,7 +505,7 @@ def test_instalacja_przekazuje_skryptom_chmury_i_cli_komplet_parametrow(uzytkown
         "NEXUS_CHMURA_GNIAZDA": f"{dane}/run",
         "NEXUS_CHMURA_TMP": f"{dane}/tmp",
         "NEXUS_CHMURA_PHP_INI": (
-            "/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/config/chmura/php"
+            "/opt/test-project/environments/production/nexus/config/chmura/php"
         ),
     }
     cli = (DEPLOY / "nexus-cli.sh").read_text(encoding="utf-8")
@@ -517,7 +518,7 @@ def test_instalacja_buduje_wydanie_z_katalogiem_aplikacji_i_path_uslug() -> None
     """Pierwsze wydanie instalacji idzie wspólnymi skryptami wydań z PATH usług dla kontroli."""
     tekst = INSTALACJA.read_text(encoding="utf-8")
     assert re.search(r'NEXUS_PATH_USLUGI="\$PATH_USLUGI" "\$WYDANIA/zbuduj\.sh" nexus', tekst), (
-        "instalacja woła zbuduj.sh bez NEXUS_PATH_USLUGI"
+        "instalacja woła build.sh bez NEXUS_PATH_USLUGI"
     )
     assert re.search(r'\[ ! -d "\$WERSJE/\$ZNACZNIK" \]', tekst)
     assert '"$WYDANIA/wypchnij.sh" nexus produkcja "$ZNACZNIK"' in tekst
@@ -537,7 +538,7 @@ def _wartosci_domyslne(skrypt: Path, od: str, do: str, nazwy: list[str]) -> dict
 
 def test_skrypty_chmury_bez_parametrow_biora_uklad_produkcji() -> None:
     """Wartości domyślne occ.sh i konfiguracja.sh to katalogi produkcji ns341156, jak na serwerze."""
-    produkcja = "/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus"
+    produkcja = "/opt/test-project/environments/production/nexus"
 
     assert _wartosci_domyslne(
         OCC, "PRODUKCJA=", "TYMCZASOWE=", ["KONTO", "KATALOG", "PHP_INI", "TYMCZASOWE"]
@@ -568,7 +569,7 @@ def test_skrypty_chmury_bez_parametrow_biora_uklad_produkcji() -> None:
     assert 'TOKEN="${NEXUS_CHMURA_TOKEN_FILE:-$(nexus_sekrety_etapu produkcja)/cloud-token}"' in tekst
 
 
-PRZEDSIONEK = "/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus"
+PRZEDSIONEK = "/opt/test-project/environments/staging/nexus"
 CHMURA_PRZEDSIONKA = DEPLOY / "chmura" / "staging.sh"
 
 
@@ -607,7 +608,7 @@ def test_chmura_przedsionka_na_wlasnym_porcie_i_z_wlasnym_sekretem() -> None:
     assert wartosci["STAGING_CHMURA_PORT"] != wartosci["CHMURA_PORT"]
     assert f"http://:{wartosci['STAGING_CHMURA_PORT']} {{\n\tbind 127.0.0.1\n" in tekst
     # Sekret SSO z katalogu sekretów przedsionka, nie produkcji i nie z config/.
-    assert "/etc/danaco/secrets/danaco-nexus-1.0/nexus/staging/cloud-sso-secret" in tekst
+    assert "/opt/test-secrets/nexus/staging/cloud-sso-secret" in tekst
     assert f"{PRZEDSIONEK}/config/chmura-sso-sekret" not in tekst
     assert wartosci["STAGING_KONFIGURACJA"] == f"{PRZEDSIONEK}/config"
 

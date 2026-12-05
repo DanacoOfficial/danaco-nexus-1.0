@@ -87,6 +87,7 @@ from nexus.api.auth import require_session, token_hash
 from nexus.config import Settings
 from nexus.db import UserSession, utcnow
 from nexus.home import sesje
+from nexus.host_paths import host_dir
 
 logger = logging.getLogger("nexus.terminal")
 
@@ -119,12 +120,12 @@ WIERSZE_MAX = 500
 CZAS_SIGHUP_S = 2.0
 
 #: Node przed systemem: ``npm`` (``#!/usr/bin/env node``) musi dostać Node z tego samego katalogu.
-PATH_NODE = ("/danaco-nexus/danaco-programs/code/node/bin",)
+PATH_NODE = (f"{host_dir("NEXUS_PROGRAMS_DIR")}/code/node/bin",)
 PATH_SYSTEMOWY = ("/usr/local/bin", "/usr/bin", "/bin")
-#: Nakładki serwera (np. ``rm`` przenoszący do kosza ``/danaco-nexus/danaco-trash``, niewidocznego
+#: Nakładki serwera (np. ``rm`` przenoszący do kosza hosta, niewidocznego
 #: w piaskownicy) idą za systemem: w powłoce projektu działają zwykłe programy, nakładki tylko dla
 #: brakujących nazw.
-PATH_NAKLADKI = ("/danaco-nexus/danaco-programs/bin",)
+PATH_NAKLADKI = (f"{host_dir("NEXUS_PROGRAMS_DIR")}/bin",)
 #: Nazwy spoza wykazu poleceń klienta (tożsamość produktu: bez nazw silnika AI w interfejsie).
 POLECENIA_UKRYTE = frozenset({"claude"})
 KATALOG_DOMOWY = ".terminal"
@@ -710,7 +711,7 @@ def _rozmiar_pty(master: int, wiersze: int, kolumny: int) -> None:
 
 def sciezka_programow() -> str:
     """``PATH`` powłoki: Node łańcucha narzędzi, system, pozostałe katalogi
-    ``/danaco-nexus/danaco-programs/…``
+    ``<NEXUS_PROGRAMS_DIR>/…``
     z ``PATH`` serwera, na końcu nakładki serwera. System wygrywa z łańcuchem narzędzi celowo:
     ``python3`` ze środowisk wirtualnych serwera (tylko do odczytu) nie zasłania systemowego.
 

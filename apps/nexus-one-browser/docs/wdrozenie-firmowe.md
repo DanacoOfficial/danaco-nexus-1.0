@@ -22,7 +22,7 @@
 | **Zakres** | źródła zasad, szablony zasad, migracja klucza zasad Windows, wdrożenie macOS i Linux, instalator MSI, aktualizacje a zasady grupy |
 | **Poza zakresem** | budowa instalatora — [Instalator MSI Nexus One](../windows-msi/README.md); rodzaje profili — [Profile](profiles.md) |
 | **Dokument nadrzędny** | [Przeglądarka Nexus One](../README.md) |
-| **Dokumenty powiązane** | [Profile](profiles.md) · [Pakowanie przeglądarki](packaging.md) · [Rodziny i organizacje w Nexusie](../../docs/adr/0059-families-and-organisations-in-nexus.md) · [Szablony zasad i instalator MSI dla administratorów IT](../../docs/adr/0061-enterprise-deployment-templates.md) · [Własny klucz zasad Windows](../../docs/adr/0075-own-windows-policy-key.md) · [Instalator MSI instaluje też Nexus One Updater](../../docs/adr/0076-msi-with-updater.md) |
+| **Dokumenty powiązane** | [Profile](profiles.md) · [Pakowanie przeglądarki](packaging.md) · [Rodziny i organizacje w Nexusie](../../../docs/adr/nexus-one/0059-families-and-organisations-in-nexus.md) · [Szablony zasad i instalator MSI dla administratorów IT](../../../docs/adr/nexus-one/0061-enterprise-deployment-templates.md) · [Własny klucz zasad Windows](../../../docs/adr/nexus-one/0075-own-windows-policy-key.md) · [Instalator MSI instaluje też Nexus One Updater](../../../docs/adr/nexus-one/0076-msi-with-updater.md) |
 | **Źródła normatywne** | `przegladarka/scripts/generate-policy-templates.py` · `przegladarka/windows-msi/` · `przegladarka/patches/090-profiles.patch` |
 | **Zasada nadrzędna** | Zasady komputera mają pierwszeństwo przed zasadami z konta Nexus, a szablony powstają zawsze z katalogu zasad Nexusa. |
 
@@ -44,7 +44,7 @@
 
 ## 1. Skąd przeglądarka bierze zasady
 
-Dokument jest przeznaczony dla administratora IT z wymagań produktu ([Wymagania produktu](../../docs/architecture/prd.md)).
+Dokument jest przeznaczony dla administratora IT z wymagań produktu ([Wymagania produktu](../../../docs/architecture/nexus-one/docs/architecture/prd.md)).
 
 | Źródło | Kto ustawia | Kiedy działa | Zakres w Chromium |
 |---|---|---|---|
@@ -80,7 +80,7 @@ Bez `--values` powstają tylko szablony Windows (`windows/nexus-one.admx`, `wind
 
 1. Skopiuj `nexus-one.admx` oraz katalogi `pl-PL` i `en-US` do `C:\Windows\PolicyDefinitions` albo do magazynu centralnego domeny (`\\<domena>\SYSVOL\<domena>\Policies\PolicyDefinitions`).
 2. W konsoli zasad grupy: Konfiguracja komputera → Szablony administracyjne → Nexus One.
-3. Zasady zapisują się w `HKLM\Software\Policies\Danaco\NexusOne` (własny klucz Nexus One, łatka `090-profiles.patch`, [Własny klucz zasad Windows](../../docs/adr/0075-own-windows-policy-key.md)).
+3. Zasady zapisują się w `HKLM\Software\Policies\Danaco\NexusOne` (własny klucz Nexus One, łatka `090-profiles.patch`, [Własny klucz zasad Windows](../../../docs/adr/nexus-one/0075-own-windows-policy-key.md)).
    Przeglądarka **nie czyta** już `HKLM\Software\Policies\Chromium`, więc zasady Chrome i Chromium na tym samym komputerze nie wpływają na Nexus One i odwrotnie.
 
 #### Migracja z klucza `Software\Policies\Chromium`
@@ -120,7 +120,7 @@ msiexec /i nexus-one-156.4.8078-x64.msi /qn /l*v nexus-one-msi.log
 msiexec /x nexus-one-156.4.8078-x64.msi /qn
 ```
 
-Można go wdrożyć przez GPO (Instalacja oprogramowania), Intune lub SCCM. MSI instaluje przeglądarkę i Nexus One Updater ([Instalator MSI instaluje też Nexus One Updater](../../docs/adr/0076-msi-with-updater.md)), który prowadzi
+Można go wdrożyć przez GPO (Instalacja oprogramowania), Intune lub SCCM. MSI instaluje przeglądarkę i Nexus One Updater ([Instalator MSI instaluje też Nexus One Updater](../../../docs/adr/nexus-one/0076-msi-with-updater.md)), który prowadzi
 aktualizacje; nowe MSI służy do ponownego wdrożenia. Pakiet buduje runner Windows z WiX 4 i podpisem Authenticode (wiersz „certyfikat Authenticode” w [Blokady](../../BLOCKERS.md)); bez podpisu SmartScreen ostrzega przy ręcznej instalacji.
 
 ---
@@ -138,7 +138,7 @@ aktualizacje; nowe MSI służy do ponownego wdrożenia. Pakiet buduje runner Win
 
 ## 5. Poza zakresem
 
-Instalator PKG dla macOS (budowa i notaryzacja na maszynie macOS) oraz zarządzanie zasadami z chmury bez konta (odpowiednik Chrome Enterprise Core, [Rodzaje profili](../../docs/adr/0028-profile-kinds-and-family-filter.md)) nie należą do tego etapu.
+Instalator PKG dla macOS (budowa i notaryzacja na maszynie macOS) oraz zarządzanie zasadami z chmury bez konta (odpowiednik Chrome Enterprise Core, [Rodzaje profili](../../../docs/adr/nexus-one/0028-profile-kinds-and-family-filter.md)) nie należą do tego etapu.
 
 ---
 

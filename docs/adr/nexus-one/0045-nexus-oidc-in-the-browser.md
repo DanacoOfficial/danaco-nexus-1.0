@@ -22,7 +22,7 @@
 | **Przeznaczenie** | Ustala klienta OIDC w przeglądarce, dostęp stron WebUI do API Nexusa bez CORS i wymianę tokenu dla Sync. |
 | **Zakres** | klient OIDC, adresy, dostęp stron do API, panel plików, ustawienia konta, wymiana tokenu dla Sync, stan Sync po ponownym uruchomieniu |
 | **Poza zakresem** | konta w Nexus Home — [Konta wyłącznie w Nexus Home](0051-accounts-only-in-nexus-home.md); punkty Gaia — [Uwierzytelnianie przeglądarki przez punkty zgodne z Gaia](0019-browser-authentication.md) |
-| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
 | **Dokumenty powiązane** | [Nexus One jako część pakietu połączonych aplikacji Nexus](0043-connected-nexus-suite.md) · [Uwierzytelnianie przeglądarki przez punkty zgodne z Gaia](0019-browser-authentication.md) · [Usługi na stagingu Danaco Nexus](0046-nexus-one2-staging-services.md) · [Konta wyłącznie w Nexus Home](0051-accounts-only-in-nexus-home.md) |
 | **Źródła normatywne** | `przegladarka/browser/account/nexus_account_core.cc` · `przegladarka/browser/account/nexus_oidc.cc` · `przegladarka/browser/ui/nexus_browsertest.cc` · `sync/apps/api/src/oauth/oauth.service.ts` · `infrastruktura/e2e/nexus-staging-smoke.py` |
 | **Zasada nadrzędna** | Przeglądarka jest publicznym klientem OIDC `nexus-one-desktop` (PKCE), a tokeny odświeżania przechowuje zaszyfrowane kluczem systemu. |

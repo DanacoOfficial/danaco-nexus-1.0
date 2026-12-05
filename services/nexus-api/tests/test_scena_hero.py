@@ -11,9 +11,10 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from product_root import product_root
 
-REPO = Path(__file__).resolve().parents[2]
-FFMPEG = shutil.which("ffmpeg") or "/danaco-nexus/danaco-programs/video/ffmpeg-9/program/bin/ffmpeg"
+REPO = product_root()
+FFMPEG = shutil.which("ffmpeg") or "/opt/test-programs/video/ffmpeg-9/program/bin/ffmpeg"
 
 
 def _wczytaj():

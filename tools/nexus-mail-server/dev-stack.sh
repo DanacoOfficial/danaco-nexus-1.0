@@ -15,7 +15,7 @@ set -euo pipefail
 SERVER=$(cd "$(dirname "$0")/.." && pwd)
 RUN=${NEXUS_STACK_RUN:-$SERVER/.run}
 STALWART_VERSION=0.16.24
-STALWART_DIR=${STALWART_DIR:-/danaco-nexus/danaco-mail/server/app/$STALWART_VERSION}
+STALWART_DIR=${STALWART_DIR:-${NEXUS_MAIL_SERVER_DIR:?ustaw NEXUS_MAIL_SERVER_DIR}/app/$STALWART_VERSION}
 STALWART=$STALWART_DIR/stalwart
 STALWART_CLI=$STALWART_DIR/stalwart-cli
 CLAMD_SOCKET=${CLAMD_SOCKET:-/var/run/clamav/clamd.ctl}
@@ -103,7 +103,7 @@ ensure_dkim() {
 }
 
 ensure_build() {
-  [[ -f $SERVER/packages/dns-zone/dist/index.js && -f $SERVER/packages/stalwart-plan/dist/cli.js ]] && return
+  [[ -f $SERVER/packages/nexus-mail-dns-zone/dist/index.js && -f $SERVER/packages/nexus-mail-stalwart-plan/dist/cli.js ]] && return
   log "building server packages"
   (cd "$SERVER" && pnpm -r --filter './packages/*' run build >/dev/null)
 }
@@ -141,7 +141,7 @@ remove_test_leftovers() {
 
 apply_plan() {
   local user=$1 password=$2
-  stalwart_env node "$SERVER/packages/stalwart-plan/dist/cli.js" "$RUN/environment.json" |
+  stalwart_env node "$SERVER/packages/nexus-mail-stalwart-plan/dist/cli.js" "$RUN/environment.json" |
     STALWART_URL="http://127.0.0.1:$(port stalwart.http)" STALWART_USER=$user STALWART_PASSWORD=$password \
       "$STALWART_CLI" --no-color apply --stdin >"$RUN/logs/stalwart-apply.log" 2>&1 ||
     fail "stalwart-cli apply failed (see $RUN/logs/stalwart-apply.log)"
@@ -201,7 +201,7 @@ up() {
   ensure_build
   node "$SERVER/scripts/dev-environment.mjs" "$RUN" >/dev/null
 
-  start dns node "$SERVER/packages/dns-zone/dist/dev-server-cli.js" "127.0.0.1:$(port dns)" "$RUN/dns/records.json"
+  start dns node "$SERVER/packages/nexus-mail-dns-zone/dist/dev-server-cli.js" "127.0.0.1:$(port dns)" "$RUN/dns/records.json"
   # The sink offers STARTTLS with the stack certificate: services refuse to send mail without TLS.
   start sink mailpit --smtp "127.0.0.1:$(port sinkSmtp)" --listen "127.0.0.1:$(port sinkHttp)" \
     --database "$RUN/mailpit/mailpit.db" --smtp-auth-accept-any --smtp-auth-allow-insecure --disable-version-check \

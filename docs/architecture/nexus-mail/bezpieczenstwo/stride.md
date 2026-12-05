@@ -23,7 +23,7 @@
 | **Poza zakresem** | wyniki skanów — [Bezpieczeństwo](README.md); macierz wymagań — [ASVS](asvs-5.0-l2.md) |
 | **Dokument nadrzędny** | [Bezpieczeństwo](README.md) |
 | **Dokumenty powiązane** | [Bezpieczeństwo](README.md) · [ASVS](asvs-5.0-l2.md) · [Architektura](../architektura/README.md) |
-| **Źródła normatywne** | kod w `serwer/`, `asystent/`, `administracja/`, `aplikacja/` · [Rejestr decyzji](../adr/README.md) |
+| **Źródła normatywne** | kod w `serwer/`, `asystent/`, `administracja/`, `aplikacja/` · [Rejestr decyzji](../../../adr/nexus-mail/README.md) |
 | **Zasada nadrzędna** | Kontrola oznaczona jako wdrożona musi mieć dowód w kodzie albo teście. |
 
 ---
@@ -52,28 +52,28 @@ Oznaczenia: **W** — wdrożone i przetestowane, **P** — planowane, **R** — 
 
 | | Zagrożenie | Kontrola |
 |---|---|---|
-| S | kradzież sesji, podszycie się pod stronę | ciasteczko `__Host-`, HttpOnly, Secure, SameSite=Lax; sesja po stronie serwera, szyfrowana AES-256-GCM z pełnym znacznikiem (wdrożone, [ADR-0021](../adr/0021-uwierzytelnianie-klientow-web.md)); PKCE, `state` i `nonce` (wdrożone) |
+| S | kradzież sesji, podszycie się pod stronę | ciasteczko `__Host-`, HttpOnly, Secure, SameSite=Lax; sesja po stronie serwera, szyfrowana AES-256-GCM z pełnym znacznikiem (wdrożone, [ADR-0021](../../../adr/nexus-mail/0021-uwierzytelnianie-klientow-web.md)); PKCE, `state` i `nonce` (wdrożone) |
 | T | CSRF zmieniający dane | `x-requested-with: nexus` i zgodny `Origin` dla każdej zmiany stanu (wdrożone, `crossSiteRejected`) |
-| R | zaprzeczenie działań administratora | audyt w płaszczyźnie sterowania i admin-api, także odmów (wdrożone, [ADR-0025](../adr/0025-panel-administratora-rbac.md)) |
-| I | wyciek tokenów do JavaScriptu, XSS z treści poczty | tokeny tylko na serwerze (wdrożone); HTML poczty: DOMPurify, ramka w piaskownicy z CSP, proxy obrazów (wdrożone, [ADR-0020](../adr/0020-renderowanie-html.md)); CSP z nonce i `strict-dynamic` (wdrożone) |
-| D | zalew żądań | limity płaszczyzny sterowania, admin-api, BFF i asystenta (wdrożone, [ADR-0081](../adr/0081-limity-tempa-zadan-i-adres-klienta.md)); limity na brzegu w Caddy (planowane) |
-| E | eskalacja w portalu | macierz RBAC z testem wszystkich par, organizacja celu z danych celu, test end-to-end odmowy (wdrożone, [ADR-0025](../adr/0025-panel-administratora-rbac.md)) |
+| R | zaprzeczenie działań administratora | audyt w płaszczyźnie sterowania i admin-api, także odmów (wdrożone, [ADR-0025](../../../adr/nexus-mail/0025-panel-administratora-rbac.md)) |
+| I | wyciek tokenów do JavaScriptu, XSS z treści poczty | tokeny tylko na serwerze (wdrożone); HTML poczty: DOMPurify, ramka w piaskownicy z CSP, proxy obrazów (wdrożone, [ADR-0020](../../../adr/nexus-mail/0020-renderowanie-html.md)); CSP z nonce i `strict-dynamic` (wdrożone) |
+| D | zalew żądań | limity płaszczyzny sterowania, admin-api, BFF i asystenta (wdrożone, [ADR-0081](../../../adr/nexus-mail/0081-limity-tempa-zadan-i-adres-klienta.md)); limity na brzegu w Caddy (planowane) |
+| E | eskalacja w portalu | macierz RBAC z testem wszystkich par, organizacja celu z danych celu, test end-to-end odmowy (wdrożone, [ADR-0025](../../../adr/nexus-mail/0025-panel-administratora-rbac.md)) |
 
 ---
 
 ## 3. Konta i tokeny (Nexus Home, OIDC)
 
-Konta, hasła, drugi składnik i passkeys należą do Nexus Home ([ADR-0031](../adr/0031-konta-nexus-home.md)); Nexus Mail jest klientem OIDC i wystawia krótki token serwera poczty.
+Konta, hasła, drugi składnik i passkeys należą do Nexus Home ([ADR-0031](../../../adr/nexus-mail/0031-konta-nexus-home.md)); Nexus Mail jest klientem OIDC i wystawia krótki token serwera poczty.
 
 | | Zagrożenie | Kontrola |
 |---|---|---|
 | S | przejęcie konta | logowanie przez Home (zakres Home: hasło i drugi składnik); token Home sprawdzany (wystawca, odbiorca, zakres, klient) przy każdym żądaniu (wdrożone) |
-| T | podmiana tokenu | token poczty ES256 z JWKS, krótki czas życia 5 minut, unieważnienie przez wylogowanie zwrotne (wdrożone, [ADR-0040](../adr/0040-wylogowanie-z-nexus-home.md)) |
-| R | brak śladu logowań | dziennik niepowodzeń i blokad serwera poczty (wdrożone, [ADR-0093](../adr/0093-dziennik-bezpieczenstwa-serwera-poczty.md)); ślad logowań kont w Home |
-| I | tokeny o zbyt szerokim zasięgu | odbiorca `nexus-mail` i zakres `nexus.mail`; token usługowy webmaila dla stron rezerwacji otwiera tylko jedną trasę (wdrożone, [ADR-0076](../adr/0076-poswiadczenie-stron-rezerwacji.md)) |
-| D | zgadywanie i zalew żądań | limity 429 po osobie i po adresie klienta (wdrożone, [ADR-0081](../adr/0081-limity-tempa-zadan-i-adres-klienta.md)); captcha przy rejestracji jest w Nexus Home, a Mail nie ma samoobsługowego zakładania skrzynek ([ADR-0104](../adr/0104-wycofanie-captchy-i-samoobslugi-skrzynek.md)); poczta bez limitów planu, zostają zabezpieczenia API i protokołu ([ADR-0101](../adr/0101-poczta-bez-limitow-planu.md)) |
-| E | zakresy administracyjne dla zwykłych kont | trasy administracyjne tylko z tokenem usługi; portal z macierzą RBAC (wdrożone, [ADR-0025](../adr/0025-panel-administratora-rbac.md)) |
-| E | podszycie się pod Nexus Home na trasach usługowych | token i sekret w plikach (`HOME_SERVICE_TOKENS`, `HOME_EVENT_SECRETS`), porównanie odporne na czas, trasy tylko po pętli zwrotnej, osobny licznik błędnych prób (wdrożone, [ADR-0100](../adr/0100-skrzynka-osobista-zaklada-home.md)) |
+| T | podmiana tokenu | token poczty ES256 z JWKS, krótki czas życia 5 minut, unieważnienie przez wylogowanie zwrotne (wdrożone, [ADR-0040](../../../adr/nexus-mail/0040-wylogowanie-z-nexus-home.md)) |
+| R | brak śladu logowań | dziennik niepowodzeń i blokad serwera poczty (wdrożone, [ADR-0093](../../../adr/nexus-mail/0093-dziennik-bezpieczenstwa-serwera-poczty.md)); ślad logowań kont w Home |
+| I | tokeny o zbyt szerokim zasięgu | odbiorca `nexus-mail` i zakres `nexus.mail`; token usługowy webmaila dla stron rezerwacji otwiera tylko jedną trasę (wdrożone, [ADR-0076](../../../adr/nexus-mail/0076-poswiadczenie-stron-rezerwacji.md)) |
+| D | zgadywanie i zalew żądań | limity 429 po osobie i po adresie klienta (wdrożone, [ADR-0081](../../../adr/nexus-mail/0081-limity-tempa-zadan-i-adres-klienta.md)); captcha przy rejestracji jest w Nexus Home, a Mail nie ma samoobsługowego zakładania skrzynek ([ADR-0104](../../../adr/nexus-mail/0104-wycofanie-captchy-i-samoobslugi-skrzynek.md)); poczta bez limitów planu, zostają zabezpieczenia API i protokołu ([ADR-0101](../../../adr/nexus-mail/0101-poczta-bez-limitow-planu.md)) |
+| E | zakresy administracyjne dla zwykłych kont | trasy administracyjne tylko z tokenem usługi; portal z macierzą RBAC (wdrożone, [ADR-0025](../../../adr/nexus-mail/0025-panel-administratora-rbac.md)) |
+| E | podszycie się pod Nexus Home na trasach usługowych | token i sekret w plikach (`HOME_SERVICE_TOKENS`, `HOME_EVENT_SECRETS`), porównanie odporne na czas, trasy tylko po pętli zwrotnej, osobny licznik błędnych prób (wdrożone, [ADR-0100](../../../adr/nexus-mail/0100-skrzynka-osobista-zaklada-home.md)) |
 
 ---
 
@@ -94,7 +94,7 @@ Konta, hasła, drugi składnik i passkeys należą do Nexus Home ([ADR-0031](../
 
 | | Zagrożenie | Kontrola |
 |---|---|---|
-| T | prompt injection w poczcie | treść jako dane w ogranicznikach z losowym znacznikiem, zamknięty schemat akcji, akcje po potwierdzeniu, korpus prób w testach, test end-to-end (wdrożone, [ADR-0073](../adr/0073-asystent-wylacznie-przez-asystenta-nexusa.md)) |
+| T | prompt injection w poczcie | treść jako dane w ogranicznikach z losowym znacznikiem, zamknięty schemat akcji, akcje po potwierdzeniu, korpus prób w testach, test end-to-end (wdrożone, [ADR-0073](../../../adr/nexus-mail/0073-asystent-wylacznie-przez-asystenta-nexusa.md)) |
 | I | wyciek poczty do asystenta | tylko na jawne żądanie, rozmowa bez zapisu w asystencie Nexusa, treść jako dane (wdrożone) |
 | I | treść w logach | logi zawierają tylko rozmiary i wynik (wdrożone, sprawdzone w teście end-to-end) |
 | D | przeciążenie | limit na użytkownika, limit wejścia i wyjścia (wdrożone) |
@@ -106,7 +106,7 @@ Konta, hasła, drugi składnik i passkeys należą do Nexus Home ([ADR-0031](../
 | | Zagrożenie | Kontrola |
 |---|---|---|
 | T | przejęty pakiet npm | `minimumReleaseAge` 1 dzień, `blockExoticSubdeps`, `trustPolicy: no-downgrade` z przeglądanymi wyjątkami, lockfile z sumami (wdrożone) |
-| T | podmieniony obraz kontenera | obrazy przypięte do skrótu `@sha256` (wdrożone, [ADR-0092](../adr/0092-haslo-valkey-i-obrazy-po-skrocie.md)); skany obrazów w kontroli wydań za przełącznikiem (wdrożone, [ADR-0095](../adr/0095-skany-w-kontroli-wydan.md)); nie ma CI ([ADR-0038](../adr/0038-kontrola-lokalna-zamiast-ci.md)) |
+| T | podmieniony obraz kontenera | obrazy przypięte do skrótu `@sha256` (wdrożone, [ADR-0092](../../../adr/nexus-mail/0092-haslo-valkey-i-obrazy-po-skrocie.md)); skany obrazów w kontroli wydań za przełącznikiem (wdrożone, [ADR-0095](../../../adr/nexus-mail/0095-skany-w-kontroli-wydan.md)); nie ma CI ([ADR-0038](../../../adr/nexus-mail/0038-kontrola-lokalna-zamiast-ci.md)) |
 | I | sekrety w historii | gitleaks w historii, `.gitleaksignore` z przeglądem (wdrożone); czyszczenie `.next/` z historii przed publikacją (planowane) |
 
 ---
@@ -115,8 +115,8 @@ Konta, hasła, drugi składnik i passkeys należą do Nexus Home ([ADR-0031](../
 
 | Ryzyko | Stan |
 |---|---|
-| Dysk serwera nie jest szyfrowany | ryzyko przyjęte: decyzja właściciela; poczta jest szyfrowana kluczem osoby na jej życzenie ([ADR-0082](../adr/0082-szyfrowanie-poczty-na-zyczenie-osoby.md)) |
-| Brak kopii zapasowych | ryzyko przyjęte: decyzja właściciela ([ADR-0034](../adr/0034-bez-helm-terraform-i-kopii.md)) |
+| Dysk serwera nie jest szyfrowany | ryzyko przyjęte: decyzja właściciela; poczta jest szyfrowana kluczem osoby na jej życzenie ([ADR-0082](../../../adr/nexus-mail/0082-szyfrowanie-poczty-na-zyczenie-osoby.md)) |
+| Brak kopii zapasowych | ryzyko przyjęte: decyzja właściciela ([ADR-0034](../../../adr/nexus-mail/0034-bez-helm-terraform-i-kopii.md)) |
 | Szyfrowanie wiadomości OpenPGP i S/MIME w klientach | planowane |
 | Limity na brzegu (Caddy) i zapora aplikacyjna | planowane |
 

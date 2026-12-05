@@ -18,7 +18,7 @@ from nexus.tools import registry
 
 TRESC_WYJATKU = (
     "SELECT saldo FROM platnosci_kredyty; "
-    "host=/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/data/run"
+    "host=/opt/test-project/environments/production/nexus/data/run"
 )
 
 

@@ -32,7 +32,7 @@ robi to samo w kontroli wydań.
 Wiadomości nie wychodzą poza serwer. Wolne porty dobrać przed startem (`ss -ltn`).
 
 ```
-/danaco-nexus/danaco-programs/bin/mailpit --smtp 127.0.0.1:18025 --listen 127.0.0.1:18026 --database "$TMPDIR/mailpit-proba.db" &
+$NEXUS_PROGRAMS_DIR/bin/mailpit --smtp 127.0.0.1:18025 --listen 127.0.0.1:18026 --database "$TMPDIR/mailpit-proba.db" &
 $PY narzedzia/poczta/wysylka_probna.py --do proba@danaco-nexus.test --port 18025
 curl -s http://127.0.0.1:18026/api/v1/messages | jq '.total'                 # oczekiwane: 3
 curl -s http://127.0.0.1:18026/api/v1/message/<ID>/html-check | jq '.Total'  # zgodność z klientami poczty
@@ -49,7 +49,7 @@ w konfiguracji stagingu. Wysyłka drogą production — kontem systemowym z konf
 testową właściciela (zewnętrzną: Gmail albo Outlook):
 
 ```
-sudo -u danaco-nexus bash -c 'set -a; . /etc/danaco/secrets/danaco-nexus-1.0/nexus/staging/nexus.env; \
+sudo -u danaco-nexus bash -c 'set -a; . $NEXUS_SECRETS_DIR/nexus/staging/nexus.env; \
   exec <venv stagingu>/bin/python narzedzia/poczta/wysylka_probna.py --do <skrzynka testowa> --przez-portal'
 ```
 

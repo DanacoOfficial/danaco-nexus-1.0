@@ -41,8 +41,8 @@ case "$ETAP" in
     ;;
 esac
 
-PROJEKT_DIR="${NEXUS_HOME_PROJEKT_DIR:-/danaco-nexus/danaco-projects/danaco-nexus-1.0}"
-KORZEN_SEKRETOW="${NEXUS_HOME_KORZEN_SEKRETOW:-/etc/danaco/secrets/danaco-nexus-1.0}"
+PROJEKT_DIR="${NEXUS_HOME_PROJEKT_DIR:-${NEXUS_PROJECT_DIR:?ustaw NEXUS_PROJECT_DIR}}"
+KORZEN_SEKRETOW="${NEXUS_HOME_KORZEN_SEKRETOW:-${NEXUS_SECRETS_DIR:?ustaw NEXUS_SECRETS_DIR}}"
 APLIKACJA="${NEXUS_HOME_APLIKACJA:-}"
 WERSJA=""
 while [ $# -gt 0 ]; do

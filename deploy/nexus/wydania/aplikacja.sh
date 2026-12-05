@@ -3,10 +3,10 @@
 # https://github.com/DanacoOfficial | support@danaco-group.pl
 # shellcheck shell=bash disable=SC2153
 # Haki wydań aplikacji Nexus dla wspólnych skryptów repozytorium głównego
-# (repozytorium/wydania, konfiguracja wydania/nexus.conf, opis haków w wydania/README.md).
+# (repozytorium/wydania, konfiguracja deploy/server-release/nexus.conf, opis haków w wydania/README.md).
 #
-# Plik tylko definiuje funkcje: wczytują go zbuduj.sh i kopia-budowy.sh z drzewa budowy oraz
-# wypchnij.sh, cofnij.sh i dym.sh z wersji, na której działają. Zmienne i funkcje wspólnych
+# Plik tylko definiuje funkcje: wczytują go build.sh i build-copy.sh z drzewa budowy oraz
+# promote.sh, rollback.sh i smoke-test.sh z wersji, na której działają. Zmienne i funkcje wspólnych
 # skryptów: KORZEN_KODU (drzewo budowy), KATALOG_APLIKACJI, WERSJE, BIEZACA, KATALOG_BLOKAD,
 # ZNACZNIK, DZIENNIK, BEZ_KONTROLI, TYMCZASOWE, SPRZATANIE, ETAP, powiedz, mow.
 # Kroki budowy opisuje tabela „Kroki budowy” w deploy/wydania/README.md.
@@ -64,7 +64,7 @@ odcisk_aplikacji() {
     -print0 2>/dev/null | sort -z | xargs -0 cat 2>/dev/null | cksum
 }
 
-# Zatrzymanie testów klientów w tle przy przerwaniu budowy (pułapka EXIT zbuduj.sh, SPRZATANIE).
+# Zatrzymanie testów klientów w tle przy przerwaniu budowy (pułapka EXIT build.sh, SPRZATANIE).
 # Najpierw rodzic: gdyby zginęło samo dziecko, podpowłoka poszłaby do następnego polecenia
 # i trzymałaby dalej blokadę kontroli; potomków zbieramy przed zabiciem rodzica.
 zakoncz_drzewo() {
@@ -81,12 +81,12 @@ zakoncz_testy_klientow() {
 }
 
 # Kontrola i budowa: od kontroli zależności interfejsu po klientów natywnych. Rodzaj kontroli
-# (RODZAJ_KONTROLI): na produkcję wypchnij.sh przyjmuje tylko „pelna” — pełny przebieg wszystkich
+# (RODZAJ_KONTROLI): na produkcję promote.sh przyjmuje tylko „pelna” — pełny przebieg wszystkich
 # testów na serwerze (NEXUS_KONTROLA_PELNA=1), nie wybór testów zmienionych.
 # shellcheck disable=SC2034
 zbuduj_aplikacji() {
   PYTHON="$KORZEN_KODU/.venv/bin/python"
-  UV="${UV:-/danaco-nexus/danaco-programs/bin/uv}"
+  UV="${UV:-${NEXUS_PROGRAMS_DIR:?ustaw NEXUS_PROGRAMS_DIR}/bin/uv}"
   # Pełny przebieg testów mieści się w kilku minutach (równolegle 3 min, sekwencyjnie 4–14 min zależnie
   # od obciążenia serwera); powyżej limitu to zakleszczenie albo przeciążenie.
   LIMIT_PYTEST_S="${LIMIT_PYTEST_S:-900}"
@@ -99,7 +99,7 @@ zbuduj_aplikacji() {
   # Bez tego kroku interfejs budował się z tego, co akurat leżało w drzewie.
   # W drzewie wspólnym kontrola nie robi `npm ci` sama: usunęłoby node_modules pracującym obok
   # sesjom i kopiom /verify. Rozjazd przerywa budowę z poleceniem naprawy; kopia do budowy
-  # (kopia-budowy.sh) ma własne node_modules z `npm ci`.
+  # (build-copy.sh) ma własne node_modules z `npm ci`.
   node "$KORZEN_KODU/narzedzia/kontrola/dryf-node-modules.mjs" frontend 2>&1 | tee -a "$DZIENNIK" >&2
 
   if [ "$BEZ_KONTROLI" != "--bez-kontroli" ]; then
@@ -131,7 +131,7 @@ zbuduj_aplikacji() {
     # przypięta wersja nie aktualizuje się sama, więc bez tego kroku dziura zostałaby na stałe.
     # Aktualizacja zależności: `uv lock --upgrade-package <pakiet>` w osobnym commicie.
     (cd backend && "$UV" lock --check) >>"$DZIENNIK" 2>&1
-    OSV="$(command -v osv-scanner || echo /danaco-nexus/danaco-programs/security/osv-scanner)"
+    OSV="$(command -v osv-scanner || echo ${NEXUS_PROGRAMS_DIR:?ustaw NEXUS_PROGRAMS_DIR}/security/osv-scanner)"
     if [ -x "$OSV" ]; then
       # Blokady Pythona i npm (interfejs, pulpit, rozszerzenie, Android). Wyjątek dla podatności bez
       # wersji naprawionej stoi w osv-scanner.toml obok blokady, z terminem i powodem.
@@ -165,7 +165,7 @@ zbuduj_aplikacji() {
     powiedz "--- shellcheck ---"
     # Wszystkie śledzone *.sh i skrypty bez rozszerzenia instalowane jako polecenia serwera.
     # Kontrola wydania na serwerze jest jedynym sprawdzeniem przed wydaniem — GitHub nie uruchamia testów.
-    SHELLCHECK="$(command -v shellcheck || echo /danaco-nexus/danaco-programs/code/narzedzia/shellcheck/shellcheck)"
+    SHELLCHECK="$(command -v shellcheck || echo ${NEXUS_PROGRAMS_DIR:?ustaw NEXUS_PROGRAMS_DIR}/code/narzedzia/shellcheck/shellcheck)"
     if [ -x "$SHELLCHECK" ] && git rev-parse --git-dir >/dev/null 2>&1; then
       git ls-files -z '*.sh' | xargs -0 -r -P 8 -n 40 "$SHELLCHECK" -x >>"$DZIENNIK" 2>&1
       "$SHELLCHECK" -x deploy/poczta/danaco-mail-cert deploy/poczta/danaco-poczta-sondy >>"$DZIENNIK" 2>&1
@@ -178,7 +178,7 @@ zbuduj_aplikacji() {
     # backend/vulture_wyjatki.py; próg 80 zgłasza nieużywane importy, zmienne i kod nieosiągalny.
     # vulture nie jest zależnością projektu, tylko programem serwera — bez niego krok mówi
     # o pominięciu, jak skan sekretów. Kod 3 (znaleziony martwy kod) przerywa kontrolę.
-    VULTURE="$(command -v vulture || echo /danaco-nexus/danaco-programs/bin/vulture)"
+    VULTURE="$(command -v vulture || echo ${NEXUS_PROGRAMS_DIR:?ustaw NEXUS_PROGRAMS_DIR}/bin/vulture)"
     if [ -x "$VULTURE" ]; then
       (cd backend && "$VULTURE" nexus vulture_wyjatki.py --min-confidence 80) >>"$DZIENNIK" 2>&1
     else
@@ -367,7 +367,7 @@ print(f'{len(dziedziny())} dziedzin, {liczba_programow()} programów, instrukcja
   (cd frontend && npm run build) >>"$DZIENNIK" 2>&1
 
   # Wynik sprawdzenia języka witryny (R3-G1-w4): zapisuje go plik WYDANIE-JEZYK wersji (niżej), a
-  # `wypchnij.sh produkcja` odmawia wersji, w której język nie został sprawdzony. Stan początkowy to
+  # `promote.sh produkcja` odmawia wersji, w której język nie został sprawdzony. Stan początkowy to
   # „pominięty”: krok LanguageTool ustawia go na „sprawdzony” (kod 0) albo „niedostępny” (kod 2).
   JEZYK_STAN=pominiety
   JEZYK_POWOD="prerender nie biegł"
@@ -410,7 +410,7 @@ print(f'{len(dziedziny())} dziedzin, {liczba_programow()} programów, instrukcja
     # Kod 0 – czysto; 1 – błędy językowe na ekranie, kontrola staje; 2 – usługa niedostępna: ostrzeżenie
     # na ekranie i dalej (awaria pomocniczej usługi nie blokuje budowy), chyba że
     # NEXUS_WYDANIE_LANGUAGETOOL=wymagany. Tylko w kontroli (z --bez-kontroli pominięte). Wynik (także
-    # „niedostępny” i „pominięty”) trafia do WYDANIE-JEZYK, a `wypchnij.sh produkcja` takiej wersji odmawia.
+    # „niedostępny” i „pominięty”) trafia do WYDANIE-JEZYK, a `promote.sh produkcja` takiej wersji odmawia.
     if [ "$BEZ_KONTROLI" != "--bez-kontroli" ]; then
       powiedz "--- język witryny (LanguageTool) ---"
       if [ -f deploy/seo/languagetool_witryny.py ]; then
@@ -460,8 +460,8 @@ print(f'{len(dziedziny())} dziedzin, {liczba_programow()} programów, instrukcja
           git log --format=%B "$BAZA_ZMIAN..HEAD" | grep '^Zgoda-wlasciciela: strona-produktu$' >/dev/null; then
           ZGODA_STRONY=1
         fi
-        if (cd frontend && NODE_PATH="${NODE_PATH:-/danaco-nexus/danaco-programs/code/node/lib/node_modules}" \
-          PLAYWRIGHT_BROWSERS_PATH="${PLAYWRIGHT_BROWSERS_PATH_WZORCA:-/danaco-nexus/danaco-programs/web/playwright}" \
+        if (cd frontend && NODE_PATH="${NODE_PATH:-${NEXUS_PROGRAMS_DIR:?ustaw NEXUS_PROGRAMS_DIR}/code/node/lib/node_modules}" \
+          PLAYWRIGHT_BROWSERS_PATH="${PLAYWRIGHT_BROWSERS_PATH_WZORCA:-${NEXUS_PROGRAMS_DIR:?ustaw NEXUS_PROGRAMS_DIR}/web/playwright}" \
           node scripts/wzorzec-strony.mjs porownaj --dist dist) 2>&1 | tee -a "$DZIENNIK" >&2; then
           powiedz "wygląd strony produktu zgodny ze wzorcem"
         elif [ -n "$ZGODA_STRONY" ]; then
@@ -522,7 +522,7 @@ podpowiedz_zmian_aplikacji() {
 artefakt_aplikacji() {
   local WERSJA="$1"
   PYTHON="$KORZEN_KODU/.venv/bin/python"
-  UV="${UV:-/danaco-nexus/danaco-programs/bin/uv}"
+  UV="${UV:-${NEXUS_PROGRAMS_DIR:?ustaw NEXUS_PROGRAMS_DIR}/bin/uv}"
   # Paczki klientów z MANIFEST.json (commit, wersja, sumy) — źródło /pobierz przy
   # NEXUS_POBIERANIE_Z_WYDANIA=1 (backend/nexus/api/modules/pobieranie.py).
   if [ -n "$KLIENCI" ]; then
@@ -587,7 +587,7 @@ artefakt_aplikacji() {
   # właściwy kod strony to 1,4 MB. Nagrania są w każdym wydaniu identyczne, a kopiowane od
   # nowa urosły do 48 GB w jeden dzień. `--link-dest` zakłada twarde dowiązanie wszędzie
   # tam, gdzie plik jest taki sam jak w poprzednim wydaniu; zmieniony kopiuje się normalnie.
-  # Jest to bezpieczne: wydania są tylko do odczytu (serwuje je uvicorn), `sprzataj.sh`
+  # Jest to bezpieczne: wydania są tylko do odczytu (serwuje je uvicorn), `prune.sh`
   # usuwa całe katalogi — czyli odpina dowiązania — a kopia zapasowa obejmuje `frontend/public`
   # (źródło nagrań), nie `wydania`. Bez rsynca albo bez poprzedniego wydania kopiujemy po staremu.
   # Poprzednie wydanie szukamy w tym samym magazynie, do którego budujemy ($WERSJE).
@@ -729,7 +729,7 @@ sprawdz_jezyk() {
 # Migracja schematu bazy etapu kodem nowej wersji, zanim ta wersja obsłuży ruch. Procesy usług
 # schematu nie zmieniają (start na bazie ze starszą rewizją się nie udaje), więc to jedyny krok, który
 # go zmienia. Rewizje są wyłącznie dodające: wersja, która dotąd obsługuje etap, i wersja, do której
-# cofnie ją cofnij.sh, działają na nowszym schemacie. NEXUS_WYDANIE_MIGRACJA=0 pomija krok świadomie.
+# cofnie ją rollback.sh, działają na nowszym schemacie. NEXUS_WYDANIE_MIGRACJA=0 pomija krok świadomie.
 migruj_schemat() {
   local etap="$1" wersja="$WERSJE/$2"
   if [ "${NEXUS_WYDANIE_MIGRACJA:-1}" = 0 ]; then
@@ -768,7 +768,7 @@ sprawdz_jednostki_procesow() {
     systemctl cat "$jednostka" >/dev/null 2>&1 || brakujace+=("$jednostka")
   done
   if [ "${#brakujace[@]}" -gt 0 ]; then
-    mow "ODMOWA: w systemie nie ma jednostek procesów, których ta wersja wymaga: ${brakujace[*]}. Wyrenderuj je z szablonów platformy (platforma/jednostki/renderuj.py --wartosci platforma/kontrole/wartosci-ns341156.env), dodaj do danaco-config (danaco-server-config/systemd/nexus), wdróż danaco-config-deploy --wdroz --obszar systemd, potem systemctl daemon-reload, enable --now, i ponów promocję."
+    mow "ODMOWA: w systemie nie ma jednostek procesów, których ta wersja wymaga: ${brakujace[*]}. Wyrenderuj je z szablonów platformy (platforma/jednostki/renderuj.py --wartosci platforma/kontrole/wartosci-ns341156.env), dodaj do danaco-config (konfiguracja serwera/systemd/nexus), wdróż danaco-config-deploy --wdroz --obszar systemd, potem systemctl daemon-reload, enable --now, i ponów promocję."
     exit 1
   fi
   mow "jednostki procesów Nexusa są w systemie: ${wymagane[*]}"

@@ -1,4 +1,4 @@
-# sync/apps/api/test/integration — Testy integracyjne API
+# sync/services/nexus-one-sync/test/integration — Testy integracyjne API
 
 |               |                                                                                                                                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -41,7 +41,7 @@ Kontenery testowe znikają po przebiegu.
 
 ---
 
-_Koniec dokumentu. sync/apps/api/test/integration — Testy integracyjne API — Nawigacja, wersja 1.0, 2026-10-12._
+_Koniec dokumentu. sync/services/nexus-one-sync/test/integration — Testy integracyjne API — Nawigacja, wersja 1.0, 2026-10-12._
 
 ---
 

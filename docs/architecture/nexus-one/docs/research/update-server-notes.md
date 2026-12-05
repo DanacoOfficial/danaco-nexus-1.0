@@ -20,9 +20,9 @@
 | **Odbiorcy** | deweloper · administrator usług |
 | **Przeznaczenie** | Zapisuje ustalenia z kodu klienta aktualizacji Chromium: podpis odpowiedzi CUP, wybór klucza po stronie klienta i wymagania wobec serwera aktualizacji. |
 | **Zakres** | zasady podpisu CUP, klucz po stronie klienta, wymagania dla serwera |
-| **Poza zakresem** | implementacja serwera — [Serwer aktualizacji Nexus One](../../infrastruktura/update-server/README.md); decyzja — [Serwer aktualizacji](../adr/0029-update-server.md) |
+| **Poza zakresem** | implementacja serwera — [Serwer aktualizacji Nexus One](../../../../../services/nexus-one-update-server/README.md); decyzja — [Serwer aktualizacji](../../../../adr/nexus-one/0029-update-server.md) |
 | **Dokument nadrzędny** | [Badania kodu Chromium](README.md) |
-| **Dokumenty powiązane** | [Serwer aktualizacji](../adr/0029-update-server.md) · [Nexus Updater](../adr/0007-updater.md) · [Aktualizator i protokół Omaha](updater.md) · [Serwer aktualizacji Nexus One](../../infrastruktura/update-server/README.md) |
+| **Dokumenty powiązane** | [Serwer aktualizacji](../../../../adr/nexus-one/0029-update-server.md) · [Nexus Updater](../../../../adr/nexus-one/0007-updater.md) · [Aktualizator i protokół Omaha](updater.md) · [Serwer aktualizacji Nexus One](../../../../../services/nexus-one-update-server/README.md) |
 | **Źródła normatywne** | drzewo Chromium 157.0.8103.78 (`docs/updater/cup.md`, `docs/updater/protocol_4.md`, `components/client_update_protocol/cup.cc`, `components/update_client/request_sender.cc`; ścieżki sprawdzone 2026-11-15, opis mechanizmów z badania wersji 154.0.8037.57) |
 | **Zasada nadrzędna** | Klucz CUP zależy od serwera: odpowiedzi serwera Nexus podpisuje klucz Nexus, a sklep z rozszerzeniami i komponenty zachowują klucz upstreamu. |
 

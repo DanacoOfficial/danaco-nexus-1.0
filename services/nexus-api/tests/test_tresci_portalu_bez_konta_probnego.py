@@ -10,9 +10,10 @@ portalu trafiają na stronę z bazy, a nie z kodu interfejsu.
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
-KATALOG = Path(__file__).resolve().parents[2] / "dokumentacja" / "portal"
+from product_root import product_root
+
+KATALOG = product_root() / "dokumentacja" / "portal"
 ZAKAZANE = (
     re.compile(r"wej(ście|scie)\s+bez\s+rejestracji", re.IGNORECASE),
     re.compile(r"wypróbuj\s+(nexusa\s+)?bez\s+rejestracji", re.IGNORECASE),

@@ -12,8 +12,8 @@ const required = (name) => {
   return value;
 };
 const ROOT = new URL('../../../../', import.meta.url).pathname;
-const SERVER = `${ROOT}serwer/apps/control-plane/dist`;
-const ADMIN = `${ROOT}administracja/apps/admin-api/dist`;
+const SERVER = `${ROOT}serwer/services/nexus-mail-control-plane/dist`;
+const ADMIN = `${ROOT}administracja/services/nexus-mail-admin-api/dist`;
 
 // Nest needs reflect-metadata before the first decorated class; it is a dependency of the services.
 const fromServer = createRequire(`${SERVER}/../package.json`);

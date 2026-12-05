@@ -1,4 +1,4 @@
-# system-projektowy/packages/styles — Style komponentów i ruchu
+# system-projektowy/packages/nexus-one-design-system-styles — Style komponentów i ruchu
 
 |               |                                                                                                                                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -32,11 +32,11 @@ Pakiety `@nexus/lit` i `@nexus/react` oraz portale i strony WebUI (plik `dist/ne
 
 ## Sprzątanie
 
-`dist/` odtwarza `pnpm -C packages/styles build`; usuwa się go przez kosz.
+`dist/` odtwarza `pnpm -C packages/nexus-one-design-system-styles build`; usuwa się go przez kosz.
 
 ---
 
-_Koniec dokumentu. system-projektowy/packages/styles — Style komponentów i ruchu — Nawigacja, wersja 1.0, 2026-10-12._
+_Koniec dokumentu. system-projektowy/packages/nexus-one-design-system-styles — Style komponentów i ruchu — Nawigacja, wersja 1.0, 2026-10-12._
 
 ---
 

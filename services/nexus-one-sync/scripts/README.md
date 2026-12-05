@@ -1,4 +1,4 @@
-# sync/apps/api/scripts — Skrypty pomocnicze API
+# sync/services/nexus-one-sync/scripts — Skrypty pomocnicze API
 
 |               |                                                                                                                                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -13,11 +13,11 @@
 
 ## Cel
 
-Skrypt `sync-proto.sh` odtwarza katalog `proto/chromium` z drzewa Chromium (kopia `components/sync/protocol/*.proto`, plik `REVISION`) i generuje klasy TypeScript poleceniem `pnpm -C apps/api proto`.
+Skrypt `sync-proto.sh` odtwarza katalog `proto/chromium` z drzewa Chromium (kopia `components/sync/protocol/*.proto`, plik `REVISION`) i generuje klasy TypeScript poleceniem `pnpm -C services/nexus-one-sync proto`.
 
 ## Kto korzysta
 
-Dewelopersi serwera Sync przy podnoszeniu wersji Chromium ([Procedura aktualizacji Chromium](../../../../docs/adr/0058-chromium-update-procedure.md)).
+Dewelopersi serwera Sync przy podnoszeniu wersji Chromium ([Procedura aktualizacji Chromium](../../../docs/adr/nexus-one/0058-chromium-update-procedure.md)).
 
 ## Wykaz
 
@@ -32,7 +32,7 @@ Skrypt nie zostawia plików tymczasowych.
 
 ---
 
-_Koniec dokumentu. sync/apps/api/scripts — Skrypty pomocnicze API — Nawigacja, wersja 1.0, 2026-10-12._
+_Koniec dokumentu. sync/services/nexus-one-sync/scripts — Skrypty pomocnicze API — Nawigacja, wersja 1.0, 2026-10-12._
 
 ---
 

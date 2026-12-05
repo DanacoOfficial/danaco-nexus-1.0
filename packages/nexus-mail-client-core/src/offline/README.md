@@ -9,7 +9,7 @@ Kopia lokalna poczty w aplikacjach natywnych: odczyt listy i wiadomości z kopii
 
 ## Kto korzysta
 
-Aplikacje desktop (`apps/desktop/src/data`) i mobile (`apps/mobile/src/data`); programiści i agenci Nexus Mail.
+Aplikacje desktop (`apps/nexus-mail-desktop/src/data`) i mobile (`apps/nexus-mail-mobile/src/data`); programiści i agenci Nexus Mail.
 
 ## Wykaz
 

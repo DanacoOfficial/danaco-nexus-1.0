@@ -12,7 +12,7 @@
 | **Data** | 2026-10-12 |
 
 ## Cel
-Nazwa produktu „Nexus One” (`BRANDING`), znak produktu w SVG i PNG oraz ikony systemowe (Linux, macOS, Windows). Pliki generuje `@nexus/brand` ([Marka](../../../../../../system-projektowy/docs/design-system/brand.md)).
+Nazwa produktu „Nexus One” (`BRANDING`), znak produktu w SVG i PNG oraz ikony systemowe (Linux, macOS, Windows). Pliki generuje `@nexus/brand` ([Marka](../../../../../../../docs/architecture/nexus-one/design-system/design-system/brand.md)).
 
 ## Kto korzysta
 Budowa przeglądarki i pakowanie.

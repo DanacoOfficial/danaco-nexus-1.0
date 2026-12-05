@@ -71,6 +71,7 @@ from nexus.events import EventBus
 from nexus.home.rozliczenie import konto_rozliczeniowe
 from nexus.logging_setup import ustaw_kontekst
 from nexus.platnosci import kredyty, pulapy
+from nexus.repo_layout import CODE_ROOT
 from nexus.storage import FileStorage, create_storage
 from nexus.zdarzenia_sse import sprawdz_typ_zdarzenia
 
@@ -483,7 +484,7 @@ def katalog_konfiguracji_cli(settings: Settings) -> Path:
     """Katalog ``deploy/claude`` wydania, z którego działa proces (albo ``NEXUS_CLAUDE_KONFIGURACJA_DIR``)."""
     if settings.claude_konfiguracja_dir is not None:
         return settings.claude_konfiguracja_dir
-    return Path(nexus_pakiet.__file__).resolve().parents[2] / "deploy" / "claude"
+    return CODE_ROOT / "deploy" / "nexus" / "claude"
 
 
 def profil_konfiguracji(options: RunOptions) -> str:
@@ -561,8 +562,8 @@ def instrukcja_przebiegu(settings: Settings, options: RunOptions) -> InstrukcjaP
 
     Nad ``__SYSTEM_PROMPT_DYNAMIC_BOUNDARY__`` stoi wszystko, co jest takie samo w każdej
     rozmowie instalacji (cache wspólny dla rozmów konta Claude): rdzeń instrukcji Nexusa,
-    trwałe zasady serwera dla Nexusa razem z instrukcją właściciela (``/etc/danaco/zasady/nexus.md``
-    = sekcje ``nexus`` z ``serwer.md`` + ``CLAUDE-nexus.md``) i katalog materiałów. Programów
+    trwałe zasady serwera dla Nexusa razem z instrukcją właściciela (plik ``nexus.md`` w katalogu zasad
+    serwera = sekcje ``nexus`` z ``serwer.md`` + ``CLAUDE-nexus.md``) i katalog materiałów. Programów
     serwera tu nie ma: dziedziny niesie instrukcja serwera narzędzi (``programy_serwera``).
     Pod granicą — część zmienna (okno przeglądarki); fragment trybu dokleja CLI na końcu
     (``--append-system-prompt-file``). Podagenci dostają zasady i katalog materiałów
@@ -870,7 +871,7 @@ def cli_w_piaskownicy(
     """
     profil = settings.claude_profile_dir.resolve()
     if command and command[0] == settings.claude_bin:
-        # Dowiązanie (np. /danaco-nexus/danaco-services/claude-code/bin/claude-uslugi) prowadzi do
+        # Dowiązanie (np. ``<usługi>/claude-code/bin/claude-uslugi``) prowadzi do
         # katalogu wersji, a do piaskownicy wchodzi tylko ten katalog (katalog_cli) — w środku CLI startuje
         # spod ścieżki docelowej; inaczej polecenie kończy się kodem 127 (próba 2026-10-02).
         command = [str(sciezka_cli(settings)), *command[1:]]

@@ -24,12 +24,12 @@ def test_adres_bazy_procesu_dokleja_identyfikator_procesu() -> None:
 
 def test_adres_bazy_procesu_zachowuje_gniazdo_i_port() -> None:
     adres, nazwa = adres_bazy_procesu(
-        "postgresql+asyncpg://danaco-nexus@/nexus_test?host=/run/danaco-nexus-sockets/nexus-1.0&port=5433",
+        "postgresql+asyncpg://danaco-nexus@/nexus_test?host=/run/opt/test-sockets/nexus-1.0&port=5433",
         "gw0",
     )
     url = make_url(adres)
     assert nazwa == url.database == "nexus_test_gw0"
-    assert dict(url.query) == {"host": "/run/danaco-nexus-sockets/nexus-1.0", "port": "5433"}
+    assert dict(url.query) == {"host": "/run/opt/test-sockets/nexus-1.0", "port": "5433"}
     assert url.username == "danaco-nexus" and url.drivername == "postgresql+asyncpg"
 
 

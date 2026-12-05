@@ -20,10 +20,10 @@
 | **Odbiorcy** | deweloper zasobów znaku, projektant marki, deweloper aplikacji pobierających zasoby znaku |
 | **Przeznaczenie** | Opisuje zawartość pakietu znaku i generatora zasobów oraz polecenia, aby deweloper zbudował zasoby wskazanego kierunku i dodał nowy kierunek. |
 | **Zakres** | stan wyboru znaku, wykaz plików pakietu, polecenia generatora, pobieranie zasobów przez aplikacje, dodanie lub zmiana kierunku, sprzątanie |
-| **Poza zakresem** | reguły użycia znaku ([Księga znaku](../../../dokumentacja/system-projektowy/ksiega-znaku.md)), ocena kierunków ([Kierunki znaku](../../../dokumentacja/system-projektowy/znak-kierunki.md)), komponent `Logo` ([Pakiet design-system](../design-system/README.md)) |
+| **Poza zakresem** | reguły użycia znaku ([Księga znaku](../../docs/architecture/nexus-mail/system-projektowy/ksiega-znaku.md)), ocena kierunków ([Kierunki znaku](../../docs/architecture/nexus-mail/system-projektowy/znak-kierunki.md)), komponent `Logo` ([Pakiet design-system](../nexus-mail-design-system/README.md)) |
 | **Dokument nadrzędny** | [Pakiety klienckie](../README.md) |
-| **Dokumenty powiązane** | [Wykaz zasobów marki](dokumentacja/zasoby.md) · [Pięć kierunków do wyboru](dokumentacja/kierunki-2026-10/README.md) · [Cztery pomysły w gramatyce rodziny](dokumentacja/kierunki-2026-10-m3/README.md) · [Kierunki znaku](../../../dokumentacja/system-projektowy/znak-kierunki.md) · [Księga znaku](../../../dokumentacja/system-projektowy/ksiega-znaku.md) · [Pakiet design-system](../design-system/README.md) |
-| **Źródła normatywne** | `aplikacja/packages/brand/directions/` · `aplikacja/packages/brand/scripts/` · [Logotyp Nexus Mail](../../../dokumentacja/adr/0013-logo.md) · [Wybór znaku Nexus Mail](../../../dokumentacja/adr/0089-znak-nexus-mail-wybor.md) |
+| **Dokumenty powiązane** | [Wykaz zasobów marki](dokumentacja/zasoby.md) · [Pięć kierunków do wyboru](dokumentacja/kierunki-2026-10/README.md) · [Cztery pomysły w gramatyce rodziny](dokumentacja/kierunki-2026-10-m3/README.md) · [Kierunki znaku](../../docs/architecture/nexus-mail/system-projektowy/znak-kierunki.md) · [Księga znaku](../../docs/architecture/nexus-mail/system-projektowy/ksiega-znaku.md) · [Pakiet design-system](../nexus-mail-design-system/README.md) |
+| **Źródła normatywne** | `aplikacja/packages/nexus-mail-brand/directions/` · `aplikacja/packages/nexus-mail-brand/scripts/` · [Logotyp Nexus Mail](../../docs/adr/nexus-mail/0013-logo.md) · [Wybór znaku Nexus Mail](../../docs/adr/nexus-mail/0089-znak-nexus-mail-wybor.md) |
 | **Zasada nadrzędna** | Znak wybrał właściciel (12.10.2026); w użyciu jest wyłącznie kierunek `wysylka-glebia`, a zmiana znaku wymaga nowej decyzji właściciela. |
 
 ## Spis treści
@@ -42,10 +42,10 @@
 
 Znak Nexus Mail i generator zasobów. **Znak jest zatwierdzony**: właściciel wybrał 12.10.2026 kierunek
 „Wysyłka” w palecie „Głębia” (`directions/wysylka-glebia.json`, status „zatwierdzony”, aktywny w
-`directions/aktywny.txt`; decyzja: [Wybór znaku Nexus Mail](../../../dokumentacja/adr/0089-znak-nexus-mail-wybor.md)).
+`directions/aktywny.txt`; decyzja: [Wybór znaku Nexus Mail](../../docs/adr/nexus-mail/0089-znak-nexus-mail-wybor.md)).
 Poprzedni znak (dwa łuki jako m na gradiencie Aurora,
-[decyzja o logotypie](../../../dokumentacja/adr/0013-logo.md)) powstał decyzją agenta bez zgody
-właściciela i jest zastąpiony. Zasady użycia: [Księga znaku](../../../dokumentacja/system-projektowy/ksiega-znaku.md);
+[decyzja o logotypie](../../docs/adr/nexus-mail/0013-logo.md)) powstał decyzją agenta bez zgody
+właściciela i jest zastąpiony. Zasady użycia: [Księga znaku](../../docs/architecture/nexus-mail/system-projektowy/ksiega-znaku.md);
 plansze księgi i portfolio: `dokumentacja/marka/` w korzeniu repozytorium.
 
 Kierunki z wcześniejszych rund zostają jako historia wyboru (status „odrzucony przez właściciela”):
@@ -93,7 +93,7 @@ Wymagane: `python3` i `rsvg-convert` (librsvg).
 
 ```bash
 pnpm --filter @nexus-mail/brand build                      # dist/<aktywny>/
-python3 packages/brand/scripts/build-assets.py --direction adres --out /tmp/adres   # próba innego kierunku
+python3 packages/nexus-mail-brand/scripts/build-assets.py --direction adres --out /tmp/adres   # próba innego kierunku
 pnpm --filter @nexus-mail/brand build:directions           # plansze do dokumentacja/kierunki-2026-10
 ```
 
@@ -106,7 +106,7 @@ skryptem:
 | mobile | `scripts/sync-brand.mjs` |
 | Account Center i panel administratora | `pnpm sync-brand`, który uruchamia `scripts/sync-web.mjs` przed `dev` i `build` |
 
-Wszystkie skrypty przyjmują tylko kierunek o statusie `zatwierdzony` ([W aplikacjach tylko zatwierdzony kierunek znaku](../../../dokumentacja/adr/0130-tylko-zatwierdzony-kierunek-znaku.md)),
+Wszystkie skrypty przyjmują tylko kierunek o statusie `zatwierdzony` ([W aplikacjach tylko zatwierdzony kierunek znaku](../../docs/adr/nexus-mail/0130-tylko-zatwierdzony-kierunek-znaku.md)),
 a pobrane pliki nie są w git. W użyciu jest kierunek `wysylka-glebia`.
 
 Komplet zasobów zatwierdzonego kierunku leży w git w `zasoby/wysylka-glebia/` (kopia wyjścia

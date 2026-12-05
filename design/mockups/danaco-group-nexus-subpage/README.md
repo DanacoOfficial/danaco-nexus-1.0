@@ -27,7 +27,7 @@ Przebudowa po zmianie treści: `python3 _zrodla/zloz.py`.
 
 - www.danaco-group.pl obsługuje nginx na **danaco-web** (`/etc/nginx/sites-available/danaco-group`),
   który tylko przekazuje ruch tunelem do `http://10.66.0.1:8093` — statyka leży na hoście
-  **danaco-system** (10.66.0.1). Do tego hosta nie ma dostępu z tego serwera ani z danaco-server,
+  **danaco-system** (10.66.0.1). Do tego hosta nie ma dostępu z serwera, na którym działa Nexus,
   więc kodu źródłowego serwisu nie oglądałem.
 - Wygląd odtworzony z żywej strony: pobrane `index.html`, `obszary.html`, `kontakt.html`,
   `danaco-console.html`, `assets/css/styles.css?v=20260602f` (Web Design Kit 4.3), `assets/js/main.js`,
@@ -91,7 +91,7 @@ strona główna produkcji w motywie jasnym na 1440 (hero nie przełącza motywu 
   błąd ma żywa `danaco-console.html`. Błąd żywego serwisu z nawiasami `[]` w adresie Fontshare
   poprawiony tu przez zakodowanie (`f%5B%5D=`).
 - **Przewijanie w poziomie na 390 px**: brak (`scrollWidth = clientWidth = 390`; także 1440).
-- **axe** (`/danaco-nexus/danaco-programs/bin/axe`, WCAG 2.0–2.2 A/AA, lokalny podgląd): 0 naruszeń.
+- **axe** (`$NEXUS_PROGRAMS_DIR/bin/axe`, WCAG 2.0–2.2 A/AA, lokalny podgląd): 0 naruszeń.
   Dodatkowo axe-core wstrzyknięty po przewinięciu całej strony (odsłonięte sekcje `.reveal`, tagi
   WCAG + best-practice): na 1440 tylko `heading-order` (stopka), na 390 dodatkowo `color-contrast`
   przełącznika „EN” w nagłówku — oba występują identycznie na żywej `danaco-console.html`.

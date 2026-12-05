@@ -1,5 +1,5 @@
 {
-  "extends": "../../tsconfig.base.json",
+  "extends": "../../tools/workspace-config/nexus-one-design-system/tsconfig.base.json",
   "compilerOptions": {
     "rootDir": "src",
     "outDir": "dist/lib",

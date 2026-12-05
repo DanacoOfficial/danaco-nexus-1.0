@@ -22,7 +22,7 @@
 | **Przeznaczenie** | Ustala, że nowa karta jest własną stroną WebUI Nexus zamiast strony upstream zależnej od usług Google. |
 | **Zakres** | warianty strony nowej karty, decyzja, skutki dla łatek i testów |
 | **Poza zakresem** | układ strony — [Strona startowa z rozmową z Nexus i pasek narzędzi Nexus](0042-start-page-and-toolbar-design.md); wygląd — [Wzorzec wizualny stron WebUI](0053-webui-visual-pattern.md) |
-| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
 | **Dokumenty powiązane** | [Interfejs przeglądarki: rama w Views, strony w WebUI](0002-browser-ui-views-and-webui-lit.md) · [Brak kluczy Google API i usług Google](0010-no-google-services.md) · [Budowa stron WebUI i panel boczny](0026-webui-build-and-side-panel.md) · [Strona startowa z rozmową z Nexus i pasek narzędzi Nexus](0042-start-page-and-toolbar-design.md) |
 | **Źródła normatywne** | `przegladarka/webui/src/pages/newtab/` · `przegladarka/patches/045-pages.patch` · `przegladarka/browser/ui/webui/nexus_panel_ui.cc` |
 | **Zasada nadrzędna** | Adres `chrome://newtab` otwiera stronę Nexus; strona nowej karty upstream nie jest używana. |

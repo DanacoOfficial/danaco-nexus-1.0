@@ -20,9 +20,9 @@
 | **Odbiorcy** | deweloper · zespoły Nexus Home i Nexus Mail |
 | **Przeznaczenie** | Opisuje trasy usługowe Nexus Mail, którymi Nexus Home zakłada i usuwa skrzynkę osobistą konta, oraz stan obecny zarządzania skrzynkami na Stalwarcie |
 | **Zakres** | `POST /v1/service/accounts/{sub}/mailbox`, `DELETE /v1/service/accounts/{sub}`, `GET /v1/service/addresses/{nazwa}`; sesja i wywołania JMAP na Stalwarcie; porównanie reguł Nexusa i Nexus Mail; znane rozbieżności |
-| **Poza zakresem** | zdarzenia konta w pełnym brzmieniu — [Umowa kont Nexus Home](../konta/README.md); polityka DNS poczty — [CAA i egzekwowanie poczty](../../platforma/domeny/EGZEKWOWANIE-POCZTY.md) |
+| **Poza zakresem** | zdarzenia konta w pełnym brzmieniu — [Umowa kont Nexus Home](../accounts/README.md); polityka DNS poczty — [CAA i egzekwowanie poczty](../../platforma/domeny/EGZEKWOWANIE-POCZTY.md) |
 | **Dokument nadrzędny** | [Umowy między aplikacjami](../README.md) |
-| **Dokumenty powiązane** | [Umowa kont Nexus Home](../konta/README.md) · [CAA i egzekwowanie poczty](../../platforma/domeny/EGZEKWOWANIE-POCZTY.md) |
+| **Dokumenty powiązane** | [Umowa kont Nexus Home](../accounts/README.md) · [CAA i egzekwowanie poczty](../../platforma/domeny/EGZEKWOWANIE-POCZTY.md) |
 | **Źródła normatywne** | `umowy/skrzynki/openapi.yaml` · `umowy/skrzynki/testy/` · kod Nexus Mail (`NEXUS_MAIL_KOD`) i Nexusa (`NEXUS_KOD`) |
 | **Zasada nadrzędna** | Skrzynkę osobistą zakłada wyłącznie Nexus Home trasą usługową Nexus Mail; Nexus skrzynek nie zakłada |
 
@@ -72,7 +72,7 @@ właściciela skrzynek wyznaczyły decyzje właściciela: właścicielem jest Ne
 | Nexus (`backend/nexus/skrzynki`) | do wycofania |
 | Operator serwera poczty (`danaco-mail-server`) | serwer poczty |
 
-Plany i limity skrzynek: [Umowa kont Nexus Home](../konta/README.md).
+Plany i limity skrzynek: [Umowa kont Nexus Home](../accounts/README.md).
 
 ---
 

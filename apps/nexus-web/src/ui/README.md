@@ -20,8 +20,8 @@
 | **Odbiorcy** | deweloper warstwy klienckiej · projektant |
 | **Zakres** | Komponenty w `frontend/src/ui`, warstwa ruchu, arkusz `ruch.css` |
 | **Poza zakresem** | Wartości wizualne (tokeny), reguły ogólne (system projektowy), ekrany aplikacji |
-| **Dokumenty nadrzędne** | [Biblioteka komponentów](../../../marka/ui-kit/COMPONENT_LIBRARY.md) · [System projektowy](../../../marka/design-system/DESIGN_SYSTEM.md) |
-| **Dokumenty powiązane** | [Tokeny projektowe](../../../design-tokens/README.md) · [Wytyczne ruchu](../../../marka/motion/MOTION_GUIDELINES.md) |
+| **Dokumenty nadrzędne** | [Biblioteka komponentów](../../../../design/brand/nexus/ui-kit/COMPONENT_LIBRARY.md) · [System projektowy](../../../../design/brand/nexus/design-system/DESIGN_SYSTEM.md) |
+| **Dokumenty powiązane** | [Tokeny projektowe](../../../../packages/nexus-design-tokens/README.md) · [Wytyczne ruchu](../../../../design/brand/nexus/motion/MOTION_GUIDELINES.md) |
 | **Zasada nadrzędna** | Żadnej wartości wizualnej wpisanej wprost — kolor, odstęp, promień, czas i krzywa pochodzą z tokenu albo z klasy Tailwinda zdefiniowanej w `frontend/src/styles.css`. |
 
 ## Spis treści

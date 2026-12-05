@@ -22,7 +22,7 @@
 | **Przeznaczenie** | Zachowuje decyzje projektowe wycofanego proxy modeli asystenta jako materiał historyczny. |
 | **Zakres** | adaptery dostawców, fallback, strumień zdarzeń, limity i kolejka, klucze użytkowników, treść stron i dokumentów, testy |
 | **Poza zakresem** | obecny asystent — [Nexus One jako część pakietu połączonych aplikacji Nexus](0043-connected-nexus-suite.md) i [Asystent w przeglądarce](0054-assistant-models-documents-plan.md) |
-| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
 | **Dokumenty powiązane** | [Nexus One jako część pakietu połączonych aplikacji Nexus](0043-connected-nexus-suite.md) · [Asystent w przeglądarce](0054-assistant-models-documents-plan.md) · [Identyfikatory techniczne asystenta](0009-assistant-naming.md) |
 | **Źródła normatywne** | historia gałęzi repozytorium (usługa asystenta usunięta 2026-10-11) |
 | **Zasada nadrzędna** | Modele i ich dostawców wybiera Nexus; przeglądarka nie ma proxy modeli, własnych kluczy dostawców ani trybu lokalnego. |

@@ -22,8 +22,8 @@
 | **Przeznaczenie** | Ustala, że synchronizację przeglądarki obsługuje serwer protokołu Chromium Sync, a dane wrażliwe są szyfrowane po stronie klienta. |
 | **Zakres** | wybór protokołu, obsługiwane komendy, zasady szyfrowania, ryzyko zależności od protokołu upstreamu |
 | **Poza zakresem** | umiejscowienie serwera w kodzie — [Serwer Sync jako moduł konta](0012-sync-module-placement.md); szyfrowanie hasłem synchronizacji — [Szyfrowanie end-to-end w Nexus Sync](0021-sync-end-to-end-passphrase.md); kolekcje i przestrzenie robocze — [Synchronizacja kolekcji przez preferencje](0027-collections-sync-via-preferences.md) |
-| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
-| **Dokumenty powiązane** | [Serwer Sync jako moduł konta](0012-sync-module-placement.md) · [Szyfrowanie end-to-end w Nexus Sync](0021-sync-end-to-end-passphrase.md) · [Uwierzytelnianie przeglądarki](0019-browser-authentication.md) · [Synchronizacja kolekcji przez preferencje](0027-collections-sync-via-preferences.md) · [Nexus Sync](../../sync/docs/sync.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
+| **Dokumenty powiązane** | [Serwer Sync jako moduł konta](0012-sync-module-placement.md) · [Szyfrowanie end-to-end w Nexus Sync](0021-sync-end-to-end-passphrase.md) · [Uwierzytelnianie przeglądarki](0019-browser-authentication.md) · [Synchronizacja kolekcji przez preferencje](0027-collections-sync-via-preferences.md) · [Nexus Sync](../../architecture/nexus-one/sync.md) |
 | **Źródła normatywne** | `sync/apps/api/src/sync/` · `sync/apps/api/proto/chromium/` · `sync/docs/sync.md` |
 | **Zasada nadrzędna** | Serwer nie zna kluczy szyfrowania danych wrażliwych i odrzuca ich zapis w postaci jawnej. |
 

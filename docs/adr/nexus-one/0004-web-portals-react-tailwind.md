@@ -22,7 +22,7 @@
 | **Przeznaczenie** | Zachowuje pierwotną decyzję o portalach webowych Nexus One i wskazuje, które decyzje ją zastąpiły. |
 | **Zakres** | pierwotny wybór React 19, Vite i Tailwind CSS 4 dla portali Account, Cloud i asystenta |
 | **Poza zakresem** | obecny podział usług — [Konta wyłącznie w Nexus Home](0051-accounts-only-in-nexus-home.md); strona produktu z pobieraniem należy do Nexus Home |
-| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
 | **Dokumenty powiązane** | [Nexus One jako część pakietu połączonych aplikacji Nexus](0043-connected-nexus-suite.md) · [Konta wyłącznie w Nexus Home](0051-accounts-only-in-nexus-home.md) · [Narzędzia frontendowe](0018-frontend-toolchain.md) |
 | **Źródła normatywne** | `system-projektowy/packages/react/` · `system-projektowy/packages/lit/` |
 | **Zasada nadrzędna** | Nexus One nie ma własnych portali; konta, pliki i rozmowy z asystentem obsługują aplikacje Nexus i Nexus Home. |

@@ -1,8 +1,8 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
-"""Ścieżki programów serwera: /danaco-nexus/danaco-programs według dziedzin, usługi samego Nexusa w
-/danaco-nexus/danaco-services.
+"""Ścieżki programów serwera: /opt/test-programs według dziedzin, usługi samego Nexusa w
+/opt/test-services.
 
 Kod pyta o pozycję (``sciezki_programow.UKLAD``) i dostaje jej katalog; ustawienie podane wprost
 wygrywa. Skrypty powłoki i pliki wartości jednostek systemd mają te same katalogi.
@@ -14,6 +14,7 @@ import re
 from pathlib import Path
 
 import pytest
+from product_root import product_root
 
 from nexus.config import KATALOG_PLATFORMY
 from nexus.sciezki_programow import (
@@ -24,7 +25,7 @@ from nexus.sciezki_programow import (
     sciezka_programu,
 )
 
-REPO = Path(__file__).resolve().parents[2]
+REPO = product_root()
 WARTOSCI_SERWERA = KATALOG_PLATFORMY / "kontrole" / "wartosci-ns341156.env"
 
 
@@ -36,7 +37,7 @@ def test_program_agenta_w_katalogu_programow(tmp_path: Path) -> None:
 
 
 def test_usluga_nexusa_poza_katalogiem_programow(tmp_path: Path) -> None:
-    """PostgreSQL Nexusa leży w /danaco-nexus/danaco-services, nie w katalogu programów."""
+    """PostgreSQL Nexusa leży w /opt/test-services, nie w katalogu programów."""
     programy, uslugi = tmp_path / "programy", tmp_path / "uslugi"
 
     assert katalog_programu("postgresql", programy, uslugi) == uslugi / "postgresql"
@@ -91,11 +92,11 @@ def test_puste_ustawienie_nie_nadpisuje(tmp_path: Path) -> None:
 
 
 def test_mapa_ma_sciezki_wzgledne_albo_uslugi() -> None:
-    """Pozycja leży względnie w /danaco-nexus/danaco-programs albo bezwzględnie w
-    /danaco-nexus/danaco-services."""
+    """Pozycja leży względnie w /opt/test-programs albo bezwzględnie w
+    /opt/test-services."""
     for pozycja, sciezka in UKLAD.items():
         assert not sciezka.startswith("/") or Path(sciezka).is_relative_to(USLUGI), pozycja
-        # Dawna dziedzina „uslugi” w /danaco-nexus/danaco-programs nazywa się teraz „servers”.
+        # Dawna dziedzina „uslugi” w /opt/test-programs nazywa się teraz „servers”.
         assert not sciezka.startswith("uslugi/"), pozycja
 
 
@@ -133,23 +134,23 @@ def _skrypty() -> list[Path]:
     return pliki + sorted((REPO / "extension").rglob("*.sh"))
 
 
-#: Pierwsze katalogi ścieżek w /danaco-nexus/danaco-programs, które wolno podawać wprost: dziedziny, bin/,
-#: models/ i catalog/ (``/danaco-nexus/danaco-programs`` na ns341156).
+#: Pierwsze katalogi ścieżek w /opt/test-programs, które wolno podawać wprost: dziedziny, bin/,
+#: models/ i catalog/ (``/opt/test-programs`` na ns341156).
 KATALOGI_PROGRAMOW = {
     "3d", "agents", "ai", "applications", "assets", "audio", "bin", "catalog", "code", "content",
     "devops", "diagnostics", "documents", "graphics", "images", "mail", "models", "security",
     "servers", "system-tools", "tests", "video", "web",
 }  # fmt: skip
-SCIEZKA_PROGRAMU = re.compile(r"/danaco-nexus/danaco-programs/([A-Za-z0-9_.-]+)")
+SCIEZKA_PROGRAMU = re.compile(r"/opt/test-programs/([A-Za-z0-9_.-]+)")
 
 
 def test_skrypty_bez_sciezek_starego_ukladu_programow() -> None:
     """Skrypty wskazują programy w katalogach dziedzin, nie w dawnym płaskim
-    /danaco-nexus/danaco-programs/<program>."""
+    /opt/test-programs/<program>."""
     skrypty = _skrypty()
     assert len(skrypty) > 10 and REPO / "deploy/poczta/danaco-mail-cert" in skrypty
     obce = {
-        f"{skrypt.relative_to(REPO)}: /danaco-nexus/danaco-programs/{katalog}"
+        f"{skrypt.relative_to(REPO)}: /opt/test-programs/{katalog}"
         for skrypt in skrypty
         for katalog in SCIEZKA_PROGRAMU.findall(skrypt.read_text(encoding="utf-8"))
         if katalog not in KATALOGI_PROGRAMOW
@@ -157,35 +158,35 @@ def test_skrypty_bez_sciezek_starego_ukladu_programow() -> None:
     assert obce == set()
 
 
-#: Usługi samego Nexusa i ich polecenia w /danaco-nexus/danaco-programs/bin — tam ich nie ma, leżą w
-#: /danaco-nexus/danaco-services.
+#: Usługi samego Nexusa i ich polecenia w /opt/test-programs/bin — tam ich nie ma, leżą w
+#: /opt/test-services.
 POLECENIA_USLUG = {
     "postgresql": re.compile(
-        r"/danaco-nexus/danaco-programs/bin/(?:psql|pg_\w+|createdb|dropdb|initdb|postgres)\b|PG_BIN=/danaco-nexus/danaco-programs/bin\b"
+        r"/opt/test-programs/bin/(?:psql|pg_\w+|createdb|dropdb|initdb|postgres)\b|PG_BIN=/opt/test-programs/bin\b"
     ),
-    "valkey": re.compile(r"/danaco-nexus/danaco-programs/bin/valkey-"),
-    "qdrant": re.compile(r"/danaco-nexus/danaco-programs/bin/qdrant\b"),
-    "frankenphp": re.compile(r"/danaco-nexus/danaco-programs/bin/frankenphp\b"),
-    "languagetool": re.compile(r"/danaco-nexus/danaco-programs/bin/languagetool"),
-    "caddy": re.compile(r"/danaco-nexus/danaco-programs/bin/caddy\b"),
-    "stalwart": re.compile(r"/danaco-nexus/danaco-programs/bin/stalwart"),
+    "valkey": re.compile(r"/opt/test-programs/bin/valkey-"),
+    "qdrant": re.compile(r"/opt/test-programs/bin/qdrant\b"),
+    "frankenphp": re.compile(r"/opt/test-programs/bin/frankenphp\b"),
+    "languagetool": re.compile(r"/opt/test-programs/bin/languagetool"),
+    "caddy": re.compile(r"/opt/test-programs/bin/caddy\b"),
+    "stalwart": re.compile(r"/opt/test-programs/bin/stalwart"),
 }
-#: Katalog usługi, gdy nie leży w /danaco-nexus/danaco-services/<usługa>: Stalwart należy do poczty.
-KATALOGI_USLUG = {"stalwart": "/danaco-nexus/danaco-mail/server/app"}
+#: Katalog usługi, gdy nie leży w /opt/test-services/<usługa>: Stalwart należy do poczty.
+KATALOGI_USLUG = {"stalwart": "/opt/test-mail-server/app"}
 
 
 def test_skrypty_biora_uslugi_nexusa_z_uslug() -> None:
-    """Polecenie usługi Nexusa z /danaco-nexus/danaco-programs/bin tylko obok jej katalogu w
-    /danaco-nexus/danaco-services.
+    """Polecenie usługi Nexusa z /opt/test-programs/bin tylko obok jej katalogu w
+    /opt/test-services.
 
     Wyjątek to sprzątanie dawnego dowiązania (deploy/poczta/instaluj.sh usuwa
-    /danaco-nexus/danaco-programs/bin/stalwart-cli i instaluje /danaco-nexus/danaco-mail/server/app).
+    /opt/test-programs/bin/stalwart-cli i instaluje /opt/test-mail-server/app).
     """
     samotne = {
         str(skrypt.relative_to(REPO)): usluga
         for skrypt in _skrypty()
         for usluga, wzorzec in POLECENIA_USLUG.items()
         if wzorzec.search(tresc := skrypt.read_text(encoding="utf-8"))
-        and KATALOGI_USLUG.get(usluga, f"/danaco-nexus/danaco-services/{usluga}") not in tresc
+        and KATALOGI_USLUG.get(usluga, f"/opt/test-services/{usluga}") not in tresc
     }
     assert samotne == {}

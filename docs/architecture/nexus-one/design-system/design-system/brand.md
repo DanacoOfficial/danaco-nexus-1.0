@@ -20,9 +20,9 @@
 | **Odbiorcy**            | projektant marki · deweloper pakietu marki · autor wydań                                                                                                                                                                                                             |
 | **Przeznaczenie**       | Opisuje znak Nexus One (figura „Satelita” na gradiencie „Laguna”), jego konstrukcję, kolory, pole ochronne i generowanie zasobów graficznych.                                                                                                                        |
 | **Zakres**              | wybrany kierunek znaku, pliki znaku, kolory, pole ochronne, generowanie zasobów                                                                                                                                                                                      |
-| **Poza zakresem**       | decyzja o znaku — [Strona startowa z rozmową z Nexus i pasek narzędzi Nexus](../../../docs/adr/0042-start-page-and-toolbar-design.md); zasady rodziny znaku Danaco Nexus — repozytorium Nexusa (`marka/logo`)                                                        |
+| **Poza zakresem**       | decyzja o znaku — [Strona startowa z rozmową z Nexus i pasek narzędzi Nexus](../../../../adr/nexus-one/0042-start-page-and-toolbar-design.md); zasady rodziny znaku Danaco Nexus — repozytorium Nexusa (`marka/logo`)                                                        |
 | **Dokument nadrzędny**  | [System projektowy Nexus One — dokumentacja](README.md)                                                                                                                                                                                                              |
-| **Dokumenty powiązane** | [Strona startowa z rozmową z Nexus i pasek narzędzi Nexus](../../../docs/adr/0042-start-page-and-toolbar-design.md) · [Znak Nexus One w rodzinie Danaco Nexus](../../../docs/adr/0020-logo-danaco-nexus-family.md) · [Kolor](color.md) · [Typografia](typography.md) |
+| **Dokumenty powiązane** | [Strona startowa z rozmową z Nexus i pasek narzędzi Nexus](../../../../adr/nexus-one/0042-start-page-and-toolbar-design.md) · [Znak Nexus One w rodzinie Danaco Nexus](../../../../adr/nexus-one/0020-logo-danaco-nexus-family.md) · [Kolor](color.md) · [Typografia](typography.md) |
 | **Źródła normatywne**   | `system-projektowy/packages/brand/src/draw.ts` · `system-projektowy/packages/brand/src/logo/` · `system-projektowy/packages/brand/src/generate.ts` · `system-projektowy/packages/brand/scripts/wordmark-curves.sh`                                                   |
 | **Zasada nadrzędna**    | Geometria znaku jest zapisana w kodzie generatora, a pliki SVG są jego wynikiem i nie są edytowane ręcznie.                                                                                                                                                          |
 
@@ -41,8 +41,8 @@
 
 ## 1. Wybrany kierunek
 
-Właściciel wybrał figurę „Satelita” na gradiencie „Laguna” ([Strona startowa z rozmową z Nexus i pasek narzędzi Nexus](../../../docs/adr/0042-start-page-and-toolbar-design.md), 2026-10-01); zastępuje ona „Okno” z decyzji
-[Znak Nexus One w rodzinie Danaco Nexus](../../../docs/adr/0020-logo-danaco-nexus-family.md) (status: zastąpiona). Wybrany kierunek to `SELECTED = '5-satelita'` w `packages/brand/src/draw.ts`. Znak należy do rodziny
+Właściciel wybrał figurę „Satelita” na gradiencie „Laguna” ([Strona startowa z rozmową z Nexus i pasek narzędzi Nexus](../../../../adr/nexus-one/0042-start-page-and-toolbar-design.md), 2026-10-01); zastępuje ona „Okno” z decyzji
+[Znak Nexus One w rodzinie Danaco Nexus](../../../../adr/nexus-one/0020-logo-danaco-nexus-family.md) (status: zastąpiona). Wybrany kierunek to `SELECTED = '5-satelita'` w `packages/brand/src/draw.ts`. Znak należy do rodziny
 znaku Danaco Nexus i stosuje jego reguły konstrukcyjne (repozytorium Nexusa, `marka/logo/LOGO_CONCEPTS.md`, rozdz. 4–8). Opisy „Okna” i gradientu Aurora w tym dokumencie są historią kierunku; obowiązuje geometria
 z generatora.
 

@@ -192,7 +192,7 @@ Render makiety:
 
 ```bash
 node render.js ui-kit/podglad/czat-agent.html ui-kit/podglad/czat-agent.png 1860
-# Playwright + /danaco-nexus/danaco-programs/bin/chrome, deviceScaleFactor 2, pełna wysokość strony
+# Playwright + $NEXUS_PROGRAMS_DIR/bin/chrome, deviceScaleFactor 2, pełna wysokość strony
 ```
 
 ### 1.4 Typy wspólne API

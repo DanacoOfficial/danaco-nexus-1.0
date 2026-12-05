@@ -12,7 +12,7 @@
 | **Data** | 2026-10-12 |
 
 ## Cel
-Łatki `git diff` na drzewo Chromium, po jednej na obszar zmian ([Model nakładki na Chromium](../../docs/adr/0001-chromium-overlay-model.md)). Obszary i ścieżki Chromium, które obejmują, zapisuje `areas.txt`; kolejność nakładania
+Łatki `git diff` na drzewo Chromium, po jednej na obszar zmian ([Model nakładki na Chromium](../../../docs/adr/nexus-one/0001-chromium-overlay-model.md)). Obszary i ścieżki Chromium, które obejmują, zapisuje `areas.txt`; kolejność nakładania
 zapisuje `series`. Nazwa łatki zaczyna się od numeru porządkowego kolejności nakładania, po którym następuje opis obszaru.
 
 ## Kto korzysta

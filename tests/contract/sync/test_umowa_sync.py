@@ -132,7 +132,7 @@ def test_odpowiedz_serwera_zgodna_ze_schematem_dane_sync(specyfikacja: dict[str,
 
 def test_pliki_sekretow_leza_w_katalogu_sekretow_serwera(specyfikacja: dict[str, Any]) -> None:
     opis = specyfikacja["info"]["description"]
-    sciezki = re.findall(r"`(/etc/danaco/secrets/[^`]+)`", opis)
+    sciezki = re.findall(r"`($NEXUS_SECRETS_ROOT/[^`]+)`", opis)
     assert len(sciezki) == 4
-    assert all(sciezka.startswith("/etc/danaco/secrets/danaco-nexus-1.0/") for sciezka in sciezki)
+    assert all(sciezka.startswith("$NEXUS_SECRETS_DIR/") for sciezka in sciezki)
     assert "/produkcja/" not in opis and "konfiguracja/sekrety" not in opis

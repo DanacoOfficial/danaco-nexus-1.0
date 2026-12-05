@@ -1,4 +1,4 @@
-# system-projektowy/packages/lit/test — Testy komponentów Lit
+# system-projektowy/packages/nexus-one-design-system-lit/test — Testy komponentów Lit
 
 |               |                                                                                                                                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -33,7 +33,7 @@ Testy nie zostawiają plików.
 
 ---
 
-_Koniec dokumentu. system-projektowy/packages/lit/test — Testy komponentów Lit — Nawigacja, wersja 1.0, 2026-10-12._
+_Koniec dokumentu. system-projektowy/packages/nexus-one-design-system-lit/test — Testy komponentów Lit — Nawigacja, wersja 1.0, 2026-10-12._
 
 ---
 

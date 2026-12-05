@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 import { describe, expect, it } from "vitest";
 import { EVENT_TYPES, FINAL_EVENTS } from "../api";
-import schematSurowy from "../../../narzedzia/zdarzenia-sse/zdarzenia-sse.json?raw";
+import schematSurowy from "../../../../tools/nexus/zdarzenia-sse/zdarzenia-sse.json?raw";
 
 interface Schemat {
   zdarzenia: { typ: string; koncowe?: boolean }[];

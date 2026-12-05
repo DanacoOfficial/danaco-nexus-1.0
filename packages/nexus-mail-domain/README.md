@@ -9,7 +9,7 @@ Model domenowy poczty wspólny dla wszystkich klientów Nexus Mail: czyste funkc
 
 ## Kto korzysta
 
-- pakiety `client-core`, `sync`, `bff` i aplikacje `apps/web`, `apps/desktop`, `apps/mobile`;
+- pakiety `client-core`, `sync`, `bff` i aplikacje `apps/nexus-mail-web`, `apps/nexus-mail-desktop`, `apps/nexus-mail-mobile`;
 - programiści i agenci Nexus Mail.
 
 ## Wykaz

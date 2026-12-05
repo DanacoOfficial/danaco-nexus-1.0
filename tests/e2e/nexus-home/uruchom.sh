@@ -26,5 +26,5 @@ openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 1 -su
 )
 # Klucz szyfrujący sekrety aplikacji uwierzytelniających (drugi składnik logowania), tylko na czas testów.
 NEXUS_HOME_MFA_KLUCZ_PLIK="$E2E_DANE/mfa-klucz" ../.venv/bin/nexus-home-cli mfa-klucz utworz >/dev/null
-export PLAYWRIGHT_BROWSERS_PATH=/danaco-nexus/danaco-programs/web/playwright
+export PLAYWRIGHT_BROWSERS_PATH=${NEXUS_PROGRAMS_DIR:?ustaw NEXUS_PROGRAMS_DIR}/web/playwright
 node_modules/.bin/playwright test "$@"

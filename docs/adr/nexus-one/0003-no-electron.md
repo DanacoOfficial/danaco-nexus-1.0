@@ -22,7 +22,7 @@
 | **Przeznaczenie** | Rozstrzyga, że żaden komponent Nexus One nie używa Electrona, i wskazuje odpowiedniki w drzewie Chromium. |
 | **Zakres** | analiza funkcji przeglądarki pod kątem potrzeby Electrona |
 | **Poza zakresem** | wybór technologii interfejsu — [Interfejs przeglądarki: rama w Views, strony w WebUI](0002-browser-ui-views-and-webui-lit.md) |
-| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
 | **Dokumenty powiązane** | [Interfejs przeglądarki: rama w Views, strony w WebUI](0002-browser-ui-views-and-webui-lit.md) · [Nexus Updater](0007-updater.md) |
 | **Źródła normatywne** | `przegladarka/browser/` · `przegladarka/patches/` · drzewo Chromium (`chrome/browser/ui/views/side_panel/`, `chrome/updater/`, `chrome/installer/`) |
 | **Zasada nadrzędna** | Każda funkcja jest realizowana w drzewie Chromium albo jako usługa serwerowa; drugiego silnika Chromium w produkcie nie ma. |

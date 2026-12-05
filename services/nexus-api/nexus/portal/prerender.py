@@ -34,13 +34,15 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from nexus.config import Settings
+from nexus.host_paths import host_dir
+from nexus.repo_layout import CODE_ROOT
 
 logger = logging.getLogger(__name__)
 
 KATALOG = "prerender"
 PLIK_ODCISKU = ".odcisk-powloki"
 #: Node z programów serwera – usługa nie ma go w ``PATH``.
-NODE_SERWERA = Path("/danaco-nexus/danaco-programs/code/node/bin/node")
+NODE_SERWERA = host_dir("NEXUS_PROGRAMS_DIR") / "code/node/bin/node"
 #: Ile trwa prerender całej mapy witryny (kilkadziesiąt adresów), a ile jednego adresu.
 LIMIT_CALOSCI_S = 600.0
 LIMIT_ADRESU_S = 180.0
@@ -48,7 +50,7 @@ LIMIT_ADRESU_S = 180.0
 BAZA_DOMYSLNA = "http://127.0.0.1:8930"
 ZMIENNA_BAZY = "NEXUS_PRERENDER_BAZA"
 
-_KORZEN_KODU = Path(__file__).resolve().parents[3]
+_KORZEN_KODU = CODE_ROOT
 
 
 def katalogi_frontendu(static: Path) -> tuple[Path, ...]:
@@ -60,7 +62,9 @@ def katalogi_frontendu(static: Path) -> tuple[Path, ...]:
     """
     korzenie = (static.resolve().parent.parent, _KORZEN_KODU)
     return tuple(
-        dict.fromkeys(k / podkatalog for k in korzenie for podkatalog in ("zrodla/frontend", "frontend"))
+        dict.fromkeys(
+            k / podkatalog for k in korzenie for podkatalog in ("zrodla/apps/nexus-web", "apps/nexus-web")
+        )
     )
 
 
@@ -224,7 +228,7 @@ async def uruchom(
     if polecenie is None:
         node = _node()
         if node is None:
-            return _pominiety("brak Node (NEXUS_NODE, PATH ani /danaco-nexus/danaco-programs/code/node)")
+            return _pominiety("brak Node (NEXUS_NODE, PATH ani NEXUS_PROGRAMS_DIR/code/node)")
         kandydaci = katalogi_frontendu(static)
         frontend = _frontend(kandydaci)
         if frontend is None:

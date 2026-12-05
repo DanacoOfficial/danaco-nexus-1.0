@@ -15,7 +15,7 @@ import { fileURLToPath } from "node:url";
 
 const require = createRequire(import.meta.url);
 // Playwright z modułów globalnych bieżącego Node'a (<node>/lib/node_modules), w każdym układzie
-// /danaco-nexus/danaco-programs — tak jak backend/nexus/tworczy/przegladarka.mjs.
+// $NEXUS_PROGRAMS_DIR — tak jak backend/nexus/tworczy/przegladarka.mjs.
 const { chromium } = require(
   process.env.PLAYWRIGHT_MODULE ?? join(dirname(process.execPath), "..", "lib", "node_modules", "playwright"),
 );

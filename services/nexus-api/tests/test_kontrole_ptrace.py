@@ -8,11 +8,12 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+from product_root import product_root
 
 from nexus.config import KATALOG_PLATFORMY, Settings
 from nexus.kontrole import LEKKA, odkryj, ptrace
 
-KORZEN = Path(__file__).resolve().parents[2]
+KORZEN = product_root()
 
 
 def _wartosc(tmp_path: Path, tresc: str) -> Path:

@@ -7,7 +7,7 @@
 
 ``<zebrane>`` to liczba z ``pytest --collect-only -q`` w tym samym środowisku i bez żadnego
 ``--deselect``/``-m``/``-k``. ``<dozwolone odznaczone>`` to liczba testów odznaczonych jawnie w
-kroku pytest (``--deselect`` z wykazu w zbuduj.sh). ``<wynik pytest>`` to plik z wyjściem przebiegu
+kroku pytest (``--deselect`` z wykazu w build.sh). ``<wynik pytest>`` to plik z wyjściem przebiegu
 (ostatni wiersz: ``1 failed, 1735 passed, 38 skipped, 1 deselected, 15 warnings in 200.66s``).
 
 Warunek: passed + failed + skipped + xfailed + xpassed + error == zebrane − dozwolone odznaczone,

@@ -21,7 +21,7 @@ from nexus import code_cli_broker
 from nexus.agent import runner
 from nexus.config import Settings
 
-DATA = "/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/data"
+DATA = "/opt/test-project/environments/production/nexus/data"
 
 
 def test_stream_header_accepts_agent_profile_in_data_directory() -> None:
@@ -33,7 +33,7 @@ def test_stream_header_accepts_agent_profile_in_data_directory() -> None:
     ("header", "fragment"),
     [
         ({"profile": "nexus/quick-question", "cwd": DATA}, "nie jest dozwolony"),
-        ({"profile": "danaco-official/danaco-official", "cwd": DATA}, "nie jest dozwolony"),
+        ({"profile": "operator-account/operator-account", "cwd": DATA}, "nie jest dozwolony"),
         ({"profile": "nexus/agent", "cwd": "/root"}, "poza katalogami"),
         ({"profile": "nexus/agent", "cwd": DATA + "/../../../../../../etc"}, "poza katalogami"),
         ({"profile": "nexus/agent", "cwd": "praca"}, "bezwzględną"),

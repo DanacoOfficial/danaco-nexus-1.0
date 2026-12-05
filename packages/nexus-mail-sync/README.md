@@ -9,7 +9,7 @@ Kopia lokalna skrzynki i kolejka zmian bez połączenia. Pakiet uzgadnia kopię 
 
 ## Kto korzysta
 
-- `apps/web`, `apps/desktop`, `apps/mobile` oraz pakiet `client-core` (moduły `offline` i `collab`);
+- `apps/nexus-mail-web`, `apps/nexus-mail-desktop`, `apps/nexus-mail-mobile` oraz pakiet `client-core` (moduły `offline` i `collab`);
 - programiści i agenci Nexus Mail.
 
 ## Wykaz

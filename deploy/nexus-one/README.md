@@ -13,7 +13,7 @@
 
 ## Cel
 Wszystko, co uruchamia i wydaje usługi przeglądarki Nexus One na serwerze `danaco-nexus`: stos Docker Compose etapu, serwer aktualizacji, skrypty wydań, monitoring i testy end-to-end. Konta, asystent i pliki
-są usługami Danaco Nexus ([Nexus One jako część pakietu połączonych aplikacji Nexus](../docs/adr/0043-connected-nexus-suite.md)); tutaj leży tylko to, co dotyczy przeglądarki.
+są usługami Danaco Nexus ([Nexus One jako część pakietu połączonych aplikacji Nexus](../../docs/adr/nexus-one/0043-connected-nexus-suite.md)); tutaj leży tylko to, co dotyczy przeglądarki.
 
 ## Kto korzysta
 Właściciel i administrator usług (wydania, cofanie, monitoring), autor wydań przeglądarki i autorzy testów na żywo. Wejście: [Wdrożenie usług](docs/deployment.md) i [Runbook usług](docs/runbook.md).

@@ -16,7 +16,7 @@ Trzy kroki, każdy osobnym poleceniem:
               wpisana w dokumentacja/platnosci/pomiar-koszyka.md.
 
 Interpreter: środowisko wersji aplikacji (sqlalchemy, httpx, pymupdf, opencv, python-docx),
-np. /danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/current/.venv/bin/python. Kolejność kroków, konto
+np. $NEXUS_PROJECT_DIR/environments/staging/nexus/current/.venv/bin/python. Kolejność kroków, konto
 testowe i okno czasu opisuje dokumentacja/platnosci/pomiar-koszyka.md.
 """
 
@@ -52,7 +52,7 @@ NAGRANIE = "nagranie-1h.mp3"
 DOKUMENT_EN = "dokument-10-stron-en.docx"
 #: Pliki, które tworzy krok „przygotuj” (odwołania „przygotowane:” w koszyku).
 PRZYGOTOWANE = (*FAKTURY, NAGRANIE, DOKUMENT_EN)
-FFMPEG_SERWERA = "/danaco-nexus/danaco-programs/video/ffmpeg-9/program/bin/ffmpeg"
+FFMPEG_SERWERA = os.path.join(os.environ.get("NEXUS_PROGRAMS_DIR", ""), "video/ffmpeg-9/program/bin/ffmpeg")
 
 
 class BladPomiaru(RuntimeError):
@@ -749,7 +749,7 @@ async def zbierz(
 
 
 def _wydanie_przedsionka() -> str:
-    wersja = Path("/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/current")
+    wersja = Path(os.environ.get("NEXUS_STAGING_RELEASE_DIR", ""))
     return wersja.resolve().name if wersja.is_symlink() else ""
 
 

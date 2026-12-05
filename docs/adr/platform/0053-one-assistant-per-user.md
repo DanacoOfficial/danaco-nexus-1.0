@@ -5,7 +5,7 @@
 
 - Status: przyjęta 12.10.2026 (decyzja Danaco Official: asystent wszędzie ten sam, z kontekstem izolowanym na pamięci konta)
 - Data: 2026-10-12 (przeniesienie z gałęzi `realizacja-caddy` i aktualizacja ścieżek: 2026-11-15)
-- Dotyczy: `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/umowy/asystent/openapi.yaml`, `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/umowy/asystent/testy/test_umowa_asystent.py`, `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/umowy/nexus-one/openapi.yaml`, `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/nexus/backend/nexus/home/konta.py`
+- Dotyczy: `umowy/asystent/openapi.yaml`, `umowy/asystent/testy/test_umowa_asystent.py`, `umowy/nexus-one/openapi.yaml`, `nexus/backend/nexus/home/konta.py`
 
 ## Kontekst
 
@@ -36,5 +36,5 @@ znacznik `zrodlo` rozmowy (`nexus/backend/nexus/home/usluga.py`, funkcja `zrodlo
 
 | Warunek | Sprawdzenie |
 |---|---|
-| Umowa opisuje wspólną przestrzeń per `sub` | `rg -n 'Wspólna przestrzeń per' /danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/umowy/asystent/openapi.yaml` → co najmniej 1 trafienie |
-| Testy umowy zielone | `pytest -n 4 /danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/umowy/asystent/testy` → kod 0 |
+| Umowa opisuje wspólną przestrzeń per `sub` | `rg -n 'Wspólna przestrzeń per' umowy/asystent/openapi.yaml` → co najmniej 1 trafienie |
+| Testy umowy zielone | `pytest -n 4 umowy/asystent/testy` → kod 0 |

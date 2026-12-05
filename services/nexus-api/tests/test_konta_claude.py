@@ -13,6 +13,7 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
+from product_root import product_root
 from sqlalchemy import select
 from test_agent import calls, events, prepare
 
@@ -22,7 +23,7 @@ from nexus.agent.runner import PROMPT_ZMIANY_KONTA, AgentRunner, cli_environment
 from nexus.db import Message, Run
 
 TOKENY = {f"account-{n}": f"sk-ant-oat01-{str(n) * 70}" for n in (1, 2, 3)}
-ZAPISZ_TOKEN = Path(__file__).resolve().parents[2] / "deploy" / "zapisz-token.sh"
+ZAPISZ_TOKEN = product_root() / "deploy" / "zapisz-token.sh"
 
 
 @pytest.fixture(autouse=True)

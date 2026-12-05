@@ -1,4 +1,4 @@
-# system-projektowy/packages/react — Komponenty React
+# system-projektowy/packages/nexus-one-design-system-react — Komponenty React
 
 |               |                                                                                                                                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -13,7 +13,7 @@
 
 ## Cel
 
-Komponenty React z tym samym wyglądem i interfejsem co komponenty Lit, dla portali ([Komponenty](../../docs/design-system/components.md)). Wariant React jest używany poza przeglądarką.
+Komponenty React z tym samym wyglądem i interfejsem co komponenty Lit, dla portali ([Komponenty](../../docs/architecture/nexus-one/design-system/design-system/components.md)). Wariant React jest używany poza przeglądarką.
 
 ## Kto korzysta
 
@@ -31,11 +31,11 @@ Dewelopersi portali i systemu projektowego.
 
 ## Sprzątanie
 
-`dist/` odtwarza `pnpm -C packages/react build`; usuwa się go przez kosz.
+`dist/` odtwarza `pnpm -C packages/nexus-one-design-system-react build`; usuwa się go przez kosz.
 
 ---
 
-_Koniec dokumentu. system-projektowy/packages/react — Komponenty React — Nawigacja, wersja 1.0, 2026-10-12._
+_Koniec dokumentu. system-projektowy/packages/nexus-one-design-system-react — Komponenty React — Nawigacja, wersja 1.0, 2026-10-12._
 
 ---
 

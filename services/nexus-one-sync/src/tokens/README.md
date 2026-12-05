@@ -1,4 +1,4 @@
-# sync/apps/api/src/tokens — Tokeny
+# sync/services/nexus-one-sync/src/tokens — Tokeny
 
 |               |                                                                                                                                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -13,7 +13,7 @@
 
 ## Cel
 
-Wystawianie i odnawianie tokenów dostępu fasady (`aud=nexus-one-sync`, zakres `nexus.sync`) oraz sesji urządzeń ([Tokeny uwierzytelniające](../../../../../docs/adr/0015-auth-tokens.md)).
+Wystawianie i odnawianie tokenów dostępu fasady (`aud=nexus-one-sync`, zakres `nexus.sync`) oraz sesji urządzeń ([Tokeny uwierzytelniające](../../../../docs/adr/nexus-one/0015-auth-tokens.md)).
 
 ## Kto korzysta
 
@@ -32,7 +32,7 @@ Katalog nie zawiera plików tymczasowych.
 
 ---
 
-_Koniec dokumentu. sync/apps/api/src/tokens — Tokeny — Nawigacja, wersja 1.0, 2026-10-12._
+_Koniec dokumentu. sync/services/nexus-one-sync/src/tokens — Tokeny — Nawigacja, wersja 1.0, 2026-10-12._
 
 ---
 

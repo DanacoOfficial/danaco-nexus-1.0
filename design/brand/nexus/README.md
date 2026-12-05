@@ -30,7 +30,7 @@ leżą w `marka/` drzewa głównego na serwerze (zasady w `.gitignore`, kontrola
 | `branding/` | księga marki, etapy kierunku znaku, ilustracje i próbki; tylko drzewo główne na serwerze (ponad 1 GB), poza gitem | zespół | tak |
 | `prezentacja/` | prezentacje produktu; tylko drzewo główne na serwerze, poza gitem | zespół | tak |
 | `product/` | zrzuty i materiały produktowe; tylko drzewo główne na serwerze, poza gitem | zespół | tak |
-| `design-tokens` | dowiązanie do `../design-tokens` (tokeny i generator `tokens.css`); dowiązanie w git, żeby odsyłacze systemu projektowego działały w każdym klonie | zespół (git) | tak |
+| `design-tokens` | dowiązanie do `../../../packages/nexus-design-tokens` (tokeny i generator `tokens.css`); dowiązanie w git, żeby odsyłacze systemu projektowego działały w każdym klonie | zespół (git) | tak |
 
 ## Sprzątanie
 

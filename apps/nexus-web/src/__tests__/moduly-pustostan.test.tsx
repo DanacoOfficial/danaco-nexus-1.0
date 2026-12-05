@@ -68,15 +68,15 @@ describe("polecenia z presetów i szablonów stron", () => {
       preset: "law-firm",
       nazwa: "Kancelaria prawna",
       opis: "",
-      sciezka: "/srv/kit/presets/law-firm",
+      sciezka: "/opt/test-kit/presets/law-firm",
     });
 
     expect(polecenie).not.toMatch(/site_|run_program|kit_catalog/);
     const widoczne = stripSitePrefix(sitePrefix("kancelaria-nowak") + polecenie);
     expect(widoczne).toContain("Kancelaria prawna");
     expect(widoczne).not.toContain("law-firm");
-    expect(widoczne).not.toContain("/srv/");
-    expect(polecenie).toContain("[Wzorzec: law-firm | /srv/kit/presets/law-firm]");
+    expect(widoczne).not.toContain("/opt/test-");
+    expect(polecenie).toContain("[Wzorzec: law-firm | /opt/test-kit/presets/law-firm]");
   });
 
   it("polecenie z szablonu też chowa identyfikator i katalog przed klientem", async () => {
@@ -88,7 +88,7 @@ describe("polecenia z presetów i szablonów stron", () => {
       charakter: ["blog"],
       podstrony: 8,
       licencja: "MIT",
-      sciezka: "/srv/kolekcja/szablony/astro-blog",
+      sciezka: "/opt/test-kolekcja/szablony/astro-blog",
     });
 
     const widoczne = stripSitePrefix(sitePrefix("blog-ani") + polecenie);

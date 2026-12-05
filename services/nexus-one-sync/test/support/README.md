@@ -1,4 +1,4 @@
-# sync/apps/api/test/support — Wsparcie testów
+# sync/services/nexus-one-sync/test/support — Wsparcie testów
 
 |               |                                                                                                                                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -36,7 +36,7 @@ Kontenery testowe znikają po przebiegu.
 
 ---
 
-_Koniec dokumentu. sync/apps/api/test/support — Wsparcie testów — Nawigacja, wersja 1.0, 2026-10-12._
+_Koniec dokumentu. sync/services/nexus-one-sync/test/support — Wsparcie testów — Nawigacja, wersja 1.0, 2026-10-12._
 
 ---
 

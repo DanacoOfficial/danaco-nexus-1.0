@@ -25,7 +25,7 @@ Koordynator wdrożenia i administrator (konto `danaco-official`, kroki administr
 | `nexus-accounts-cli.sh` | `nexus-accounts-cli` wersji programu kont z konfiguracją etapu `nexus-accounts/<etap>`, na koncie `danaco-nexus-auth` | zespół (git) | tak |
 | `program-kont.md` | wdrożenie programu kont: układ na serwerze, konfiguracja i sekrety etapu, kroki staging → produkcja, kryteria odbioru | zespół (git) | tak |
 | `wykaz-nexus-one.py` | sprawdza i kopiuje wykaz pobrań Nexus One (`wydania.json`) do `strona/pobieranie/nexus-one.json` | zespół (git) | tak |
-| `stripe-zaloz-produkty.py` | produkty i ceny brutto planów w Stripe, funkcją wspólną z poleceniem `subskrypcje-brutto` ([Plany i płatności](../dokumentacja/platnosci/plany-i-platnosci.md)) | zespół (git) | tak |
+| `stripe-zaloz-produkty.py` | produkty i ceny brutto planów w Stripe, funkcją wspólną z poleceniem `subskrypcje-brutto` ([Plany i płatności](../../docs/architecture/nexus-home/platnosci/plany-i-platnosci.md)) | zespół (git) | tak |
 | `install-stage.sh` | instalacja etapu: katalogi, `nexus-home.env`, `secrets.env`, rola i baza PostgreSQL, schemat | zespół (git) | tak |
 | `test-postgres.sh` | stały klaster PostgreSQL testów (kontener `nexus-home-test-postgres`, `127.0.0.1:15433`, rola `nexus_home_test` z `CREATEDB`, bez superużytkownika przez TCP): `zaloz`, `stan`, `adres` (wartość `NEXUS_HOME_TEST_POSTGRES_URL`); kontrola wydań (`wydania/aplikacja.sh`) uruchamia na nim warianty PostgreSQL testów i bez niego kończy się błędem | zespół (git) | tak |
 

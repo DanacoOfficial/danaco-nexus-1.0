@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 import type { TestProject } from 'vitest/node';
 // Relative import: global setup runs outside the per-project resolve conditions.
-import { startTestInfrastructure } from '../../../../packages/service-kit/src/testing/index';
+import { startTestInfrastructure } from '../../../../packages/nexus-one-service-kit/src/testing/index';
 import { runMigrations } from '../../src/database/migrate';
 
 declare module 'vitest' {

@@ -5,9 +5,9 @@
 # token exchange of Nexus One Account, the Chromium Sync server and the update server with the
 # threat list. Accounts live only at Nexus Home. One stack per stage (staging, production),
 # started from the release the stage points to by stack.sh (unit danaco-nexus-one@<stage>): the stage's
-# public settings in <stage>.env, secrets in /etc/danaco/secrets/danaco-nexus-1.0/nexus-one/<stage>.env (never in git), the
+# public settings in <stage>.env, secrets in $NEXUS_SECRETS_DIR/nexus-one/<stage>.env (never in git), the
 # image tag of the release in obrazy.env (written by the release build), data in
-# /danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus-one/<stage>. Caddy of danaco-nexus routes
+# $NEXUS_PROJECT_DIR/nexus-one/<stage>. Caddy of danaco-nexus routes
 # <host>/nexus-one2/{konto,sync,update}/* to the stage's ports (prefix stripped; the public prefix
 # is compiled into released browsers).
 x-account-env: &account-env
@@ -123,9 +123,9 @@ services:
       # Until the Linux release the gateway answers 404 for its apt and dnf part (owner decision 71, ADR-0078).
       REPO_DIR: /repo
     volumes:
-      - /etc/danaco/secrets/danaco-nexus-1.0/nexus-one/cup-2.pem:/keys/cup-2.pem:ro
+      - ${NEXUS_SECRETS_DIR:?ustaw NEXUS_SECRETS_DIR}/nexus-one/cup-2.pem:/keys/cup-2.pem:ro
       - ${DATA_DIR:?}/update:/data
-      - /danaco-nexus/danaco-projects/danaco-nexus-1.0/releases/nexus-one/repo:/repo:ro
+      - ${NEXUS_PROJECT_DIR:?ustaw NEXUS_PROJECT_DIR}/releases/nexus-one/repo:/repo:ro
     ports:
       - '127.0.0.1:${PORT_UPDATE:?}:8080'
     restart: unless-stopped

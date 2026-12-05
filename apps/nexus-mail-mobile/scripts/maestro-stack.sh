@@ -48,7 +48,7 @@ if [[ $ADB_PORT != 5037 ]]; then
   sleep 1
 fi
 
-cd "$ROOT/apps/mobile"
+cd "$ROOT/apps/nexus-mail-mobile"
 maestro test \
   -e NEXUS_E2E_EMAIL="$NEXUS_E2E_EMAIL" \
   -e NEXUS_E2E_PASSWORD="$NEXUS_E2E_PASSWORD" \

@@ -27,7 +27,7 @@ odrębność. Do czasu decyzji w aplikacjach był w użyciu kierunek tymczasowy 
 
 **Przyjęty znak: „Wysyłka” w palecie „Głębia”.** Małe m z dwóch łuków o osi R 10 na trzech nogach; prawa noga kończy się wcześniej, a punkt r 6,5 stoi na miejscu jej stopy.
 Linia 12 j., zakończenia półkoliste r 6, kafel superelipsa n = 4,6, gradient liniowy 135° Głębia (`#0F8F8A`, `#0C7A7E`, `#0A6070`, `#08475C`), pole ochronne 1/4 boku kafla.
-Definicja: `aplikacja/packages/brand/directions/wysylka-glebia.json` (status „zatwierdzony”, aktywny w `aktywny.txt`). Zasady użycia: [Księga znaku](../system-projektowy/ksiega-znaku.md).
+Definicja: `aplikacja/packages/brand/directions/wysylka-glebia.json` (status „zatwierdzony”, aktywny w `aktywny.txt`). Zasady użycia: [Księga znaku](../../architecture/nexus-mail/system-projektowy/ksiega-znaku.md).
 
 Akcent interfejsu wynika z gradientu (skala `teal` w tokenach `design-system`); paleta tymczasowa (fiolet) została zastąpiona, a kontrast ról tekstu w czterech motywach policzono według WCAG 2.2 AA.
 

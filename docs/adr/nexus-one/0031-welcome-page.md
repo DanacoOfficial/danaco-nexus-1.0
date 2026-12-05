@@ -22,7 +22,7 @@
 | **Przeznaczenie** | Ustala stronę powitalną pierwszego uruchomienia: logowanie kontem Nexus i wybór rodzaju profilu, który zmienia wyłącznie profil osobisty. |
 | **Zakres** | strona `chrome://nexus-welcome`, wiadomości mostka rodzaju profilu, otwarcie strony przy pierwszym uruchomieniu |
 | **Poza zakresem** | znaczenie rodzajów profilu — [Rodzaje profili](0028-profile-kinds-and-family-filter.md); wygląd — [Wzorzec wizualny stron WebUI](0053-webui-visual-pattern.md) |
-| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
 | **Dokumenty powiązane** | [Rodzaje profili](0028-profile-kinds-and-family-filter.md) · [Budowa stron WebUI i panel boczny](0026-webui-build-and-side-panel.md) · [Konto przeglądarki to konto Nexus Home](0072-browser-account-is-the-home-account.md) |
 | **Źródła normatywne** | `przegladarka/webui/src/pages/welcome/` · `przegladarka/patches/045-pages.patch` · `przegladarka/patches/130-first-run.patch` · `przegladarka/browser/ui/nexus_browsertest.cc` |
 | **Zasada nadrzędna** | Profil służbowy i rodzinny odrzuca zmianę rodzaju kodem `profile_locked`; zmienia je organizacja albo rodzic. |
@@ -64,7 +64,7 @@ jest pomijany w `startup_tab_provider.cc`. Rodzaj profilu wpływa na ograniczeni
 - Profilu rodzinnego nie da się odblokować ze strony; pilnują tego test jednostkowy mostka i test przeglądarkowy
   `WelcomePageChoosesProfileKind`.
 - Testy przeglądarkowe działają z `--no-first-run`, więc otwarcie strony przy pierwszym uruchomieniu sprawdza test dymny na czystym
-  katalogu profilu ([Stan weryfikacji](../validation/gates.md)).
+  katalogu profilu ([Stan weryfikacji](../../architecture/nexus-one/docs/validation/gates.md)).
 
 ---
 

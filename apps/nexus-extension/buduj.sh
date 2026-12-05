@@ -17,8 +17,8 @@ KATALOG="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJEKT="${NEXUS_PROJEKT:-$(dirname "$KATALOG")}"
 cd "$KATALOG"
 
-# Node z /danaco-nexus/danaco-programs (backend/nexus/sciezki_programow.py).
-NODE_BIN=/danaco-nexus/danaco-programs/code/node/bin
+# Node z $NEXUS_PROGRAMS_DIR (backend/nexus/sciezki_programow.py).
+NODE_BIN=${NEXUS_PROGRAMS_DIR:?ustaw NEXUS_PROGRAMS_DIR}/code/node/bin
 if [[ -d "$NODE_BIN" ]]; then
   export PATH="$NODE_BIN:$PATH"
 fi

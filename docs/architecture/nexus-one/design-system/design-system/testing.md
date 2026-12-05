@@ -20,7 +20,7 @@
 | **Odbiorcy**            | deweloper systemu projektowego · autor wydań                                                                             |
 | **Przeznaczenie**       | Opisuje rodzaje testów systemu projektowego Nexus One, ich polecenia, środowiska i zasadę aktualizacji obrazów bazowych. |
 | **Zakres**              | testy jednostkowe, komponentowe, wizualne, pokrycie, aktualizacja obrazów bazowych                                       |
-| **Poza zakresem**       | testy przeglądarki i usług — [Stan weryfikacji](../../../docs/validation/gates.md)                                       |
+| **Poza zakresem**       | testy przeglądarki i usług — [Stan weryfikacji](../../docs/validation/gates.md)                                       |
 | **Dokument nadrzędny**  | [System projektowy Nexus One — dokumentacja](README.md)                                                                  |
 | **Dokumenty powiązane** | [Komponenty](components.md) · [Dostępność](accessibility.md) · [Zasady projektowe](principles.md)                        |
 | **Źródła normatywne**   | `system-projektowy/vitest.config.ts` · `system-projektowy/playwright.config.ts` · `system-projektowy/tests/visual/`      |

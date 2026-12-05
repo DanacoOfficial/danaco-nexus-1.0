@@ -5,7 +5,7 @@
 
 ## Cel
 
-Scenariusze Playwright na żywym stosie: Nexus Home, serwer poczty (Stalwart), płaszczyzna sterowania, asystent, admin-api i aplikacje. Stos uruchamia `stack.sh`. Opis stosu, zmiennych i scenariuszy: [dokumentacja/testy-e2e.md](../../../dokumentacja/testy-e2e.md).
+Scenariusze Playwright na żywym stosie: Nexus Home, serwer poczty (Stalwart), płaszczyzna sterowania, asystent, admin-api i aplikacje. Stos uruchamia `stack.sh`. Opis stosu, zmiennych i scenariuszy: [dokumentacja/testy-e2e.md](../../../docs/architecture/nexus-mail/testy-e2e.md).
 
 ## Kto korzysta
 

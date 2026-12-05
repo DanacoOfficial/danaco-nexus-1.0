@@ -22,7 +22,7 @@
 | **Zakres** | spis dokumentów systemu projektowego, warstwy systemu, zasady jakości, motywy, polecenia budowy, stan prac względem zlecenia |
 | **Poza zakresem** | wartości tokenów i komponentów (dokumenty szczegółowe z rozdziału „Spis dokumentów”), kod pakietów (`aplikacja/packages/`), architektura aplikacji (`dokumentacja/architektura/`) |
 | **Dokument nadrzędny** | [Dokumentacja Nexus Mail](../README.md) |
-| **Dokumenty powiązane** | [Kierunki znaku](znak-kierunki.md) · [Księga znaku](ksiega-znaku.md) · [Kolor, typografia i układ](kolor-typografia-uklad.md) · [Katalog komponentów](komponenty.md) · [Wzorce](wzorce.md) · [Ikonografia](ikonografia.md) · [Dostępność](dostepnosc.md) · [Pakiet design-system](../../aplikacja/packages/design-system/README.md) · [Pakiet brand](../../aplikacja/packages/brand/README.md) · [Pakiet i18n](../../aplikacja/packages/i18n/README.md) |
+| **Dokumenty powiązane** | [Kierunki znaku](znak-kierunki.md) · [Księga znaku](ksiega-znaku.md) · [Kolor, typografia i układ](kolor-typografia-uklad.md) · [Katalog komponentów](komponenty.md) · [Wzorce](wzorce.md) · [Ikonografia](ikonografia.md) · [Dostępność](dostepnosc.md) · [Pakiet design-system](../../../../packages/nexus-mail-design-system/README.md) · [Pakiet brand](../../../../packages/nexus-mail-brand/README.md) · [Pakiet i18n](../../../../packages/nexus-mail-i18n/README.md) |
 | **Źródła normatywne** | `aplikacja/packages/design-system/` · `aplikacja/packages/brand/` · `aplikacja/packages/i18n/` · [Zlecenie Nexus Mail](../zlecenie.md) |
 | **Zasada nadrzędna** | Gdy ten dokument i kod pakietu różnią się, rozstrzyga kod pakietu, a dokument podlega poprawce. |
 
@@ -43,8 +43,8 @@
 
 Księga opisuje system projektowy Nexus Mail: tokeny, motywy, komponenty web i React Native, katalog
 Storybook i pakiet tekstów. Źródła kodu: `aplikacja/packages/design-system`
-([decyzja: system projektowy jako rozszerzenie tokenów Danaco Nexus](../adr/0009-design-system.md) ·
-[decyzja: budowa tokenów](../adr/0014-tokeny.md)), `aplikacja/packages/brand` (znak) i
+([decyzja: system projektowy jako rozszerzenie tokenów Danaco Nexus](../../../adr/nexus-mail/0009-design-system.md) ·
+[decyzja: budowa tokenów](../../../adr/nexus-mail/0014-tokeny.md)), `aplikacja/packages/brand` (znak) i
 `aplikacja/packages/i18n` (teksty).
 
 Stan na 2026-10-12: tokeny, motywy, komponenty web i React Native, Storybook i pakiet tekstów mają

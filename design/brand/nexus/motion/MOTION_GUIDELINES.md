@@ -934,7 +934,7 @@ Braki zgłoszone w pierwszej wersji dokumentu zespół „Design System” zamkn
 | `prefers-reduced-motion: reduce` realizuje tabelę z sekcji „Ograniczenie ruchu” w całości | emulacja w narzędziach deweloperskich; każdy wiersz tabeli sprawdzony |
 | Żadna pętla nie trwa po zakończeniu stanu, który ją uruchomił | test: po zakończeniu pracy agenta `document.getAnimations()` nie zawiera animacji oddechu |
 | Interfejs przyjmuje działanie w trakcie każdej animacji | test: wpisanie znaku w paletę w 50 ms od `Ctrl K` trafia do pola |
-| Nagrania w `motion/przyklady/` odpowiadają wartościom z tabeli z sekcji „Specyfikacja przekazania” | odtworzenie `zbuduj.sh` po zmianie tokenów i porównanie klatek kluczowych z planszą |
+| Nagrania w `motion/przyklady/` odpowiadają wartościom z tabeli z sekcji „Specyfikacja przekazania” | odtworzenie `build.sh` po zmianie tokenów i porównanie klatek kluczowych z planszą |
 | Każda zasada ma parę „tak / nie” | sekcje od „Zasady ruchu” oraz od „Krzywe ruchu” do „Przejścia między widokami”, a także „Wydajność” |
 | Odsyłacze rozwiązywalne | kontrola odsyłaczy standardu redakcyjnego |
 

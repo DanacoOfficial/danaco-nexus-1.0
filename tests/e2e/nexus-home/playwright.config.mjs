@@ -58,7 +58,7 @@ export default defineConfig({
       env: {
         E2E_PORT_CADDY: PORT_CADDY,
         E2E_PORT_API: PORT_API,
-        E2E_STRONA: new URL("../strona", import.meta.url).pathname,
+        E2E_STRONA: new URL("../../../apps/nexus-home-web", import.meta.url).pathname,
         XDG_DATA_HOME: `${DANE}/caddy`,
         XDG_CONFIG_HOME: `${DANE}/caddy`,
       },

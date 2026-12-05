@@ -27,6 +27,7 @@ from nexus.db import Database
 from nexus.models.portal import PortalContent
 from nexus.portal import repozytorium, tresc
 from nexus.portal.repozytorium import BrakTresci, DaneTresci
+from nexus.repo_layout import CODE_ROOT
 
 # Nazwa pliku: dwucyfrowy numer porządkowy, myślnik, adres pozycji. Numer ustala kolejność
 # w spisie dokumentacji; pozostałe rodzaje sortują się datą, więc tam jest tylko informacją.
@@ -144,7 +145,7 @@ def _rozbierz(plik: Path, rodzaj: str) -> Material:
 
 
 # Korzeń repozytorium: ``backend/nexus/portal/materialy.py`` → trzy poziomy w górę.
-KORZEN = Path(__file__).resolve().parents[3]
+KORZEN = CODE_ROOT
 
 
 def rozwin_katalog(podany: Path) -> Path:

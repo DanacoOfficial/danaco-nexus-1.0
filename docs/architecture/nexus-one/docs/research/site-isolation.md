@@ -22,7 +22,7 @@
 | **Zakres** | elementy izolacji witryn, wnioski dla stron `nexus://`, dostęp mostka, treść karty dla asystenta |
 | **Poza zakresem** | sandbox — [Badanie Chromium: sandbox](sandbox.md); model zagrożeń produktu — [Model zagrożeń](../security/threat-model.md) |
 | **Dokument nadrzędny** | [Badania kodu Chromium](README.md) |
-| **Dokumenty powiązane** | [Schemat nexus://](../adr/0011-nexus-url-scheme.md) · [Dostęp paneli WebUI Nexus do sieci](../adr/0035-webui-network-access.md) · [Model zagrożeń](../security/threat-model.md) |
+| **Dokumenty powiązane** | [Schemat nexus://](../../../../adr/nexus-one/0011-nexus-url-scheme.md) · [Dostęp paneli WebUI Nexus do sieci](../../../../adr/nexus-one/0035-webui-network-access.md) · [Model zagrożeń](../security/threat-model.md) |
 | **Źródła normatywne** | drzewo Chromium 157.0.8103.78 (`content/browser/`, `services/network/public/cpp/orb/`; ścieżki sprawdzone 2026-11-15, opis mechanizmów z badania wersji 154.0.8037.57) · `przegladarka/browser/ui/webui/nexus_bridge_handler.cc` |
 | **Zasada nadrzędna** | Strony `nexus://` dziedziczą izolację WebUI i nie dostają uprawnień spoza mostka. |
 
@@ -50,12 +50,12 @@
 
 ## 2. Wnioski dla Nexus
 
-- Strony `nexus://` to `chrome://` ([Schemat nexus://](../adr/0011-nexus-url-scheme.md)), więc dziedziczą izolację WebUI: osobny proces, brak dostępu do stron www,
+- Strony `nexus://` to `chrome://` ([Schemat nexus://](../../../../adr/nexus-one/0011-nexus-url-scheme.md)), więc dziedziczą izolację WebUI: osobny proces, brak dostępu do stron www,
   domyślne CSP WebUI i Trusted Types.
 - Wiadomości mostka obsługuje tylko kontroler konkretnej strony `chrome://nexus-*` z włączonym `IsJavascriptAllowed()`; strona o zakresie motywu nie dostaje
-  wiadomości usług ([Budowa stron WebUI i panel boczny](../adr/0026-webui-build-and-side-panel.md)).
+  wiadomości usług ([Budowa stron WebUI i panel boczny](../../../../adr/nexus-one/0026-webui-build-and-side-panel.md)).
 - Treść bieżącej karty dla asystenta pobiera proces przeglądarki z renderera karty (`content::RenderFrameHost`), nigdy renderer WebUI bezpośrednio.
-- Sieć dla stron WebUI jest ograniczona listą wyjątków i CSP ([Dostęp paneli WebUI Nexus do sieci](../adr/0035-webui-network-access.md)).
+- Sieć dla stron WebUI jest ograniczona listą wyjątków i CSP ([Dostęp paneli WebUI Nexus do sieci](../../../../adr/nexus-one/0035-webui-network-access.md)).
 
 ---
 

@@ -18,7 +18,7 @@ import { FakeHome, HOME_APP_KEY } from '../support/home';
  */
 const CONTRACT =
   process.env.NEXUS_HOME_CONTRACT ??
-  '/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/umowy/konta/openapi.yaml';
+  '<korzeń repozytorium>/umowy/konta/openapi.yaml';
 
 interface Operation {
   operationId: string;

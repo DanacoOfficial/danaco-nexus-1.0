@@ -1,4 +1,4 @@
-# sync/packages/service-kit/src — Kod biblioteki usług
+# sync/packages/nexus-one-service-kit/src — Kod biblioteki usług
 
 |               |                                                                                                                                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -17,7 +17,7 @@ Moduły wspólne usług; punkt wejścia `index.ts` eksportuje całość.
 
 ## Kto korzysta
 
-Aplikacja `apps/api`.
+Aplikacja `services/nexus-one-sync`.
 
 ## Wykaz
 
@@ -46,7 +46,7 @@ Katalog nie zawiera plików tymczasowych.
 
 ---
 
-_Koniec dokumentu. sync/packages/service-kit/src — Kod biblioteki usług — Nawigacja, wersja 1.0, 2026-10-12._
+_Koniec dokumentu. sync/packages/nexus-one-service-kit/src — Kod biblioteki usług — Nawigacja, wersja 1.0, 2026-10-12._
 
 ---
 

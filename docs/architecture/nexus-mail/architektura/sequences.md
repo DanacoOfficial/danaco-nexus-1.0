@@ -23,7 +23,7 @@
 | **Poza zakresem** | opis składników — [Architektura](README.md); trasy — [API](../api.md) |
 | **Dokument nadrzędny** | [Architektura](README.md) |
 | **Dokumenty powiązane** | [Architektura](README.md) · [Diagramy kontekstu i kontenerów](c4.md) · [Model danych](dane.md) |
-| **Źródła normatywne** | kod w `serwer/apps/control-plane` i `aplikacja/packages/bff` · [Rejestr decyzji](../adr/README.md) |
+| **Źródła normatywne** | kod w `serwer/apps/control-plane` i `aplikacja/packages/bff` · [Rejestr decyzji](../../../adr/nexus-mail/README.md) |
 | **Zasada nadrzędna** | Gdy diagram i kod różnią się, rozstrzyga kod. |
 
 ---

@@ -5,7 +5,7 @@
 
 ## Cel
 
-Usługa NestJS (127.0.0.1:13003) pośrednicząca między klientami Nexus Mail a asystentem Nexusa: weryfikacja tokenu Home, limity, budowa promptów z treścią poczty jako danymi, filtr proponowanych akcji. Zasady działania: [README asystenta](../../README.md).
+Usługa NestJS (127.0.0.1:13003) pośrednicząca między klientami Nexus Mail a asystentem Nexusa: weryfikacja tokenu Home, limity, budowa promptów z treścią poczty jako danymi, filtr proponowanych akcji. Zasady działania: [README asystenta](../../docs/architecture/nexus-mail/assistant-overview.md).
 
 ## Kto korzysta
 

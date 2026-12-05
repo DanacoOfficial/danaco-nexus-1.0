@@ -10,10 +10,11 @@ import re
 from pathlib import Path
 
 import pytest
+from product_root import product_root
 
 from nexus.api import znaczniki
 
-KORZEN = Path(__file__).resolve().parents[2]
+KORZEN = product_root()
 KATALOG = KORZEN / "dokumentacja" / "portal"
 _spec = importlib.util.spec_from_file_location(
     "jezyk_witryny", KORZEN / "deploy" / "seo" / "jezyk_witryny.py"

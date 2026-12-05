@@ -17,7 +17,7 @@ i ochronie gałęzi, których nie ma. Wydania prowadzą skrypty `repozytorium/wy
 | Kryterium | CI zdalne | Kontrola lokalna w haku wydania | Brak kontroli |
 |---|---|---|---|
 | Dostępne bez zdalnego repozytorium | nie | tak | tak |
-| Blokuje wydanie przy błędzie | tak | tak (`zbuduj.sh` przerywa) | nie |
+| Blokuje wydanie przy błędzie | tak | tak (`build.sh` przerywa) | nie |
 | Wymaga infrastruktury poza hostem | tak | nie | nie |
 
 ## Decyzja

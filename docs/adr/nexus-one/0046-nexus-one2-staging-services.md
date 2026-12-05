@@ -21,9 +21,9 @@
 | **Odbiorcy** | administrator usług · wydawca przeglądarki |
 | **Przeznaczenie** | Ustala usługi Nexus One na serwerze Danaco Nexus (fasada konta, Sync, serwer aktualizacji z listą zagrożeń), adresy, klucze i jedno logowanie. |
 | **Zakres** | usługi stosu, adresy publiczne, klucze CUP i OpenPGP, jedno logowanie, wersja przeglądarki, production |
-| **Poza zakresem** | obsługa wydań — [Stos etapu i wydania](../../infrastruktura/deploy/stos/README.md); kontrola wydań — [Wydania Nexus One przez lokalną kontrolę skryptów wydań](0074-releases-through-the-local-gate.md) |
-| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
-| **Dokumenty powiązane** | [Logowanie przeglądarki kontem Nexus (OIDC)](0045-nexus-oidc-in-the-browser.md) · [Decyzje właściciela z 30.09.2026](0040-owner-decisions-2026-09-30.md) · [Stos etapu i wydania](../../infrastruktura/deploy/stos/README.md) · [Wydania Nexus One przez lokalną kontrolę skryptów wydań](0074-releases-through-the-local-gate.md) |
+| **Poza zakresem** | obsługa wydań — [Stos etapu i wydania](../../../deploy/nexus-one/deploy/stos/README.md); kontrola wydań — [Wydania Nexus One przez lokalną kontrolę skryptów wydań](0074-releases-through-the-local-gate.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
+| **Dokumenty powiązane** | [Logowanie przeglądarki kontem Nexus (OIDC)](0045-nexus-oidc-in-the-browser.md) · [Decyzje właściciela z 30.09.2026](0040-owner-decisions-2026-09-30.md) · [Stos etapu i wydania](../../../deploy/nexus-one/deploy/stos/README.md) · [Wydania Nexus One przez lokalną kontrolę skryptów wydań](0074-releases-through-the-local-gate.md) |
 | **Źródła normatywne** | `infrastruktura/deploy/stos/` · `przegladarka/build/config/nexus_services.gni` · `przegladarka/build/args/staging.gni` · `przegladarka/overrides/chrome/VERSION` |
 | **Zasada nadrzędna** | Prefiks `/nexus-one2` w adresach publicznych usług zostaje, bo jest wkompilowany w wydane przeglądarki. |
 

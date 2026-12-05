@@ -3,7 +3,7 @@
 # https://github.com/DanacoOfficial | support@danaco-group.pl
 """Integralność wersji produkcji i przedsionka: pliki zgodne z MANIFEST.sha256 wersji.
 
-Wersja powstaje w kontroli wydań (repozytorium/wydania/zbuduj.sh) z manifestem sum SHA-256 każdego pliku,
+Wersja powstaje w kontroli wydań (deploy/server-release/build.sh) z manifestem sum SHA-256 każdego pliku,
 należy do root i nie ma prawa zapisu. Kontrola sprawdza, czy pliki wersji, na których stoją
 produkcja i przedsionek, nadal mają sumy z manifestu — zmiana choćby jednego bajtu (ręczna
 poprawka na serwerze, uszkodzenie dysku) daje czerwony wynik, a timer kontroli wysyła
@@ -29,6 +29,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from nexus.kontrole import LEKKA, Check, kontrola
+from nexus.repo_layout import CODE_ROOT
 from nexus.uklad import dowiazania_etapow, magazyn_wersji
 
 if TYPE_CHECKING:
@@ -40,7 +41,7 @@ KOD_BAJTOWY = "__pycache__"
 
 def magazyn_wersji_modulu() -> Path | None:
     """Magazyn wersji, z której działa ten moduł; None, gdy moduł leży poza magazynem."""
-    return magazyn_wersji(Path(__file__).resolve().parents[3])
+    return magazyn_wersji(CODE_ROOT)
 
 
 def sprawdz_wersje(katalog: Path) -> tuple[int, list[str]]:

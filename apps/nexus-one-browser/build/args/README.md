@@ -12,7 +12,7 @@
 | **Data** | 2026-10-12 |
 
 ## Cel
-Argumenty GN każdego wariantu budowy. Wspólne wartości (brak kluczy Google API i funkcji z marką Google, [Brak kluczy Google API i usług Google](../../../docs/adr/0010-no-google-services.md)) leżą w `common.gni`, konfiguracja
+Argumenty GN każdego wariantu budowy. Wspólne wartości (brak kluczy Google API i funkcji z marką Google, [Brak kluczy Google API i usług Google](../../../../docs/adr/nexus-one/0010-no-google-services.md)) leżą w `common.gni`, konfiguracja
 wydaniowa w `release.gni`.
 
 ## Kto korzysta

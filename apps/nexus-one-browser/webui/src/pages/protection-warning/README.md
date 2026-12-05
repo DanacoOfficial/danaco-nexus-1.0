@@ -14,7 +14,7 @@
 ## Cel
 
 Strona ostrzeżenia przed niebezpieczną stroną z listy zagrożeń: wyjście, przejście mimo ostrzeżenia i zgłoszenie błędu. Strona ma okrojony most i `connect-src 'self'`
-([Ochrona przed niebezpiecznymi stronami z otwartych list zagrożeń](../../../../../docs/adr/0044-protection-open-threat-lists.md)).
+([Ochrona przed niebezpiecznymi stronami z otwartych list zagrożeń](../../../../../../docs/adr/nexus-one/0044-protection-open-threat-lists.md)).
 
 ## Kto korzysta
 

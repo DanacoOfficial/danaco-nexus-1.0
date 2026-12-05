@@ -20,9 +20,9 @@
 | **Odbiorcy** | deweloper · wydawca przeglądarki · administrator serwera budującego |
 | **Przeznaczenie** | Zapisuje stan hosta `danaco-nexus` jako środowiska budowy Chromium (sprzęt, narzędzia) z dnia weryfikacji oraz wersję, na której powstała nakładka. |
 | **Zakres** | sprzęt i system, narzędzia i ich wersje, przypięta wersja 154.0.8037.57 użyta w badaniach, wniosek o wymaganiach budowy |
-| **Poza zakresem** | bieżąca przypięta wersja 157 — [Raport konfliktów Chromium 157.0.8103.78](../wydania/chromium-157.0.8103.78-konflikty.md); procedura przejścia — [Procedura przejścia na nową wersję Chromium](../adr/0058-chromium-update-procedure.md) |
+| **Poza zakresem** | bieżąca przypięta wersja 157 — [Raport konfliktów Chromium 157.0.8103.78](../wydania/chromium-157.0.8103.78-konflikty.md); procedura przejścia — [Procedura przejścia na nową wersję Chromium](../../../../adr/nexus-one/0058-chromium-update-procedure.md) |
 | **Dokument nadrzędny** | [Badania kodu Chromium](README.md) |
-| **Dokumenty powiązane** | [Raport konfliktów Chromium 157.0.8103.78](../wydania/chromium-157.0.8103.78-konflikty.md) · [Przejście na Chromium 156](../adr/0073-chromium-156.md) · [System budowy](build-system.md) · [Blokady](../../BLOCKERS.md) |
+| **Dokumenty powiązane** | [Raport konfliktów Chromium 157.0.8103.78](../wydania/chromium-157.0.8103.78-konflikty.md) · [Przejście na Chromium 156](../../../../adr/nexus-one/0073-chromium-156.md) · [System budowy](build-system.md) · [Blokady](../../BLOCKERS.md) |
 | **Źródła normatywne** | `przegladarka/CHROMIUM_VERSION` · `przegladarka/CHROMIUM_REVISION` · `przegladarka/scripts/env.sh` |
 | **Zasada nadrzędna** | Dane tego dokumentu pochodzą z weryfikacji 2026-09-29; przypięta wersja Chromium jest od 2026-11-15 inna (157.0.8103.78). |
 
@@ -70,7 +70,7 @@ Kompilacja Nexus One jest uruchamiana z `nice` i `ionice`, a czasy kompilacji w 
 | trivy | 0.74.0 | skan kontenerów i systemu plików |
 | gitleaks | 8.30.1 | skan sekretów |
 | osv-scanner | 2.6.0 | skan zależności |
-| semgrep, codeql, zap | `/danaco-nexus/danaco-programs/bin` | analiza statyczna i dynamiczna |
+| semgrep, codeql, zap | `$NEXUS_PROGRAMS_DIR/bin` | analiza statyczna i dynamiczna |
 | PostgreSQL | 18.6 (`postgres`, `pg_ctl`) | baza testów |
 | Valkey | 9.1.2 | zgodny z protokołem Redis |
 | Chrome for Testing | 153.0.8010.36 | przeglądarka referencyjna testów WebUI |
@@ -92,11 +92,11 @@ Kompilacja Nexus One jest uruchamiana z `nice` i `ionice`, a czasy kompilacji w 
 | Źródło | `https://chromiumdash.appspot.com/fetch_releases?channel=Stable&platform=Linux` |
 
 Wersja przypięta w `przegladarka/CHROMIUM_VERSION`, a commit w `przegladarka/CHROMIUM_REVISION` (tag może zostać przesunięty, skrót commitu nie; `scripts/sync.sh`
-porównuje oba po pobraniu). Od 2026-10-12 pin wskazywał 156.0.8078.25 ([Przejście na Chromium 156](../adr/0073-chromium-156.md)), od 2026-11-15 wskazuje 157.0.8103.78
+porównuje oba po pobraniu). Od 2026-10-12 pin wskazywał 156.0.8078.25 ([Przejście na Chromium 156](../../../../adr/nexus-one/0073-chromium-156.md)), od 2026-11-15 wskazuje 157.0.8103.78
 ([Raport konfliktów Chromium 157.0.8103.78](../wydania/chromium-157.0.8103.78-konflikty.md)); drzewo 157 do budowy leży w
-`/danaco-nexus/danaco-projects/danaco-nexus-1.0/build/nexus-one/chromium/src` (commit `4b3d0dabb8250b6f152d2d85d79e7706e309d087`) i od 2026-11-15
+`$NEXUS_PROJECT_DIR/build/nexus-one/chromium/src` (commit `4b3d0dabb8250b6f152d2d85d79e7706e309d087`) i od 2026-11-15
 jest domyślnym źródłem ścieżek sprawdzanych przez `./tools/check-chromium-paths.py` (133 ze 133). Czyste drzewo 154
-(`/danaco-nexus/danaco-programs/code/chromium/154.0.8037.57/src`) zostaje na serwerze jako źródło opisu mechanizmów z badań
+(`$NEXUS_PROGRAMS_DIR/code/chromium/154.0.8037.57/src`) zostaje na serwerze jako źródło opisu mechanizmów z badań
 (`CHROMIUM_SRC` wskazuje je w skrypcie).
 
 Drzewo leży poza repozytoriami (w `.gitignore`) i jest pobierane bez historii. Szacowane zajęcie: około 60 GB źródeł i 80–120 GB katalogu `out/` dla wariantu oficjalnego.

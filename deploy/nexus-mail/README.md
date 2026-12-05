@@ -20,9 +20,9 @@
 | **Odbiorcy** | Operator · deweloper |
 | **Przeznaczenie** | Opisuje wdrożenie Nexus Mail na jednym hoście: polecenia, kolejność startu, zadania okresowe, nakładki Compose, pliki do przygotowania i monitoring. |
 | **Zakres** | wykaz katalogu, polecenia, kolejność startu usług, zadania okresowe, pliki do przygotowania, nakładki Compose, stos deweloperski, monitoring, obrazy przypięte do skrótu |
-| **Poza zakresem** | kolejność kroków na danaco-nexus — [Stos etapu](deploy/stos/README.md); wdrożenie samodzielnego hosta — [Wdrożenie](../dokumentacja/deployment.md) |
-| **Dokument nadrzędny** | [Spis dokumentacji](../dokumentacja/README.md) |
-| **Dokumenty powiązane** | [Stos etapu](deploy/stos/README.md) · [Wdrożenie](../dokumentacja/deployment.md) · [Runbook operacyjny](../dokumentacja/operations.md) · [Serwer](../serwer/README.md) |
+| **Poza zakresem** | kolejność kroków na danaco-nexus — [Stos etapu](deploy/stos/README.md); wdrożenie samodzielnego hosta — [Wdrożenie](../../docs/architecture/nexus-mail/deployment.md) |
+| **Dokument nadrzędny** | [Spis dokumentacji](../../docs/architecture/nexus-mail/README.md) |
+| **Dokumenty powiązane** | [Stos etapu](deploy/stos/README.md) · [Wdrożenie](../../docs/architecture/nexus-mail/deployment.md) · [Runbook operacyjny](../../docs/architecture/nexus-mail/operations.md) · [Serwer](../../docs/architecture/nexus-mail/server-overview.md) |
 | **Źródła normatywne** | `Makefile` · `compose/` · `deploy/` · `scripts/maintenance.sh` |
 | **Zasada nadrzędna** | Gdy opis i pliki Compose lub skrypty różnią się, rozstrzygają pliki Compose i skrypty. |
 
@@ -49,8 +49,8 @@
 Wdrożenie Nexus Mail na jednym hoście: Docker Compose (`compose/`), stos etapów na danaco-nexus i haki wydań (`deploy/`), skrypty kontrolne i konserwacyjne (`scripts/`), pomiary (`perf/`).
 Kto korzysta: administrator hosta, skrypty wydań (`wydania` w repozytorium platformy) i programiści stosu lokalnego.
 
-Nie ma i nie jest obiecywane: Helm i Terraform ([ADR-0034](../dokumentacja/adr/0034-bez-helm-terraform-i-kopii.md)), kopii zapasowych (decyzja właściciela z 11.10.2026),
-GitHub Actions ani CI zdalnego; wydania i kontrole wykonuje lokalna kontrola wydań (`deploy/wydania/aplikacja.sh`, [ADR-0038](../dokumentacja/adr/0038-kontrola-lokalna-zamiast-ci.md)).
+Nie ma i nie jest obiecywane: Helm i Terraform ([ADR-0034](../../docs/adr/nexus-mail/0034-bez-helm-terraform-i-kopii.md)), kopii zapasowych (decyzja właściciela z 11.10.2026),
+GitHub Actions ani CI zdalnego; wydania i kontrole wykonuje lokalna kontrola wydań (`deploy/wydania/aplikacja.sh`, [ADR-0038](../../docs/adr/nexus-mail/0038-kontrola-lokalna-zamiast-ci.md)).
 
 ---
 
@@ -89,7 +89,7 @@ GitHub Actions ani CI zdalnego; wydania i kontrole wykonuje lokalna kontrola wyd
 | Krok | Usługi | Uwagi |
 |---|---|---|
 | 1 | `postgres` (bazy `control`, `admin` z `postgres/init.sql`), `valkey`, `clamd` (z milterem na 7357) | — |
-| 2 | `control-plane` | wystawca tokenów serwera poczty (`/mail-tokens`, [ADR-0031](../dokumentacja/adr/0031-konta-nexus-home.md)) musi odpowiadać, zanim Stalwart zbuduje katalog OIDC; klucz API Stalwarta czyta z wolumenu przy pierwszym użyciu (`STALWART_API_KEY_PATH`) |
+| 2 | `control-plane` | wystawca tokenów serwera poczty (`/mail-tokens`, [ADR-0031](../../docs/adr/nexus-mail/0031-konta-nexus-home.md)) musi odpowiadać, zanim Stalwart zbuduje katalog OIDC; klucz API Stalwarta czyta z wolumenu przy pierwszym użyciu (`STALWART_API_KEY_PATH`) |
 | 3 | `stalwart-init` | jednorazowo: Stalwart w trybie recovery na wolumenie danych, nałożenie planu (`stalwart-plan --container`), nowy klucz API płaszczyzny sterowania w wolumenie `stalwart-credentials` |
 | 4 | `stalwart`, `admin-api`, aplikacje Next.js, `caddy` | — |
 
@@ -108,7 +108,7 @@ Skrzynkę osobistą zakłada Home trasą usługową control-plane (token `home_s
 |---|---|
 | co minutę | `flush-push` (powiadomienia wstrzymane odstępem między wysyłkami), `wake-snoozed` (odłożone wiadomości, którym minął termin, wracają do Odebranych) |
 | co godzinę | `sync-accounts` (dane kont usuniętych z Nexus Home), `collect-reports` (raporty DMARC i TLS-RPT ze skrzynek `dmarc@` i `tlsrpt@`) |
-| raz na dobę | `apply-retention` (retencja poczty organizacji), `purge-trace` (ślad wiadomości starszy niż `TRACE_RETENTION_DAYS`, [ADR-0019](../dokumentacja/adr/0019-slad-wiadomosci-i-organizacje.md)), `purge-reports` (sparsowane raporty starsze niż `REPORT_DATA_RETENTION_DAYS`), `advance-dkim` (kolejny krok rotacji kluczy DKIM domen), `reseal-credentials` (poświadczenia kont zewnętrznych zaszyfrowane starszym kluczem głównym) |
+| raz na dobę | `apply-retention` (retencja poczty organizacji), `purge-trace` (ślad wiadomości starszy niż `TRACE_RETENTION_DAYS`, [ADR-0019](../../docs/adr/nexus-mail/0019-slad-wiadomosci-i-organizacje.md)), `purge-reports` (sparsowane raporty starsze niż `REPORT_DATA_RETENTION_DAYS`), `advance-dkim` (kolejny krok rotacji kluczy DKIM domen), `reseal-credentials` (poświadczenia kont zewnętrznych zaszyfrowane starszym kluczem głównym) |
 
 ---
 
@@ -133,12 +133,12 @@ Sekrety trafiają do usług wyłącznie jako pliki (`*_FILE`, `/run/secrets`); `
 | `compose.dev.yaml` | porty na 127.0.0.1 (tabela w `CLAUDE.md`), bez Caddy |
 | `compose.test.yaml` | bez portów i bez Caddy — test dymny obok innych usług hosta |
 | `compose.assistant.yaml` | asystent (wyłącznie asystent Nexusa, `NEXUS_API_URL`); ustawia `ASSISTANT_URL` webmaila |
-| `compose.host-assistant.yaml` | asystent w etapie na danaco-nexus ([ADR-0073](../dokumentacja/adr/0073-asystent-wylacznie-przez-asystenta-nexusa.md)); włącza go `NEXUS_API_URL` w `<etap>.env` |
-| `compose.external-accounts.yaml` | konta zewnętrzne ([ADR-0070](../dokumentacja/adr/0070-konta-zewnetrzne-w-plaszczyznie-sterowania.md)): klucz nadrzędny i aplikacje OAuth; włącza je plik `connector_kek` w sekretach etapu |
-| `compose.push.yaml` | broker powiadomień push ([ADR-0074](../dokumentacja/adr/0074-broker-powiadomien-push.md)): ścieżki sekretów FCM i APNs; włączają ją pliki `fcm_service_account` i `apns_key` w sekretach etapu |
+| `compose.host-assistant.yaml` | asystent w etapie na danaco-nexus ([ADR-0073](../../docs/adr/nexus-mail/0073-asystent-wylacznie-przez-asystenta-nexusa.md)); włącza go `NEXUS_API_URL` w `<etap>.env` |
+| `compose.external-accounts.yaml` | konta zewnętrzne ([ADR-0070](../../docs/adr/nexus-mail/0070-konta-zewnetrzne-w-plaszczyznie-sterowania.md)): klucz nadrzędny i aplikacje OAuth; włącza je plik `connector_kek` w sekretach etapu |
+| `compose.push.yaml` | broker powiadomień push ([ADR-0074](../../docs/adr/nexus-mail/0074-broker-powiadomien-push.md)): ścieżki sekretów FCM i APNs; włączają ją pliki `fcm_service_account` i `apns_key` w sekretach etapu |
 | `compose.observability.yaml` | Prometheus, blackbox, alerty, Loki, Alloy, Grafana (`grafana.<domena>` w Caddy) |
 | `compose.host.yaml` | wspólna część etapów na danaco-nexus: sekrety z `SECRETS_DIR`, dane w `DATA_DIR`, obrazy wydania |
-| `compose.host-mail.yaml` | production na danaco-nexus ([ADR-0032](../dokumentacja/adr/0032-jeden-adres-i-serwer-poczty-hosta.md)): bez Stalwarta, milteru i Caddy, usługi na 127.0.0.1, serwer poczty hosta `danaco-poczta` |
+| `compose.host-mail.yaml` | production na danaco-nexus ([ADR-0032](../../docs/adr/nexus-mail/0032-jeden-adres-i-serwer-poczty-hosta.md)): bez Stalwarta, milteru i Caddy, usługi na 127.0.0.1, serwer poczty hosta `danaco-poczta` |
 | `compose.host-staging.yaml` | staging na danaco-nexus: własny Stalwart bez portów poczty |
 
 ---
@@ -162,7 +162,7 @@ Alarmy o awariach trafiają na adres `support@danaco-nexus.pl`.
 
 ## 10. Obrazy przypięte do skrótu
 
-Każdy `FROM` w `Dockerfile` składników i każdy `image:` w plikach Compose ma skrót `@sha256:…` ([ADR-0092](../dokumentacja/adr/0092-haslo-valkey-i-obrazy-po-skrocie.md)). Aktualizacja: pobrać nowy obraz,
+Każdy `FROM` w `Dockerfile` składników i każdy `image:` w plikach Compose ma skrót `@sha256:…` ([ADR-0092](../../docs/adr/nexus-mail/0092-haslo-valkey-i-obrazy-po-skrocie.md)). Aktualizacja: pobrać nowy obraz,
 odczytać jego skrót (`docker buildx imagetools inspect <obraz>:<tag>`), zmienić wiersz w jednym commicie z powodem zmiany; kontrola wydania budując obrazy sprawdza, że skróty są dostępne.
 
 ---

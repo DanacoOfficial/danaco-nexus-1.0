@@ -12,7 +12,7 @@
 | **Data** | 2026-10-12 |
 
 ## Cel
-Okno blokady dostępu dziecka poza dozwolonymi godzinami ([Kontrola czasu u dziecka](../../../../docs/adr/0060-child-screen-time-control.md)).
+Okno blokady dostępu dziecka poza dozwolonymi godzinami ([Kontrola czasu u dziecka](../../../../../docs/adr/nexus-one/0060-child-screen-time-control.md)).
 
 ## Kto korzysta
 Profile i strona `nexus://access-blocked`.

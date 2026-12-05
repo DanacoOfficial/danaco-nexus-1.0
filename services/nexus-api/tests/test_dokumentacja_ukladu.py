@@ -14,8 +14,9 @@ import re
 from pathlib import Path
 
 import pytest
+from product_root import product_root
 
-KORZEN = Path(__file__).resolve().parents[2]
+KORZEN = product_root()
 PLIKI = [KORZEN / "README.md", *sorted((KORZEN / "deploy").glob("*.sh"))]
 WZORCE = re.compile(
     r"danaco-serwis|systemctl --user|dane/app/|programy/node/bin/claude|Java 17|dane-przedsionek"

@@ -268,7 +268,7 @@ def build_android(direction: dict, out: Path) -> None:
 
 
 def build_expo(direction: dict, out: Path) -> None:
-    """Names match `apps/mobile/assets` so that adopting a direction is a copy, not a rename."""
+    """Names match `apps/nexus-mail-mobile/assets` so that adopting a direction is a copy, not a rename."""
     expo = out / "expo"
     scale = ANDROID_SCALE[direction["appIcon"].get("mode", "glyph")]
     icon_png(direction, 1024, expo / "icon.png")

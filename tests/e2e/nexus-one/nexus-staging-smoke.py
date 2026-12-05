@@ -9,11 +9,11 @@ code exchange, refresh per resource, a conversation with page context and its SS
 /api/cloud. Prints claims and event names only, never tokens or passwords.
 
 Usage: nexus-staging-smoke.py [credentials env file]
-  (default /etc/danaco/secrets/danaco-nexus-1.0/nexus-one/staging-test-account.env: NEXUS_ONE_TEST_ADRES, _EMAIL,
+  (default $NEXUS_SECRETS_DIR/nexus-one/staging-test-account.env: NEXUS_ONE_TEST_ADRES, _EMAIL,
   _HASLO; on a stage behind Basic Auth also _BASIC_UZYTKOWNIK, _BASIC_HASLO; when the Nexus One
   services live on another host than the issuer, NEXUS_ONE_TEST_USLUGI, e.g. https://api.danaco-nexus.pl)
 The release smoke test (infrastruktura/deploy/wydania/aplikacja.sh) runs it with
-/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/<etap>-konto-testowe.env.
+$NEXUS_SECRETS_DIR/nexus-one/<etap>-konto-testowe.env.
 """
 
 import base64
@@ -60,7 +60,7 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 
 def main():
-    env = load_env(sys.argv[1] if len(sys.argv) > 1 else "/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/staging-test-account.env")
+    env = load_env(sys.argv[1] if len(sys.argv) > 1 else "$NEXUS_SECRETS_DIR/nexus-one/staging-test-account.env")
     issuer = env["NEXUS_ONE_TEST_ADRES"].rstrip("/")
     services = env.get("NEXUS_ONE_TEST_USLUGI", issuer).rstrip("/")
     portal_headers = {"x-nexus-request": "1"}

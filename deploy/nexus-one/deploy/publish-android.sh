@@ -35,8 +35,8 @@
 set -euo pipefail
 
 workspace="$(cd "$(dirname "$0")/../.." && pwd)"
-project=/danaco-nexus/danaco-projects/danaco-nexus-1.0
-secrets=/etc/danaco/secrets/danaco-nexus-1.0/nexus-one
+project=${NEXUS_PROJECT_DIR:?ustaw NEXUS_PROJECT_DIR}
+secrets=${NEXUS_SECRETS_DIR:?ustaw NEXUS_SECRETS_DIR}/nexus-one
 public_base='https://api.danaco-nexus.pl/nexus-one2/update/repo'
 store_page='https://play.google.com/store/apps/details?id=pl.danaco.nexusone'
 alias=nexusone

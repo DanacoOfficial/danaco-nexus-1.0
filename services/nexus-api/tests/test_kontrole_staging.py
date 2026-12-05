@@ -10,7 +10,7 @@ from pathlib import Path
 from nexus.config import Settings
 from nexus.kontrole import staging as stage_isolation
 
-APLIKACJA = "/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus"
+APLIKACJA = "/opt/test-project/nexus"
 PRODUKCJA = f"{APLIKACJA}/produkcja"
 PRZEDSIONEK = f"{APLIKACJA}/przedsionek"
 
@@ -22,7 +22,7 @@ POPRAWNE = {
     "TMPDIR": f"{PRZEDSIONEK}/dane/tmp",
     "XDG_CACHE_HOME": f"{PRZEDSIONEK}/dane/cache",
     "NEXUS_STATIC_DIR": f"{PRZEDSIONEK}/wersja/frontend/dist",
-    "PATH": "/danaco-nexus/danaco-programs/bin:/usr/bin:/bin",
+    "PATH": "/opt/test-programs/bin:/usr/bin:/bin",
 }
 
 

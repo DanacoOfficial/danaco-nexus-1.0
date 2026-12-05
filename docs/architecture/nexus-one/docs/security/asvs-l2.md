@@ -22,7 +22,7 @@
 | **Zakres** | stan każdego rozdziału ASVS, braki do domknięcia, wyniki skanów istotne dla obecnego kodu |
 | **Poza zakresem** | zagrożenia i środki — [Model zagrożeń](threat-model.md); uwierzytelnianie hasłem, drugi składnik, klucze dostępu i eksport danych — Nexus Home |
 | **Dokument nadrzędny** | [Dokumentacja Nexus One](../README.md) |
-| **Dokumenty powiązane** | [Model zagrożeń](threat-model.md) · [Stan weryfikacji](../validation/gates.md) · [Konta wyłącznie w Nexus Home](../adr/0051-accounts-only-in-nexus-home.md) |
+| **Dokumenty powiązane** | [Model zagrożeń](threat-model.md) · [Stan weryfikacji](../validation/gates.md) · [Konta wyłącznie w Nexus Home](../../../../adr/nexus-one/0051-accounts-only-in-nexus-home.md) |
 | **Źródła normatywne** | `sync/apps/api/test/` · `przegladarka/browser/` · `infrastruktura/update-server/test/` · `docs/validation/gates.md` |
 | **Zasada nadrzędna** | Dowód z daty oznacza wynik uruchomienia z tej daty, niepowtórzony po późniejszych zmianach kodu; brak dowodu oznacza stan „otwarte”. |
 
@@ -54,7 +54,7 @@ Nexus Home i tam wymagają osobnych dowodów.
 | V3 Bezpieczeństwo frontendu WWW | CSP `default-src 'none'` na API, CSP stron WebUI z Trusted Types, HSTS, `nosniff`, `Referrer-Policy` | `nexus_panel_ui.cc`, konfiguracja serwera Caddy | otwarte: CSP przy serwerze Caddy (repozytorium platformy); portale usunięto |
 | V4 API i usługi WWW | Problem Details, OpenAPI jako kontrakt, CORS tylko dla origin stron WebUI Nexus | `home-contract.test.ts` (zgodność z umową Home) | dowód z 2026-10-10 |
 | V5 Obsługa plików | pliki przechowuje API Nexusa; w Nexus One tylko mostek pobrań i wysyłanie przez API Nexusa | | nie dotyczy Nexus One; skan i limity po stronie Nexusa |
-| V6 Uwierzytelnianie | hasła, drugi składnik, klucze dostępu i kody zapasowe zostały usunięte z Nexus One ([Konta wyłącznie w Nexus Home](../adr/0051-accounts-only-in-nexus-home.md)) | | nieaktualne w Nexus One; otwarte w Nexus Home |
+| V6 Uwierzytelnianie | hasła, drugi składnik, klucze dostępu i kody zapasowe zostały usunięte z Nexus One ([Konta wyłącznie w Nexus Home](../../../../adr/nexus-one/0051-accounts-only-in-nexus-home.md)) | | nieaktualne w Nexus One; otwarte w Nexus Home |
 | V7 Sesje | token Home ważny 15 minut, odświeżanie około 10 minut z pytaniem `/api/dostep`; token odrzucony przez Home dostaje w Sync 401 `token_revoked` w ciągu minuty (`home-token.verifier.ts`); odbiorca back-channel logout (`POST /oauth2/backchannel-logout`) kończy sesję od razu | `home-plan.test.ts`, `backchannel-logout.test.ts` (napisane, nieuruchomione) | otwarte: nadawca w Nexus Home nie wysyła `logout_token` |
 | V8 Autoryzacja | zakresy tokenów Home (`nexus.sync`), konto lokalne przypięte do `sub` Home | testy integracyjne `sync/` | dowód z 2026-10-10 |
 | V9 Tokeny samowystarczalne | weryfikacja JWT Home przez JWKS (ES256, `sync/apps/api/src/home/home.client.ts`), `aud` równe `nexus-one-sync` | testy tokenów Home | dowód z 2026-10-10 |
@@ -62,7 +62,7 @@ Nexus Home i tam wymagają osobnych dowodów.
 | V11 Kryptografia | klucz KEK dla sekretów w bazie, TLS 1.3, CUP P-256 (klucz 2), podpis pakietów OpenPGP, token odświeżania w `OSCrypt` | konfiguracja serwera Caddy, testy CUP, `apt` i `dnf` z weryfikacją podpisu (2026-10-01) | dowód z 2026-10-01; otwarte: podpis kodu Authenticode i Developer ID ([Blokady](../../BLOCKERS.md)) |
 | V12 Komunikacja | TLS 1.3 na brzegu, HSTS preload | serwer Caddy (repozytorium platformy) | poza zakresem tego repozytorium |
 | V13 Konfiguracja | zmienne walidowane przy starcie, sekrety poza repozytorium, obrazy bez menedżerów pakietów, użytkownik nie root | gitleaks: 0, Trivy: 0 wyników wysokich i krytycznych (2026-09-30) | dowód z 2026-09-30; Helm nieużywany |
-| V14 Ochrona danych | usunięcie konta w Home kasuje od razu konto Nexus One ze wszystkimi danymi i dziennikiem audytowym ([Natychmiastowe usunięcie konta Nexus One](../adr/0070-immediate-account-erasure.md)); hasła w Sync tylko zaszyfrowane end-to-end | testy Sync; przebieg Home do Sync na stagingu niesprawdzony | otwarte: przebieg na żywo; eksport danych w Nexus Home |
+| V14 Ochrona danych | usunięcie konta w Home kasuje od razu konto Nexus One ze wszystkimi danymi i dziennikiem audytowym ([Natychmiastowe usunięcie konta Nexus One](../../../../adr/nexus-one/0070-immediate-account-erasure.md)); hasła w Sync tylko zaszyfrowane end-to-end | testy Sync; przebieg Home do Sync na stagingu niesprawdzony | otwarte: przebieg na żywo; eksport danych w Nexus Home |
 | V15 Bezpieczne kodowanie i architektura | model zagrożeń, zależności bez znanych podatności | [Model zagrożeń](threat-model.md), osv-scanner: 0 (2026-09-30) | dowód z 2026-09-30 |
 | V16 Logowanie i obsługa błędów | `pino` w formacie JSON, bez sekretów w logach | redakcja w kolektorze OpenTelemetry | dowód z 2026-09-30; audyt zdarzeń bezpieczeństwa konta jest w Nexus Home |
 | V17 WebRTC | | | nie dotyczy |
@@ -72,8 +72,8 @@ Nexus Home i tam wymagają osobnych dowodów.
 ## 3. Braki do domknięcia
 
 - Portale konta, plików i asystenta nie istnieją; wyniki ZAP i CodeQL z 2026-09-30 i 2026-10-01 dotyczyły ich stanu z tamtych dni i nie opisują obecnego kodu.
-- Podpis kodu instalatora Windows jest opcjonalny do czasu certyfikatu ([Windows bez podpisu Authenticode do czasu certyfikatu](../adr/0080-windows-unsigned-release.md)); klucze CUP i OpenPGP są produkcyjne.
-- Strony WebUI mają dostęp do API Nexusa tylko przez listę dostępu CORS i tylko cztery strony usług ([Dostęp paneli WebUI Nexus do sieci](../adr/0035-webui-network-access.md));
+- Podpis kodu instalatora Windows jest opcjonalny do czasu certyfikatu ([Windows bez podpisu Authenticode do czasu certyfikatu](../../../../adr/nexus-one/0080-windows-unsigned-release.md)); klucze CUP i OpenPGP są produkcyjne.
+- Strony WebUI mają dostęp do API Nexusa tylko przez listę dostępu CORS i tylko cztery strony usług ([Dostęp paneli WebUI Nexus do sieci](../../../../adr/nexus-one/0035-webui-network-access.md));
   zasady profilu z Nexusa są stosowane wyłącznie z odpowiedzi 200 o poprawnym kształcie.
 
 ---
@@ -84,7 +84,7 @@ Nexus Home i tam wymagają osobnych dowodów.
 |---|---|---|
 | Semgrep (`p/default`, `p/typescript`, `p/c`), nowy kod: mostek otwartych kart, pasek adresu (`browser/ui/webui`), WebUI (`webui/src`), fasada konta (schemat `OAuth` w `userinfo`, `accountcapabilities:batchGet`) | 2026-10-01 | 0 wyników |
 | CodeQL 2.27 dla C++ nakładki (`--build-mode=none`, zestaw `cpp-security-and-quality`) | 2026-10-01 | 0 wyników bezpieczeństwa; 36 uwag jakości to skutki trybu bez budowy (makra `TEST_F` jako „zmienne globalne”, funkcje Chromium bez definicji) |
-| Semgrep (`p/default`, `p/typescript`), poprawki z 2026-09-30 | 2026-09-30 | `gcm-no-tag-length` w pakiecie usług (`Keyring`) poprawione: odszyfrowanie wymaga pełnego 16-bajtowego tagu; `pnpm-*`: jawne `blockExoticSubdeps`, `minimumReleaseAge: 1440` i `trustPolicy: no-downgrade` ([Polityki łańcucha dostaw pnpm](../adr/0036-pnpm-supply-chain-policies.md)) |
+| Semgrep (`p/default`, `p/typescript`), poprawki z 2026-09-30 | 2026-09-30 | `gcm-no-tag-length` w pakiecie usług (`Keyring`) poprawione: odszyfrowanie wymaga pełnego 16-bajtowego tagu; `pnpm-*`: jawne `blockExoticSubdeps`, `minimumReleaseAge: 1440` i `trustPolicy: no-downgrade` ([Polityki łańcucha dostaw pnpm](../../../../adr/nexus-one/0036-pnpm-supply-chain-policies.md)) |
 
 ---
 

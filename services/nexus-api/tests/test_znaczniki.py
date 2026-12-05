@@ -18,6 +18,7 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
+from product_root import product_root
 
 from nexus.api import znaczniki
 from nexus.api.app import create_app
@@ -27,7 +28,7 @@ from nexus.portal import kanaly
 from nexus.portal.materialy import Material, zapisz
 
 #: Korzeń repozytorium — test sięga po spis stron trzymany po stronie klienta.
-KORZEN = Path(__file__).resolve().parents[2]
+KORZEN = product_root()
 
 #: Kanoniczny adres strony produktu: host ``nexus.``, nie adres aplikacji z ``Settings.public_url``.
 STRONA = "https://nexus.danaco-nexus.pl"
@@ -230,7 +231,7 @@ def test_plik_json_znaleziony_takze_w_ukladzie_wersji_wydania(tmp_path: Path) ->
 
 
 def test_kandydaci_pliku_json_obejmuja_repozytorium_i_wersje_wydania() -> None:
-    korzen = Path(znaczniki.__file__).resolve().parents[3]
+    korzen = product_root()
     assert znaczniki.KANDYDACI_STRON_SEO == (
         korzen / "frontend" / "src" / "dane" / "strony-seo.json",
         korzen / "zrodla" / "frontend" / "src" / "dane" / "strony-seo.json",

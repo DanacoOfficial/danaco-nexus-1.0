@@ -19,4 +19,4 @@ Sceny w `przestrzen/`, `opakowania/`, `papier/`, `przedmioty/`.
 | `render.sh` | uruchamia render sceny | usługa / narzędzie wskazane w roli | tak |
 
 ## Sprzątanie
-Nie sprzątać ręcznie: zawartością zarządzają usługi i skrypty wydań (`wydania/sprzataj.sh`). Kasowanie wyłącznie przez kosz.
+Nie sprzątać ręcznie: zawartością zarządzają usługi i skrypty wydań (`deploy/server-release/prune.sh`). Kasowanie wyłącznie przez kosz.

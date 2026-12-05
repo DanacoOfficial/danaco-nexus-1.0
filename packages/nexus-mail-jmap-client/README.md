@@ -9,7 +9,7 @@ Klient JMAP (RFC 8620 i 8621) wszystkich aplikacji klienckich Nexus Mail: webmai
 
 ## Kto korzysta
 
-- aplikacje `apps/web`, `apps/desktop` i `apps/mobile` oraz pakiety `client-core`, `sync` i `bff`;
+- aplikacje `apps/nexus-mail-web`, `apps/nexus-mail-desktop` i `apps/nexus-mail-mobile` oraz pakiety `client-core`, `sync` i `bff`;
 - programiści i agenci Nexus Mail, którzy zmieniają obsługę protokołu.
 
 ## Zakres
@@ -27,7 +27,7 @@ Klient JMAP (RFC 8620 i 8621) wszystkich aplikacji klienckich Nexus Mail: webmai
 | przesył załączników | `uploadFile` | fragmenty, rejestr wznawiania, `UploadTooLargeError` |
 | powiadomienia | `subscribe` (strumień `text/event-stream`), `WebPushApi` | bez treści wiadomości |
 
-Funkcje, których działania nie potwierdzono na działającym serwerze (`Blob/upload` fragmentami, `MDN/send`, `Principal/getAvailability`, `shareWith`, `sendSchedulingMessages`, `CalendarEvent/changes`, folder `Notes`, `PushSubscription/set`), są wskazane w [README pakietu `client-core`](../client-core/README.md).
+Funkcje, których działania nie potwierdzono na działającym serwerze (`Blob/upload` fragmentami, `MDN/send`, `Principal/getAvailability`, `shareWith`, `sendSchedulingMessages`, `CalendarEvent/changes`, folder `Notes`, `PushSubscription/set`), są wskazane w [README pakietu `client-core`](../nexus-mail-client-core/README.md).
 
 ## Wykaz
 

@@ -3,7 +3,7 @@
 # https://github.com/DanacoOfficial | support@danaco-group.pl
 """Rewizje po początkowej są wyłącznie dodające — starsza wersja musi działać na nowszym schemacie.
 
-Migrację wykonuje krok wdrożenia przed przełączeniem wersji, a ``cofnij.sh`` wymienia tylko kod:
+Migrację wykonuje krok wdrożenia przed przełączeniem wersji, a ``rollback.sh`` wymienia tylko kod:
 wersja, do której się wraca, nie zna dopisanej kolumny i wstawia wiersze bez niej. Dlatego rewizja
 nie usuwa ani nie zmienia istniejących tabel, kolumn i indeksów, a kolumna dopisana jako ``NOT NULL``
 ma ``server_default``. Test czyta same pliki rewizji, bez bazy.

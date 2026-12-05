@@ -34,7 +34,7 @@ KATALOG = Path(__file__).resolve().parent
 TEST_PRZEGLADARKI = KATALOG / "platforma_przegladarka.mjs"
 LIMIT_S = 60
 DOMENA = "danaco-nexus.pl"
-SEKRETY_HOME = "/etc/danaco/secrets/danaco-nexus-1.0/nexus-home/{srodowisko}"
+SEKRETY_HOME = "$NEXUS_SECRETS_DIR/nexus-home/{srodowisko}"
 
 
 PLIK_KONTA_BEZ_ASYSTENTA = SEKRETY_HOME + "/smoke-account-without-assistant.env"

@@ -12,7 +12,7 @@
     "migrate": "node dist/database/migrate-main.js",
     "db:generate": "drizzle-kit generate",
     "proto": "scripts/sync-proto.sh ../../../chromium/src",
-    "openapi": "NEXUS_WRITE_OPENAPI=1 vitest run --root ../.. --project integration apps/api/test/integration/openapi.test.ts"
+    "openapi": "NEXUS_WRITE_OPENAPI=1 vitest run --root ../.. --project integration services/nexus-one-sync/test/integration/openapi.test.ts"
   },
   "dependencies": {
     "@bufbuild/protobuf": "^2.15.0",

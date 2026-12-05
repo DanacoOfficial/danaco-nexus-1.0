@@ -23,7 +23,7 @@
 | **Poza zakresem** | wdrożenie i aktualizacje — [Wdrożenie](deployment.md); powrót wersji — [Powrót wersji i skutki braku kopii](dr.md); instalacja od zera — [Instalacja od zera](instalacja-od-zera.md) |
 | **Dokument nadrzędny** | [Spis dokumentacji](README.md) |
 | **Dokumenty powiązane** | [Wdrożenie](deployment.md) · [Powrót wersji i skutki braku kopii](dr.md) · [Instalacja od zera](instalacja-od-zera.md) · [Architektura](architektura/README.md) · [API](api.md) |
-| **Źródła normatywne** | `infrastruktura/compose` · `infrastruktura/scripts/maintenance.sh` · [README serwera](../serwer/README.md) |
+| **Źródła normatywne** | `infrastruktura/compose` · `infrastruktura/scripts/maintenance.sh` · [README serwera](server-overview.md) |
 | **Zasada nadrzędna** | Gdy polecenie z tego dokumentu i skrypt różnią się, rozstrzyga skrypt. |
 
 ---
@@ -52,7 +52,7 @@
 ## 1. Zasady użycia
 
 Dokument opisuje codzienną obsługę instalacji Compose (`infrastruktura/compose`). Na danaco-nexus stos etapu uruchamia jednostka
-`danaco-nexus-mail@<etap>` ([stos etapu](../infrastruktura/deploy/stos/README.md)), a serwer poczty to usługa hosta `danaco-poczta`. Polecenia wydaje się
+`danaco-nexus-mail@<etap>` ([stos etapu](../../../deploy/nexus-mail/deploy/stos/README.md)), a serwer poczty to usługa hosta `danaco-poczta`. Polecenia wydaje się
 z katalogu `infrastruktura`; `dc` oznacza `docker compose -f compose/compose.yaml`.
 
 ---
@@ -96,7 +96,7 @@ Alarmy o awariach trafiają na adres `support@danaco-nexus.pl`.
 | Pozostałe sekrety | nowy plik w `compose/secrets/<nazwa>`, `dc up -d --force-recreate <usługi>` |
 | Klucz aplikacji `home_app_key` | nowy klucz w Home (`nexus-home-cli klucz-aplikacji nexus-mail`), plik w `compose/secrets/home_app_key`, odtworzenie `control-plane` i `admin-api` |
 | Sekrety dla Nexus Home (`home_service_token`, `home_event_secret`) | nowa wartość w pliku etapu i równocześnie w plikach Home (`sekrety/nexus-mail-sekret-usluga`, `sekrety/zdarzenia-mail`) |
-| Klucze DKIM domeny systemowej | `POST /v1/domains/{domena}/dkim/rotate`, publikacja nowych rekordów DNS; po propagacji zadanie `advance-dkim` uaktywnia nowe klucze i wycofuje stare ([README serwera](../serwer/README.md), „Rotacja kluczy DKIM domen systemowych”) |
+| Klucze DKIM domeny systemowej | `POST /v1/domains/{domena}/dkim/rotate`, publikacja nowych rekordów DNS; po propagacji zadanie `advance-dkim` uaktywnia nowe klucze i wycofuje stare ([README serwera](server-overview.md), „Rotacja kluczy DKIM domen systemowych”) |
 
 ---
 

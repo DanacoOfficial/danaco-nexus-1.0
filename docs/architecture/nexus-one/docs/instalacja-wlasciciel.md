@@ -20,9 +20,9 @@
 | **Odbiorcy** | właściciel produktu · administrator IT · wydawca przeglądarki |
 | **Przeznaczenie** | Opisuje instalację wydania nexus-one2 na Windows i Linuksie, sprawdzenie funkcji po zalogowaniu, znane problemy i brakujące platformy. |
 | **Zakres** | instalacja na Windows i Linuksie, funkcje do sprawdzenia po zalogowaniu, znane problemy, czego jeszcze nie ma |
-| **Poza zakresem** | instrukcja użytkownika — [Instalacja i pierwsze uruchomienie](instalacja-uzytkownik.md); instalator MSI dla organizacji — [Wdrożenie firmowe](../przegladarka/docs/wdrozenie-firmowe.md) |
+| **Poza zakresem** | instrukcja użytkownika — [Instalacja i pierwsze uruchomienie](instalacja-uzytkownik.md); instalator MSI dla organizacji — [Wdrożenie firmowe](../../../../apps/nexus-one-browser/docs/wdrozenie-firmowe.md) |
 | **Dokument nadrzędny** | [Dokumentacja Nexus One](README.md) |
-| **Dokumenty powiązane** | [Instalacja i pierwsze uruchomienie](instalacja-uzytkownik.md) · [Wdrożenie firmowe](../przegladarka/docs/wdrozenie-firmowe.md) · [Stan weryfikacji](validation/gates.md) · [Blokady](../BLOCKERS.md) |
+| **Dokumenty powiązane** | [Instalacja i pierwsze uruchomienie](instalacja-uzytkownik.md) · [Wdrożenie firmowe](../../../../apps/nexus-one-browser/docs/wdrozenie-firmowe.md) · [Stan weryfikacji](validation/gates.md) · [Blokady](../BLOCKERS.md) |
 | **Źródła normatywne** | `przegladarka/scripts/package-windows.sh` · `infrastruktura/update-server/README.md` · `infrastruktura/deploy/publish-packages.sh` |
 | **Zasada nadrzędna** | Instalacja na Windows jest niepodpisana do czasu dostarczenia certyfikatu Authenticode (opcjonalnego); SmartScreen pokazuje wtedy ostrzeżenie. |
 

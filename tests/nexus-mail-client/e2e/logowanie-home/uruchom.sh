@@ -40,7 +40,7 @@ fail() { printf 'logowanie-home: %s\n' "$*" >&2; exit 1; }
 
 # shellcheck disable=SC2329 # invoked by cleanup on the EXIT trap
 flush_sessions() {
-  (cd "$APP/apps/web" && node --input-type=module -e "
+  (cd "$APP/apps/nexus-mail-web" && node --input-type=module -e "
     import { Redis } from 'ioredis';
     for (let db = $VALKEY_DB; db < $VALKEY_DB + 3; db += 1) {
       const valkey = new Redis('$VALKEY/' + db, { maxRetriesPerRequest: 1 });
@@ -159,14 +159,14 @@ log 'aplikacje'
 start web env NODE_ENV=production PUBLIC_URL="$WEB_URL" HOME_ISSUER="$HOME_URL" \
   CONTROL_PLANE_URL="http://127.0.0.1:$E2E_PORT_CONTROL_PLANE" ACCOUNT_CENTER_URL="$CENTER_URL" \
   JMAP_URL="http://127.0.0.1:$E2E_PORT_JMAP" VALKEY_URL="$VALKEY/$VALKEY_DB" SESSION_KEY="$(secret)" \
-  bash -c "cd '$APP/apps/web' && exec npx next start -H 127.0.0.1 -p $E2E_PORT_WEB"
+  bash -c "cd '$APP/apps/nexus-mail-web' && exec npx next start -H 127.0.0.1 -p $E2E_PORT_WEB"
 start center env NODE_ENV=production PUBLIC_URL="$CENTER_URL" HOME_ISSUER="$HOME_URL" HOME_ACCOUNT_URL="$HOME_URL/konto" \
   CONTROL_PLANE_URL="http://127.0.0.1:$E2E_PORT_CONTROL_PLANE" WEBMAIL_URL="$WEB_URL" MAIL_DOMAINS=example.com \
   VALKEY_URL="$VALKEY/$((VALKEY_DB + 1))" SESSION_KEY="$(secret)" \
-  bash -c "cd '$APP/apps/account-center' && exec npx next start -H 127.0.0.1 -p $E2E_PORT_CENTER"
+  bash -c "cd '$APP/apps/nexus-mail-account-center' && exec npx next start -H 127.0.0.1 -p $E2E_PORT_CENTER"
 start admin env NODE_ENV=production PUBLIC_URL="$ADMIN_URL" HOME_ISSUER="$HOME_URL" \
   ADMIN_API_URL="http://127.0.0.1:$E2E_PORT_ADMIN_API" VALKEY_URL="$VALKEY/$((VALKEY_DB + 2))" SESSION_KEY="$(secret)" \
-  bash -c "cd '$APP/apps/admin' && exec npx next start -H 127.0.0.1 -p $E2E_PORT_ADMIN"
+  bash -c "cd '$APP/apps/nexus-mail-admin' && exec npx next start -H 127.0.0.1 -p $E2E_PORT_ADMIN"
 wait_http "http://127.0.0.1:$E2E_PORT_WEB/signed-out" web
 wait_http "http://127.0.0.1:$E2E_PORT_CENTER/ustawienia/signed-out" center
 wait_http "http://127.0.0.1:$E2E_PORT_ADMIN/admin/signed-out" admin
@@ -175,7 +175,7 @@ wait_http "$WEB_URL/ustawienia/signed-out" caddy
 log 'testy'
 export E2E_HOME_URL=$HOME_URL E2E_WEB_URL=$WEB_URL E2E_CENTER_URL=$CENTER_URL E2E_ADMIN_URL=$ADMIN_URL
 export E2E_JMAP_URL=http://127.0.0.1:$E2E_PORT_JMAP E2E_DANE=$DANE
-export PLAYWRIGHT_BROWSERS_PATH=/danaco-nexus/danaco-programs/web/playwright
+export PLAYWRIGHT_BROWSERS_PATH=${NEXUS_PROGRAMS_DIR:?ustaw NEXUS_PROGRAMS_DIR}/web/playwright
 status=0
 (cd "$APP" && node_modules/.bin/playwright test -c tests/e2e/logowanie-home/playwright.config.ts "$@") || status=$?
 [[ $status -eq 0 ]] || for name in home uslugi web center admin; do

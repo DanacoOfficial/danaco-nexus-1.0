@@ -111,7 +111,7 @@ jest zgłaszany osobno — wskazuje witrynę autora szablonu jako „prawdziwy a
 
 | Operacja | Narzędzie | Technika |
 |---|---|---|
-| Usuń tło | `remove_background` | rembg (`/danaco-nexus/danaco-programs/bin/rembg`, domyślnie bria-rmbg ≈ 45–80 s; tryb szybki isnet-general-use ≈ 8–12 s) |
+| Usuń tło | `remove_background` | rembg (`$NEXUS_PROGRAMS_DIR/bin/rembg`, domyślnie bria-rmbg ≈ 45–80 s; tryb szybki isnet-general-use ≈ 8–12 s) |
 | Zmień tło | `change_background` | wycinek (alfa) na kolor, gradient, inne zdjęcie (dopasowanie „cover”) albo rozmyte tło (obiekt usuwany inpaintingiem przed rozmyciem – bez poświaty) |
 | Gumka | `erase_objects` | maska z pędzla (PNG z płótna, alfa = pociągnięcia) lub prostokąty → `cv2.inpaint` (Telea/NS) |
 | Powiększ | `upscale_image` (istniejące) | Real-ESRGAN |
@@ -205,7 +205,7 @@ Blok `# --- moduł tworczy ---` w `Settings` i `.env.example`:
 | `NEXUS_TWORCZY_SITE_MAX_MB` | `200` |
 | `NEXUS_STRONY_LIMITY` | puste (bez limitu publikacji; np. `osobisty=1,pro=5,zespol=10,probny=0`) |
 | `NEXUS_STRONY_KARENCJA_DNI` | `14` |
-| `NEXUS_TWORCZY_REMBG_BIN` | `/danaco-nexus/danaco-programs/bin/rembg` |
+| `NEXUS_TWORCZY_REMBG_BIN` | `$NEXUS_PROGRAMS_DIR/bin/rembg` |
 | `NEXUS_TWORCZY_REMBG_MODEL` | puste (model domyślny rembg: bria-rmbg) |
 | `NEXUS_TWORCZY_REMBG_FAST_MODEL` | `isnet-general-use` |
 | `NEXUS_TWORCZY_TRANSLATE_TIMEOUT_S` | `300` (gdy miejsce `nexus/translator` nie ustawia limitu czasu) |

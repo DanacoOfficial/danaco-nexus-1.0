@@ -17,13 +17,14 @@ from pathlib import Path
 
 import pytest
 from conftest import ToolHarness, requires_program
+from product_root import product_root
 
 from nexus import programy_serwera
 from nexus.agent import piaskownica
 from nexus.sciezki_programow import sciezka_programu
 from nexus.tools.base import ToolError, registry
 
-REPO = Path(__file__).resolve().parents[2]
+REPO = product_root()
 wymaga_piaskownicy = pytest.mark.skipif(not piaskownica.dostepna(), reason="Brak działającego bwrap")
 
 
@@ -165,45 +166,45 @@ def test_nazwy_plikow_tekstowych_bez_sciezek(harness: ToolHarness) -> None:
 def test_ciezkie_programy_ida_przez_kolejke() -> None:
     from nexus.tools.programy import _ciezki
 
-    assert _ciezki("sd-cpp") and _ciezki("blender") and _ciezki("/danaco-nexus/danaco-programs/bin/whisperx")
+    assert _ciezki("sd-cpp") and _ciezki("blender") and _ciezki("/opt/test-programs/bin/whisperx")
     assert _ciezki("ocr-vlm")
-    assert _ciezki("/danaco-nexus/danaco-programs/bin/bielik-minitron")
+    assert _ciezki("/opt/test-programs/bin/bielik-minitron")
     assert _ciezki("pllum")
     assert _ciezki("moondream") and _ciezki("bash", "t.sh", "madlad --tekst plik.txt")
-    assert _ciezki("/danaco-nexus/danaco-programs/video/awatary/musetalk/srodowisko/bin/python")
+    assert _ciezki("/opt/test-programs/video/awatary/musetalk/srodowisko/bin/python")
     # Ciężki model wołany ze skryptu bash też idzie przez kolejkę.
     assert _ciezki(
         "bash",
         "run.sh",
-        "cd /danaco-nexus/danaco-programs/images/comfyui/program && .venv/bin/python main.py --cpu",
+        "cd /opt/test-programs/images/comfyui/program && .venv/bin/python main.py --cpu",
     )
     assert _ciezki(
-        "/danaco-nexus/danaco-programs/video/python-wideo/srodowisko/bin/python",
-        "/danaco-nexus/danaco-programs/video/rife/practical-rife/x.py",
+        "/opt/test-programs/video/python-wideo/srodowisko/bin/python",
+        "/opt/test-programs/video/rife/practical-rife/x.py",
     )
     assert not _ciezki("typst") and not _ciezki("bash", "echo raport > wynik.txt")
     assert not _ciezki(
-        "/danaco-nexus/danaco-programs/audio/python-dzwiek/srodowisko/bin/python", "glosnosc.py"
+        "/opt/test-programs/audio/python-dzwiek/srodowisko/bin/python", "glosnosc.py"
     )
     # Układ według dziedzin (ns341156) i nazwy środowisk z indeksu.
-    assert _ciezki("/danaco-nexus/danaco-programs/video/awatary/musetalk/srodowisko/bin/python")
-    assert _ciezki("/danaco-nexus/danaco-programs/audio/lektor/f5/srodowisko/bin/python")
+    assert _ciezki("/opt/test-programs/video/awatary/musetalk/srodowisko/bin/python")
+    assert _ciezki("/opt/test-programs/audio/lektor/f5/srodowisko/bin/python")
     assert _ciezki("acestep-ace-lm", "--request", "podklad.json")
-    assert _ciezki("/danaco-nexus/danaco-programs/bin/acestep-ace-synth")
+    assert _ciezki("/opt/test-programs/bin/acestep-ace-synth")
     assert _ciezki("python (lektor-chatterbox)") and _ciezki("python (obrazy)")
     assert _ciezki(
-        "bash", "skrypt.sh", "/danaco-nexus/danaco-programs/images/twarze/srodowisko/bin/python napraw.py"
+        "bash", "skrypt.sh", "/opt/test-programs/images/twarze/srodowisko/bin/python napraw.py"
     )
     assert not _ciezki(
-        "/danaco-nexus/danaco-programs/audio/python-dzwiek/srodowisko/bin/python", "glosnosc.py"
+        "/opt/test-programs/audio/python-dzwiek/srodowisko/bin/python", "glosnosc.py"
     )
     assert not _ciezki("python (dzwiek)") and not _ciezki("python (narzedzia)")
     # Modele obrazu, OCR i mowy, render i SonarQube za nakładkami (weryfikacja katalogu 28.09.2026).
-    assert _ciezki("florence2") and _ciezki("/danaco-nexus/danaco-programs/bin/pycaps") and _ciezki("easyocr")
+    assert _ciezki("florence2") and _ciezki("/opt/test-programs/bin/pycaps") and _ciezki("easyocr")
     assert _ciezki("paddleocr", "pp_structurev3", "-i", "skan.png") and _ciezki("python-paddleocr")
     assert _ciezki("bash", "ocr.sh", "paddleocr ocr -i strona.png --lang pl")
     assert _ciezki("pbrt", "scena.pbrt") and _ciezki("python-bpy") and _ciezki("NatronRenderer")
-    assert _ciezki("/danaco-nexus/danaco-programs/bin/sonarqube", "start")
+    assert _ciezki("/opt/test-programs/bin/sonarqube", "start")
     # Bez fałszywych trafień: lekki program o tym samym przedrostku, klient SonarQube, nazwy plików.
     assert not _ciezki("pbrt-imgtool", "convert", "a.exr") and not _ciezki("sonar-scanner")
     assert not _ciezki("bash", "skrypt.sh", "cat wynik_easyocr.json raport-pycaps.txt")
@@ -265,13 +266,13 @@ def test_wpis_katalogu_z_nazwa_opisowa(rejestr: Path, tmp_path: Path) -> None:
          "purpose": "Dźwięk.", "when_to_use": ["dzwiek"]},
         {"command": "comfyui (main.py)", "path": str(tmp_path / "main.py"), "category": "grafika",
          "purpose": "Przepływy obrazu.", "when_to_use": ["obraz"],
-         "invocation": "cd /danaco-nexus/danaco-programs/images/comfyui/program && "
+         "invocation": "cd /opt/test-programs/images/comfyui/program && "
                        ".venv/bin/python main.py --cpu"},
     ]  # fmt: skip
     (tmp_path / "main.py").write_text("print(1)\n", encoding="utf-8")
     (rejestr / "srodowiska.json").write_text(json.dumps({"category": "x", "tools": wpisy}), encoding="utf-8")
     assert _program("python (dzwiek)") == str(srodowisko)
-    with pytest.raises(ToolError, match="bash -c: cd /danaco-nexus/danaco-programs/images/comfyui/program"):
+    with pytest.raises(ToolError, match="bash -c: cd /opt/test-programs/images/comfyui/program"):
         _program("comfyui (main.py)")
 
 
@@ -280,11 +281,11 @@ def test_program_podany_pelna_sciezka(harness: ToolHarness) -> None:
     skrypt = ["-c", "echo $DISPLAY. > e.txt"]
     wynik = wywolaj(harness, "run_program", polecenie="/usr/bin/bash", argumenty=skrypt)
     assert wynik.files[0].path.read_text(encoding="utf-8").strip() == "."
-    with pytest.raises(ToolError, match="/danaco-nexus/danaco-programs"):
-        konfiguracja = "/etc/danaco/secrets/danaco-nexus-1.0/nexus/production/nexus.env"
+    with pytest.raises(ToolError, match="/opt/test-programs"):
+        konfiguracja = "/opt/test-secrets/nexus/production/nexus.env"
         wywolaj(harness, "run_program", polecenie=konfiguracja)
     with pytest.raises(ToolError, match="Nie ma programu"):
-        wywolaj(harness, "run_program", polecenie="/danaco-nexus/danaco-programs/nie-ma-takiego")
+        wywolaj(harness, "run_program", polecenie="/opt/test-programs/nie-ma-takiego")
 
 
 def test_dowiazanie_do_uslugi_nexusa_niedostepne_sciezka_i_nazwa(

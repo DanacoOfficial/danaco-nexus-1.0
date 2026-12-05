@@ -1,4 +1,4 @@
-# system-projektowy/packages/tokens/tokens/themes — Motywy
+# system-projektowy/packages/nexus-one-design-system-tokens/tokens/themes — Motywy
 
 |               |                                                                                                                                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -13,7 +13,7 @@
 
 ## Cel
 
-Tokeny semantyczne czterech motywów. Wszystkie motywy definiują dokładnie ten sam zbiór tokenów (test równości zbiorów) i spełniają te same pary kontrastu ([Kolor](../../../../docs/design-system/color.md)).
+Tokeny semantyczne czterech motywów. Wszystkie motywy definiują dokładnie ten sam zbiór tokenów (test równości zbiorów) i spełniają te same pary kontrastu ([Kolor](../../../../docs/architecture/nexus-one/design-system/design-system/color.md)).
 
 ## Kto korzysta
 
@@ -35,7 +35,7 @@ Katalog nie zawiera plików tymczasowych.
 
 ---
 
-_Koniec dokumentu. system-projektowy/packages/tokens/tokens/themes — Motywy — Nawigacja, wersja 1.0, 2026-10-12._
+_Koniec dokumentu. system-projektowy/packages/nexus-one-design-system-tokens/tokens/themes — Motywy — Nawigacja, wersja 1.0, 2026-10-12._
 
 ---
 

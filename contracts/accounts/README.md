@@ -20,9 +20,9 @@
 | **Odbiorcy** | deweloper · zespoły aplikacji |
 | **Przeznaczenie** | Opisuje umowę (OpenAPI 3.1), której Nexus Home udostępnia aplikacjom logowanie, dostęp, plan i limity, rozliczenie, rejestrację i zdarzenia konta, oraz sposób sprawdzania zgodności |
 | **Zakres** | logowanie OIDC, roszczenia tokenów, dostęp, rozliczenie, wyszukiwanie konta, back-channel logout, panel konta Home, rejestracja, zdarzenia konta; testy zgodności |
-| **Poza zakresem** | usuwanie danych Sync — [Umowa usuwania i widoku danych Sync](../sync/README.md); skrzynki — [Umowa skrzynek](../skrzynki/README.md) |
+| **Poza zakresem** | usuwanie danych Sync — [Umowa usuwania i widoku danych Sync](../sync/README.md); skrzynki — [Umowa skrzynek](../mailboxes/README.md) |
 | **Dokument nadrzędny** | [Umowy między aplikacjami](../README.md) |
-| **Dokumenty powiązane** | [Umowa usuwania i widoku danych Sync](../sync/README.md) · [Umowa skrzynek](../skrzynki/README.md) · [Umowa Nexus z aplikacjami](../nexus-one/README.md) · [Umowa asystenta](../asystent/README.md) · [Umowa rodzin i organizacji](../rodzina-firma/README.md) · [Testy end-to-end platformy](../../testy-e2e/README.md) |
+| **Dokumenty powiązane** | [Umowa usuwania i widoku danych Sync](../sync/README.md) · [Umowa skrzynek](../mailboxes/README.md) · [Umowa Nexus z aplikacjami](../nexus-one/README.md) · [Umowa asystenta](../assistant/README.md) · [Umowa rodzin i organizacji](../family-organization/README.md) · [Testy end-to-end platformy](../../tests/e2e/platform/README.md) |
 | **Źródła normatywne** | `umowy/konta/openapi.yaml` · `umowy/konta/testy/` · kod Nexus Home (`NEXUS_HOME_KOD`) |
 | **Zasada nadrzędna** | Specyfikacja i zaplecze Home zmieniają się razem; niezgodność wykrywają testy zgodności |
 
@@ -101,7 +101,7 @@ argon2, SQLAlchemy i aiosqlite; bez niego testy konta są pomijane z podaniem po
 ```bash
 cd umowy/konta
 uv venv .venv
-uv pip install --python .venv/bin/python -e ../../nexus-home/backend aiosqlite -r pyproject.toml
+uv pip install --python .venv/bin/python -e ../../services/nexus-home aiosqlite -r pyproject.toml
 .venv/bin/pytest
 ```
 

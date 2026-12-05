@@ -13,13 +13,13 @@
 
 ## Cel
 
-Serwer Omaha 4 dla Nexus One Updater (`//chrome/updater`, [Aktualizator Nexus One](../../docs/adr/0007-updater.md)): odpowiedzi o aktualizacjach podpisane CUP, przyjmowanie raportów awarii i dzienników zdarzeń,
-lista zagrożeń ochrony przeglądarki ([Ochrona oparta na otwartych listach zagrożeń](../../docs/adr/0044-protection-open-threat-lists.md)) oraz katalog repozytoriów pakietów `/repo/*`
-([Serwer aktualizacji Nexus One](../../docs/adr/0029-update-server.md)).
+Serwer Omaha 4 dla Nexus One Updater (`//chrome/updater`, [Aktualizator Nexus One](../../docs/adr/nexus-one/0007-updater.md)): odpowiedzi o aktualizacjach podpisane CUP, przyjmowanie raportów awarii i dzienników zdarzeń,
+lista zagrożeń ochrony przeglądarki ([Ochrona oparta na otwartych listach zagrożeń](../../docs/adr/nexus-one/0044-protection-open-threat-lists.md)) oraz katalog repozytoriów pakietów `/repo/*`
+([Serwer aktualizacji Nexus One](../../docs/adr/nexus-one/0029-update-server.md)).
 
 ## Kto korzysta
 
-Autor wydań (wpisy w `releases.json`), administrator usług (klucze, lista zagrożeń, wyjątki) i dewelopersi serwera (`pnpm test`, `pnpm typecheck`, `pnpm lint`). Uruchomienie na etapie opisuje [Stos etapu i wydania](../deploy/stos/README.md).
+Autor wydań (wpisy w `releases.json`), administrator usług (klucze, lista zagrożeń, wyjątki) i dewelopersi serwera (`pnpm test`, `pnpm typecheck`, `pnpm lint`). Uruchomienie na etapie opisuje [Stos etapu i wydania](../../deploy/nexus-one/deploy/stos/README.md).
 
 ## Wykaz
 
@@ -30,7 +30,7 @@ Autor wydań (wpisy w `releases.json`), administrator usług (klucze, lista zagr
 | `test/`                                                                                                                             | testy Vitest: `config`, `cup`, `omaha`, `server` (w tym pliki wydań, zakresy bajtów i `HEAD`), `threats`                        | człowiek     | tak    |
 | `Dockerfile`                                                                                                                        | obraz `nexus-update-server`                                                                                                     | człowiek     | tak    |
 | `nexus-one-pakiety.asc`                                                                                                             | publiczny klucz OpenPGP repozytoriów apt i dnf                                                                                  | skrypt wydań | tak    |
-| `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`                                                                             | zależności i polityki łańcucha dostaw pnpm ([Polityki łańcucha dostaw pnpm](../../docs/adr/0036-pnpm-supply-chain-policies.md)) | pnpm         | tak    |
+| `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`                                                                             | zależności i polityki łańcucha dostaw pnpm ([Polityki łańcucha dostaw pnpm](../../docs/adr/nexus-one/0036-pnpm-supply-chain-policies.md)) | pnpm         | tak    |
 | `tsconfig.json`, `tsconfig.build.json`, `eslint.config.js`, `vitest.config.ts`, `.prettierrc.json`, `.prettierignore`, `.gitignore` | konfiguracja narzędzi                                                                                                           | człowiek     | tak    |
 | `dist/`                                                                                                                             | wynik kompilacji (poza repozytorium)                                                                                            | `pnpm build` | nie    |
 
@@ -44,7 +44,7 @@ Autor wydań (wpisy w `releases.json`), administrator usług (klucze, lista zagr
 | `GET /healthz`                | stan                                                                                                                                                                                                                                                                                                                                                                                                  |
 | `GET /protection/hosts.txt`   | lista zagrożeń dla ochrony przeglądarki; bez listy odpowiedź 503                                                                                                                                                                                                                                                                                                                                      |
 | `POST /protection/report`     | zgłoszenie błędnie zablokowanego hosta                                                                                                                                                                                                                                                                                                                                                                |
-| `GET /repo/*`, `HEAD /repo/*` | pliki katalogu wydań (tylko do odczytu): repozytoria apt i dnf, instalatory Windows, plik APK; obsługa pojedynczego zakresu bajtów (`Range`, odpowiedź 206 albo 416), by telefon mógł wznowić pobieranie. Do wydania Linuksa serwer Caddy odpowiada 404 na ścieżki Linuksa ([Repozytorium apt i dnf niedostępne publicznie do wydania Linuksa](../../docs/adr/0078-package-repository-not-public.md)) |
+| `GET /repo/*`, `HEAD /repo/*` | pliki katalogu wydań (tylko do odczytu): repozytoria apt i dnf, instalatory Windows, plik APK; obsługa pojedynczego zakresu bajtów (`Range`, odpowiedź 206 albo 416), by telefon mógł wznowić pobieranie. Do wydania Linuksa serwer Caddy odpowiada 404 na ścieżki Linuksa ([Repozytorium apt i dnf niedostępne publicznie do wydania Linuksa](../../docs/adr/nexus-one/0078-package-repository-not-public.md)) |
 
 ## 2. Konfiguracja
 
@@ -81,7 +81,7 @@ komentarz). Najbliższa dobowa aktualizacja pomija w liście dokładnie te hosty
 ## 4. Klucze
 
 Klucz deweloperski: `dev-keys/cup-1.pem` (poza repozytorium). Klucz publiczny trafia do przeglądarki przez `nexus_cup_public_key` w `przegladarka/build/config/nexus_services.gni`. Klucz produkcyjny (CUP 2) leży
-w katalogu sekretów etapu ([Stos etapu i wydania](../deploy/stos/README.md)).
+w katalogu sekretów etapu ([Stos etapu i wydania](../../deploy/nexus-one/deploy/stos/README.md)).
 
 ## 5. Testy
 

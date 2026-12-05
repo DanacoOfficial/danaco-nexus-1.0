@@ -6,7 +6,7 @@
 #
 #   deploy/wydania/klienci.sh <katalog wyjściowy>
 #
-# zbuduj.sh woła go po budowie interfejsu z katalogiem .tmp/klienci-<znacznik> kopii do budowy,
+# build.sh woła go po budowie interfejsu z katalogiem .tmp/klienci-<znacznik> kopii do budowy,
 # a wynik przenosi do <wersja>/pobieranie (objęty MANIFEST.sha256 wersji).
 #
 # Wersja: 1.0.<liczba commitów HEAD> (versionCode Androida to ta liczba), opis „1.0.N+<skrót
@@ -22,14 +22,14 @@
 # ale nieczytelny, to błąd: konfiguracja podpisu jest wtedy zepsuta, a nie nieobecna.
 #
 # Miejsce sekretów podpisu to katalog sekretów produkcji (NEXUS_SEKRETY_PRODUKCJI, domyślnie
-# /etc/danaco/secrets/danaco-nexus-1.0/nexus/production): podpis-authenticode.pfx i
+# $NEXUS_SECRETS_DIR/nexus/production): podpis-authenticode.pfx i
 # podpis-authenticode.haslo (hasło, prawa 600) oraz android-keystore/ (nexus-release.jks i
 # keystore.properties). NEXUS_PODPIS_PFX, NEXUS_PODPIS_HASLO_PLIK i KLUCZE wskazane wprost mają
 # pierwszeństwo. Plik, którego tam nie ma, znaczy „brak podpisu”; plik, który jest, a nie da się
 # go odczytać, to błąd. Pliki w manifeście, które przeszły podpis (instalator z certyfikatem, APK), mają
 # „podpisany”: true; /pobierz nie serwuje APK bez tego znacznika.
 #
-# Standardowe wyjście: tylko podsumowanie (zbuduj.sh pokazuje je na ekranie); szczegóły budowy —
+# Standardowe wyjście: tylko podsumowanie (build.sh pokazuje je na ekranie); szczegóły budowy —
 # standardowe wyjście błędów. Na koniec MANIFEST.json: commit, wersja, opis, pliki (nazwa, rozmiar,
 # sha256) i pominięci klienci z powodem. Kod ≠ 0, gdy budowa klienta, który miał się zbudować, nie wyszła.
 
@@ -37,7 +37,7 @@ set -euo pipefail
 
 KORZEN="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 # Sekrety podpisu produkcji (certyfikat Authenticode, klucz Androida); hak wydań podaje je z układu wydań.
-SEKRETY_PRODUKCJI="${NEXUS_SEKRETY_PRODUKCJI:-/etc/danaco/secrets/danaco-nexus-1.0/nexus/production}"
+SEKRETY_PRODUKCJI="${NEXUS_SEKRETY_PRODUKCJI:-${NEXUS_SECRETS_DIR:?ustaw NEXUS_SECRETS_DIR}/nexus/production}"
 # Aplikacja to katalog pierwszego poziomu repozytorium projektu (monorepo, np. nexus/). Tylko wtedy
 # git daje commit i historię — atrapa w katalogu tymczasowym wewnątrz innego repozytorium leży głębiej.
 W_REPOZYTORIUM=0

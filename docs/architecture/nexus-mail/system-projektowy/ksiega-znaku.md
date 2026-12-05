@@ -22,7 +22,7 @@
 | **Zakres** | idea i rodzina Nexus, konstrukcja, pole ochronne, rozmiary minimalne, wersje i pliki, barwy i typografia, zakazy, zastosowania w produkcie, zakres wdrożenia w aplikacjach |
 | **Poza zakresem** | historia wyboru kierunków ([Kierunki znaku](znak-kierunki.md)), wykaz plików zasobów i ich ścieżki (`aplikacja/packages/brand/dokumentacja/zasoby.md`), ikony interfejsu ([Ikonografia](ikonografia.md)), wartości tokenów interfejsu ([Kolor, typografia i układ](kolor-typografia-uklad.md)) |
 | **Dokument nadrzędny** | [Księga systemu projektowego](README.md) |
-| **Dokumenty powiązane** | [Plansze księgi znaku i portfolio](../marka/README.md) · [Kierunki znaku](znak-kierunki.md) · [Ikonografia](ikonografia.md) · [Kolor, typografia i układ](kolor-typografia-uklad.md) · [Dostępność](dostepnosc.md) · [Pakiet brand](../../aplikacja/packages/brand/README.md) · [Wybór znaku Nexus Mail](../adr/0089-znak-nexus-mail-wybor.md) |
+| **Dokumenty powiązane** | [Plansze księgi znaku i portfolio](../../../../design/brand/nexus-mail/README.md) · [Kierunki znaku](znak-kierunki.md) · [Ikonografia](ikonografia.md) · [Kolor, typografia i układ](kolor-typografia-uklad.md) · [Dostępność](dostepnosc.md) · [Pakiet brand](../../../../packages/nexus-mail-brand/README.md) · [Wybór znaku Nexus Mail](../../../adr/nexus-mail/0089-znak-nexus-mail-wybor.md) |
 | **Źródła normatywne** | `aplikacja/packages/brand/directions/wysylka-glebia.json` · `aplikacja/packages/brand/scripts/` · `repository/nexus/marka/logo/LOGO_CONCEPTS.md` · `aplikacja/packages/design-system/tokens/` |
 | **Zasada nadrzędna** | Gdy opis w tej księdze i definicja `wysylka-glebia.json` różnią się, rozstrzyga definicja, a księga podlega poprawce. |
 
@@ -50,8 +50,8 @@ Znak Nexus Mail to małe m z dwóch łuków, któremu prawa noga kończy się wc
 stoi punkt: list wyszedł z litery i jest w drodze. Nazwa kierunku: „Wysyłka”, paleta: „Głębia”.
 
 Znak zatwierdził właściciel 12.10.2026 (decyzja o wyborze znaku Nexus Mail:
-[Wybór znaku Nexus Mail](../adr/0089-znak-nexus-mail-wybor.md)). Poprzedni znak (dwa łuki na gradiencie
-Aurora) zastąpiono; decyzję o jego wyborze zastępuje [Logotyp Nexus Mail](../adr/0013-logo.md).
+[Wybór znaku Nexus Mail](../../../adr/nexus-mail/0089-znak-nexus-mail-wybor.md)). Poprzedni znak (dwa łuki na gradiencie
+Aurora) zastąpiono; decyzję o jego wyborze zastępuje [Logotyp Nexus Mail](../../../adr/nexus-mail/0013-logo.md).
 Kierunki odrzucone i zestawy z wcześniejszych rund opisuje [Kierunki znaku](znak-kierunki.md).
 
 ---
@@ -89,7 +89,7 @@ Wymiary w jednostkach (j.) siatki 84 × 84, w której kafel zajmuje całe pole.
 | Wymiar znaku | 52 × 48,5 j. (62% szerokości kafla), wyśrodkowany w kaflu |
 | Rysunek 16 px | ten sam rysunek, skalowany; znak jest czytelny z ubytkami (SSIM 0,66 przy 16 px, 0,83 przy 32 px) |
 
-Rysunek z wymiarami: [Konstrukcja i siatka](../marka/ksiega-znaku/03-konstrukcja.png).
+Rysunek z wymiarami: [Konstrukcja i siatka](../../../../design/brand/nexus-mail/ksiega-znaku/03-konstrukcja.png).
 
 ---
 
@@ -99,7 +99,7 @@ Wokół znaku i logo zostaje wolne pole równe **jednej czwartej boku kafla** (2
 z każdej strony. W polu nie ma tekstu, krawędzi ekranu ani innych znaków. W ikonie aplikacji pole ochronne
 zapewnia margines pola 66 dp na Androidzie i skala znaku w generatorze.
 
-Rysunek: [Pole ochronne i rozmiary minimalne](../marka/ksiega-znaku/04-pole-ochronne.png).
+Rysunek: [Pole ochronne i rozmiary minimalne](../../../../design/brand/nexus-mail/ksiega-znaku/04-pole-ochronne.png).
 
 ---
 
@@ -215,7 +215,7 @@ Barwy stanów (błąd, sukces, ostrzeżenie) pozostają bez zmian.
    nie kopiowanie.
 9. Znaku nie używa się poniżej rozmiarów minimalnych z rozdziału „Rozmiary minimalne”.
 
-Przykłady: [Zakazane użycia](../marka/ksiega-znaku/07-zakazy.png).
+Przykłady: [Zakazane użycia](../../../../design/brand/nexus-mail/ksiega-znaku/07-zakazy.png).
 
 ---
 
@@ -253,14 +253,14 @@ Account Center i panel administratora pobierają znak i ikony karty poleceniem `
 
 | Plansza | Treść |
 |---|---|
-| [Okładka](../marka/ksiega-znaku/01-okladka.png) | znak i tytuł |
-| [Idea i rodzina Nexus](../marka/ksiega-znaku/02-idea-i-rodzina.png) | idea, porównanie trzech znaków |
-| [Konstrukcja i siatka](../marka/ksiega-znaku/03-konstrukcja.png) | wymiary znaku |
-| [Pole ochronne i rozmiary minimalne](../marka/ksiega-znaku/04-pole-ochronne.png) | pole ochronne, rozmiary |
-| [Wersje barwne](../marka/ksiega-znaku/05-wersje-barwne.png) | cztery wersje, gradient, tła |
-| [Logo i napis](../marka/ksiega-znaku/06-logo.png) | układ poziomy i pionowy |
-| [Zakazane użycia](../marka/ksiega-znaku/07-zakazy.png) | osiem błędów |
-| [Barwy i typografia interfejsu](../marka/ksiega-znaku/08-barwy-i-typografia.png) | skala akcentu, motywy, krój |
+| [Okładka](../../../../design/brand/nexus-mail/ksiega-znaku/01-okladka.png) | znak i tytuł |
+| [Idea i rodzina Nexus](../../../../design/brand/nexus-mail/ksiega-znaku/02-idea-i-rodzina.png) | idea, porównanie trzech znaków |
+| [Konstrukcja i siatka](../../../../design/brand/nexus-mail/ksiega-znaku/03-konstrukcja.png) | wymiary znaku |
+| [Pole ochronne i rozmiary minimalne](../../../../design/brand/nexus-mail/ksiega-znaku/04-pole-ochronne.png) | pole ochronne, rozmiary |
+| [Wersje barwne](../../../../design/brand/nexus-mail/ksiega-znaku/05-wersje-barwne.png) | cztery wersje, gradient, tła |
+| [Logo i napis](../../../../design/brand/nexus-mail/ksiega-znaku/06-logo.png) | układ poziomy i pionowy |
+| [Zakazane użycia](../../../../design/brand/nexus-mail/ksiega-znaku/07-zakazy.png) | osiem błędów |
+| [Barwy i typografia interfejsu](../../../../design/brand/nexus-mail/ksiega-znaku/08-barwy-i-typografia.png) | skala akcentu, motywy, krój |
 
 Całość w jednym pliku: `dokumentacja/marka/ksiega-znaku/ksiega-znaku.pdf`. Portfolio (makiety użycia):
 `dokumentacja/marka/portfolio/` (przegląd, ikona na pulpicie i telefonie, ekran logowania, wiadomość e-mail,

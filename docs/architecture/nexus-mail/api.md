@@ -20,10 +20,10 @@
 | **Odbiorcy** | deweloper · Operator |
 | **Przeznaczenie** | Wskazuje dokumenty API usług Nexus Mail, trasy płaszczyzny sterowania, trasy usługowe dla Nexus Home i wspólne zasady API. |
 | **Zakres** | dokumenty OpenAPI, uwierzytelnianie usług, trasy poza kontami i domenami, trasy dla Nexus Home, błędy, wersjonowanie, zabezpieczenia przed nadużyciem |
-| **Poza zakresem** | pełny wykaz tras — [README serwera](../serwer/README.md) i dokumenty OpenAPI; model danych — [Model danych](architektura/dane.md) |
+| **Poza zakresem** | pełny wykaz tras — [README serwera](server-overview.md) i dokumenty OpenAPI; model danych — [Model danych](architektura/dane.md) |
 | **Dokument nadrzędny** | [Spis dokumentacji](README.md) |
 | **Dokumenty powiązane** | [Architektura](architektura/README.md) · [Model danych](architektura/dane.md) · [Wymagania produktowe](prd.md) · [Rejestr blokad](blokady.md) |
-| **Źródła normatywne** | pliki `openapi.json` usług · [README serwera](../serwer/README.md) · [Rejestr decyzji](adr/README.md) |
+| **Źródła normatywne** | pliki `openapi.json` usług · [README serwera](server-overview.md) · [Rejestr decyzji](adr/README.md) |
 | **Zasada nadrzędna** | Gdy opis i dokument OpenAPI różnią się, rozstrzyga dokument OpenAPI. |
 
 ---
@@ -39,7 +39,7 @@
 
 ## 1. Dokumenty API usług
 
-Każda usługa z własnym API ma dokument OpenAPI 3.1 w repozytorium; zgodność z kodem sprawdza lokalna kontrola wydań (`zbuduj.sh nexus-mail`).
+Każda usługa z własnym API ma dokument OpenAPI 3.1 w repozytorium; zgodność z kodem sprawdza lokalna kontrola wydań (`build.sh nexus-mail`).
 
 | Usługa | Dokument | Pilnowanie zgodności | Uwierzytelnianie |
 |---|---|---|---|
@@ -68,7 +68,7 @@ Każda usługa z własnym API ma dokument OpenAPI 3.1 w repozytorium; zgodność
 | Dziennik bezpieczeństwa | `GET /v1/security-events` (token usługi); w portalu `GET /v1/platform/security-events` | [ADR-0093](adr/0093-dziennik-bezpieczenstwa-serwera-poczty.md) |
 | Portal (admin-api) | wyszukiwanie konta Home po adresie e-mail `GET /v1/organizations/{org}/accounts/lookup?email=` (prawo `mailboxes.write`; `id` konta idzie do `…/users/{id}/mailboxes`; Home: `/api/dostep/wyszukaj`); trasy `/v1/platform/*` (monitoring, audyt, kolejka, administratorzy platformy) | [ADR-0025](adr/0025-panel-administratora-rbac.md) |
 
-Pełny wykaz tras: [README serwera](../serwer/README.md) i dokumenty OpenAPI.
+Pełny wykaz tras: [README serwera](server-overview.md) i dokumenty OpenAPI.
 
 ---
 

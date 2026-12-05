@@ -5,7 +5,7 @@ na realistycznych nosnikach. Poziom STUDIO: fotorealizm, swiatlo, materialy PBR,
 jak w dobrym zdjeciu produktowym. NIE plaskie, kiczowate mockupy. Wynik ma wygladac jak zdjecie z sesji.
 
 ## Srodowisko
-- Kod piszesz LOKALNIE w: /danaco-nexus/danaco-user/admin/tmp/claude-1001/-danaco-projekty-danaco-nexus/840899d2-1938-449b-9a97-9a51ef70c3c1/scratchpad/mockupy/
+- Kod piszesz LOKALNIE w: $NEXUS_ACCOUNTS_DIR/admin/tmp/claude-1001/-danaco-projekty-danaco-nexus/840899d2-1938-449b-9a97-9a51ef70c3c1/scratchpad/mockupy/
   - wspolne/mk.py  - wspolna biblioteka (PRZECZYTAJ CALA przed praca). Nie zmieniaj istniejacych sygnatur ani zachowania,
     bo korzystaja z niej inne sceny rownolegle. Pomocnicze funkcje trzymaj w swoim scena.py. Jesli znajdziesz BLAD w mk.py,
     zrob minimalna poprawke (Edit, jedna zmiana) i opisz ja w raporcie.
@@ -15,30 +15,30 @@ jak w dobrym zdjeciu produktowym. NIE plaskie, kiczowate mockupy. Wynik ma wygla
     mark-white-2048.png = bialy znak (luk z kropka), mark-dark-2048.png = ciemny, monogram-2048.png = znak w gradiencie Aurora,
     logo-horizontal-on-light/-on-dark/-mono-white/-mono-dark-2048.png, logo-vertical-*, symbol.svg (znak w zaokraglonym kwadracie z gradientem).
     Kolory marki: Night #15131A, Ink #1D1B22, Cream #FBF9F7, tlo ciemne #0D0F17, Iris #7B5CFF, Aurora #FF8A5B→#F2528F→#7B5CFF→#3BA7FF.
-- Render: skrypt /danaco-nexus/danaco-user/admin/tmp/claude-1001/-danaco-projekty-danaco-nexus/840899d2-1938-449b-9a97-9a51ef70c3c1/scratchpad/render.sh
+- Render: skrypt $NEXUS_ACCOUNTS_DIR/admin/tmp/claude-1001/-danaco-projekty-danaco-nexus/840899d2-1938-449b-9a97-9a51ef70c3c1/scratchpad/render.sh
     render.sh <scena> <nazwa-podgladu> [opcje mockup ...]
   wysyla scene + wspolne/ + przyklady/ na serwer (ssh admin@10.10.0.2), uruchamia `mockup` (Blender 5.2.1, Cycles CPU, 32 watki)
-  i kopiuje PNG do /danaco-nexus/danaco-projects/danaco-nexus/.tmp/przeprowadzka/wp-dodatki/mockupy-podglad/<nazwa>[-calosc|-detal].png.
+  i kopiuje PNG do $NEXUS_HOST_ROOT/danaco-projects/danaco-nexus/.tmp/przeprowadzka/wp-dodatki/mockupy-podglad/<nazwa>[-calosc|-detal].png.
   Sciezki wejsc pisz jako '$W/plik.png' (w apostrofach; $W = przyklady/wejscia na serwerze). Przyklad:
     render.sh kubek kubek-proba --logo '$W/mark-white-2048.png' --kolor '#15131A' --ujecie oba --podglad
   --podglad = polowa rozdzielczosci, 32 probki (kilka sekund) - do iteracji. Koncowy render BEZ --podglad (1600x1067, 160 probek).
   Wydruk "ZAPISANO ... czas=XX s" - zapisz czasy koncowych renderow.
-  Blad: skrypt pokazuje koniec dziennika Blendera. Bezposredni dostep: ssh -i /danaco-nexus/danaco-user/admin/.ssh/admin -o IdentitiesOnly=yes admin@10.10.0.2
-  (katalog roboczy /danaco-nexus/danaco-user/admin/tmp/mockupy-dev; lib/ = kopia biblioteki, out/ = wyniki).
+  Blad: skrypt pokazuje koniec dziennika Blendera. Bezposredni dostep: ssh -i $NEXUS_ACCOUNTS_DIR/admin/.ssh/admin -o IdentitiesOnly=yes admin@10.10.0.2
+  (katalog roboczy $NEXUS_ACCOUNTS_DIR/admin/tmp/mockupy-dev; lib/ = kopia biblioteki, out/ = wyniki).
 - Serwer jest wspoldzielony (instalacje innych programow, inni agenci renderuja rownolegle): nie przerywaj cudzych procesow,
-  nie instaluj niczego. Nie ruszaj /danaco-nexus/danaco-programs (publikacje robi koordynator).
+  nie instaluj niczego. Nie ruszaj $NEXUS_PROGRAMS_DIR (publikacje robi koordynator).
 - OBEJRZYJ kazdy wynik narzedziem Read (PNG z katalogu podgladow). Laczenie obok siebie: magick a.png b.png +append -resize 2000x /tmp/x.png
   (uzyj katalogu scratchpad zamiast /tmp). Poprawiaj, az wyglada profesjonalnie. Typowo 4-8 iteracji na scene.
 
 ## Zasoby 3D na serwerze
-- Tekstury: /danaco-nexus/danaco-programs/zasoby/3d/ambientcg/<Nazwa>/ (…_Color.jpg, _Roughness.jpg, _NormalGL.jpg) i
-  /danaco-nexus/danaco-programs/zasoby/3d/polyhaven/tekstury/<nazwa>/ (_diff_, _rough_, _nor_gl_) - mk.material_pbr(nazwa_mat, "<katalog>") je laduje;
+- Tekstury: $NEXUS_PROGRAMS_DIR/zasoby/3d/ambientcg/<Nazwa>/ (…_Color.jpg, _Roughness.jpg, _NormalGL.jpg) i
+  $NEXUS_PROGRAMS_DIR/zasoby/3d/polyhaven/tekstury/<nazwa>/ (_diff_, _rough_, _nor_gl_) - mk.material_pbr(nazwa_mat, "<katalog>") je laduje;
   gotowe presety w mk.POWIERZCHNIE (beton, tynk, dab, dab-jasny, orzech, ciemne-drewno, len, terrazzo, kraft, skora, marmur ...).
-- Modele glTF Poly Haven: /danaco-nexus/danaco-programs/zasoby/3d/polyhaven/modele/<nazwa>/ -> mk.importuj_gltf("nazwa") (np. potted_plant_01,
+- Modele glTF Poly Haven: $NEXUS_PROGRAMS_DIR/zasoby/3d/polyhaven/modele/<nazwa>/ -> mk.importuj_gltf("nazwa") (np. potted_plant_01,
   potted_plant_02, desk_lamp_arm_01, wine_bottles_01, cardboard_box_01, modern_coffee_table_01, tea_set_01, street_lamp_01,
   fancy_picture_frame_01, hanging_picture_frame_02, book_encyclopedia_set_01, modern_arm_chair_01, steel_frame_shelves_01 ...;
-  lista: ssh ... ls /danaco-nexus/danaco-programs/zasoby/3d/polyhaven/modele). Rekwizyty dodawaj oszczednie, dla kompozycji i skali.
-- HDRI: 997 plikow Poly Haven 2k: /danaco-nexus/danaco-programs/zasoby/media/blender/polyhaven-hdri-pelne/<nazwa>_2k.hdr (--hdri <nazwa>);
+  lista: ssh ... ls $NEXUS_PROGRAMS_DIR/zasoby/3d/polyhaven/modele). Rekwizyty dodawaj oszczednie, dla kompozycji i skali.
+- HDRI: 997 plikow Poly Haven 2k: $NEXUS_PROGRAMS_DIR/zasoby/media/blender/polyhaven-hdri-pelne/<nazwa>_2k.hdr (--hdri <nazwa>);
   np. studio_small_08, white_studio_02, ferndale_studio_08, photo_studio_loft_hall, modern_buildings_2, urban_street_01, potsdamer_platz,
   canary_wharf, office..., (ls na serwerze).
 - Krojów pisma na serwerze prawie nie ma (DejaVu, Liberation) - tekst dawaj jako grafike, znak 3D z SVG/PNG przez mk.logo_3d().

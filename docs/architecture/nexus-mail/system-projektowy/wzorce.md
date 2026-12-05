@@ -22,7 +22,7 @@
 | **Zakres** | formularze, lista i czytnik, pisanie wiadomości, stany puste, ładowania i błędu, okna i powiadomienia, responsywność, dwa języki |
 | **Poza zakresem** | opis pojedynczych komponentów ([Katalog komponentów](komponenty.md)), wartości tokenów ([Kolor, typografia i układ](kolor-typografia-uklad.md)), wymagania dostępności ([Dostępność](dostepnosc.md)) |
 | **Dokument nadrzędny** | [Księga systemu projektowego](README.md) |
-| **Dokumenty powiązane** | [Katalog komponentów](komponenty.md) · [Kolor, typografia i układ](kolor-typografia-uklad.md) · [Dostępność](dostepnosc.md) · [Pakiet i18n](../../aplikacja/packages/i18n/README.md) |
+| **Dokumenty powiązane** | [Katalog komponentów](komponenty.md) · [Kolor, typografia i układ](kolor-typografia-uklad.md) · [Dostępność](dostepnosc.md) · [Pakiet i18n](../../../../packages/nexus-mail-i18n/README.md) |
 | **Źródła normatywne** | `aplikacja/packages/design-system/src/web/` · `aplikacja/packages/i18n/` |
 | **Zasada nadrzędna** | Wzorzec określa, co robi komponent, a co aplikacja; w razie sporu o podział odpowiedzialności rozstrzyga ten dokument. |
 

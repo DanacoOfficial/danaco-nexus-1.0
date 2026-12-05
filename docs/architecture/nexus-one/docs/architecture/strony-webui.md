@@ -22,7 +22,7 @@
 | **Zakres** | 17 widoków, zasada doboru strony własnej i upstream, wymagania wspólne |
 | **Poza zakresem** | wygląd — [Wzorzec wizualny stron Nexus One: nowa karta](../design/wzorzec-nowa-karta.md); zakres widoków i decyzja o stronach upstream — rozdz. 3 [Wymagań produktu](prd.md) |
 | **Dokument nadrzędny** | [Dokumentacja Nexus One](../README.md) |
-| **Dokumenty powiązane** | [Wymagania produktu](prd.md) · [Doświadczenie użytkownika](ux.md) · [Budowa stron WebUI i panel boczny](../adr/0026-webui-build-and-side-panel.md) · [Wzorzec wizualny stron WebUI, motywy na stronach i strona ostrzeżenia ochrony](../adr/0053-webui-visual-pattern.md) |
+| **Dokumenty powiązane** | [Wymagania produktu](prd.md) · [Doświadczenie użytkownika](ux.md) · [Budowa stron WebUI i panel boczny](../../../../adr/nexus-one/0026-webui-build-and-side-panel.md) · [Wzorzec wizualny stron WebUI, motywy na stronach i strona ostrzeżenia ochrony](../../../../adr/nexus-one/0053-webui-visual-pattern.md) |
 | **Źródła normatywne** | `przegladarka/webui/src/pages/` · `przegladarka/browser/ui/webui/nexus_panel_ui.h` · `przegladarka/patches/040-side-panel.patch` · `przegladarka/patches/045-pages.patch` |
 | **Zasada nadrzędna** | Tam, gdzie Chromium ma dojrzałą stronę wewnętrzną, Nexus One ją zachowuje i zmienia motyw oraz teksty; własne strony powstają tylko dla funkcji Nexus. |
 
@@ -38,7 +38,7 @@
 
 ## 1. Zasada doboru
 
-Zasada ([Interfejs przeglądarki: rama w Views, strony w WebUI](../adr/0002-browser-ui-views-and-webui-lit.md), [Budowa stron WebUI i panel boczny](../adr/0026-webui-build-and-side-panel.md)): tam, gdzie Chromium ma dojrzałą stronę
+Zasada ([Interfejs przeglądarki: rama w Views, strony w WebUI](../../../../adr/nexus-one/0002-browser-ui-views-and-webui-lit.md), [Budowa stron WebUI i panel boczny](../../../../adr/nexus-one/0026-webui-build-and-side-panel.md)): tam, gdzie Chromium ma dojrzałą stronę
 wewnętrzną, Nexus One ją zachowuje (dostępność, testy, zasady) i zmienia motyw (mikser kolorów z tokenów systemu projektowego) oraz teksty; własne strony w Lit i systemie projektowym powstają tylko dla funkcji Nexus.
 
 Właściciel rozstrzygnął (12.10.2026), że strony Chromium z motywem (pobrania, hasła, historia, zakładki, rozszerzenia) wystarczają jako widoki: własnych odpowiedników tych stron nie będzie. Wygląd tych stron w motywach
@@ -51,7 +51,7 @@ Właściciel rozstrzygnął (12.10.2026), że strony Chromium z motywem (pobrani
 | Widok | Realizacja | Stan |
 |---|---|---|
 | Start (pierwsze uruchomienie) | własna strona `chrome://nexus-welcome` (logowanie kontem Nexus, wybór rodzaju profilu, tylko z profilu osobistego) | kod i wygląd gotowe; otwierana przy pierwszym uruchomieniu (`startup_tab_provider.cc`, łatka `045-pages.patch`), gdy preferencje instalatora nie podają własnych kart |
-| Nowa karta | własna strona `chrome://nexus-newtab` pod `chrome://newtab` (wyszukiwarka, skróty, przestrzenie robocze, kolekcje), [Strona nowej karty](../adr/0030-new-tab-page.md) | gotowe |
+| Nowa karta | własna strona `chrome://nexus-newtab` pod `chrome://newtab` (wyszukiwarka, skróty, przestrzenie robocze, kolekcje), [Strona nowej karty](../../../../adr/nexus-one/0030-new-tab-page.md) | gotowe |
 | Strona domowa | nowa karta (`homepage_is_newtabpage`) | gotowe |
 | Ustawienia | upstream `chrome://settings` i strona `chrome://nexus-settings` (konto, rodzaj profilu, plan i kredyty, Sync, asystent, układ okna, motyw ciemny, ochrona, kopia zapasowa profilu, przeglądarka domyślna, język, wersja i aktualizacje, odnośnik do ustawień przeglądarki) | kod i wygląd gotowe (zrzuty z podglądu); wpis „Nexus settings” pod „Ustawieniami” w menu aplikacji (`IDC_SHOW_NEXUS_SETTINGS`, łatka `040`) |
 | Profil | upstream wybór profilu i rodzaj profilu wybierany na stronie powitalnej, pokazywany w ustawieniach Nexus | gotowe |

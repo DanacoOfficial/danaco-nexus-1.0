@@ -9,9 +9,10 @@ import json
 import re
 import tomllib
 from datetime import date
-from pathlib import Path
 
-KORZEN = Path(__file__).resolve().parents[2]
+from product_root import product_root
+
+KORZEN = product_root()
 #: Najniższe wersje bez opublikowanych podatności (GHSA-p98j-92pf-mc4p, GHSA-gfhx-hw2g-v5hg).
 MINIMALNE = {"dompurify": (3, 4, 16), "serialize-javascript": (7, 1, 2)}
 

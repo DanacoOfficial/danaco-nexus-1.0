@@ -20,9 +20,9 @@
 | **Odbiorcy** | deweloper przeglądarki · deweloper WebUI |
 | **Przeznaczenie** | Opisuje moduły panelu bocznego Nexus One, polecenia i skróty, działanie panelu Nexus, dostęp do sieci stron WebUI, zasoby i testy. |
 | **Zakres** | moduły panelu, skróty, działanie panelu, polecenia przeglądarki, dostęp do sieci, zasoby, testy |
-| **Poza zakresem** | wygląd stron panelu — [Wzorzec wizualny: nowa karta](../../docs/design/wzorzec-nowa-karta.md); katalog komponentów — [Komponenty](../../system-projektowy/docs/design-system/components.md) |
+| **Poza zakresem** | wygląd stron panelu — [Wzorzec wizualny: nowa karta](../../../docs/architecture/nexus-one/docs/design/wzorzec-nowa-karta.md); katalog komponentów — [Komponenty](../../../docs/architecture/nexus-one/design-system/design-system/components.md) |
 | **Dokument nadrzędny** | [Przeglądarka Nexus One](../README.md) |
-| **Dokumenty powiązane** | [Budowa stron WebUI i panel boczny](../../docs/adr/0026-webui-build-and-side-panel.md) · [Dostęp do modułów panelu bocznego z menu i klawiatury](../../docs/adr/0038-sidebar-module-access.md) · [Dostęp paneli WebUI Nexus do sieci](../../docs/adr/0035-webui-network-access.md) · [Schemat nexus:// dla stron wewnętrznych](../../docs/adr/0011-nexus-url-scheme.md) |
+| **Dokumenty powiązane** | [Budowa stron WebUI i panel boczny](../../../docs/adr/nexus-one/0026-webui-build-and-side-panel.md) · [Dostęp do modułów panelu bocznego z menu i klawiatury](../../../docs/adr/nexus-one/0038-sidebar-module-access.md) · [Dostęp paneli WebUI Nexus do sieci](../../../docs/adr/nexus-one/0035-webui-network-access.md) · [Schemat nexus:// dla stron wewnętrznych](../../../docs/adr/nexus-one/0011-nexus-url-scheme.md) |
 | **Źródła normatywne** | `przegladarka/browser/ui/side_panel/` · `przegladarka/browser/ui/webui/` · `przegladarka/webui/src/pages/` · `przegladarka/patches/040-side-panel.patch` |
 | **Zasada nadrzędna** | Strony paneli nie wysyłają żądań sieciowych poza wyjątkiem paneli Cloud i asystenta; resztę obsługuje most przeglądarki. |
 
@@ -50,9 +50,9 @@
 | Historia | Nexus | `chrome://nexus-history.top-chrome` | `IDC_SHOW_NEXUS_HISTORY_SIDE_PANEL` (`Alt+Shift+5`) |
 | Zakładki | Chromium | panel zakładek Chromium | `IDC_SHOW_BOOKMARK_SIDE_PANEL` |
 
-Skróty `Alt+Shift+1…5` (Windows i Linux) wynikają z decyzji [Dostęp do modułów panelu bocznego z menu i klawiatury](../../docs/adr/0038-sidebar-module-access.md); na macOS skróty `Cmd+Option+1…5` wymagają osobnej tabeli
+Skróty `Alt+Shift+1…5` (Windows i Linux) wynikają z decyzji [Dostęp do modułów panelu bocznego z menu i klawiatury](../../../docs/adr/nexus-one/0038-sidebar-module-access.md); na macOS skróty `Cmd+Option+1…5` wymagają osobnej tabeli
 (`global_keyboard_shortcuts_mac.mm`) i budowy na Macu, więc czekają na komputer Mac ([Blokady](../../BLOCKERS.md)). W pasku adresu strony wewnętrzne wyświetlają się jako `nexus://`
-([Schemat nexus:// dla stron wewnętrznych](../../docs/adr/0011-nexus-url-scheme.md)).
+([Schemat nexus:// dla stron wewnętrznych](../../../docs/adr/nexus-one/0011-nexus-url-scheme.md)).
 
 ---
 
@@ -77,7 +77,7 @@ w `BrowserActions` (`browser_actions.cc`). Samo `UpdateCommandEnabled` w `Browse
 ## 4. Dostęp do sieci
 
 Strony WebUI domyślnie nie mogą wysyłać żądań sieciowych; przeglądarka zabija renderer, który spróbuje. Wyjątek mają tylko panele Cloud i asystenta (`IsNexusWebUIAllowedToMakeNetworkRequests`, łatka
-`040-side-panel.patch`, [Dostęp paneli WebUI Nexus do sieci](../../docs/adr/0035-webui-network-access.md)); cele ogranicza CSP `connect-src` (API usług z [Przełączniki adresów usług Nexus w czasie uruchomienia](../../docs/adr/0034-service-endpoint-switches.md)
+`040-side-panel.patch`, [Dostęp paneli WebUI Nexus do sieci](../../../docs/adr/nexus-one/0035-webui-network-access.md)); cele ogranicza CSP `connect-src` (API usług z [Przełączniki adresów usług Nexus w czasie uruchomienia](../../../docs/adr/nexus-one/0034-service-endpoint-switches.md)
 i lokalny model). Pozostałe moduły korzystają wyłącznie z mostu.
 
 ---

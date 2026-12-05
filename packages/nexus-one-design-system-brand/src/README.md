@@ -1,4 +1,4 @@
-# system-projektowy/packages/brand/src — Kod generatora marki
+# system-projektowy/packages/nexus-one-design-system-brand/src — Kod generatora marki
 
 |               |                                                                                                                                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -39,7 +39,7 @@ Pliki w `logo/` odtwarza `build`; nie edytuje się ich ręcznie.
 
 ---
 
-_Koniec dokumentu. system-projektowy/packages/brand/src — Kod generatora marki — Nawigacja, wersja 1.0, 2026-10-12._
+_Koniec dokumentu. system-projektowy/packages/nexus-one-design-system-brand/src — Kod generatora marki — Nawigacja, wersja 1.0, 2026-10-12._
 
 ---
 

@@ -4,7 +4,7 @@
 """Ścieżki instalacji w ustawieniach: domyślnie układ serwera ns341156, nadpisywane zmiennymi.
 
 Konfiguracja etapu nie musi podawać każdej ścieżki: skrypt occ bierze się z wersji stojącej na
-produkcji, a pliki kluczy z katalogu sekretów etapu (``/etc/danaco/secrets/danaco-nexus-1.0/nexus/<etap>``,
+produkcji, a pliki kluczy z katalogu sekretów etapu (``/opt/test-secrets/nexus/<etap>``,
 w poprzednim układzie ``konfiguracja/`` obok danych) — produkcja i przedsionek dostają każdy swoje bez
 osobnych wpisów.
 """
@@ -54,8 +54,8 @@ def test_bez_zmiennych_sciezki_ukladu_serwera(srodowisko: pytest.MonkeyPatch) ->
     assert ustawienia.research_semantic_scholar_key_file == Path("dane/konfiguracja/semantic-scholar-key")
 
 
-SEKRETY_NEXUSA = Path("/etc/danaco/secrets/danaco-nexus-1.0/nexus")
-PROJEKT_NEXUSA = Path("/danaco-nexus/danaco-projects/danaco-nexus-1.0")
+SEKRETY_NEXUSA = Path("/opt/test-secrets/nexus")
+PROJEKT_NEXUSA = Path("/opt/test-project")
 
 
 @pytest.mark.parametrize(

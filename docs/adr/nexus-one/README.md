@@ -16,7 +16,7 @@ Dokumenty decyzji architektonicznych i produktowych Nexus One. Każda decyzja je
 nazwą decyzji z odsyłaczem). Numery 0064–0069 nie istnieją.
 
 ## Kto korzysta
-Właściciel produktu, dewelopersi i architekci. Wykaz ze stanami i streszczeniami: [Rejestr decyzji](../../DECISIONS.md).
+Właściciel produktu, dewelopersi i architekci. Wykaz ze stanami i streszczeniami: [Rejestr decyzji](decisions.md).
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
@@ -25,7 +25,7 @@ Właściciel produktu, dewelopersi i architekci. Wykaz ze stanami i streszczenia
 | `0001-*.md` … `0081-*.md` | 75 dokumentów decyzji, każdy z metryką, stanem decyzji (Przyjęta, Przyjęta w części, Proponowana, Zastąpiona), kontekstem i konsekwencjami | człowiek | tak |
 
 ## Sprzątanie
-Decyzji zastąpionych nie usuwa się: zmienia się ich stan na „Zastąpiona” z odsyłaczem do decyzji, która je zastępuje, i aktualizuje [Rejestr decyzji](../../DECISIONS.md).
+Decyzji zastąpionych nie usuwa się: zmienia się ich stan na „Zastąpiona” z odsyłaczem do decyzji, która je zastępuje, i aktualizuje [Rejestr decyzji](decisions.md).
 
 ---
 

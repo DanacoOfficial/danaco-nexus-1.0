@@ -9,7 +9,7 @@ Biblioteka generująca rekordy DNS domeny pocztowej (MX, SPF, DKIM, DMARC, MTA-S
 
 ## Kto korzysta
 
-`serwer/apps/control-plane` oraz testy pakietu.
+`serwer/services/nexus-mail-control-plane` oraz testy pakietu.
 
 ## Wykaz
 

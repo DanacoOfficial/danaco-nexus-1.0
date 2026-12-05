@@ -9,7 +9,7 @@ Macierz czterech ról (`owner`, `admin`, `helpdesk`, `auditor`) i 22 operacji po
 
 ## Kto korzysta
 
-`administracja/apps/admin-api` oraz testy pakietu (każda para roli i operacji).
+`administracja/services/nexus-mail-admin-api` oraz testy pakietu (każda para roli i operacji).
 
 ## Wykaz
 

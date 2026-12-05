@@ -3,7 +3,7 @@
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
 # Renders the Stalwart plan of the danaco-nexus host from stalwart/environments/host-production.json with the
-# same generator the container stacks use (packages/stalwart-plan), so there is one source of plan objects.
+# same generator the container stacks use (packages/nexus-mail-stalwart-plan), so there is one source of plan objects.
 #
 #   scripts/render-host-plan.sh <katalog>            writes konfiguracja-start.ndjson and konfiguracja.ndjson
 #   scripts/render-host-plan.sh --check <katalog>    fails when the files in <katalog> differ from the rendering
@@ -24,10 +24,10 @@ if [ "${1:-}" = --check ]; then
 fi
 target="${1:?usage: render-host-plan.sh [--check] <katalog>}"
 
-if [ ! -f "$server/packages/stalwart-plan/dist/cli.js" ]; then
+if [ ! -f "$server/packages/nexus-mail-stalwart-plan/dist/cli.js" ]; then
   pnpm --dir "$server" --filter @nexus-mail/stalwart-plan run build >&2
 fi
-cli="$server/packages/stalwart-plan/dist/cli.js"
+cli="$server/packages/nexus-mail-stalwart-plan/dist/cli.js"
 
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT

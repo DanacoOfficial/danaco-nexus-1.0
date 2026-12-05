@@ -8,7 +8,7 @@ natychmiast production, nie było czego oglądać przed wypuszczeniem i nie był
 wrócić, gdy coś się posypało. Wydania to zamykają.
 
 Skrypty wydań są wspólne dla aplikacji Nexus 1.0 i leżą w repozytorium głównym:
-`/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/wydania` (konfiguracja Nexusa: `wydania/nexus.conf`,
+`wydania` (konfiguracja Nexusa: `deploy/server-release/nexus.conf`,
 opis układu, konfiguracji i haków: `wydania/README.md`). Ten katalog trzyma część właściwą Nexusowi:
 haki wydań `aplikacja.sh` (kontrola, skład wersji, kontrole promocji, test dymny) i skrypty, które
 wołają: `klienci.sh`, `testy-klientow.sh`, `kontrola-liczby-testow.py`, `zgodnosc-blokady.py`,
@@ -40,11 +40,11 @@ Administrator serwera i zespół Nexusa; haki woła orkiestrator wydań (zbuduj,
 
 | Etap | Co to jest | Gdzie widać | Skąd bierze kod |
 |---|---|---|---|
-| **Strefa robocza** | to repozytorium, tu się pracuje | nigdzie publicznie | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/nexus` (ns341156) |
+| **Strefa robocza** | to repozytorium, tu się pracuje | nigdzie publicznie | `nexus` (ns341156) |
 | **Przedsionek** | gotowe wydanie po kontroli, do obejrzenia i sprawdzenia | `https://test.danaco-nexus.pl` (hasło) | `aplikacja/przedsionek/wersja` → `aplikacja/wersje/<znacznik>` |
 | **Produkcja** | to, co widzą użytkownicy | `https://app.danaco-nexus.pl` (strona produktu i portal: `https://nexus.danaco-nexus.pl`) | `aplikacja/produkcja/biezaca` → `aplikacja/wersje/<znacznik>` |
 
-`aplikacja` to `/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus` (`KATALOG_APLIKACJI` w `wydania/nexus.conf`,
+`aplikacja` to `$NEXUS_PROJECT_DIR/nexus` (`KATALOG_APLIKACJI` w `deploy/server-release/nexus.conf`,
 dla usług `NEXUS_APLIKACJA_DIR`; opis układu niżej).
 
 Oba etapy publiczne czytają kod przez dowiązanie do niezmiennego katalogu wydania.
@@ -56,7 +56,7 @@ plików ani płatności.
 ## Polecenia
 
 ```bash
-W=/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/wydania
+W=wydania
 
 # 1. Zbuduj wersję z origin/main: czysta kopia (git fetch + git worktree + npm ci), kontrola, artefakt;
 #    kopia znika po budowie. Kroki — „Kroki budowy” niżej. Ostatni wiersz: znacznik wersji.
@@ -92,10 +92,10 @@ $W/zbuduj.sh nexus --podglad --kod .
 
 Od 28.09.2026 wydania powstają wyłącznie z commitów na `origin/main`.
 Wcześniej production dwa razy jednego dnia stanęła na commicie z gałęzi, której nie było na
-`origin/main`, a drzewo wspólne `/danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/nexus` bywa na innej gałęzi i z cudzymi
+`origin/main`, a drzewo wspólne `nexus` bywa na innej gałęzi i z cudzymi
 niezatwierdzonymi zmianami — budowa z niego dawała wydanie niezgodne z żadnym commitem.
 
-`kopia-budowy.sh nexus` (wołany też przez `zbuduj.sh nexus` bez `--kod`) pobiera `origin`, zakłada
+`build-copy.sh nexus` (wołany też przez `build.sh nexus` bez `--kod`) pobiera `origin`, zakłada
 kopię roboczą (`git worktree`, odłączony HEAD, domyślnie `origin/main`; `--ref` wskazuje inny commit,
 `--katalog` inne miejsce niż `.tmp/budowa-<skrót>`) i podpina w niej to, czego git nie przechowuje:
 `.venv` drzewa głównego (`KOPIA_PODPIETE` w `nexus.conf`); `npm ci` w `frontend/` robi hak
@@ -108,26 +108,26 @@ mediów — poza trybem `--media-opcjonalne` (`NEXUS_MEDIA_OPCJONALNE=1`, świe�
 marki). Zależności interfejsu kopia dostaje własne, z `npm ci` (niżej, „Zależności interfejsu”).
 `--usun <kopia>` usuwa wyłącznie kopię z odłączonym HEAD — nigdy drzewa głównego ani kopii
 z gałęzią. Po budowie kopia waży ok. pół gigabajta (`zasoby.py` wstawia nagrania do
-`frontend/public` dowiązaniami twardymi, a budowa kopiuje je do `dist`), więc `zbuduj.sh` usuwa ją
+`frontend/public` dowiązaniami twardymi, a budowa kopiuje je do `dist`), więc `build.sh` usuwa ją
 zaraz po budowie (także po błędzie).
 
 Budowa z kopii dzieli z drzewem głównym blokadę kontroli i dane testów przyrostowych (`.logs/`
 drzewa głównego): dwa przebiegi testów naraz się zakleszczają. Dziennik budowy leży w
-`/danaco-nexus/danaco-services/logs/danaco-nexus-1.0/nexus/build/` (`DZIENNIKI_WYDAN` wskazuje inny katalog).
+`$NEXUS_SERVICES_DIR/logs/danaco-nexus-1.0/nexus/build/` (`DZIENNIKI_WYDAN` wskazuje inny katalog).
 
 Każda wersja niesie `WYDANIE-ZRODLO`: commit, gałąź źródłową i jej stan z ostatniego `git fetch`
 (`galaz-zrodlowa`, `galaz-zrodlowa-commit`), `na-galezi-zrodlowej=tak|nie|nieznane`, gałęzie zdalne z tym commitem, czy drzewo miało zmiany
 (także pliki nieśledzone) i `podglad=tak|nie`, a obok `WYDANIE-ZMIANY` — `git status --porcelain`
 z chwili kopiowania artefaktu (pusty plik, gdy drzewo czyste).
 
-**Wydanie tylko ze stanu zatwierdzonego i wypchniętego**. `zbuduj.sh` odmawia, zanim
+**Wydanie tylko ze stanu zatwierdzonego i wypchniętego**. `build.sh` odmawia, zanim
 ruszy kontrola, gdy katalog nie jest korzeniem repozytorium git, gdy drzewo ma niezatwierdzone
 zmiany albo pliki nieśledzone (nieśledzony moduł w `backend/nexus` trafiłby do wydania i sam
 zarejestrował się w API) i gdy commitu nie ma na żadnej gałęzi zdalnej — wtedy trzeba go wypchnąć,
 a jeśli już jest wypchnięty z innego miejsca, zrobić `git fetch origin`. Po budowie interfejsu
 odmawia też, gdy kontrola zmieniła plik śledzony: wydanie nie odpowiadałoby commitowi. Budowa
 spoza `origin/main` (inna gałąź zdalna) przechodzi z ostrzeżeniem — o tym, czy taka wersja może
-trafić na production (tryb pilny), decyduje promocja (`wypchnij.sh`; decyzja właściciela).
+trafić na production (tryb pilny), decyduje promocja (`promote.sh`; decyzja właściciela).
 
 `--podglad` buduje mimo to wersję do obejrzenia lokalnie: bez odmów, z ostrzeżeniem
 i z `podglad=tak` w `WYDANIE-ZRODLO`; takiej wersji promocja nie przyjmuje.
@@ -148,14 +148,14 @@ tą samą drogą co klient, więc sprawdza też usuwanie danych konta.
 .venv/bin/python deploy/wydania/dym-izolacji.py
 ```
 
-`zbuduj.sh` przerywa pracę, gdy kontrola nie przechodzi — wydanie z czerwonym testem
+`build.sh` przerywa pracę, gdy kontrola nie przechodzi — wydanie z czerwonym testem
 nie powstaje, więc nie da się go przez pomyłkę wypchnąć. Pełny dziennik budowy leży
-w `/danaco-nexus/danaco-services/logs/danaco-nexus-1.0/nexus/build/wydanie-<znacznik>.log`.
+w `$NEXUS_SERVICES_DIR/logs/danaco-nexus-1.0/nexus/build/wydanie-<znacznik>.log`.
 
 ### Kroki budowy (kolejność jak w `aplikacja.sh`)
 
 Kroki Nexusa to haki `zbuduj_aplikacji` i `artefakt_aplikacji` z `deploy/wydania/aplikacja.sh`;
-między nimi wspólny `zbuduj.sh` sprawdza, czy kontrola nie zmieniła pliku śledzonego, i porównuje
+między nimi wspólny `build.sh` sprawdza, czy kontrola nie zmieniła pliku śledzonego, i porównuje
 odcisk źródeł, a po nich zapisuje `WYDANIE-*`, `MANIFEST.sha256`, utwardza wersję i współdzieli
 pliki z poprzednimi wersjami (opis w `repozytorium/wydania/README.md`).
 Każdy krok zapisuje w dzienniku wydania nagłówek `--- <krok> ---`, a przerwanie mówi, na którym
@@ -192,7 +192,7 @@ czy krok biegnie przy budowie awaryjnej bez testów.
 #### Prerender i język witryny
 
 **Pominięty prerender nie zostawia starych plików.** Bez `frontend/scripts/prerender.ts` albo z
-`NEXUS_WYDANIE_PRERENDER=0` krok się nie wykonuje, ale `zbuduj.sh` usuwa wtedy `frontend/dist-ssr`
+`NEXUS_WYDANIE_PRERENDER=0` krok się nie wykonuje, ale `build.sh` usuwa wtedy `frontend/dist-ssr`
 i `frontend/dist/prerender` z drzewa źródeł i mówi to w dzienniku:
 `--- prerender: pominięte (NEXUS_WYDANIE_PRERENDER=0; usunięto stare dist-ssr i dist/prerender) ---`
 (przy braku skryptu powód brzmi `brak frontend/scripts/prerender.ts`). Bez tego stary pakiet ssr
@@ -201,23 +201,23 @@ katalog istnieje), a stare strony – do `frontend/dist/prerender`. Wersja zbudo
 nie ma więc prerenderu po publikacji materiału portalu. Komunikaty pominięcia mają postać
 `…: pominięte (…)`; test `test_readme_opisuje_kroki_budowy` nie liczy ich jako kroków.
 
-**Wynik sprawdzenia języka jest zapisany w wersji.** `zbuduj.sh` zapisuje plik `WYDANIE-JEZYK`
+**Wynik sprawdzenia języka jest zapisany w wersji.** `build.sh` zapisuje plik `WYDANIE-JEZYK`
 (`wynik=…`, `powod=…`) tuż obok `WYDANIE-DATA`, **przed** liczeniem `MANIFEST.sha256` – manifest
 obejmuje więc ten plik i późniejsza podmiana wyniku łamie sumy wersji (`sprawdz_manifest`
-w `wypchnij.sh` i kontrola cykliczna integralności stają na niej przed sprawdzeniem języka).
+w `promote.sh` i kontrola cykliczna integralności stają na niej przed sprawdzeniem języka).
 
 - `wynik=sprawdzony` – LanguageTool zwrócił kod 0 (czysto);
 - `wynik=niedostepny` – usługa LanguageTool nie odpowiedziała (kod 2), bez `NEXUS_WYDANIE_LANGUAGETOOL=wymagany`;
 - `wynik=pominiety` – krok nie biegł: `--bez-kontroli`, brak `deploy/seo/languagetool_witryny.py`, brak
   skryptu prerenderu albo `NEXUS_WYDANIE_PRERENDER=0` (`powod=` mówi który).
 
-Budowa nadal biegnie (ostrzeżenie `UWAGA: język witryny: …`), ale `wypchnij.sh production`
+Budowa nadal biegnie (ostrzeżenie `UWAGA: język witryny: …`), ale `promote.sh production`
 (układ ns341156) **odmawia** wersji, w której wynik jest inny niż `sprawdzony` – także wersji
 zbudowanej z `--bez-kontroli` i wersji sprzed tej zmiany (bez pliku `WYDANIE-JEZYK`; wydanie
 `a9e0ab6` i starsze są takie). Komunikat wskazuje naprawę: uruchomić usługę
 `danaco-nexus-languagetool` i zbudować wydanie ponownie. `--pilne` odmowy nie omija.
-`wypchnij.sh staging` tylko ostrzega. Jawne obejście na wyraźne polecenie właściciela:
-`NEXUS_WYPCHNIJ_BEZ_JEZYKA=1 wypchnij.sh production …` (zapis w dzienniku promocji).
+`promote.sh staging` tylko ostrzega. Jawne obejście na wyraźne polecenie właściciela:
+`NEXUS_WYPCHNIJ_BEZ_JEZYKA=1 promote.sh production …` (zapis w dzienniku promocji).
 
 Krok „programy narzędzi” sprawdza ścieżką usługi (`NEXUS_PATH_USLUGI`, a bez niej `PATH` z `.env`),
 czy każdy program wywoływany przez narzędzia agenta jest dostępny — testy tego nie łapią, bo przy
@@ -247,14 +247,14 @@ pozwala puścić dwie budowy obok siebie, np. przy równoległej pracy).
 z powłoki), zbiera testy (`pytest --collect-only -q`, w dzienniku `testy zebrane: N`), uruchamia
 pełny przebieg i porównuje wynik z zebranymi (`kontrola-liczby-testow.py`): zaliczone + niezaliczone
 + pominięte + `xfail`/`xpass` + błędy muszą być równe zebranym pomniejszonym o wykaz odznaczeń
-`ODZNACZONE_TESTY` w `zbuduj.sh` (dziś jeden test: `test_openalex_real_network`, wymaga sieci).
+`ODZNACZONE_TESTY` w `build.sh` (dziś jeden test: `test_openalex_real_network`, wymaga sieci).
 Różnica przerywa kontrolę komunikatem `KONTROLA LICZBY TESTÓW: zebrane …, wykonane …`; zgodność
 zapisuje wiersz `liczba testów zgodna: zebrane N, odznaczone jawnie K, wykonane M (zaliczone …,
 pominięte …, niezaliczone …)` (także wtedy, gdy któryś test jest czerwony). Powód: przebieg z `-m "not serwer"` ustawionym w środowisku pomijał
 13 testów katalogu programów serwera (`test_katalog_serwera.py`), a dziennik pokazywał same
 zaliczone; kontrola sprawia, że zawężenie przebiegu jest widoczne i zatrzymuje wydanie.
 Testy z `skipif` (brak programu, katalogu, bwrap) liczą się jako pominięte i są widoczne w wierszu
-podsumowania; dopisanie testu do wykazu odznaczeń wymaga zmiany `zbuduj.sh`, czyli przeglądu.
+podsumowania; dopisanie testu do wykazu odznaczeń wymaga zmiany `build.sh`, czyli przeglądu.
 
 **Tylko testy dotknięte zmianą.** Kontrola uruchamia pytest z `pytest-testmon`: baza powiązań test ↔ kod
 (`.testmondata` przy blokadzie kontroli, `.logs/` repozytorium) przechodzi między budowami, a przebieg
@@ -269,7 +269,7 @@ rdzeni minus 8 (na serwerze 32 rdzenie → 24 procesy) i podziałem `--dist load
 pojedynczo między procesy, a pliki dzielące zasoby systemu (zakresy systemd terminala konta, gniazda
 przeglądarki – wykaz `WSPOLNE_ZASOBY` w `backend/tests/conftest.py`) idą każdy w całości do jednego
 procesu. Testy interfejsu, pulpitu i rozszerzenia biegną w tle obok pytest. Próby ponad tysiąca
-programów z rejestru serwera (`test_proby_programow_z_rejestru`) sprawdzają stan `/danaco-nexus/danaco-programs`,
+programów z rejestru serwera (`test_proby_programow_z_rejestru`) sprawdzają stan `$NEXUS_PROGRAMS_DIR`,
 nie kod wydania – biegną tylko z `NEXUS_PROBY_PROGRAMOW=1`. Pomiar 1.10.2026 (serwer obciążony
 budową Chromium, loadavg 50–66): `-n 24 --dist loadfile` bez prób 115 s; najdłuższe pliki 50–60 s
 przy podziale wg plików, stąd `loadgroup`. Limit `LIMIT_PYTEST_S` zostaje 900 s.
@@ -331,7 +331,7 @@ z listą różnic i poleceniem naprawy. Paczki opcjonalne innych platform (np.
 `@esbuild/win32-x64`) nie są dryfem. W drzewie wspólnym kontrola nie robi `npm ci` sama — usunęłoby
 to `node_modules` sesjom pracującym obok.
 
-`kopia-budowy.sh` instaluje w kopii do budowy własne `node_modules` przez
+`build-copy.sh` instaluje w kopii do budowy własne `node_modules` przez
 `npm ci --prefer-offline` (paczki z pamięci podręcznej npm, sieć tylko po brakujące), więc
 wydanie z `origin/main` nie zależy od stanu drzewa wspólnego. `--dowiaz-node-modules` wraca do
 dowiązania `node_modules` drzewa głównego — szybciej, ale wtedy kontrola dryfu sprawdza
@@ -359,7 +359,7 @@ z założenia. Krok zatrzymuje kontrolę, gdy testy nie przejdą albo nie wykona
 przypadku (`node --test` bez pasującego pliku kończy się kodem 0 i „tests 0”).
 
 Zależności — wybór z planu naprawy: katalog bez `node_modules` (kopia do budowy
-z `kopia-budowy.sh`, świeże drzewo) dostaje `npm ci --prefer-offline` z
+z `build-copy.sh`, świeże drzewo) dostaje `npm ci --prefer-offline` z
 `ELECTRON_SKIP_BINARY_DOWNLOAD=1` — testy pulpitu to czysty Node, binarka Electrona jest im
 niepotrzebna. Istniejących `node_modules` krok nie przeinstalowuje, bo w drzewie wspólnym
 `npm ci` usunąłby je komuś, kto akurat buduje rozszerzenie albo pulpit; sprawdza tylko dryf jak
@@ -388,7 +388,7 @@ z tego samego commita i z jedną wersją dla wszystkich — do `<wersja>/pobiera
 | Android | `deploy/android/buduj-apk.sh` z testami; odcisk certyfikatu porównany z opublikowanym | klucz podpisu `KLUCZE`, domyślnie `android-keystore/` w katalogu sekretów production (jedyna lokalizacja) — decyzja właściciela | `pobieranie/nexus-android.apk` |
 
 Katalog sekretów produkcji to `NEXUS_SEKRETY_PRODUKCJI` (hak wydań podaje `sekrety_etapu produkcja`, domyślnie
-`/etc/danaco/secrets/danaco-nexus-1.0/nexus/production`). Bez klucza APK Android jest **pomijany**: na ekranie i w dzienniku stoi np.
+`$NEXUS_SECRETS_DIR/nexus/production`). Bez klucza APK Android jest **pomijany**: na ekranie i w dzienniku stoi np.
 `pominięty — Android: brak klucza podpisu APK …`, a kontrola idzie dalej; APK podpisane innym kluczem do wydania nie
 trafia. Bez certyfikatu Authenticode instalator Windows jest budowany bez podpisu i trafia do wydania bez znacznika
 `podpisany` (decyzja właściciela z 12.10.2026).
@@ -439,13 +439,13 @@ GitHub służy wyłącznie jako zdalne repozytorium: bez GitHub Actions i innych
 w ustawieniach repozytorium). Testy biegną wyłącznie na serwerze.
 
 1. **Każda zmiana trafia na `main` przez PR.** PR scala się po przejściu lokalnej kontroli na serwerze
-   (`zbuduj.sh nexus --ref <commit>` z `NEXUS_KONTROLA_PELNA=1` — kopia z gałęzi PR) i po przeglądzie:
+   (`build.sh nexus --ref <commit>` z `NEXUS_KONTROLA_PELNA=1` — kopia z gałęzi PR) i po przeglądzie:
    właściciel albo przegląd agentowy opisany w PR (kto przeglądał, co sprawdził, wynik).
 2. **Promocja na production wymaga pełnej kontroli.** Wersja zapisuje rodzaj kontroli w `WYDANIE-ZRODLO`
-   (`kontrola=pelna|czesciowa|pominieta`); `wypchnij.sh production` przyjmuje tylko `kontrola=pelna`
+   (`kontrola=pelna|czesciowa|pominieta`); `promote.sh production` przyjmuje tylko `kontrola=pelna`
    (wyjątek: `--pilne`, zapisane w dzienniku promocji).
 3. **Zabezpieczenia po stronie serwera.** Wydania powstają wyłącznie w kopii z `origin/main`
-   (`kopia-budowy.sh`), budowa odmawia przy brudnym drzewie i niewypchniętym commicie,
+   (`build-copy.sh`), budowa odmawia przy brudnym drzewie i niewypchniętym commicie,
    a promocja przyjmuje na production tylko commity z `origin/main`.
 
 ## Terminal: jednostki z XDG_RUNTIME_DIR i linger
@@ -476,10 +476,10 @@ jednostka `danaco-powiadom@` jest wycofana i nie istnieje na serwerze.
 
 ## Promocja: warunki, test dymny, cofnięcie, tagi
 
-`wypchnij.sh nexus <etap>` po kolei — wspólne kroki z `repozytorium/wydania`, kroki Nexusa
+`promote.sh nexus <etap>` po kolei — wspólne kroki z `repozytorium/wydania`, kroki Nexusa
 z haków `aplikacja.sh` wersji:
 
-1. **Podgląd nigdzie.** Wersja z `podglad=tak` (`zbuduj.sh --podglad`) nie trafia ani do stagingu,
+1. **Podgląd nigdzie.** Wersja z `podglad=tak` (`build.sh --podglad`) nie trafia ani do stagingu,
    ani na production — bez wyjątków.
 2. **Język witryny sprawdzony** (na production; na staging ostrzeżenie). `WYDANIE-JEZYK` musi mieć
    `wynik=sprawdzony`; `niedostepny`, `pominiety` i brak pliku to odmowa (kod 1), z poleceniem naprawy
@@ -508,12 +508,12 @@ z haków `aplikacja.sh` wersji:
    --indeksy` z `NEXUS_PRODUKCJA_WERSJA` wskazującym wersję. Błąd — odmowa, produkcja zostaje.
    Wersja bez tego polecenia — krok pominięty; `NEXUS_WYDANIE_INDEKSY=0` pomija go świadomie.
 7. **Przełączenie i przeładowanie** (punkty przywracania, dowiązanie, restart obu jednostek).
-8. **Test dymny** `wydania/dym.sh nexus <etap>` z hakiem `dym_aplikacji`: do 60 s (`DYM_LIMIT_S`) na obie aktywne jednostki
+8. **Test dymny** `deploy/server-release/smoke-test.sh nexus <etap>` z hakiem `dym_aplikacji`: do 60 s (`DYM_LIMIT_S`) na obie aktywne jednostki
    `GET /api/health` 200 ze statusem `ok`, `GET /api/ready` 200 (PostgreSQL i Valkey odpowiadają), strona główna 200 z HTML, początek logowania kontem
    Nexus Home (`GET /api/auth/home/zaloguj` — 302 do `/oauth/authorize` Home z klientem `nexus-web`)
    i `GET /api/auth/me` bez sesji — 401 (bez zadań agenta, bez kredytów). Nexus nie ma własnych kont,
    więc test nie loguje się hasłem; etap bez `NEXUS_HOME_URL` nie przechodzi testu.
-9. **Porażka testu dymnego na production:** automatyczne `cofnij.sh nexus 1`, ponowny test dymny,
+9. **Porażka testu dymnego na production:** automatyczne `rollback.sh nexus 1`, ponowny test dymny,
    powiadomienie e-mail (sendmail → alias `root`, jak awarie usług), kod 1. W stagingu
    porażka kończy się kodem 1 bez cofania — zepsutą wersję trzeba móc obejrzeć.
 10. **Tag** `wydanie-<znacznik>` na commicie wersji, wypchnięty do `origin`, po udanej promocji
@@ -522,7 +522,7 @@ z haków `aplikacja.sh` wersji:
    `repozytorium/` i push na GitHub (`DanacoGroup/danaco-nexus-1.0`). Repozytorium główne nie na czystym
    `main` albo nieudane scalenie — ostrzeżenie z poleceniem do powtórki, production zostaje.
 
-Dzienniki promocji: `/danaco-nexus/danaco-services/logs/danaco-nexus-1.0/nexus/{staging,production}/promocje.log` —
+Dzienniki promocji: `$NEXUS_SERVICES_DIR/logs/danaco-nexus-1.0/nexus/{staging,production}/promocje.log` —
 każda odmowa, tryb pilny, wynik testu dymnego, cofnięcie, tag i subtree, z czasem i etapem.
 
 ## Integralność wersji: root, bez zapisu, manifest SHA-256
@@ -530,7 +530,7 @@ każda odmowa, tryb pilny, wynik testu dymnego, cofnięcie, tag i subtree, z cza
 Każda wersja ma `MANIFEST.sha256` — sumę SHA-256 każdego pliku (także `WYDANIE-*`) w formacie
 `sha256sum`, więc operator sprawdza wersję jednym poleceniem: `cd <wersja> && sha256sum -c
 MANIFEST.sha256`. Sumę samego manifestu zapisuje dziennik budowy, a przy promocji dziennik
-promocji — poza wersją. `zbuduj.sh` przed przemianowaniem `<znacznik>.tmp`
+promocji — poza wersją. `build.sh` przed przemianowaniem `<znacznik>.tmp`
 utwardza wersję przez sudo: właściciel root, `chmod -R a-w` (katalogi 555, pliki 444/555) — usługa
 i konto budujące mogą ją tylko czytać (`WYDANIA_UTWARDZ=0` pomija, np. próba poza serwerem).
 Kod bajtowy Pythona powstaje wcześniej (`compileall`), bo usługa nie zapisze go w wersji sama.
@@ -543,10 +543,10 @@ Skutki uboczne utwardzenia, obsłużone w skryptach:
   dowiązania do cudzego pliku, a rsync wtedy **po cichu kopiuje** (kod 0, pełna
   kopia) — nagrania zajęłyby setki MB w każdej wersji. Gdy poprzednia wersja nie należy do konta
   budującego, rsync biegnie przez `sudo -n`.
-* `sprzataj.sh --wykonaj`: wersji bez prawa zapisu nie usunie zwykłe `rm` (a polecenia usuwania są
-  dla konta danaco-official w sudoers wykluczone) — idzie przez `sudo -n /danaco-nexus/danaco-programs/bin/rm -rf` do kosza
+* `prune.sh --wykonaj`: wersji bez prawa zapisu nie usunie zwykłe `rm` (a polecenia usuwania są
+  dla konta danaco-official w sudoers wykluczone) — idzie przez `sudo -n $NEXUS_PROGRAMS_DIR/bin/rm -rf` do kosza
   serwera (`WYDANIA_KOSZ_RM`).
-* `wypchnij.sh`: przed przestawieniem stagingu i production `sha256sum -c` manifestu — wersja
+* `promote.sh`: przed przestawieniem stagingu i production `sha256sum -c` manifestu — wersja
   zmieniona po budowie to odmowa; wersja sprzed manifestu — ostrzeżenie.
 
 Kontrola cykliczna `integralność wersji` (`backend/nexus/kontrole/integralnosc_wydania.py`, lekka,
@@ -560,15 +560,15 @@ ma zostać rzędu kilkunastu MB).
 
 **Cofnięcie utwardzenia.** Jednej wersji (np. do ręcznej naprawy):
 `sudo chown -R <konto budujące>:<konto budujące> <wersje>/<znacznik> && sudo chmod -R u+w <wersje>/<znacznik>`
-— manifest przestaje wtedy odpowiadać zawartości, więc taka wersja nie przejdzie `wypchnij.sh` ani kontroli
-integralności, dopóki nie powstanie od nowa. Nowych budów: `WYDANIA_UTWARDZ=0` w środowisku `zbuduj.sh`.
+— manifest przestaje wtedy odpowiadać zawartości, więc taka wersja nie przejdzie `promote.sh` ani kontroli
+integralności, dopóki nie powstanie od nowa. Nowych budów: `WYDANIA_UTWARDZ=0` w środowisku `build.sh`.
 Przy pierwszej budowie po wprowadzeniu manifestu `rsync --link-dest` dowiązuje pliki poprzedniej wersji, więc `chown`/`chmod`
 nowej zmieniają te same i-węzły: pliki poprzedniej (także produkcyjnej) wersji też stają się root 444 —
-nieszkodliwe (katalogi zostają konta budującego, `sprzataj.sh` usuwa je jak zwykle).
+nieszkodliwe (katalogi zostają konta budującego, `prune.sh` usuwa je jak zwykle).
 
 ## Cofnięcie
 
-**Co cofa, a czego nie.** `cofnij.sh` cofa wyłącznie kod production: przestawia dowiązanie
+**Co cofa, a czego nie.** `rollback.sh` cofa wyłącznie kod production: przestawia dowiązanie
 i restartuje `danaco-nexus-api` oraz `danaco-nexus-worker`; stagingu nie rusza. Nie cofa
 konfiguracji (jednostki czytają pliki zmiennych z `konfiguracja/` etapu), bazy ani jej schematu,
 danych, jednostek systemd ani materiałów portalu, które mieszkają w bazie. Zależności Pythona
@@ -578,13 +578,13 @@ Punkty cofnięcia opisuje rozdział niżej (`przywracanie/1…20` i `przywracani
 Cofnięcie jest przestawieniem dowiązania i restartem usługi, więc trwa sekundy i nie
 wymaga budowania. Dane i baza nie są cofane — wydanie zmienia wyłącznie kod.
 Dlatego rewizje Alembic po początkowej są wyłącznie dodające (nowa tabela albo nowa kolumna z `DEFAULT`
-lub bez `NOT NULL`), żeby wydanie, do którego wraca `cofnij.sh`, działało na nowszym schemacie; kod
+lub bez `NOT NULL`), żeby wydanie, do którego wraca `rollback.sh`, działało na nowszym schemacie; kod
 akceptuje bazę nowszą od siebie. Zasadę sprawdza w kontroli `backend/tests/test_migracje_dodajace.py`.
 
 ## Układ aplikacji
 
 Production i staging działają w układzie wspólnym dla aplikacji Nexus 1.0 (`repozytorium/wydania/README.md`).
-Katalog aplikacji to `/danaco-nexus/danaco-projects/danaco-nexus-1.0/nexus` (`KATALOG_APLIKACJI` w `wydania/nexus.conf`);
+Katalog aplikacji to `$NEXUS_PROJECT_DIR/nexus` (`KATALOG_APLIKACJI` w `deploy/server-release/nexus.conf`);
 usługi dostają go w `NEXUS_APLIKACJA_DIR` (tę samą wartość czyta `doctor`).
 
 Znacznik wersji to data i godzina budowy (czas polski) oraz kolejny numer wydania, np.
@@ -597,14 +597,14 @@ Znacznik wersji to data i godzina budowy (czas polski) oraz kolejny numer wydani
 | `wersje/<znacznik>/` | niezmienna wersja: kod, zbudowany interfejs i własne `.venv` (`uv venv --relocatable`, pakiet `nexus` bez `-e`, zależności z blokady) |
 | `przedsionek/wersja` | dowiązanie do wersji w przedsionku |
 | `produkcja/biezaca` | dowiązanie do wersji na produkcji |
-| `przywracanie/1…20` | dowiązania do 20 poprzednich wersji production (szybkie cofnięcie `cofnij.sh nexus N`) |
-| `przywracanie/bazowa` | dowiązanie do starszej wersji wybranej przez właściciela; sprzątanie jej nie usuwa, wystawia ją `wypchnij.sh nexus production <znacznik>` |
+| `przywracanie/1…20` | dowiązania do 20 poprzednich wersji production (szybkie cofnięcie `rollback.sh nexus N`) |
+| `przywracanie/bazowa` | dowiązanie do starszej wersji wybranej przez właściciela; sprzątanie jej nie usuwa, wystawia ją `promote.sh nexus production <znacznik>` |
 
 Dowiązania przestawia się atomowo (nowe obok i `mv -T`). Promocja przesuwa dotychczasową
 `biezaca` do `przywracanie/1`, starsze o jedno miejsce dalej, a dwudziesta pierwsza wypada.
-`cofnij.sh nexus N` (domyślnie 1) ustawia `biezaca` na `przywracanie/N`; wycofana wersja i wersje
-nowsze od celu wypadają z listy, więc kolejne `cofnij.sh nexus 1` cofa dalej, a nie do zepsutej.
-Inną wersję z magazynu wystawia `wypchnij.sh nexus production <znacznik>`. Sprzątanie nie usuwa
+`rollback.sh nexus N` (domyślnie 1) ustawia `biezaca` na `przywracanie/N`; wycofana wersja i wersje
+nowsze od celu wypadają z listy, więc kolejne `rollback.sh nexus 1` cofa dalej, a nie do zepsutej.
+Inną wersję z magazynu wystawia `promote.sh nexus production <znacznik>`. Sprzątanie nie usuwa
 wersji wskazanej przez żadne dowiązanie ani pięciu najnowszych. Kontrola wymaga parametru
 `NEXUS_PATH_USLUGI` (`PATH` usług), bo konfiguracja usług nie leży w repozytorium.
 
@@ -613,14 +613,14 @@ wersji wskazanej przez żadne dowiązanie ani pięciu najnowszych. Kontrola wyma
 Nowe wersje są tanie (pliki wspólne z poprzednimi to twarde dowiązania), ale te zbudowane
 wcześniej trzymają po 652 MB każda — `du -sh wersje` mówi, ile się nazbierało.
 
-`sprzataj.sh nexus` tylko pokazuje, co poszłoby do usunięcia: zostawia pięć
+`prune.sh nexus` tylko pokazuje, co poszłoby do usunięcia: zostawia pięć
 najnowszych (`--ile N` zmienia liczbę) oraz wersje wskazane przez staging, production
 i punkty przywracania, nawet gdy są starsze. Usuwa dopiero `--wykonaj`, a razem
 z wersją kasuje jej dziennik budowy — po katalogu, którego nie ma, dziennik jest już tylko śladem.
 
 ## Hasło do stagingu
 
-Caddy czyta je z `/etc/danaco/secrets/danaco-nexus-1.0/caddy/staging-password` (wiersz `<login> <hasz bcrypt>`;
+Caddy czyta je z `$NEXUS_SECRETS_DIR/caddy/staging-password` (wiersz `<login> <hasz bcrypt>`;
 hasz robi `caddy hash-password`), wstawiając plik dyrektywą `import` w witrynie
 `test.danaco-nexus.pl` (`platforma/caddy/danaco-nexus-home.caddy`). Brak tego pliku nie wyłącza
 samego stagingu, tylko **całą konfigurację Caddy**: `import` nieistniejącego pliku to
@@ -653,10 +653,10 @@ Nextcloud — zakłada `deploy/chmura/staging.sh`:
 | Zasób | Production | Staging |
 |---|---|---|
 | baza PostgreSQL (ten sam klaster) | `nexus` | `nexus_przedsionek` |
-| katalog danych | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/data` | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/data` |
+| katalog danych | `$NEXUS_PROJECT_DIR/environments/production/nexus/data` | `$NEXUS_PROJECT_DIR/environments/staging/nexus/data` |
 | kolekcja Qdrant (ten sam Qdrant) | `nexus_documents` | `nexus_przedsionek` |
 | baza Valkey (to samo gniazdo; 1 to Nextcloud) | 0 | 2 |
-| profil Claude (token i sesje agenta) | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/production/nexus/data/claude-profil` | `/danaco-nexus/danaco-projects/danaco-nexus-1.0/environments/staging/nexus/data/claude-profil` |
+| profil Claude (token i sesje agenta) | `$NEXUS_PROJECT_DIR/environments/production/nexus/data/claude-profil` | `$NEXUS_PROJECT_DIR/environments/staging/nexus/data/claude-profil` |
 | chmura (Nextcloud) | `cloud.danaco-nexus.pl`, 127.0.0.1:8940, baza `nextcloud` | `test.danaco-nexus.pl/chmura/`, 127.0.0.1:8945, baza `nextcloud_test` |
 
 Wzór konfiguracji przedsionka bez sekretów to `staging.env.example`, a opcje skryptu

@@ -2,7 +2,7 @@
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
 # shellcheck shell=bash disable=SC2153,SC2034
-# Haki wydań programu kont (wydania/nexus-accounts.conf repozytorium głównego; opis haków w wydania/README.md).
+# Haki wydań programu kont (deploy/server-release/nexus-accounts.conf repozytorium głównego; opis haków w wydania/README.md).
 # Kod pochodzi z tego repozytorium (pakiet backend/nexus_accounts), więc kontrola, budowa i skład wersji są
 # jak w Nexus Home (aplikacja.sh); własne są: instalacja etapu, migracja bazy nexus_accounts i test dymny.
 # Opis wdrożenia: deploy/program-kont.md.

@@ -1,4 +1,4 @@
-# sync/apps/api/drizzle — Migracje bazy danych
+# sync/services/nexus-one-sync/drizzle — Migracje bazy danych
 
 |               |                                                                                                                                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -13,7 +13,7 @@
 
 ## Cel
 
-Migracje SQL schematów `account` i `sync` w kolejności stosowania oraz migawki Drizzle ([Model danych](../../../../docs/architecture/data-model.md)).
+Migracje SQL schematów `account` i `sync` w kolejności stosowania oraz migawki Drizzle ([Model danych](../../../docs/architecture/nexus-one/docs/architecture/data-model.md)).
 
 ## Kto korzysta
 
@@ -38,7 +38,7 @@ Zastosowanych migracji nie zmienia się ani nie usuwa; każda zmiana schematu to
 
 ---
 
-_Koniec dokumentu. sync/apps/api/drizzle — Migracje bazy danych — Nawigacja, wersja 1.0, 2026-10-12._
+_Koniec dokumentu. sync/services/nexus-one-sync/drizzle — Migracje bazy danych — Nawigacja, wersja 1.0, 2026-10-12._
 
 ---
 

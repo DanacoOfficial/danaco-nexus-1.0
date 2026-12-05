@@ -15,7 +15,7 @@
 Dokumenty produktu: wymagania i architektura, rejestr decyzji, badania kodu Chromium, bezpieczeństwo, stan weryfikacji, wydania, integracje, projekt wizualny oraz instrukcje instalacji i plan wersji Android.
 
 ## Kto korzysta
-Właściciel produktu, dewelopersi, projektanci, testerzy i administratorzy. Rejestr wszystkich decyzji: [Rejestr decyzji](../DECISIONS.md).
+Właściciel produktu, dewelopersi, projektanci, testerzy i administratorzy. Rejestr wszystkich decyzji: [Rejestr decyzji](../../../adr/nexus-one/decisions.md).
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

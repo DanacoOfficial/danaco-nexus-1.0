@@ -26,6 +26,7 @@ from conftest import (
     write_text_pdf,
 )
 from docx import Document as DocxDocument
+from product_root import product_root
 
 from nexus.tools import registry
 from nexus.tools.base import ToolError, ToolResult
@@ -243,7 +244,7 @@ def _pierwsze_zdanie():
     """Funkcja skracająca opisy z generatora katalogu — ładowana z pliku skryptu."""
     import importlib.util
 
-    sciezka = Path(__file__).resolve().parents[2] / "frontend" / "scripts" / "narzedzia.py"
+    sciezka = product_root() / "frontend" / "scripts" / "narzedzia.py"
     spec = importlib.util.spec_from_file_location("narzedzia_skrypt", sciezka)
     assert spec and spec.loader
     modul = importlib.util.module_from_spec(spec)
@@ -275,7 +276,7 @@ def test_opis_narzedzia_nie_urywa_sie_w_pol_mysli() -> None:
 
 def test_opisy_w_katalogu_sa_calymi_zdaniami() -> None:
     """Żaden opis w katalogu strony nie kończy się dwukropkiem ani otwartym nawiasem."""
-    katalog = (Path(__file__).resolve().parents[2] / "frontend" / "src" / "dane" / "narzedzia.ts").read_text(
+    katalog = (product_root() / "frontend" / "src" / "dane" / "narzedzia.ts").read_text(
         encoding="utf-8"
     )
     opisy = re.findall(r'"opis": "((?:[^"\\]|\\.)*)"', katalog)
@@ -297,7 +298,7 @@ def test_katalog_narzedzi_strony_zgadza_sie_z_rejestrem() -> None:
     rozjazd to nie kosmetyka, tylko nieprawdziwa obietnica na stronie i nagłówek, który nie
     zgadza się z tym, co klient zobaczy po kliknięciu.
     """
-    katalog = (Path(__file__).resolve().parents[2] / "frontend" / "src" / "dane" / "narzedzia.ts").read_text(
+    katalog = (product_root() / "frontend" / "src" / "dane" / "narzedzia.ts").read_text(
         encoding="utf-8"
     )
     zadeklarowana = re.search(r"export const LICZBA_NARZEDZI = (\d+);", katalog)

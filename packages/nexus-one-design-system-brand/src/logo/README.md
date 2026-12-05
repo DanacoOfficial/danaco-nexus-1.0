@@ -1,4 +1,4 @@
-# system-projektowy/packages/brand/src/logo — Źródła znaku
+# system-projektowy/packages/nexus-one-design-system-brand/src/logo — Źródła znaku
 
 |               |                                                                                                                                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -13,7 +13,7 @@
 
 ## Cel
 
-Źródła znaku w SVG: ikona aplikacji, favicon, glif jednobarwny, logotyp poziomy i krzywe napisu oraz warianty kierunków. Pliki są wynikiem generatora (`draw.ts`) i nie są edytowane ręcznie ([Marka](../../../../docs/design-system/brand.md)).
+Źródła znaku w SVG: ikona aplikacji, favicon, glif jednobarwny, logotyp poziomy i krzywe napisu oraz warianty kierunków. Pliki są wynikiem generatora (`draw.ts`) i nie są edytowane ręcznie ([Marka](../../../../docs/architecture/nexus-one/design-system/design-system/brand.md)).
 
 ## Kto korzysta
 
@@ -33,11 +33,11 @@ Generator zasobów i autorzy wydań.
 
 ## Sprzątanie
 
-Pliki odtwarza `pnpm -C packages/brand build`; nie edytuje się ich ręcznie.
+Pliki odtwarza `pnpm -C packages/nexus-one-design-system-brand build`; nie edytuje się ich ręcznie.
 
 ---
 
-_Koniec dokumentu. system-projektowy/packages/brand/src/logo — Źródła znaku — Nawigacja, wersja 1.0, 2026-10-12._
+_Koniec dokumentu. system-projektowy/packages/nexus-one-design-system-brand/src/logo — Źródła znaku — Nawigacja, wersja 1.0, 2026-10-12._
 
 ---
 

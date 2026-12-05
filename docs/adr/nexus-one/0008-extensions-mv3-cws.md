@@ -22,7 +22,7 @@
 | **Przeznaczenie** | Ustala, że przeglądarka zachowuje pełną zgodność z rozszerzeniami Manifest V3 i instalację z Chrome Web Store. |
 | **Zakres** | system rozszerzeń Chromium, adres aktualizacji rozszerzeń, instalacja ze sklepu, weryfikacja |
 | **Poza zakresem** | pozostałe połączenia z usługami Google — [Brak kluczy Google API i usług Google](0010-no-google-services.md) |
-| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
 | **Dokumenty powiązane** | [Brak kluczy Google API i usług Google](0010-no-google-services.md) |
 | **Źródła normatywne** | `przegladarka/browser/ui/nexus_browsertest.cc` (test instalacji rozszerzenia MV3) · drzewo Chromium (`extensions/`, `chrome/browser/extensions/`) |
 | **Zasada nadrzędna** | Połączenie z Google przy rozszerzeniach jest dozwolone wyłącznie podczas instalacji i aktualizacji rozszerzenia. |

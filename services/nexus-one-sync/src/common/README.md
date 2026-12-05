@@ -1,4 +1,4 @@
-# sync/apps/api/src/common — Elementy wspólne
+# sync/services/nexus-one-sync/src/common — Elementy wspólne
 
 |               |                                                                                                                                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -35,7 +35,7 @@ Katalog nie zawiera plików tymczasowych.
 
 ---
 
-_Koniec dokumentu. sync/apps/api/src/common — Elementy wspólne — Nawigacja, wersja 1.0, 2026-10-12._
+_Koniec dokumentu. sync/services/nexus-one-sync/src/common — Elementy wspólne — Nawigacja, wersja 1.0, 2026-10-12._
 
 ---
 

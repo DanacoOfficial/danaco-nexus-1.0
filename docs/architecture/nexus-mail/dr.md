@@ -40,7 +40,7 @@
 ## 1. Stan
 
 Production Nexus Mail nie ma kopii zapasowych ([ADR-0034](adr/0034-bez-helm-terraform-i-kopii.md)). Nie ma więc celu punktu odtworzenia ani celu czasu odtworzenia z kopii: po utracie
-danych production odtworzenie z kopii nie jest możliwe. Powrót do poprzedniej wersji aplikacji zapewnia punkt przywracania wydań (`cofnij.sh nexus-mail 1`), a nie dane.
+danych production odtworzenie z kopii nie jest możliwe. Powrót do poprzedniej wersji aplikacji zapewnia punkt przywracania wydań (`rollback.sh nexus-mail 1`), a nie dane.
 Dysk serwera nie jest szyfrowany ([ADR-0082](adr/0082-szyfrowanie-poczty-na-zyczenie-osoby.md)).
 
 | Co | Zabezpieczenie | Czego nie chroni |
@@ -48,7 +48,7 @@ Dysk serwera nie jest szyfrowany ([ADR-0082](adr/0082-szyfrowanie-poczty-na-zycz
 | Wersja aplikacji | poprzednia wersja production zostaje do następnej zmiany; powrót jednym poleceniem | danych baz i poczty |
 | Poczta przychodząca w czasie awarii | nadawcy ponawiają doręczenie do 5 dni (RFC 5321), MX wskazuje ten sam host | poczty już doręczonej i skrzynek |
 | Konfiguracja serwera poczty | plan generowany z repozytorium (`serwer/stalwart/environments/host-production.json`), nakładany idempotentnie | wiadomości i kont zapisanych w serwerze |
-| Domeny i klucze DKIM | klucze w `/etc/danaco/secrets`, rekordy w repozytorium DNS | — |
+| Domeny i klucze DKIM | klucze w `$NEXUS_SECRETS_DIR`, rekordy w repozytorium DNS | — |
 
 ---
 
@@ -56,7 +56,7 @@ Dysk serwera nie jest szyfrowany ([ADR-0082](adr/0082-szyfrowanie-poczty-na-zycz
 
 | Zdarzenie | Postępowanie |
 |---|---|
-| Uszkodzenie wersji aplikacji | `cofnij.sh nexus-mail 1`; kontrola `scenariusz_poczty.py --dym` |
+| Uszkodzenie wersji aplikacji | `rollback.sh nexus-mail 1`; kontrola `scenariusz_poczty.py --dym` |
 | Utrata hosta lub danych serwera poczty | dane poczty i baz `control` i `admin` nie dają się odtworzyć; odbudowa: host z repozytorium, `nexus/deploy/poczta/zastosuj.sh --recovery`, `zaloz-etap.sh`, wydanie, ponowne założenie domen (`POST /v1/domains`) i skrzynek; użytkownicy synchronizują klientów od zera, a wiadomości z okna awarii dostarczą ponownie nadawcy; przy nowym adresie IP: rekordy A, AAAA i PTR oraz rozgrzewanie od początku ([wdrożenie](deployment.md), rozdział „Rozgrzewanie adresu IP”) |
 | Wyciek sekretu | rotacja według [runbooku](operations.md); wyciek `mail_token_signing_key` wymaga nowego klucza bez `MAIL_TOKEN_PREVIOUS_KEY` (stare tokeny poczty przestają działać od razu) |
 

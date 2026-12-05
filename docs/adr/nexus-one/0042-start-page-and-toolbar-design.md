@@ -22,8 +22,8 @@
 | **Przeznaczenie** | Ustala układ nowej karty z rozmową z Nexus, pasek narzędzi i pasek modułów oraz znak Nexus One („Satelita” na gradiencie „Laguna”). |
 | **Zakres** | nowa karta, dostęp do sieci nowej karty, pasek narzędzi, budowa WebUI, decyzje właściciela o znaku, pasku modułów i ustawieniach |
 | **Poza zakresem** | wzorzec wizualny wszystkich stron — [Wzorzec wizualny stron WebUI](0053-webui-visual-pattern.md) |
-| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
-| **Dokumenty powiązane** | [Strona nowej karty](0030-new-tab-page.md) · [Dostęp paneli WebUI Nexus do sieci](0035-webui-network-access.md) · [Wzorzec wizualny stron WebUI](0053-webui-visual-pattern.md) · [Znak Nexus One w rodzinie Danaco Nexus](0020-logo-danaco-nexus-family.md) · [Wzorzec nowej karty](../design/wzorzec-nowa-karta.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
+| **Dokumenty powiązane** | [Strona nowej karty](0030-new-tab-page.md) · [Dostęp paneli WebUI Nexus do sieci](0035-webui-network-access.md) · [Wzorzec wizualny stron WebUI](0053-webui-visual-pattern.md) · [Znak Nexus One w rodzinie Danaco Nexus](0020-logo-danaco-nexus-family.md) · [Wzorzec nowej karty](../../architecture/nexus-one/docs/design/wzorzec-nowa-karta.md) |
 | **Źródła normatywne** | `przegladarka/webui/src/pages/newtab/` · `przegladarka/patches/100-pinned-nexus-actions.patch` · `przegladarka/patches/110-no-api-keys-infobar.patch` · `przegladarka/patches/140-module-rail.patch` |
 | **Zasada nadrzędna** | Znak i paleta Nexus One („Satelita”, „Laguna”) są decyzją właściciela; gradient Aurora należy wyłącznie do znaku Nexusa. |
 
@@ -43,7 +43,7 @@
 Właściciel ocenił stronę nowej karty jako nieakceptowalną (brak animacji, brak centralnego miejsca z logo i rozmową z Nexusem,
 brak kafelków), a okno jako „gołe”, bo przyciski Nexus nie były przypięte. Makieta całego okna w trybie ciemnym z panelem
 asystenta została uznana przez właściciela za bliską wersji idealnej. Oryginałów makiet nie ma w repozytorium; obowiązującym
-wzorcem wizualnym jest zaimplementowana nowa karta ([Wzorzec nowej karty](../design/wzorzec-nowa-karta.md),
+wzorcem wizualnym jest zaimplementowana nowa karta ([Wzorzec nowej karty](../../architecture/nexus-one/docs/design/wzorzec-nowa-karta.md),
 [Wzorzec wizualny stron WebUI](0053-webui-visual-pattern.md)).
 
 ---
@@ -77,7 +77,7 @@ Wybrana wersja makiety: tryb ciemny z otwartym panelem asystenta, razem ze znaki
 ## 4. Konsekwencje
 
 - Kontrola widoków WebUI wymaga sprawdzenia wyglądu na zbudowanych zasobach w prawdziwej przeglądarce (zrzut ekranu), a nie tylko
-  testów DOM ([Stan weryfikacji](../validation/gates.md)).
+  testów DOM ([Stan weryfikacji](../../architecture/nexus-one/docs/validation/gates.md)).
 
 ---
 

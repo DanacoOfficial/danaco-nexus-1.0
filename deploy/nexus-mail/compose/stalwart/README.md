@@ -5,7 +5,7 @@
 
 ## Cel
 
-Plik konfiguracji, z którym startuje Stalwart w stosie Compose; reszta ustawień pochodzi z planu nakładanego przez `stalwart-init` ([generator planu](../../../serwer/packages/stalwart-plan/README.md)).
+Plik konfiguracji, z którym startuje Stalwart w stosie Compose; reszta ustawień pochodzi z planu nakładanego przez `stalwart-init` ([generator planu](../../../serwer/packages/nexus-mail-stalwart-plan/README.md)).
 
 ## Kto korzysta
 

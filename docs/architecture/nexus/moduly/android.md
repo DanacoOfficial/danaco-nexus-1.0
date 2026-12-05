@@ -128,11 +128,11 @@ wyłączone (klucz urządzenia nie opuszcza telefonu).
 
 ## Budowa APK
 
-Odtwarzalna budowa na serwerze (instaluje JDK 21 i Android SDK w `/danaco-nexus/danaco-programs/code` przy pierwszym
+Odtwarzalna budowa na serwerze (instaluje JDK 21 i Android SDK w `$NEXUS_PROGRAMS_DIR/code` przy pierwszym
 uruchomieniu, potem: `npm ci`, `cap sync`, testy, lint, `assembleRelease`, weryfikacja podpisu):
 
 ```bash
-cd /danaco-nexus/danaco-projects/danaco-nexus-1.0/repository/nexus
+cd nexus
 deploy/android/buduj-apk.sh            # wynik: .tmp/android/out/nexus-android.apk
 deploy/android/buduj-apk.sh --bez-testow
 ```
@@ -142,7 +142,7 @@ deploy/android/buduj-apk.sh --bez-testow
 | JDK 21 (Temurin) | `programy/jdk-21` |
 | Android SDK (platforma 36, build-tools 36.0.0) | `programy/android-sdk` |
 | Gradle, npm, dane narzędzi Android | `.cache/gradle`, `.cache/npm`, `.cache/android-user` |
-| Klucz podpisu wydania | katalog `$KLUCZE`, domyślnie `/etc/danaco/secrets/danaco-nexus-1.0/nexus/production/android-keystore/` (`NEXUS_SEKRETY_PRODUKCJI` zmienia katalog nadrzędny): `nexus-release.jks` + `keystore.properties` (prawa 600) — jedyna lokalizacja klucza |
+| Klucz podpisu wydania | katalog `$KLUCZE`, domyślnie `$NEXUS_SECRETS_DIR/nexus/production/android-keystore/` (`NEXUS_SEKRETY_PRODUKCJI` zmienia katalog nadrzędny): `nexus-release.jks` + `keystore.properties` (prawa 600) — jedyna lokalizacja klucza |
 | APK i raport lint | `.tmp/android/out/nexus-android.apk`, `.tmp/android/out/lint-results.html` |
 
 Klucz podpisu powstaje raz, wyłącznie z jawnym `--nowy-klucz` (RSA 4096, PKCS12, alias `nexus`, hasło losowe zapisane

@@ -17,7 +17,7 @@ Testy Vitest serwera aktualizacji z progiem pokrycia 95%.
 
 ## Kto korzysta
 
-Dewelopersi serwera aktualizacji i kontrola wydań ([Kontrola wydań](../../docs/kontrola-wydan.md)).
+Dewelopersi serwera aktualizacji i kontrola wydań ([Kontrola wydań](../../../deploy/nexus-one/docs/kontrola-wydan.md)).
 
 ## Wykaz
 

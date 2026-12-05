@@ -1,4 +1,4 @@
-# sync/apps/api/drizzle/meta — Migawki Drizzle
+# sync/services/nexus-one-sync/drizzle/meta — Migawki Drizzle
 
 | | |
 |---|---|
@@ -29,7 +29,7 @@ Plików nie edytuje się ręcznie.
 
 ---
 
-*Koniec dokumentu. sync/apps/api/drizzle/meta — Migawki Drizzle — Nawigacja, wersja 1.0, 2026-10-12.*
+*Koniec dokumentu. sync/services/nexus-one-sync/drizzle/meta — Migawki Drizzle — Nawigacja, wersja 1.0, 2026-10-12.*
 
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*

@@ -16,11 +16,12 @@ import json
 from pathlib import Path
 
 import pytest
+from product_root import product_root
 
 from nexus import programy_serwera
 from nexus.tools.base import ToolError, ToolResult, registry
 
-REPO = Path(__file__).resolve().parents[2]
+REPO = product_root()
 
 
 def _instrukcja(**argumenty: object) -> ToolResult:

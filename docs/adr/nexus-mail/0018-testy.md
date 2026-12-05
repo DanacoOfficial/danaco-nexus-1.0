@@ -15,7 +15,7 @@
 | jednostkowe i integracyjne TS | Vitest 3 z `@vitest/coverage-v8`, progi 95% linii, gałęzi, funkcji i instrukcji |
 | integracyjne z bazami | Testcontainers (PostgreSQL 18, Valkey) na Dockerze; lokalnie również procesy natywne |
 | protokoły poczty | lokalna instancja Stalwarta + `imapflow`, `nodemailer`, `himalaya`, `python-komunikacja` |
-| E2E web | Playwright (Chromium z `/danaco-nexus/danaco-cache/playwright`) |
+| E2E web | Playwright (Chromium z `$NEXUS_HOST_CACHE_DIR/playwright`) |
 | E2E desktop | WebdriverIO + `tauri-driver` pod `Xvfb` |
 | E2E mobile | Maestro na emulatorze Androida |
 | wizualne | Playwright `toHaveScreenshot` w Storybook |

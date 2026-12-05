@@ -20,6 +20,7 @@ from PIL import Image
 from pydantic import Field
 
 from nexus import zaznaczenia
+from nexus.host_paths import host_dir
 from nexus.sciezki_programow import sciezka_programu
 from nexus.tools.base import ToolContext, ToolError, ToolInput, ToolResult, registry
 from nexus.tools.common import file_kind
@@ -28,7 +29,7 @@ from nexus.tools.programy import _nazwa_wejscia
 #: Formaty, które pokaże przeglądarka i które przyjmuje sam3.
 OBRAZY = {".jpg", ".jpeg", ".png"}
 FILMY = {".mp4", ".webm", ".mov", ".m4v"}
-MODEL_SAM3 = "/danaco-nexus/danaco-programs/models/wideo/sam3/edgetam_f16.ggml"
+MODEL_SAM3 = str(host_dir("NEXUS_PROGRAMS_DIR") / "models/wideo/sam3/edgetam_f16.ggml")
 WATKI_SAM3 = 8
 
 

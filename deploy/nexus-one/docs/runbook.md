@@ -20,9 +20,9 @@
 | **Odbiorcy** | administrator usług · dyżurny |
 | **Przeznaczenie** | Zbiera polecenia operacyjne, kontrolę zdrowia, typowe zdarzenia, zasady kopii zapasowych i rotacji kluczy usług Nexus One na serwerze danaco-nexus. |
 | **Zakres** | polecenia wydań i stanu stosów, kontrola zdrowia, typowe zdarzenia, brak kopii zapasowych, rotacja kluczy, serwer brzegowy Caddy |
-| **Poza zakresem** | układ stosu — [Stos etapu i wydania](../deploy/stos/README.md); testy na żywo — [E2E Nexus One](../e2e/README.md) |
+| **Poza zakresem** | układ stosu — [Stos etapu i wydania](../deploy/stos/README.md); testy na żywo — [E2E Nexus One](../../../tests/e2e/nexus-one/README.md) |
 | **Dokument nadrzędny** | [Infrastruktura Nexus One](../README.md) |
-| **Dokumenty powiązane** | [Stos etapu i wydania](../deploy/stos/README.md) · [Wdrożenie usług](deployment.md) · [E2E Nexus One](../e2e/README.md) · [Natychmiastowe usunięcie konta Nexus One](../../docs/adr/0070-immediate-account-erasure.md) |
+| **Dokumenty powiązane** | [Stos etapu i wydania](../deploy/stos/README.md) · [Wdrożenie usług](deployment.md) · [E2E Nexus One](../../../tests/e2e/nexus-one/README.md) · [Natychmiastowe usunięcie konta Nexus One](../../../docs/adr/nexus-one/0070-immediate-account-erasure.md) |
 | **Źródła normatywne** | `infrastruktura/deploy/stos/` · `infrastruktura/deploy/publish-packages.sh` · `infrastruktura/e2e/nexus-staging-smoke.py` |
 | **Zasada nadrzędna** | Nexus One nie wprowadza własnych kopii zapasowych ani celów odtwarzania; kopia profilu użytkownika jest funkcją produktu, a nie kopią operacyjną. |
 
@@ -45,10 +45,10 @@ Wydania jak w całym Nexus 1.0 (`repozytorium/wydania`, konfiguracja `nexus-one.
 
 | Zadanie | Polecenie |
 |---|---|
-| nowa wersja (kontrola, obrazy) | `repozytorium/wydania/zbuduj.sh nexus-one` |
-| staging, potem production | `sudo repozytorium/wydania/wypchnij.sh nexus-one staging`, po teście `… production` |
-| cofnięcie production | `sudo repozytorium/wydania/cofnij.sh nexus-one [N]` |
-| co gdzie stoi | `repozytorium/wydania/wersje.sh nexus-one` |
+| nowa wersja (kontrola, obrazy) | `deploy/server-release/build.sh nexus-one` |
+| staging, potem production | `sudo deploy/server-release/promote.sh nexus-one staging`, po teście `… production` |
+| cofnięcie production | `sudo deploy/server-release/rollback.sh nexus-one [N]` |
+| co gdzie stoi | `deploy/server-release/versions.sh nexus-one` |
 | stan stosów | `systemctl status danaco-nexus-one@production danaco-nexus-one@staging` |
 | logi usługi | `docker logs nexus-one-<staging|production>-<usługa>-1` (`account-api`, `account-sync`, `update-server`) |
 | zdrowie z zewnątrz | `curl https://api.danaco-nexus.pl/nexus-one2/update/healthz` (200) |
@@ -57,15 +57,15 @@ Wydania jak w całym Nexus 1.0 (`repozytorium/wydania`, konfiguracja `nexus-one.
 | przeładowanie katalogu wydań | `docker kill -s HUP nexus-one-<staging|production>-update-server-1` |
 | test na żywo | `python3 e2e/nexus-staging-smoke.py` (staging; test dymny wersji robi to sam) |
 
-Usunięcie konta w Nexus Home czyści konto Nexus One (`POST /wewnetrzne/konta/<sub>/usun` z sekretem, [Natychmiastowe usunięcie konta Nexus One](../../docs/adr/0070-immediate-account-erasure.md)).
-Klucze (CUP 2, OpenPGP) i sekrety etapów leżą w `/etc/danaco/secrets/danaco-nexus-1.0/nexus-one/`.
+Usunięcie konta w Nexus Home czyści konto Nexus One (`POST /wewnetrzne/konta/<sub>/usun` z sekretem, [Natychmiastowe usunięcie konta Nexus One](../../../docs/adr/nexus-one/0070-immediate-account-erasure.md)).
+Klucze (CUP 2, OpenPGP) i sekrety etapów leżą w `$NEXUS_SECRETS_DIR/nexus-one/`.
 
 ---
 
 ## 2. Kontrola zdrowia
 
 `GET /health/live` i `/health/ready` na fasadzie konta i Sync, `GET /healthz` na serwerze aktualizacji. Migracje schematu kończą się przed startem API (usługa jednorazowa stosu). Dawny lokalny stos (`compose/`, portale)
-usunięto 2026-10-11; testy na żywo opisuje [E2E Nexus One](../e2e/README.md).
+usunięto 2026-10-11; testy na żywo opisuje [E2E Nexus One](../../../tests/e2e/nexus-one/README.md).
 
 ---
 
@@ -83,20 +83,20 @@ usunięto 2026-10-11; testy na żywo opisuje [E2E Nexus One](../e2e/README.md).
 ## 4. Brak kopii zapasowych
 
 Nexus One nie wprowadza własnych kopii zapasowych, testów odtwarzania ani celów RPO i RTO (decyzja właściciela). Kopia profilu użytkownika w panelu plików to funkcja produktu, a nie kopia operacyjna
-([Kopia profilu: stan i warianty](../../docs/adr/0055-profile-backup-options.md)). Sekrety (klucze CUP, klucz szyfrowania kluczy) leżą w magazynie sekretów, nigdy w repozytorium.
+([Kopia profilu: stan i warianty](../../../docs/adr/nexus-one/0055-profile-backup-options.md)). Sekrety (klucze CUP, klucz szyfrowania kluczy) leżą w magazynie sekretów, nigdy w repozytorium.
 
 ---
 
 ## 5. Rotacja kluczy
 
-- Klucze podpisu tokenów Home prowadzi Nexus Home ([Konta wyłącznie w Nexus Home](../../docs/adr/0051-accounts-only-in-nexus-home.md)).
+- Klucze podpisu tokenów Home prowadzi Nexus Home ([Konta wyłącznie w Nexus Home](../../../docs/adr/nexus-one/0051-accounts-only-in-nexus-home.md)).
 - Klucz CUP: nowa wersja w `CUP_KEYS` na serwerze, potem wydanie przeglądarki z nową wersją klucza; stara wersja zostaje, dopóki klienci jej używają.
 
 ---
 
 ## 6. Serwer brzegowy Caddy
 
-TLS i nagłówki zapewnia Caddy Nexusa ([Decyzje właściciela z 30.09.2026](../../docs/adr/0040-owner-decisions-2026-09-30.md)); Nexus One nie ma własnego proxy.
+TLS i nagłówki zapewnia Caddy Nexusa ([Decyzje właściciela z 30.09.2026](../../../docs/adr/nexus-one/0040-owner-decisions-2026-09-30.md)); Nexus One nie ma własnego proxy.
 
 ---
 

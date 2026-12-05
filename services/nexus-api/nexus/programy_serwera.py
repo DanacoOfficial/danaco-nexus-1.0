@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
-"""Programy serwera a agent: katalog ``/danaco-nexus/danaco-programs`` i droga do każdego programu.
+"""Programy serwera a agent: katalog programów (``NEXUS_PROGRAMS_DIR``) i droga do każdego programu.
 
 Na serwerze stoi ponad tysiąc programów. Agent, który widzi tylko programy z własnym narzędziem
 w ``nexus.tools``, nie wie o reszcie — odpowiada wtedy, że czegoś nie umie (np. tworzyć muzyki),
@@ -33,12 +33,15 @@ from pathlib import Path
 from typing import Any
 
 from nexus import sciezki_programow
+from nexus.host_paths import host_dir
 
 logger = logging.getLogger(__name__)
 #: Wpisy katalogu z błędem już zgłoszone w dzienniku (plik, powód) — wykaz czyta każde zadanie.
 _ZGLOSZONE: set[tuple[str, str]] = set()
 
-REJESTR = Path(os.environ.get("NEXUS_REJESTR_PROGRAMOW", "/danaco-nexus/danaco-programs/catalog/registry"))
+REJESTR = Path(
+    os.environ.get("NEXUS_REJESTR_PROGRAMOW") or host_dir("NEXUS_PROGRAMS_DIR") / "catalog/registry"
+)
 #: Pola wpisu rejestru serwera (``catalog/registry/<kategoria>.json``, schemat
 #: ``catalog/registry-schema.json``) → nazwy, pod którymi wpis krąży w kodzie Nexusa.
 #: Pola spoza mapy (``skill``, ``status``…) zostają bez zmian.
@@ -60,7 +63,7 @@ REGISTRY_FIELDS = {
 #: Instrukcje programów (skille): ``<id>/SKILL.md`` z ``references/`` i ``scripts/`` oraz mapa
 #: polecenie → id w ``indeks.json`` (indeks utrzymuje serwer katalogu programów). Na starym serwerze
 #: katalogu nie ma — indeks instrukcji nie ma wtedy znaczników, a narzędzie mówi to wprost.
-SKILLE = Path(os.environ.get("NEXUS_SKILLE_PROGRAMOW", "/danaco-nexus/danaco-programs/catalog/skills"))
+SKILLE = Path(os.environ.get("NEXUS_SKILLE_PROGRAMOW") or host_dir("NEXUS_PROGRAMS_DIR") / "catalog/skills")
 INDEKS_SKILLI = "indeks.json"
 #: Katalog programów serwera — rozpoznawanie dziedziny programu po jego ścieżce.
 PROGRAMY = sciezki_programow.PROGRAMY
@@ -406,7 +409,7 @@ def wiedza_dla_instrukcji(rejestr: Path | None = None) -> str:
 #: Wykaz maszyn stref środowisk generowany przez ``build_index.py`` katalogu serwera z konfiguracji
 #: usługi stref, ``WZORZEC-NARZEDZIA.md`` i frontmattera skilli maszyn — jedno źródło prawdy dla sesji
 #: kont serwera (serwer MCP ``danaco-programy``) i dla Nexusa.
-MASZYNY = Path(os.environ.get("NEXUS_MASZYNY", "/danaco-nexus/danaco-programs/catalog/vms.json"))
+MASZYNY = Path(os.environ.get("NEXUS_MASZYNY") or host_dir("NEXUS_PROGRAMS_DIR") / "catalog/vms.json")
 #: Role usługi stref, w których pracuje Nexus (produkcja i przedsionek) — tylko ich limity widzi agent.
 #: Role w ``role_limits`` pliku ``vms.json``: ``nexus`` (produkcja) i ``staging`` (przedsionek).
 ROLE_NEXUSA = {"nexus": "produkcja", "staging": "przedsionek"}

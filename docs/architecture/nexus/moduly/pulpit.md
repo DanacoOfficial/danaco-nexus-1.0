@@ -166,7 +166,7 @@ Dwie rzeczy, o które łatwo się potknąć:
 Certyfikat to plik sekretu, nie wartość w zmiennej: `NEXUS_PODPIS_PFX` (PKCS#12) i
 `NEXUS_PODPIS_HASLO_PLIK` (plik z hasłem, prawa 600, poza repozytorium). Kontrola wydań
 (`deploy/wydania/klienci.sh`) szuka ich w katalogu sekretów production
-`/etc/danaco/secrets/danaco-nexus-1.0/nexus/production/`: `podpis-authenticode.pfx` i
+`$NEXUS_SECRETS_DIR/nexus/production/`: `podpis-authenticode.pfx` i
 `podpis-authenticode.haslo`; zmienne wskazane wprost mają pierwszeństwo. Znacznik czasu RFC 3161:
 `NEXUS_PODPIS_TSA` (domyślnie DigiCert, wystawca certyfikatu podaje własny). Po każdym podpisie
 `osslsigncode verify` i kontrola, że katalog zabezpieczeń nagłówka PE nie jest pusty.

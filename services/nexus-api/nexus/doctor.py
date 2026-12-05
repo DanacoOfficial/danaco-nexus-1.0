@@ -37,6 +37,7 @@ from nexus.kontrole import CIEZKA, LEKKA, ONLINE, Check, Kontrola, odkryj
 # Kontrole przeniesione do modułów zostają dostępne pod dotychczasowymi nazwami.
 from nexus.kontrole.kopia import check_kopia_zapasowa  # noqa: F401 - dotychczasowa nazwa w module doctor
 from nexus.ocr.pdf_processor import PdfProcessingError, find_text_layer_font
+from nexus.repo_layout import CODE_ROOT
 from nexus.uklad import uklad_etapu
 
 REQUIRED_TESSERACT_LANGUAGES = ("pol", "eng", "osd")
@@ -386,7 +387,7 @@ async def check_korespondencja(settings: Settings) -> Check:
 #: Poniżej tylu procent wolnego miejsca kontrola dysku zgłasza błąd.
 WOLNE_MIEJSCE_PROG = 10
 
-#: Powyżej tylu wydań na dysku warto posprzątać (`repozytorium/wydania/sprzataj.sh nexus`).
+#: Powyżej tylu wydań na dysku warto posprzątać (`deploy/server-release/prune.sh nexus`).
 WYDAN_PROG = 20
 
 
@@ -394,7 +395,7 @@ def check_miejsce(settings: Settings) -> Check:
     """Czy na dysku zostaje miejsce — i czy nie zjadają go stare wydania.
 
     Każde wydanie to ok. 0,65 GB, a powstaje ich po kilkanaście dziennie. Nic ich nie
-    kasuje samoczynnie: `sprzataj.sh` uruchamia człowiek. Brak miejsca odbija się na
+    kasuje samoczynnie: `prune.sh` uruchamia człowiek. Brak miejsca odbija się na
     wszystkim naraz — baza przestaje zapisywać, kopia zapasowa się nie kończy, agent nie
     ma gdzie odłożyć wyniku — a widać to dopiero po awarii. Dlatego pyta o to diagnostyka.
     """
@@ -413,13 +414,13 @@ def check_miejsce(settings: Settings) -> Check:
     if settings.wersje_dir:
         wersje = Path(settings.wersje_dir)
     else:
-        wersje = Path(__file__).resolve().parents[2] / "wydania" / "wersje"
+        wersje = CODE_ROOT / "releases"
     # W magazynie leżą też punkty cofnięcia (rollback/); wersja ma nazwę zaczynającą się od daty.
     ile_wydan = sum(1 for p in wersje.iterdir() if p.name[:1].isdigit()) if wersje.is_dir() else 0
     ogon = f"; wydań na dysku: {ile_wydan}" if ile_wydan else ""
 
     if wolne_proc < WOLNE_MIEJSCE_PROG:
-        sprzataj = " — uruchom repository/wydania/sprzataj.sh nexus --wykonaj"
+        sprzataj = " — uruchom deploy/server-release/prune.sh nexus --wykonaj"
         rada = sprzataj if ile_wydan > WYDAN_PROG else ""
         return Check(
             "miejsce na dysku",
@@ -431,7 +432,7 @@ def check_miejsce(settings: Settings) -> Check:
             "miejsce na dysku",
             True,
             f"wolne {wolne_gb:.0f} GB ({wolne_proc:.0f}%); {ile_wydan} wydań — "
-            "warto posprzątać (repository/wydania/sprzataj.sh nexus)",
+            "warto posprzątać (deploy/server-release/prune.sh nexus)",
         )
     return Check("miejsce na dysku", True, f"wolne {wolne_gb:.0f} GB ({wolne_proc:.0f}%){ogon}")
 

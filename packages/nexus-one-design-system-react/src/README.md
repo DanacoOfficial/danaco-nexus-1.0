@@ -1,4 +1,4 @@
-# system-projektowy/packages/react/src — Kod komponentów React
+# system-projektowy/packages/nexus-one-design-system-react/src — Kod komponentów React
 
 |               |                                                                                                                                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -37,7 +37,7 @@ Katalog nie zawiera plików tymczasowych.
 
 ---
 
-_Koniec dokumentu. system-projektowy/packages/react/src — Kod komponentów React — Nawigacja, wersja 1.0, 2026-10-12._
+_Koniec dokumentu. system-projektowy/packages/nexus-one-design-system-react/src — Kod komponentów React — Nawigacja, wersja 1.0, 2026-10-12._
 
 ---
 

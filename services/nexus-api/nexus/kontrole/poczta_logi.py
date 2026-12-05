@@ -7,13 +7,13 @@ from __future__ import annotations
 
 import shutil
 import subprocess
-from pathlib import Path
 
 from nexus.config import Settings
+from nexus.host_paths import host_dir
 from nexus.kontrole import LEKKA, Check, kontrola
 
 #: Dzienniki Stalwarta; bez tego katalogu serwera poczty na tym komputerze nie ma.
-KATALOG_LOGOW = Path("/danaco-nexus/danaco-mail/server/logs")
+KATALOG_LOGOW = host_dir("NEXUS_MAIL_SERVER_DIR") / "logs"
 TIMER = "danaco-mail-logs-cleanup.timer"
 NAZWA = "sprzątanie dzienników poczty"
 

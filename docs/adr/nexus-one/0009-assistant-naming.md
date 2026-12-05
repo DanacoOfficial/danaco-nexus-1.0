@@ -22,7 +22,7 @@
 | **Przeznaczenie** | Ustala, że kod, interfejsy i nazwy techniczne używają identyfikatora `assistant`, a nazwa marketingowa asystenta występuje tylko w zasobach tekstowych. |
 | **Zakres** | ryzyko znakowe nazwy „Copilot”, zasada nazewnictwa technicznego, miejsce nazwy marketingowej |
 | **Poza zakresem** | obecny model asystenta — [Nexus One jako część pakietu połączonych aplikacji Nexus](0043-connected-nexus-suite.md) |
-| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
 | **Dokumenty powiązane** | [Nexus One jako część pakietu połączonych aplikacji Nexus](0043-connected-nexus-suite.md) · [Asystent w przeglądarce](0054-assistant-models-documents-plan.md) |
 | **Źródła normatywne** | `przegladarka/app/strings.json` · `przegladarka/browser/ui/webui/nexus_panel_ui.h` · `przegladarka/webui/src/pages/assistant/` |
 | **Zasada nadrzędna** | Nazwa marketingowa asystenta żyje wyłącznie w zasobach tekstowych; zmiana nazwy to zmiana wartości w tłumaczeniach. |

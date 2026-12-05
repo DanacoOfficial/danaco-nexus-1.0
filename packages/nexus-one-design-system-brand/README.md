@@ -1,4 +1,4 @@
-# system-projektowy/packages/brand — Zasoby marki
+# system-projektowy/packages/nexus-one-design-system-brand — Zasoby marki
 
 |               |                                                                                                                                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -13,11 +13,11 @@
 
 ## Cel
 
-Źródła znaku Nexus One (kierunek „Satelita” na gradiencie „Laguna”) i generator zasobów graficznych: favicony, ICO, ICNS, ikony systemowe, grafiki sklepów i nadpisania Chromium ([Marka](../../docs/design-system/brand.md)).
+Źródła znaku Nexus One (kierunek „Satelita” na gradiencie „Laguna”) i generator zasobów graficznych: favicony, ICO, ICNS, ikony systemowe, grafiki sklepów i nadpisania Chromium ([Marka](../../docs/architecture/nexus-one/design-system/design-system/brand.md)).
 
 ## Kto korzysta
 
-Autorzy wydań i projektanci marki (`pnpm -C packages/brand build`).
+Autorzy wydań i projektanci marki (`pnpm -C packages/nexus-one-design-system-brand build`).
 
 ## Wykaz
 
@@ -35,7 +35,7 @@ Zasoby generuje polecenie `build`; nadpisania instaluje ono w `przegladarka/over
 
 ---
 
-_Koniec dokumentu. system-projektowy/packages/brand — Zasoby marki — Nawigacja, wersja 1.0, 2026-10-12._
+_Koniec dokumentu. system-projektowy/packages/nexus-one-design-system-brand — Zasoby marki — Nawigacja, wersja 1.0, 2026-10-12._
 
 ---
 

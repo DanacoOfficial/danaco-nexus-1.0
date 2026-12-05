@@ -1,4 +1,4 @@
-# sync/packages/service-kit — Wspólne elementy usług
+# sync/packages/nexus-one-service-kit — Wspólne elementy usług
 
 |               |                                                                                                                                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -14,11 +14,11 @@
 ## Cel
 
 Biblioteka wspólna usług: walidowana konfiguracja, błędy RFC 9457 (`application/problem+json`), logi pino, OpenTelemetry, weryfikacja JWT, ograniczanie żądań, kontrole zdrowia, szyfrowanie kopertowe kolumn wrażliwych
-i opis planów Nexus Home ([Wspólny zestaw usług](../../../docs/adr/0022-shared-service-kit.md)).
+i opis planów Nexus Home ([Wspólny zestaw usług](../../docs/adr/nexus-one/0022-shared-service-kit.md)).
 
 ## Kto korzysta
 
-Aplikacja `apps/api` i dewelopersi usług.
+Aplikacja `services/nexus-one-sync` i dewelopersi usług.
 
 ## Wykaz
 
@@ -35,7 +35,7 @@ Aplikacja `apps/api` i dewelopersi usług.
 
 ---
 
-_Koniec dokumentu. sync/packages/service-kit — Wspólne elementy usług — Nawigacja, wersja 1.0, 2026-10-12._
+_Koniec dokumentu. sync/packages/nexus-one-service-kit — Wspólne elementy usług — Nawigacja, wersja 1.0, 2026-10-12._
 
 ---
 

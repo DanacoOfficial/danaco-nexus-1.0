@@ -1,4 +1,4 @@
-# sync/apps/api/src/sync — Serwer Sync
+# sync/services/nexus-one-sync/src/sync — Serwer Sync
 
 |               |                                                                                                                                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -13,7 +13,7 @@
 
 ## Cel
 
-Kod serwera protokołu Chromium Sync i tras wewnętrznych wywoływanych przez Nexus Home ([Serwer Sync](../../../../docs/sync.md)).
+Kod serwera protokołu Chromium Sync i tras wewnętrznych wywoływanych przez Nexus Home ([Serwer Sync](../../../../docs/architecture/nexus-one/sync.md)).
 
 ## Kto korzysta
 
@@ -39,7 +39,7 @@ Katalog nie zawiera plików tymczasowych.
 
 ---
 
-_Koniec dokumentu. sync/apps/api/src/sync — Serwer Sync — Nawigacja, wersja 1.0, 2026-10-12._
+_Koniec dokumentu. sync/services/nexus-one-sync/src/sync — Serwer Sync — Nawigacja, wersja 1.0, 2026-10-12._
 
 ---
 

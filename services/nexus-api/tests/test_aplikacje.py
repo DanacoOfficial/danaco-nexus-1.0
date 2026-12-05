@@ -3,7 +3,7 @@
 # https://github.com/DanacoOfficial | support@danaco-group.pl
 """Szablony aplikacji: wykaz i założenie projektu w module Kod.
 
-Testy nie kopiują prawdziwych szablonów z ``/danaco-nexus/danaco-programs`` (Next.js ma tysiące plików) —
+Testy nie kopiują prawdziwych szablonów z ``/opt/test-programs`` (Next.js ma tysiące plików) —
 katalog szablonów jest podstawiany w ``tmp_path``. Sprawdzane jest to, co decyduje
 o poprawności: czytanie opisu, odsianie paczek i wyników budowy, granica przestrzeni
 projektów i przypisanie projektu do konta.
@@ -57,7 +57,7 @@ def szablony(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     (korzen / "bez-opisu" / "index.html").write_text("<!doctype html>", encoding="utf-8")
 
     # Kolekcja szablonów otwartych ma swoją część wykazu — w testach też jest podstawiana,
-    # inaczej wchodzą do niego prawdziwe pozycje z /danaco-nexus/danaco-programs.
+    # inaczej wchodzą do niego prawdziwe pozycje z /opt/test-programs.
     kolekcja = tmp_path / "kolekcja"
     panel_kolekcji = kolekcja / "szablony" / "tailadmin-react"
     (panel_kolekcji / "zrodlo" / "src").mkdir(parents=True)

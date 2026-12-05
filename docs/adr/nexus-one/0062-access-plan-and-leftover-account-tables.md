@@ -22,7 +22,7 @@
 | **Przeznaczenie** | Rozstrzyga, jak plan płatny wpływa na dostęp do Sync i co robić z punktami i tabelami pozostałymi po usunięciu portalu konta. |
 | **Zakres** | dwie warstwy dostępu i planu, punkty `/v1/me/sync` i `/v1/me/family/*`, tabele pozostałe po portalu, zapas limitów planów, odczyt uprawnień przez strony WebUI |
 | **Poza zakresem** | usunięcie konta — [Natychmiastowe usunięcie konta Nexus One](0070-immediate-account-erasure.md); płatności — Nexus Home |
-| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
 | **Dokumenty powiązane** | [Nexus One jako część pakietu połączonych aplikacji Nexus](0043-connected-nexus-suite.md) · [Konta wyłącznie w Nexus Home](0051-accounts-only-in-nexus-home.md) · [Rodziny i organizacje w Nexusie, zasady jako zasady Chromium](0059-families-and-organisations-in-nexus.md) · [Asystent w przeglądarce](0054-assistant-models-documents-plan.md) |
 | **Źródła normatywne** | `sync/apps/api/src/oauth/oauth.service.ts` · `sync/apps/api/src/tokens/tokens.service.ts` · `sync/packages/service-kit/src/plans.ts` · `sync/apps/api/src/family/family.controller.ts` |
 | **Zasada nadrzędna** | Plany i płatności prowadzi wyłącznie Nexus Home; Sync wymaga dostępu do aplikacji, ale nie sprawdza planu płatnego. |

@@ -22,7 +22,7 @@
 | **Zakres** | zasady wspólne, fasada konta Gaia, Sync, punkty wewnętrzne, serwer aktualizacji, punkty Nexusa i Nexus Home używane przez Nexus One, mostek WebUI |
 | **Poza zakresem** | pola żądań i odpowiedzi — specyfikacja OpenAPI `sync/apps/api/openapi.json` i kontrakty repozytoriów Nexusa oraz Nexus Home |
 | **Dokument nadrzędny** | [Dokumentacja Nexus One](../README.md) |
-| **Dokumenty powiązane** | [Architektura techniczna](technical-architecture.md) · [Diagramy sekwencji](sequences.md) · [Konta wyłącznie w Nexus Home](../adr/0051-accounts-only-in-nexus-home.md) · [Usługi Danaco Nexus dla Nexus One](../integration/nexus-staging.md) |
+| **Dokumenty powiązane** | [Architektura techniczna](technical-architecture.md) · [Diagramy sekwencji](sequences.md) · [Konta wyłącznie w Nexus Home](../../../../adr/nexus-one/0051-accounts-only-in-nexus-home.md) · [Usługi Danaco Nexus dla Nexus One](../integration/nexus-staging.md) |
 | **Źródła normatywne** | `sync/apps/api/openapi.json` · `sync/apps/api/src/oauth/oauth.controller.ts` · `sync/apps/api/src/sync/internal.controller.ts` · `infrastruktura/update-server/src/server.ts` · umowa kont (`umowy/konta/openapi.yaml`) |
 | **Zasada nadrzędna** | Źródłem prawdy są specyfikacje OpenAPI 3.1 generowane z kodu i umowy kont; ten dokument opisuje zasady i przegląd, a nie pola. |
 
@@ -44,7 +44,7 @@
 
 | Zasada | Reguła |
 |---|---|
-| Specyfikacja | OpenAPI 3.1 generowane z kodu NestJS (`pnpm openapi`) do `sync/apps/api/openapi.json`; `contract.test.ts` sprawdza zgodność odpowiedzi ze schematami; serwer aktualizacji mówi protokołem Omaha 4 ([Serwer aktualizacji](../adr/0029-update-server.md)) |
+| Specyfikacja | OpenAPI 3.1 generowane z kodu NestJS (`pnpm openapi`) do `sync/apps/api/openapi.json`; `contract.test.ts` sprawdza zgodność odpowiedzi ze schematami; serwer aktualizacji mówi protokołem Omaha 4 ([Serwer aktualizacji](../../../../adr/nexus-one/0029-update-server.md)) |
 | Uwierzytelnianie | `Authorization: Bearer <JWT>`; fasada akceptuje `OAuth <token>` w `userinfo` (nagłówek Gaia); tokeny Home (ES256, `aud` `nexus-one-sync`, zakres `nexus.sync`) w Sync |
 | Błędy | `application/problem+json` (RFC 9457): `type`, `title`, `status`, `detail`, `instance`, `code`, `traceId`; punkty OAuth odpowiadają błędami RFC 6749 (`error`, `error_description`) |
 | Limity | limity żądań na punkt (Valkey), nagłówek `Retry-After` przy 429 |
@@ -63,7 +63,7 @@
 | `GET /oauth2/v2/tokeninfo` | informacje o tokenie dostępu |
 | `POST /oauth2/revoke` | unieważnienie tokenu odświeżania |
 | `POST /v1/accountcapabilities::batchGet` | możliwości konta dla Chromium (wyłączony z OpenAPI) |
-| `POST /oauth2/backchannel-logout` | wylogowanie jednokrotne zgłoszone przez Home ([Odbiorca wylogowania jednokrotnego w Sync](../adr/0063-backchannel-logout-receiver-in-sync.md)) |
+| `POST /oauth2/backchannel-logout` | wylogowanie jednokrotne zgłoszone przez Home ([Odbiorca wylogowania jednokrotnego w Sync](../../../../adr/nexus-one/0063-backchannel-logout-receiver-in-sync.md)) |
 | `GET /v1/me/sync`, `DELETE /v1/me/sync` | widok i czyszczenie danych Sync konta (zakres `nexus.account`) |
 | `POST /v1/me/family/invites`, `POST /v1/me/family/accept`, `PUT /v1/me/family/children/{childId}/filter`, `DELETE /v1/me/family/children/{childId}` | dawny panel rodzica: odpowiedź 410 `family_moved` |
 | `GET /v1/me/family/children`, `GET /v1/me/family/parents` | pusty stan |
@@ -84,8 +84,8 @@
 
 | Metoda i ścieżka | Nagłówek sekretu | Opis |
 |---|---|---|
-| `POST /wewnetrzne/zdarzenia-konta` | `X-Nexus-Sekret` | zdarzenia konta Home: `konto_usuniete` (204) i `dane_ponad_plan_do_usuniecia` (200 `{ "wykonano": false }`) ([Brak opłaty subskrypcji a dane Sync](../adr/0071-lapse-of-payment-and-sync-data.md)) |
-| `POST /wewnetrzne/konta/{sub}/usun` | `X-Nexus-One-Sekret` | natychmiastowe usunięcie konta Nexus One ze wszystkimi danymi (204) ([Natychmiastowe usunięcie konta Nexus One](../adr/0070-immediate-account-erasure.md)) |
+| `POST /wewnetrzne/zdarzenia-konta` | `X-Nexus-Sekret` | zdarzenia konta Home: `konto_usuniete` (204) i `dane_ponad_plan_do_usuniecia` (200 `{ "wykonano": false }`) ([Brak opłaty subskrypcji a dane Sync](../../../../adr/nexus-one/0071-lapse-of-payment-and-sync-data.md)) |
+| `POST /wewnetrzne/konta/{sub}/usun` | `X-Nexus-One-Sekret` | natychmiastowe usunięcie konta Nexus One ze wszystkimi danymi (204) ([Natychmiastowe usunięcie konta Nexus One](../../../../adr/nexus-one/0070-immediate-account-erasure.md)) |
 | `GET /wewnetrzne/konta/{sub}/sync` | `X-Nexus-One-Sekret` | liczby elementów według typu i przeglądarki zarejestrowane w Sync (dla panelu konta Home) |
 | `DELETE /wewnetrzne/konta/{sub}/sync` | `X-Nexus-One-Sekret` | czyszczenie danych Sync na prośbę osoby (204) |
 
@@ -101,7 +101,7 @@
 | `GET /healthz` | stan |
 | `GET /protection/hosts.txt` | lista zagrożeń (ETag; 503 bez listy) |
 | `POST /protection/report` | zgłoszenie błędnie wpisanego hosta (tylko host zablokowany według bieżącej listy; inny host dostaje 422) |
-| `GET /repo/*`, `HEAD /repo/*` | pliki katalogu wydań: repozytoria pakietów apt i dnf, archiwa, instalatory Windows, plik APK Androida, katalog pobrań `wydania.json` (tylko pliki z katalogu repozytorium; pojedynczy zakres bajtów `Range`); do wydania Linuksa serwer Caddy odpowiada 404 na ścieżki Linuksa ([Repozytorium apt i dnf niedostępne publicznie do wydania Linuksa](../adr/0078-package-repository-not-public.md)) |
+| `GET /repo/*`, `HEAD /repo/*` | pliki katalogu wydań: repozytoria pakietów apt i dnf, archiwa, instalatory Windows, plik APK Androida, katalog pobrań `wydania.json` (tylko pliki z katalogu repozytorium; pojedynczy zakres bajtów `Range`); do wydania Linuksa serwer Caddy odpowiada 404 na ścieżki Linuksa ([Repozytorium apt i dnf niedostępne publicznie do wydania Linuksa](../../../../adr/nexus-one/0078-package-repository-not-public.md)) |
 
 ---
 
@@ -112,7 +112,7 @@
 | Nexus Home | `/.well-known/openid-configuration`, `/oauth/authorize`, `/oauth/token`, `/oauth/userinfo`, `/oauth/revoke`, `/oauth/end-session` | logowanie OIDC (klient `nexus-one-desktop`, PKCE S256) |
 | Nexus Home | `GET /api/dostep/ja`, `GET /api/dostep/konta/{sub}` | dostęp i plan konta (fasada i Sync) |
 | Nexus | `GET /api/nexus-one/uprawnienia` | plan i uprawnienia konta |
-| Nexus | `GET /api/nexus-one/zasady-profilu` | rodzaj profilu, zasady Chromium i `access_windows` ([Zasady profilu z konta Nexus jako zasady Chromium](../adr/0048-nexus-profile-policies.md), [Kontrola czasu u dziecka](../adr/0060-child-screen-time-control.md)) |
+| Nexus | `GET /api/nexus-one/zasady-profilu` | rodzaj profilu, zasady Chromium i `access_windows` ([Zasady profilu z konta Nexus jako zasady Chromium](../../../../adr/nexus-one/0048-nexus-profile-policies.md), [Kontrola czasu u dziecka](../../../../adr/nexus-one/0060-child-screen-time-control.md)) |
 | Nexus | `GET /api/nexus-one/katalog-zasad` | katalog zasad organizacji (generator szablonów) |
 | Nexus | `GET /api/nexus-one/kalendarz/nastepne` | następne wydarzenia (karta „Dziś w kalendarzu”) |
 | Nexus | `/api/conversations*`, `/api/runs/{id}/events` (SSE) | rozmowy asystenta |

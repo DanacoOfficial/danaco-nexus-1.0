@@ -2,7 +2,7 @@
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 /*
- * Server side of the brand files that `packages/brand/scripts/sync-web.mjs` copies into an application.
+ * Server side of the brand files that `packages/nexus-mail-brand/scripts/sync-web.mjs` copies into an application.
  * Import it only from server code (`@nexus-mail/design-system/brand-server`); it reads the file system.
  */
 import { existsSync, readFileSync } from 'node:fs';

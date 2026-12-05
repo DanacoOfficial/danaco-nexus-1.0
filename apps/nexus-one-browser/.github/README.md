@@ -13,7 +13,7 @@
 
 ## Cel
 Plik `dependabot.yml` utrzymuje aktualność pakietów npm stron WebUI (`/webui`). Przepływów GitHub Actions nie ma; Chromium jest przypięty w `CHROMIUM_VERSION` i przenoszony ręcznie
-([Wydania Nexus One przez lokalną kontrolę skryptów wydań](../../docs/adr/0074-releases-through-the-local-gate.md), [Procedura przejścia na nową wersję Chromium](../../docs/adr/0058-chromium-update-procedure.md)).
+([Wydania Nexus One przez lokalną kontrolę skryptów wydań](../../../docs/adr/nexus-one/0074-releases-through-the-local-gate.md), [Procedura przejścia na nową wersję Chromium](../../../docs/adr/nexus-one/0058-chromium-update-procedure.md)).
 
 ## Kto korzysta
 GitHub Dependabot i osoby przeglądające jego zgłoszenia.

@@ -46,8 +46,8 @@ def ustawienia(tmp_path: Path) -> Settings:
         "python-twarze",
         "python-awatar-facefusion",
         "bash -c 'danaco-twarze przywroc.py portret.jpg'",
-        "/danaco-nexus/danaco-programs/images/twarze/srodowisko/bin/python",
-        "/danaco-nexus/danaco-programs/video/awatary/musetalk/bin/python",
+        "/opt/test-programs/images/twarze/srodowisko/bin/python",
+        "/opt/test-programs/video/awatary/musetalk/bin/python",
     ],
 )
 def test_rozpoznaje_programy_twarzy(polecenie: str) -> None:

@@ -22,7 +22,7 @@
 | **Przeznaczenie** | Zachowuje pierwotną decyzję o wspólnym originie portali i wymianie tokenów usług oraz wskazuje, co ją zastąpiło. |
 | **Zakres** | warianty originów portali, pierwotna decyzja, uzupełnienie o logowanie przeglądarki, stan obecny |
 | **Poza zakresem** | obecne logowanie — [Logowanie przeglądarki kontem Nexus (OIDC)](0045-nexus-oidc-in-the-browser.md) |
-| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
 | **Dokumenty powiązane** | [Portale webowe w React i Tailwind](0004-web-portals-react-tailwind.md) · [Konta wyłącznie w Nexus Home](0051-accounts-only-in-nexus-home.md) · [Logowanie przeglądarki kontem Nexus (OIDC)](0045-nexus-oidc-in-the-browser.md) |
 | **Źródła normatywne** | `sync/apps/api/src/oauth/oauth.controller.ts` · `sync/apps/api/src/tokens/tokens.service.ts` |
 | **Zasada nadrzędna** | Nexus One nie ma portali; tokeny usług wydaje Nexus Home, a fasada wymienia token Home na sesję Sync. |

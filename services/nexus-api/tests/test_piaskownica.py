@@ -109,7 +109,7 @@ def test_pozostale_projekty_serwera_sa_niewidoczne(tmp_path: Path) -> None:
 
 def test_lancuch_narzedzi_zostaje_dostepny(tmp_path: Path) -> None:
     """Bez programów serwera moduł Kod nie miałby czym budować ani testować."""
-    assert "bin" in w_piaskownicy("ls /danaco-nexus/danaco-programs", tmp_path)
+    assert "bin" in w_piaskownicy("ls /opt/test-programs", tmp_path)
 
 
 def test_zapis_poza_wskazanym_katalogiem_jest_niemozliwy(tmp_path: Path) -> None:
@@ -229,10 +229,10 @@ def test_srodowisko_cli_przepuszcza_tylko_ustawienia_cli() -> None:
 # --- wgląd w system i konfigurację serwera (W2-16) -----------------------------------------
 
 #: Ścieżki, których z żadnej piaskownicy nie widać: konfiguracja serwera i usług, dane kont,
-#: katalogi domowe i dzienniki. ``/danaco-nexus/danaco-projects/danaco-nexus-1.0`` poza przestrzenią
+#: katalogi domowe i dzienniki. ``/opt/test-project`` poza przestrzenią
 #: zadania też nie.
 NIEWIDOCZNE = (
-    "/etc/danaco",
+    "/opt/test-host-config",
     "/etc/caddy/Caddyfile",
     "/etc/systemd/system",
     "/etc/ssh/sshd_config",
@@ -241,26 +241,26 @@ NIEWIDOCZNE = (
     "/etc/environment",
     "/etc/ssl/private",
     "/etc/claude-code",
-    "/danaco-nexus/danaco-services",
-    "/danaco-nexus/danaco-projects/danaco-nexus-1.0",
-    "/danaco-nexus/danaco-mail/server",
-    "/danaco-nexus/danaco-users",
-    "/danaco-nexus/danaco-trash",
+    "/opt/test-services",
+    "/opt/test-project",
+    "/opt/test-mail-server",
+    "/opt/test-accounts",
+    "/opt/test-trash",
     "/root",
     "/home",
     "/var/log",
 )
-#: Jedyny katalog z ``/etc/danaco`` widoczny w piaskownicy: klucze darmowych API (decyzja
+#: Jedyny katalog z ``/opt/test-host-config`` widoczny w piaskownicy: klucze darmowych API (decyzja
 #: właściciela). Wchodzi do ``_sprawdz_wglad`` jak katalog zamontowany, więc
-#: ``/etc/danaco`` może pokazać wyłącznie ten podkatalog.
-KLUCZE_API = Path("/etc/danaco/klucze")
+#: ``/opt/test-host-config`` może pokazać wyłącznie ten podkatalog.
+KLUCZE_API = Path("/opt/test-api-keys")
 #: Znacznik zmiennej procesu roboczego — nie może się pojawić nigdzie w piaskownicy.
 ZMIENNA_SERWERA = ("NEXUS_PROBA_W216", "wartosc-serwera-w216")
 
 SKRYPT_WGLADU = (
     "for p in " + " ".join(NIEWIDOCZNE) + "; do "
     '[ -e "$p" ] && echo "WIDAC $p: $(ls -A "$p" 2>&1 | tr "\\n" " ")"; done; '
-    "touch /danaco-nexus/danaco-programs/proba-w216 2>/dev/null && echo ZAPIS-W-PROGRAMACH; "
+    "touch /opt/test-programs/proba-w216 2>/dev/null && echo ZAPIS-W-PROGRAMACH; "
     "cat /etc/ssl/certs/ca-certificates.crt >/dev/null && echo CERTYFIKATY; "
     "grep -l wartosc-serwera-w21[6] /proc/[0-9]*/environ /proc/[0-9]*/cmdline 2>/dev/null; "
     "echo KONIEC"
@@ -272,7 +272,7 @@ def _sprawdz_wglad(wyjscie: str, *zamontowane: Path) -> None:
     zamontowane = (*zamontowane, KLUCZE_API)
     assert "KONIEC" in wyjscie and "CERTYFIKATY" in wyjscie, wyjscie
     assert "ZAPIS-W-PROGRAMACH" not in wyjscie, "łańcuch narzędzi musi być tylko do odczytu"
-    assert not Path("/danaco-nexus/danaco-programs/proba-w216").exists()
+    assert not Path("/opt/test-programs/proba-w216").exists()
     assert "/proc/" not in wyjscie, f"środowisko serwera widać w procesie piaskownicy: {wyjscie}"
     for wiersz in wyjscie.splitlines():
         if not wiersz.startswith("WIDAC "):
@@ -288,16 +288,18 @@ def _sprawdz_wglad(wyjscie: str, *zamontowane: Path) -> None:
 
 
 def test_z_etc_danaco_montowany_jest_tylko_katalog_kluczy_api(tmp_path: Path) -> None:
-    """Z ``/etc/danaco`` do piaskownicy wchodzi wyłącznie ``klucze`` — tylko do odczytu."""
+    """Z ``/opt/test-host-config`` do piaskownicy wchodzi wyłącznie ``klucze`` — tylko do odczytu."""
     z_danaco = [wpis for wpis in piaskownica.ETC_DOZWOLONE if wpis.split("/")[0] == "danaco"]
     assert z_danaco == ["danaco/klucze"]
     args = piaskownica.polecenie(
         piaskownica.znajdz_bwrap(), ["/usr/bin/true"], cwd=tmp_path, zapis=(tmp_path,)
     )
-    etc_danaco = {arg for arg in args if arg == "/etc/danaco" or arg.startswith("/etc/danaco/")}
+    etc_danaco = {
+        arg for arg in args if arg == "/opt/test-host-config" or arg.startswith("/opt/test-host-config/")
+    }
     if not KLUCZE_API.is_dir():
         assert not etc_danaco, etc_danaco
-        pytest.skip("na tym serwerze nie ma /etc/danaco/klucze")
+        pytest.skip("na tym serwerze nie ma /opt/test-api-keys")
     assert etc_danaco == {str(KLUCZE_API)}, etc_danaco
     trojki = [args[i : i + 3] for i in range(len(args) - 2)]
     assert ["--ro-bind", str(KLUCZE_API), str(KLUCZE_API)] in trojki
@@ -305,9 +307,9 @@ def test_z_etc_danaco_montowany_jest_tylko_katalog_kluczy_api(tmp_path: Path) ->
     pliki = sorted(plik.name for plik in KLUCZE_API.iterdir() if plik.is_file())
     # Treści kluczy nie wypisujemy — tylko to, czy da się je odczytać.
     wyjscie = w_piaskownicy(
-        "ls -A /etc/danaco; echo ---; ls -A /etc/danaco/klucze; echo ---; "
-        'for p in /etc/danaco/klucze/*; do cat "$p" >/dev/null && echo CZYTELNY; done; '
-        "touch /etc/danaco/klucze/proba 2>/dev/null && echo ZAPIS; echo KONIEC",
+        "ls -A /opt/test-host-config; echo ---; ls -A /opt/test-api-keys; echo ---; "
+        'for p in /opt/test-api-keys/*; do cat "$p" >/dev/null && echo CZYTELNY; done; '
+        "touch /opt/test-api-keys/proba 2>/dev/null && echo ZAPIS; echo KONIEC",
         tmp_path,
     )
     danaco, klucze, reszta = wyjscie.split("---\n")
@@ -339,7 +341,7 @@ def test_z_piaskownicy_cli_nie_widac_systemu(tmp_path: Path, monkeypatch) -> Non
     assert potok is None, "bez pliku z tokenem nie ma czego przekazywać"
     wynik = subprocess.run(polecenie, env=srodowisko, capture_output=True, text=True, timeout=60, check=False)
     # Katalog wersji CLI wchodzi do piaskownicy tylko do odczytu, pod swoją ścieżką: jego droga
-    # (/danaco-nexus/danaco-services/claude-code/wersje) jest widoczna, ale nic poza nim.
+    # (/opt/test-services/claude-code/wersje) jest widoczna, ale nic poza nim.
     _sprawdz_wglad(
         wynik.stdout + wynik.stderr,
         projekt,
@@ -351,7 +353,7 @@ def test_z_piaskownicy_cli_nie_widac_systemu(tmp_path: Path, monkeypatch) -> Non
 
 
 def test_z_piaskownicy_cli_widac_z_uslug_tylko_katalog_wersji_cli(tmp_path: Path) -> None:
-    """Z ``/danaco-nexus/danaco-services`` widać wyłącznie drogę do katalogu wersji CLI, a w nim to, co
+    """Z ``/opt/test-services`` widać wyłącznie drogę do katalogu wersji CLI, a w nim to, co
     leży na serwerze.
 
     Rodzeństwo (inna wersja, skrypty aktualizacji, wtyczki, ``bin``) i pozostałe usługi
@@ -361,16 +363,16 @@ def test_z_piaskownicy_cli_widac_z_uslug_tylko_katalog_wersji_cli(tmp_path: Path
 
     settings = Settings(data_dir=tmp_path / "dane", claude_profile_dir=tmp_path / "profil")
     katalog = katalog_cli(settings)
-    uslugi = Path("/danaco-nexus/danaco-services")
+    uslugi = Path("/opt/test-services")
     if not katalog.is_relative_to(uslugi) or not katalog.is_dir():
-        pytest.skip("CLI nie leży w /danaco-nexus/danaco-services na tym systemie")
+        pytest.skip("CLI nie leży w /opt/test-services na tym systemie")
     projekt, run_dir, gniazda = tmp_path / "projekt", tmp_path / "run", tmp_path / "gniazda"
     for dir_ in (settings.claude_profile_dir, projekt, run_dir, gniazda):
         dir_.mkdir(parents=True)
     droga = katalog.relative_to(uslugi).parts
     katalogi = " ".join(str(uslugi.joinpath(*droga[:i])) for i in range(1, len(droga) + 1))
     skrypt = (
-        f'for d in /danaco-nexus/danaco-services {katalogi}; '
+        f'for d in /opt/test-services {katalogi}; '
         f'do echo "LS $d: $(ls -A "$d" | tr "\\n" " ")"; done; '
         f'touch "{katalog}/proba-zapisu" 2>/dev/null && echo ZAPIS-W-CLI; echo KONIEC'
     )
@@ -391,7 +393,7 @@ def test_z_piaskownicy_cli_widac_z_uslug_tylko_katalog_wersji_cli(tmp_path: Path
         for wiersz in wyjscie.splitlines()
         if wiersz.startswith("LS ")
     }
-    oczekiwane = {"/danaco-nexus/danaco-services": {droga[0]}}
+    oczekiwane = {"/opt/test-services": {droga[0]}}
     for i in range(1, len(droga)):
         oczekiwane[str(uslugi.joinpath(*droga[:i]))] = {droga[i]}
     oczekiwane[str(katalog)] = {wpis.name for wpis in katalog.iterdir()}
@@ -776,19 +778,19 @@ def test_przygotowanie_sekretow_nie_zatrzymuje_petli_zdarzen(
 
 
 @pytest.mark.skipif(
-    not Path("/danaco-nexus/danaco-programs/code/go/go/bin/go").is_file(),
+    not Path("/opt/test-programs/code/go/go/bin/go").is_file(),
     reason="brak łańcucha narzędzi serwera",
 )
 def test_programy_lancucha_dzialaja_z_maskowaniem(tmp_path: Path) -> None:
     """Go, Node i Python z łańcucha serwera ruszają w piaskownicy z zasłoniętymi sekretami,
     a plik ``tokenizer.json`` modelu i ``go.env`` zostają czytelne."""
     piaskownica.zapomnij_sekrety()
-    tokenizer = next(Path("/danaco-nexus/danaco-programs/models").glob("*/tokenizer.json"), None)
+    tokenizer = next(Path("/opt/test-programs/models").glob("*/tokenizer.json"), None)
     polecenia = [
-        "/danaco-nexus/danaco-programs/code/go/go/bin/go version",
-        "/danaco-nexus/danaco-programs/code/node/bin/node --version",
-        "/danaco-nexus/danaco-programs/code/python/srodowiska/narzedzia/bin/python3 --version",
-        "test -s /danaco-nexus/danaco-programs/code/go/go/go.env && echo GO-ENV",
+        "/opt/test-programs/code/go/go/bin/go version",
+        "/opt/test-programs/code/node/bin/node --version",
+        "/opt/test-programs/code/python/srodowiska/narzedzia/bin/python3 --version",
+        "test -s /opt/test-programs/code/go/go/go.env && echo GO-ENV",
     ]
     if tokenizer is not None:
         polecenia.append(f"test -s {tokenizer} && echo TOKENIZER")
@@ -807,13 +809,13 @@ def test_srodowisko_programow_kieruje_zapis_poza_lancuch_narzedzi(tmp_path: Path
     zależności budów — pamięć konta; sekrety nie wchodzą wcale."""
     system = tmp_path / "environment"
     system.write_text(
-        'PATH="/danaco-nexus/danaco-programs/bin:/usr/bin"\n'
-        "CARGO_HOME=/danaco-nexus/danaco-programs/code/rust/cargo\n"
-        "PNPM_CONFIG_STORE_DIR=/danaco-nexus/danaco-cache/packages/pnpm\n"
-        "GRADLE_USER_HOME=/danaco-nexus/danaco-cache/gradle\n"
-        "GRADLE_RO_DEP_CACHE=/danaco-nexus/danaco-cache/gradle/caches\n"
-        "TECTONIC_CACHE_DIR=/danaco-nexus/danaco-cache/tectonic\n"
-        "JAVA_HOME=/danaco-nexus/danaco-programs/code/java/jdk-21\n"
+        'PATH="/opt/test-programs/bin:/usr/bin"\n'
+        "CARGO_HOME=/opt/test-programs/code/rust/cargo\n"
+        "PNPM_CONFIG_STORE_DIR=/opt/test-cache/packages/pnpm\n"
+        "GRADLE_USER_HOME=/opt/test-cache/gradle\n"
+        "GRADLE_RO_DEP_CACHE=/opt/test-cache/gradle/caches\n"
+        "TECTONIC_CACHE_DIR=/opt/test-cache/tectonic\n"
+        "JAVA_HOME=/opt/test-programs/code/java/jdk-21\n"
         "STRIPE_API_KEY=sk_live_nie\n",
         encoding="utf-8",
     )
@@ -821,17 +823,17 @@ def test_srodowisko_programow_kieruje_zapis_poza_lancuch_narzedzi(tmp_path: Path
     dom, pamiec = tmp_path / "dom", tmp_path / "pamiec"
 
     zmienne = piaskownica.srodowisko_programow(dom, pamiec=pamiec)
-    assert zmienne["PATH"] == "/danaco-nexus/danaco-programs/bin:/usr/bin"
+    assert zmienne["PATH"] == "/opt/test-programs/bin:/usr/bin"
     assert zmienne["CARGO_HOME"] == str(dom / ".cargo")
     assert zmienne["GRADLE_USER_HOME"] == str(pamiec / "gradle")
     assert zmienne["PNPM_CONFIG_STORE_DIR"] == str(pamiec / "pnpm" / "store")
     assert zmienne["npm_config_cache"] == str(pamiec / "npm")
     assert zmienne["TECTONIC_CACHE_DIR"] == str(pamiec / "tectonic")
-    maven = f"-Dmaven.repo.local={pamiec / 'maven'} -Dmaven.repo.local.tail=/danaco-nexus/danaco-cache/maven"
+    maven = f"-Dmaven.repo.local={pamiec / 'maven'} -Dmaven.repo.local.tail=/opt/test-cache/maven"
     assert zmienne["MAVEN_OPTS"] == maven
     # Wspólne pamięci tylko do odczytu i położenia SDK zostają.
-    assert zmienne["GRADLE_RO_DEP_CACHE"] == "/danaco-nexus/danaco-cache/gradle/caches"
-    assert zmienne["JAVA_HOME"] == "/danaco-nexus/danaco-programs/code/java/jdk-21"
+    assert zmienne["GRADLE_RO_DEP_CACHE"] == "/opt/test-cache/gradle/caches"
+    assert zmienne["JAVA_HOME"] == "/opt/test-programs/code/java/jdk-21"
     assert "STRIPE_API_KEY" not in zmienne
     # Bez pamięci konta (konto próbne) zależności zostają w katalogu uruchomienia.
     bez_pamieci = piaskownica.srodowisko_programow(dom)
@@ -909,7 +911,7 @@ def test_zapis_sdk_przekierowuje_bez_kopii_programu(tmp_path: Path) -> None:
 
 def test_chrome_gpg_i_pamieci_kont_w_piaskownicy(tmp_path: Path) -> None:
     """Chrome działa z nakładki (bez własnej piaskownicy), gpg-agent ma katalog gniazd,
-    a pamięci kont serwera w /danaco-nexus/danaco-cache są puste."""
+    a pamięci kont serwera w /opt/test-cache są puste."""
     dom = tmp_path / "dom"
     zmienne = piaskownica.nakladka_chrome(dom / ".bin")
     if not zmienne:

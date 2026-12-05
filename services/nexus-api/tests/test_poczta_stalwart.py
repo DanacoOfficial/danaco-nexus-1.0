@@ -19,10 +19,11 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import pytest
+from product_root import product_root
 
 from nexus.config import KATALOG_PLATFORMY
 
-KORZEN = Path(__file__).resolve().parents[2]
+KORZEN = product_root()
 POCZTA = KORZEN / "deploy/poczta"
 #: Plan końcowy (katalog tokenów poczty jako domyślny, konta bez poświadczeń) i plan pierwszego etapu
 #: (konta z hasłami z plików). Oba generuje nexus-mail/serwer/scripts/render-host-plan.sh z jednego źródła.
@@ -53,7 +54,7 @@ def test_plany_z_repozytorium_sa_poprawne_i_bez_jawnych_sekretow(plan: Path) -> 
     tekst = plan.read_text(encoding="utf-8")
     assert "BEGIN" not in tekst and '"secret":"' not in tekst
     hasla = [p for rodzaj, p in plan_py.pliki(operacje) if rodzaj == "haslo"]
-    assert all(p.startswith("/etc/danaco/secrets/danaco-mail/passwords/") for p in hasla)
+    assert all(p.startswith("/opt/test-mail-secrets/passwords/") for p in hasla)
 
 
 def test_plan_koncowy_bez_poswiadczen_kont_i_z_katalogiem_tokenow() -> None:
@@ -95,7 +96,7 @@ def test_skrzynki_systemowe_w_obu_domenach_i_administrator() -> None:
     (support,) = [k for k in konta if k["name"] == "support"]
     assert support["domainId"] == "#dom-danaco-nexus-pl" and support["roles"] == {"@type": "User"}
     assert support["credentials"]["0"]["secret"] == {
-        "@plik": "/etc/danaco/secrets/danaco-mail/passwords/support@danaco-nexus.pl"
+        "@plik": "/opt/test-mail-secrets/passwords/support@danaco-nexus.pl"
     }
     (admin,) = [k for k in konta if k["roles"]["@type"] == "Admin"]
     assert admin["credentials"]["0"]["allowedIps"] == {"127.0.0.1/32": True, "::1/128": True}
@@ -109,13 +110,13 @@ def test_skrzynki_systemowe_w_obu_domenach_i_administrator() -> None:
 
 
 def test_podpis_dkim_obu_domen_kluczami_z_katalogu_sekretow() -> None:
-    """Klucze r202609/e202609 w planie jako pliki z /etc/danaco/secrets (19.10.2026).
+    """Klucze r202609/e202609 w planie jako pliki z /opt/test-secrets-root (19.10.2026).
 
     Dawniej (MS-021) plan pomijał DkimSignature, a obiekty z 28.09 wskazywały dawny katalog kluczy:
     Stalwart nie mógł ich odczytać i wysyłał pocztę bez podpisu. Rotację nadal prowadzi płaszczyzna
     sterowania; nowy selektor trzeba dopisać do środowiska hosta (README, wiersz 5).
     """
-    katalog = "/etc/danaco/secrets/danaco-mail/dkim"
+    katalog = "/opt/test-mail-secrets/dkim"
     oczekiwane = {
         (f"#dom-{domena.replace('.', '-')}", selektor, typ, f"{katalog}/{domena}/{selektor}.key")
         for domena in ("danaco-nexus.pl", "nexus.mail.pl")
@@ -161,7 +162,7 @@ def test_limity_trasa_i_nazwa_hosta() -> None:
     (dziennik,) = _operacja("Tracer")["value"].values()
     assert _operacja("Tracer")["@type"] == "reconcile"
     # Domyślne /var/log/stalwart jest tylko do odczytu przy ProtectSystem=strict.
-    assert dziennik["path"] == "/danaco-nexus/danaco-mail/server/logs"
+    assert dziennik["path"] == "/opt/test-mail-server/logs"
     # Limit dzienny całego serwera obowiązuje tylko w rozgrzewaniu IP (warmupMessagesPerDay).
     assert "MtaOutboundThrottle" not in {op["object"] for op in plan_py.wczytaj(PLAN)}
     assert _operacja("MtaStageRcpt")["value"]["maxRecipients"] == {"else": "100", "match": {}}
@@ -182,7 +183,7 @@ def test_renderuj_wstawia_hasla_z_plikow(tmp_path: Path) -> None:
     plan = tmp_path / "plan.ndjson"
     plan.write_text(
         PLAN_START.read_text(encoding="utf-8").replace(
-            "/etc/danaco/secrets/danaco-mail/passwords/noreply@danaco-nexus.pl", str(haslo)
+            "/opt/test-mail-secrets/passwords/noreply@danaco-nexus.pl", str(haslo)
         ),
         encoding="utf-8",
     )
@@ -282,15 +283,15 @@ def test_jednostka_poczty_zgodna_z_instalacja() -> None:
         "KillMode=process",
         "KillSignal=SIGINT",
         "Restart=on-failure",
-        "EnvironmentFile=-/etc/danaco/secrets/danaco-mail/stalwart.env",
-        f"ExecStart=/danaco-nexus/danaco-mail/server/app/{wersja[1]}/stalwart"
-        " --config=/danaco-nexus/danaco-mail/server/app/config.json",
+        "EnvironmentFile=-/opt/test-mail-secrets/stalwart.env",
+        f"ExecStart=/opt/test-mail-server/app/{wersja[1]}/stalwart"
+        " --config=/opt/test-mail-server/app/config.json",
         "RequiresMountsFor=/danaco-nexus",
     ):
         assert wpis in jednostka.splitlines(), wpis
     assert json.loads((POCZTA / "config.json").read_text(encoding="utf-8")) == {
         "@type": "RocksDb",
-        "path": "/danaco-nexus/danaco-mail/server/data/",
+        "path": "/opt/test-mail-server/data/",
     }
     sciezka = (POCZTA / "danaco-mail-cert.path").read_text(encoding="utf-8")
     assert (
@@ -300,7 +301,7 @@ def test_jednostka_poczty_zgodna_z_instalacja() -> None:
 
 
 def test_bez_wpisu_w_katalogu_programow_agenta() -> None:
-    """Usługi z /danaco-nexus/danaco-services nie należą do katalogu programów agenta (decyzja
+    """Usługi z /opt/test-services nie należą do katalogu programów agenta (decyzja
     właściciela)."""
     assert not (POCZTA / "rejestr-poczta.json").exists()
     instalacja = (POCZTA / "instaluj.sh").read_text(encoding="utf-8")
@@ -317,8 +318,8 @@ def test_sprzatanie_dziennikow_poczty_po_30_dniach() -> None:
     for wpis in (
         "Type=oneshot",
         "User=danaco-nexus-mail-gateway",
-        "ReadWritePaths=/danaco-nexus/danaco-mail/server/logs",
-        "ExecStart=/usr/bin/find /danaco-nexus/danaco-mail/server/logs -mindepth 1 -maxdepth 1 -type f"
+        "ReadWritePaths=/opt/test-mail-server/logs",
+        "ExecStart=/usr/bin/find /opt/test-mail-server/logs -mindepth 1 -maxdepth 1 -type f"
         " -mtime +29 -print -delete",
     ):
         assert wpis in usluga, wpis
@@ -352,10 +353,10 @@ def test_sondy_stanu_i_list_dnsbl_z_powiadomieniem_przy_bledzie() -> None:
 
 
 def test_stalwart_i_caddy_z_uslug_nexusa_a_nie_z_katalogu_programow() -> None:
-    """Usługi samego Nexusa leżą na ns341156 w /danaco-nexus/danaco-services (decyzja właściciela z
+    """Usługi samego Nexusa leżą na ns341156 w /opt/test-services (decyzja właściciela z
     28.09.2026).
 
-    Katalog programów (/danaco-nexus/danaco-programs, w nim bin/) widzi piaskownica agenta — polecenie
+    Katalog programów (/opt/test-programs, w nim bin/) widzi piaskownica agenta — polecenie
     Stalwarta tam byłoby obejściem ukrycia.
     """
     for plik in (
@@ -365,12 +366,12 @@ def test_stalwart_i_caddy_z_uslug_nexusa_a_nie_z_katalogu_programow() -> None:
         "danaco-mail-logs-cleanup.service",
     ):
         tekst = (POCZTA / plik).read_text(encoding="utf-8")
-        assert "/danaco-nexus/danaco-programs/" not in tekst, plik
+        assert "/opt/test-programs/" not in tekst, plik
     instalacja = (POCZTA / "instaluj.sh").read_text(encoding="utf-8")
-    assert "/danaco-nexus/danaco-programs/stalwart" not in instalacja
-    assert "/danaco-nexus/danaco-programs/caddy" not in instalacja
-    assert re.search(r"^STALWART=/danaco-nexus/danaco-mail/server/app$", instalacja, re.M)
-    assert re.search(r"^CADDY_BIN=/danaco-nexus/danaco-services/caddy/caddy$", instalacja, re.M)
+    assert "/opt/test-programs/stalwart" not in instalacja
+    assert "/opt/test-programs/caddy" not in instalacja
+    assert re.search(r"^STALWART=/opt/test-mail-server/app$", instalacja, re.M)
+    assert re.search(r"^CADDY_BIN=/opt/test-services/caddy/caddy$", instalacja, re.M)
     # Jedyny zapis w $PROGRAMY/bin to usunięcie dawnego dowiązania skryptu.
     zapisy = re.findall(r"^\s+(?:ln|install|rm)\b.*\$PROGRAMY/bin\S*", instalacja, re.M)
     assert [z.strip() for z in zapisy] == ['rm -f "$PROGRAMY/bin/stalwart-cli"'], zapisy

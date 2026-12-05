@@ -22,8 +22,8 @@
 | **Przeznaczenie** | Ustala, że budowa domyślna nie zawiera kodeków własnościowych ani Widevine, i opisuje procedurę ich włączenia po uzyskaniu licencji. |
 | **Zakres** | argumenty budowy kodeków i Widevine, procedura włączenia, konsekwencje dla odtwarzania wideo |
 | **Poza zakresem** | pozyskanie licencji kodeków i umowy Widevine — [Blokady](../../BLOCKERS.md) |
-| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
-| **Dokumenty powiązane** | [Blokady](../../BLOCKERS.md) · [Przeglądarka](../../przegladarka/README.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
+| **Dokumenty powiązane** | [Blokady](../../BLOCKERS.md) · [Przeglądarka](../../../apps/nexus-one-browser/README.md) |
 | **Źródła normatywne** | `przegladarka/build/args/` · `przegladarka/build/args/common.gni` |
 | **Zasada nadrzędna** | Do czasu uzyskania licencji budowa nie zawiera kodeków własnościowych ani modułu Widevine. |
 

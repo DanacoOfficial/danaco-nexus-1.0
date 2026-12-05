@@ -21,8 +21,9 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
+from product_root import product_root
 
-SKRYPT = Path(__file__).resolve().parents[2] / "deploy/poczta/danaco-mail-cert"
+SKRYPT = product_root() / "deploy/poczta/danaco-mail-cert"
 NAZWA = "mail.test"
 LE = "acme-v02.api.letsencrypt.org-directory"
 ZEROSSL = "acme.zerossl.com-v2-dv90"

@@ -16,8 +16,9 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from product_root import product_root
 
-SKRYPT = Path(__file__).resolve().parents[2] / "deploy" / "nexus-cli.sh"
+SKRYPT = product_root() / "deploy" / "nexus-cli.sh"
 UKLAD = SKRYPT.parent / "uklad.sh"
 ATRAPA_PYTHONA = """#!/bin/sh
 echo "python=$0"

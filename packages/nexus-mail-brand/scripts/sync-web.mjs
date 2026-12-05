@@ -30,7 +30,7 @@ const direction = readFileSync(join(brand, 'directions/aktywny.txt'), 'utf8').tr
 const definition = JSON.parse(readFileSync(join(brand, 'directions', `${direction}.json`), 'utf8'));
 if (definition.status !== 'zatwierdzony') {
   console.error(
-    `The brand direction "${direction}" has the status "${definition.status ?? 'none'}" and cannot be used in an application; set the approved direction in packages/brand/directions/aktywny.txt.`,
+    `The brand direction "${direction}" has the status "${definition.status ?? 'none'}" and cannot be used in an application; set the approved direction in packages/nexus-mail-brand/directions/aktywny.txt.`,
   );
   process.exit(1);
 }

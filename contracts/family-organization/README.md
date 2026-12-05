@@ -22,7 +22,7 @@
 | **Zakres** | `zasady-profilu`, `katalog-zasad`, punkty `/api/wewnetrzne/konta/{sub}/…` |
 | **Poza zakresem** | dane synchronizacji (widok i czyszczenie) — [Umowa usuwania i widoku danych Sync](../sync/README.md) |
 | **Dokument nadrzędny** | [Umowy między aplikacjami](../README.md) |
-| **Dokumenty powiązane** | [Umowa usuwania i widoku danych Sync](../sync/README.md) · [Umowa Nexus z aplikacjami](../nexus-one/README.md) · [Umowa kont Nexus Home](../konta/README.md) |
+| **Dokumenty powiązane** | [Umowa usuwania i widoku danych Sync](../sync/README.md) · [Umowa Nexus z aplikacjami](../nexus-one/README.md) · [Umowa kont Nexus Home](../accounts/README.md) |
 | **Źródła normatywne** | `umowy/rodzina-firma/openapi.yaml` · `umowy/rodzina-firma/testy/` · kod Nexusa (`NEXUS_KOD`) i Nexus Home (`NEXUS_HOME_KOD`) |
 | **Zasada nadrzędna** | Panel konta woła wyłącznie Nexus Home; zaplecze Home woła Nexusa i serwer Sync przez pętlę zwrotną |
 

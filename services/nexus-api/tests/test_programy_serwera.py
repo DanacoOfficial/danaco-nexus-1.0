@@ -207,7 +207,7 @@ def test_ukryty_skill_nie_przecieka_przez_bledne_mapowanie(
 def test_uslugi_nexusa_nie_sa_programami_agenta(
     rejestr: Path, programy: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Program w /danaco-nexus/danaco-services (infrastruktura Nexusa) znika z wykazów bez względu na nazwę —
+    """Program w /opt/test-services (infrastruktura Nexusa) znika z wykazów bez względu na nazwę —
     także gdy katalog programów wskazuje go dowiązaniem, np. z bin/."""
     uslugi = tmp_path / "uslugi"
     postgres = _program(uslugi / "postgresql" / "bin" / "postgres")

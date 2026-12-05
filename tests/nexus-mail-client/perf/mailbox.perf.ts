@@ -9,7 +9,7 @@ import { createUser } from '../e2e/accounts';
 const MESSAGES = Number(process.env['PERF_MESSAGES'] ?? 10_000);
 const RUNS = Number(process.env['PERF_RUNS'] ?? 10);
 const OUTPUT = process.env['PERF_OUTPUT'] ?? '.run/perf/mailbox.jsonl';
-const SMTP_LOAD = new URL('../../../infrastruktura/perf/smtp-load.mjs', import.meta.url).pathname;
+const SMTP_LOAD = new URL('../../../deploy/nexus-mail/perf/smtp-load.mjs', import.meta.url).pathname;
 
 /** One JMAP request through the webmail BFF (the path a signed-in browser uses), timed in the page. */
 function timed(page: Page, methodCalls: unknown[]) {

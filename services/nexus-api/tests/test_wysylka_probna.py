@@ -8,14 +8,14 @@ from __future__ import annotations
 import importlib.util
 import sys
 from email.message import EmailMessage
-from pathlib import Path
 
 import pytest
+from product_root import product_root
 
 from nexus.portal import korespondencja
 from nexus.portal.korespondencja import Wiadomosc
 
-NARZEDZIE = Path(__file__).resolve().parents[2] / "narzedzia" / "poczta" / "wysylka_probna.py"
+NARZEDZIE = product_root() / "narzedzia" / "poczta" / "wysylka_probna.py"
 ADRES = "ul. Gen. J. Hallera 81, 43-400 Cieszyn"
 REJESTR = "KRS 0000882447, NIP 5482734802, REGON 388115432"
 

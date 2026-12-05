@@ -12,7 +12,7 @@
 | **Data** | 2026-10-12 |
 
 ## Cel
-Akcja strony ochrony i strona ostrzeżenia o zagrożeniu ([Ochrona przed niebezpiecznymi stronami z otwartych list zagrożeń](../../../../docs/adr/0044-protection-open-threat-lists.md)).
+Akcja strony ochrony i strona ostrzeżenia o zagrożeniu ([Ochrona przed niebezpiecznymi stronami z otwartych list zagrożeń](../../../../../docs/adr/nexus-one/0044-protection-open-threat-lists.md)).
 
 ## Kto korzysta
 Rama okna (łatka `150-protection-page-action.patch`) i strona `protection-warning`.

@@ -22,8 +22,8 @@
 | **Przeznaczenie** | Ustala sposób utrzymywania zmian Nexus One względem drzewa Chromium: nakładka łatek, nadpisań i własnego kodu na przypiętą wersję. |
 | **Zakres** | wybór modelu (nakładka zamiast forka drzewa), układ katalogów przeglądarki, zasada minimalnych łatek |
 | **Poza zakresem** | procedura przejścia na nową wersję Chromium — [Procedura przejścia na nową wersję Chromium](0058-chromium-update-procedure.md); bieżąca przypięta wersja — [Przejście na Chromium 156](0073-chromium-156.md) |
-| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
-| **Dokumenty powiązane** | [Procedura przejścia na nową wersję Chromium](0058-chromium-update-procedure.md) · [Przejście na Chromium 156](0073-chromium-156.md) · [Przeglądarka](../../przegladarka/README.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
+| **Dokumenty powiązane** | [Procedura przejścia na nową wersję Chromium](0058-chromium-update-procedure.md) · [Przejście na Chromium 156](0073-chromium-156.md) · [Przeglądarka](../../../apps/nexus-one-browser/README.md) |
 | **Źródła normatywne** | `przegladarka/CHROMIUM_VERSION` · `przegladarka/CHROMIUM_REVISION` · `przegladarka/patches/series` · `przegladarka/patches/areas.txt` · `przegladarka/scripts/` |
 | **Zasada nadrzędna** | Kod Nexus żyje w katalogu `//nexus`; łatki w drzewie Chromium ograniczają się do punktów zaczepienia. |
 
@@ -113,7 +113,7 @@ Google wymagają zmian w istniejących plikach.
 
 Budowa na czystym katalogu (`scripts/sync.sh`, `scripts/apply-patches.sh`, `scripts/build.sh linux-x64`) daje
 uruchamialny plik przeglądarki. Każda łatka nakłada się bez odrzuceń na `CHROMIUM_REVISION`; kontrolę tę wykonuje
-`scripts/update-chromium.py conflicts` oraz kontrola wydań opisana w [Kontrola wydań](../../infrastruktura/docs/kontrola-wydan.md).
+`scripts/update-chromium.py conflicts` oraz kontrola wydań opisana w [Kontrola wydań](../../../deploy/nexus-one/docs/kontrola-wydan.md).
 
 ---
 

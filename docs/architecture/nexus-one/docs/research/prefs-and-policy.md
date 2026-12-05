@@ -20,9 +20,9 @@
 | **Odbiorcy** | deweloper · administrator IT |
 | **Przeznaczenie** | Zbiera elementy preferencji i zasad Chromium oraz wnioski dla zasad Nexus One. |
 | **Zakres** | elementy preferencji i zasad, wnioski dla katalogu zasad, szablonów i nowych zasad |
-| **Poza zakresem** | dostawca zasad z konta Nexus — [Zasady profilu z konta Nexus jako zasady Chromium](../adr/0048-nexus-profile-policies.md); szablony — [Szablony zasad i instalator MSI dla administratorów IT](../adr/0061-enterprise-deployment-templates.md) |
+| **Poza zakresem** | dostawca zasad z konta Nexus — [Zasady profilu z konta Nexus jako zasady Chromium](../../../../adr/nexus-one/0048-nexus-profile-policies.md); szablony — [Szablony zasad i instalator MSI dla administratorów IT](../../../../adr/nexus-one/0061-enterprise-deployment-templates.md) |
 | **Dokument nadrzędny** | [Badania kodu Chromium](README.md) |
-| **Dokumenty powiązane** | [Zasady profilu z konta Nexus jako zasady Chromium](../adr/0048-nexus-profile-policies.md) · [Szablony zasad i instalator MSI dla administratorów IT](../adr/0061-enterprise-deployment-templates.md) · [Własny klucz zasad Windows](../adr/0075-own-windows-policy-key.md) |
+| **Dokumenty powiązane** | [Zasady profilu z konta Nexus jako zasady Chromium](../../../../adr/nexus-one/0048-nexus-profile-policies.md) · [Szablony zasad i instalator MSI dla administratorów IT](../../../../adr/nexus-one/0061-enterprise-deployment-templates.md) · [Własny klucz zasad Windows](../../../../adr/nexus-one/0075-own-windows-policy-key.md) |
 | **Źródła normatywne** | drzewo Chromium 157.0.8103.78 (`components/prefs/`, `components/policy/`; ścieżki sprawdzone 2026-11-15, opis mechanizmów z badania wersji 154.0.8037.57) · `przegladarka/patches/090-profiles.patch` |
 | **Zasada nadrzędna** | Zasady z konta Nexus są zasadami obowiązkowymi użytkownika; zasady komputera mają pierwszeństwo. |
 
@@ -53,7 +53,7 @@
 ## 2. Wnioski dla Nexus
 
 - Katalog zasad Linuksa to `/etc/nexus-one/policies/{managed,recommended}` (łatka `090-profiles.patch`); klucz Windows to
-  `Software\Policies\Danaco\NexusOne` ([Własny klucz zasad Windows](../adr/0075-own-windows-policy-key.md)).
+  `Software\Policies\Danaco\NexusOne` ([Własny klucz zasad Windows](../../../../adr/nexus-one/0075-own-windows-policy-key.md)).
 - Szablony ADMX i ADML (Windows), plik `.reg`, profil macOS i JSON generuje `scripts/generate-policy-templates.py` z katalogu zasad Nexusa, a nie z definicji YAML
   Chromium (`components/policy/tools/template_writers/`).
 - Własne zasady Nexus (propozycje: włączenie asystenta, zapis pobrań do plików Nexusa, adres serwera Sync) nie istnieją; ich dodanie wymagałoby plików YAML i łatki

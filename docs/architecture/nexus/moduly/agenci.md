@@ -180,7 +180,7 @@ Tryb `code` daje agentowi Bash. Ograniczenia:
 
 **To już nie jest ograniczenie „w dobrej wierze”.** Od 20 września 2026 proces CLI startuje
 w osobnej przestrzeni montowań (`bwrap`, `backend/nexus/agent/piaskownica.py`): widzi katalog
-projektu, profil sesji, katalog roboczy zadania i łańcuch narzędzi `/danaco-nexus/danaco-programs`
+projektu, profil sesji, katalog roboczy zadania i łańcuch narzędzi `$NEXUS_PROGRAMS_DIR`
 do odczytu — i nic poza tym. Kodu Nexusa, pozostałych projektów, katalogu producenta i kluczy
 w tej przestrzeni po prostu nie ma, więc `Read` i `Bash` nie mają skąd ich wziąć. Serwer
 narzędzi MCP potrzebuje kodu i bazy, więc stoi **poza** piaskownicą i rozmawia z CLI przez

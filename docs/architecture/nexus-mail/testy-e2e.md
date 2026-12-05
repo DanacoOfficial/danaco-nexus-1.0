@@ -20,9 +20,9 @@
 | **Odbiorcy** | deweloper · osoba prowadząca kontrolę wydań |
 | **Przeznaczenie** | Opisuje stos testowy, konta testowe i scenariusze end-to-end oraz sposób ich uruchomienia; na tej podstawie kontrola wydań uruchamia i ocenia testy. |
 | **Zakres** | stos na żywych usługach, tworzenie kont, scenariusze webmaila, portalu i asystenta, testy klientów natywnych, pomiary wydajności |
-| **Poza zakresem** | testy jednostkowe i komponentów (opis w README pakietów), testy serwera poczty ([serwer/tests](../serwer/tests/README.md)), drugi składnik, zasady haseł i captcha (testy Nexus Home) |
+| **Poza zakresem** | testy jednostkowe i komponentów (opis w README pakietów), testy serwera poczty ([serwer/tests](../../../tests/nexus-mail-server/README.md)), drugi składnik, zasady haseł i captcha (testy Nexus Home) |
 | **Dokument nadrzędny** | [Spis dokumentacji](README.md) |
-| **Dokumenty powiązane** | [UX Nexus Mail](ux.md) · [Wdrożenie](deployment.md) · [Blokady](blokady.md) · [Scenariusze w repozytorium](../aplikacja/tests/e2e/README.md) |
+| **Dokumenty powiązane** | [UX Nexus Mail](ux.md) · [Wdrożenie](deployment.md) · [Blokady](blokady.md) · [Scenariusze w repozytorium](../../../tests/nexus-mail-client/e2e/README.md) |
 | **Źródła normatywne** | `aplikacja/tests/e2e` (`stack.sh`, `accounts.ts`, `native-account.mjs`, scenariusze), `aplikacja/playwright.config.ts`, `serwer/scripts/e2e-stalwart.mjs`, `aplikacja/apps/desktop/e2e`, `aplikacja/apps/mobile/.maestro`, `aplikacja/vitest.config.ts` (wykluczenia z pomiaru, rozdział 8) |
 | **Zasada nadrzędna** | Scenariusz napisany, ale nieuruchomiony, jest w dokumencie oznaczony jako nieuruchomiony. Gdy opis i kod się różnią, rozstrzyga kod. |
 
@@ -54,14 +54,14 @@ Testy end-to-end uruchamia lokalna kontrola wydań (`infrastruktura/deploy/wydan
 
 ```bash
 cd serwer && scripts/dev-stack.sh up
-cd ../aplikacja && NEXUS_HOME_KOD=<checkout nexus-home> tests/e2e/stack.sh up && pnpm test:e2e
+cd ../../../tests/nexus-mail-client && NEXUS_HOME_KOD=<checkout nexus-home> tests/e2e/stack.sh up && pnpm test:e2e
 node tests/e2e/native-account.mjs    # konto scenariuszy natywnych (rozdział 3), przed rozdziałem 5
 tests/e2e/stack.sh down
 ```
 
 Stos używa wspólnych kontenerów projektu `nexus-mail-postgres` (`127.0.0.1:15432`) i `nexus-mail-valkey` (`127.0.0.1:16379`),
 z których korzystają też testy integracyjne serwera. Na serwerze danaco-nexus cały przebieg (od `dev-stack.sh up` do
-`stack.sh down`) uruchamia się pod blokadą `flock /danaco-nexus/danaco-projects/danaco-nexus-1.0/worktrees/.nexus-mail-dev.lock`.
+`stack.sh down`) uruchamia się pod blokadą `flock <drzewo robocze>`.
 
 Raport HTML: `aplikacja/.run/e2e/report`, ślady nieudanych testów: `.run/e2e/results`.
 

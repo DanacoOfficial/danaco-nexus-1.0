@@ -21,9 +21,9 @@
 | **Odbiorcy** | wydawca przeglądarki · deweloper · zespół Nexusa (odnośniki „Otwórz w Nexus One”) |
 | **Przeznaczenie** | Ustala, że instalator użytkownika i instalator komputera Chromium rejestrują w Windows schemat `nexus://`, dzięki któremu odnośnik z aplikacji Nexus otwiera Nexus One także po instalacji z `NexusOneSetup.exe`. |
 | **Zakres** | łatka `120-windows-install-identity.patch`, wartość `direct_launch_url_scheme`, związek z kluczem w MSI, elementy niesprawdzone |
-| **Poza zakresem** | przyjmowanie adresu przy uruchomieniu — łatki `020` i `045`; opis odnośnika — [Przenikanie aplikacji](../integration/przenikanie-aplikacji.md) |
-| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
-| **Dokumenty powiązane** | [Automatyczne aktualizacje Nexus One na Windows](0050-windows-auto-update.md) · [Instalator MSI instaluje też Nexus One Updater](0076-msi-with-updater.md) · [Przenikanie aplikacji](../integration/przenikanie-aplikacji.md) |
+| **Poza zakresem** | przyjmowanie adresu przy uruchomieniu — łatki `020` i `045`; opis odnośnika — [Przenikanie aplikacji](../../architecture/nexus-one/docs/integration/przenikanie-aplikacji.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
+| **Dokumenty powiązane** | [Automatyczne aktualizacje Nexus One na Windows](0050-windows-auto-update.md) · [Instalator MSI instaluje też Nexus One Updater](0076-msi-with-updater.md) · [Przenikanie aplikacji](../../architecture/nexus-one/docs/integration/przenikanie-aplikacji.md) |
 | **Źródła normatywne** | `przegladarka/patches/120-windows-install-identity.patch` · `przegladarka/windows-msi/nexus-one.wxs` · `chrome/installer/util/shell_util.cc` (Chromium 156.0.8078.25) |
 | **Zasada nadrzędna** | Odnośnik `nexus://` ma działać po każdej instalacji Windows, nie tylko po MSI. |
 

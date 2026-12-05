@@ -3,7 +3,7 @@
 # https://github.com/DanacoOfficial | support@danaco-group.pl
 """Wszystkie programy serwera w rozmowie: spis i uruchamianie w piaskownicy.
 
-Na serwerze stoi ponad 500 programów (``/danaco-nexus/danaco-programs``). Nexus ma do użycia wszystkie,
+Na serwerze stoi ponad 500 programów (katalog ``NEXUS_PROGRAMS_DIR``). Nexus ma do użycia wszystkie,
 nie tylko te z własnym narzędziem, a agent nie dostaje gotowców robiących pracę za model:
 drzewo dziedzin ma w instrukcji serwera narzędzi (``programy_serwera.dziedziny_dla_instrukcji``)
 i sam z programów korzysta tutaj. Domykają to trzy narzędzia:
@@ -57,6 +57,7 @@ from pydantic import Field
 from nexus import pochodzenie, programy_serwera, wizerunek
 from nexus.agent import piaskownica, proxy_sieci
 from nexus.agent.przestrzenie import projekt_konta
+from nexus.host_paths import host_dir
 from nexus.tools.base import (
     OutputFile,
     ToolContext,
@@ -103,11 +104,11 @@ CIEZKIE = (
     "wav2lip",
 )
 #: Środowiska Pythona z ciężkimi modelami: nazwy z katalogu (``python (lektor-chatterbox)``) i ze starego
-#: układu (``/danaco-nexus/danaco-programs/srodowiska/<nazwa>/bin/python``).
+#: układu (``<NEXUS_PROGRAMS_DIR>/srodowiska/<nazwa>/bin/python``).
 SRODOWISKA_CIEZKIE = (
     "awatar-", "lektor-", "glos", "ocena", "3d", "obrazy", "stable-audio", "twarze", "wideo",
 )  # fmt: skip
-#: Te same środowiska w układzie według dziedzin: katalog środowiska pod /danaco-nexus/danaco-programs.
+#: Te same środowiska w układzie według dziedzin: katalog środowiska pod katalogiem programów.
 KATALOGI_CIEZKIE = (
     "video/awatary/", "audio/lektor/", "audio/muzyka/", "audio/konwersja-glosu/", "images/ocena/",
     "3d/python-3d/", "images/python-obrazy/", "images/twarze/", "video/python-wideo/",
@@ -136,12 +137,12 @@ _WZOR_CIEZKICH = re.compile(
     + "|".join(re.escape(nazwa) for nazwa in CIEZKIE_CALE_NAZWY)
     + r")(?![\w.-])|(?:/srodowiska/|python \()(?:"
     + "|".join(re.escape(nazwa) for nazwa in SRODOWISKA_CIEZKIE)
-    + r")|/danaco-nexus/danaco-programs/(?:"
+    + r")|" + re.escape(str(host_dir("NEXUS_PROGRAMS_DIR"))) + r"/(?:"
     + "|".join(re.escape(katalog) for katalog in KATALOGI_CIEZKIE)
     + r")"
 )
 #: Katalogi, z których ``run_program`` przyjmuje program podany pełną ścieżką.
-KATALOGI_PROGRAMOW = ("/danaco-nexus/danaco-programs/", "/usr/bin/", "/usr/local/bin/")
+KATALOGI_PROGRAMOW = (f"{host_dir("NEXUS_PROGRAMS_DIR")}/", "/usr/bin/", "/usr/local/bin/")
 #: Wszystkie kody wyjścia wracają do modelu: wiele programów kończy się kodem różnym od zera
 #: przy samych ostrzeżeniach. Błędem jest dopiero brak wyniku, sygnał albo limit czasu.
 WSZYSTKIE_KODY = tuple(range(256))
@@ -643,7 +644,7 @@ class UruchomInput(ToolInput):
         max_length=200,
         description="Nazwa programu z dziedziny (server_programs), np. lilypond, darktable-cli, openscad, "
         "bash, środowisko Pythona, np. python-dzwiek, albo pełna ścieżka, np. "
-        "/danaco-nexus/danaco-programs/audio/python-dzwiek/srodowisko/bin/python.",
+        "<katalog programów>/audio/python-dzwiek/srodowisko/bin/python.",
     )
     argumenty: list[str] = Field(
         default_factory=list,
@@ -702,11 +703,11 @@ def _program(polecenie: str) -> str:
         raise ToolError(f"{polecenie}: {powod}.")
     if "/" in polecenie:
         # Środowiska Pythona i skrypty programów nie mają własnej nazwy w PATH
-        # (np. /danaco-nexus/danaco-programs/audio/python-dzwiek/srodowisko/bin/python).
+        # (np. <katalog programów>/audio/python-dzwiek/srodowisko/bin/python).
         sciezka = os.path.normpath(polecenie)
         if not sciezka.startswith(KATALOGI_PROGRAMOW):
             raise ToolError(
-                "Program podany ścieżką musi leżeć w /danaco-nexus/danaco-programs albo /usr/bin."
+                f"Program podany ścieżką musi leżeć w {host_dir('NEXUS_PROGRAMS_DIR')} albo /usr/bin."
             )
         if not (os.path.isfile(sciezka) and os.access(sciezka, os.X_OK)):
             raise ToolError(f"Nie ma programu {sciezka} — sprawdź ścieżkę w program_instrukcja.")
@@ -1008,7 +1009,7 @@ def run_program(ctx: ToolContext, args: UruchomInput) -> ToolResult:
     dom.mkdir(parents=True)
     _bez_acl(katalog)
     _bez_acl(dom)
-    # ``rm`` serwera przenosi pliki do kosza /danaco-nexus/danaco-trash, którego w piaskownicy nie ma — tu
+    # ``rm`` serwera przenosi pliki do kosza hosta, którego w piaskownicy nie ma — tu
     # katalog roboczy i tak znika po zadaniu, więc kasowanie ma być zwykłym kasowaniem.
     (dom / ".bin").mkdir()
     (dom / ".bin" / "rm").symlink_to(PRAWDZIWY_RM)

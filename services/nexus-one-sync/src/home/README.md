@@ -1,4 +1,4 @@
-# sync/apps/api/src/home — Integracja z Nexus Home
+# sync/services/nexus-one-sync/src/home — Integracja z Nexus Home
 
 |               |                                                                                                                                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -14,7 +14,7 @@
 ## Cel
 
 Odwzorowanie kont Nexus Home na lokalne konta Nexus One: odczyt dostępu i planu z Home, powiązanie `sub` Home z kontem lokalnym oraz obsługa wylogowania kanałem zwrotnym
-([Konta wyłącznie w Nexus Home](../../../../../docs/adr/0051-accounts-only-in-nexus-home.md), [Odbiornik wylogowania kanałem zwrotnym w Sync](../../../../../docs/adr/0063-backchannel-logout-receiver-in-sync.md)).
+([Konta wyłącznie w Nexus Home](../../../../docs/adr/nexus-one/0051-accounts-only-in-nexus-home.md), [Odbiornik wylogowania kanałem zwrotnym w Sync](../../../../docs/adr/nexus-one/0063-backchannel-logout-receiver-in-sync.md)).
 
 ## Kto korzysta
 
@@ -36,7 +36,7 @@ Katalog nie zawiera plików tymczasowych.
 
 ---
 
-_Koniec dokumentu. sync/apps/api/src/home — Integracja z Nexus Home — Nawigacja, wersja 1.0, 2026-10-12._
+_Koniec dokumentu. sync/services/nexus-one-sync/src/home — Integracja z Nexus Home — Nawigacja, wersja 1.0, 2026-10-12._
 
 ---
 

@@ -1,4 +1,4 @@
-# sync/apps/api/src/oauth — OAuth fasady Gaia
+# sync/services/nexus-one-sync/src/oauth — OAuth fasady Gaia
 
 |               |                                                                                                                                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -14,7 +14,7 @@
 ## Cel
 
 Punkty końcowe, których oczekuje Chromium od Gaia. Token endpoint przyjmuje wyłącznie wymianę tokenu (`token-exchange`, RFC 8693) i odnowienie (`refresh_token`); przeglądarka wymienia token Nexus Home na sesję Sync
-([Konta wyłącznie w Nexus Home](../../../../../docs/adr/0051-accounts-only-in-nexus-home.md), [Logowanie OIDC Nexus w przeglądarce](../../../../../docs/adr/0045-nexus-oidc-in-the-browser.md)).
+([Konta wyłącznie w Nexus Home](../../../../docs/adr/nexus-one/0051-accounts-only-in-nexus-home.md), [Logowanie OIDC Nexus w przeglądarce](../../../../docs/adr/nexus-one/0045-nexus-oidc-in-the-browser.md)).
 
 ## Kto korzysta
 
@@ -35,7 +35,7 @@ Katalog nie zawiera plików tymczasowych.
 
 ---
 
-_Koniec dokumentu. sync/apps/api/src/oauth — OAuth fasady Gaia — Nawigacja, wersja 1.0, 2026-10-12._
+_Koniec dokumentu. sync/services/nexus-one-sync/src/oauth — OAuth fasady Gaia — Nawigacja, wersja 1.0, 2026-10-12._
 
 ---
 

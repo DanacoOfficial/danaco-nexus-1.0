@@ -1,4 +1,4 @@
-# system-projektowy/packages/tokens/tokens — Definicje tokenów
+# system-projektowy/packages/nexus-one-design-system-tokens/tokens — Definicje tokenów
 
 |               |                                                                                                                                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -30,11 +30,11 @@ Budowa tokenów (`scripts/build.mjs`) i projektanci interfejsu.
 
 ## Sprzątanie
 
-Każdy nowy token trafia do wszystkich czterech motywów ([Tokeny](../../../docs/design-system/tokens.md)).
+Każdy nowy token trafia do wszystkich czterech motywów ([Tokeny](../../../docs/architecture/nexus-one/design-system/design-system/tokens.md)).
 
 ---
 
-_Koniec dokumentu. system-projektowy/packages/tokens/tokens — Definicje tokenów — Nawigacja, wersja 1.0, 2026-10-12._
+_Koniec dokumentu. system-projektowy/packages/nexus-one-design-system-tokens/tokens — Definicje tokenów — Nawigacja, wersja 1.0, 2026-10-12._
 
 ---
 

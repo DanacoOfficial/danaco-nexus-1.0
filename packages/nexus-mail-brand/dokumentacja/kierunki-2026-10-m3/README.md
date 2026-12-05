@@ -19,7 +19,7 @@ Ten zestaw zaczyna się od rozbioru geometrii obu znaków rodziny. Rozdział 2 z
 | `repository/nexus-one/docs/adr/0020-logo-danaco-nexus-family.md` | cechy wspólne rodziny „niezmienne we wszystkich kierunkach”; kierunek „Okno” |
 | `repository/nexus-one/docs/adr/0042-start-page-and-toolbar-design.md` | decyzja z 1.10.2026: znak „Satelita” na gradiencie Laguna zastępuje „Okno” |
 | `repository/nexus-one/docs/adr/0053-webui-visual-pattern.md` | potwierdzenie Lagun i Satelity jako obowiązującego wzorca |
-| `packages/brand/reference/danaco-nexus.json`, `reference/nexus-one.json` | współrzędne obu znaków w siatce 84 × 84 (z nich policzono liczby w rozdz. 2) |
+| `packages/nexus-mail-brand/reference/danaco-nexus.json`, `reference/nexus-one.json` | współrzędne obu znaków w siatce 84 × 84 (z nich policzono liczby w rozdz. 2) |
 
 Obowiązującym znakiem Nexus One jest „Satelita” (pierścień z przerwą i punktem w przerwie), a nie „Okno”: ADR-0042 zastąpiła ADR-0020. Rozbiór opiera się na pliku `reference/nexus-one.json`, czyli na Satelicie.
 
@@ -145,9 +145,9 @@ Pomiar dotyczy `znak-jasny.svg` w pierwszej palecie. Nie przygotowano osobnych r
 ## 9. Odtworzenie
 
 ```bash
-python3 packages/brand/dokumentacja/kierunki-2026-10-m3/zrodla/generuj.py
-python3 packages/brand/scripts/build-directions.py packages/brand/dokumentacja/kierunki-2026-10-m3 \
-  --directions packages/brand/dokumentacja/kierunki-2026-10-m3/zrodla --razem \
+python3 packages/nexus-mail-brand/dokumentacja/kierunki-2026-10-m3/zrodla/generuj.py
+python3 packages/nexus-mail-brand/scripts/build-directions.py packages/nexus-mail-brand/dokumentacja/kierunki-2026-10-m3 \
+  --directions packages/nexus-mail-brand/dokumentacja/kierunki-2026-10-m3/zrodla --razem \
   --title "Nexus Mail · cztery pomysły w gramatyce rodziny" --tag "pomysł na znak"
 ```
 

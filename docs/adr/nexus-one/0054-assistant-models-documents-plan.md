@@ -22,8 +22,8 @@
 | **Przeznaczenie** | Ustala, że przeglądarka nie wybiera modelu asystenta, że dokumenty trafiają do Nexusa jako pliki i że plan konta jest odczytywany z uprawnień. |
 | **Zakres** | brak wyboru modelu, przekazywanie dokumentów jako plików, odczyt planu konta |
 | **Poza zakresem** | pozostałe cechy asystenta — [Nexus One jako część pakietu połączonych aplikacji Nexus](0043-connected-nexus-suite.md) |
-| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
-| **Dokumenty powiązane** | [Nexus One jako część pakietu połączonych aplikacji Nexus](0043-connected-nexus-suite.md) · [Wzorzec wizualny stron WebUI](0053-webui-visual-pattern.md) · [Wymagania produktu](../architecture/prd.md) · [Doświadczenie użytkownika](../architecture/ux.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
+| **Dokumenty powiązane** | [Nexus One jako część pakietu połączonych aplikacji Nexus](0043-connected-nexus-suite.md) · [Wzorzec wizualny stron WebUI](0053-webui-visual-pattern.md) · [Wymagania produktu](../../architecture/nexus-one/docs/architecture/prd.md) · [Doświadczenie użytkownika](../../architecture/nexus-one/docs/architecture/ux.md) |
 | **Źródła normatywne** | `przegladarka/browser/ui/webui/nexus_bridge_handler.cc` · `przegladarka/webui/src/entitlements.ts` · `przegladarka/webui/src/pages/assistant/` · API rozmów w repozytorium Nexus (`backend/nexus/api/conversations.py`) |
 | **Zasada nadrzędna** | Wszędzie ten sam Nexus z pełnym kontekstem, a pamięć jest izolowana dla użytkownika: modele wybiera Nexus, a przeglądarka przekazuje tekst, pliki i kontekst strony oraz tożsamość konta, plan czyta z uprawnień. |
 
@@ -49,7 +49,7 @@
 
 | Obszar | Rozstrzygnięcie |
 |---|---|
-| Model | wyboru modelu, kluczy dostawców i trybu lokalnego w przeglądarce nie ma i nie będzie; [Doświadczenie użytkownika](../architecture/ux.md) mówi to wprost |
+| Model | wyboru modelu, kluczy dostawców i trybu lokalnego w przeglądarce nie ma i nie będzie; [Doświadczenie użytkownika](../../architecture/nexus-one/docs/architecture/ux.md) mówi to wprost |
 | Tożsamość i pamięć | każde żądanie do asystenta niesie token konta Nexus Home zalogowanego w przeglądarce (nagłówek `Authorization: Bearer`, odbiorca `assistant`, odnawiany przy 401); przeglądarka nie ma drugiej tożsamości, własnego identyfikatora użytkownika ani własnej pamięci. Rozmowy z przeglądarki trafiają do tej samej historii konta co z aplikacji Nexus (pole `zrodlo` odróżnia tylko miejsce rozpoczęcia), a rozmowy incognito powstają jako rozmowy poza historią i poza wiedzą (kontrakt Nexusa). Pamięć osoby prowadzi Nexus dla `sub` konta |
 | Otwarty PDF | mostek `getActivePageFile` pobiera dokument ponownie z jego adresu http(s) w procesie przeglądarki (z ciasteczkami profilu, limit 64 MB, wyłącznie na prośbę użytkownika w panelu asystenta); asystent wysyła go do plików Nexusa (`/Nexus One/<nazwa>.pdf`) i do rozmowy (`POST /api/cloud/do-rozmowy`) |
 | Pliki z komputera | PDF, dokumenty biurowe, tekst i CSV: spinacz w polu wiadomości; pliki trafiają do plików Nexusa i dołączają do następnej wiadomości, tak jak na nowej karcie |

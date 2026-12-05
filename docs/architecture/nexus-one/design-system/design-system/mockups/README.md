@@ -17,7 +17,7 @@ Obrazy czterech kierunków znaku rozważanych przy wyborze znaku Nexus One (kopi
 
 ## Kto korzysta
 
-Projektanci marki i właściciel przy przeglądzie decyzji o znaku ([Znak Nexus One w rodzinie Danaco Nexus](../../../../docs/adr/0020-logo-danaco-nexus-family.md)).
+Projektanci marki i właściciel przy przeglądzie decyzji o znaku ([Znak Nexus One w rodzinie Danaco Nexus](../../../../../adr/nexus-one/0020-logo-danaco-nexus-family.md)).
 
 ## Wykaz
 

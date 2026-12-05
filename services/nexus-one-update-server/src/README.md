@@ -13,7 +13,7 @@
 
 ## Cel
 
-Kod TypeScript serwera Omaha: uruchomienie, trasy, konfiguracja, podpis CUP, wybór wydania, przyjmowanie raportów i lista zagrożeń ([Serwer aktualizacji Nexus One](../../../docs/adr/0029-update-server.md)).
+Kod TypeScript serwera Omaha: uruchomienie, trasy, konfiguracja, podpis CUP, wybór wydania, przyjmowanie raportów i lista zagrożeń ([Serwer aktualizacji Nexus One](../../../docs/adr/nexus-one/0029-update-server.md)).
 
 ## Kto korzysta
 

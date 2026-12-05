@@ -1,4 +1,4 @@
-# sync/packages/service-kit/test — Testy biblioteki usług
+# sync/packages/nexus-one-service-kit/test — Testy biblioteki usług
 
 |               |                                                                                                                                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -34,7 +34,7 @@ Kontenery testowe znikają po przebiegu.
 
 ---
 
-_Koniec dokumentu. sync/packages/service-kit/test — Testy biblioteki usług — Nawigacja, wersja 1.0, 2026-10-12._
+_Koniec dokumentu. sync/packages/nexus-one-service-kit/test — Testy biblioteki usług — Nawigacja, wersja 1.0, 2026-10-12._
 
 ---
 

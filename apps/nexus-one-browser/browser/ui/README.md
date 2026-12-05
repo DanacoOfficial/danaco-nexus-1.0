@@ -12,7 +12,7 @@
 | **Data** | 2026-10-12 |
 
 ## Cel
-Elementy interfejsu ramy przeglądarki: kolory z tokenów, układ, szyna modułów, panel boczny, strony WebUI z mostem, logowanie, ochrona i okno blokady dostępu ([Interfejs przeglądarki: rama w Views, strony w WebUI](../../../docs/adr/0002-browser-ui-views-and-webui-lit.md)).
+Elementy interfejsu ramy przeglądarki: kolory z tokenów, układ, szyna modułów, panel boczny, strony WebUI z mostem, logowanie, ochrona i okno blokady dostępu ([Interfejs przeglądarki: rama w Views, strony w WebUI](../../../../docs/adr/nexus-one/0002-browser-ui-views-and-webui-lit.md)).
 
 ## Kto korzysta
 Dewelopersi przeglądarki. Testy przeglądarkowe: `nexus_browsertest.cc`, `nexus_interactive_uitest.cc`.

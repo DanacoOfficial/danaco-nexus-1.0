@@ -20,9 +20,9 @@
 | **Odbiorcy** | deweloper · tester · administrator usług |
 | **Przeznaczenie** | Zbiera adresy, punkty i zasady dostępu usług Danaco Nexus i Nexus Home, z którymi Nexus One łączy się na stagingu. |
 | **Zakres** | wystawca OIDC, punkty OAuth, zasoby z tokenem Bearer, usługi Nexus One na stagingu, token dostępu, usunięcie konta, konto bez planu płatnego |
-| **Poza zakresem** | kontrakt punktów — repozytorium Nexus (`dokumentacja/integracje/nexus-one.md`); stos usług — [Stos etapu i wydania](../../infrastruktura/deploy/stos/README.md) |
+| **Poza zakresem** | kontrakt punktów — repozytorium Nexus (`dokumentacja/integracje/nexus-one.md`); stos usług — [Stos etapu i wydania](../../../../../deploy/nexus-one/deploy/stos/README.md) |
 | **Dokument nadrzędny** | [Integracje Nexus One z innymi aplikacjami](README.md) |
-| **Dokumenty powiązane** | [Logowanie przeglądarki kontem Nexus (OIDC)](../adr/0045-nexus-oidc-in-the-browser.md) · [Konta wyłącznie w Nexus Home](../adr/0051-accounts-only-in-nexus-home.md) · [Stos etapu i wydania](../../infrastruktura/deploy/stos/README.md) |
+| **Dokumenty powiązane** | [Logowanie przeglądarki kontem Nexus (OIDC)](../../../../adr/nexus-one/0045-nexus-oidc-in-the-browser.md) · [Konta wyłącznie w Nexus Home](../../../../adr/nexus-one/0051-accounts-only-in-nexus-home.md) · [Stos etapu i wydania](../../../../../deploy/nexus-one/deploy/stos/README.md) |
 | **Źródła normatywne** | kontrakt Nexusa (`dokumentacja/integracje/nexus-one.md`) · `przegladarka/build/args/staging.gni` · `infrastruktura/deploy/stos/przedsionek.env` |
 | **Zasada nadrzędna** | Wystawcą tożsamości jest Nexus Home pod adresem `https://test.danaco-nexus.pl` na stagingu i `https://danaco-nexus.pl` na production. |
 
@@ -37,7 +37,7 @@
 ## 1. Stan z 2026-10-01 z uzupełnieniami do 2026-10-12
 
 Źródłem są wiadomość zespołu Danaco Nexus z 2026-10-01 i kontrakt `dokumentacja/integracje/nexus-one.md` repozytorium Nexusa. Od 2026-10-07 dostawcą
-OIDC pod tymi samymi adresami jest Nexus Home ([Konta wyłącznie w Nexus Home](../adr/0051-accounts-only-in-nexus-home.md)).
+OIDC pod tymi samymi adresami jest Nexus Home ([Konta wyłącznie w Nexus Home](../../../../adr/nexus-one/0051-accounts-only-in-nexus-home.md)).
 
 | Element | Wartość |
 |---|---|
@@ -49,7 +49,7 @@ OIDC pod tymi samymi adresami jest Nexus Home ([Konta wyłącznie w Nexus Home](
 | Pozostałe `/api/*` | wymagają hasła stagingu |
 | Usługi Nexus One na stagingu (od 2026-10-07) | `/nexus-one2/konto/*` na `127.0.0.1:8980`, `/nexus-one2/sync/*` na `8981`, `/nexus-one2/update/*` na `8982` (stos `nexus-one@staging`, bez hasła Basic, bez kompresji; `/wewnetrzne/*` zwraca 404); dawny tor `/nexus-one/*` (porty 8970 i 8971) usunięto, a serwer Caddy zwraca 404 |
 | Token dostępu | `aud` równe `["nexus-api","nexus-one-sync"]`, ważność 15 minut; z `resource=nexus-one-sync` `aud` równe `nexus-one-sync` i `scope` równy `nexus.sync` |
-| Usunięcie konta | Home woła `POST http://127.0.0.1:8981/wewnetrzne/konta/<sub>/usun` z nagłówkiem `X-Nexus-One-Sekret` ([Natychmiastowe usunięcie konta Nexus One](../adr/0070-immediate-account-erasure.md)) |
+| Usunięcie konta | Home woła `POST http://127.0.0.1:8981/wewnetrzne/konta/<sub>/usun` z nagłówkiem `X-Nexus-One-Sekret` ([Natychmiastowe usunięcie konta Nexus One](../../../../adr/nexus-one/0070-immediate-account-erasure.md)) |
 | Konto bez planu płatnego | `nexus_active=false` i odpowiedź 402 `{"kod":"wymagana_usluga_nexus"}` na rozmowach i w plikach |
 | Pliki na stagingu | `/api/cloud/*` zwraca 502 (staging bez podpiętej chmury) |
 

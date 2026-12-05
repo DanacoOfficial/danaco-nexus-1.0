@@ -22,8 +22,8 @@
 | **Zakres** | cel, persony, wymagania przeglądarki, konta, Sync, plików i asystenta, widoki WebUI, wymagania niefunkcjonalne, platformy, poza zakresem wersji 1.0, metryki, pytania otwarte |
 | **Poza zakresem** | stan wykonania wymagań — [Stan weryfikacji](../validation/gates.md); architektura — [Architektura techniczna](technical-architecture.md); wymagania usług Nexusa i Nexus Home — ich repozytoria |
 | **Dokument nadrzędny** | [Dokumentacja Nexus One](../README.md) |
-| **Dokumenty powiązane** | [Architektura techniczna](technical-architecture.md) · [Doświadczenie użytkownika](ux.md) · [Widoki WebUI](strony-webui.md) · [Stan weryfikacji](../validation/gates.md) · [Rejestr decyzji](../../DECISIONS.md) |
-| **Źródła normatywne** | [Rejestr decyzji](../../DECISIONS.md) · decyzje właściciela w planie ukończenia (repozytorium główne) · kod w `przegladarka/`, `sync/`, `infrastruktura/` |
+| **Dokumenty powiązane** | [Architektura techniczna](technical-architecture.md) · [Doświadczenie użytkownika](ux.md) · [Widoki WebUI](strony-webui.md) · [Stan weryfikacji](../validation/gates.md) · [Rejestr decyzji](../../../../adr/nexus-one/decisions.md) |
+| **Źródła normatywne** | [Rejestr decyzji](../../../../adr/nexus-one/decisions.md) · decyzje właściciela w planie ukończenia (repozytorium główne) · kod w `przegladarka/`, `sync/`, `infrastruktura/` |
 | **Zasada nadrzędna** | Wymagania nie są zmieniane bez właściciela; stan wykonania opisuje [Stan weryfikacji](../validation/gates.md), a nie ten dokument. |
 
 ---
@@ -57,12 +57,12 @@ Zmiany od pierwotnej wersji wymagań, wynikające z decyzji właściciela:
 
 | Zmiana | Skutek | Opis decyzji |
 |---|---|---|
-| Nexus One należy do pakietu Danaco Nexus | konto, asystent i pliki to usługi Nexusa i Nexus Home; tryb lokalny asystenta zastąpiły rozmowy incognito | [Nexus One jako część pakietu połączonych aplikacji Nexus](../adr/0043-connected-nexus-suite.md) |
-| Konta wyłącznie w Nexus Home | rejestracja zawsze w Home i tworzy konto z adresem `@nexus.mail.pl` (konto, skrzynka e-mail i konto przeglądarki); plany i płatności tylko w Home | [Konta wyłącznie w Nexus Home](../adr/0051-accounts-only-in-nexus-home.md), [Konto przeglądarki to konto Nexus Home](../adr/0072-browser-account-is-the-home-account.md) |
-| Usunięcie konta | konto i wszystkie dane (także dziennik audytowy) znikają natychmiast; brak opłaty: dane 30 dni, potem usunięte, a konto zostaje na planie bezpłatnym | [Natychmiastowe usunięcie konta Nexus One](../adr/0070-immediate-account-erasure.md), [Brak opłaty subskrypcji a dane Sync](../adr/0071-lapse-of-payment-and-sync-data.md) |
-| Profile służbowe i rodzinne | zasady z konta Nexus jako zasady Chromium | [Zasady profilu z konta Nexus jako zasady Chromium](../adr/0048-nexus-profile-policies.md), [Rodziny i organizacje w Nexusie, zasady jako zasady Chromium](../adr/0059-families-and-organisations-in-nexus.md) |
-| Kontrola czasu dziecka | okno godzin dostępu w filtrze nawigacji | [Kontrola czasu u dziecka](../adr/0060-child-screen-time-control.md) |
-| Platformy | Windows, Linux, macOS i Android; Linux jako `.deb` i `.rpm` z repozytoriów, bez AppImage | [Decyzje właściciela z 30.09.2026](../adr/0040-owner-decisions-2026-09-30.md), [Brak formatu AppImage](../adr/0052-no-appimage.md) |
+| Nexus One należy do pakietu Danaco Nexus | konto, asystent i pliki to usługi Nexusa i Nexus Home; tryb lokalny asystenta zastąpiły rozmowy incognito | [Nexus One jako część pakietu połączonych aplikacji Nexus](../../../../adr/nexus-one/0043-connected-nexus-suite.md) |
+| Konta wyłącznie w Nexus Home | rejestracja zawsze w Home i tworzy konto z adresem `@nexus.mail.pl` (konto, skrzynka e-mail i konto przeglądarki); plany i płatności tylko w Home | [Konta wyłącznie w Nexus Home](../../../../adr/nexus-one/0051-accounts-only-in-nexus-home.md), [Konto przeglądarki to konto Nexus Home](../../../../adr/nexus-one/0072-browser-account-is-the-home-account.md) |
+| Usunięcie konta | konto i wszystkie dane (także dziennik audytowy) znikają natychmiast; brak opłaty: dane 30 dni, potem usunięte, a konto zostaje na planie bezpłatnym | [Natychmiastowe usunięcie konta Nexus One](../../../../adr/nexus-one/0070-immediate-account-erasure.md), [Brak opłaty subskrypcji a dane Sync](../../../../adr/nexus-one/0071-lapse-of-payment-and-sync-data.md) |
+| Profile służbowe i rodzinne | zasady z konta Nexus jako zasady Chromium | [Zasady profilu z konta Nexus jako zasady Chromium](../../../../adr/nexus-one/0048-nexus-profile-policies.md), [Rodziny i organizacje w Nexusie, zasady jako zasady Chromium](../../../../adr/nexus-one/0059-families-and-organisations-in-nexus.md) |
+| Kontrola czasu dziecka | okno godzin dostępu w filtrze nawigacji | [Kontrola czasu u dziecka](../../../../adr/nexus-one/0060-child-screen-time-control.md) |
+| Platformy | Windows, Linux, macOS i Android; Linux jako `.deb` i `.rpm` z repozytoriów, bez AppImage | [Decyzje właściciela z 30.09.2026](../../../../adr/nexus-one/0040-owner-decisions-2026-09-30.md), [Brak formatu AppImage](../../../../adr/nexus-one/0052-no-appimage.md) |
 | Silnik | Chromium 157 | [Raport konfliktów Chromium 157.0.8103.78](../wydania/chromium-157.0.8103.78-konflikty.md) |
 
 ---
@@ -93,10 +93,10 @@ Zmiany od pierwotnej wersji wymagań, wynikające z decyzji właściciela:
 | Menedżer haseł z synchronizacją end-to-end i kluczami dostępu | hasło zapisane na urządzeniu A jest dostępne na B; serwer ma tylko szyfrogram |
 | Automatyczne aktualizacje (Windows: aktualizator, Linux: repozytoria apt i dnf), kanały stabilny, beta i dev, aktualizacje różnicowe, wycofanie | aktualizator pobiera i instaluje wersję wskazaną przez serwer |
 | Strony WebUI: 17 widoków ([Widoki WebUI](strony-webui.md)) | opisane w [Widoki WebUI](strony-webui.md) |
-| Brak kluczy i usług Google poza sklepem z rozszerzeniami i listą unieważnionych certyfikatów | test sieciowy przy starcie bez żądań do `*.googleapis.com` poza jawnymi wyjątkami ([Brak kluczy Google API i usług Google](../adr/0010-no-google-services.md)) |
+| Brak kluczy i usług Google poza sklepem z rozszerzeniami i listą unieważnionych certyfikatów | test sieciowy przy starcie bez żądań do `*.googleapis.com` poza jawnymi wyjątkami ([Brak kluczy Google API i usług Google](../../../../adr/nexus-one/0010-no-google-services.md)) |
 | Motywy: jasny, ciemny, AMOLED, Północ | przełączenie w ustawieniach zmienia ramę i strony WebUI |
-| Ochrona przed niebezpiecznymi stronami z otwartych list zagrożeń; Google Safe Browsing jako wybór użytkownika po dostarczeniu klucza | blokada hosta z listy stroną ostrzeżenia ([Ochrona przed niebezpiecznymi stronami z otwartych list zagrożeń](../adr/0044-protection-open-threat-lists.md)) |
-| Godziny dostępu dziecka: poza oknem ustawionym przez rodzica nawigacje są anulowane, a strona blokady podaje godzinę otwarcia | test przeglądarkowy filtra z podstawionym zegarem ([Kontrola czasu u dziecka](../adr/0060-child-screen-time-control.md)) |
+| Ochrona przed niebezpiecznymi stronami z otwartych list zagrożeń; Google Safe Browsing jako wybór użytkownika po dostarczeniu klucza | blokada hosta z listy stroną ostrzeżenia ([Ochrona przed niebezpiecznymi stronami z otwartych list zagrożeń](../../../../adr/nexus-one/0044-protection-open-threat-lists.md)) |
+| Godziny dostępu dziecka: poza oknem ustawionym przez rodzica nawigacje są anulowane, a strona blokady podaje godzinę otwarcia | test przeglądarkowy filtra z podstawionym zegarem ([Kontrola czasu u dziecka](../../../../adr/nexus-one/0060-child-screen-time-control.md)) |
 
 ### 3.2 Konto
 
@@ -128,18 +128,18 @@ Pliki przechowuje API Nexusa; przeglądarka jest jego klientem.
 |---|---|
 | Panel plików: przeglądanie, wysyłanie, edycja plików tekstowych, wersje, kosz, ulubione, udostępnianie linkiem z prawem edycji, hasłem i datą wygaśnięcia | testy WebUI i test dymny na stagingu |
 | Zapis pobrań do plików Nexusa | „Zapisz w Cloud” dla ostatnich pobrań, limit 64 MB na plik przez mostek |
-| Kopia profilu: eksport szyfrowany hasłem użytkownika (PBKDF2-HMAC-SHA256 i AES-256-GCM, hasło co najmniej 12 znaków) i import z przywracaniem ustawień, interfejs w ustawieniach Nexus | plik `nexus-one-backup-<data>.json` w wersji 2; testy `profile-backup.test.ts` i `backup-section.test.ts` ([Kopia profilu: stan i warianty](../adr/0055-profile-backup-options.md)) |
+| Kopia profilu: eksport szyfrowany hasłem użytkownika (PBKDF2-HMAC-SHA256 i AES-256-GCM, hasło co najmniej 12 znaków) i import z przywracaniem ustawień, interfejs w ustawieniach Nexus | plik `nexus-one-backup-<data>.json` w wersji 2; testy `profile-backup.test.ts` i `backup-section.test.ts` ([Kopia profilu: stan i warianty](../../../../adr/nexus-one/0055-profile-backup-options.md)) |
 
 ### 3.5 Asystent
 
-Asystent to rozmowy Nexusa ([Asystent w przeglądarce](../adr/0054-assistant-models-documents-plan.md)).
+Asystent to rozmowy Nexusa ([Asystent w przeglądarce](../../../../adr/nexus-one/0054-assistant-models-documents-plan.md)).
 
 | Wymaganie | Kryterium akceptacji |
 |---|---|
 | Czat ze strumieniowaniem (SSE), Markdown, historia wspólna z aplikacją Nexus | rozmowa widoczna w obu aplikacjach |
 | Podsumowanie bieżącej strony i otwartych kart, analiza PDF i dokumentów jako pliki, notatki do Kolekcji | akcje w panelu asystenta |
 | Treść strony wysyłana tylko na jawne żądanie użytkownika; rozmowy incognito nie zapisują się w historii Nexusa | okno incognito zawsze używa rozmowy incognito |
-| Asystent działa wyłącznie przez asystenta Nexusa: wybór modelu, klucze dostawców i tryb lokalny nie istnieją w przeglądarce; wszędzie ten sam Nexus z pełnym kontekstem, a pamięć osoby jest izolowana dla jej konta | każde żądanie z tokenem konta Nexus Home, brak własnej tożsamości i pamięci w przeglądarce ([Asystent w przeglądarce](../adr/0054-assistant-models-documents-plan.md)) |
+| Asystent działa wyłącznie przez asystenta Nexusa: wybór modelu, klucze dostawców i tryb lokalny nie istnieją w przeglądarce; wszędzie ten sam Nexus z pełnym kontekstem, a pamięć osoby jest izolowana dla jej konta | każde żądanie z tokenem konta Nexus Home, brak własnej tożsamości i pamięci w przeglądarce ([Asystent w przeglądarce](../../../../adr/nexus-one/0054-assistant-models-documents-plan.md)) |
 
 ### 3.6 Widoki WebUI
 
@@ -152,20 +152,20 @@ Chromium z motywem (pobrania, hasła, zakładki, rozszerzenia, historia), które
 
 | Obszar | Wymaganie | Pomiar |
 |---|---|---|
-| Wydajność | zimny start poniżej 2 s; nowa karta poniżej 300 ms; pamięć niższa niż w Edge w scenariuszu referencyjnym | [Wydajność](../../przegladarka/docs/performance.md) |
+| Wydajność | zimny start poniżej 2 s; nowa karta poniżej 300 ms; pamięć niższa niż w Edge w scenariuszu referencyjnym | [Wydajność](../../../../../apps/nexus-one-browser/docs/performance.md) |
 | Dostępność | WCAG 2.2 AA we wszystkich widokach i motywach | axe bez naruszeń poważnych i krytycznych; test kontrastu tokenów |
 | Bezpieczeństwo | OWASP ASVS 5.0 poziom 2; zero ustaleń wysokich i krytycznych w skanach | [OWASP ASVS 5.0 poziom 2](../security/asvs-l2.md) |
-| Prywatność | RODO: minimalizacja, eksport (w Nexus Home) i usunięcie; brak telemetrii domyślnie | [Brak kluczy Google API i usług Google](../adr/0010-no-google-services.md) |
+| Prywatność | RODO: minimalizacja, eksport (w Nexus Home) i usunięcie; brak telemetrii domyślnie | [Brak kluczy Google API i usług Google](../../../../adr/nexus-one/0010-no-google-services.md) |
 | Dostępność usług | dostępność 99,9% miesięcznie dla fasady konta i Sync | sondy platformy i alarmy |
 | Lokalizacja | polski i angielski (GRIT w przeglądarce) | testy interfejsu |
-| Platformy | pierwsze wydanie: Windows x64 (instalator, MSI, aktualizator) i Android; później: Linux x64 i arm64 (`.deb` i `.rpm` z repozytoriów, `.tar.xz`), Windows ARM64, macOS x64 i arm64 ([Platformy i formaty pierwszego wydania](../adr/0057-first-release-platforms.md)) | [Stan weryfikacji](../validation/gates.md) |
+| Platformy | pierwsze wydanie: Windows x64 (instalator, MSI, aktualizator) i Android; później: Linux x64 i arm64 (`.deb` i `.rpm` z repozytoriów, `.tar.xz`), Windows ARM64, macOS x64 i arm64 ([Platformy i formaty pierwszego wydania](../../../../adr/nexus-one/0057-first-release-platforms.md)) | [Stan weryfikacji](../validation/gates.md) |
 
 ---
 
 ## 5. Zakres wersji 1.0 i poza nim
 
 W zakresie: wszystko z rozdziałów „Wymagania funkcjonalne” i „Wymagania niefunkcjonalne”. Poza zakresem wersji 1.0: iOS, własne listy Safe Browsing, własna wyszukiwarka, powiadomienia push (wymagają FCM), DRM do czasu uzyskania licencji
-([Widevine i kodeki własnościowe wyłączone domyślnie](../adr/0014-proprietary-codecs-widevine.md)), dzienny limit czasu dziecka. Poza pierwszym wydaniem (ale w zakresie wersji 1.0): Linux, Windows ARM64 i macOS.
+([Widevine i kodeki własnościowe wyłączone domyślnie](../../../../adr/nexus-one/0014-proprietary-codecs-widevine.md)), dzienny limit czasu dziecka. Poza pierwszym wydaniem (ale w zakresie wersji 1.0): Linux, Windows ARM64 i macOS.
 
 ---
 
@@ -174,7 +174,7 @@ W zakresie: wszystko z rozdziałów „Wymagania funkcjonalne” i „Wymagania 
 | Metryka | Cel po 6 miesiącach |
 |---|---|
 | Odsetek sesji bez awarii | co najmniej 99,5% |
-| Czas od wydania stabilnego Chromium do wydania Nexus | najwyżej 7 dni; poprawki bezpieczeństwa najwyżej 48 godzin ([Procedura przejścia na nową wersję Chromium](../adr/0058-chromium-update-procedure.md)) |
+| Czas od wydania stabilnego Chromium do wydania Nexus | najwyżej 7 dni; poprawki bezpieczeństwa najwyżej 48 godzin ([Procedura przejścia na nową wersję Chromium](../../../../adr/nexus-one/0058-chromium-update-procedure.md)) |
 
 ---
 
@@ -182,9 +182,9 @@ W zakresie: wszystko z rozdziałów „Wymagania funkcjonalne” i „Wymagania 
 
 | Wymaganie | Zakres |
 |---|---|
-| Pole `access_windows` w odpowiedzi `zasady-profilu` dla dziecka i edytor godzin w panelu rodzica | Nexus i Nexus Home ([Kontrola czasu u dziecka](../adr/0060-child-screen-time-control.md)) |
-| Nadawca back-channel logout dla klientów Nexus One | Nexus Home ([Odbiorca wylogowania jednokrotnego w Sync](../adr/0063-backchannel-logout-receiver-in-sync.md)) |
-| Strona pobierania bez AppImage | Nexus Home ([Brak formatu AppImage](../adr/0052-no-appimage.md)) |
+| Pole `access_windows` w odpowiedzi `zasady-profilu` dla dziecka i edytor godzin w panelu rodzica | Nexus i Nexus Home ([Kontrola czasu u dziecka](../../../../adr/nexus-one/0060-child-screen-time-control.md)) |
+| Nadawca back-channel logout dla klientów Nexus One | Nexus Home ([Odbiorca wylogowania jednokrotnego w Sync](../../../../adr/nexus-one/0063-backchannel-logout-receiver-in-sync.md)) |
+| Strona pobierania bez AppImage | Nexus Home ([Brak formatu AppImage](../../../../adr/nexus-one/0052-no-appimage.md)) |
 | Poprawka service workera przy `/oauth/` | Nexus ([Service worker aplikacji Nexus](../integration/nexus-service-worker-oauth.md)) |
 
 ---
@@ -200,9 +200,9 @@ Rozstrzygnięte przez właściciela 12.10.2026:
 | Pytanie | Rozstrzygnięcie |
 |---|---|
 | Strony Chromium jako widoki | strony Chromium z motywem (pobrania, hasła, zakładki, rozszerzenia, historia) wystarczają jako widoki; własnych odpowiedników nie będzie ([Widoki WebUI](strony-webui.md)) |
-| Wybór modelu asystenta | asystent wyłącznie przez asystenta Nexusa, bez wyboru modelu, kluczy dostawców i trybu lokalnego; wszędzie ten sam Nexus z pełnym kontekstem, pamięć izolowana dla użytkownika ([Asystent w przeglądarce](../adr/0054-assistant-models-documents-plan.md)) |
-| Kopia profilu | eksport szyfrowany hasłem użytkownika i import z przywracaniem ustawień ([Kopia profilu: stan i warianty](../adr/0055-profile-backup-options.md)) |
-| Platformy pierwszego wydania | Windows x64 i Android; Linux, ARM64 i macOS później ([Platformy i formaty pierwszego wydania](../adr/0057-first-release-platforms.md)) |
+| Wybór modelu asystenta | asystent wyłącznie przez asystenta Nexusa, bez wyboru modelu, kluczy dostawców i trybu lokalnego; wszędzie ten sam Nexus z pełnym kontekstem, pamięć izolowana dla użytkownika ([Asystent w przeglądarce](../../../../adr/nexus-one/0054-assistant-models-documents-plan.md)) |
+| Kopia profilu | eksport szyfrowany hasłem użytkownika i import z przywracaniem ustawień ([Kopia profilu: stan i warianty](../../../../adr/nexus-one/0055-profile-backup-options.md)) |
+| Platformy pierwszego wydania | Windows x64 i Android; Linux, ARM64 i macOS później ([Platformy i formaty pierwszego wydania](../../../../adr/nexus-one/0057-first-release-platforms.md)) |
 
 ---
 

@@ -149,7 +149,7 @@ if [ "$variant" = production ]; then
   # The key of the host mail server's administrator is made by deploy/poczta/zastosuj.sh in recovery mode.
   say "later: $secrets_dir/stalwart/stalwart_api_key (nexus/deploy/poczta/zastosuj.sh --recovery)"
   # The signing key of webhooks is shared between the control plane and the mail server's environment file.
-  mail_env=/etc/danaco/secrets/danaco-mail/stalwart.env
+  mail_env=${NEXUS_MAIL_SECRETS_DIR:?ustaw NEXUS_MAIL_SECRETS_DIR}/stalwart.env
   if grep -qs '^NEXUS_WEBHOOK_KEY=' "$mail_env"; then
     say "present: NEXUS_WEBHOOK_KEY in danaco-mail/stalwart.env"
   elif [ "$check" -eq 1 ] || [ ! -s "$secrets_dir/webhook_secret" ]; then

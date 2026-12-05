@@ -3,11 +3,11 @@
 # https://github.com/DanacoOfficial | support@danaco-group.pl
 # shellcheck shell=bash disable=SC2153,SC2034
 # Release hooks of Nexus Mail (webmail, settings, admin portal, control plane, admin API) for the shared
-# release scripts of the main repository (repozytorium/wydania, configuration wydania/nexus-mail.conf, hook
+# release scripts of the main repository (repozytorium/wydania, configuration deploy/server-release/nexus-mail.conf, hook
 # contract in wydania/README.md). Release layout and stage installation: infrastruktura/deploy/stos/README.md.
 #
-# The file only defines functions: zbuduj.sh loads it from the build tree, wypchnij.sh, cofnij.sh, dym.sh
-# and sprzataj.sh from the release they act on. Variables and functions of the shared scripts:
+# The file only defines functions: build.sh loads it from the build tree, promote.sh, rollback.sh, smoke-test.sh
+# and prune.sh from the release they act on. Variables and functions of the shared scripts:
 # KORZEN_KODU, KATALOG_APLIKACJI, WERSJE, BIEZACA, PRZEDSIONEK, ZNACZNIK, DOCELOWY, DZIENNIK, BEZ_KONTROLI,
 # SPRZATANIE, TYMCZASOWE, ETAP, DZIENNIK_PROMOCJI, powiedz, mow.
 #
@@ -61,7 +61,7 @@ zbuduj_aplikacji() {
   if [ "$BEZ_KONTROLI" = --bez-kontroli ]; then return 0; fi
   local skladnik
   # The @swc/core addon (vitest of the NestJS workspaces) unpacks itself into a cache whose parents
-  # nobody else may write to; /danaco-nexus/danaco-cache is group-writable, so the cache goes to the runtime directory.
+  # nobody else may write to; $NEXUS_HOST_CACHE_DIR is group-writable, so the cache goes to the runtime directory.
   export SWC_NATIVE_BINDING_CACHE="${SWC_NATIVE_BINDING_CACHE:-${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/swc-native}"
   for skladnik in "${NEXUS_MAIL_SKLADNIKI[@]}"; do
     powiedz "--- $skladnik: zależności (pnpm install --frozen-lockfile) ---"
@@ -118,7 +118,7 @@ skan_zrodel_aplikacji() {
   done
   powiedz "--- konfiguracja wdrożenia i zależności (trivy fs) ---"
   trivy fs -q --scanners vuln,misconfig,secret --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 \
-    --ignorefile "$ustawienia/.trivyignore" --skip-dirs '**/node_modules' --skip-dirs aplikacja/apps/desktop/src-tauri \
+    --ignorefile "$ustawienia/.trivyignore" --skip-dirs '**/node_modules' --skip-dirs aplikacja/apps/nexus-mail-desktop/src-tauri \
     . >>"$DZIENNIK" 2>&1
 }
 
@@ -332,7 +332,7 @@ dym_aplikacji() {
   [ "$bledy" -eq 0 ]
 }
 
-# After sprzataj.sh removed release $1: its image tags go too (an image shared with another tag stays).
+# After prune.sh removed release $1: its image tags go too (an image shared with another tag stays).
 po_usunieciu_wersji_aplikacji() {
   local obraz tagi=()
   for obraz in "${NEXUS_MAIL_OBRAZY[@]}"; do

@@ -20,7 +20,7 @@
 | **Odbiorcy** | deweloper · projektant |
 | **Przeznaczenie** | Opisuje zasady interfejsu i kluczowe ścieżki użytkownika w webmailu, aplikacji desktopowej i aplikacji mobilnej; na tej podstawie powstają i są sprawdzane ekrany oraz scenariusze testów. |
 | **Zakres** | zasady UX, rejestracja i konto, ścieżki użytkownika, układ webmaila, ustawienia, skróty klawiszowe, stany i komunikaty, dostępność |
-| **Poza zakresem** | tokeny i komponenty wizualne ([design-system](../aplikacja/packages/design-system/)), decyzje o znaku ([ADR-0089](adr/0089-znak-nexus-mail-wybor.md)), ekrany Account Center i portalu administratora poza ścieżkami z rozdziału „Kluczowe ścieżki” |
+| **Poza zakresem** | tokeny i komponenty wizualne ([design-system](../../../packages/nexus-mail-design-system/)), decyzje o znaku ([ADR-0089](adr/0089-znak-nexus-mail-wybor.md)), ekrany Account Center i portalu administratora poza ścieżkami z rozdziału „Kluczowe ścieżki” |
 | **Dokument nadrzędny** | [Wymagania produktu](prd.md) |
 | **Dokumenty powiązane** | [Testy end-to-end](testy-e2e.md) · [Rejestr decyzji architektonicznych](adr/README.md) |
 | **Źródła normatywne** | kod w `aplikacja/apps/web`, `aplikacja/apps/desktop`, `aplikacja/apps/mobile` i `aplikacja/packages/client-core`; decyzje właściciela o asystencie Nexus, planach w Nexus Home, koncie zaczynającym się w Home, rejestracji z aplikacji, poczcie bez limitów, znaku Nexus Mail i szyfrowaniu na życzenie |

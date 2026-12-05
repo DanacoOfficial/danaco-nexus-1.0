@@ -22,8 +22,8 @@
 | **Przeznaczenie** | Opisuje stan kopii zapasowej profilu przeglądarki, rozważane warianty i przyjęte rozstrzygnięcie: kopia szyfrowana hasłem użytkownika z przywracaniem. |
 | **Zakres** | stan sprzed decyzji, warianty (przywracanie, rezygnacja, szyfrowanie), decyzja właściciela, realizacja i ograniczenia |
 | **Poza zakresem** | sam zapis kopii — [Zapis pobranych plików do Nexus Cloud](0032-save-downloads-to-cloud.md) |
-| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
-| **Dokumenty powiązane** | [Zapis pobranych plików do Nexus Cloud](0032-save-downloads-to-cloud.md) · [Synchronizacja kolekcji przez typ PREFERENCES](0027-collections-sync-via-preferences.md) · [Wymagania produktu](../architecture/prd.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
+| **Dokumenty powiązane** | [Zapis pobranych plików do Nexus Cloud](0032-save-downloads-to-cloud.md) · [Synchronizacja kolekcji przez typ PREFERENCES](0027-collections-sync-via-preferences.md) · [Wymagania produktu](../../architecture/nexus-one/docs/architecture/prd.md) |
 | **Źródła normatywne** | `przegladarka/webui/src/profile-backup.ts` · `przegladarka/webui/src/pages/settings/backup-section.ts` · `przegladarka/browser/ui/webui/nexus_bridge_handler.cc` (`importWorkspace`) |
 | **Zasada nadrzędna** | Kopia profilu jest plikiem szyfrowanym hasłem użytkownika, które nie opuszcza strony i którego Nexus nie odzyska; przywracanie dopisuje brakujące dane i niczego nie kasuje. |
 
@@ -39,7 +39,7 @@
 ## 1. Kontekst
 
 Wymagania produktu obejmują kopie zapasowe danych profilu przeglądarki „szyfrowane kluczem klienta” i integrację kopii z panelem
-plików ([Wymagania produktu](../architecture/prd.md)). Przed decyzją ([Zapis pobranych plików do Nexus Cloud](0032-save-downloads-to-cloud.md))
+plików ([Wymagania produktu](../../architecture/nexus-one/docs/architecture/prd.md)). Przed decyzją ([Zapis pobranych plików do Nexus Cloud](0032-save-downloads-to-cloud.md))
 przycisk „Kopia zapasowa profilu” w panelu plików zapisywał jeden plik `nexus-one-backup-<data>.json`
 (`format: nexus-one-profile-backup`, `version: 1`) z kolekcjami, przestrzeniami roboczymi, odmianą motywu i rodzajem profilu.
 Plik był jawnym tekstem w plikach konta (magazyn szyfruje kluczem serwera) i nie miał funkcji przywracania. Zakładki, hasła, karty

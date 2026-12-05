@@ -92,7 +92,7 @@ describe("awaria serwera", () => {
   });
 
   it("kod 500 nie pokazuje treści wyjątku z serwera", async () => {
-    odpowiedz(500, { detail: "Traceback: KeyError 'x' in /danaco-nexus/danaco-projects/danaco-nexus-1.0/app.py" });
+    odpowiedz(500, { detail: "Traceback: KeyError 'x' in /opt/test-project/app.py" });
     const blad = await call("GET", "/api/x").catch((wyjatek: unknown) => wyjatek);
     expect((blad as Error).message).toBe(SERWER_NIE_ODPOWIADA);
   });

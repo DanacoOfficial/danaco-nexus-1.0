@@ -22,8 +22,8 @@
 | **Przeznaczenie** | Rozstrzyga, że pierwsze wydanie nie zawiera formatu AppImage, i wskazuje formaty pakietów Linuksa. |
 | **Zakres** | powody braku AppImage, formaty pakietów Linuksa, skutki dla dokumentów i strony pobierania |
 | **Poza zakresem** | pakowanie dla innych platform — [Platformy i formaty pierwszego wydania](0057-first-release-platforms.md) |
-| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
-| **Dokumenty powiązane** | [Domknięcie luk z decyzji właściciela](0047-closing-owner-gaps.md) · [Platformy i formaty pierwszego wydania](0057-first-release-platforms.md) · [Wymagania produktu](../architecture/prd.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
+| **Dokumenty powiązane** | [Domknięcie luk z decyzji właściciela](0047-closing-owner-gaps.md) · [Platformy i formaty pierwszego wydania](0057-first-release-platforms.md) · [Wymagania produktu](../../architecture/nexus-one/docs/architecture/prd.md) |
 | **Źródła normatywne** | `przegladarka/scripts/package.sh` · `infrastruktura/deploy/publish-packages.sh` · `przegladarka/build/linux/` |
 | **Zasada nadrzędna** | Format Linuksa to `.deb` i `.rpm` z podpisanych repozytoriów apt i dnf; archiwum `.tar.xz` służy innym dystrybucjom. |
 
@@ -62,8 +62,8 @@ Użytkownik dystrybucji innej niż Debian, Ubuntu, Fedora, RHEL i openSUSE korzy
 
 ## 3. Konsekwencje
 
-- Wymaganie AppImage z wymagań produktu jest wykreślone ([Wymagania produktu](../architecture/prd.md)); `gates.md`
-  ([Stan weryfikacji](../validation/gates.md)) i rejestr decyzji nie wymieniają AppImage jako wymagania.
+- Wymaganie AppImage z wymagań produktu jest wykreślone ([Wymagania produktu](../../architecture/nexus-one/docs/architecture/prd.md)); `gates.md`
+  ([Stan weryfikacji](../../architecture/nexus-one/docs/validation/gates.md)) i rejestr decyzji nie wymieniają AppImage jako wymagania.
 - Strona pobierania w Nexus Home (zakres prac Nexus Home) nie oferuje AppImage.
 - Powrót do tematu wymaga nowej decyzji właściciela.
 

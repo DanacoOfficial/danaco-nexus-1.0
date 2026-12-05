@@ -6,15 +6,15 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const brand = resolve(here, '../../../packages/brand');
+const brand = resolve(here, '../../../packages/nexus-mail-brand');
 
 export function brandDist() {
   const direction = readFileSync(join(brand, 'directions/aktywny.txt'), 'utf8').trim();
   const definition = JSON.parse(readFileSync(join(brand, 'directions', `${direction}.json`), 'utf8'));
-  // Only a direction approved by the owner may be built into the app (see packages/brand/scripts/mark.py).
+  // Only a direction approved by the owner may be built into the app (see packages/nexus-mail-brand/scripts/mark.py).
   if (definition.status !== 'zatwierdzony')
     throw new Error(
-      `The brand direction "${direction}" has the status "${definition.status ?? 'none'}" and cannot be used in the app; set the approved direction in packages/brand/directions/aktywny.txt.`,
+      `The brand direction "${direction}" has the status "${definition.status ?? 'none'}" and cannot be used in the app; set the approved direction in packages/nexus-mail-brand/directions/aktywny.txt.`,
     );
   const kept = join(brand, 'zasoby', direction);
   if (existsSync(join(kept, 'index.json'))) return { direction, dist: kept };

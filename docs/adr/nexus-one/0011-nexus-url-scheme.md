@@ -22,7 +22,7 @@
 | **Przeznaczenie** | Ustala, że strony wewnętrzne pozostają pod schematem `chrome://`, a użytkownik widzi i wpisuje `nexus://`. |
 | **Zakres** | wybór aliasu zamiast zmiany stałej schematu, miejsca przepisywania adresów, lista hostów stron Nexus |
 | **Poza zakresem** | technologia stron — [Interfejs przeglądarki: rama w Views, strony w WebUI](0002-browser-ui-views-and-webui-lit.md) |
-| **Dokument nadrzędny** | [Rejestr decyzji](../../DECISIONS.md) |
+| **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
 | **Dokumenty powiązane** | [Interfejs przeglądarki: rama w Views, strony w WebUI](0002-browser-ui-views-and-webui-lit.md) · [Budowa stron WebUI i panel boczny](0026-webui-build-and-side-panel.md) |
 | **Źródła normatywne** | `przegladarka/patches/020-url-scheme.patch` · `przegladarka/browser/ui/webui/nexus_panel_ui.h` · `przegladarka/browser/url_scheme_unittest.cc` |
 | **Zasada nadrzędna** | Semantyka bezpieczeństwa stron wewnętrznych nie zmienia się; `nexus://` jest wyłącznie postacią wyświetlaną i wpisywaną. |
