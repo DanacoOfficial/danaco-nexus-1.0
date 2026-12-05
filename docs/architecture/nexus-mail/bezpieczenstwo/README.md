@@ -60,12 +60,12 @@ wymaga nowego skanu przed uznaniem tabeli skanów za aktualną.
 
 | Narzędzie | Zakres | Wynik | Raport |
 |---|---|---|---|
-| Semgrep | kod wszystkich repozytoriów | poprawione: pełny znacznik AES-GCM w usłudze kont (usuniętej, [ADR-0031](../../../adr/nexus-mail/0031-konta-nexus-home.md)) i BFF | [semgrep](skany/semgrep.md) |
-| CodeQL | `javascript-security-extended`, 6 repozytoriów | poprawione: DNS rebinding w proxy obrazów, 5 przypadków ReDoS; reszta fałszywie dodatnia | [codeql](skany/codeql.md) |
-| Trivy | 9 obrazów kontenerów | 0 High i Critical po usunięciu npm i podniesieniu OpenSSL | [trivy](skany/trivy.md) |
-| testssl.sh | SMTP, IMAP, POP3, HTTPS Stalwarta | tylko uwagi o certyfikacie deweloperskim | [testssl](skany/testssl.md) |
-| OWASP ZAP | webmail, Account Center, portal | poprawione CSP dla ikon | [zap](skany/zap.md) |
-| Test open relay | MX i submission | brak przekazywania | [open-relay](skany/open-relay.md) |
+| Semgrep | kod wszystkich repozytoriów | poprawione: pełny znacznik AES-GCM w usłudze kont (usuniętej, [ADR-0031](../../../adr/nexus-mail/0031-konta-nexus-home.md)) i BFF | semgrep |
+| CodeQL | `javascript-security-extended`, 6 repozytoriów | poprawione: DNS rebinding w proxy obrazów, 5 przypadków ReDoS; reszta fałszywie dodatnia | codeql |
+| Trivy | 9 obrazów kontenerów | 0 High i Critical po usunięciu npm i podniesieniu OpenSSL | trivy |
+| testssl.sh | SMTP, IMAP, POP3, HTTPS Stalwarta | tylko uwagi o certyfikacie deweloperskim | testssl |
+| OWASP ZAP | webmail, Account Center, portal | poprawione CSP dla ikon | zap |
+| Test open relay | MX i submission | brak przekazywania | open-relay |
 
 Semgrep (`--config auto`) na kodzie zasad organizacji (`admin-api`, portal) 2026-09-30: 0 uwag; Semgrep wymaga `HOME=$TMPDIR`, bo katalog domowy jest zamknięty do zapisu.
 

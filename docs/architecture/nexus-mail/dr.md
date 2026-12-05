@@ -72,7 +72,7 @@ Brak kopii oznacza przyjęcie ryzyka utraty poczty użytkowników po awarii dysk
 ## 4. Test stosu
 
 `infrastruktura/scripts/smoke.sh` sprawdza na izolowanym projekcie Compose wyłącznie start stosu do zdrowia; nie dotyczy production.
-Wynik z 30.09.2026: [start stosu](wydajnosc/start-stosu.md).
+Wynik z 30.09.2026: start stosu.
 
 ---
 

@@ -8,7 +8,9 @@ from __future__ import annotations
 import subprocess
 from pathlib import Path
 
-DEPLOY = Path(__file__).resolve().parents[2] / "deploy"
+from product_root import product_root
+
+DEPLOY = product_root() / "deploy"
 
 
 def _uruchom(*argumenty: str, **srodowisko: str) -> subprocess.CompletedProcess[str]:

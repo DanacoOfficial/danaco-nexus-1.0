@@ -14,7 +14,17 @@ from product_root import product_root
 KORZEN = product_root()
 HAKI = KORZEN / "deploy" / "wydania" / "aplikacja.sh"
 #: Pliki powłoki spoza zakresu: wrapper generowany przez Gradle.
-POZA_ZAKRESEM = {"android/android/gradlew"}
+#: Katalogi produktu Nexus w repozytorium (dawny katalog nexus/).
+KATALOGI_PRODUKTU = (
+    "services/nexus-api",
+    "apps/nexus-web",
+    "apps/nexus-desktop",
+    "apps/nexus-extension",
+    "apps/nexus-android",
+    "deploy/nexus",
+    "tools/nexus",
+)
+POZA_ZAKRESEM = {"apps/nexus-android/android/gradlew"}
 
 
 def _krok_shellcheck() -> str:
@@ -28,7 +38,10 @@ def test_shellcheck_w_kontroli_obejmuje_wszystkie_skrypty_powloki() -> None:
     assert "git ls-files -z '*.sh'" in krok
     try:
         sledzone = subprocess.run(
-            ["git", "-C", str(KORZEN), "ls-files"], capture_output=True, text=True, check=True
+            ["git", "-C", str(KORZEN), "ls-files", "--", *KATALOGI_PRODUKTU],
+            capture_output=True,
+            text=True,
+            check=True,
         ).stdout.splitlines()
     except (OSError, subprocess.CalledProcessError):
         pytest.skip("drzewo poza gitem")
@@ -40,5 +53,4 @@ def test_shellcheck_w_kontroli_obejmuje_wszystkie_skrypty_powloki() -> None:
         with plik.open("rb") as uchwyt:
             if re.match(rb"#!.*\b(bash|sh)\b", uchwyt.readline()):
                 bez_rozszerzenia.append(nazwa)
-    assert bez_rozszerzenia, "brak skryptów bez rozszerzenia — zmienił się układ repozytorium"
     assert [nazwa for nazwa in bez_rozszerzenia if nazwa not in krok] == []

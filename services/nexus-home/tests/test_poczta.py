@@ -30,6 +30,7 @@ from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.x509.oid import NameOID
 from fastapi.testclient import TestClient
+from product_root import product_root
 from sqlalchemy import select, update
 
 from nexus_accounts.mail import document_changes as zmiana_dokumentow
@@ -542,7 +543,7 @@ def test_szablony_jasne_z_odsylaczami_witryny(kod: str, settings: Settings) -> N
 
 def test_obrazy_wiadomosci_leza_w_stronie_home() -> None:
     """Adresy ``/marka/e-mail/v1/*`` z szablonów mają pliki w ``strona/``, bez zależności od Nexusa."""
-    katalog = Path(__file__).resolve().parents[2] / "strona" / "marka" / "e-mail" / "v1"
+    katalog = product_root() / "strona" / "marka" / "e-mail" / "v1"
     uzyte: set[str] = set()
     for plik in wiadomosci.KATALOG.glob("*.html"):
         uzyte.update(re.findall(r"\{\{ zasoby \}\}/([\w./-]+)", plik.read_text(encoding="utf-8")))

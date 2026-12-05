@@ -18,6 +18,7 @@ from urllib.parse import parse_qs, quote, urlsplit
 import httpx
 import pytest
 from fastapi.testclient import TestClient
+from product_root import product_root
 from sqlalchemy import select
 
 from nexus_accounts import app_events as zdarzenia_aplikacji
@@ -488,10 +489,7 @@ def test_osobne_sekrety_zdarzen_nie_sa_sekretami_innych_tras(settings: Settings)
 def test_sso_nie_zaklada_nowych_kont_bez_wyboru_adresu() -> None:
     # Kod "adres_wybor" zwraca przebieg SSO przy ustawionej domenie kont (api/sso.py); komunikat ma strona.
     tresc = (
-        Path(__file__)
-        .resolve()
-        .parents[2]
-        .joinpath("strona/komponenty/logowanie-zewnetrzne/logowanie-zewnetrzne.js")
+        product_root() / "strona/komponenty/logowanie-zewnetrzne/logowanie-zewnetrzne.js"
         .read_text(encoding="utf-8")
     )
     assert "adres_wybor" in tresc

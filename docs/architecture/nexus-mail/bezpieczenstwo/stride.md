@@ -83,8 +83,8 @@ Konta, hasła, drugi składnik i passkeys należą do Nexus Home ([ADR-0031](../
 |---|---|---|
 | S | podszycie się pod nadawcę domeny | DKIM RSA i Ed25519 z rotacją, SPF, DMARC, MTA-STS, TLS-RPT (wdrożone) |
 | S | fałszywe webhooki | podpis HMAC webhooków Stalwarta (wdrożone) |
-| T | otwarty przekaźnik (open relay) | przekazanie tylko po uwierzytelnieniu (test — [open-relay](skany/open-relay.md)) |
-| I | przechwycenie poczty w transporcie | TLS 1.2 i 1.3 na wszystkich listenerach (test — [testssl](skany/testssl.md)), MTA-STS (wdrożone) |
+| T | otwarty przekaźnik (open relay) | przekazanie tylko po uwierzytelnieniu (test — open-relay) |
+| I | przechwycenie poczty w transporcie | TLS 1.2 i 1.3 na wszystkich listenerach (test — testssl), MTA-STS (wdrożone) |
 | D | zalew webhooków | limit ciała 8 MB, błędy parsera jako 4xx (wdrożone) |
 | E | usługa z nadmiernymi uprawnieniami | tokeny usług (`SERVICE_TOKENS`) i zakres `mail:admin`; klucz API Stalwarta tylko w płaszczyźnie sterowania (wdrożone) |
 

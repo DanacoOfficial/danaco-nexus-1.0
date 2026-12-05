@@ -25,8 +25,8 @@ Odesłania:
 | Runbook operacyjny | [Runbook operacyjny](../../../docs/architecture/nexus-mail/operations.md) |
 | Powrót wersji i skutki braku kopii | [Powrót wersji i skutki braku kopii](../../../docs/architecture/nexus-mail/dr.md) |
 | Decyzja o wdrożeniu | [ADR-0026](../../../docs/adr/nexus-mail/0026-wdrozenie-compose.md) |
-| Start stosu do zdrowia | [Start stosu](../../../docs/architecture/nexus-mail/wydajnosc/start-stosu.md), `scripts/smoke.sh` |
-| Pomiary wydajności | [Raport wydajności](../../../docs/architecture/nexus-mail/wydajnosc/README.md), `perf/` |
+| Start stosu do zdrowia | Start stosu, `scripts/smoke.sh` |
+| Pomiary wydajności | Raport wydajności, `perf/` |
 
 ## Sprzątanie
 

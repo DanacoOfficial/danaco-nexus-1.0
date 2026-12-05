@@ -311,7 +311,20 @@ WSPOLNE_ZASOBY = frozenset(
 )
 
 
+def _host_programs_missing() -> bool:
+    katalog = os.environ.get("NEXUS_PROGRAMS_DIR", "")
+    return not Path(katalog).is_dir()
+
+
 def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
+    if _host_programs_missing():
+        brak_programow = pytest.mark.skip(reason="wymaga katalogu programów hosta (NEXUS_PROGRAMS_DIR)")
+        for item in items:
+            if (
+                item.path.name in HOST_PROGRAMS_FILES
+                or f"{item.path.name}::{item.name}" in HOST_PROGRAMS_TESTS
+            ):
+                item.add_marker(brak_programow)
     for item in items:
         if item.path.name in WSPOLNE_ZASOBY:
             item.add_marker(pytest.mark.xdist_group(item.path.stem))
@@ -370,3 +383,22 @@ def home(monkeypatch: pytest.MonkeyPatch, tmp_path_factory: pytest.TempPathFacto
     yield atrapa
     for modul in (rozliczenie, tokeny, zasob):
         modul.wyczysc_pamiec()
+
+
+#: Testy wymagające żywego katalogu programów hosta (``NEXUS_PROGRAMS_DIR``): bez niego są pomijane.
+HOST_PROGRAMS_TESTS = frozenset(
+    {
+        "test_klon_piaskownica.py::test_klon_repozytorium_w_piaskownicy",
+        "test_piaskownica.py::test_lancuch_narzedzi_zostaje_dostepny",
+        "test_piaskownica.py::test_srodowisko_cli_przepuszcza_tylko_ustawienia_cli",
+        "test_piaskownica.py::test_srodowisko_serwera_nie_wchodzi_do_piaskownicy",
+        "test_piaskownica.py::test_z_etc_danaco_montowany_jest_tylko_katalog_kluczy_api",
+        "test_piaskownica.py::test_z_run_program_nie_widac_systemu",
+        "test_sciezki_programow.py::test_programy_jednostek_systemd_z_mapy",
+        "test_sciezki_programow.py::test_skrypty_bez_sciezek_starego_ukladu_programow",
+        "test_sciezki_programow.py::test_uslugi_samego_nexusa_leza_w_uslugach",
+        "test_wydania.py::test_katalog_narzedzi_odtwarza_sie_z_kodu_a_liczbe_programow_z_rejestru",
+    }
+)
+#: Pliki testów, w których wszystkie testy wymagają żywego katalogu programów hosta.
+HOST_PROGRAMS_FILES = frozenset({"test_programy.py"})

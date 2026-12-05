@@ -46,11 +46,11 @@ def test_wykrywa_narracje_i_daty_tylko_w_komentarzach(tmp_path: Path) -> None:
 
 def test_prog_zapadki_i_zapis(tmp_path: Path) -> None:
     """Więcej trafień niż próg → kod 1; mniej → kod 0 z prośbą o obniżenie; --zapisz-prog zapisuje."""
-    kontrola = tmp_path / "narzedzia" / "kontrola"
+    kontrola = tmp_path / "tools" / "nexus" / "kontrola"
     kontrola.mkdir(parents=True)
     kopia = kontrola / "komentarze-historia.py"
     kopia.write_text(SKRYPT.read_text(encoding="utf-8"), encoding="utf-8")
-    zrodla = tmp_path / "frontend" / "src"
+    zrodla = tmp_path / "apps" / "nexus-web" / "src"
     zrodla.mkdir(parents=True)
     (zrodla / "a.tsx").write_text("// Do tej pory tak było\n// dotąd też\n", encoding="utf-8")
     prog = kontrola / "komentarze-historia.prog"
@@ -61,10 +61,10 @@ def test_prog_zapadki_i_zapis(tmp_path: Path) -> None:
         )
 
     prog.write_text("1\n", encoding="utf-8")
-    wynik = uruchom("frontend/src")
+    wynik = uruchom("apps/nexus-web/src")
     assert wynik.returncode == 1 and "Przybyło 1" in wynik.stderr
     prog.write_text("3\n", encoding="utf-8")
-    wynik = uruchom("frontend/src")
+    wynik = uruchom("apps/nexus-web/src")
     assert wynik.returncode == 0 and "obniż próg" in wynik.stdout
-    assert uruchom("--zapisz-prog", "frontend/src").returncode == 0
+    assert uruchom("--zapisz-prog", "apps/nexus-web/src").returncode == 0
     assert prog.read_text(encoding="utf-8") == "2\n"

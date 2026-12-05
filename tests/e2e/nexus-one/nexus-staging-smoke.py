@@ -16,6 +16,7 @@ The release smoke test (infrastruktura/deploy/wydania/aplikacja.sh) runs it with
 $NEXUS_SECRETS_DIR/nexus-one/<etap>-konto-testowe.env.
 """
 
+import os
 import base64
 import hashlib
 import http.cookiejar
@@ -60,7 +61,7 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 
 def main():
-    env = load_env(sys.argv[1] if len(sys.argv) > 1 else "$NEXUS_SECRETS_DIR/nexus-one/staging-test-account.env")
+    env = load_env(sys.argv[1] if len(sys.argv) > 1 else os.environ["NEXUS_ONE_TEST_ACCOUNT_FILE"])
     issuer = env["NEXUS_ONE_TEST_ADRES"].rstrip("/")
     services = env.get("NEXUS_ONE_TEST_USLUGI", issuer).rstrip("/")
     portal_headers = {"x-nexus-request": "1"}

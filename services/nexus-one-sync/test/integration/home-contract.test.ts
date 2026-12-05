@@ -13,12 +13,12 @@ import { startApp, type TestApp } from '../support/app';
 import { FakeHome, HOME_APP_KEY } from '../support/home';
 
 /**
- * Nexus One's side of the accounts contract (`umowy/konta` in the main repository, the single
- * source of truth). The path comes from NEXUS_HOME_CONTRACT; the default is the server checkout.
+ * Nexus One's side of the accounts contract (`contracts/schemas/accounts.openapi.yaml` in the repository, the single
+ * source of truth). The path comes from NEXUS_HOME_CONTRACT; the default is the file in the repository checkout.
  */
 const CONTRACT =
   process.env.NEXUS_HOME_CONTRACT ??
-  '<korzeń repozytorium>/umowy/konta/openapi.yaml';
+  'contracts/schemas/accounts.openapi.yaml';
 
 interface Operation {
   operationId: string;

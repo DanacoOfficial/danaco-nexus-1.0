@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 export default function setup() {
   execFileSync(
     process.execPath,
-    [fileURLToPath(new URL('../packages/nexus-one-design-system-tokens/scripts/build.mjs', import.meta.url))],
+    [fileURLToPath(new URL('../../../../packages/nexus-one-design-system-tokens/scripts/build.mjs', import.meta.url))],
     {
       stdio: 'inherit',
     },

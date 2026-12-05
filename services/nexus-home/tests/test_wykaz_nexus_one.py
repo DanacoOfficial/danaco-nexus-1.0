@@ -11,8 +11,9 @@ from pathlib import Path
 from types import ModuleType
 
 import pytest
+from product_root import product_root
 
-SKRYPT = Path(__file__).resolve().parents[2] / "deploy" / "wykaz-nexus-one.py"
+SKRYPT = product_root() / "deploy" / "wykaz-nexus-one.py"
 SUMA = "a" * 64
 SKLEP = "https://play.google.com/store/apps/details?id=pl.danaco.nexusone"
 

@@ -26,7 +26,7 @@ from pathlib import Path
 
 KORZEN = Path(__file__).resolve().parents[3]
 PLIK_PROGU = Path(__file__).with_suffix(".prog")
-DOMYSLNE = ("frontend/src", "desktop/src", "extension/src", "android/android/app/src")
+DOMYSLNE = ("apps/nexus-web/src", "apps/nexus-desktop/src", "apps/nexus-extension/src", "apps/nexus-android/android/app/src")
 ROZSZERZENIA = {".ts", ".tsx", ".js", ".mjs", ".cjs", ".jsx", ".kt", ".java"}
 POMIJANE_KATALOGI = {"node_modules", "dist", "build", ".gradle", "generated"}
 

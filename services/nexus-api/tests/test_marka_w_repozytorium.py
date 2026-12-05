@@ -74,7 +74,8 @@ def test_zasoby_bez_mediow_i_bez_zrodel_wymaganych(
     repo = tmp_path / "repo"
     (repo / "apps" / "nexus-web" / "src").mkdir(parents=True)
     # Tokeny i ścieżki programów serwera (ffmpeg dla zajawek) — z repozytorium.
-    for katalog in ("design-tokens", "backend"):
+    for katalog in ("packages/nexus-design-tokens", "services/nexus-api"):
+        (repo / katalog).parent.mkdir(parents=True, exist_ok=True)
         (repo / katalog).symlink_to(KORZEN / katalog)
     publiczny = repo / "apps" / "nexus-web" / "public"
     monkeypatch.setattr(zasoby, "REPO", repo)

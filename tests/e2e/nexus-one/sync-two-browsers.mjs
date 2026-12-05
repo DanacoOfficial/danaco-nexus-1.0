@@ -16,7 +16,7 @@ const { chromium } = require('playwright-core');
 
 const chrome = process.argv[2];
 const env = Object.fromEntries(
-  readFileSync(process.argv[3] ?? '$NEXUS_SECRETS_DIR/nexus-one/staging-test-account.env', 'utf8')
+  readFileSync(process.argv[3] ?? process.env.NEXUS_ONE_TEST_ACCOUNT_FILE, 'utf8')
     .split('\n')
     .filter((line) => line.includes('='))
     .map((line) => {

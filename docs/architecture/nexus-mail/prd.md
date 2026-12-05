@@ -90,7 +90,7 @@ Nexus One jednocześnie. Nexus Mail nie ma własnej rejestracji ani własnego za
 | Prywatność | logi bez treści i danych osobowych; poczta trafia do asystenta Nexusa tylko na żądanie, rozmowa bez zapisu | [ADR-0073](../../adr/nexus-mail/0073-asystent-wylacznie-przez-asystenta-nexusa.md) |
 | Szyfrowanie | szyfrowanie poczty na życzenie osoby (klucz osoby, OpenPGP i S/MIME w klientach); dysk serwera nie jest szyfrowany | [ADR-0082](../../adr/nexus-mail/0082-szyfrowanie-poczty-na-zyczenie-osoby.md) |
 | Jakość | pokrycie co najmniej 95 % linii i gałęzi; testy end-to-end na działającym stosie | lokalna kontrola wydań ([ADR-0038](../../adr/nexus-mail/0038-kontrola-lokalna-zamiast-ci.md)), [testy end-to-end](testy-e2e.md) |
-| Wydajność | przyjęcie poczty co najmniej 30 wiadomości na sekundę na hoście; 95. percentyl stron poniżej 500 ms | [raport wydajności](wydajnosc/README.md): 39,9 wiadomości na sekundę, 95. percentyl 35 ms |
+| Wydajność | przyjęcie poczty co najmniej 30 wiadomości na sekundę na hoście; 95. percentyl stron poniżej 500 ms | raport wydajności: 39,9 wiadomości na sekundę, 95. percentyl 35 ms |
 | Ciągłość | production bez kopii zapasowych; powrót do poprzedniej wersji aplikacji jednym poleceniem | [powrót wersji i skutki braku kopii](dr.md) |
 | Dostępność cyfrowa | WCAG 2.2 AA: kontrast sprawdzany automatycznie, nawigacja klawiaturą | [system projektowy](system-projektowy/README.md) |
 | Limity poczty | brak limitów wysyłania, odbierania i korzystania ze skrzynki, także w planie bezpłatnym; zostają zabezpieczenia API i limity protokołu | [ADR-0101](../../adr/nexus-mail/0101-poczta-bez-limitow-planu.md) |
@@ -133,7 +133,7 @@ Nexus One jednocześnie. Nexus Mail nie ma własnej rejestracji ani własnego za
 | Warunek | Sposób sprawdzenia |
 |---|---|
 | Każda funkcja z rozdziału „Zakres funkcji” ma opis w kodzie i w dokumentacji | przegląd [rejestru decyzji](../../adr/nexus-mail/README.md) i [interfejsu użytkownika](ux.md) |
-| Wymagania niefunkcjonalne z rozdziału „Wymagania niefunkcjonalne” mają pomiar lub test | [raport wydajności](wydajnosc/README.md), [bezpieczeństwo](bezpieczenstwo/README.md), [testy end-to-end](testy-e2e.md) |
+| Wymagania niefunkcjonalne z rozdziału „Wymagania niefunkcjonalne” mają pomiar lub test | raport wydajności, [bezpieczeństwo](bezpieczenstwo/README.md), [testy end-to-end](testy-e2e.md) |
 | Zależności zewnętrzne są jawne | rejestr blokad |
 | Brak obietnic spoza zakresu | porównanie z rozdziałem „Poza zakresem pierwszego wydania” |
 

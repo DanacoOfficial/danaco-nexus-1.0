@@ -93,7 +93,7 @@ WYMIANA_TOKENU = "urn:ietf:params:oauth:grant-type:token-exchange"
 URZADZENIE_TESTU = "Testy E2E platformy"
 TRESC_NIE_PROTOBUF = b"\xff\xff"
 LIMIT_S = 60
-SEKRETY_PROJEKTU = "$NEXUS_SECRETS_DIR"
+SEKRETY_PROJEKTU = os.environ.get("NEXUS_SECRETS_DIR", "")
 #: Pliki sekretów etapów (nazwy po P10.2).
 PLIKI_KONTA = (SEKRETY_PROJEKTU + "/nexus-home/{srodowisko}/smoke-account.env",)
 PLIKI_STAGINGU = (SEKRETY_PROJEKTU + "/nexus-one/staging-test-account.env",)

@@ -19,7 +19,7 @@ export default defineConfig({
   plugins: [react()],
   resolve: { conditions: ['nexus-source', 'module', 'browser', 'default'] },
   test: {
-    globalSetup: ['./test-setup/build-tokens.ts'],
+    globalSetup: ['tools/workspace-config/nexus-one-design-system/test-setup/build-tokens.ts'],
     projects: [
       {
         extends: true,

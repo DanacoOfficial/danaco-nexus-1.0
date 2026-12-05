@@ -1,0 +1,22 @@
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+# Dokumentacja Danaco Nexus 1.0
+
+## Układ
+| Katalog | Zawartość |
+|---|---|
+| `architecture/platform/` | opis platformy: aplikacje, adresy, konta, układ repozytorium, wydania (`overview.md`) |
+| `architecture/nexus/` | Nexus: moduły, integracje, portal, płatności, poczta, zgodność, eksploatacja, marka (`overview.md`) |
+| `architecture/nexus-home/` | Nexus Home: konta, sesje, OIDC, płatności, poczta systemowa, rodziny i firmy (`overview.md`) |
+| `architecture/nexus-mail/` | Nexus Mail: klient, administracja, asystent, serwer poczty, wdrożenie, bezpieczeństwo, system projektowy |
+| `architecture/nexus-one/` | Nexus One: przeglądarka, Sync, serwer aktualizacji, system projektowy, instalacja, badania |
+| `adr/<produkt>/` | decyzje architektoniczne (ADR) i rejestr decyzji produktu |
+| `runbooks/` | procedury operacyjne (cofnięcie po migracji) |
+| `changelog/` | historia zmian składników (`<składnik>.md`) |
+| `release-notes/` | nowości dla klientów (`nexus.md`) |
+
+## Zasady
+- Dokument opisuje stan działający; ograniczenia i brakujące elementy są w jego osobnej sekcji.
+- Dokumenty leżą obok kodu i są wersjonowane razem z nim; nie ma kopii dokumentów poza repozytorium.
+- Odwołania między dokumentami są względne. Zasoby hosta wskazują zmienne środowiska z `.env.example` w korzeniu.
