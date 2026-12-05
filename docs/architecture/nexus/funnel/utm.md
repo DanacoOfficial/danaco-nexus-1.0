@@ -19,7 +19,7 @@ w zestawieniach lejka. Pomiar po stronie serwera. Raport marży planów prowadzi
 |---|---|---|
 | `utm_source` | skąd przychodzi ruch | `google`, `bing`, `facebook`, `linkedin`, `newsletter`, `partner-<nazwa>` |
 | `utm_medium` | rodzaj kanału | `cpc`, `social`, `email`, `referral`, `display`, `qr` |
-| `utm_campaign` | kampania | `<rok>-<miesiąc>-<nazwa>`, na przykład `2026-10-start-pro` |
+| `utm_campaign` | kampania | `<rok>-<miesiąc>-<nazwa>`, np. `2026-10-start-pro` |
 | `utm_content` | wariant reklamy albo miejsce odsyłacza | `baner-a`, `baner-b`, `link-stopka` |
 | `utm_term` | fraza (tylko płatne wyszukiwanie) | `ocr-faktur` |
 | `z` | wezwanie do działania wewnątrz serwisu | `<strona>-<miejsce>`: `cennik-pro`, `hero`, `stopka` |
@@ -28,7 +28,7 @@ Zasady: małe litery, słowa łączone kreską, bez polskich znaków i spacji, n
 **Żadnych danych osobowych** — ani adresu e-mail, ani imienia, ani identyfikatora odbiorcy
 w newsletterze. Serwer i tak odrzuca znaki spoza `a–z 0–9 . _ ~ + -` i spacji.
 
-Odsyłacz kampanii prowadzi na stronę produktu albo wprost na `/wyprobuj`, na przykład
+Odsyłacz kampanii prowadzi na stronę produktu albo wprost na `/wyprobuj`, np.
 `https://danaco-nexus.pl/wyprobuj?utm_source=newsletter&utm_medium=email&utm_campaign=2026-10-start-pro`.
 
 ## Co robi aplikacja

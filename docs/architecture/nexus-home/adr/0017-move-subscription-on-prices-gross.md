@@ -26,7 +26,7 @@
 | 2 | Zakładanie cen brutto jest w module `ceny_stripe` i używają go polecenie oraz `stripe-create-products.py` | jedno miejsce logiki; skrypt zostaje dla samych cen |
 | 3 | Kandydatów daje baza Home (konto z płatnym planem i identyfikatorem subskrypcji), nie lista subskrypcji Stripe | wspólne konto Stripe ma subskrypcje innych produktów, których nie wolno ruszyć |
 | 4 | Subskrypcja przechodzi na cenę brutto tego samego planu i interwału (`items[0][price]`), z `automatic_tax[enabled]=false` i `proration_behavior=none`; po zmianie sprawdzany jest koniec okresu | zmiana ceny o tym samym interwale nie przesuwa terminu odnowienia ani nie nalicza proporcji |
-| 5 | Przeniesienie wymaga jednej pozycji, miesiąca albo roku, braku harmonogramu i kwoty równej netto albo brutto z katalogu; inne subskrypcje trafiają do „do ręcznego sprawdzenia” (kod wyjścia 1) | nie zmieniamy subskrypcji o nietypowej cenie, na przykład umówionej z klientem |
+| 5 | Przeniesienie wymaga jednej pozycji, miesiąca albo roku, braku harmonogramu i kwoty równej netto albo brutto z katalogu; inne subskrypcje trafiają do „do ręcznego sprawdzenia” (kod wyjścia 1) | nie zmieniamy subskrypcji o nietypowej cenie, np. umówionej z klientem |
 | 6 | Klucz idempotencji z identyfikatorów subskrypcji i ceny; ponowne uruchomienie pomija subskrypcje na cenie brutto bez podatku | powtórka po błędzie sieci nie daje drugiej zmiany |
 | 7 | Dziennik: wpis `ceny_brutto` w `administracja_czynnosci` (identyfikatory subskrypcji i cen); wynik polecenia bez adresów i nazwisk | wpis znika razem z kontem jak inne wpisy administracyjne |
 | 8 | Doładowania nie mają cen w Stripe (kwotę składa kasa przez `price_data`, już brutto), więc nie ma czego zakładać | stan kodu |

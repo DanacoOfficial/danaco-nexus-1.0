@@ -15,10 +15,10 @@ Laptop 14" (16:10) i telefon na biurku: aluminiowe obudowy z zaokrągleniami i p
 
 ## Opcje
 
-Wspólne (`--logo`, `--kolor`, `--blat`, `--hdri`, `--przyslona`, `--ujecie` …) – zobacz README główne. Domyślnie: `--blat dab`, `--hdri photo_studio_loft_hall`, `--kolor '#0D0F17'`.
+Wspólne (`--logo`, `--kolor`, `--blat`, `--hdri`, `--przyslona`, `--ujecie` …) – zob. README główne. Domyślnie: `--blat dab`, `--hdri photo_studio_loft_hall`, `--kolor '#0D0F17'`.
 
-- `--ekran` – obraz ekranu laptopa (16:10, na przykład 2880×1800 px). Bez niego: tapeta `--kolor` ze znakiem `--logo`.
-- `--ekran-telefonu` – obraz ekranu telefonu (na przykład 390×844 pt = 780×1688 px). Bez niego: tapeta ze znakiem.
+- `--ekran` – obraz ekranu laptopa (16:10, np. 2880×1800 px). Bez niego: tapeta `--kolor` ze znakiem `--logo`.
+- `--ekran-telefonu` – obraz ekranu telefonu (np. 390×844 pt = 780×1688 px). Bez niego: tapeta ze znakiem.
 - `--obudowa` – `srebrny` | `grafit` (laptop, telefon, kolor kubka).
 - `--jasnosc-ekranu` – mnożnik jasności ekranów (domyślnie 1.0).
 - `--otwarcie` – kąt otwarcia klapy (stopnie, domyślnie 108).

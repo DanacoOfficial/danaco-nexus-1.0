@@ -70,7 +70,7 @@ Oznaczenia: **spełnione** (dowód w kodzie i testach), **częściowo**, **nie d
 | V7 Session Management | spełnione | sesje po stronie serwera, szyfrowane (AES-256-GCM, pełny znacznik), rotacja refresh tokenów, krótkie sesje administratorów (1 dzień) |
 | V8 Authorization | spełnione | zakresy per zasób (RFC 8707), RBAC portalu z testem wszystkich par i granicą organizacji, test end-to-end odmowy |
 | V9 Self-contained Tokens | spełnione | JWT `at+jwt` ES256, weryfikacja wystawcy, odbiorcy, typu i czasu (`jose`) we wszystkich serwerach zasobów |
-| V10 OAuth and OIDC | spełnione | PKCE S256 dla wszystkich klientów, `state` i `nonce`, dokładne adresy przekierowań, klienci natywni według RFC 8252 |
+| V10 OAuth and OIDC | spełnione | PKCE S256 dla wszystkich klientów, `state` i `nonce`, dokładne adresy przekierowań, klienci natywni wg RFC 8252 |
 | V11 Cryptography | spełnione | AES-256-GCM z losowym nonce i pełnym znacznikiem, ES256, DKIM Ed25519 i RSA, losowość z `crypto.randomBytes` |
 | V12 Secure Communication | częściowo | TLS na listenerach Stalwarta (testssl.sh), MTA-STS; TLS i nagłówki na brzegu (Caddy) należą do platformy |
 | V13 Configuration | spełnione | konfiguracja przez zmienne środowiskowe walidowane zod przy starcie; sekrety wskazywane nazwą zmiennej; polityki łańcucha dostaw pnpm; obrazy przypięte do skrótu ([ADR-0092](../../../adr/nexus-mail/0092-password-valkey-and-images-after-shortcut.md)); nie ma CI, a skany są w kontroli wydań za przełącznikiem ([ADR-0095](../../../adr/nexus-mail/0095-scans-in-checks-releases.md)) |

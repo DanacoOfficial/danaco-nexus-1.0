@@ -19,7 +19,7 @@
 Serwer aktualizacji Nexus One (`nexus-one/infrastruktura/update-server`) wystawia pod `/repo/` katalog `releases/nexus-one/repo`:
 repozytorium apt (`dists/`, `pool/`), repozytorium dnf (`rpm/`), archiwum Linuksa (`linux/`), klucz i plik repozytorium
 (`nexus-one.asc`, `nexus-one.repo`) oraz instalatory Windows (`windows/`) i katalog wydań (`wydania.json`). Brama przekazywała cały
-`/nexus-one2/update/*` do tego serwera, więc 12.10.2026 odpowiadały 200 między innymi `…/repo/dists/stable/Release` i `InRelease`.
+`/nexus-one2/update/*` do tego serwera, więc 12.10.2026 odpowiadały 200 m.in. `…/repo/dists/stable/Release` i `InRelease`.
 Pierwsze wydanie to Windows x64 i Android; Linux dopiero później.
 
 ## Decyzja

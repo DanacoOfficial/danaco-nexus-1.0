@@ -91,7 +91,7 @@ obejmuje, mówi sekcja „Braki rejestru” rejestru czynności.
 | `research_reports` | `backend/nexus/models/research.py` | tak — materiały użytkownika | „praca agenta na materiałach” |
 | `biuro_oczekujace` | `backend/nexus/models/office.py` | tak — treść wiadomości do wysłania | „praca agenta na materiałach” |
 | `push_subscriptions` | `backend/nexus/models/push.py` | tak | „powiadomienia” |
-| `poczta_kolejka` | `backend/nexus/models/correspondence.py` | **tak — adres odbiorcy i zmienne wiadomości** (między innymi adres IP i urządzenie przy nowym logowaniu, odsyłacz zaproszenia do grupy) do chwili wysyłki; potem sam kod, odbiorca i stan, kasowane po 400 dniach | do uzupełnienia przy przeglądzie |
+| `poczta_kolejka` | `backend/nexus/models/correspondence.py` | **tak — adres odbiorcy i zmienne wiadomości** (m.in. adres IP i urządzenie przy nowym logowaniu, odsyłacz zaproszenia do grupy) do chwili wysyłki; potem sam kod, odbiorca i stan, kasowane po 400 dniach | do uzupełnienia przy przeglądzie |
 
 ## 2. Ciasteczka
 

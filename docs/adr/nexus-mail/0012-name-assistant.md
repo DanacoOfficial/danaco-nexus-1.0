@@ -18,7 +18,7 @@
 ## Kontekst
 
 „Copilot” jest znakiem towarowym Microsoft (Microsoft Copilot, GitHub Copilot) zarejestrowanym
-między innymi w klasach 9 i 42 (oprogramowanie, SaaS). Użycie w nazwie produktu pocztowego — tej samej
+m.in. w klasach 9 i 42 (oprogramowanie, SaaS). Użycie w nazwie produktu pocztowego — tej samej
 kategorii co Outlook — niesie ryzyko sprzeciwu i konieczności zmiany nazwy.
 
 ## Rozważone warianty

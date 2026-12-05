@@ -14,7 +14,7 @@
 Składane pudełko produktowe typu tuck-end (domyślnie 80 × 80 × 160 mm) z kartonu 0,5 mm: rękaw z bigowanymi, zaokrąglonymi zagięciami, cięte krawędzie pokazują surowy karton, wnętrze ma kolor spodu kartonu. Jedno pudełko stoi zamknięte, drugie ma otwarte wieczko z językiem i rozchylone klapki przeciwpyłowe (albo leży na boku). Grafika każdej ściany osobno, wykończenie druku z biblioteki wspólnej (mat, satyna, połysk, softtouch, folia, tłoczenie, lakier wybiórczy).
 
 ## Opcje
-- `--przod` – przód (szer. : wys., na przykład 1000 × 2000 px), `--bok` – boki (głęb. : wys.), `--gora` – wieczko (szer. : głęb.; góra grafiki przy zawiasie, czyli z tyłu), `--tyl` – tył (domyślnie `--bok`).
+- `--przod` – przód (szer. : wys., np. 1000 × 2000 px), `--bok` – boki (głęb. : wys.), `--gora` – wieczko (szer. : głęb.; góra grafiki przy zawiasie, czyli z tyłu), `--tyl` – tył (domyślnie `--bok`).
 - `--wymiary 80x80x160` – szer. × głęb. × wys. w mm.
 - `--rozmiar-logo` – szerokość znaku na przodzie przy `--logo` (część szerokości, domyślnie 0,46).
 - `--kolor-kartonu` – surowy karton na krawędziach cięcia; `--kolor-wnetrza` – spód kartonu.

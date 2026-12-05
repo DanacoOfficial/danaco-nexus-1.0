@@ -28,7 +28,7 @@ co się stało. Nie jest opinią prawną.
 
 | Zdarzenie | Kiedy | Przykłady w Nexusie |
 |---|---|---|
-| **Incydent bezpieczeństwa** | zdarzenie, które narusza albo może naruszyć poufność, integralność lub dostępność usługi | wyciek sekretu (klucz Stripe, sekret webhooka, token konta silnika, klucz Google, hasło bazy); usługa dostępna bez uwierzytelnienia (na przykład Qdrant bez klucza); podatność wykorzystana z zewnątrz; agent konta klienta pracujący bez piaskownicy |
+| **Incydent bezpieczeństwa** | zdarzenie, które narusza albo może naruszyć poufność, integralność lub dostępność usługi | wyciek sekretu (klucz Stripe, sekret webhooka, token konta silnika, klucz Google, hasło bazy); usługa dostępna bez uwierzytelnienia (np. Qdrant bez klucza); podatność wykorzystana z zewnątrz; agent konta klienta pracujący bez piaskownicy |
 | **Naruszenie ochrony danych osobowych** (art. 4 pkt 12 RODO) | incydent, który **doprowadził** do zniszczenia, utraty, zmiany, nieuprawnionego ujawnienia albo nieuprawnionego dostępu do danych osobowych | konto widzi pliki, rozmowy albo bazę wiedzy innego konta; wiadomość portalu trafia do niewłaściwej osoby; utrata danych kont po awarii dysku bez kopii (naruszenie dostępności) |
 | **Awaria** | usługa albo jej część nie działa, dane są całe i nikt niepowołany ich nie widział | nieudane wydanie, zatrzymana usługa, zapełniony dysk, wygasły certyfikat |
 
@@ -89,14 +89,14 @@ Temat: **Ważna informacja o Twoich danych w Danaco Nexus**
 
 > Dzień dobry,
 >
-> [data] stwierdziliśmy [co się stało — jednym zdaniem, bez żargonu]. Dotyczyło to [jakich danych: na przykład plików
+> [data] stwierdziliśmy [co się stało — jednym zdaniem, bez żargonu]. Dotyczyło to [jakich danych: np. plików
 > i rozmów Twojego konta], [od kiedy do kiedy].
 >
 > Co to może oznaczać dla Ciebie: [możliwe konsekwencje].
 >
-> Co zrobiliśmy: [środki — na przykład zamknęliśmy lukę, zmieniliśmy klucze, sprawdziliśmy, kto miał dostęp].
+> Co zrobiliśmy: [środki — np. zamknęliśmy lukę, zmieniliśmy klucze, sprawdziliśmy, kto miał dostęp].
 >
-> Co radzimy zrobić: [na przykład zmień hasło w portalu; uważaj na wiadomości podszywające się pod Nexusa].
+> Co radzimy zrobić: [np. zmień hasło w portalu; uważaj na wiadomości podszywające się pod Nexusa].
 >
 > Pytania kieruj na support@danaco-nexus.pl. Masz też prawo wnieść skargę do Prezesa Urzędu Ochrony Danych
 > Osobowych.

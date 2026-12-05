@@ -14,7 +14,7 @@
 Szklana butelka (bordoska 750 ml na wino albo 500 ml na oliwę) z płynem w środku, zamknięciem i papierową etykietą owiniętą na cylindrze (grubość papieru 0,18 mm, UV bez rozciągania). Szkło ma grubość ścianki i wypchnięte dno, barwa szkła i płynu pochodzi z absorpcji objętościowej; cienie szkła i płynu są przepuszczalne i barwione (bez kaustyk). Druga butelka w tle, podświetlona ściana za szkłem, dwa pionowe softboxy widoczne tylko w odbiciach.
 
 ## Opcje
-- `--etykieta` – grafika całej etykiety 90 × 110 mm (szer. × wys., na przykład 1800 × 2200 px); środek etykiety do kamery.
+- `--etykieta` – grafika całej etykiety 90 × 110 mm (szer. × wys., np. 1800 × 2200 px); środek etykiety do kamery.
 - `--typ wino|oliwa` – kształt butelki.
 - `--szklo zielone|oliwkowe|brazowe|bezbarwne|flint-niebieskie|#RRGGBB` – barwa szkła (domyślnie: wino zielone, oliwa bezbarwne).
 - `--plyn czerwone-wino|biale-wino|oliwa|brak|#RRGGBB` – płyn w butelce.

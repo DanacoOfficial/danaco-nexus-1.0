@@ -26,7 +26,7 @@ token dostępu Home w nagłówku `Authorization: Bearer`.
 | staging | `https://test.danaco-nexus.pl` (hasło Basic Auth poza wyjątkami z sekcji „Caddy”) | `https://test.danaco-nexus.pl/nexus-one2/konto/*` (127.0.0.1:8980), `…/nexus-one2/sync/*` (8981), `…/nexus-one2/update/*` (8982) |
 
 Prefiks `/nexus-one2/konto`, `/nexus-one2/sync` albo `/nexus-one2/update` jest zdejmowany przed przekazaniem:
-serwer widzi ścieżki od korzenia (na przykład `/v1/…`). Ścieżki `/internal/*` serwerów konta i Sync nie są osiągalne
+serwer widzi ścieżki od korzenia (np. `/v1/…`). Ścieżki `/internal/*` serwerów konta i Sync nie są osiągalne
 z zewnątrz. Dawny pierwszy tor (`/nexus-one/…`, porty 8960/8961 i 8970/8971) jest wycofany: serwer Caddy odpowiada
 na niego 404, a porty 8960–8979 zajmują wewnętrzne metryki procesów Nexusa.
 
@@ -100,7 +100,7 @@ klientów `nexus-mail-*`. Przeglądarka odpytuje przy starcie i co 15 minut.
   Plan bez synchronizacji (np. Premium) i bez własnego konta → `402 wymagana_synchronizacja_chmury`; `komunikat`
   powstaje z nazwy planu konta („Plan Premium nie obejmuje synchronizacji…”), a bez odpowiedzi Home jest
   tekstem ogólnym („…wymaga planu z synchronizacją”). Konto, które
-  ma już własne konto Nextcloud (na przykład po obniżeniu planu), dostaje hasło jak dotąd.
+  ma już własne konto Nextcloud (np. po obniżeniu planu), dostaje hasło jak dotąd.
 - `webdav_url` kończy się `/` i wskazuje korzeń plików konta (Basic Auth `login`:`haslo_aplikacji`); ścieżki
   `/remote.php/*` chmury nie przechodzą przez logowanie jednokrotne Nexusa.
 - Hasło jest hasłem aplikacji Nextcloud (`occ user:auth-tokens:add`) o nazwie
@@ -268,7 +268,7 @@ Nexus One” i `POST /api/nexus-one/calendar/events`:
   znaczniki kierunku tekstu są usuwane, a wydarzenie powstaje dopiero po „Dodaj”. Po otwarciu formularza parametry
   znikają z adresu. Gdy konto nie ma kalendarza do zapisu, użytkownik dostaje komunikat zamiast formularza.
 - **„Otwórz w Nexus One”.** Przy odnośnikach http(s) w odpowiedziach asystenta, w podglądzie plików Markdown
-  (na przykład strony zapisane przez Nexus One w `/Nexus One/Strony/`) i w panelu źródła badań pojawia się odnośnik
+  (np. strony zapisane przez Nexus One w `/Nexus One/Strony/`) i w panelu źródła badań pojawia się odnośnik
   `nexus://nexus-newtab/?open=<adres zakodowany>`. Widać go tylko, gdy `GET /api/devices/nexus-one` (sesja
   przeglądarkowa, nie token) odpowiada `{"polaczony": true}`: konto ma aktywne hasło WebDAV urządzenia Nexus One
   albo rozmowę z przeglądarki (`zrodlo: "nexus-one"`). Odnośnik działa na komputerze, na którym zarejestrowano
@@ -317,7 +317,7 @@ POST /api/conversations
   zadań naraz. Powiadomienie push o końcu zadania też nie ujawnia tytułu.
 - Agent nie zapisuje z niej niczego do bazy wiedzy: `index_documents`, `knowledge_save` i `knowledge_notes`
   z `action=add` kończą się błędem narzędzia; wyszukiwanie i odczyt bazy wiedzy działają.
-- Plik konta dołączony przez `file_ids` (na przykład z modułu Pliki) nie przechodzi do rozmowy incognito i zostaje
+- Plik konta dołączony przez `file_ids` (np. z modułu Pliki) nie przechodzi do rozmowy incognito i zostaje
   po jej zakończeniu; plik wysłany z `conversation_id` rozmowy incognito (`POST /api/files`) i pliki wynikowe
   agenta należą do niej.
 - Koniec: `DELETE /api/conversations/{id}` → `200 {"ok": true}` kasuje rozmowę, wiadomości, przebiegi,
@@ -377,7 +377,7 @@ zapisują się do wiedzy i pamięci konta; Nexus nie wymusza incognito dla żadn
 `incognito`) i aplikacja Nexus rozmawiają z tym samym
 asystentem konta. Przestrzeń wyznacza `sub` tokenu (albo konto sesji) przez jedną funkcję `konta.przestrzen`, więc
 rozmowy, pliki, wiedza i katalog sesji CLI (pamięć rozmów) są wspólne dla wszystkich klientów tej osoby. Klient przekazuje
-tylko źródło rozmowy (`zrodlo`, na przykład przeglądarka albo poczta), które służy do rozróżnienia w historii, a nie do
+tylko źródło rozmowy (`zrodlo`, np. przeglądarka albo poczta), które służy do rozróżnienia w historii, a nie do
 rozdzielania pamięci. Inny użytkownik nie widzi cudzych rozmów (404). Osobnej pamięci modelu per klient nie ma i nie wolno
 jej dodawać; trwała pamięć asystenta, gdyby powstała, będzie per konto. Test: `backend/tests/test_common_space_assistant.py`.
 
@@ -389,18 +389,18 @@ izolację między użytkownikami.
 
 | Kod | Kiedy | Treść |
 |---|---|---|
-| 401 | brak tokenu, zły podpis, wygasły, token dla innego odbiorcy (na przykład `nexus-one-sync`), urządzenie cofnięte, konto zablokowane lub usunięte, punkt nie przyjmuje tokenów | `{"detail": "…"}`, nagłówek `WWW-Authenticate: Bearer error="invalid_token"` |
+| 401 | brak tokenu, zły podpis, wygasły, token dla innego odbiorcy (np. `nexus-one-sync`), urządzenie cofnięte, konto zablokowane lub usunięte, punkt nie przyjmuje tokenów | `{"detail": "…"}`, nagłówek `WWW-Authenticate: Bearer error="invalid_token"` |
 | 403 | token bez wymaganego zakresu | `{"detail": "Brak wymaganego zakresu."}`, `WWW-Authenticate: Bearer error="insufficient_scope", scope="…"` |
 | 402 | konto bez aktywnego planu płatnego (próbne, gość, okres próbny, anulowany, brak planu) | `{"kod": "wymagana_usluga_nexus", "zakup_url": "…", "komunikat": "…"}` |
 | 402 | aktywny plan, saldo kredytów wyczerpane (`POST …/messages`) | `{"kod": "brak_kredytow", "zakup_url": "…", "komunikat": "…"}` |
-| 402 | `chmura/dostep`: aktywny plan bez synchronizacji (na przykład Premium) i konto bez własnego konta Nextcloud | `{"kod": "wymagana_synchronizacja_chmury", "zakup_url": "…", "komunikat": "…"}` — przeglądarka pokazuje `komunikat` z odnośnikiem `zakup_url` (asystent tego konta działa) |
+| 402 | `chmura/dostep`: aktywny plan bez synchronizacji (np. Premium) i konto bez własnego konta Nextcloud | `{"kod": "wymagana_synchronizacja_chmury", "zakup_url": "…", "komunikat": "…"}` — przeglądarka pokazuje `komunikat` z odnośnikiem `zakup_url` (asystent tego konta działa) |
 | 409 | `chmura/dostep`: właściciel instalacji (konto techniczne chmury nie dostaje haseł urządzeń) | `{"kod": "chmura_konto_techniczne", "komunikat": "…"}` |
 | 502 | `chmura/dostep`: Nextcloud nie założył konta albo nie wydał hasła | `{"kod": "chmura_niedostepna", "komunikat": "…"}` — ponowić później |
 | 502, 503 | `kalendarz/nastepne`: CalDAV nie odpowiedział (502) albo chmura nie jest skonfigurowana (503) | `{"kod": "kalendarz_niedostepny", "komunikat": "…"}` |
 | 402 bez pola `kod` | limit planu: przestrzeń konta albo rozmiar pliku (chmura, wysyłanie) | `{"detail": "…"}` — klient obsługujący 402 sprawdza `kod` i przy jego braku pokazuje `detail` |
 | 404 | cudza albo nieistniejąca rozmowa lub przebieg | `{"detail": "…"}` |
 | 409 | limit zadań naraz planu albo trwająca sesja w tym samym projekcie (moduł Kod) | `{"detail": "…"}` |
-| 422 | błędne dane (na przykład pusta wiadomość, za długi kontekst) | `{"detail": "…", "pola": […]}` |
+| 422 | błędne dane (np. pusta wiadomość, za długi kontekst) | `{"detail": "…", "pola": […]}` |
 | 503 | punkty `/oauth/*` i JWKS: dostawca bez klucza podpisu albo bez wystawcy | `{"error": "temporarily_unavailable", "error_description": "…"}` |
 | 429 | `/oauth/token`: 30 nieudanych wymian (400/401) z jednego adresu IP w 15 minut | `{"error": "temporarily_unavailable", "error_description": "…"}`, nagłówek `Retry-After: 900` |
 
@@ -426,7 +426,7 @@ z jednym obiektem JSON (UTF-8, bez zmiany znaków).
 | `tool.started` | `tool_use_id`, `name`, `input` (skrócone parametry), `parent_tool_use_id`, `agent` (`description`, `subagent_type`, `background`) — dwa ostatnie opcjonalne |
 | `tool.progress` | `tool_use_id`, `name`, `text` — postęp narzędzia |
 | `tool.finished` | `tool_use_id`, `name`, `status` (`done`, `error`, `cancelled`), `summary`, `files` (lista opisów plików), `duration_ms`, `parent_tool_use_id` (opcjonalnie), `data` (opcjonalnie: `{"kod": "gosc", "plany": "/m/plan"}` przy kroku `browser_*` odrzuconym dla konta próbnego) |
-| `notice` | `text` — komunikat dla użytkownika (na przykład wznowienie na streszczeniu rozmowy) |
+| `notice` | `text` — komunikat dla użytkownika (np. wznowienie na streszczeniu rozmowy) |
 | `dopisek` | `id`, `text`, `files`, `stan` — wiadomość dopisana w trakcie pracy |
 | `dopisek.odebrany` | `id` — agent odebrał dopisek |
 | `run.completed`, `run.failed`, `run.cancelled` | `error` (pusty napis po sukcesie), `usage` (liczniki zużycia; klient traktuje je jako nieprzezroczyste), `saldo` (saldo kredytów po rozliczeniu, gdy naliczono) |

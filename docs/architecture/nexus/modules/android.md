@@ -68,7 +68,7 @@ android/
 Decyzje:
 
 - **Mostek bez proxy Capacitor.** Capacitor w trybie `server.url` pobiera HTML strony sam i podmienia
-  nagłówki odpowiedzi (między innymi CSP), a strony z service workera w ogóle nie dostają jego skryptu.
+  nagłówki odpowiedzi (m.in. CSP), a strony z service workera w ogóle nie dostają jego skryptu.
   Dlatego żądania do Nexusa idą prosto do sieci (`NexusWebViewClient`), a mostek jest wstrzykiwany
   przez `WebViewCompat.addDocumentStartJavaScript` i odbierany przez `addWebMessageListener`
   – oba ograniczone do originu `https://app.danaco-nexus.pl` i ramki głównej.
@@ -109,7 +109,7 @@ Na Androidzie strona ma obiekt `window.nexusAndroid` (tylko w aplikacji):
 | `openSms()` | szkice odpowiedzi SMS |
 
 Aplikacja dopisuje do User-Agent `NexusAndroid/1` (panel: `NexusAndroid/1 NexusPanel/1`) – interfejs
-może po tym ukryć na przykład instalację PWA i pokazać przycisk rozmowy w tle.
+może po tym ukryć np. instalację PWA i pokazać przycisk rozmowy w tle.
 
 ### Klucze urządzeń (szkielet)
 

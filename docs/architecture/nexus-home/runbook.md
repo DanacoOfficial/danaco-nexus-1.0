@@ -203,7 +203,7 @@ wysyła wszystkie oczekujące od razu, także odrzucone. Zdarzenia: `konto_usuni
 
 | Aplikacja | Adres (zmienna) | Ścieżka | Sekret odbioru (plik) |
 |---|---|---|---|
-| Nexus | `DANACO_NEXUS_1_HOME_NEXUS_URL`, na przykład `http://127.0.0.1:8930` | `/api/internal/account-events` | `DANACO_NEXUS_1_HOME_EVENTS_NEXUS_SECRET_FILE` |
+| Nexus | `DANACO_NEXUS_1_HOME_NEXUS_URL`, np. `http://127.0.0.1:8930` | `/api/internal/account-events` | `DANACO_NEXUS_1_HOME_EVENTS_NEXUS_SECRET_FILE` |
 | Sync | `DANACO_NEXUS_1_HOME_SYNC_URL` | `/internal/account-events` | `DANACO_NEXUS_1_HOME_EVENTS_SYNC_SECRET_FILE` |
 | Mail | `DANACO_NEXUS_1_HOME_MAIL_URL` | `/internal/account-events` | `DANACO_NEXUS_1_HOME_EVENTS_MAIL_SECRET_FILE` |
 

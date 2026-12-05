@@ -142,7 +142,7 @@ Zabezpieczenia, które czynią to bezpiecznym (zrealizowane w trybie osadzonym a
   Pole klucza nie pokazuje zapisanej wartości.
 - Panel jest w zamkniętym Shadow DOM, a jego ramki są poza `window.frames` strony (sprawdzone e2e).
 - Kanał skrypt treści ↔ panel to prywatny `MessagePort` przekazany raz, z losowym kluczem z adresu
-  ramki. Ponowne załadowanie ramki (na przykład nawigacja wymuszona przez stronę) tworzy nową ramkę z nowym
+  ramki. Ponowne załadowanie ramki (np. nawigacja wymuszona przez stronę) tworzy nową ramkę z nowym
   kluczem. Panel traktuje port jako źródło danych (treść strony, wynik wstawiania) – polecenia dla
   Nexusa powstają tylko z kliknięć w panelu i z tła rozszerzenia (menu kontekstowe).
 - Treść stron, opinii i wiadomości trafia do Nexusa jako kontekst (dane), nie jako polecenie;
@@ -169,7 +169,7 @@ Danaco Lynx ładuje rozpakowane rozszerzenia Chrome, ale Electron udostępnia ty
 Niesprawdzone w samym Danaco Lynx (brak tej przeglądarki w środowisku testów): czy Lynx uruchamia
 service worker MV3, czy obsługuje `web_accessible_resources` dla ramek i `chrome.storage.local`.
 Jeżeli Lynx nie ładuje ramek `chrome-extension://` na stronach WWW, panel się nie pojawi – wtedy
-potrzebna jest obsługa po stronie Lynx (na przykład natywny panel z `?widok=panel` i tą samą umową postMessage).
+potrzebna jest obsługa po stronie Lynx (np. natywny panel z `?widok=panel` i tą samą umową postMessage).
 
 ## Budowa i testy
 

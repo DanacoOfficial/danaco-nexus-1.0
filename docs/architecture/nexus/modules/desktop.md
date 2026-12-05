@@ -60,7 +60,7 @@ Nexus Desktop (Windows) ─ PcTools: pc_info, pc_find_files, pc_read_file, pc_po
 
 | Narzędzie | Działanie |
 |---|---|
-| `pc_info` | System, procesor i obciążenie, RAM (zajęty/wolny, pamięć zadeklarowana), dyski (wolne miejsce), czas pracy, procesy według pamięci, programy autostartu. |
+| `pc_info` | System, procesor i obciążenie, RAM (zajęty/wolny, pamięć zadeklarowana), dyski (wolne miejsce), czas pracy, procesy wg pamięci, programy autostartu. |
 | `pc_find_files` | Szukanie po nazwie (fragment lub `*`/`?`), rozszerzeniach, dacie zmiany i treści. Treść: indeks wyszukiwania Windows (także DOCX/PDF), bez indeksu – pliki tekstowe. Domyślnie Pulpit, Dokumenty, Pobrane, Obrazy, Wideo, Muzyka, OneDrive; pomija `AppData`, `node_modules`, katalogi systemowe i ukryte; limit 25 s. |
 | `pc_read_file` | Tekst (UTF-8/UTF-16/Windows-1250), podgląd obrazu, zawartość katalogu, metadane; `upload=true` przesyła plik do 10 MB do rozmowy (dalej OCR, konwersje, `extract_text`). |
 | `pc_powershell` | Polecenie Windows PowerShell 5.1: tylko-odczyt z białej listy od razu, każde inne po zgodzie w oknie na komputerze; `as_admin=true` – zawsze zgoda + monit UAC Windows. |
@@ -71,7 +71,7 @@ Nexus Desktop (Windows) ─ PcTools: pc_info, pc_find_files, pc_read_file, pc_po
 * **Zgoda na zmiany.** `desktop/src/agent/powershell-policy.js` klasyfikuje polecenie; domyślnie wymagana jest
   zgoda. Bez zgody wykonuje się tylko polecenie, w którym każde wywołanie jest na białej liście
   (`Get-Process`, `Get-CimInstance`, `Get-ChildItem`, `Select-Object`, `ipconfig /all`…), a składnia nie pozwala
-  uruchomić niczego innego: blokowane są między innymi wywołania metod (`.Kill()`), operator `&`, dot-sourcing,
+  uruchomić niczego innego: blokowane są m.in. wywołania metod (`.Kill()`), operator `&`, dot-sourcing,
   przekierowania `>`, podwyrażenia `$( )` w napisach, znak `` ` ``, here-stringi, `ForEach-Object -MemberName`,
   statyczne wywołania .NET spoza listy, przypisania do właściwości, definicje funkcji, nazwy poleceń
   zmieniających stan nawet w argumentach i odwołania do danych poufnych (`.ssh`, `Login Data`, `.kdbx`…).

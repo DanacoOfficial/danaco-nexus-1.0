@@ -15,8 +15,8 @@ Wizytówka 85×55 mm na blacie: karta przodem na wierzchu, karta tyłem obok i s
 
 ## Opcje
 
-- `--front`, `--tyl` — grafika stron w proporcjach 85:55 (na przykład 1700×1100 px). Bez nich grafika składa się z `--logo` na `--kolor` (przód) i `--kolor-tyl` (tył, znak `--logo-tyl`).
-- `--normal` — mapa normalnych tłoczenia zgodna z `--front` (na przykład `deepbump maska-rgb.png normal.png color_to_normals`).
+- `--front`, `--tyl` — grafika stron w proporcjach 85:55 (np. 1700×1100 px). Bez nich grafika składa się z `--logo` na `--kolor` (przód) i `--kolor-tyl` (tył, znak `--logo-tyl`).
+- `--normal` — mapa normalnych tłoczenia zgodna z `--front` (np. `deepbump maska-rgb.png normal.png color_to_normals`).
 - `--papier` — podłoże: `papier`, `papier-offset`, `karton`, `kraft`, `bawelniany`, `plastik`.
 - `--grubosc` — grubość karty w mm (domyślnie 0,45), `--kolor-krawedzi` — barwienie krawędzi.
 - `--kat` — nachylenie kamery od pionu w ujęciu całości (domyślnie 38°).

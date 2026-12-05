@@ -197,12 +197,12 @@ i moduł „Wycinanie”.
 
 Wykaz nie jest przepisywany ręcznie w trzech miejscach. `frontend/scripts/tools.py` czyta
 rejestr (narzędzia widoczne dla agenta) i dopisuje możliwości, które agent wykonuje programami,
-na przykład „Wytnij z tła”, „Spisz nagranie” — bez nazw programów. Wynik trafia do
+np. „Wytnij z tła”, „Spisz nagranie” — bez nazw programów. Wynik trafia do
 `frontend/src/data/tools.ts` (dziesięć dziedzin, polska nazwa, zdanie opisu i przykładowe
 polecenie). Korzystają z niego strona produktu, `/portal/narzedzia` i moduł „Narzędzia”
 w aplikacji. Nowe narzędzie bez dziedziny i polskiej nazwy zatrzymuje budowę.
 
-Tabele niżej wymieniają narzędzia rdzenia i integracji. Pozostałe — między innymi `srodowisko` (strefy
+Tabele niżej wymieniają narzędzia rdzenia i integracji. Pozostałe — m.in. `srodowisko` (strefy
 środowisk), narzędzia przeglądarki agenta (`browser_*`), ikon, zestawów interfejsu i stron — opisują
 moduły w `dokumentacja/moduly/`; kompletny wykaz agenta daje
 `registry.agent_names()` (`backend/nexus/tools`).
@@ -215,7 +215,7 @@ moduły w `dokumentacja/moduly/`; kompletny wykaz agenta daje
 | `view_pages` | Podgląd stron PDF/DOCX/XLSX/PPTX i obrazów dla modelu | PyMuPDF, LibreOffice |
 | `extract_text` | Tekst z PDF i dokumentów biurowych | PyMuPDF, Apache Tika |
 | `server_programs` | Szczegóły programu serwera: do czego służy, kiedy go używać, przykład wywołania | katalog `$DANACO_NEXUS_1_PROGRAMS_DIR/catalog` |
-| `program_instrukcja` | Pełna instrukcja programu (skill: `SKILL.md`, na żądanie plik z `references/`), dociągana dopiero przed użyciem programu; tylko pliki .md z katalogu skilla, do 40 tysięcy znaków na odpowiedź | `$DANACO_NEXUS_1_PROGRAMS_DIR/catalog/skills` (`DANACO_NEXUS_1_SKILLS_PROGRAMS`), mapa `indeks.json` utrzymywana przez serwer katalogu programów |
+| `program_instrukcja` | Pełna instrukcja programu (skill: `SKILL.md`, na żądanie plik z `references/`), dociągana dopiero przed użyciem programu; tylko pliki .md z katalogu skilla, do 40 tys. znaków na odpowiedź | `$DANACO_NEXUS_1_PROGRAMS_DIR/catalog/skills` (`DANACO_NEXUS_1_SKILLS_PROGRAMS`), mapa `indeks.json` utrzymywana przez serwer katalogu programów |
 | `run_program` | Uruchomienie dowolnego programu serwera na kopiach plików z rozmowy, na szkicu strony (`strona`, zmiany wracają po zapisaniu wersji) albo na projekcie modułu Kod (`projekt`, tylko do odczytu); pliki źródłowe pisze model, nowe pliki wracają jako wyniki | bwrap, proxy sieci, `xvfb-run` dla programów okienkowych |
 | `check_grammar` | Pisownia, gramatyka, interpunkcja, styl | LanguageTool (usługa serwera) |
 | `cloud_browse`, `cloud_import`, `cloud_save` | Pliki w chmurze osobistej: przeglądanie, pobieranie, zapis wyników | Nextcloud (WebDAV) |
@@ -261,7 +261,7 @@ Wydanie elementu `nexus` powstaje z commita tego repozytorium programem `danaco-
 Schemat PostgreSQL zakładają i zmieniają wyłącznie migracje Alembic (`backend/nexus/migrations`). Procesy
 usług — API, proces roboczy, `media`, powiadomienia, CLI i `doctor` — schematu nie dotykają:
 sprawdzają, czy baza jest na rewizji kodu, a na starszej kończą start błędem z poleceniem migracji
-(baza w rewizji nowszej od kodu, na przykład po cofnięciu wydania, jest przyjmowana, bo rewizje tylko dodają).
+(baza w rewizji nowszej od kodu, np. po cofnięciu wydania, jest przyjmowana, bo rewizje tylko dodają).
 
 ```bash
 deploy/nexus-cli.sh schemat --migruj   # doprowadza bazę do ostatniej rewizji (jedyne polecenie zmieniające schemat)
@@ -387,13 +387,13 @@ Asystent korzysta z chmury przez WebDAV (hasło aplikacji w `chmura-token` w kat
 |---|---|
 | `cloud_browse` | przeglądanie katalogów chmury |
 | `cloud_import` | pobranie plików lub całego katalogu z chmury do rozmowy |
-| `cloud_save` | zapis wyników (na przykład PDF po OCR) we wskazanym katalogu chmury |
+| `cloud_save` | zapis wyników (np. PDF po OCR) we wskazanym katalogu chmury |
 
 Przykład: „Zrób OCR wszystkich skanów z katalogu Faktury 2026 w chmurze i zapisz
 przeszukiwalne PDF-y w Faktury 2026/OCR”. W interfejsie Nexusa odnośnik
 „Chmura osobista” otwiera Nextcloud.
 
-Administracja: `deploy/chmura/occ.sh` (na przykład `deploy/chmura/occ.sh user:resetpassword admin`
+Administracja: `deploy/chmura/occ.sh` (np. `deploy/chmura/occ.sh user:resetpassword admin`
 ustawia hasło logowania do chmury – hasło początkowe instalacji jest losowe).
 
 ## Konfiguracja
@@ -459,7 +459,7 @@ serwera nie ma.
 |---|---|---|
 | Dzienniki | wiersze JSON: `czas`, `poziom`, `proces`, `modul`, `komunikat`, `run_id`, `conversation_id`, `device_id`, `request_id`, `trace_id`, `wyjatek`; adresy e-mail i poświadczenia w adresach są maskowane; `DANACO_NEXUS_1_LOG_JSON=0` wraca do tekstu | `backend/nexus/logging_setup.py` |
 | Identyfikator żądania | nagłówek `X-Request-ID` (przyjęty od serwera Caddy, gdy ma bezpieczną postać, inaczej nadany) wraca w odpowiedzi i trafia do dziennika | `backend/nexus/api/observability.py` |
-| Metryki | Prometheus na porcie wewnętrznym każdego procesu (`DANACO_NEXUS_1_METRYKI_ADDRESS`, `DANACO_NEXUS_1_METRYKI_PORT`; port 0 wyłącza): przebiegi według statusu i trybu, czas, tokeny, narzędzia (liczba, czas, pliki), strumienie SSE, żądania HTTP wg wzorca trasy, kolejka, zadania modułów, limit konta Claude, usługi pomocnicze, **utrata sesji CLI** | `backend/nexus/metrics.py` |
+| Metryki | Prometheus na porcie wewnętrznym każdego procesu (`DANACO_NEXUS_1_METRYKI_ADDRESS`, `DANACO_NEXUS_1_METRYKI_PORT`; port 0 wyłącza): przebiegi wg statusu i trybu, czas, tokeny, narzędzia (liczba, czas, pliki), strumienie SSE, żądania HTTP wg wzorca trasy, kolejka, zadania modułów, limit konta Claude, usługi pomocnicze, **utrata sesji CLI** | `backend/nexus/metrics.py` |
 | Ślady | OpenTelemetry; identyfikator śladu to `run_id`, więc API, proces roboczy, `media` i serwer MCP składają się w jeden ślad; eksport OTLP/HTTP po ustawieniu `DANACO_NEXUS_1_TRACES_OTLP_ADDRESS` (kolektora kod nie stawia) | `backend/nexus/slady.py` |
 | Gotowość | `GET /api/ready` — PostgreSQL i Valkey (503, gdy nie odpowiadają); `GET /api/health` bez zależności | `backend/nexus/api/app.py` |
 | Alarmy | reguły progowe nad stanem systemu; kod 1 przy alarmie | `backend/nexus/alerts.py` |

@@ -224,7 +224,7 @@ const NexusRuch = (() => {
       return punkty;
     }
 
-    // Pętla wewnątrz komponentu jednorazowego (na przykład oddech po wejściu): osobny zegar z opóźnieniem.
+    // Pętla wewnątrz komponentu jednorazowego (np. oddech po wejściu): osobny zegar z opóźnieniem.
     oddech(e, { od = 0, okres = "ambient", wlasnosc = "s", zakres = [skala("dot-min"), 1], origin = "50% 50%" } = {}) {
       if (e instanceof SVGElement) {
         e.style.transformBox = "fill-box";

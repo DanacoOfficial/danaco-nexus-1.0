@@ -191,7 +191,7 @@ Wydanie `2026-10-14_1945_nr-14`, rewizja `a6585df74`; poprzednie wydanie: nr-11.
 - **Instalator Nexus Desktop:** `desktop/buduj.sh` bez certyfikatu buduje instalator bez podpisu (ostrzeżenie zamiast
   odmowy), z certyfikatem podpisuje; bramka wydań dołącza niepodpisany instalator do wydania, a `/pobierz` serwuje go
   także bez znacznika `podpisany` (APK nadal wymaga podpisu).
-- **Odciski Androida:** `deploy/android/dopisz-assetlinks.sh` dopisuje odciski certyfikatów pakietu (na przykład
+- **Odciski Androida:** `deploy/android/dopisz-assetlinks.sh` dopisuje odciski certyfikatów pakietu (np.
   `pl.danaco.nexusone`) do `assetlinks.json` etapu.
 
 ### Sekrety etapu poza projektem, umowy powierzenia, porządek w komentarzach (12.10.2026)
@@ -504,7 +504,7 @@ Wydanie `2026-10-14_1945_nr-14`, rewizja `a6585df74`; poprzednie wydanie: nr-11.
 - 2026-10-11 · Narzędzia: audyt działań agenta, limity zasobów i izolacja plikowa programów (NX-042, NX-047, NX-048) · `9d2e73a55`
 - 2026-10-11 · Dziennik audytowy oraz termin i zakres klucza urządzenia (NX-042, NX-043, NX-044) · `576c272ae`
 - 2026-10-11 · Narzędzie srodowisko: pobranie wyniku renderu czekającego w strefie · `d1edfc6ca`
-- 2026-10-11 · Zgodność z umowami: źródło rozmowy i odsyłacz zakupu według klienta tokenu, komunikat chmury z planu konta, bez zapasu planu asystenta · `597ce09fe`
+- 2026-10-11 · Zgodność z umowami: źródło rozmowy i odsyłacz zakupu wg klienta tokenu, komunikat chmury z planu konta, bez zapasu planu asystenta · `597ce09fe`
 - 2026-10-11 · Rodziny i organizacje: kody sekretu 401, awans administratora po usunięciu konta, punycode hostów, strony Nexus One w liście dozwolonych · `f3d6377ba`
 - 2026-10-11 · Rodziny i organizacje: rewizja migracji 0004 z dziewięcioma tabelami, obsługa błędu nadzoru bez type: ignore · `14c6c1301`
 - 2026-10-11 · Hak wydań wymaga jednostki procesu porządków na produkcji · `20c4eca09`
@@ -657,7 +657,7 @@ Wydanie `2026-10-10_2338_nr-10`, rewizja `e8d991e6c`; poprzednie wydanie: nr-8.
 - 2026-10-10 · Ruch kroków: programy dźwięku rozpoznawane pod $NEXUS_PROGRAMS_DIR · `acc63e758`
 - 2026-10-10 · Ścieżki po przeprowadzce: wartości domyślne skryptów, montowanie /danaco-nexus i dokumentacja na układzie /danaco-nexus · `1cf896437`
 - 2026-10-10 · Poczta: jednostki i skrypty wdrożenia na ścieżkach /danaco-nexus · `06d0dfee1`
-- 2026-10-08 · Agent: limit opisów MCP 32 000 znaków, bo drzewo dziedzin z wykazem maszyn ma już ok. 8,5 tysięcy · `b84684c29`
+- 2026-10-08 · Agent: limit opisów MCP 32 000 znaków, bo drzewo dziedzin z wykazem maszyn ma już ok. 8,5 tys. · `b84684c29`
 - 2026-10-08 · Zawinięcie wierszy po zamianie ścieżek usług, JDK usług w runtimes/java · `52a54980b`
 - 2026-10-08 · Usługi Nexusa pod $NEXUS_SERVICES_DIR: katalog usług, JDK usług i testy zgodne z platformą · `152603e06`
 - 2026-10-08 · Zawinięcie wierszy wydłużonych przez nowe ścieżki (ruff E501) · `ba9d40b1f`
@@ -790,7 +790,7 @@ Wydanie `20261006-185828-b19fccaa`, rewizja `b19fccaaf`; poprzednie wydanie: 202
   rozmowa dostaje bieżącą instrukcję), fragment trybu `--append-system-prompt-file`, podagenci
   `--append-subagent-system-prompt-file`, definicje podagentów w pliku.
 - **Plik `--settings`** z wydania (`deploy/claude`): wygenerowany generatorem wtyczki
-  `claude-code-konfiguracja`, z nakładkami Nexusa, walidatorem i listą kontrolną 28/28; między innymi
+  `claude-code-konfiguracja`, z nakładkami Nexusa, walidatorem i listą kontrolną 28/28; m.in.
   `attribution: false` (commity w Kod bez podpisu), `disableAutoMode`, zakaz bypass, deny
   `Agent(model:*)`/`Agent(isolation:*)`, pamięć automatyczna wyłączona, TTL cache 1 h.
 - **Tryb uprawnień jawny** (`dontAsk`, w Kod `acceptEdits`), effort według trybu, `--max-turns`,
@@ -1032,12 +1032,12 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
 ### Zmieniono
 
 - **Indeks programów zamiast pełnego wykazu, instrukcje programów na żądanie (28.09.2026).**
-  Pełny wykaz programów z opisem i przykładem zajmował ok. 54 tysięcy z 76 tys. znaków instrukcji
+  Pełny wykaz programów z opisem i przykładem zajmował ok. 54 tys. z 76 tys. znaków instrukcji
   agenta. Teraz instrukcja ma zwięzły indeks według dziedzin nowego układu `$NEXUS_PROGRAMS_DIR`
   (obraz, grafika, wideo, dźwięk, 3D, dokumenty, web, kod, bezpieczeństwo, serwery, Danaco,
   system) — nazwa, kilka słów opisu i znacznik `[s]`, gdy program ma pełną instrukcję (skill);
   aliasy jednego skilla i programy o tym samym opisie stoją w jednym wierszu, a programy
-  systemu i pakietów Pythona — z samej nazwy. Indeks mieści się w 14 tysięcy znaków (opisy
+  systemu i pakietów Pythona — z samej nazwy. Indeks mieści się w 14 tys. znaków (opisy
   skracają się same, gdy katalog rośnie). Dziedzinę programu rozstrzyga pole rejestru, katalog
   skilla, prawdziwa ścieżka programu (także przez dowiązanie i nakładkę w `bin/`), a na końcu
   dział rejestru. Nowa stała sekcja „Środowisko pracy” mówi, co widzi piaskownica
@@ -1050,7 +1050,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   nie dostaje narzędzi, które robią pracę za model. Ma w instrukcji pełny wykaz programów
   serwera (ok. 540 pozycji z opisem i przykładem wywołania, budowany z katalogu
   `$NEXUS_PROGRAMS_DIR/katalog/rejestr` przy każdym zadaniu) i sam z nich korzysta przez
-  `run_program`. Z rejestru zniknęło 40 nakładek (między innymi `generate_image`, `generate_music`,
+  `run_program`. Z rejestru zniknęło 40 nakładek (m.in. `generate_image`, `generate_music`,
   `voice_over`, `master_audio`, `print_ready_pdf`, `render_diagram`, `design_vector`,
   `design_compose`, `video_compose`, `colorize_photo`, `restore_faces`, `transcribe_speakers`,
   `pdf_*`, `media_process`, `web_screenshot`, `web_audit`, `site_optimize_assets`,
@@ -1068,7 +1068,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
 - **Biblioteki materiałów w instrukcji agenta, bez narzuconej drogi (28.09.2026).** Właściciel:
   biblioteki mają iść w setki i tysiące, a model sam wybiera najlepsze. Instrukcja ma spis
   bibliotek serwera liczony z dysku przy każdym zadaniu: 1029 szablonów otwartych i 54 biblioteki
-  bloków, Web Kit (presety, motywy, 262 sekcje), 243 zestawy Iconify (412 tysięcy znaków) i 26
+  bloków, Web Kit (presety, motywy, 262 sekcje), 243 zestawy Iconify (412 tys. znaków) i 26
   kolekcji ikon 3D i animowanych, 2055 rodzin krojów do stron i 228 do projektów, 1044 biblioteki
   npm, grafika, ruch (tła WebGL, shadery, 459 animacji Lottie), dźwięk i przejścia wideo, 3D.
   `site_kit_catalog` szuka po całej kolekcji szablonów (`szukaj_szablonu`, `tylko_gotowe`),
@@ -1108,7 +1108,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   zaznaczeniu obiektu agent pokazuje maskę i czeka na potwierdzenie, zanim zmieni obraz.
 - **Programy bez uruchamiaczy `python-*` (28.09.2026).** Serwer zdejmuje uruchamiacze
   `python-*`, `moss-tts`, `comfyui`, `rife`, `rvm` i `wav2lip`. `run_program` przyjmuje teraz
-  program podany pełną ścieżką z $NEXUS_PROGRAMS_DIR (na przykład `srodowiska/dzwiek/bin/python`), kolejka
+  program podany pełną ścieżką z $NEXUS_PROGRAMS_DIR (np. `srodowiska/dzwiek/bin/python`), kolejka
   ciężkich modeli rozpoznaje je po ścieżce, także w skryptach bash, a piaskownica nie dostaje
   wspólnego ekranu serwera (`DISPLAY`) i ma własne katalogi numba i matplotlib.
 
@@ -1622,7 +1622,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   w `$NEXUS_PROGRAMS_DIR`, nie w repozytorium — korzysta z nich każdy projekt na serwerze,
   a repozytorium nie puchnie. Materiał, którego tutejsze programy nie otworzą (dziewięć LUT-ów
   ACES z niestandardowym zakresem wejścia), leży osobno w `nieobslugiwane-ffmpeg` i nie trafia
-  do spisu — dla programów do montażu jest poprawny, więc go nie kasujemy. Stan po instalacji: grafika 27 zestawów (między innymi unDraw 1415
+  do spisu — dla programów do montażu jest poprawny, więc go nie kasujemy. Stan po instalacji: grafika 27 zestawów (m.in. unDraw 1415
   ilustracji, Carbon 6315 piktogramów, Twemoji 4027, Open Peeps), ruch 43 zestawy (tła WebGL,
   shadery, biblioteki animacji, kolejne animacje Lottie), media 19 zestawów (dźwięki CC0,
   podkłady, LUT-y, przejścia GL Transitions). Wszystko na licencjach z allowlisty; licencja
@@ -2360,7 +2360,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   szerokości nikt nie podał.
 
 - **Kalendarz i Chmura przed podłączeniem przestały wyglądać na awarię.** Konto bez własnej
-  przestrzeni w chmurze (między innymi konto próbne) dostawało z serwera 503 z komunikatem dla
+  przestrzeni w chmurze (m.in. konto próbne) dostawało z serwera 503 z komunikatem dla
   administratora — „Kalendarz nie jest skonfigurowany (brak adresu chmury lub hasła
   aplikacji)”, „Chmura osobista nie jest skonfigurowana (brak adresu Nextcloud lub hasła
   aplikacji)” — i oba moduły stawiały go na czerwonym pasku alarmowym nad pustą siatką

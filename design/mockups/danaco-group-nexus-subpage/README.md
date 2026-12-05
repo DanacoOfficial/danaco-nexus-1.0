@@ -91,7 +91,7 @@ blokowane — zablokowano 0 żądań), bez logowania.
 
 Na stronie: 31 różnych obrazów treści i 2 logo SVG (plus wariant AVIF głównego zrzutu i obraz OG); 2 pliki przygotowane, na razie nieużyte. Pełne zestawy surowych zrzutów produkcji
 (6 stron × jasny/ciemny × 1440/390) leżą w `_zrodla/zrzuty/`. Zrzuty produkcji zawierają bieżące
-teksty produkcji (na przykład liczby programów i przestrzeni) — zestarzeją się przy zmianach witryny Nexusa.
+teksty produkcji (np. liczby programów i przestrzeni) — zestarzeją się przy zmianach witryny Nexusa.
 
 Świadomie **nie** użyte: `marka/design-system/wdrozenie/zrzuty/*` (stare: nazwa dostawcy modelu, „0 zł”);
 strona główna produkcji w motywie jasnym na 1440 (hero nie przełącza motywu — zrzut wychodził pusty).
@@ -119,7 +119,7 @@ strona główna produkcji w motywie jasnym na 1440 (hero nie przełącza motywu 
 ## Do podmiany przy wdrożeniu w prawdziwym serwisie grupy
 
 1. Plik docelowy: `danaco-nexus.html` w katalogu głównym serwisu (tak zakładają canonical, og:url, `@id`
-   i odnośniki w menu). Obrazy przenieść na przykład do `assets/img/nexus/` i zmienić ścieżki `images/…`.
+   i odnośniki w menu). Obrazy przenieść np. do `assets/img/nexus/` i zmienić ścieżki `images/…`.
 2. **Nie kopiować** `assets/` z tego katalogu — to kopia plików żywego serwisu tylko do podglądu.
 3. `<meta name="robots" content="noindex,nofollow">` → `index,follow,max-image-preview:large`.
 4. Usunąć pasek „Wersja próbna…” (`p.demo-banner.nx-proba`).
@@ -139,7 +139,7 @@ strona główna produkcji w motywie jasnym na 1440 (hero nie przełącza motywu 
   wypróbowanie bez rejestracji. Opisy funkcji — z tekstów witryny produktu
   (`/danaco/nexus/witryna/repozytorium`, strona `nexus`) i dokumentacji modułów aplikacji
   (`docs/modules/desktop.md`, `android.md`, `extension.md`), bez liczb, których nie ma w zleceniu
-  (na przykład liczby programów serwera czy GB przestrzeni).
+  (np. liczby programów serwera czy GB przestrzeni).
 - Pominięte z witryny produktu: „Serwer stoi w Polsce” (zastąpione „w Unii Europejskiej”), nazwa
   dostawcy modelu, „open source”.
 - Wejścia (przeglądarka, Windows, Android, rozszerzenie) opisane bez informacji o sposobie pobrania —

@@ -14,7 +14,7 @@
 Pieczątka stojąca na dokumencie obok swojego odcisku. Budowa: gumowa płyta z reliefem znaku (1,1 mm, z `--logo` przez potrace – od spodu naturalnie w lustrzanym odbiciu), warstwa pianki, uchwyt drewniany (klocek z zaokrąglonymi krawędziami i toczona gałka) albo akrylowy, na wierzchu etykieta z podglądem znaku. Odcisk generowany z maski znaku: postrzępiona krawędź, nierówny nacisk (gradient w losowym kierunku), słabiej odbite plamy, drobne niezadrukowane miejsca i tusz zebrany na krawędziach; tusz jest półprzezroczysty na papierze z fakturą.
 
 ## Opcje
-- `--logo` (wymagane) – znak mono PNG z przezroczystością albo SVG (na przykład mark-dark-2048.png, logo-horizontal-mono-dark-2048.png).
+- `--logo` (wymagane) – znak mono PNG z przezroczystością albo SVG (np. mark-dark-2048.png, logo-horizontal-mono-dark-2048.png).
 - `--tusz` – kolor tuszu (domyślnie #34309A).
 - `--nasycenie` – średnie nasycenie odcisku 0..1 (domyślnie 0,9; mniej = słabszy, nierówny odcisk).
 - `--ziarno` – ziarno losowania nierówności odcisku.
@@ -25,7 +25,7 @@ Pieczątka stojąca na dokumencie obok swojego odcisku. Budowa: gumowa płyta z 
 - `--guma` – kolor gumy.
 - `--polozenie stoi|lezy` – pieczątka stoi na płycie albo leży na boku gumą do kamery (widać lustrzany relief).
 - `--kat` – nachylenie kamery od pionu w ujęciu całości.
-- Wspólne opcje: zobacz README główne biblioteki.
+- Wspólne opcje: zob. README główne biblioteki.
 
 Ograniczenia: kolor tuszu jest przyciemniony i kryje mocniej niż wartość `--tusz` (kompensacja AgX), więc odcień na renderze bywa bardziej niebieski/nasycony niż próbka hex; wariant `--polozenie lezy` jest sprawdzony tylko pobieżnie (pieczątka opiera się na krawędzi klocka).
 

@@ -14,14 +14,14 @@
 Notes A5 w twardej oprawie (okładka 152×214 mm, tektura 2,4 mm, blok 146×208×11 mm) z zaokrąglonymi rogami, pionową gumką zamykającą z połyskiem i splotem, tasiemką zakładki wychodzącą spod bloku i blokiem kartek widocznym z boku. Domyślnie dwa notesy w stosie: górny w kolorze `--kolor`, dolny w kolorze `--kolor-drugiego` (z gumką w kolorze okładki górnego). Wykończenie okładki przez wspólne opcje: `--wykonczenie` (domyślnie softtouch), `--tloczenie auto --tloczenie-typ wklesle`, `--folia auto`, `--lakier auto`.
 
 ## Opcje
-- `--okladka` – grafika przedniej okładki 152:214 (na przykład 1520×2140 px); bez niej skład z `--logo` + `--kolor` (znak na środku).
+- `--okladka` – grafika przedniej okładki 152:214 (np. 1520×2140 px); bez niej skład z `--logo` + `--kolor` (znak na środku).
 - `--kolor-gumki` – kolor gumki (#RRGGBB) albo `brak`; domyślnie Iris #7B5CFF.
 - `--zakladka` – kolor tasiemki zakładki (#RRGGBB) albo `brak`.
 - `--kolor-kartek` – kolor bloku kartek (domyślnie #F3EEE4).
 - `--drugi tak|nie` – drugi notes pod spodem.
 - `--kolor-drugiego` – kolor okładki drugiego notesu przy składzie z `--logo` (domyślnie #7B5CFF).
 - `--kat` – nachylenie kamery od pionu w ujęciu całości.
-- Wspólne opcje (grafika, wykończenia, blat, światło, render): zobacz README główne biblioteki.
+- Wspólne opcje (grafika, wykończenia, blat, światło, render): zob. README główne biblioteki.
 
 Znak `mark-white` na ciemnej okładce daje nadruk biały z tłoczeniem wklęsłym; `mark-dark` na okładce Night daje tłoczenie „na ślepo” (sam relief).
 

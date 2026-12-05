@@ -501,7 +501,7 @@ def material_druku(nazwa, grafika=None, kolor="#FFFFFF", podloze="papier", wykon
     hsum = None
     nmapa = None
     if normalna:
-        # gotowa mapa normalnych tloczenia (na przykład z deepbump); poza maska folii plaska
+        # gotowa mapa normalnych tloczenia (np. z deepbump); poza maska folii plaska
         nt = tex_obraz(n, l, obraz(normalna, False), uvw)
         src = nt.outputs["Color"]
         if folia is not None:

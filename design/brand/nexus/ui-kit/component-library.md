@@ -327,7 +327,7 @@ lub niejednoznaczne — `Button` z etykietą.
 | `lg` | `--control-lg` | `--icon-size-md` |
 
 Warianty i stany jak w `Button` (najczęściej `ghost`). Dodatkowy stan **włączony**
-(przełącznik narzędzia, na przykład „Pokaż panel”): tło `accent-soft`, ikona `accent`,
+(przełącznik narzędzia, np. „Pokaż panel”): tło `accent-soft`, ikona `accent`,
 `aria-pressed="true"`.
 
 **Klawiatura i ARIA.** `aria-label` obowiązkowy, po polsku, czasownik: „Załącz plik”,
@@ -1274,7 +1274,7 @@ kropka nieprzeczytania 6 px `accent` przy lewej krawędzi.
 `role="feed"`; strzałki między pozycjami; `Enter` otwiera źródło (rozmowę, plik).
 
 **Tak:** „Agent zakończył pracę — Poprawa skanu i OCR faktury · 4 kroki · 38 s”.
-**Nie:** kopia każdego dymka sukcesu z sesji (na przykład „Zapisano ustawienia”).
+**Nie:** kopia każdego dymka sukcesu z sesji (np. „Zapisano ustawienia”).
 
 ```ts
 interface NotificationItem { id: string; kind: 'agent' | 'error' | 'automation' | 'sync' | 'info';
@@ -2112,7 +2112,7 @@ narzędzia 32 px (`accent-soft` / `accent`), nazwa działania (`label` 14), plik
 `BeforeAfterCompare` / tekst / tabela) · pasek metadanych (`caption` `muted`, wartości `fg`
 500, cyfry tabelaryczne): narzędzie, rozdzielczość przed → po, czas · stopka działań:
 „Pobierz” (`primary` `sm`), „Zastąp oryginał” (`secondary`), kolejne narzędzie (`ghost`,
-na przykład „Wykonaj OCR”).
+np. „Wykonaj OCR”).
 
 **Anatomia `BeforeAfterCompare`.** obszar 280 px (w panelu bocznym — pełna wysokość)
 na tle `side` · połowa „Przed” z lewej, „Po” z prawej · uchwyt: linia 2 px
