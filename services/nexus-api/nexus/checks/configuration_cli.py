@@ -46,7 +46,7 @@ def sprawdz(settings: Settings) -> list[Check]:
     katalog = katalog_konfiguracji_cli(settings)
     braki: list[str] = []
     for profil in (PROFIL_CZAT, PROFIL_KOD):
-        for plik in (katalog / f"nexus-{profil}.settings.json", katalog / f"nexus-{profil}.zmienne.txt"):
+        for plik in (katalog / f"nexus-{profil}.settings.json", katalog / f"nexus-{profil}.variables.txt"):
             if not plik.is_file():
                 braki.append(plik.name)
             elif plik.suffix == ".json":
