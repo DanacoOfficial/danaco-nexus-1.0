@@ -52,7 +52,7 @@ def read_key(path: Path) -> str:
 
 
 def _voice_label(voice: dict[str, Any]) -> str:
-    """Nazwa głosu do wyboru w interfejsie, np. „Aoede (kobieta)”."""
+    """Nazwa głosu do wyboru w interfejsie, na przykład „Aoede (kobieta)”."""
     gender = GENDERS.get(voice.get("ssmlGender", ""), "głos")
     return f"{voice['name'].rsplit('-', 1)[-1]} ({gender})"
 

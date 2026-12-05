@@ -30,7 +30,7 @@ const PRZED_MYSLNIKIEM = /(\S) +([–—])/g;
 const LICZBA_I_JEDNOSTKA = /(\d) +(?=[A-Za-zżźćńółęąśŻŹĆŃÓŁĘĄŚ%×])/g;
 const SKROTY = /(^|[^\p{L}\p{N}])(rozdz\.|pkt|ust\.|art\.|nr|ok\.|np\.|tzw\.) +/gu;
 
-/** Elementy, których tekstu nie ruszamy: kod, pola edycji, skrypty (np. dane strukturalne). */
+/** Elementy, których tekstu nie ruszamy: kod, pola edycji, skrypty (na przykład dane strukturalne). */
 const POMIJANE = "script, style, textarea, pre, code, kbd, samp, svg, [contenteditable]";
 
 export function typografia(tekst: string): string {

@@ -44,8 +44,8 @@ Wartość sekretu można podać w pliku: zmienna `<NAZWA>_FILE` wskazuje plik z 
 
 | Zmienna | Znaczenie | Domyślnie |
 |---|---|---|
-| `PUBLIC_URL` | publiczny adres webmaila, np. `https://poczta.danaco-nexus.pl` | wymagana |
-| `HOME_ISSUER` | wystawca tokenów Nexus Home, np. `https://danaco-nexus.pl` | wymagana |
+| `PUBLIC_URL` | publiczny adres webmaila, na przykład `https://poczta.danaco-nexus.pl` | wymagana |
+| `HOME_ISSUER` | wystawca tokenów Nexus Home, na przykład `https://danaco-nexus.pl` | wymagana |
 | `OIDC_CLIENT_ID` | identyfikator klienta OIDC webmaila | `nexus-mail-web` |
 | `CONTROL_PLANE_URL` | płaszczyzna sterowania: wymiana tokenu Home na token serwera poczty (ADR-0031) | wymagana |
 | `ACCOUNT_CENTER_URL` | Account Center — ustawienia skrzynki (adresy, aliasy, grupy); nie zakłada skrzynek (decyzja 34) | wymagana |

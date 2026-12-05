@@ -62,7 +62,7 @@ błąd bazy wektorowej nie blokuje zapisu – źródło ma wtedy `index_error` i
 ### Ochrona SSRF
 
 Dozwolone są tylko `http`/`https` z publicznym adresem IP (`ipaddress.is_global`, bez adresów
-grupowych, z rozpakowaniem IPv4 w IPv6). Blokowane są m.in. `localhost`, `*.local`, sieci prywatne,
+grupowych, z rozpakowaniem IPv4 w IPv6). Blokowane są między innymi `localhost`, `*.local`, sieci prywatne,
 `100.64/10`, `169.254/16`, liczbowe zapisy adresów (`2130706433`, `0x7f.0.0.1`) i adresy z danymi
 logowania. Sprawdzenie następuje przed każdym żądaniem i po każdym przekierowaniu, a klient
 produkcyjny (`safe_client`) łączy się wyłącznie z już sprawdzonym adresem IP (własny backend

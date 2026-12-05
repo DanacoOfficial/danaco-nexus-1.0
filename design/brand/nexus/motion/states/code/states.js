@@ -240,7 +240,7 @@
     },
   });
 
-  // Przesyłanie: postęp wg rzeczywistych próbek, błysk na czole paska, strzałka w kaflu
+  // Przesyłanie: postęp według rzeczywistych próbek, błysk na czole paska, strzałka w kaflu
   // podskakuje przy każdej paczce; po 100% pasek cofa się do kafla, który przyjmuje plik.
   zarejestruj("przesylanie", {
     nazwa: "Przesyłanie pliku",

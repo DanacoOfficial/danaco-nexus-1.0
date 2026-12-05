@@ -201,7 +201,7 @@ async def zapewnij_konto(
                 ["user:add", "--password-from-env", "--display-name", "Nexus", uid], haslo_env
             )
             if kod != 0 and "already exists" in wyjscie:
-                # Konto jest, ale Nexus zgubił hasło (np. odtworzony katalog danych):
+                # Konto jest, ale Nexus zgubił hasło (na przykład odtworzony katalog danych):
                 # nadajemy nowe, zamiast zakładać drugie konto obok.
                 kod, wyjscie = await occ(["user:resetpassword", "--password-from-env", uid], haslo_env)
             if kod != 0:

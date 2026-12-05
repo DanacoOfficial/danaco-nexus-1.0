@@ -15,11 +15,11 @@ Identyfikator na smyczy ułożony na blacie: karta PVC 54×86 mm (CR80, gruboś�
 
 ## Opcje
 
-Wspólne (`--logo`, `--kolor`, `--wykonczenie`, `--folia`, `--tloczenie`, `--lakier`, `--blat`, `--hdri`, `--przyslona`, `--ujecie` …) – zob. README główne. Domyślnie: `--blat dab-jasny`, `--wykonczenie satyna`, `--kolor '#FBF9F7'`.
+Wspólne (`--logo`, `--kolor`, `--wykonczenie`, `--folia`, `--tloczenie`, `--lakier`, `--blat`, `--hdri`, `--przyslona`, `--ujecie` …) – zobacz README główne. Domyślnie: `--blat dab-jasny`, `--wykonczenie satyna`, `--kolor '#FBF9F7'`.
 
-- `--karta` – grafika karty w proporcjach 54:86 (pionowo, np. 648×1032 px); górne ~7 mm zostaw na otwór. Bez niej karta składana z `--logo` na tle `--kolor`.
+- `--karta` – grafika karty w proporcjach 54:86 (pionowo, na przykład 648×1032 px); górne ~7 mm zostaw na otwór. Bez niej karta składana z `--logo` na tle `--kolor`.
 - `--kolor-smyczy` – kolor taśmy (domyślnie `#15131A`).
-- `--smycz-nadruk` – motyw nadruku smyczy (PNG z przezroczystością, np. logo poziome) powtarzany wzdłuż taśmy; domyślnie `--logo`.
+- `--smycz-nadruk` – motyw nadruku smyczy (PNG z przezroczystością, na przykład logo poziome) powtarzany wzdłuż taśmy; domyślnie `--logo`.
 - `--kolor-nadruku` – przebarwienie motywu na jeden kolor.
 - `--odstep` – odstęp między motywami (mm, domyślnie 30).
 - `--metal` – `chrom` | `czarny` | `mosiadz` (karabińczyk i zacisk).

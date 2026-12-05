@@ -56,7 +56,7 @@ class PortalSettings:
     public_url: str
     mail_sender: str
     mail_from: str
-    # Konto systemowe (np. noreply@danaco-nexus.pl) i jego plik; puste konto = domyślna skrzynka
+    # Konto systemowe (na przykład noreply@danaco-nexus.pl) i jego plik; puste konto = domyślna skrzynka
     # administratora, jak przed własnym serwerem poczty (``nexus.portal.mail_portal``).
     mail_konto: str
     mail_konto_plik: str

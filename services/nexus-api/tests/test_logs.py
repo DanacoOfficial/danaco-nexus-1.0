@@ -75,7 +75,7 @@ async def test_dzienniki_bez_adresow(
     a adres podaje w postaci ``j***@domena``. Komunikaty błędów, które powtarzają adres
     (serwer SMTP, brak wpisu w module Poczta, zmienne szablonu), też są maskowane.
     """
-    # Poziom jak w usługach (``configure_logging``: INFO) — komunikaty DEBUG bibliotek (np. aiosqlite
+    # Poziom jak w usługach (``configure_logging``: INFO) — komunikaty DEBUG bibliotek (na przykład aiosqlite
     # z parametrami zapytań) na produkcji nie powstają.
     caplog.set_level(logging.INFO)
     owner = await konto_portalu(database, plan="professional", status="aktywna", email=WLASCICIEL)

@@ -50,7 +50,7 @@ class Plan(Base):
     opis: Mapped[str] = mapped_column(Text, default="")
     cena_miesiac_gr: Mapped[int] = mapped_column(Integer, default=0)
     cena_rok_gr: Mapped[int] = mapped_column(Integer, default=0)
-    # Limity planu, np. {"zadania_rownolegle": 4, "automatyzacje": 20, "skrzynki": 1}.
+    # Limity planu, na przykład {"zadania_rownolegle": 4, "automatyzacje": 20, "skrzynki": 1}.
     limity: Mapped[dict[str, Any]] = mapped_column(JsonType, default=dict)
     kolejnosc: Mapped[int] = mapped_column(Integer, default=0)
     aktywny: Mapped[bool] = mapped_column(Boolean, default=True)

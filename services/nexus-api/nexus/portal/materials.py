@@ -177,7 +177,7 @@ def wczytaj_katalog(katalog: Path, rodzaj: str) -> list[Material]:
     if not pliki:
         raise BladMaterialu(f"{katalog}: brak plików „NN-adres.md”.")
     materialy = [_rozbierz(plik, rodzaj) for plik in pliki]
-    # Dwa pliki o tym samym adresie (np. „01-start.md” i „02-start.md”) nie są błędem dla
+    # Dwa pliki o tym samym adresie (na przykład „01-start.md” i „02-start.md”) nie są błędem dla
     # repozytorium, ale byłyby nim w portalu: drugi dostałby od niego adres „start-2”,
     # inny niż nazwa pliku. Lepiej powiedzieć to teraz niż zostawić rozjazd w bazie.
     adresy = [material.slug for material in materialy]

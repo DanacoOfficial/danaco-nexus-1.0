@@ -23,7 +23,7 @@ export interface FieldProps extends BaseProps {
   optional?: boolean;
   description?: string;
   error?: string;
-  /** Dodatek po prawej w wierszu etykiety, np. licznik znaków. */
+  /** Dodatek po prawej w wierszu etykiety, na przykład licznik znaków. */
   labelAside?: ReactNode;
   children: ReactNode;
 }

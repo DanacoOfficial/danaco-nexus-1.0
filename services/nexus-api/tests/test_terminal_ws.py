@@ -169,7 +169,7 @@ def czekaj_bez_procesu(wzorzec: str, czas: float = 10.0) -> None:
 
 
 def zakres_istnieje(jednostka: str) -> bool:
-    """Czy zakres systemd tej jednostki jeszcze jest (obce zakresy, np. innych testów, nie liczą się)."""
+    """Czy zakres systemd tej jednostki jeszcze jest (obce zakresy, jak innych testów, nie liczą się)."""
     wynik = subprocess.run(
         [
             "/usr/bin/systemctl",

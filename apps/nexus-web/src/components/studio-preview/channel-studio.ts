@@ -17,7 +17,7 @@ export interface PiaskownicaStudia {
   rozmowa: string;
   /** Rodzaj piaskownicy (strefa brokera design-studio-<rodzaj>): graphics, 3d albo video. */
   rodzaj: string;
-  /** Opis rodzaju po polsku, np. „grafika i strony”. */
+  /** Opis rodzaju po polsku, na przykład „grafika i strony”. */
   opis: string;
   profil: string;
   profile: string[];

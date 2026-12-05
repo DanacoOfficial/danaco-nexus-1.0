@@ -327,7 +327,7 @@ def scenariusz_cennik(kontekst: Kontekst) -> Rezultat:
 
 
 def kotwica_tej_strony(strona: dict[str, Any], href: str) -> bool:
-    """Odsyłacz do sekcji tej samej strony (np. ``#prywatnosc``; przeglądarka podaje go jako pełny adres)."""
+    """Odsyłacz do sekcji tej samej strony (na przykład ``#prywatnosc``; przeglądarka podaje go jako pełny adres)."""
     adres = urllib.parse.urlsplit(urllib.parse.urljoin(strona.get("url", ""), href))
     biezacy = urllib.parse.urlsplit(strona.get("url", ""))
     return bool(adres.fragment) and adres._replace(fragment="") == biezacy._replace(fragment="")

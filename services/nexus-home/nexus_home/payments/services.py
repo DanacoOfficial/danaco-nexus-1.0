@@ -135,7 +135,7 @@ async def _zmien_w_transakcji(
         if rekord is None:
             rekord = Subskrypcja(uzytkownik=uzytkownik, plan_kod=PLAN_DOMYSLNY, status=STATUS_BRAK)
             session.add(rekord)
-            # Wartości domyślne kolumn (np. pusty okres) obiekt dostaje przy zapisie wiersza,
+            # Wartości domyślne kolumn (na przykład pusty okres) obiekt dostaje przy zapisie wiersza,
             # a ``zmiana`` może z nich korzystać.
             await session.flush()
         przed = lejek.stan_subskrypcji(rekord)

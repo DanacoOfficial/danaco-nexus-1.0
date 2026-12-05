@@ -124,7 +124,7 @@ def plaszcz(nazwa):
     for k in range(n):
         k2 = (k + 1) % n
         mx, my = (pts[k][0] + pts[k2][0]) / 2, (pts[k][1] + pts[k2][1]) / 2
-        # sciana wg kierunku normalnej srodka odcinka
+        # sciana według kierunku normalnej srodka odcinka
         ang = math.degrees(math.atan2(my / D, mx / W))
         s = 0 if -135 <= ang < -45 else (1 if -45 <= ang < 45 else (2 if 45 <= ang < 135 else 3))
         f = (k, k2, n + k2, n + k)

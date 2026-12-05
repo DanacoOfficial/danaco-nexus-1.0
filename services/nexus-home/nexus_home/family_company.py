@@ -114,7 +114,7 @@ async def _wywolaj(
     except ValueError:
         tresc = None
     if odpowiedz.status_code >= 500 or sekret_niezgodny(odpowiedz.status_code, tresc):
-        # Niezgodny sekret (np. po rotacji) to błąd konfiguracji, nie użytkownika. Inne odmowy, także 403
+        # Niezgodny sekret (jak po rotacji) to błąd konfiguracji, nie użytkownika. Inne odmowy, także 403
         # za brak roli w rodzinie lub organizacji, wracają do panelu jako odmowa.
         raise BladUslugi(KOD_NIEDOSTEPNE, NIEDOSTEPNE)
     return Odpowiedz(odpowiedz.status_code, tresc)

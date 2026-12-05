@@ -29,7 +29,7 @@ from nexus_home.db import Base, JsonType, UtcDateTime, utcnow
 
 STAN_CZEKA = "czeka"
 STAN_WYSLANA = "wyslana"
-#: Termin ważności minął przed wysyłką (np. odsyłacz odzyskiwania hasła już nie działa).
+#: Termin ważności minął przed wysyłką (na przykład odsyłacz odzyskiwania hasła już nie działa).
 STAN_PRZETERMINOWANA = "przeterminowana"
 #: Wiadomość nie wyszła po ``kolejka.MAKS_PROB`` próbach albo nie daje się złożyć.
 STAN_BLAD = "blad"
@@ -52,7 +52,7 @@ class WiadomoscPoczty(Base):
     nastepna_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow, index=True)
     wazna_do: Mapped[datetime] = mapped_column(UtcDateTime())
     zakonczona_at: Mapped[datetime | None] = mapped_column(UtcDateTime(), nullable=True, index=True)
-    # Klucz zdarzenia (np. faktura Stripe); wiadomości bez zdarzenia go nie mają.
+    # Klucz zdarzenia (na przykład faktura Stripe); wiadomości bez zdarzenia go nie mają.
     klucz: Mapped[str | None] = mapped_column(String(160), nullable=True)
 
 

@@ -37,7 +37,7 @@ interface Props {
   onToggleTheme: () => void;
   /** Wylogowanie – to samo działanie co „Wyloguj” w menu konta. */
   onLogout: () => void;
-  /** Komunikat o niepowodzeniu polecenia (np. nie udało się utworzyć katalogu). */
+  /** Komunikat o niepowodzeniu polecenia (na przykład nie udało się utworzyć katalogu). */
   onKomunikat?: (tekst: string) => void;
   /** Zapytanie, na które nie ma polecenia — trafia do pola wiadomości. */
   onAsk: (query: string) => void;
@@ -82,7 +82,7 @@ export function Paleta({
   const [pliki, setPliki] = useState<CommandItem[]>([]);
   const [projekty, setProjekty] = useState<CommandItem[]>([]);
   const [laduje, setLaduje] = useState(false);
-  // Pozycja podpowiadająca wpis (np. „Nowy katalog ”) nie zamyka palety – `CommandPalette` zamyka ją po każdym uruchomieniu.
+  // Pozycja podpowiadająca wpis (na przykład „Nowy katalog ”) nie zamyka palety – `CommandPalette` zamyka ją po każdym uruchomieniu.
   const zostanOtwarta = useRef(false);
   // Każde otwarcie zaczyna od czystego pola i trybu „Wszystko” – tryb i zapytanie z poprzedniego użycia nie zostają.
   useCommandPaletteShortcut(() => {

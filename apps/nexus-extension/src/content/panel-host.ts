@@ -172,7 +172,7 @@ export class PanelHost {
     this.przycisk.style.visibility = "";
   }
 
-  /** Obrys elementu strony (np. opinii wskazanej na liście w panelu). */
+  /** Obrys elementu strony (na przykład opinii wskazanej na liście w panelu). */
   podswietl(el: Element | null): void {
     const ramka = this.ramkaPodswietlenia;
     if (!el || !el.isConnected) {
@@ -204,7 +204,7 @@ export class PanelHost {
     let zaladowano = false;
     ramka.addEventListener("load", () => {
       if (zaladowano) {
-        // Ponowne załadowanie ramki (np. nawigacja wymuszona przez stronę) –
+        // Ponowne załadowanie ramki (na przykład nawigacja wymuszona przez stronę) –
         // nowa ramka z nowym kluczem zamiast przekazywania portu nieznanej treści.
         this.odtworzRamke();
         return;

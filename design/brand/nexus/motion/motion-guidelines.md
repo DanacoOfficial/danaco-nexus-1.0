@@ -1208,7 +1208,7 @@ krycia w `--duration-fast`. Pętle nie startują; tekst statusu, procent i komun
 
 | Animacja | Pełny ruch | Ograniczony ruch (kadr `poza`) |
 |---|---|---|
-| narzędzia — mikro | pętla 2400 ms | ikona czynności w stanie „trwający” (np. strona z trzema wierszami, lupa z punktem w soczewce), nieruchoma |
+| narzędzia — mikro | pętla 2400 ms | ikona czynności w stanie „trwający” (na przykład strona z trzema wierszami, lupa z punktem w soczewce), nieruchoma |
 | narzędzia — duża | pętla 4800 ms | kadr wyniku trwający (tekst odczytany, zdjęcie odsłonięte, trasa narysowana); bez oddechu i smug |
 | sukces, błąd, ostrzeżenie | kropla, rysowanie, drganie, fala | znacznik końcowy przez krycie `fast`; bez drgania |
 | offline → online | ponowienie, zryw punktu, domknięcie łuku | stan końcowy; pasek zmienia tekst i znika przez krycie |
@@ -1249,13 +1249,13 @@ ani jedno ujęcie, choć pakiet był kompletny, a strona produktu korzystała z 
 | `uruchomienie-*` (pętla) | otwarcie okna, minimum 820 ms | `shell/screen-start.tsx`, próg w `App.tsx` |
 | `logowanie-*` | po poprawnym logowaniu, jako przejście | `components/login.tsx` → `motion/screen-transitions.tsx` |
 | znak `spoczynek` | pusta rozmowa i ekran logowania — znak oddycha | `shell/workspace.tsx`, `components/login.tsx` |
-| znak `mysli` / `sukces` / `blad` | awatar przy odpowiedzi, wg stanu tury; „sukces” tylko przy ostatniej | `components/turns.tsx` |
+| znak `mysli` / `sukces` / `blad` | awatar przy odpowiedzi, według stanu tury; „sukces” tylko przy ostatniej | `components/turns.tsx` |
 | `moment-sukces` | powiadomienie o skończonym zadaniu | `shell/toasts.tsx` |
 | `moment-blad` | pasek błędu nad polem wiadomości | `shell/workspace.tsx` |
 | `moment-brak-polaczenia` | ekran utraconego połączenia | `shell/without-connections.tsx` |
 | `moment-wylogowanie` | wyjście z konta | `shell/screen-logout.tsx` |
 | spinacz (podskok) | plik przeciągany nad oknem — ujęcie `stany/upuszczanie` to plansza z makietą okna, w nakładce 128 × 80 px nieczytelna | `shell/workspace.tsx` |
-| praca agenta wg narzędzia — **kod** `motion/states` (10 animacji, wersja „duża” 160 px), nie nagrania | karta kroku w czasie pracy narzędzia; tylko rodzina „praca agenta”, stany i przejścia widoków nie trafiają do karty | `components/recording-step.tsx`, kopia 1:1 `motion/states/code` w `src/motion/states` |
+| praca agenta według narzędzia — **kod** `motion/states` (10 animacji, wersja „duża” 160 px), nie nagrania | karta kroku w czasie pracy narzędzia; tylko rodzina „praca agenta”, stany i przejścia widoków nie trafiają do karty | `components/recording-step.tsx`, kopia 1:1 `motion/states/code` w `src/motion/states` |
 | przejście widoku | zmiana modułu w oknie | `motion/transition-view.tsx` |
 
 Poprawka z 27 września 2026: nagrania `motion/states/wideo` to **plansze specyfikacji** (tytuł, podpisy
@@ -1332,7 +1332,7 @@ przejścia, 8 w chwili jego zakończenia (`.logs/kaskada-atrapa2.log`).
 Granica jest ostra i wynika wprost z sekcji „Przejścia między widokami”: **nie wolno dokładać kaskady do treści,
 która montuje się razem z widokiem** — wtedy biegnie razem z przejściem i czyta się jak
 usterka, dokładnie tak, jak opisuje reguła „dwa ruchy na jednej zmianie”. Statyczne
-zastosowania w pustym stanie modułu (np. `ZASTOSOWANIA` w Obrazach) zostają bez ruchu
+zastosowania w pustym stanie modułu (na przykład `ZASTOSOWANIA` w Obrazach) zostają bez ruchu
 z tego właśnie powodu.
 
 Przy okazji wyszła usterka starsza niż kaskada w oknie: **ograniczenie ruchu zerowało

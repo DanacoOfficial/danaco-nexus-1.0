@@ -23,7 +23,7 @@ import { Skeleton } from "../ui/skeleton";
 import { METADANE_MODULOW } from "./metadata";
 
 export interface ModulePageProps {
-  /** Otwiera rozmowę na czacie (np. po zleceniu zadania z modułu). */
+  /** Otwiera rozmowę na czacie (na przykład po zleceniu zadania z modułu). */
   openConversation: (id: string) => void;
   /** Przechodzi do innego modułu. */
   openModule: (id: string) => void;

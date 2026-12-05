@@ -512,7 +512,7 @@ def test_podziel_segment_zachowuje_znaczniki_fragmentow() -> None:
 
 
 def test_translate_segments_dzieli_segment_dluzszy_od_partii() -> None:
-    # Akapit 70 tys. znaków szedł do modelu w całości: CLI przekraczał limit czasu, a model
+    # Akapit 70 tysięcy znaków szedł do modelu w całości: CLI przekraczał limit czasu, a model
     # skracał powtarzalną treść. Każda partia mieści się teraz w limicie znaków.
     akapit = " ".join(f"Oddział {numer} sprzedał {numer * 3} zeszytów." for numer in range(1, 2500))
     assert len(akapit) > 70_000

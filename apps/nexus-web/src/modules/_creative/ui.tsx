@@ -18,7 +18,7 @@ import { czyBrakSrodkow } from "../../payments/missing-funds";
 import { buttonClass } from "../_office/ui";
 import { UploadIcon } from "./icons";
 
-// Odsyłacze `<a>` wyglądające jak przycisk (np. „Pobierz”) mają te same wymiary co `ui/button`.
+// Odsyłacze `<a>` wyglądające jak przycisk (na przykład „Pobierz”) mają te same wymiary co `ui/button`.
 export const buttonPrimary = buttonClass.primary;
 export const buttonSecondary = buttonClass.secondary;
 export const inputClass =
@@ -55,7 +55,7 @@ export function Segmented<T extends string>({
   options: { value: T; label: string; icon?: ReactNode }[];
   onChange: (value: T) => void;
   label: string;
-  /** Opcje w siatce dwóch kolumn (np. cztery narzędzia jako 2 × 2) zamiast jednego łamanego rzędu. */
+  /** Opcje w siatce dwóch kolumn (na przykład cztery narzędzia jako 2 × 2) zamiast jednego łamanego rzędu. */
   siatka?: boolean;
 }) {
   return (

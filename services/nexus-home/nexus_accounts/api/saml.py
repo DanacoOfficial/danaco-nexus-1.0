@@ -131,7 +131,7 @@ async def metadane(organizacja: uuid.UUID, request: Request) -> Response:
 
 @router.post("/saml/{organizacja}/acs")
 async def odbior_odpowiedzi(organizacja: uuid.UUID) -> Response:
-    """Odbiór odpowiedzi SAML jest wyłączony do czasu weryfikacji podpisu (zob. ``nexus_accounts.saml``)."""
+    """Odbiór odpowiedzi SAML jest wyłączony do czasu weryfikacji podpisu (zobacz ``nexus_accounts.saml``)."""
     return JSONResponse(
         {"detail": "Logowanie przez SAML nie jest jeszcze włączone dla tej platformy."},
         status_code=status.HTTP_503_SERVICE_UNAVAILABLE,

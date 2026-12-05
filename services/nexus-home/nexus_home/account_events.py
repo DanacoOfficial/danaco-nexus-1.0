@@ -88,11 +88,11 @@ class BladPlanu(ValueError):
 
 
 class UsuniecieWstrzymane(RuntimeError):
-    """Obsługa przed usunięciem konta (np. zakończenie subskrypcji) nie powiodła się; konto zostaje."""
+    """Obsługa przed usunięciem konta (jak zakończenie subskrypcji) nie powiodła się; konto zostaje."""
 
 
 class UslugaNiedostepna(RuntimeError):
-    """Usługa, o którą pyta moduł kont (np. organizacje w Nexusie), nie odpowiedziała."""
+    """Usługa, o którą pyta moduł kont (na przykład organizacje w Nexusie), nie odpowiedziała."""
 
 
 NIEDOSTEPNE = "Ta część konta jest chwilowo niedostępna. Spróbuj ponownie za chwilę."
@@ -119,7 +119,7 @@ def _dopisz(lista: list[Any], obsluga: Any) -> Any:
 
 
 def pola_profilu(obsluga: PolaProfilu) -> PolaProfilu:
-    """Rejestruje pola dopisywane do profilu konta w panelu (np. plan obowiązujący)."""
+    """Rejestruje pola dopisywane do profilu konta w panelu (na przykład plan obowiązujący)."""
     return _dopisz(_pola_profilu, obsluga)
 
 
@@ -161,7 +161,7 @@ async def konto_przed_usunieciem(zadanie: Any, konto_id: uuid.UUID) -> None:
 
 
 def po_zmianie_danych(obsluga: ObslugaZadania) -> ObslugaZadania:
-    """Rejestruje obsługę zmiany danych konta (nazwa, firma, adres) — np. synchronizację nabywcy."""
+    """Rejestruje obsługę zmiany danych konta (nazwa, firma, adres) — na przykład synchronizację nabywcy."""
     return _dopisz(_po_zmianie_danych, obsluga)
 
 

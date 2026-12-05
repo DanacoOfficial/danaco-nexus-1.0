@@ -68,7 +68,7 @@ inną decyzję). Zapisy przeniesiono 15.11.2026 z gałęzi `realizacja-caddy` (�
 |---|---|
 | Nazwa pliku | `NNNN-<opis-po-angielsku>.md`, numer kolejny po najwyższym w katalogu |
 | Nagłówek zapisu | `Status`, `Data`, `Dotyczy` (ścieżki bezwzględne plików, których decyzja dotyczy) |
-| Zapis nieaktualny | zmienia się pole `Status` (np. „zastąpiona przez ADR-NNNN”); pliku się nie usuwa |
+| Zapis nieaktualny | zmienia się pole `Status` (na przykład „zastąpiona przez ADR-NNNN”); pliku się nie usuwa |
 | Nowy zapis | dopisuje się wiersz w rozdz. 2 w tej samej zmianie |
 
 ---

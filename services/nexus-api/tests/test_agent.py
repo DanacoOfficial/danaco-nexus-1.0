@@ -343,7 +343,7 @@ async def test_anulowany_przebieg_placi_za_niedokonczona_ture(
     zmiany = [
         obciazenie["kredyty"] for obciazenie in home.obciazenia if obciazenie.get("przebieg") == str(run_id)
     ]
-    # 80 tys. żetonów wejścia to 80 kredytów, 4 tys. wyjścia — 20.
+    # 80 tysięcy żetonów wejścia to 80 kredytów, 4 tys. wyjścia — 20.
     assert zmiany == [100]
 
 
@@ -381,7 +381,7 @@ async def test_bezczynny_agent_zatrzymany_razem_z_procesami(
 async def test_bezczynnosc_po_wyniku_konczy_prace_w_tle_bez_bledu(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    # Odpowiedź gotowa, w tle został tylko np. serwer podglądu: to koniec pracy, nie awaria.
+    # Odpowiedź gotowa, w tle został tylko na przykład serwer podglądu: to koniec pracy, nie awaria.
     settings, database, _conversation_id, run_id, _file_id, _log = await prepare(tmp_path, monkeypatch, "tlo")
     # Bezczynność liczy się od startu przebiegu. Atrapa CLI pod obciążeniem serwera (kontrola wydań:
     # 24 procesy testów) potrafi wystartować dłużej niż sekundę, a strażnik zatrzymałby przebieg

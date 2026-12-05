@@ -9,7 +9,7 @@
 // Version:          1.0.0, 2026-12-05
 // License:          see the LICENSE file or https://www.danaco-group.pl
 'use strict';
-// Warstwy w oknie głównym: ustawienia, zgoda na polecenie i strony Nexusa (np. chmura)
+// Warstwy w oknie głównym: ustawienia, zgoda na polecenie i strony Nexusa (na przykład chmura)
 // wyświetlane nad treścią okna zamiast w osobnych oknach. Naraz widoczna jest jedna warstwa;
 // zgoda na polecenie ma pierwszeństwo przed pozostałymi.
 
@@ -63,7 +63,7 @@ class OverlayHost {
     return view;
   }
 
-  /** Strona Nexusa (np. chmura) w warstwie z paskiem „Wróć do Nexusa”. */
+  /** Strona Nexusa (na przykład chmura) w warstwie z paskiem „Wróć do Nexusa”. */
   openUrl(url) {
     if (this.kind === 'strona' && this.current.content) {
       this.current.content.webContents.loadURL(url);

@@ -82,7 +82,7 @@ export interface ZrodloInspekcji {
 
 /** Co trafia do pola wiadomości rozmowy z narzędzi inspekcji (podpięcie robi powłoka paneli). */
 export interface DolaczenieDoRozmowy {
-  /** Krótki opis po polsku, np. „Popraw ten element”. */
+  /** Krótki opis po polsku, na przykład „Popraw ten element”. */
   opis: string;
   selektor?: string;
   html?: string;

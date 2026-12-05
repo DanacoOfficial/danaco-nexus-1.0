@@ -68,7 +68,7 @@ class Polecenie:
     opis: str
     #: Uzasadnienie decyzji (raport, diagnostyka; nie trafia do klienta poza powodem blokady).
     uzasadnienie: str
-    #: Podpowiedź argumentów w menu, np. ``<warunek>``.
+    #: Podpowiedź argumentów w menu, na przykład ``<warunek>``.
     argumenty: str = ""
     #: Tryby rozmowy, w których polecenie ma sens; puste = każdy.
     tryby: tuple[str, ...] = ()

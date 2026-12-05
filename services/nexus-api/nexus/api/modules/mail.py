@@ -713,7 +713,7 @@ async def send(
         raise HTTPException(code, str(detail)) from error
     except BaseException:
         if wysylanie_rozpoczete:
-            # Przerwanie (np. zamknięcie serwera) przy działającym wątku SMTP: wiadomość mogła wyjść,
+            # Przerwanie (na przykład zamknięcie serwera) przy działającym wątku SMTP: wiadomość mogła wyjść,
             # więc nie wracamy do „pending” — to zachęcałoby do dublowania maila.
             await asyncio.shield(
                 oczekujace.update(database, action_id, error=f"{WYSYLKA_NIEPEWNA} (wysyłanie przerwane).")

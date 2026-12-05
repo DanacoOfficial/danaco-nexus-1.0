@@ -66,7 +66,7 @@ function serverUrl() {
   return state.config.get('serverUrl');
 }
 
-/** Adres z tej samej witryny co serwer Nexusa: domena główna (Nexus Home) i poddomeny, np. chmura. */
+/** Adres z tej samej witryny co serwer Nexusa: domena główna (Nexus Home) i poddomeny, na przykład chmura. */
 function sameSite(url) {
   try {
     const target = new URL(url);
@@ -97,7 +97,7 @@ function guardContents(contents) {
   });
 }
 
-/** Adres z Nexusa otwierany „w nowej karcie”: plik (API) albo strona (np. chmura). */
+/** Adres z Nexusa otwierany „w nowej karcie”: plik (API) albo strona (na przykład chmura). */
 function openInApp(url) {
   const { pathname } = new URL(url);
   if (/^\/(api|pobierz)\//.test(pathname)) {

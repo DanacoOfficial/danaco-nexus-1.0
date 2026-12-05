@@ -55,9 +55,9 @@ interface Props {
   uklad: UkladPaneli;
   dispatch: (akcja: AkcjaUkladu) => void;
   rendery?: RenderyZawartosci;
-  /** Nazwa zawartości na pasku panelu i na karcie (np. tytuł rozmowy); brak = nazwa z modelu. */
+  /** Nazwa zawartości na pasku panelu i na karcie (na przykład tytuł rozmowy); brak = nazwa z modelu. */
   nazwa?: (zawartosc: ZawartoscPanelu, indeks: IndeksPanelu) => string | undefined;
-  /** Element na początku paska lewego panelu (np. przycisk powrotu panelu rozmów). */
+  /** Element na początku paska lewego panelu (na przykład przycisk powrotu panelu rozmów). */
   naPoczatkuPaska?: ReactNode;
   /** Szerokość okna; domyślnie window.innerWidth (śledzona przy zmianie rozmiaru). */
   szerokoscOkna?: number;

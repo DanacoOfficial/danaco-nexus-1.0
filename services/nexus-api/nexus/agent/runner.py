@@ -894,7 +894,7 @@ def cli_w_piaskownicy(
     """
     profil = settings.claude_profile_dir.resolve()
     if command and command[0] == settings.claude_bin:
-        # Dowiązanie (np. ``<usługi>/claude-code/bin/claude-uslugi``) prowadzi do
+        # Dowiązanie (na przykład ``<usługi>/claude-code/bin/claude-uslugi``) prowadzi do
         # katalogu wersji, a do piaskownicy wchodzi tylko ten katalog (katalog_cli) — w środku CLI startuje
         # spod ścieżki docelowej; inaczej polecenie kończy się kodem 127 (próba 2026-10-02).
         command = [str(sciezka_cli(settings)), *command[1:]]
@@ -1175,7 +1175,7 @@ def strip_images(content: Any) -> Any:
 
 
 def truncate_content(content: Any, limit: int = BUILTIN_RESULT_CHARS) -> Any:
-    """Skraca długie wyniki narzędzi wbudowanych (np. treść odczytanego pliku) przed zapisem."""
+    """Skraca długie wyniki narzędzi wbudowanych (na przykład treść odczytanego pliku) przed zapisem."""
     if isinstance(content, str):
         return content if len(content) <= limit else content[:limit] + "…"
     if isinstance(content, list):
@@ -1400,7 +1400,7 @@ class _RunState:
     przerwanie: bool = False
     #: Treść zadania wznowionego przebiegu — trafia do CLI, gdy zapisu sesji już nie ma.
     tresc_zadania: str = ""
-    #: Polski komunikat zamiast odpowiedzi lokalnego polecenia CLI (np. po /compact).
+    #: Polski komunikat zamiast odpowiedzi lokalnego polecenia CLI (na przykład po /compact).
     potwierdzenie: str = ""
     #: Kontekst głównego agenta po ostatnim wywołaniu modelu (wejście z cache) — dla /context.
     kontekst: int = 0
@@ -1530,7 +1530,7 @@ class AgentRunner:
                 await self._run_cli_na_kontach(state, conversation, prompt, options, pozostalo_s)
             result = state.result or {}
             if state.potwierdzenie and not result.get("is_error"):
-                # Polecenie lokalne CLI (np. /compact) skończyło się bez komunikatu — Nexus mówi, co zrobił.
+                # Polecenie lokalne CLI (jak /compact) skończyło się bez komunikatu — Nexus mówi, co zrobił.
                 await self.emit(run_id, "text.block", {})
                 await self.emit(run_id, "text.delta", {"text": state.potwierdzenie})
                 await self._append(
@@ -1548,7 +1548,7 @@ class AgentRunner:
             error_text = f"Zadanie przekroczyło limit czasu ({_czas_slownie(timeout * 60)})."
         except RunInterrupted:
             if run.wznowienia < self._settings.run_resume_max:
-                # Restart procesu roboczego (np. wydanie): przebieg wraca do kolejki i po starcie
+                # Restart procesu roboczego (na przykład wydanie): przebieg wraca do kolejki i po starcie
                 # kontynuuje tę samą sesję CLI, zamiast przepaść w połowie pracy.
                 wznowienie = True
                 status, error_text = "queued", ""
@@ -2695,7 +2695,7 @@ class AgentRunner:
             # Przebieg przechodzi na inne konto albo kończy się błędem z ``friendly_error``.
             return
         if message.get("model") == "<synthetic>" and state.potwierdzenie:
-            # Wynik lokalnego polecenia CLI (np. /compact) po angielsku — klient dostaje komunikat Nexusa.
+            # Wynik lokalnego polecenia CLI (jak /compact) po angielsku — klient dostaje komunikat Nexusa.
             content = [{"type": "text", "text": state.potwierdzenie}]
             await self.emit(state.run_id, "text.block", {})
             await self.emit(state.run_id, "text.delta", {"text": state.potwierdzenie})

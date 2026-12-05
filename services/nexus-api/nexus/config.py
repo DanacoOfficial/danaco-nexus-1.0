@@ -516,7 +516,7 @@ class Settings(BaseSettings):
     research_fetch_timeout_s: int = 30
     # Adres kontaktowy dla OpenAlex/Crossref („polite pool”, szybsza obsługa); pusty = brak.
     research_contact_email: str = ""
-    # Własna instancja SearXNG (np. http://127.0.0.1:8888) dla web_search; pusty = DuckDuckGo.
+    # Własna instancja SearXNG (na przykład http://127.0.0.1:8888) dla web_search; pusty = DuckDuckGo.
     research_searxng_url: str = ""
     # Opcjonalny klucz API Semantic Scholar (wyższy limit zapytań); zapisuje go
     # deploy/zapisz-klucz-semantic-scholar.sh. Brak pliku = zapytania bez klucza.

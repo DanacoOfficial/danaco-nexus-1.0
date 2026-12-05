@@ -70,7 +70,7 @@ def test_plany_i_uslugi_zgadzaja_sie_z_katalogiem_home(specyfikacja: dict[str, A
     from nexus_home.payments.plans import KATALOG_WG_KODU, KOD_DLA_APLIKACJI, USLUGA_AGENT
 
     schematy = specyfikacja["components"]["schemas"]
-    # Wewnętrzne plany ręczne (np. pro_goscinny) aplikacje widzą pod kodem z KOD_DLA_APLIKACJI,
+    # Wewnętrzne plany ręczne (na przykład pro_goscinny) aplikacje widzą pod kodem z KOD_DLA_APLIKACJI,
     # więc nie są w umowie.
     plany_umowy = set(KATALOG_WG_KODU) - set(KOD_DLA_APLIKACJI)
     assert set(schematy["KodPlanu"]["enum"]) == plany_umowy

@@ -45,7 +45,7 @@ export interface ButtonProps extends BaseProps, Omit<ButtonHTMLAttributes<HTMLBu
   iconEnd?: IconSlot;
   shortcut?: Shortcut;
   loading?: boolean;
-  /** Etykieta w formie ciągłej, np. „Zapisuję”. */
+  /** Etykieta w formie ciągłej, na przykład „Zapisuję”. */
   loadingLabel?: string;
   disabled?: boolean;
   /** Powód wyłączenia — przycisk zostaje w kolejności tabulacji z aria-disabled. */

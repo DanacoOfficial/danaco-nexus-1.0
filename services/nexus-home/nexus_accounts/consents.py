@@ -55,7 +55,7 @@ BRAK_ZGODY_KASA = (
     "Przed zakupem zaakceptuj regulamin i politykę prywatności oraz zgodę na rozpoczęcie usługi "
     "i zatwierdź kwotę brutto do zapłaty."
 )
-#: Powtórzenie tej samej zgody w tym czasie (np. ponowne kliknięcie „Wybierz”) nie dodaje wpisu.
+#: Powtórzenie tej samej zgody w tym czasie (na przykład ponowne kliknięcie „Wybierz”) nie dodaje wpisu.
 OKNO_POWTORZENIA = timedelta(hours=1)
 
 

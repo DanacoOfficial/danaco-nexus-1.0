@@ -102,7 +102,7 @@ async def _zapisz(
             for w in await polaczenie.execute(select(tabela.c[kolumna], *tabela.primary_key.columns))
         }
         for wiersz in wiersze:
-            # Pusta wartość nie zajmuje miejsca w indeksie unikalnym (np. ruch kredytów bez obiektu Stripe).
+            # Pusta wartość nie zajmuje miejsca w indeksie unikalnym (jak ruch kredytów bez obiektu Stripe).
             if wiersz[kolumna] is None:
                 continue
             wlasciciel = zajete.get(wiersz[kolumna])

@@ -294,7 +294,7 @@ def test_rada_o_wyzszym_planie_tylko_gdy_ktorys_daje_wiecej_miejsca(
     pelna = komunikat_braku_miejsca(limity, przydzial)
     assert pelna.startswith(f"Przestrzeń konta ({opis}) jest pełna. Usuń niepotrzebne pliki")
     assert ("przejdź na wyższy plan" in pelna) is rada
-    # Konto ponad przydziałem (np. po zmianie planu na niższy) jest po prostu pełne.
+    # Konto ponad przydziałem (na przykład po zmianie planu na niższy) jest po prostu pełne.
     assert komunikat_braku_miejsca(limity, przydzial + MB) == pelna
 
     nie_miesci_sie = komunikat_braku_miejsca(limity, przydzial - 3 * MB // 2, "raport.pdf")

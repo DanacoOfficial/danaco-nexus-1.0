@@ -659,7 +659,7 @@ export class PortalService {
     });
   }
 
-  /** Stops (or allows again) sending from a mailbox, e.g. after an account takeover. */
+  /** Stops (or allows again) sending from a mailbox, for example after an account takeover. */
   async setSuspended(subject: string, mailboxId: string, enabled: boolean): Promise<Mailbox> {
     const mailbox = await this.ownedMailbox(subject, mailboxId, 'users.lock');
     return this.controlPlane.setSuspended(mailbox.id, enabled);

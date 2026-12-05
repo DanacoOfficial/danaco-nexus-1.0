@@ -42,7 +42,7 @@ export function NaglowekSekcji({
   akapit?: ReactNode;
   srodek?: boolean;
   poziom?: "h1" | "h2" | "h3";
-  /** Identyfikator nagłówka (np. `aria-labelledby` sekcji). */
+  /** Identyfikator nagłówka (na przykład `aria-labelledby` sekcji). */
   id?: string;
   /** Przyciski albo znaczniki pod akapitem. */
   children?: ReactNode;

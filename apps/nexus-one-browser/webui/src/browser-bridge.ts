@@ -26,7 +26,7 @@ export interface ServiceConfig {
   organization: string;
   /** The page belongs to an incognito window: conversations are always incognito. */
   incognito: boolean;
-  /** Version of the browser, e.g. 154.0.8037.1004. */
+  /** Version of the browser, for example 154.0.8037.1004. */
   version: string;
   /** How the browser is updated: with the system's packages (Linux) or by its own updater (Windows). */
   updates: 'packages' | 'updater';

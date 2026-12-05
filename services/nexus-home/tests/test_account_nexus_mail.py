@@ -450,7 +450,7 @@ def test_odmowa_trwala_aplikacji_konczy_ponawianie_i_trafia_do_kontroli(
     assert all(w.odrzucone and w.wykonane_at is None and "422" in w.ostatni_blad for w in wpisy)
     stan = uruchom(settings, lambda db: zdarzenia_aplikacji.stan_kolejki(db))
     assert stan["odrzucone"] == 2 and stan["oczekujace"] == 0
-    # Zwykła wysyłka ich nie ponawia; polecenie ``ponow`` (wszystkie) tak, np. po wdrożeniu odbiorcy.
+    # Zwykła wysyłka ich nie ponawia; polecenie ``ponow`` (wszystkie) tak, na przykład po wdrożeniu odbiorcy.
     ponowna = uruchom(settings, lambda db: zdarzenia_aplikacji.ponow_oczekujace(settings, db, odmowa))
     assert ponowna == {"wykonane": 0, "bledy": 0, "odrzucone": 0}
     dobry = httpx.MockTransport(lambda zapytanie: httpx.Response(200, json={"wykonano": False}))

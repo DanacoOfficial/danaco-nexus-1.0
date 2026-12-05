@@ -21,7 +21,7 @@
     try {
       bridge.postMessage(JSON.stringify(message));
     } catch (error) {
-      // Mostek niedostępny (np. strona w trakcie zamykania).
+      // Mostek niedostępny (na przykład strona w trakcie zamykania).
     }
   }
 

@@ -117,7 +117,7 @@ Zmianę łamiącą sprawdza `oasdiff breaking <stara> openapi.yaml --fail-on ERR
 
 Testy czytają kod komponentów z korzenia monorepo (`nexus/`, `nexus-home/`, `nexus-one/`, `nexus-mail/`), więc polecenie
 nie wymaga żadnych zmiennych środowiskowych. Zmienne `DANACO_NEXUS_1_CODE`, `DANACO_NEXUS_1_HOME_CODE`, `DANACO_NEXUS_1_ONE_CODE` i `DANACO_NEXUS_1_MAIL_CODE`
-są opcjonalnymi nadpisaniami katalogów komponentów (np. inne drzewo robocze); pliki testów mają unikalne nazwy
+są opcjonalnymi nadpisaniami katalogów komponentów (na przykład inne drzewo robocze); pliki testów mają unikalne nazwy
 (`test_umowa_<umowa>.py`), więc jeden przebieg obejmuje wszystkie umowy.
 
 Zależności każdej umowy są zadeklarowane w jej `pyproject.toml` (`pyjwt[crypto]` w `konta/`, `jsonschema` w `konta/` i

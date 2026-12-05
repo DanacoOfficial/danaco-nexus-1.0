@@ -80,7 +80,7 @@ export interface DaneToolFinished {
   data?: Record<string, unknown>;
 }
 
-/** Komunikat dla użytkownika (np. wznowienie na streszczeniu rozmowy). */
+/** Komunikat dla użytkownika (na przykład wznowienie na streszczeniu rozmowy). */
 export interface DaneNotice {
   text: string;
 }

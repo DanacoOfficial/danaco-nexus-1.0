@@ -25,7 +25,7 @@ potrzebuje message trace, organizacji i legal hold.
 | Kryterium | Webhooki Stalwarta → baza płaszczyzny sterowania | Licencja SEL | Parsowanie logów |
 |---|---|---|---|
 | Koszt | praca własna | opłata roczna | kruche |
-| Kontrola danych | pełna, retencja wg polityki | w Stalwarcie | — |
+| Kontrola danych | pełna, retencja według polityki | w Stalwarcie | — |
 
 ## Decyzja
 

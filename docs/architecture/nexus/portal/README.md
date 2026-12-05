@@ -281,7 +281,7 @@ Zmienne środowiskowe (sekcja „moduł portal” w `.env.example`):
 | `DANACO_NEXUS_1_PORTAL_PUBLIC_URL` | `https://nexus.danaco-nexus.pl` | Adres bazowy w mapie witryny i kanale Atom; odsyłacze do modułów i panelu w wiadomościach portalu idą na adres aplikacji z `DANACO_NEXUS_1_PUBLIC_URL` (domyślnie `https://app.danaco-nexus.pl`) |
 | `DANACO_NEXUS_1_PORTAL_MAIL_SENDER` | `dziennik` | `dziennik` albo `smtp` |
 | `DANACO_NEXUS_1_PORTAL_MAIL_FROM` | pusty | Adres nadawcy; pusty = adres konta, którym idzie wysyłka |
-| `DANACO_NEXUS_1_PORTAL_MAIL_ACCOUNT` | pusty | Konto systemowe (np. `noreply@danaco-nexus.pl`); pusty = domyślna skrzynka administratora |
+| `DANACO_NEXUS_1_PORTAL_MAIL_ACCOUNT` | pusty | Konto systemowe (na przykład `noreply@danaco-nexus.pl`); pusty = domyślna skrzynka administratora |
 | `DANACO_NEXUS_1_PORTAL_MAIL_ACCOUNT_FILE` | `poczta-systemowa.json` obok `DANACO_NEXUS_1_MAIL_CONFIG_FILE` | Plik konta systemowego (600) |
 | `DANACO_NEXUS_1_PORTAL_MAIL_REPLY_TO` | `Pomoc Danaco Nexus <support@danaco-nexus.pl>` | Reply-To wiadomości i adres pomocy w ich treści; pusty = bez nagłówka |
 | `DANACO_NEXUS_1_PORTAL_COMPANY_NAME` | `Danaco Holding Group Sp. z o.o.` | Firma w stopce wiadomości |

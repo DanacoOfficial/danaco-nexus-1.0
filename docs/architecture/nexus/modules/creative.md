@@ -210,7 +210,7 @@ Blok `# --- moduł tworczy ---` w `Settings` i `.env.example`:
 | Zmienna | Domyślnie |
 |---|---|
 | `DANACO_NEXUS_1_CREATIVE_SITE_MAX_MB` | `200` |
-| `DANACO_NEXUS_1_PAGES_LIMITS` | puste (bez limitu publikacji; np. `osobisty=1,pro=5,zespol=10,probny=0`) |
+| `DANACO_NEXUS_1_PAGES_LIMITS` | puste (bez limitu publikacji; na przykład `osobisty=1,pro=5,zespol=10,probny=0`) |
 | `DANACO_NEXUS_1_PAGES_GRACE_DAYS` | `14` |
 | `DANACO_NEXUS_1_CREATIVE_REMBG_BIN` | `$DANACO_NEXUS_1_PROGRAMS_DIR/bin/rembg` |
 | `DANACO_NEXUS_1_CREATIVE_REMBG_MODEL` | puste (model domyślny rembg: bria-rmbg) |

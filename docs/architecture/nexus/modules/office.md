@@ -59,7 +59,7 @@ Nexus pośredniczy w dostępie do Nextcloud hasłem aplikacji konta właściciel
 Przeglądarka dzieli pliki większe niż 10 MB na kawałki po 10 MB (ponawia kawałek przy błędzie sieci
 lub 5xx, na końcu składa plik; anulowanie usuwa kawałki). Nadpisanie pliku tworzy w Nextcloud nową
 wersję – interfejs pyta o zgodę przy konflikcie nazw. Adres linku publicznego budowany jest z
-`DANACO_NEXUS_1_CLOUD_PUBLIC_URL` (np. `https://cloud.danaco-nexus.pl/s/<token>`), a nie z adresu wewnętrznego.
+`DANACO_NEXUS_1_CLOUD_PUBLIC_URL` (na przykład `https://cloud.danaco-nexus.pl/s/<token>`), a nie z adresu wewnętrznego.
 
 ## Poczta
 

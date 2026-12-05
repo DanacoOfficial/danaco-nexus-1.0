@@ -66,7 +66,7 @@ Dwa sposoby uruchomienia, oba z tych samych obrazów, zmiennych i sekretów:
 
 | Zasób | Minimum | Uwagi |
 |---|---|---|
-| Host | 4 vCPU, 8 GB RAM, 80 GB SSD | Debian 13 lub Ubuntu 24.04; ~10 tys. skrzynek |
+| Host | 4 vCPU, 8 GB RAM, 80 GB SSD | Debian 13 lub Ubuntu 24.04; ~10 tysięcy skrzynek |
 | Adresy | stały IPv4 (i IPv6) | IP bez wpisów na listach DNSBL; operator pozwala na ruch wychodzący na port 25 |
 | rDNS | PTR obu adresów → `mail.<domena>` | ustawiany u operatora |
 | DNS | strefa domeny z obsługą TXT, MX, SRV, CAA | rekordy z tabeli niżej, ustawiane ręcznie lub skryptem operatora |

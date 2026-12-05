@@ -604,7 +604,7 @@ async def _zapowiedz(
 
 OBSLUGA = {
     "checkout.session.completed": _checkout_zakonczony,
-    # Płatność odroczona (np. przelew) rozlicza się po zamknięciu sesji: dopiero to zdarzenie
+    # Płatność odroczona (na przykład przelew) rozlicza się po zamknięciu sesji: dopiero to zdarzenie
     # niesie payment_status=paid, więc doładowanie dostaje kredyty tutaj.
     "checkout.session.async_payment_succeeded": _checkout_zakonczony,
     "customer.subscription.created": _subskrypcja_zmieniona,

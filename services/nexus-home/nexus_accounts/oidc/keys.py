@@ -148,7 +148,7 @@ class MagazynKluczy:
         return usuniete
 
     def przyjmij(self, zrodlo: Path) -> list[str]:
-        """Kopiuje klucze ``<kid>.pem`` z katalogu ``zrodlo`` (np. Nexusa); zwraca ``kid`` nowych.
+        """Kopiuje klucze ``<kid>.pem`` z katalogu ``zrodlo`` (na przykład Nexusa); zwraca ``kid`` nowych.
 
         Klucz o istniejącym ``kid`` i innej treści to ``ValueError`` — nic nie jest nadpisywane.
         """

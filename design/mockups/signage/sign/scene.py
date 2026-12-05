@@ -149,7 +149,7 @@ def prostopadloscian(nazwa, x0, y0, z0, x1, y1, z1, material, faza=0.0):
 
 
 def mat_szyba(nazwa, odcien=(0.86, 0.92, 0.9), szorstkosc=0.015):
-    """Cienka szyba: przezroczystosc + odbicie wg Fresnela (przepuszcza cienie, bez kaustyk)."""
+    """Cienka szyba: przezroczystosc + odbicie według Fresnela (przepuszcza cienie, bez kaustyk)."""
     m = bpy.data.materials.new(nazwa); m.use_nodes = True
     n, l = m.node_tree.nodes, m.node_tree.links
     n.clear()

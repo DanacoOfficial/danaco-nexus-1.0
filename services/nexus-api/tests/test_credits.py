@@ -168,7 +168,7 @@ def test_obciazenie_zmniejsza_saldo_w_home_i_jest_idempotentne(
     async def przebieg_pracy() -> None:
         assert (await kredyty.stan(ustawienia, konto.sub)) == kredyty.StanKredytow(100, 100, 0)
         assert await kredyty.obciaz(ustawienia, baza, konto.sub, 30, przebieg, {"output_tokens": 6000}) == 70
-        # Ten sam przebieg zgłoszony drugi raz (np. po wznowieniu procesu) nie idzie do Home ponownie.
+        # Ten sam przebieg zgłoszony drugi raz (na przykład po wznowieniu procesu) nie idzie do Home ponownie.
         assert await kredyty.obciaz(ustawienia, baza, konto.sub, 30, przebieg) is None
         assert (await kredyty.stan(ustawienia, konto.sub)).saldo == 70
 

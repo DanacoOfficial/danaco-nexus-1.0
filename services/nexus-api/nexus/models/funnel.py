@@ -43,11 +43,11 @@ class ZrodloWejscia(Base):
     utm_campaign: Mapped[str] = mapped_column(String(100), default="")
     utm_content: Mapped[str] = mapped_column(String(100), default="")
     utm_term: Mapped[str] = mapped_column(String(100), default="")
-    #: Ścieżka strony, na którą ktoś wszedł (bez zapytania), np. „/wyprobuj”.
+    #: Ścieżka strony, na którą ktoś wszedł (bez zapytania), na przykład „/wyprobuj”.
     strona_wejscia: Mapped[str] = mapped_column(String(200), default="")
     #: Sama domena odsyłająca, bez ścieżki i zapytania; wejścia z własnej witryny są puste.
     domena_odsylajaca: Mapped[str] = mapped_column(String(253), default="")
-    #: Znacznik wezwania do działania z odsyłacza (parametr „z”), np. „cennik-pro”.
+    #: Znacznik wezwania do działania z odsyłacza (parametr „z”), na przykład „cennik-pro”.
     wezwanie: Mapped[str] = mapped_column(String(60), default="")
     zapisane_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow)
 

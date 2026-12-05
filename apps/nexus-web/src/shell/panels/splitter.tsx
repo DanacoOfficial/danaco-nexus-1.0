@@ -70,7 +70,7 @@ export function Rozdzielacz({ proporcja, min, max, kontener, naZmiane }: Props) 
     try {
       e.currentTarget.releasePointerCapture(e.pointerId);
     } catch {
-      // Wskaźnik mógł już zostać zwolniony (np. anulowany dotyk).
+      // Wskaźnik mógł już zostać zwolniony (na przykład anulowany dotyk).
     }
   };
 

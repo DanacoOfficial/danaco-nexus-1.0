@@ -162,7 +162,7 @@ def test_mode_instruction_from_file(tmp_path: Path, monkeypatch: pytest.MonkeyPa
         Settings(), tmp_path / "mcp.json", "abc", resume=False, options=RunOptions(mode="research")
     )
     assert _plik(command, "--append-system-prompt-file") == "Instrukcja badań.\n"
-    # Tryb bez pliku instrukcji (np. strona przed scaleniem modułu) działa jak czat.
+    # Tryb bez pliku instrukcji (na przykład strona przed scaleniem modułu) działa jak czat.
     plain = build_command(Settings(), tmp_path / "mcp.json", "abc", False, options=RunOptions(mode="strona"))
     assert "--append-system-prompt-file" not in plain
 

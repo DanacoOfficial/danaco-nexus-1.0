@@ -169,7 +169,7 @@ interface Props {
   entries: NavEntry[];
   activeId: string;
   onSelect: (id: string) => void;
-  /** Dodatkowe elementy na dole paska komputera (np. zadania w toku). */
+  /** Dodatkowe elementy na dole paska komputera (na przykład zadania w toku). */
   railFooter?: ReactNode;
   /** Czy wyszło wydanie, którego wykazu zmian nikt tu jeszcze nie otwierał. */
   noweZmiany?: boolean;

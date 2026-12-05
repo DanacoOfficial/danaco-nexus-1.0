@@ -15,7 +15,7 @@ Papier firmowy A4 na biurku: arkusz z listem leży na drugim arkuszu, prawy doln
 
 ## Opcje
 
-- `--arkusz` — grafika arkusza A4 pionowo (proporcje 210:297, np. 2480×3508 px przy 300 dpi). Bez niej znak z `--logo` trafia w lewy górny róg arkusza w kolorze `--kolor`.
+- `--arkusz` — grafika arkusza A4 pionowo (proporcje 210:297, na przykład 2480×3508 px przy 300 dpi). Bez niej znak z `--logo` trafia w lewy górny róg arkusza w kolorze `--kolor`.
 - `--drugi` — grafika drugiego arkusza (domyślnie ta sama), `--wizytowka` — grafika wizytówki 85:55 położonej obok.
 - `--papier` — podłoże (domyślnie `papier-offset`, niepowlekany), `--kat` — nachylenie kamery od pionu (domyślnie 30°).
 - wspólne: `--folia`, `--tloczenie`, `--lakier`, `--wykonczenie`, `--blat` (domyślnie `dab-jasny`), `--cien`, `--przyslona`, `--ujecie` — opis w README głównym.

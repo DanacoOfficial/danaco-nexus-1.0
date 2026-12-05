@@ -27,7 +27,7 @@ function wersjaRozszerzenia(): string {
   }
 }
 
-/** Czy wersja `a` (np. „1.2.0”) jest starsza niż `b`; brakujące człony liczą się jako 0. */
+/** Czy wersja `a` (na przykład „1.2.0”) jest starsza niż `b`; brakujące człony liczą się jako 0. */
 export function starszaWersja(a: string, b: string): boolean {
   const czlony = (wersja: string) => wersja.split(".").map((czlon) => Number.parseInt(czlon, 10) || 0);
   const [x, y] = [czlony(a), czlony(b)];

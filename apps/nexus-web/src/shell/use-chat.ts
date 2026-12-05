@@ -111,7 +111,7 @@ export function useListaRozmow({ onUnauthorized, onBlad, onWymaganyPlan }: Opcje
 interface Options {
   /** Wywoływane przy 401 – sesja wygasła albo klucz urządzenia jest nieważny. */
   onUnauthorized: () => void;
-  /** Zmiana otwartej rozmowy (np. aktualizacja adresu strony). */
+  /** Zmiana otwartej rozmowy (na przykład aktualizacja adresu strony). */
   onOpened?: (id: string | null) => void;
 }
 

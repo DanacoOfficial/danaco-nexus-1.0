@@ -9,7 +9,7 @@
 // Version:          1.0.0, 2026-12-05
 // License:          see the LICENSE file or https://www.danaco-group.pl
 'use strict';
-// Pasek warstwy strony (np. chmura) w oknie Nexusa: powrót do aplikacji i nawigacja.
+// Pasek warstwy strony (na przykład chmura) w oknie Nexusa: powrót do aplikacji i nawigacja.
 
 const $ = (id) => document.getElementById(id);
 const act = (action) => window.nexus.invoke('overlay:action', action);

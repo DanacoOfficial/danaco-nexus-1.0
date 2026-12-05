@@ -196,7 +196,7 @@ export function zadaniaNaraz(liczba: number): string {
   return `${liczba} ${forma} naraz`;
 }
 
-/** Kwoty w jednym zdaniu, np. „20, 50, 100, 150 albo 200 zł”; pusta lista daje pusty napis. */
+/** Kwoty w jednym zdaniu, na przykład „20, 50, 100, 150 albo 200 zł”; pusta lista daje pusty napis. */
 export function wyliczenieKwot(groszy: readonly number[], waluta: string = WALUTA_DOMYSLNA): string {
   if (groszy.length === 0) return "";
   const ostatnia = kwota(groszy[groszy.length - 1], waluta);

@@ -14,7 +14,7 @@
 Kubek ceramiczny 330 ml (Ø82 × 95 mm, ścianka 3,5 mm, stopka bez szkliwa, ucho o przekroju zaokrąglonego prostokąta) z nadrukiem owiniętym wokół ścianki (UV cylindryczne, bez rozciągania). Obok drugi kubek obrócony uchem w lewo, w tle blat i ściana. Szkliwo zewnętrzne w kolorze `--kolor-kubka` (domyślnie `--kolor`), wnętrze osobnym kolorem, połysk jako warstwa szkliwa (coat) z pionowym refleksem softboxu.
 
 ## Opcje
-- `--nadruk` – pełny pas wokół kubka w proporcji obwód : wysokość = 257,6 : 95 mm (np. 2576 × 950 px). Krawędzie grafiki schodzą się pod uchem, 50% szerokości jest naprzeciw ucha, 75% to bok widoczny w ujęciu (ucho po prawej), 25% – bok po drugiej stronie. Przezroczystość PNG = kolor szkliwa.
+- `--nadruk` – pełny pas wokół kubka w proporcji obwód : wysokość = 257,6 : 95 mm (na przykład 2576 × 950 px). Krawędzie grafiki schodzą się pod uchem, 50% szerokości jest naprzeciw ucha, 75% to bok widoczny w ujęciu (ucho po prawej), 25% – bok po drugiej stronie. Przezroczystość PNG = kolor szkliwa.
 - `--szkliwo polysk|satyna|mat` – wykończenie szkliwa.
 - `--kolor-kubka`, `--kolor-wnetrza` – kolory szkliwa (domyślnie `--kolor`, wnętrze jak kubek).
 - `--strony 1|2` – przy `--logo`: znak na jednym albo obu bokach (typowy nadruk sublimacyjny).

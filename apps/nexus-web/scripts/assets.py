@@ -62,7 +62,7 @@ def katalog_mediow() -> Path:
     )
     wiersze = wynik.stdout.splitlines() if wynik.returncode == 0 else []
     wspolny = Path(wiersze[0].strip()) if wiersze else None
-    # W monorepo aplikacja leży w podkatalogu repozytorium (np. `nexus/`): media są w `<drzewo główne>/nexus/marka`.
+    # W monorepo aplikacja leży w podkatalogu repozytorium (na przykład `nexus/`): media są w `<drzewo główne>/nexus/marka`.
     prefiks = wiersze[1].strip() if len(wiersze) > 1 else ""
     if wspolny is not None and wspolny.name == ".git" and (wspolny.parent / prefiks / "marka").is_dir():
         return wspolny.parent / prefiks / "marka"

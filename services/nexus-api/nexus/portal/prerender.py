@@ -90,7 +90,7 @@ class WynikPrerenderu:
 
 
 def adres_tresci(rodzaj: str, slug: str) -> str:
-    """Adres strony pozycji treści, np. ``/portal/blog/konto-probne``."""
+    """Adres strony pozycji treści, na przykład ``/portal/blog/konto-probne``."""
     return f"/portal/{SEKCJA_RODZAJU.get(rodzaj, rodzaj)}/{slug}"
 
 

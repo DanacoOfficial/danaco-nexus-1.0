@@ -150,7 +150,7 @@ export class ApiError extends Error {
   constructor(
     public status: number,
     message: string,
-    /** Kod odmowy z treści odpowiedzi (np. `wymagany_plan_z_asystentem`) i adres wyboru planu. */
+    /** Kod odmowy z treści odpowiedzi (na przykład `wymagany_plan_z_asystentem`) i adres wyboru planu. */
     public kod = "",
     public plany = "",
   ) {

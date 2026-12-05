@@ -14,7 +14,7 @@
 Teczka ofertowa A4 220×310 mm z kartonu 350 g (0,5 mm) z grzbietem 4 mm: zamknięta teczka okładką do góry i obok druga, otwarta (lewa strona uniesiona o 18°), z kieszenią 105 mm na prawej stronie, dokumentami A4 w kieszeni i wizytówką wsuniętą w dwa nacięcia. Wykończenie okładki: `--wykonczenie` (domyślnie softtouch), `--folia` (maska w proporcjach okładki albo `auto`), `--kolor-folii` (domyślnie srebro), `--tloczenie`, `--lakier`. Folię oświetla blenda widoczna tylko w odbiciach, ustawiona osobno dla każdego ujęcia.
 
 ## Opcje
-- `--okladka` – grafika przedniej okładki 220:310 (np. 1760×2480 px); bez niej skład z `--logo` + `--kolor`. Kolor tyłu i grzbietu brany z okładki, jeśli nie podano `--kolor`.
+- `--okladka` – grafika przedniej okładki 220:310 (na przykład 1760×2480 px); bez niej skład z `--logo` + `--kolor`. Kolor tyłu i grzbietu brany z okładki, jeśli nie podano `--kolor`.
 - `--wnetrze` – grafika wnętrza jako rozkład 444:310 (lewa strona, grzbiet, prawa strona).
 - `--kolor-wnetrza` – kolor wnętrza i kieszeni bez `--wnetrze` (domyślnie #7B5CFF).
 - `--kieszen` – osobna grafika kieszeni 218:105.
@@ -23,7 +23,7 @@ Teczka ofertowa A4 220×310 mm z kartonu 350 g (0,5 mm) z grzbietem 4 mm: zamkni
 - `--grzbiet` – szerokość grzbietu w mm (3–5).
 - `--otwarcie` – kąt otwarcia drugiej teczki (180 = płasko, domyślnie 162).
 - `--kat` – nachylenie kamery od pionu w ujęciu całości.
-- Wspólne opcje: zob. README główne biblioteki.
+- Wspólne opcje: zobacz README główne biblioteki.
 
 ## Przykład
 ```

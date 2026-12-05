@@ -53,7 +53,7 @@ export function SesjaKodu({
   openConversation: (id: string) => void;
   /** „ostatnia” – otwiera najnowszą sesję projektu; „nowa” – zaczyna od pustej sesji (druga połówka podziału). */
   startOd?: "ostatnia" | "nowa";
-  /** Sesja do otwarcia na starcie (np. z panelu okna roboczego); brak takiej sesji – zachowanie według `startOd`. */
+  /** Sesja do otwarcia na starcie (na przykład z panelu okna roboczego); brak takiej sesji – zachowanie według `startOd`. */
   sesja?: string;
   /** Sesje otwarte w drugiej połówce: nie są oferowane na liście wyboru i nie są wybierane na starcie. */
   wykluczone?: string[];

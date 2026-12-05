@@ -93,7 +93,7 @@ _HOST_LICZBOWY = re.compile(r"(0x[0-9a-f]*|\d+)(\.(0x[0-9a-f]*|\d+))*")
 
 
 def is_numeric_host(host: str) -> bool:
-    """Czy host to nietypowy zapis liczbowy adresu IPv4 (np. „2130706433”, „0x7f.1”, „127.1”).
+    """Czy host to nietypowy zapis liczbowy adresu IPv4 (na przykład „2130706433”, „0x7f.1”, „127.1”).
 
     Takie zapisy system zamienia na adresy IP, choć ``ipaddress`` ich nie rozpoznaje;
     zwykły zapis czterech liczb („8.8.8.8”) i adresy IPv6 nie są nietypowe.

@@ -258,7 +258,7 @@ async def usun_dane_konta(
         # Niezaksięgowane obciążenia kredytów: konto w Home już nie istnieje, więc ponawianie nie ma sensu.
         await session.execute(delete(ObciazenieHome).where(ObciazenieHome.owner_id == owner))
         await session.execute(delete(UstawieniaKonta).where(UstawieniaKonta.owner_id == owner))
-        # Rejestr zgód (m.in. zgoda na przetwarzanie wizerunku) znika razem z kontem.
+        # Rejestr zgód (między innymi zgoda na przetwarzanie wizerunku) znika razem z kontem.
         await session.execute(delete(Zgoda).where(Zgoda.owner_id == owner))
         await session.execute(delete(UserSession).where(UserSession.owner_id == owner))
         await session.execute(delete(DeviceToken).where(DeviceToken.owner_id == owner))

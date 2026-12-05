@@ -15,7 +15,7 @@ Koszulka (t-shirt, rozmiar M: 52 cm w klatce, 72 cm długości) ułożona płask
 
 ## Opcje
 
-Wspólne (`--logo`, `--blat`, `--hdri`, `--przyslona`, `--ujecie` …) – zob. README główne. Domyślnie: `--blat tynk`, `--przyslona 5.6`.
+Wspólne (`--logo`, `--blat`, `--hdri`, `--przyslona`, `--ujecie` …) – zobacz README główne. Domyślnie: `--blat tynk`, `--przyslona 5.6`.
 
 - `--nadruk` – grafika na piersi (PNG z przezroczystością, dowolne proporcje); domyślnie `--logo`.
 - `--kolor-koszulki` – kolor dzianiny (domyślnie `#1D1B22`).

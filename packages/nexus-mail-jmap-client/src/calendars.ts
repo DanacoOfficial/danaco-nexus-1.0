@@ -113,7 +113,7 @@ export interface CalendarEvent {
   /** Local date-time in `timeZone`, or floating when that is null. */
   start?: string;
   timeZone?: string | null;
-  /** ISO 8601 duration, e.g. `PT1H`. */
+  /** ISO 8601 duration, for example `PT1H`. */
   duration?: string;
   showWithoutTime?: boolean;
   locations?: Record<string, { name?: string; '@type'?: 'Location' }> | null;

@@ -72,7 +72,7 @@ async def stan(
 
 
 class NoweHaslo(BaseModel):
-    """Etykieta hasła aplikacji, np. „Thunderbird w domu”, „Telefon”."""
+    """Etykieta hasła aplikacji, na przykład „Thunderbird w domu”, „Telefon”."""
 
     etykieta: str = Field(default="", max_length=100)
 
