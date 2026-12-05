@@ -46,7 +46,8 @@ nexus-accounts-cli = "nexus_accounts.cli:main"
 include = ["nexus_home*", "nexus_accounts*"]
 
 [tool.setuptools.package-data]
-nexus_home = ["documents_versions.json"]
+nexus_home = ["documents_versions.json", "defaults.env"]
+nexus_accounts = ["defaults.env"]
 # Szablon rewizji Alembic (nexus_home/migrations); rewizje to pakiet nexus_home.migrations.versions.
 "nexus_home.migrations" = ["script.py.mako"]
 "nexus_accounts.migrations" = ["script.py.mako"]

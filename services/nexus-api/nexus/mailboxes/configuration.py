@@ -50,6 +50,8 @@ class UstawieniaSkrzynek(BaseSettings):
     """Ustawienia modułu skrzynek (zmienne ``DANACO_NEXUS_1_MAILBOXES_*``)."""
 
     model_config = SettingsConfigDict(
+        env_file=Path(__file__).with_name("defaults.env"),
+        env_file_encoding="utf-8",
         alias_generator=env_name_for("DANACO_NEXUS_1_MAILBOXES_", ENV_SUFFIXES),
         populate_by_name=True,
         extra="ignore",
@@ -60,10 +62,10 @@ class UstawieniaSkrzynek(BaseSettings):
     stalwart_klucz: str = ""
     stalwart_klucz_plik: Path | None = None
     timeout_s: int = 20
-    domena: str = "nexus.mail.pl"
+    domena: str = ""
     # Serwer, z którym łączy się moduł Poczta i programy pocztowe użytkownika. Nazwa z
     # certyfikatu, nie 127.0.0.1: ``nexus.mail`` sprawdza nazwę w certyfikacie.
-    serwer_poczty: str = "mail.danaco-nexus.pl"
+    serwer_poczty: str = ""
     imap_port: int = 993
     smtp_port: int = 465
     # Dawna lista wyszukiwania Stalwarta ze skrzynkami młodszymi niż 72 godziny (niższy próg wysyłki). Progi

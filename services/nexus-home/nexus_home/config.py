@@ -112,12 +112,14 @@ ENV_SUFFIXES = {
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
+        env_file=Path(__file__).with_name("defaults.env"),
+        env_file_encoding="utf-8",
         alias_generator=env_name_for("DANACO_NEXUS_1_HOME_", ENV_SUFFIXES),
         populate_by_name=True,
         extra="ignore",
     )
 
-    database_url: str = "postgresql+asyncpg://nexus_home@127.0.0.1:5433/nexus_home"
+    database_url: str = ""
     data_dir: Path = Path("dane/app")
 
     session_days: int = 14
@@ -233,11 +235,11 @@ class Settings(BaseSettings):
     poczta_plik: Path = Field(default_factory=_w_konfiguracji("secrets/system-mail.json"))
     # Pole From; pusty — adres konta SMTP z nazwą „Danaco Nexus”.
     poczta_nadawca: str = ""
-    poczta_odpowiedz_do: str = "Pomoc Danaco Nexus <support@danaco-nexus.pl>"
+    poczta_odpowiedz_do: str = ""
     # Witryna z obrazami wiadomości (``/brand/e-mail``) i z dokumentami (strony Nexus Home) — te same na obu
     # etapach; odsyłacze z tokenami prowadzą zawsze do ``public_url`` etapu.
-    poczta_adres_witryny: str = "https://danaco-nexus.pl"
-    poczta_adres_dokumentow: str = "https://danaco-nexus.pl"
+    poczta_adres_witryny: str = ""
+    poczta_adres_dokumentow: str = ""
     poczta_firma_nazwa: str = "Danaco Holding Group Sp. z o.o."
     poczta_firma_adres: str = ""
     poczta_firma_rejestr: str = ""
@@ -259,7 +261,7 @@ class Settings(BaseSettings):
     turnstile_klucz_witryny: str = ""
     turnstile_sekret_plik: Path = Field(default_factory=_w_konfiguracji("secrets/turnstile-sekret"))
     # Odbiorca cotygodniowego raportu marży (``nexus-home-cli marza --wyslij``).
-    raport_marzy_do: str = "support@danaco-nexus.pl"
+    raport_marzy_do: str = ""
     # Konta administratorów platformy (adresy e-mail oddzielone przecinkami): tylko one widzą panel
     # administracji ``/administration`` z zestawieniem lejka. Pusta lista wyłącza panel.
     administratorzy: str = ""
