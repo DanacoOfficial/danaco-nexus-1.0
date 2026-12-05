@@ -236,7 +236,8 @@ class Mowa(Protocol):
 
 
 def utworz_mowe(settings: Settings) -> Mowa:
-    """Mowa w procesie mowy, gdy ustawiono ``NEXUS_MOWA_GNIAZDO``; w przeciwnym razie w tym procesie."""
+    """Mowa w procesie mowy, gdy ustawiono ``DANACO_NEXUS_1_SPEECH_SOCKET``; w przeciwnym razie w tym
+    procesie."""
     if settings.mowa_gniazdo:
         from nexus.speech_client import MowaZdalna
 

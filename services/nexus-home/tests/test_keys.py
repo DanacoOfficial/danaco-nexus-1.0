@@ -31,9 +31,11 @@ WYSTAWCA = "https://danaco-nexus.pl"
 
 @pytest.fixture
 def settings(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Settings:
-    monkeypatch.setenv("NEXUS_HOME_DATA_DIR", str(tmp_path / "etap" / "dane"))
-    monkeypatch.setenv("NEXUS_HOME_PUBLIC_URL", WYSTAWCA)
-    monkeypatch.setenv("NEXUS_HOME_DATABASE_URL", f"sqlite+aiosqlite:///{(tmp_path / 'home.db').as_posix()}")
+    monkeypatch.setenv("DANACO_NEXUS_1_HOME_DATA_DIR", str(tmp_path / "etap" / "dane"))
+    monkeypatch.setenv("DANACO_NEXUS_1_HOME_PUBLIC_URL", WYSTAWCA)
+    monkeypatch.setenv(
+        "DANACO_NEXUS_1_HOME_DATABASE_URL", f"sqlite+aiosqlite:///{(tmp_path / 'home.db').as_posix()}"
+    )
     get_settings.cache_clear()
     yield get_settings()
     get_settings.cache_clear()

@@ -12,9 +12,9 @@
 
 Umowa: ``repozytorium/umowy/sync/openapi.yaml``. Usunięcie konta (``konta.usun_konto``) zapisuje wpis
 w kolejce ``sync_usuniecia_kont`` w tej samej transakcji. Proces roboczy usługi (``petla``, start
-w ``api.app``) co ``NEXUS_HOME_SYNC_ODSTEP_S`` wysyła terminowe wpisy:
-``POST <NEXUS_HOME_SYNC_URL>/wewnetrzne/konta/<sub>/usun`` z sekretem z pliku
-``NEXUS_HOME_SYNC_SEKRET_PLIK`` w nagłówku ``X-Nexus-One-Sekret``.
+w ``api.app``) co ``DANACO_NEXUS_1_HOME_SYNC_INTERVAL_S`` wysyła terminowe wpisy:
+``POST <DANACO_NEXUS_1_HOME_SYNC_URL>/wewnetrzne/konta/<sub>/usun`` z sekretem z pliku
+``DANACO_NEXUS_1_HOME_SYNC_SECRET_FILE`` w nagłówku ``X-Nexus-One-Sekret``.
 
 Usunięcie potwierdza wyłącznie 200, 202 albo 204 — serwer Sync jest idempotentny i dla konta bez danych
 też odpowiada 204, więc ponowne wysłanie niczego nie psuje. Każda inna odpowiedź (404: na porcie działa
@@ -225,7 +225,8 @@ async def sprawdz_serwer(settings: Settings, transport: httpx.AsyncBaseTransport
     if isinstance(tresc, dict) and tresc.get("status") == "ok":
         return f"ok — {adres} → HTTP 200"
     return (
-        f"{adres} → HTTP {odpowiedz.status_code}: pod adresem NEXUS_HOME_SYNC_URL nie odpowiada serwer Sync"
+        f"{adres} → HTTP {odpowiedz.status_code}: pod adresem DANACO_NEXUS_1_HOME_SYNC_URL nie "
+        f"odpowiada serwer Sync"
     )
 
 

@@ -10,7 +10,7 @@
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Nexus Desktop: WebSocket komputerów i przekaźnik narzędzi pc_* (fałszywy komputer).
 
-Domyślnie przekaźnik działa w pamięci procesu. Z ``NEXUS_TEST_REDIS_URL`` (np. prywatny
+Domyślnie przekaźnik działa w pamięci procesu. Z ``DANACO_NEXUS_1_TEST_REDIS_URL`` (np. prywatny
 Valkey) te same testy przechodzą przez prawdziwy Redis.
 """
 
@@ -39,7 +39,7 @@ from nexus.db import ADMIN_OWNER
 from nexus.desktop import MEMORY_BROKER, PcError, choose_computer, online_computers
 from nexus.tools.base import ToolCancelled, ToolError, registry
 
-REDIS_URL = os.environ.get("NEXUS_TEST_REDIS_URL", "")
+REDIS_URL = os.environ.get("DANACO_NEXUS_1_TEST_REDIS_URL", "")
 BROKERS = ["pamiec", pytest.param("redis", marks=pytest.mark.skipif(not REDIS_URL, reason="Brak Redisa"))]
 
 

@@ -49,13 +49,13 @@ logger = logging.getLogger(__name__)
 KATALOG = "prerender"
 PLIK_ODCISKU = ".odcisk-powloki"
 #: Node z programów serwera – usługa nie ma go w ``PATH``.
-NODE_SERWERA = host_dir("NEXUS_PROGRAMS_DIR") / "code/node/bin/node"
+NODE_SERWERA = host_dir("DANACO_NEXUS_1_PROGRAMS_DIR") / "code/node/bin/node"
 #: Ile trwa prerender całej mapy witryny (kilkadziesiąt adresów), a ile jednego adresu.
 LIMIT_CALOSCI_S = 600.0
 LIMIT_ADRESU_S = 180.0
 #: Adres instancji, z której skrypt czyta dane (cennik, treści portalu, mapę witryny).
 BAZA_DOMYSLNA = "http://127.0.0.1:8930"
-ZMIENNA_BAZY = "NEXUS_PRERENDER_BAZA"
+ZMIENNA_BAZY = "DANACO_NEXUS_1_PRERENDER_DATABASE"
 
 _KORZEN_KODU = CODE_ROOT
 
@@ -140,8 +140,8 @@ def katalogi_prerenderu(ustawienia: Settings, static: Path) -> list[Path]:
 
 
 def _node() -> Path | None:
-    """Plik wykonywalny Node: zmienna ``NEXUS_NODE``, ``PATH``, potem Node z programów serwera."""
-    for kandydat in (os.environ.get("NEXUS_NODE"), shutil.which("node"), str(NODE_SERWERA)):
+    """Plik wykonywalny Node: zmienna ``DANACO_NEXUS_1_NODE``, ``PATH``, potem Node z programów serwera."""
+    for kandydat in (os.environ.get("DANACO_NEXUS_1_NODE"), shutil.which("node"), str(NODE_SERWERA)):
         if kandydat and os.access(kandydat, os.X_OK):
             return Path(kandydat)
     return None
@@ -235,7 +235,9 @@ async def uruchom(
     if polecenie is None:
         node = _node()
         if node is None:
-            return _pominiety("brak Node (NEXUS_NODE, PATH ani NEXUS_PROGRAMS_DIR/code/node)")
+            return _pominiety(
+                "brak Node (DANACO_NEXUS_1_NODE, PATH ani DANACO_NEXUS_1_PROGRAMS_DIR/code/node)"
+            )
         kandydaci = katalogi_frontendu(static)
         frontend = _frontend(kandydaci)
         if frontend is None:
@@ -305,7 +307,8 @@ def _liczba(podsumowanie: str, slowo: str) -> int:
 
 
 def baza_instancji(server: tuple[str, int] | None = None) -> str | None:
-    """Adres instancji, z której skrypt czyta dane: ``NEXUS_PRERENDER_BAZA`` albo adres serwera żądania.
+    """Adres instancji, z której skrypt czyta dane: ``DANACO_NEXUS_1_PRERENDER_DATABASE`` albo adres serwera
+    żądania.
 
     Adres z żądania (``scope["server"]``) przyjmowany tylko dla pętli zwrotnej – za serwerem
     testowym albo pod inną nazwą nie ma instancji, z którą skrypt mógłby rozmawiać.
@@ -320,7 +323,8 @@ def baza_instancji(server: tuple[str, int] | None = None) -> str | None:
 
 
 def baza_dla_polecenia() -> str:
-    """Adres instancji dla polecenia administracyjnego (``NEXUS_PRERENDER_BAZA`` albo domyślny)."""
+    """Adres instancji dla polecenia administracyjnego (``DANACO_NEXUS_1_PRERENDER_DATABASE`` albo
+    domyślny)."""
     return os.environ.get(ZMIENNA_BAZY, "").strip().rstrip("/") or BAZA_DOMYSLNA
 
 

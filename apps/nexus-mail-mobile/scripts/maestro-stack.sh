@@ -10,15 +10,15 @@
 # Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
 # Maestro flows on an emulator against the e2e stack (tests/e2e/stack.sh, native-account.mjs).
-#   NEXUS_E2E_ADB_PORT=<adb server of the emulator> scripts/maestro-stack.sh [maestro test arguments]
+#   DANACO_NEXUS_1_E2E_ADB_PORT=<adb server of the emulator> scripts/maestro-stack.sh [maestro test arguments]
 # The airplane mode of the device also cuts the stack: adb reverse ignores it, so a root loop on the device
 # resets the stack ports in iptables while the mode is on.
 set -euo pipefail
 
-ADB_PORT=${NEXUS_E2E_ADB_PORT:-15037}
+ADB_PORT=${DANACO_NEXUS_1_E2E_ADB_PORT:-15037}
 PORTS=(13002 13200 12080 13003)
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)
-ENV_FILE=${NEXUS_E2E_NATIVE_ENV:-$ROOT/.run/e2e/native.env}
+ENV_FILE=${DANACO_NEXUS_1_E2E_NATIVE_ENV:-$ROOT/.run/e2e/native.env}
 STATE=/data/local/tmp/nexus-offline
 
 device() { adb -H 127.0.0.1 -P "$ADB_PORT" "$@"; }
@@ -57,10 +57,10 @@ fi
 
 cd "$ROOT/apps/nexus-mail-mobile"
 maestro test \
-  -e NEXUS_E2E_EMAIL="$NEXUS_E2E_EMAIL" \
-  -e NEXUS_E2E_PASSWORD="$NEXUS_E2E_PASSWORD" \
-  -e NEXUS_E2E_TOKENS="$NEXUS_E2E_TOKENS" \
-  -e NEXUS_E2E_HOME_URL="$NEXUS_E2E_HOME_URL" \
+  -e DANACO_NEXUS_1_E2E_EMAIL="$DANACO_NEXUS_1_E2E_EMAIL" \
+  -e DANACO_NEXUS_1_E2E_PASSWORD="$DANACO_NEXUS_1_E2E_PASSWORD" \
+  -e DANACO_NEXUS_1_E2E_TOKENS="$DANACO_NEXUS_1_E2E_TOKENS" \
+  -e DANACO_NEXUS_1_E2E_HOME_URL="$DANACO_NEXUS_1_E2E_HOME_URL" \
   "${@:-.maestro/}"
 
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.

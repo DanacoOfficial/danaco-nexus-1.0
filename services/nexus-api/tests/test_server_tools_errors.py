@@ -46,8 +46,10 @@ def test_blad_wewnetrzny_narzedzia_nie_ujawnia_tresci_wyjatku(
 
     from nexus import mcp_server
 
-    monkeypatch.setenv("NEXUS_RUN_ID", str(uuid.uuid4()))
-    monkeypatch.setenv("NEXUS_DATABASE_URL", f"sqlite+aiosqlite:///{(tmp_path / 'mcp.db').as_posix()}")
+    monkeypatch.setenv("DANACO_NEXUS_1_RUN_ID", str(uuid.uuid4()))
+    monkeypatch.setenv(
+        "DANACO_NEXUS_1_DATABASE_URL", f"sqlite+aiosqlite:///{(tmp_path / 'mcp.db').as_posix()}"
+    )
     monkeypatch.setattr(registry, "dla_agenta", lambda _nazwa: True)
     monkeypatch.setattr(registry, "get", lambda _nazwa: NarzedzieZAwaria())
     serwer = mcp_server.ToolServer()

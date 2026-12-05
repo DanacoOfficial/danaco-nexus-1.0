@@ -41,7 +41,7 @@ zmienne środowiska opisane w `.env.example`.
 ## Wymagania
 - Python 3.13 i `uv`; Node.js 24 z `corepack` (pnpm 12.4.2) i `npm`;
 - `shellcheck`, `gitleaks`, `ruff` (kontrole);
-- PostgreSQL 18 dla testów z bazą (zmienne `NEXUS_TEST_POSTGRES_URL`, `NEXUS_HOME_TEST_POSTGRES_URL`; bez nich testy z bazą są pomijane);
+- PostgreSQL 18 dla testów z bazą (zmienne `DANACO_NEXUS_1_TEST_POSTGRES_URL`, `DANACO_NEXUS_1_HOME_TEST_POSTGRES_URL`; bez nich testy z bazą są pomijane);
 - zależne od składnika: JDK 21 i Android SDK (`apps/nexus-android`, `apps/nexus-mail-mobile`), Rust (`apps/nexus-mail-desktop`), źródła Chromium (`apps/nexus-one-browser`).
 
 ## Szybki start

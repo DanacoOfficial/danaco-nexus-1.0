@@ -53,7 +53,7 @@
 
 Wyniki skanów z 2026-09-30 (kod, zależności, obrazy, konfiguracja usług) opisują stan sprzed [ADR-0031](../../../adr/nexus-mail/0031-accounts-nexus-home.md) i [ADR-0070](../../../adr/nexus-mail/0070-accounts-external-in-plane-control.md) do
 [ADR-0074](../../../adr/nexus-mail/0074-broker-notifications-push.md) i nie dowodzą stanu obecnego. Lokalna kontrola wydań (`infrastruktura/tools/nexus/release-checks/aplikacja.sh`) ma przygotowane skany gitleaks, osv-scanner
-i trivy za przełącznikiem `NEXUS_MAIL_BEZ_SKANOW` ([ADR-0095](../../../adr/nexus-mail/0095-scans-in-checks-releases.md)); żaden etap realizacji ich nie uruchamia, więc aktualnego wyniku nie ma. Kod zmieniony po 2026-09-30
+i trivy za przełącznikiem `DANACO_NEXUS_1_MAIL_WITHOUT_SCANS` ([ADR-0095](../../../adr/nexus-mail/0095-scans-in-checks-releases.md)); żaden etap realizacji ich nie uruchamia, więc aktualnego wyniku nie ma. Kod zmieniony po 2026-09-30
 wymaga nowego skanu przed uznaniem tabeli skanów za aktualną.
 
 ---

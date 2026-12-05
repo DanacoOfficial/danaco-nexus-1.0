@@ -1,3 +1,3 @@
 #!/bin/sh
-# System browser of the desktop scenarios: the address the app opens goes to NEXUS_E2E_OPENED for the specs.
-printf '%s\n' "$1" >>"${NEXUS_E2E_OPENED:?}"
+# System browser of the desktop scenarios: the address the app opens goes to DANACO_NEXUS_1_E2E_OPENED for the specs.
+printf '%s\n' "$1" >>"${DANACO_NEXUS_1_E2E_OPENED:?}"

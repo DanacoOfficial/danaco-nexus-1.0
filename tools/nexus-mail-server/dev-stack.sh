@@ -20,9 +20,9 @@
 set -euo pipefail
 
 SERVER=$(cd "$(dirname "$0")/.." && pwd)
-RUN=${NEXUS_STACK_RUN:-$SERVER/.run}
+RUN=${DANACO_NEXUS_1_STACK_RUN:-$SERVER/.run}
 STALWART_VERSION=0.16.24
-STALWART_DIR=${STALWART_DIR:-${NEXUS_MAIL_SERVER_DIR:?ustaw NEXUS_MAIL_SERVER_DIR}/app/$STALWART_VERSION}
+STALWART_DIR=${STALWART_DIR:-${DANACO_NEXUS_1_MAIL_SERVER_DIR:?ustaw DANACO_NEXUS_1_MAIL_SERVER_DIR}/app/$STALWART_VERSION}
 STALWART=$STALWART_DIR/stalwart
 STALWART_CLI=$STALWART_DIR/stalwart-cli
 CLAMD_SOCKET=${CLAMD_SOCKET:-/var/run/clamav/clamd.ctl}
@@ -116,9 +116,9 @@ ensure_build() {
 }
 
 stalwart_env() {
-  env NEXUS_ADMIN_PASSWORD="$(cat "$RUN/secrets/admin")" \
-    NEXUS_SYSTEM_PASSWORD="$(cat "$RUN/secrets/system")" \
-    NEXUS_WEBHOOK_KEY="$(cat "$RUN/secrets/webhook")" \
+  env DANACO_NEXUS_1_ADMIN_PASSWORD="$(cat "$RUN/secrets/admin")" \
+    DANACO_NEXUS_1_SYSTEM_PASSWORD="$(cat "$RUN/secrets/system")" \
+    DANACO_NEXUS_1_WEBHOOK_KEY="$(cat "$RUN/secrets/webhook")" \
     "$@"
 }
 
@@ -176,7 +176,7 @@ bootstrap_stalwart() {
 
 write_stack_env() {
   cat >"$RUN/stack.env" <<ENV
-NEXUS_STACK_RUN=$RUN
+DANACO_NEXUS_1_STACK_RUN=$RUN
 STALWART_HTTP_URL=http://127.0.0.1:$(port stalwart.http)
 STALWART_HTTPS_URL=https://127.0.0.1:$(port stalwart.https)
 STALWART_SMTP_PORT=$(port stalwart.smtp)
@@ -240,7 +240,7 @@ CONF
 
   [[ -f $RUN/stalwart/.bootstrapped ]] || bootstrap_stalwart
   # The webhook signature key is read by Stalwart from its environment (plan: EnvironmentVariable).
-  start stalwart env NEXUS_WEBHOOK_KEY="$(cat "$RUN/secrets/webhook")" "$STALWART" --config="$RUN/stalwart/config.json"
+  start stalwart env DANACO_NEXUS_1_WEBHOOK_KEY="$(cat "$RUN/secrets/webhook")" "$STALWART" --config="$RUN/stalwart/config.json"
   # Stalwart opens its listeners only after building the registry, which takes over 30 s on a data
   # store that integration tests have filled: wait up to 3 minutes.
   wait_tcp 127.0.0.1 "$(port stalwart.http)" stalwart 900

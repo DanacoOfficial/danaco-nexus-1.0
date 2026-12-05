@@ -10,8 +10,8 @@
 # License:          see the LICENSE file or https://www.danaco-group.pl
 # Registration from the app (decisions 33 and 34, ADR-0108): "Utwórz konto Nexus" opens the registration page of Nexus Home in
 # the system browser, Home makes the account (its address is also the mailbox), returns to the sign-in request and the app signs
-# in to the new account without a second login. Needs the development stack (tests/e2e/stack.sh up) and NEXUS_E2E_PASSWORD
-# (maestro test -e NEXUS_E2E_PASSWORD=… .maestro/registration.yaml); the name of the address is made fresh on every run.
+# in to the new account without a second login. Needs the development stack (tests/e2e/stack.sh up) and DANACO_NEXUS_1_E2E_PASSWORD
+# (maestro test -e DANACO_NEXUS_1_E2E_PASSWORD=… .maestro/registration.yaml); the name of the address is made fresh on every run.
 appId: pl.danacocore.nexusmail
 name: Rejestracja konta Nexus z aplikacji kończy się skrzynką
 tags: [konto]
@@ -33,7 +33,7 @@ tags: [konto]
 # The keyboard covers the password field; without hiding it the password lands in the name.
 - hideKeyboard
 - tapOn: 'Hasło'
-- inputText: ${NEXUS_E2E_PASSWORD}
+- inputText: ${DANACO_NEXUS_1_E2E_PASSWORD}
 - hideKeyboard
 - scrollUntilVisible:
     element: '.*Akceptuję.*'

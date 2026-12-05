@@ -79,9 +79,9 @@ SUBSKRYPCJA_STRIPE = "sub_test_1"
 OKRES_DO_BIEZACY = 4_102_444_800
 
 ZMIENNE = {
-    "NEXUS_HOME_PLATNOSCI_STRIPE_KLUCZ": KLUCZ_TESTOWY,
-    "NEXUS_HOME_PLATNOSCI_WEBHOOK_SEKRET": SEKRET_TESTOWY,
-    "NEXUS_HOME_PLATNOSCI_ADRES_POWROTU": "https://danaco-nexus.test",
+    "DANACO_NEXUS_1_HOME_PAYMENTS_STRIPE_KEY": KLUCZ_TESTOWY,
+    "DANACO_NEXUS_1_HOME_PAYMENTS_WEBHOOK_SECRET": SEKRET_TESTOWY,
+    "DANACO_NEXUS_1_HOME_PAYMENTS_ADDRESS_RETURN": "https://danaco-nexus.test",
 }
 
 
@@ -1208,7 +1208,7 @@ def test_sprzedaz_niewlaczona_zatrzymuje_zakup(
 ) -> None:
     """Serwer bez klucza Stripe: cennik informuje, a zakup kończy się komunikatem, nie błędem."""
     zaloguj(client, settings)
-    monkeypatch.delenv("NEXUS_HOME_PLATNOSCI_STRIPE_KLUCZ")
+    monkeypatch.delenv("DANACO_NEXUS_1_HOME_PAYMENTS_STRIPE_KEY")
     ustawienia_platnosci.cache_clear()
     cennik = client.get("/api/konto/platnosci/cennik").json()
     assert cennik["sprzedaz_aktywna"] is False
@@ -1233,7 +1233,7 @@ def test_sprzedaz_bez_klucza_mimo_cennika_nie_pokazuje_planu_jako_dostepnego(
 ) -> None:
     """Konfiguracja niepełna: są klucze cen, nie ma klucza Stripe (np. plik nie do odczytu)."""
     zaloguj(client, settings)
-    monkeypatch.delenv("NEXUS_HOME_PLATNOSCI_STRIPE_KLUCZ")
+    monkeypatch.delenv("DANACO_NEXUS_1_HOME_PAYMENTS_STRIPE_KEY")
     ustawienia_platnosci.cache_clear()
     cennik = client.get("/api/konto/platnosci/cennik").json()
     pro = next(pozycja for pozycja in cennik["plany"] if pozycja["kod"] == "professional")
@@ -1392,11 +1392,11 @@ def test_pusta_zmienna_pliku_wylacza_sprzedaz(monkeypatch: pytest.MonkeyPatch, t
     klucz = tmp_path / "stripe-klucz"
     klucz.write_text("sk_test_abc", encoding="utf-8")
 
-    monkeypatch.setenv("NEXUS_HOME_PLATNOSCI_STRIPE_KLUCZ_PLIK", str(klucz))
+    monkeypatch.setenv("DANACO_NEXUS_1_HOME_PAYMENTS_STRIPE_KEY_FILE", str(klucz))
     assert UstawieniaPlatnosci().klucz == "sk_test_abc"
 
-    monkeypatch.setenv("NEXUS_HOME_PLATNOSCI_STRIPE_KLUCZ_PLIK", "")
-    monkeypatch.setenv("NEXUS_HOME_PLATNOSCI_STRIPE_KLUCZ", "")
+    monkeypatch.setenv("DANACO_NEXUS_1_HOME_PAYMENTS_STRIPE_KEY_FILE", "")
+    monkeypatch.setenv("DANACO_NEXUS_1_HOME_PAYMENTS_STRIPE_KEY", "")
     assert UstawieniaPlatnosci().klucz == ""
 
 
@@ -2521,7 +2521,7 @@ async def test_webhook_rownolegle_doreczenia_jedno_wykonanie(  # quality-check: 
     """Dwa doręczenia naraz (Stripe ponawia, zanim pierwsze się skończyło): zdarzenie przetwarza
     dokładnie jedno, drugie dostaje „duplikat”. To samo przy przejmowaniu zdarzenia z błędem.
 
-    Na PostgreSQL (``NEXUS_HOME_TEST_POSTGRES_URL``, własna baza tymczasowa) dwa połączenia naprawdę
+    Na PostgreSQL (``DANACO_NEXUS_1_HOME_TEST_POSTGRES_URL``, własna baza tymczasowa) dwa połączenia naprawdę
     biegną równolegle."""
     import secrets
 
@@ -2533,7 +2533,7 @@ async def test_webhook_rownolegle_doreczenia_jedno_wykonanie(  # quality-check: 
     adres, tymczasowa = settings.database_url, ""
     if baza == "postgres":
         if not POSTGRES_URL:
-            pytest.skip("Brak NEXUS_HOME_TEST_POSTGRES_URL")
+            pytest.skip("Brak DANACO_NEXUS_1_HOME_TEST_POSTGRES_URL")
         tymczasowa = f"platnosci_{secrets.token_hex(4)}"
         await _wykonaj_bez_transakcji(POSTGRES_URL, f"CREATE DATABASE {tymczasowa}")
         adres = make_url(POSTGRES_URL).set(database=tymczasowa).render_as_string(hide_password=False)
@@ -2636,7 +2636,7 @@ def kontrola_platnosci(
     from nexus_home import cli
     from nexus_home.config import get_settings
 
-    monkeypatch.setenv("NEXUS_HOME_DATABASE_URL", settings.database_url)
+    monkeypatch.setenv("DANACO_NEXUS_1_HOME_DATABASE_URL", settings.database_url)
     get_settings.cache_clear()
     wyjscie = io.StringIO()
     try:

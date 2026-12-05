@@ -17,7 +17,8 @@ publikacja (``nexus-cli pobieranie --sumy`` zapisuje ``SUMY.json``), nie żądan
 Klienci z wydania: kontrola wydań buduje klientów do ``<wersja>/pobieranie`` razem
 z ``MANIFEST.json`` (commit, wersja, rozmiar i sha256 każdego pliku, ``podpisany`` przy APK
 i przy instalatorze podpisanym Authenticode; ``tools/nexus/release-checks/clients.sh``). Przy
-``NEXUS_POBIERANIE_Z_WYDANIA=1`` ``/pobierz`` serwuje wyłącznie pliki wersji, na której stoi etap, i podaje
+``DANACO_NEXUS_1_DOWNLOAD_FROM_RELEASES=1`` ``/pobierz`` serwuje wyłącznie pliki wersji, na której stoi etap,
+i podaje
 jej wersję oraz commit. Publikacja zmienia się wtedy razem z wersją — przy promocji i przy cofnięciu,
 jednym przełączeniem dowiązania, bez kopiowania. Katalog danych nie jest wtedy czytany: APK bez znacznika
 ``podpisany`` w manifeście (albo spoza manifestu) jest „wkrótce”, a instalator Windows jest serwowany także

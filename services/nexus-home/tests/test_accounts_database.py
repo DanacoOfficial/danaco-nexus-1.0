@@ -12,7 +12,7 @@
 
 Pusta baza dochodzi migracją do rewizji zgodnej z modelami tabel kont; ``nexus-accounts-cli przenies-dane``
 kopiuje tabele kont z bazy Nexus Home raz, do pustej bazy. Wariant PostgreSQL wymaga
-``NEXUS_HOME_TEST_POSTGRES_URL`` (serwer testowy z własnymi bazami próby; nigdy baza etapu).
+``DANACO_NEXUS_1_HOME_TEST_POSTGRES_URL`` (serwer testowy z własnymi bazami próby; nigdy baza etapu).
 """
 
 from __future__ import annotations
@@ -47,7 +47,7 @@ INDEKSY_SPOZA_MODELI = {"ix_oidc_rodziny_sesja_hash", "ux_poczta_kolejka_klucz"}
         pytest.param(
             "postgresql",
             # quality-check: vacuous-test-ok — wariant PostgreSQL wymaga serwera testowego
-            marks=pytest.mark.skipif(not POSTGRES_URL, reason="Brak NEXUS_HOME_TEST_POSTGRES_URL"),
+            marks=pytest.mark.skipif(not POSTGRES_URL, reason="Brak DANACO_NEXUS_1_HOME_TEST_POSTGRES_URL"),
         ),
     ]
 )
@@ -158,9 +158,9 @@ def test_ustawienia_programu_kont_maja_wlasny_przedrostek(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     monkeypatch.setenv(
-        "NEXUS_ACCOUNTS_DATABASE_URL", "postgresql+asyncpg://nexus_accounts@127.0.0.1:5433/proba"
+        "DANACO_NEXUS_1_ACCOUNTS_DATABASE_URL", "postgresql+asyncpg://nexus_accounts@127.0.0.1:5433/proba"
     )
-    monkeypatch.setenv("NEXUS_HOME_DATABASE_URL", "postgresql+asyncpg://nexus_home@127.0.0.1:5433/inna")
+    monkeypatch.setenv("DANACO_NEXUS_1_HOME_DATABASE_URL", "postgresql+asyncpg://nexus_home@127.0.0.1:5433/inna")
     dane = tmp_path / "environments/staging/nexus-accounts/data"
     settings = AccountsSettings(data_dir=dane)
     assert settings.database_url.endswith("/proba")

@@ -24,7 +24,7 @@ services:
       NODE_ENV: production
       HOST: 0.0.0.0
       HOME_ISSUER: ${HOME_URL}
-      NEXUS_API_URL: ${NEXUS_API_URL:?}
+      DANACO_NEXUS_1_API_URL: ${DANACO_NEXUS_1_API_URL:?}
 
   web:
     environment:

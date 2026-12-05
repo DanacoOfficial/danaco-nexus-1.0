@@ -12,27 +12,27 @@
 # token exchange of Nexus One Account, the Chromium Sync server and the update server with the
 # threat list. Accounts live only at Nexus Home. One stack per stage (staging, production),
 # started from the release the stage points to by stack.sh (unit danaco-nexus-one@<stage>): the stage's
-# public settings in <stage>.env, secrets in $NEXUS_SECRETS_DIR/nexus-one/<stage>.env (never in git), the
+# public settings in <stage>.env, secrets in $DANACO_NEXUS_1_SECRETS_DIR/nexus-one/<stage>.env (never in git), the
 # image tag of the release in obrazy.env (written by the release build), data in
-# $NEXUS_PROJECT_DIR/nexus-one/<stage>. Caddy of the production server routes
+# $DANACO_NEXUS_1_PROJECT_DIR/nexus-one/<stage>. Caddy of the production server routes
 # <host>/nexus-one2/{konto,sync,update}/* to the stage's ports (prefix stripped; the public prefix
 # is compiled into released browsers).
 x-account-env: &account-env
   NODE_ENV: production
-  NEXUS_REGION: eu-central-1
+  DANACO_NEXUS_1_REGION: eu-central-1
   LOG_LEVEL: info
   PORT: '8080'
   VALKEY_URL: redis://valkey:6379
-  NEXUS_KEK: ${NEXUS_KEK:?}
+  DANACO_NEXUS_1_KEK: ${DANACO_NEXUS_1_KEK:?}
   DATABASE_URL: postgres://nexus:${POSTGRES_PASSWORD:?}@postgres:5432/account
   PUBLIC_ORIGIN: ${ACCOUNT_ORIGIN:?}
   ACCOUNT_ISSUER: ${ACCOUNT_ORIGIN:?}
   ACCOUNT_JWKS_URL: http://account-api:8080/.well-known/jwks.json
   # Accounts come from Nexus Home; the browser trades its Home token here (RFC 8693), Home is
   # asked about access with the application key of Nexus One (secrets file of the stage).
-  NEXUS_HOME_ISSUER: ${NEXUS_HOME_ISSUER:?}
-  NEXUS_HOME_API_URL: ${NEXUS_HOME_API_URL:-${NEXUS_HOME_ISSUER}}
-  NEXUS_HOME_APP_KEY: ${NEXUS_HOME_APP_KEY:?}
+  DANACO_NEXUS_1_HOME_ISSUER: ${DANACO_NEXUS_1_HOME_ISSUER:?}
+  DANACO_NEXUS_1_HOME_API_URL: ${DANACO_NEXUS_1_HOME_API_URL:-${DANACO_NEXUS_1_HOME_ISSUER}}
+  DANACO_NEXUS_1_HOME_APP_KEY: ${DANACO_NEXUS_1_HOME_APP_KEY:?}
 
 services:
   postgres:
@@ -58,7 +58,7 @@ services:
     restart: unless-stopped
 
   account-migrate:
-    image: ${NEXUS_ONE_OBRAZ_KONTO:?}
+    image: ${DANACO_NEXUS_1_ONE_IMAGE_ACCOUNT:?}
     command: ['node', 'dist/database/migrate-main.js']
     environment:
       <<: *account-env
@@ -66,7 +66,7 @@ services:
       postgres: { condition: service_healthy }
 
   account-api:
-    image: ${NEXUS_ONE_OBRAZ_KONTO:?}
+    image: ${DANACO_NEXUS_1_ONE_IMAGE_ACCOUNT:?}
     environment:
       <<: *account-env
     depends_on:
@@ -85,7 +85,7 @@ services:
     restart: unless-stopped
 
   account-sync:
-    image: ${NEXUS_ONE_OBRAZ_KONTO:?}
+    image: ${DANACO_NEXUS_1_ONE_IMAGE_ACCOUNT:?}
     command: ['node', 'dist/sync-main.js']
     # Danaco Nexus sends this secret when it asks Sync to delete the data of a deleted account;
     # the file is Nexus's copy for Sync (root:nexus-one-sync 0640, rotated by sekret-sync.sh).
@@ -99,7 +99,7 @@ services:
     environment:
       <<: *account-env
       SYNC_PORT: '8081'
-      NEXUS_ONE_SYNC_SEKRET_FILE: /run/secrets/nexus-one-sync-sekret
+      DANACO_NEXUS_1_ONE_SYNC_SECRET_FILE: /run/secrets/nexus-one-sync-sekret
       ZDARZENIA_KONTA_SEKRET_FILE: /run/secrets/nexus-one-zdarzenia-konta-sekret
     depends_on:
       account-api: { condition: service_started }
@@ -114,7 +114,7 @@ services:
     restart: unless-stopped
 
   update-server:
-    image: ${NEXUS_ONE_OBRAZ_AKTUALIZACJE:?}
+    image: ${DANACO_NEXUS_1_ONE_IMAGE_UPDATES:?}
     # Group admin (1001) reads the CUP key, which stays root:admin 0640.
     user: '1000:1001'
     environment:
@@ -130,9 +130,9 @@ services:
       # Until the Linux release the gateway answers 404 for its apt and dnf part (owner decision 71, ADR-0078).
       REPO_DIR: /repo
     volumes:
-      - ${NEXUS_SECRETS_DIR:?ustaw NEXUS_SECRETS_DIR}/nexus-one/cup-2.pem:/keys/cup-2.pem:ro
+      - ${DANACO_NEXUS_1_SECRETS_DIR:?ustaw DANACO_NEXUS_1_SECRETS_DIR}/nexus-one/cup-2.pem:/keys/cup-2.pem:ro
       - ${DATA_DIR:?}/update:/data
-      - ${NEXUS_PROJECT_DIR:?ustaw NEXUS_PROJECT_DIR}/releases/nexus-one/repo:/repo:ro
+      - ${DANACO_NEXUS_1_PROJECT_DIR:?ustaw DANACO_NEXUS_1_PROJECT_DIR}/releases/nexus-one/repo:/repo:ro
     ports:
       - '127.0.0.1:${PORT_UPDATE:?}:8080'
     restart: unless-stopped

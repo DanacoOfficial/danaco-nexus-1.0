@@ -43,12 +43,12 @@ export function testEnv(overrides: Record<string, string> = {}): Record<string, 
   return {
     NODE_ENV: 'test',
     PORT: '8080',
-    NEXUS_REGION: 'eu-central-1',
+    DANACO_NEXUS_1_REGION: 'eu-central-1',
     LOG_LEVEL: 'fatal',
     DATABASE_URL: inject('postgresUrl'),
     VALKEY_URL: inject('valkeyUrl'),
     PUBLIC_ORIGIN: ORIGIN,
-    NEXUS_KEK: `test-2026:${Buffer.alloc(32, 7).toString('base64')}`,
+    DANACO_NEXUS_1_KEK: `test-2026:${Buffer.alloc(32, 7).toString('base64')}`,
     ...overrides,
   };
 }
@@ -56,8 +56,8 @@ export function testEnv(overrides: Record<string, string> = {}): Record<string, 
 export async function startApp(overrides: Record<string, string> = {}): Promise<TestApp> {
   const clock = new TestClock();
   const config = loadAccountConfig(testEnv(overrides));
-  // NEXUS_TEST_LOG=1 prints service logs when diagnosing a failing test.
-  const logger = process.env.NEXUS_TEST_LOG
+  // DANACO_NEXUS_1_TEST_LOG=1 prints service logs when diagnosing a failing test.
+  const logger = process.env.DANACO_NEXUS_1_TEST_LOG
     ? createLogger('account-test', 'eu-central-1', 'debug')
     : createLogger(
         'account-test',

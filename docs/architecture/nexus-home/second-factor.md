@@ -93,7 +93,7 @@ obejmuje te tabele); w SQLite testów tabele zakłada `Database.create_schema()`
 - Wymagana weryfikacja użytkownika (flaga UV): klucz bez PIN-u, odcisku palca albo twarzy zostaje
   odrzucony, bo dopiero z UV jest drugim składnikiem. Poświadczenie jest wykrywalne
   (`residentKey: required`).
-- Identyfikator strony to domena z `NEXUS_HOME_PUBLIC_URL` (albo `NEXUS_HOME_WEBAUTHN_RP_ID`); adres IP
+- Identyfikator strony to domena z `DANACO_NEXUS_1_HOME_PUBLIC_URL` (albo `DANACO_NEXUS_1_HOME_WEBAUTHN_RP_ID`); adres IP
   nie jest dozwolony, więc etap lokalny pod `127.0.0.1` nie oferuje kluczy dostępu.
 - Licznik podpisów musi rosnąć; cofnięcie licznika (klucz skopiowany) odrzuca logowanie. Zero po obu
   stronach (klucze synchronizowane) jest dozwolone.
@@ -111,7 +111,7 @@ obejmuje te tabele); w SQLite testów tabele zakłada `Database.create_schema()`
 | `POST /logowanie/mfa/klucz/opcje` i `POST /logowanie/klucz` | klucz dostępu po haśle | sesja z `amr = pwd hwk user mfa` (`swk` dla klucza synchronizowanego) |
 | `POST /logowanie/klucz/opcje` i `POST /logowanie/klucz` | klucz dostępu bez hasła | sesja z `amr = hwk user mfa` |
 
-Wyzwanie drugiego składnika żyje `NEXUS_HOME_MFA_WYZWANIE_MINUTY` (5) i ma pięć prób; po wyczerpaniu
+Wyzwanie drugiego składnika żyje `DANACO_NEXUS_1_HOME_MFA_CHALLENGE_MINUTES` (5) i ma pięć prób; po wyczerpaniu
 przepada, a nowe daje tylko ponowne hasło. Błędne kody liczą się dodatkowo na konto (rozdz. „Trwałe limity prób”), więc
 kolejne wyzwania nie dają nowych prób. Logowanie samym kluczem nie wymaga aplikacji uwierzytelniającej:
 klucz z UV to dwa składniki.
@@ -173,8 +173,8 @@ klucze (adres IP, login) leżą w bazie jako skrót SHA-256.
 
 | Licznik | Klucz | Próg |
 |---|---|---|
-| `logowanie`, `rejestracja`, `haslo`, `usuniecie`, `zmiana-adresu`, `odzyskiwanie-token`, `potwierdzenie-token` | adres IP (IPv6 do /64) | `NEXUS_HOME_LOGIN_ATTEMPTS_PER_15_MIN` (8) |
-| `logowanie-konto` | login | `NEXUS_HOME_LOGIN_ATTEMPTS_PER_ACCOUNT_15_MIN` (10) |
+| `logowanie`, `rejestracja`, `haslo`, `usuniecie`, `zmiana-adresu`, `odzyskiwanie-token`, `potwierdzenie-token` | adres IP (IPv6 do /64) | `DANACO_NEXUS_1_HOME_LOGIN_ATTEMPTS_PER_15_MIN` (8) |
+| `logowanie-konto` | login | `DANACO_NEXUS_1_HOME_LOGIN_ATTEMPTS_PER_ACCOUNT_15_MIN` (10) |
 | `odzyskiwanie`, `odzyskiwanie-konto` | adres IP; login | 8; 3 odsyłacze na adres |
 | `logowanie-mfa`, `logowanie-mfa-konto` | adres IP; identyfikator konta | 8; 10 |
 | `zabezpieczenia-haslo`, `zabezpieczenia-kod` | identyfikator konta | 8; 10 |
@@ -188,10 +188,10 @@ przekroczony o kilka prób. Wiersze starsze niż okno kasuje kolejna nieudana pr
 
 ## 8. Captcha Cloudflare Turnstile
 
-Kontrola jest wyłączona, dopóki `NEXUS_HOME_TURNSTILE_KLUCZ_WITRYNY` jest pusty. Po ustawieniu klucza
+Kontrola jest wyłączona, dopóki `DANACO_NEXUS_1_HOME_TURNSTILE_KEY_SITES` jest pusty. Po ustawieniu klucza
 witryny `POST /rejestracja` wymaga odpowiedzi widżetu w polu `captcha` (albo `captchaToken`) i sprawdza
 ją w `https://challenges.cloudflare.com/turnstile/v0/siteverify` z sekretem z
-`NEXUS_HOME_TURNSTILE_SEKRET_PLIK`; do Cloudflare trafiają odpowiedź widżetu i adres IP. Brak sekretu
+`DANACO_NEXUS_1_HOME_TURNSTILE_SECRET_FILE`; do Cloudflare trafiają odpowiedź widżetu i adres IP. Brak sekretu
 albo awaria usługi odrzuca rejestrację, a nie przepuszcza jej. Strona dostaje klucz z `GET /stan` i
 ładuje widżet (`components/captcha-turnstile`). Serwer Caddy musi dopuszczać `challenges.cloudflare.com` w
 nagłówku Content-Security-Policy. Skrzynki w Nexus Mail powstają wyłącznie przy rejestracji w Home, więc
@@ -203,12 +203,12 @@ osobnej captcha po stronie Mail nie ma.
 
 | Zmienna | Domyślnie | Znaczenie |
 |---|---|---|
-| `NEXUS_HOME_MFA_KLUCZ_PLIK` | `<konfiguracja etapu>/sekrety/mfa-klucz` | klucz szyfrujący sekrety aplikacji (32 bajty, base64url, prawa 0600) |
-| `NEXUS_HOME_MFA_WYZWANIE_MINUTY` | 5 | ważność wyzwania drugiego składnika i klucza dostępu |
-| `NEXUS_HOME_WEBAUTHN_RP_ID` | domena z `PUBLIC_URL` | identyfikator strony WebAuthn |
-| `NEXUS_HOME_WEBAUTHN_ORIGINS` | `PUBLIC_URL` | JSON z dozwolonymi początkami adresów |
-| `NEXUS_HOME_TURNSTILE_KLUCZ_WITRYNY` | pusty | klucz witryny; pusty wyłącza captcha |
-| `NEXUS_HOME_TURNSTILE_SEKRET_PLIK` | `<konfiguracja etapu>/sekrety/turnstile-sekret` | sekret Turnstile |
+| `DANACO_NEXUS_1_HOME_MFA_KEY_FILE` | `<konfiguracja etapu>/sekrety/mfa-klucz` | klucz szyfrujący sekrety aplikacji (32 bajty, base64url, prawa 0600) |
+| `DANACO_NEXUS_1_HOME_MFA_CHALLENGE_MINUTES` | 5 | ważność wyzwania drugiego składnika i klucza dostępu |
+| `DANACO_NEXUS_1_HOME_WEBAUTHN_RP_ID` | domena z `PUBLIC_URL` | identyfikator strony WebAuthn |
+| `DANACO_NEXUS_1_HOME_WEBAUTHN_ORIGINS` | `PUBLIC_URL` | JSON z dozwolonymi początkami adresów |
+| `DANACO_NEXUS_1_HOME_TURNSTILE_KEY_SITES` | pusty | klucz witryny; pusty wyłącza captcha |
+| `DANACO_NEXUS_1_HOME_TURNSTILE_SECRET_FILE` | `<konfiguracja etapu>/sekrety/turnstile-sekret` | sekret Turnstile |
 
 Klucz szyfrujący zakłada `nexus-home-cli mfa-klucz utworz`; polecenie nie nadpisuje istniejącego pliku,
 bo nowy klucz unieważniłby sekrety wszystkich kont. `nexus-home-cli mfa-klucz pokaz` sprawdza

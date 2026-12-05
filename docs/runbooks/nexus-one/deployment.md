@@ -61,7 +61,7 @@ fasada konta Chromium (Gaia) z wymianą tokenu Nexus Home, serwer Sync i serwer 
 
 - Obrazy `account-api` i `account-sync` (ten sam obraz `nexus-account-api`) oraz `update-server` budowane przez wydania Nexus 1.0 (`deploy/server-release/build.sh nexus-one`).
 - PostgreSQL i Valkey ze stosu etapu (`../../../tools/nexus-one-stack/compose.yaml`).
-- Sekrety w `$NEXUS_SECRETS_DIR/nexus-one/`; każda usługa waliduje środowisko schematem przy starcie i nie wstaje przy brakach.
+- Sekrety w `$DANACO_NEXUS_1_SECRETS_DIR/nexus-one/`; każda usługa waliduje środowisko schematem przy starcie i nie wstaje przy brakach.
 - Wymagania hosta wymagające roota: `scripts/host-prereqs.sh` (tylko na polecenie właściciela).
 
 ---

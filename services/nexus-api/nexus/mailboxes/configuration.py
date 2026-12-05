@@ -8,7 +8,7 @@
 # Author:           Danaco Official
 # Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
-"""Ustawienia modułu skrzynek (zmienne ``NEXUS_SKRZYNKI_*``).
+"""Ustawienia modułu skrzynek (zmienne ``DANACO_NEXUS_1_MAILBOXES_*``).
 
 Moduł działa dopiero wtedy, gdy zna adres API zarządzania Stalwarta i klucz API. Bez nich
 (instalacja bez serwera poczty, rozwój, testy) trasy mówią, że skrzynek nie ma, a dobowe
@@ -16,7 +16,7 @@ uzgodnienie nic nie robi — aplikacja działa wtedy tak, jakby modułu nie był
 
 Nexus nie zakłada skrzynek: skrzynkę ma konto od rejestracji w Nexus Home. Moduł
 obsługuje skrzynki założone wcześniej. Klucz API leży w pliku o prawach 600
-(``NEXUS_SKRZYNKI_STALWART_KLUCZ_PLIK``); plik ma pierwszeństwo przed zmienną.
+(``DANACO_NEXUS_1_MAILBOXES_STALWART_KEY_FILE``); plik ma pierwszeństwo przed zmienną.
 """
 
 from __future__ import annotations
@@ -28,12 +28,32 @@ from pathlib import Path
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from nexus.env_names import env_name_for
+
 logger = logging.getLogger(__name__)
 
-class UstawieniaSkrzynek(BaseSettings):
-    """Ustawienia modułu skrzynek (zmienne ``NEXUS_SKRZYNKI_*``)."""
+# Nazwy zmiennych środowiska: DANACO_NEXUS_1_MAILBOXES_<NAZWA>. Pole bez wpisu w ENV_SUFFIXES ma nazwę
+# zmiennej równą nazwie
+# pola wielkimi literami; pozostałe mają jawną angielską nazwę (spis: .env.example składnika).
+ENV_SUFFIXES = {
+    "domena": "DOMAIN",
+    "hasla_aplikacji": "PASSWORDS_APP",
+    "lista_nowych": "LIST_NEW",
+    "serwer_poczty": "SERVER_MAIL",
+    "stalwart_klucz": "STALWART_KEY",
+    "stalwart_klucz_plik": "STALWART_KEY_FILE",
+    "uzgodnienie_co_godzin": "AGREEMENT_CO_HOURS",
+}
 
-    model_config = SettingsConfigDict(env_prefix="NEXUS_SKRZYNKI_", extra="ignore")
+
+class UstawieniaSkrzynek(BaseSettings):
+    """Ustawienia modułu skrzynek (zmienne ``DANACO_NEXUS_1_MAILBOXES_*``)."""
+
+    model_config = SettingsConfigDict(
+        alias_generator=env_name_for("DANACO_NEXUS_1_MAILBOXES_", ENV_SUFFIXES),
+        populate_by_name=True,
+        extra="ignore",
+    )
 
     # API zarządzania Stalwarta (JMAP po HTTP); nasłuch wyłącznie na pętli zwrotnej.
     stalwart_url: str = ""
@@ -82,6 +102,7 @@ class UstawieniaSkrzynek(BaseSettings):
 def ustawienia_skrzynek() -> UstawieniaSkrzynek:
     """Ustawienia modułu odczytane ze środowiska (jednokrotnie)."""
     return UstawieniaSkrzynek()
+
 
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl

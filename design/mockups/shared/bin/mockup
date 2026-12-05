@@ -1,10 +1,10 @@
 #!/bin/bash
-# Mockupy identyfikacji wizualnej: biblioteka scen Blendera 5.2 (Cycles CPU) w $NEXUS_PROGRAMS_DIR/zasoby/sceny-mockupow.
+# Mockupy identyfikacji wizualnej: biblioteka scen Blendera 5.2 (Cycles CPU) w $DANACO_NEXUS_1_PROGRAMS_DIR/zasoby/sceny-mockupow.
 #   mockup                     - lista scen
 #   mockup <scena> --help      - opcje sceny (wspolne i wlasne)
 #   mockup <scena> [opcje] -o wynik.png   (--ujecie oba -> wynik-calosc.png i wynik-detal.png)
-K=${MOCKUP_KATALOG:-$NEXUS_PROGRAMS_DIR/zasoby/sceny-mockupow}
-B=${MOCKUP_BLENDER:-$NEXUS_PROGRAMS_DIR/3d/blender/program/blender}
+K=${MOCKUP_KATALOG:-$DANACO_NEXUS_1_PROGRAMS_DIR/zasoby/sceny-mockupow}
+B=${MOCKUP_BLENDER:-$DANACO_NEXUS_1_PROGRAMS_DIR/3d/blender/program/blender}
 if [ $# -lt 1 ] || [ "$1" = "-h" ] || [ "$1" = "--help" ]; then
   echo "Sceny (opcje: mockup <scena> --help):"
   for f in "$K"/*/scena.py "$K"/*/*/scena.py; do [ -f "$f" ] || continue

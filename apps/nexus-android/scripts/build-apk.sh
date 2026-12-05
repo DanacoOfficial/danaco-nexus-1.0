@@ -16,26 +16,26 @@
 #          apps/nexus-android/scripts/build-apk.sh --sprawdz-apk <plik.apk> — czy APK podpisano opublikowanym kluczem
 #
 # Skrypt jest idempotentny. Przy pierwszym uruchomieniu instaluje we wspólnym katalogu programów
-# serwera $NEXUS_PROGRAMS_DIR:
+# serwera $DANACO_NEXUS_1_PROGRAMS_DIR:
 #   programy/code/java/jdk-21   – Temurin 21 (wymagany przez Capacitor 8 i AGP 8.13),
 #   programy/code/android/sdk   – Android SDK: cmdline-tools, platform-tools, platforma i build-tools,
 # a w repozytorium .cache/gradle, .cache/npm – pamięć podręczną Gradle i npm.
 # Klucz podpisu wydania (keystore + keystore.properties z hasłem, prawa 600) leży w katalogu
-# $KLUCZE (domyślnie android-keystore w katalogu sekretów produkcji, NEXUS_SEKRETY_PRODUKCJI; decyzja właściciela).
+# $KLUCZE (domyślnie android-keystore w katalogu sekretów produkcji, DANACO_NEXUS_1_SECRETS_PRODUCTION; decyzja właściciela).
 # Brak klucza kończy budowę błędem: nowy klucz powstaje wyłącznie z jawnym --nowy-klucz,
 # bo APK podpisane innym kluczem nie zainstaluje się jako aktualizacja — użytkownicy musieliby
 # odinstalować aplikację. Każde zbudowane APK przechodzi porównanie odcisku SHA-256 certyfikatu
 # z apps/nexus-android/scripts/fingerprint-certificate.txt (odcisk opublikowanej aplikacji, wartość publiczna).
 # Hasło nie jest nigdzie wypisywane.
 #
-# Zmienne (opcjonalne): NEXUS_PROJEKT, JDK21_HOME, ANDROID_HOME, WYJSCIE, KLUCZE, NODE_BIN,
-# NEXUS_ODCISK_PLIK.
+# Zmienne (opcjonalne): DANACO_NEXUS_1_PROJECT, JDK21_HOME, ANDROID_HOME, WYJSCIE, KLUCZE, NODE_BIN,
+# DANACO_NEXUS_1_FINGERPRINT_FILE.
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 # Katalog roboczy (.tmp, .cache): domyślnie repozytorium.
-PROJEKT="${NEXUS_PROJEKT:-$REPO}"
-PROGRAMY=${NEXUS_PROGRAMS_DIR:?ustaw NEXUS_PROGRAMS_DIR}
+PROJEKT="${DANACO_NEXUS_1_PROJECT:-$REPO}"
+PROGRAMY=${DANACO_NEXUS_1_PROGRAMS_DIR:?ustaw DANACO_NEXUS_1_PROGRAMS_DIR}
 # Katalogi programów jak w backend/nexus/paths_programs.py.
 JDK="${JDK21_HOME:-$PROGRAMY/code/java/jdk-21}"
 SDK="${ANDROID_HOME:-$PROGRAMY/code/android/sdk}"
@@ -43,7 +43,7 @@ WYJSCIE="${WYJSCIE:-$PROJEKT/.tmp/android/out}"
 # Klucz podpisu musi przetrwać sprzątanie katalogu roboczego — jego utrata oznacza,
 # że kolejnej wersji nie da się zainstalować jako aktualizacji. Stąd katalog sekretów produkcji,
 # a nie .tmp.
-KLUCZE="${KLUCZE:-${NEXUS_SEKRETY_PRODUKCJI:-${NEXUS_SECRETS_DIR:?ustaw NEXUS_SECRETS_DIR}/nexus/production}/android-keystore}"
+KLUCZE="${KLUCZE:-${DANACO_NEXUS_1_SECRETS_PRODUCTION:-${DANACO_NEXUS_1_SECRETS_DIR:?ustaw DANACO_NEXUS_1_SECRETS_DIR}/nexus/production}/android-keystore}"
 NODE_BIN="${NODE_BIN:-$PROGRAMY/code/node/bin}"
 
 CMDLINE_TOOLS_ZIP="commandlinetools-linux-16111833_latest.zip"
@@ -51,7 +51,7 @@ PLATFORMA="platforms;android-36"
 BUILD_TOOLS="build-tools;36.0.0"
 ALIAS="nexus"
 
-ODCISK_PLIK="${NEXUS_ODCISK_PLIK:-$REPO/scripts/fingerprint-certificate.txt}"
+ODCISK_PLIK="${DANACO_NEXUS_1_FINGERPRINT_FILE:-$REPO/scripts/fingerprint-certificate.txt}"
 
 TYLKO_NARZEDZIA=0
 TESTY=1
@@ -229,12 +229,12 @@ fi
 # (tu 24) i uruchamia tyle samo demonów AAPT2. Na maszynie zajętej innymi budowami kończy
 # się to „AAPT2 … Daemon startup failed” — proces nie ma się gdzie rozwidlić. Ograniczenie
 # kosztuje kilkanaście sekund, a zdejmuje całą klasę nieodtwarzalnych awarii.
-ROBOTNICY="${NEXUS_GRADLE_ROBOTNICY:-4}"
-# Wersja z wydania (tools/nexus/release-checks/clients.sh): NEXUS_WERSJA → versionName, NEXUS_WERSJA_KOD →
+ROBOTNICY="${DANACO_NEXUS_1_GRADLE_WORKERS:-4}"
+# Wersja z wydania (tools/nexus/release-checks/clients.sh): DANACO_NEXUS_1_VERSION → versionName, DANACO_NEXUS_1_VERSION_CODE →
 # versionCode (rośnie z każdym wydaniem); bez nich wartości domyślne z build.gradle.
 WERSJA_ANDROID=()
-if [ -n "${NEXUS_WERSJA:-}" ]; then WERSJA_ANDROID+=("-PnexusVersionName=$NEXUS_WERSJA"); fi
-if [ -n "${NEXUS_WERSJA_KOD:-}" ]; then WERSJA_ANDROID+=("-PnexusVersionCode=$NEXUS_WERSJA_KOD"); fi
+if [ -n "${DANACO_NEXUS_1_VERSION:-}" ]; then WERSJA_ANDROID+=("-PnexusVersionName=$DANACO_NEXUS_1_VERSION"); fi
+if [ -n "${DANACO_NEXUS_1_VERSION_CODE:-}" ]; then WERSJA_ANDROID+=("-PnexusVersionCode=$DANACO_NEXUS_1_VERSION_CODE"); fi
 # Plik klucza idzie osobnym parametrem: storeFile w keystore.properties to ścieżka bezwzględna
 # z chwili generowania i po przeniesieniu katalogu $KLUCZE przestaje się zgadzać.
 ./gradlew --no-daemon --console=plain --max-workers="$ROBOTNICY" \

@@ -201,7 +201,7 @@ $s = @(Get-CimInstance Win32_StartupCommand | Select-Object -First 40 | ForEach-
     if (!Number.isNaN(since)) conditions.push(`System.DateModified >= '${new Date(since).toISOString().slice(0, 10)}'`);
     const sql = `SELECT TOP ${limit} System.ItemPathDisplay, System.Size, System.DateModified FROM SYSTEMINDEX WHERE ${conditions.join(' AND ')} ORDER BY System.DateModified DESC`;
     const script = `
-$sql = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($env:NEXUS_SQL))
+$sql = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($env:DANACO_NEXUS_1_SQL))
 $connection = New-Object -ComObject ADODB.Connection
 $connection.Open("Provider=Search.CollatorDSO;Extended Properties='Application=Windows';")
 $records = New-Object -ComObject ADODB.Recordset
@@ -217,7 +217,7 @@ ConvertTo-Json -InputObject @($found) -Compress`;
     const result = await runPowerShellJson(script, {
       timeoutMs: 45000,
       signal,
-      env: { NEXUS_SQL: Buffer.from(sql, 'utf8').toString('base64') },
+      env: { DANACO_NEXUS_1_SQL: Buffer.from(sql, 'utf8').toString('base64') },
     });
     return (Array.isArray(result) ? result : [result]).filter((item) => item && item.path);
   }

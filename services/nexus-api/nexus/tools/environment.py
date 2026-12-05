@@ -22,7 +22,7 @@ więc kod klienta nie ma drogi do roota serwera.
 
 Tożsamość zadania (konto i rozmowa) bierze się ze zmiennych serwera MCP ustawionych przez runner,
 nie z argumentów modelu: zadanie nie może podszyć się pod cudzą sesję. Projekt to katalog sesji
-modułu Kod (``NEXUS_KATALOG_PROJEKTU``) albo projekt konta wskazany nazwą. Projekt idzie do maszyny
+modułu Kod (``DANACO_NEXUS_1_DIRECTORY_PROJECT``) albo projekt konta wskazany nazwą. Projekt idzie do maszyny
 archiwum tar bez dowiązań; wyniki wracają do ``wyniki-<strefa>/`` w projekcie po sprawdzeniu ścieżek.
 
 Studio projektowe nie przyjmuje projektu archiwum: broker montuje katalog projektu klienta w piaskownicy
@@ -182,7 +182,7 @@ class _Polaczenie:
 
 
 def _zadanie(ctx: ToolContext) -> str:
-    rozmowa = os.environ.get("NEXUS_CONVERSATION_ID", "") or str(ctx.run_id)
+    rozmowa = os.environ.get("DANACO_NEXUS_1_CONVERSATION_ID", "") or str(ctx.run_id)
     return f"nexus:{ctx.owner_id}:{rozmowa}"
 
 

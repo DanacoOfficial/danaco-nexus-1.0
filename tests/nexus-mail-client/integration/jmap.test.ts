@@ -25,7 +25,7 @@ import {
  * (`scripts/dev-stack.sh up`). Mailboxes are created through the management API with passwords, so
  * the test authenticates with Basic; production clients send Nexus Accounts bearer tokens.
  */
-const run = process.env['NEXUS_STACK_RUN'] ?? join(import.meta.dirname, '../../../serwer/.run');
+const run = process.env['DANACO_NEXUS_1_STACK_RUN'] ?? join(import.meta.dirname, '../../../serwer/.run');
 const settings = existsSync(join(run, 'stack.env'))
   ? Object.fromEntries(
       readFileSync(join(run, 'stack.env'), 'utf8')

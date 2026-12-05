@@ -276,8 +276,8 @@ def test_polecenie_lejek_wypisuje_zestawienie_bez_danych_kont(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     zarejestruj(client, "klient@example.com")
-    monkeypatch.setenv("NEXUS_HOME_DATA_DIR", str(tmp_path / "dane"))
-    monkeypatch.setenv("NEXUS_HOME_DATABASE_URL", settings.database_url)
+    monkeypatch.setenv("DANACO_NEXUS_1_HOME_DATA_DIR", str(tmp_path / "dane"))
+    monkeypatch.setenv("DANACO_NEXUS_1_HOME_DATABASE_URL", settings.database_url)
     get_settings.cache_clear()
     try:
         assert cli.main(["lejek", "--okres", "dzien", "--liczba", "3"]) == 0

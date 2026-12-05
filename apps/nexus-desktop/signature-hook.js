@@ -16,11 +16,11 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const PODPISZ = path.join(__dirname, 'sign.sh');
-const POMINIECIE = 'NEXUS_PODPIS_POMIN';
+const POMINIECIE = 'DANACO_NEXUS_1_SIGNATURE_SKIP';
 
 /** Co zrobić z plikiem: 'podpisz' (jest certyfikat) albo 'pomin' (bez certyfikatu albo przy buduj.sh --bez-podpisu). */
 function decyzja(srodowisko) {
-  if (srodowisko[POMINIECIE] === '1' || !srodowisko.NEXUS_PODPIS_PFX) return 'pomin';
+  if (srodowisko[POMINIECIE] === '1' || !srodowisko.DANACO_NEXUS_1_SIGNATURE_PFX) return 'pomin';
   return 'podpisz';
 }
 

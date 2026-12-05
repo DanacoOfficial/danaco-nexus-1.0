@@ -23,7 +23,7 @@ Do tej pory VAT liczył Stripe Tax z adresu klienta (`automatic_tax`), co wymaga
 | Nr | Decyzja | Uzasadnienie |
 |---|---|---|
 | 1 | Sesje Checkout nie niosą `automatic_tax`; zostają zbieranie adresu rozliczeniowego, aktualizacja nazwy i adresu klienta oraz numeru podatkowego (`tax_id_collection`) | kasa nie zależy od rejestracji VAT w Stripe, a dane nabywcy trafiają na fakturę |
-| 2 | Stawka VAT pochodzi z konfiguracji (`NEXUS_HOME_PLATNOSCI_STAWKA_VAT`, domyślnie 23); funkcja `plany.brutto(netto, stawka)` zaokrągla handlowo | jedno źródło stawki dla cennika, ekranu potwierdzenia, cen Stripe i doładowań |
+| 2 | Stawka VAT pochodzi z konfiguracji (`DANACO_NEXUS_1_HOME_PAYMENTS_RATE_VAT`, domyślnie 23); funkcja `plany.brutto(netto, stawka)` zaokrągla handlowo | jedno źródło stawki dla cennika, ekranu potwierdzenia, cen Stripe i doładowań |
 | 3 | Do Stripe idzie kwota brutto jako **cena brutto planu** (obiekt cena w Stripe z kwotą brutto), a nie linia z podatkiem: kwota netto z katalogu plus VAT. Subskrypcja odnawia się tą samą ceną | zgodne z obecnym modelem (cena Stripe wyszukiwana po kluczu, kwota sprawdzana względem katalogu); stała stawka podatku w Stripe wymagałaby obiektów podatkowych i rejestracji |
 | 4 | Ceny brutto mają osobne klucze wyszukiwania `nexus_<plan>_month_brutto` i `nexus_<plan>_year_brutto`; `stripe-create-products.py` zakłada je z kwotą brutto (bez `tax_behavior`) | wspólne konto Stripe ma ceny netto Nexus 2.0 pod kluczami bez przyrostka; skrypt ich nie rusza i nie przenosi |
 | 5 | `_cena_planu` odmawia kasy (409), gdy cena Stripe różni się od netto z katalogu powiększonego o VAT | kasa nie pobierze kwoty innej niż zatwierdzona |

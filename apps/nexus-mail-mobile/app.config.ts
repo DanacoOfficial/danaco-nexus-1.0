@@ -20,7 +20,7 @@ const ACCENT = '#0B7378';
 const ICON_BACKGROUND = '#0C7A7E';
 
 const googleServices = './google-services.json';
-const teamIdFromEnvironment: unknown = process.env['NEXUS_MAIL_APPLE_TEAM_ID'];
+const teamIdFromEnvironment: unknown = process.env['DANACO_NEXUS_1_MAIL_APPLE_TEAM_ID'];
 const appleTeamId = typeof teamIdFromEnvironment === 'string' ? teamIdFromEnvironment : undefined;
 
 const config: ExpoConfig = {
@@ -45,7 +45,7 @@ const config: ExpoConfig = {
   },
   android: {
     package: 'pl.danacocore.nexusmail',
-    versionCode: Number(process.env['NEXUS_MAIL_VERSION_CODE'] ?? '1'),
+    versionCode: Number(process.env['DANACO_NEXUS_1_MAIL_VERSION_CODE'] ?? '1'),
     ...(existsSync(googleServices) ? { googleServicesFile: googleServices } : {}),
     adaptiveIcon: {
       backgroundColor: ICON_BACKGROUND,

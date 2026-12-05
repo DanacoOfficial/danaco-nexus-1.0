@@ -15,7 +15,8 @@ Umowa: ``umowy/konta/openapi.yaml`` (webhook ``zdarzeniaKonta``, W7) i
 /api/wewnetrzne/zdarzenia-konta`` przez
 pętlę zwrotną z sekretem w nagłówku ``X-Nexus-Sekret``. To osobny sekret na aplikację (ADR-0011 Home), z
 własnego
-pliku ``home_zdarzenia_sekret_file`` (``NEXUS_HOME_ZDARZENIA_SEKRET_FILE``), nie ze wspólnego sekretu punktów
+pliku ``home_zdarzenia_sekret_file`` (``DANACO_NEXUS_1_HOME_EVENTS_SECRET_FILE``), nie ze wspólnego sekretu
+punktów
 rodzin
 i organizacji; publiczny serwer Caddy odpowiada 404 na ``/api/wewnetrzne``.
 Różnica wobec umowy: ścieżka ma przedrostek ``/api``, jak wszystkie wewnętrzne punkty Nexusa — adres odbiorcy

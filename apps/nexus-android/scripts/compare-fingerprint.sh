@@ -16,15 +16,15 @@
 # Uruchamia właściciel klucza: skrypt czyta hasło z keystore.properties do pliku
 # tymczasowego 600 i podaje je keytool przez -storepass:file — hasło nie trafia do argumentów
 # procesów, na ekran ani do dziennika. Wypisuje wyłącznie publiczny odcisk SHA-256 certyfikatu
-# i wynik porównania z apps/nexus-android/scripts/fingerprint-certificate.txt (NEXUS_ODCISK_PLIK).
+# i wynik porównania z apps/nexus-android/scripts/fingerprint-certificate.txt (DANACO_NEXUS_1_FINGERPRINT_FILE).
 # Kod 0 — zgodny, 1 — niezgodny albo brak plików.
 set -euo pipefail
 
 KATALOG_SKRYPTU="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-KLUCZE="${1:-${KLUCZE:-${NEXUS_SEKRETY_PRODUKCJI:-${NEXUS_SECRETS_DIR:?ustaw NEXUS_SECRETS_DIR}/nexus/production}/android-keystore}}"
-ODCISK_PLIK="${NEXUS_ODCISK_PLIK:-$KATALOG_SKRYPTU/fingerprint-certificate.txt}"
-KEYTOOL="${KEYTOOL:-${NEXUS_PROGRAMS_DIR:?ustaw NEXUS_PROGRAMS_DIR}/code/java/jdk-21/bin/keytool}"
-ALIAS="${NEXUS_KLUCZ_ALIAS:-nexus}"
+KLUCZE="${1:-${KLUCZE:-${DANACO_NEXUS_1_SECRETS_PRODUCTION:-${DANACO_NEXUS_1_SECRETS_DIR:?ustaw DANACO_NEXUS_1_SECRETS_DIR}/nexus/production}/android-keystore}}"
+ODCISK_PLIK="${DANACO_NEXUS_1_FINGERPRINT_FILE:-$KATALOG_SKRYPTU/fingerprint-certificate.txt}"
+KEYTOOL="${KEYTOOL:-${DANACO_NEXUS_1_PROGRAMS_DIR:?ustaw DANACO_NEXUS_1_PROGRAMS_DIR}/code/java/jdk-21/bin/keytool}"
+ALIAS="${DANACO_NEXUS_1_KEY_ALIAS:-nexus}"
 
 WLASCIWOSCI="$KLUCZE/keystore.properties"
 MAGAZYN="$KLUCZE/nexus-release.jks"

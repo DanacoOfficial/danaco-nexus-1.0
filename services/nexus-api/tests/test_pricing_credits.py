@@ -67,7 +67,7 @@ def test_maszyny_licza_rozpoczete_minuty_od_pierwszej_do_ostatniej_operacji() ->
 
 
 def test_stawka_maszyny_ze_zmiennej_srodowiskowej(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("NEXUS_KREDYT_MASZYNA_WINDOWS", "7")
+    monkeypatch.setenv("DANACO_NEXUS_1_CREDIT_MACHINE_WINDOWS", "7")
     wywolanie = WywolanieNarzedzia("srodowisko", 1_000, T0, {"operacja": "start", "strefa": "windows"})
     assert kredyty.koszt_narzedzi([wywolanie]) == 7
 

@@ -21,9 +21,11 @@ Co widać w środku:
 
 * ``/usr`` tylko do odczytu — biblioteki systemowe;
 * z ``/etc`` wyłącznie wykaz ``ETC_DOZWOLONE`` (certyfikaty, kroje, konsolidator, DNS, klucze
-  darmowych API z katalogu ``NEXUS_API_KEYS_DIR``) oraz generowane ``passwd``, ``group`` i ``hosts`` —
+  darmowych API z katalogu ``DANACO_NEXUS_1_API_KEYS_DIR``) oraz generowane ``passwd``, ``group`` i ``hosts``
+  —
   konfiguracji serwera i jego usług nie widać;
-* katalog programów (``NEXUS_PROGRAMS_DIR``) tylko do odczytu — łańcuch narzędzi (node, python, git, pnpm,
+* katalog programów (``DANACO_NEXUS_1_PROGRAMS_DIR``) tylko do odczytu — łańcuch narzędzi (node, python, git,
+pnpm,
   linters), bez którego moduł Kod nie miałby czym budować ani testować; pliki z sekretami
   w nim (``.env`` wydań wzorcowych, ``gh.env``, dane logowania do rejestrów) są zasłonięte
   pustym plikiem (``pliki_sekretow``);
@@ -37,7 +39,7 @@ Sieci hosta też nie widać: proces dostaje własną, pustą przestrzeń sieciow
 na pętli zwrotnej serwera — API, Qdrant, chmura, API Caddy — są poza zasięgiem. Internet idzie
 wyłącznie przez proxy sieci (``proxy_sieci.Lacze``), tą samą drogą dla procesu CLI
 agenta, terminala modułu Kod i ``run_program``. Sieć hosta (``--share-net``) zostaje wyjściem
-awaryjnym dla CLI i terminala (``NEXUS_PIASKOWNICA_SIEC=host``). Polecenia sieciowe w trybie Kod
+awaryjnym dla CLI i terminala (``DANACO_NEXUS_1_SANDBOX_NETWORK=host``). Polecenia sieciowe w trybie Kod
 ograniczają dodatkowo reguły CLI.
 """
 
@@ -143,7 +145,7 @@ ETC_DOZWOLONE = (
     "debian_version",
     "mtab",
     # Klucze darmowych API (pixabay, freesound, smithsonian): programy ``pixabay``, ``freesound``
-    # i ``muzea-cc0`` czytają ``<NEXUS_API_KEYS_DIR>/<nazwa>``. Decyzja właściciela:
+    # i ``muzea-cc0`` czytają ``<DANACO_NEXUS_1_API_KEYS_DIR>/<nazwa>``. Decyzja właściciela:
     # program w piaskownicy może je odczytać. Tylko ten podkatalog — reszta ``/etc``
     # (hasła usług, klucze repozytoriów, konfiguracja Caddy) zostaje za progiem.
 )
@@ -158,7 +160,7 @@ SYSTEM_LINKS = (
     ("usr/lib64", "/lib64"),
 )
 # Łańcuch narzędzi serwera: programy, nie dane. Bez tego moduł Kod nie ma czym pracować.
-TOOLCHAIN = host_dir("NEXUS_PROGRAMS_DIR")
+TOOLCHAIN = host_dir("DANACO_NEXUS_1_PROGRAMS_DIR")
 
 # --- pliki z sekretami w łańcuchu narzędzi -------------------------------------------------
 #
@@ -237,7 +239,7 @@ def srodowisko(dodatkowe: dict[str, str] | None = None, *, dom: str = "") -> dic
     """
     czyste = {nazwa: os.environ[nazwa] for nazwa in ZMIENNE_DOZWOLONE if nazwa in os.environ}
     czyste.setdefault("PATH", f"{TOOLCHAIN}/bin:/usr/local/bin:/usr/bin:/bin")
-    czyste.setdefault("NEXUS_PROGRAMS_DIR", str(TOOLCHAIN))
+    czyste.setdefault("DANACO_NEXUS_1_PROGRAMS_DIR", str(TOOLCHAIN))
     if dom:
         czyste["HOME"] = dom
         czyste["TMPDIR"] = dom
@@ -248,7 +250,8 @@ def srodowisko(dodatkowe: dict[str, str] | None = None, *, dom: str = "") -> dic
 #
 # Programy łańcucha narzędzi biorą położenia SDK i pamięci podręcznych z ``/etc/environment``
 # (pełny PATH, Rust, Java, Go, Android, modele). W piaskownicy katalog programów
-# i pamięć podręczna (``NEXUS_HOST_CACHE_DIR``) są tylko do odczytu, więc każda zmienna wskazująca katalog,
+# i pamięć podręczna (``DANACO_NEXUS_1_HOST_CACHE_DIR``) są tylko do odczytu, więc każda zmienna wskazująca
+# katalog,
 # do którego program pisze, dostaje
 # katalog zapisu uruchomienia. Inaczej ``pnpm add`` kończył się „Failed to write cafs … Read-only
 # file system”, a ``mvn`` i ``npm`` błędem ``EROFS`` (audyt zapisu programów, N1).
@@ -282,7 +285,7 @@ ZALEZNOSCI_BUDOW = {
     "TECTONIC_CACHE_DIR": "tectonic",
 }
 #: Wspólne pamięci serwera (modele, moduły Go, zależności Gradle i Mavena): w piaskownicy tylko do odczytu.
-PAMIEC_SERWERA = host_dir("NEXUS_HOST_CACHE_DIR")
+PAMIEC_SERWERA = host_dir("DANACO_NEXUS_1_HOST_CACHE_DIR")
 #: Pamięci kont serwera (``danaco-official``, ``the production server``) w ``PAMIEC_SERWERA``: w piaskownicy
 #: zawsze pusty ``tmpfs``. Katalog konta usługi jest czytelny dla procesu w piaskownicy, a zbierałby
 #: pliki programów uruchamianych dla wszystkich klientów poza piaskownicą. Katalogiem jest ``accounts``;
@@ -653,7 +656,7 @@ _blokada_sekretow = threading.Lock()
 #: Lista sekretów łańcucha przekazana przez workera serwerowi MCP (nowy proces na każde połączenie
 #: CLI) — bez niej pierwsze ``run_program`` każdej sesji przeszukiwałoby łańcuch od nowa. Zmienna,
 #: a nie plik: katalogi zadania są w piaskownicy CLI do zapisu.
-ZMIENNA_SEKRETOW = "NEXUS_SEKRETY_LANCUCHA"
+ZMIENNA_SEKRETOW = "DANACO_NEXUS_1_SECRETS_CHAIN"
 #: Pierwsze przeszukanie łańcucha idzie raz: równoległe wywołania czekają na jego wynik.
 _pierwsze_przeszukanie = threading.Lock()
 
@@ -730,7 +733,7 @@ def zapomnij_sekrety() -> None:
 
 
 def maskowanie_wlaczone() -> bool:
-    """Przełącznik ``NEXUS_PIASKOWNICA_MASKUJ_SEKRETY`` (domyślnie włączony)."""
+    """Przełącznik ``DANACO_NEXUS_1_SANDBOX_MASK_SECRETS`` (domyślnie włączony)."""
     from nexus.config import get_settings
 
     return get_settings().piaskownica_maskuj_sekrety

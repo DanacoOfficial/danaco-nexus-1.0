@@ -19,11 +19,11 @@ import numpy as np
 from mathutils import Vector, Matrix
 
 KORZEN = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-Z3D = os.path.join(os.environ.get("NEXUS_PROGRAMS_DIR", ""), "zasoby/3d")
+Z3D = os.path.join(os.environ.get("DANACO_NEXUS_1_PROGRAMS_DIR", ""), "zasoby/3d")
 AMBIENTCG = Z3D + "/ambientcg"
 PH_TEKSTURY = Z3D + "/polyhaven/tekstury"
 PH_MODELE = Z3D + "/polyhaven/modele"
-HDRI_KATALOGI = [os.path.join(os.environ.get("NEXUS_PROGRAMS_DIR", ""), "zasoby/media/blender", n)
+HDRI_KATALOGI = [os.path.join(os.environ.get("DANACO_NEXUS_1_PROGRAMS_DIR", ""), "zasoby/media/blender", n)
                  for n in ("polyhaven-hdri", "polyhaven-hdri-pelne")]
 KROJE = os.path.join(KORZEN, "wspolne", "kroje")
 TMP = tempfile.mkdtemp(prefix="mockup-", dir=os.environ.get("TMPDIR") or None)
@@ -125,7 +125,7 @@ def obraz(sciezka, kolor=True):
 
 def svg_do_png(sciezka, szer=2048):
     wyj = os.path.join(TMP, os.path.basename(sciezka) + ".png")
-    for pol in ([os.path.join(os.environ.get("NEXUS_PROGRAMS_DIR", ""), "bin/resvg"), "-w", str(szer), sciezka, wyj], ["rsvg-convert", "-w", str(szer), "-o", wyj, sciezka]):
+    for pol in ([os.path.join(os.environ.get("DANACO_NEXUS_1_PROGRAMS_DIR", ""), "bin/resvg"), "-w", str(szer), sciezka, wyj], ["rsvg-convert", "-w", str(szer), "-o", wyj, sciezka]):
         try:
             subprocess.run(pol, check=True, capture_output=True); return wyj
         except Exception:

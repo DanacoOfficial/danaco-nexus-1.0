@@ -112,7 +112,7 @@ cp compose/.env.example compose/.env && $EDITOR compose/.env
 # certyfikat SMTP/IMAP → compose/tls/mail.crt, mail.key, ca.crt
 # klucze DKIM → compose/dkim/<domena>/rsa.key i ed25519.key
 # klucz aplikacji Nexus Mail z Nexus Home → compose/secrets/home_app_key
-#   (nexus-home-cli klucz-aplikacji nexus-mail; adresy klientów nexus-mail-* w NEXUS_HOME_OIDC_ADRESY_KLIENTOW Home)
+#   (nexus-home-cli klucz-aplikacji nexus-mail; adresy klientów nexus-mail-* w DANACO_NEXUS_1_HOME_OIDC_ADDRESSES_CLIENTS Home)
 docker compose -f compose/compose.yaml up -d --wait
 ```
 

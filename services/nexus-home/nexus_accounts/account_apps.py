@@ -10,8 +10,9 @@
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Wykaz aplikacji platformy z ich stanem w panelu konta.
 
-Aplikacja jest dostępna, gdy konfiguracja etapu podaje adres jej wejścia (``NEXUS_HOME_APLIKACJE_WEJSCIA``,
-a dla Nexusa także ``NEXUS_HOME_ADRESY_APLIKACJI``). Bez adresu panel pokazuje „W przygotowaniu” i żadnego
+Aplikacja jest dostępna, gdy konfiguracja etapu podaje adres jej wejścia (``DANACO_NEXUS_1_HOME_APPS_INPUTS``,
+a dla Nexusa także ``DANACO_NEXUS_1_HOME_ADDRESSES_APP``). Bez adresu panel pokazuje „W przygotowaniu” i
+żadnego
 odsyłacza: stan zmienia wydanie aplikacji, nie edycja strony.
 """
 

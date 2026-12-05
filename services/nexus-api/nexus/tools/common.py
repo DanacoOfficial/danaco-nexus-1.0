@@ -33,7 +33,7 @@ logger = logging.getLogger(__name__)
 
 #: Plik blokady ciężkich modeli. Procesy robocze produkcji i przedsionka mają prywatny
 #: ``/tmp`` (``PrivateTmp``), a ``/dev/shm`` widzą oba — tylko tam blokada jest wspólna.
-#: Zmienna ``NEXUS_BLOKADA_MODELI`` przestawia go (testy nie mogą czekać na produkcję).
+#: Zmienna ``DANACO_NEXUS_1_LOCK_MODELS`` przestawia go (testy nie mogą czekać na produkcję).
 BLOKADA_MODELI = "/dev/shm/danaco-nexus-modele.lock"
 #: Jak długo narzędzie czeka w kolejce na ciężki model, zanim się podda.
 CZEKANIE_NA_MODEL_S = 20 * 60
@@ -218,7 +218,7 @@ def ciezki_model(ctx: ToolContext, co: str) -> Iterator[None]:
     procesu, więc następne zlecenie czeka w kolejce i mówi o tym w postępie. Blokada
     ``flock`` znika razem z procesem — awaria nie zostawia jej zajętej.
     """
-    plik = os.environ.get("NEXUS_BLOKADA_MODELI", BLOKADA_MODELI)
+    plik = os.environ.get("DANACO_NEXUS_1_LOCK_MODELS", BLOKADA_MODELI)
     try:
         uchwyt = _otworz_blokade(plik)
     except OSError as blad:

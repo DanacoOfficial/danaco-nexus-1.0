@@ -46,15 +46,15 @@ KORZEN = product_root()
 NBSP = formaty.NBSP
 POTWIERDZENIE = "kontakt-potwierdzenie"
 ZMIENNE_PORTALU = (
-    "NEXUS_PORTAL_PUBLIC_URL",
-    "NEXUS_PORTAL_MAIL_NADAWCA",
-    "NEXUS_PORTAL_MAIL_FROM",
-    "NEXUS_PORTAL_MAIL_KONTO",
-    "NEXUS_PORTAL_MAIL_KONTO_PLIK",
-    "NEXUS_PORTAL_MAIL_REPLY_TO",
-    "NEXUS_PORTAL_FIRMA_NAZWA",
-    "NEXUS_PORTAL_FIRMA_ADRES",
-    "NEXUS_PORTAL_FIRMA_REJESTR",
+    "DANACO_NEXUS_1_PORTAL_PUBLIC_URL",
+    "DANACO_NEXUS_1_PORTAL_MAIL_SENDER",
+    "DANACO_NEXUS_1_PORTAL_MAIL_FROM",
+    "DANACO_NEXUS_1_PORTAL_MAIL_ACCOUNT",
+    "DANACO_NEXUS_1_PORTAL_MAIL_ACCOUNT_FILE",
+    "DANACO_NEXUS_1_PORTAL_MAIL_REPLY_TO",
+    "DANACO_NEXUS_1_PORTAL_COMPANY_NAME",
+    "DANACO_NEXUS_1_PORTAL_COMPANY_ADDRESS",
+    "DANACO_NEXUS_1_PORTAL_COMPANY_REGISTRY",
 )
 
 
@@ -63,7 +63,7 @@ def _srodowisko(monkeypatch: pytest.MonkeyPatch) -> None:
     """Testy nie zależą od zmiennych portalu ustawionych na serwerze."""
     for nazwa in ZMIENNE_PORTALU:
         monkeypatch.delenv(nazwa, raising=False)
-    monkeypatch.setenv("NEXUS_PORTAL_PUBLIC_URL", "https://danaco-nexus.pl")
+    monkeypatch.setenv("DANACO_NEXUS_1_PORTAL_PUBLIC_URL", "https://danaco-nexus.pl")
 
 
 def portal(**zmiany: Any) -> PortalSettings:
@@ -154,9 +154,9 @@ def test_ustawienia_firmy_i_pomocy_ze_srodowiska(
         "",
         "",
     )
-    monkeypatch.setenv("NEXUS_PORTAL_MAIL_REPLY_TO", "Pomoc <pomoc@danaco-nexus.pl>")
-    monkeypatch.setenv("NEXUS_PORTAL_FIRMA_NAZWA", "")
-    monkeypatch.setenv("NEXUS_PORTAL_FIRMA_ADRES", "Adres testowy")
+    monkeypatch.setenv("DANACO_NEXUS_1_PORTAL_MAIL_REPLY_TO", "Pomoc <pomoc@danaco-nexus.pl>")
+    monkeypatch.setenv("DANACO_NEXUS_1_PORTAL_COMPANY_NAME", "")
+    monkeypatch.setenv("DANACO_NEXUS_1_PORTAL_COMPANY_ADDRESS", "Adres testowy")
     zmienione = portal_settings(settings_portalu)
     assert zmienione.email_pomocy == "pomoc@danaco-nexus.pl"
     # Pusta nazwa firmy wraca do nazwy z dokumentów prawnych: zdanie o umowie jej wymaga.
@@ -421,10 +421,13 @@ async def test_diagnostyka_ostrzega_o_pustych_danych_spolki(
 
     wynik = await check_korespondencja(settings_portalu)
     assert (wynik.ok, wynik.ostrzezenie) == (True, True)
-    assert "NEXUS_PORTAL_FIRMA_ADRES" in wynik.detail and "NEXUS_PORTAL_FIRMA_REJESTR" in wynik.detail
+    assert (
+        "DANACO_NEXUS_1_PORTAL_COMPANY_ADDRESS" in wynik.detail
+        and "DANACO_NEXUS_1_PORTAL_COMPANY_REGISTRY" in wynik.detail
+    )
 
-    monkeypatch.setenv("NEXUS_PORTAL_FIRMA_ADRES", "Adres testowy")
-    monkeypatch.setenv("NEXUS_PORTAL_FIRMA_REJESTR", "Rejestr testowy")
+    monkeypatch.setenv("DANACO_NEXUS_1_PORTAL_COMPANY_ADDRESS", "Adres testowy")
+    monkeypatch.setenv("DANACO_NEXUS_1_PORTAL_COMPANY_REGISTRY", "Rejestr testowy")
     wynik = await check_korespondencja(settings_portalu)
     assert (wynik.ok, wynik.ostrzezenie) == (True, False)
 

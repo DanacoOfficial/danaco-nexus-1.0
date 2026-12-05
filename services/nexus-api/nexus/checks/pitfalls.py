@@ -26,7 +26,7 @@ def check_pulapy(settings: Settings) -> Check:
         pary = ", ".join(f"{klucz}={ile}" for klucz, ile in sorted(pulapy.items()))
         opis = f"pułap zadania: {pary}"
     else:
-        opis = "bez pułapu kredytów jednego zadania (NEXUS_PULAP_PRZEBIEGU)"
+        opis = "bez pułapu kredytów jednego zadania (DANACO_NEXUS_1_CEILING_RUN)"
     return Check("pułapy zadań", True, opis, ostrzezenie=not pulapy)
 
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.

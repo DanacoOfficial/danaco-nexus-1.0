@@ -16,7 +16,7 @@ właściciela jej adresów. Lista składa się z odcisków SHA-256 certyfikatów
 * ``pl.danaco.nexus`` — odcisk opublikowanej aplikacji z ``apps/nexus-android/scripts/fingerprint-
 certificate.txt``;
 * pozostałe pakiety (``pl.danaco.nexusone``) — z pliku konfiguracji etapu ``assetlinks.json``
-  (``NEXUS_ASSETLINKS_PLIK``, domyślnie w katalogu konfiguracji etapu), który właściciel uzupełnia po
+  (``DANACO_NEXUS_1_ASSETLINKS_FILE``, domyślnie w katalogu konfiguracji etapu), który właściciel uzupełnia po
   dostarczeniu klucza podpisu: ``{"pl.danaco.nexusone": ["AA:BB:…"]}``. Wpis z pliku zastępuje
   odcisk pakietu z repozytorium; pakiet może mieć kilka odcisków (rotacja klucza).
 

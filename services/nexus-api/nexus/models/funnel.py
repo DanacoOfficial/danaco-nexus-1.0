@@ -32,7 +32,7 @@ class ZrodloWejscia(Base):
     """Źródło pierwszego wejścia konta: kampania, strona wejścia, domena odsyłająca.
 
     Jeden wiersz na konto — pierwsze wejście, później nie nadpisywane. Zapis tylko przy
-    włączonym ``NEXUS_LEJEK_ZRODLO_WEJSCIA`` (po wejściu w życie polityki prywatności 1.4).
+    włączonym ``DANACO_NEXUS_1_FUNNEL_SOURCE_INPUTS`` (po wejściu w życie polityki prywatności 1.4).
     """
 
     __tablename__ = "lejek_zrodla_wejscia"

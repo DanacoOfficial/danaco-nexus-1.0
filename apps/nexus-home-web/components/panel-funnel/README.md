@@ -14,7 +14,7 @@
 Panel „Lejek” administracji Nexus Home: rejestracje, aktywacje (pierwsze zalogowanie do aplikacji), zakupy planów, zmiany planu, rezygnacje (także cofnięte) i końce planu w dniach, tygodniach albo miesiącach (czas UTC), zakupy według planu, przejścia między planami i stan bieżący (konta, aktywowane, płatne plany, plany z rezygnacją). Stany: ładowanie, błąd z ponowieniem (bez ponowienia przy braku dostępu), brak zdarzeń w zakresie, dane. Dane: `GET /api/konto/administracja/lejek` (`nexus_home/api/administration.py`, `nexus_home/funnel.py`); zestawienie nie zawiera adresów ani innych danych kont.
 
 ## Kto korzysta
-`js/administration.js` montuje komponent w kontenerze `[data-komponent="panel-funnel"]` strony `administration.html`, dostępnej kontom z `NEXUS_HOME_ADMINISTRATORZY`. Ten sam zestaw danych wypisuje `nexus-home-cli lejek`.
+`js/administration.js` montuje komponent w kontenerze `[data-komponent="panel-funnel"]` strony `administration.html`, dostępnej kontom z `DANACO_NEXUS_1_HOME_ADMINISTRATORZY`. Ten sam zestaw danych wypisuje `nexus-home-cli lejek`.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

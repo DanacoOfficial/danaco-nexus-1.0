@@ -70,7 +70,7 @@ const environment = {
   antivirusMilter: { host: '127.0.0.1', port: ports.milter },
   webhook: {
     url: `http://127.0.0.1:${ports.controlPlane}/internal/webhooks/stalwart`,
-    signatureKeyVariable: 'NEXUS_WEBHOOK_KEY',
+    signatureKeyVariable: 'DANACO_NEXUS_1_WEBHOOK_KEY',
   },
   oidc: {
     issuerUrl: `http://127.0.0.1:${ports.controlPlane}/mail-tokens`,
@@ -93,13 +93,13 @@ const environment = {
       'https://github.com/stalwartlabs/spam-filter/releases/download/v3.0.2/spam-filter-rules.json.gz',
   },
   systemAccounts: [
-    { name: 'administrator', domain: 'example.com', role: 'admin', passwordVariable: 'NEXUS_ADMIN_PASSWORD' },
+    { name: 'administrator', domain: 'example.com', role: 'admin', passwordVariable: 'DANACO_NEXUS_1_ADMIN_PASSWORD' },
     ...localDomains.flatMap((domain) =>
       ['postmaster', 'abuse', 'dmarc', 'tlsrpt'].map((name) => ({
         name,
         domain,
         role: 'user',
-        passwordVariable: 'NEXUS_SYSTEM_PASSWORD',
+        passwordVariable: 'DANACO_NEXUS_1_SYSTEM_PASSWORD',
       })),
     ),
   ],

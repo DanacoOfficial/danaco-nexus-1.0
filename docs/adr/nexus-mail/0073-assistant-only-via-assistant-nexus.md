@@ -47,7 +47,7 @@ pozostały mechanizm modeli.
   `restrictedTo`), katalog `asystent/packages` i `asystent/tests` (test integracyjny na żywej Ollamie), zależności
   i wpisy w `pnpm-lock.yaml`;
 - zmienne `ASSISTANT_PROVIDERS`, `ASSISTANT_LOCAL_ONLY`, `OLLAMA_URL`, `OLLAMA_MODEL`, `MAX_OUTPUT_TOKENS`
-  i `CONTROL_PLANE_URL` usługi `assistant`; `NEXUS_API_URL` jest wymagana;
+  i `CONTROL_PLANE_URL` usługi `assistant`; `DANACO_NEXUS_1_API_URL` jest wymagana;
 - polityka trybu lokalnego: `serwer/apps/control-plane/src/assistant-policy`, trasy `/v1/me/assistant-policy`
   i `/v1/organizations/{id}/assistant-policy`, migracja `0009_assistant_local_only` (nigdy nie weszła do wydania, więc
   nie ma migracji wycofującej), trasy `organizations/:org/assistant-policy` w `admin-api`, formularz w portalu

@@ -49,7 +49,7 @@ _INFO_KLUCZA = b"nexus-sesje-home-refresh"
 def _szyfr(settings: Settings) -> AESGCM:
     klucz = klient.klucz_aplikacji(settings)
     if not klucz:
-        raise klient.HomeNiedostepny("Brak klucza aplikacji Nexus Home (NEXUS_HOME_KLUCZ_FILE).")
+        raise klient.HomeNiedostepny("Brak klucza aplikacji Nexus Home (DANACO_NEXUS_1_HOME_KEY_FILE).")
     pochodny = HKDF(algorithm=hashes.SHA256(), length=32, salt=None, info=_INFO_KLUCZA).derive(klucz.encode())
     return AESGCM(pochodny)
 

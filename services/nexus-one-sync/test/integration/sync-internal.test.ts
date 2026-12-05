@@ -40,13 +40,13 @@ let unconfigured: NestFastifyApplication;
 let db: Database;
 
 beforeAll(async () => {
-  t = await startApp({ NEXUS_ONE_SYNC_SEKRET: SECRET, ZDARZENIA_KONTA_SEKRET: EVENTS_SECRET });
+  t = await startApp({ DANACO_NEXUS_1_ONE_SYNC_SECRET: SECRET, ZDARZENIA_KONTA_SEKRET: EVENTS_SECRET });
   db = t.app.get<Database>(DATABASE);
   sync = await createSyncApp(t.config, undefined, t.clock);
   await sync.init();
   await sync.getHttpAdapter().getInstance().ready();
   unconfigured = await createSyncApp(
-    { ...t.config, NEXUS_ONE_SYNC_SEKRET: undefined, ZDARZENIA_KONTA_SEKRET: undefined },
+    { ...t.config, DANACO_NEXUS_1_ONE_SYNC_SECRET: undefined, ZDARZENIA_KONTA_SEKRET: undefined },
     undefined,
     t.clock,
   );

@@ -52,7 +52,7 @@
 ## 1. Zasady ogólne
 
 Jedna instancja PostgreSQL 18 na etap (staging i production), dwa schematy: `account` (fasada konta Gaia) i `sync` (serwer Sync). Identyfikatory to UUID, a znaczniki czasu to `timestamptz`. Sekrety w bazie
-(klucze podpisu, klucz keystore) są szyfrowane w aplikacji kluczem `NEXUS_KEK` (AES-256-GCM). Wszystkie tabele wskazujące na konto mają `ON DELETE CASCADE`, więc usunięcie wiersza `account.accounts` kasuje dane konta
+(klucze podpisu, klucz keystore) są szyfrowane w aplikacji kluczem `DANACO_NEXUS_1_KEK` (AES-256-GCM). Wszystkie tabele wskazujące na konto mają `ON DELETE CASCADE`, więc usunięcie wiersza `account.accounts` kasuje dane konta
 ([Natychmiastowe usunięcie konta Nexus One](../../../adr/nexus-one/0070-immediate-account-erasure.md)).
 
 Migracje Drizzle: `0000_extensions`, `0001_initial`, `0002_organization_domain_verification`, `0003_sync_keystore_key`, `0004_family`, `0005_plany_nexus_home`.
@@ -131,7 +131,7 @@ erDiagram
 | `sessions` | sesje przeglądarki: ważność bezczynności 30 dni, bezwzględna 180 dni |
 | `refresh_tokens` | tokeny odświeżania przechowywane jako SHA-256 |
 | `audit_events` | dziennik audytowy konta (logowania, wylogowania Home, czyszczenie Sync); kasowany razem z kontem |
-| `signing_keys` | klucze podpisu tokenów fasady (`kid`, klucz prywatny zaszyfrowany `NEXUS_KEK`, `public_jwk`, `activates_at`, `retires_at`); bez relacji |
+| `signing_keys` | klucze podpisu tokenów fasady (`kid`, klucz prywatny zaszyfrowany `DANACO_NEXUS_1_KEK`, `public_jwk`, `activates_at`, `retires_at`); bez relacji |
 
 ---
 
@@ -161,7 +161,7 @@ erDiagram
     uuid account_id PK
     text birthday "zmienia się po CLEAR_SERVER_DATA"
     bigint next_version
-    bytea keystore_key "zaszyfrowany NEXUS_KEK"
+    bytea keystore_key "zaszyfrowany DANACO_NEXUS_1_KEK"
   }
   entities {
     uuid account_id PK

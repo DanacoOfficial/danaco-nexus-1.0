@@ -310,7 +310,7 @@ def test_konto_bez_asystenta_ze_zmiennych_i_pliku(tmp_path: Path) -> None:
         "h",
     )
     plik = tmp_path / "konto.env"
-    plik.write_text("NEXUS_SMOKE_LOGIN='x@y.pl'\nNEXUS_SMOKE_PASSWORD=\"sekret\"\n", encoding="utf-8")
+    plik.write_text("DANACO_NEXUS_1_SMOKE_LOGIN='x@y.pl'\nDANACO_NEXUS_1_SMOKE_PASSWORD=\"sekret\"\n", encoding="utf-8")
     assert sc.konto_bez_asystenta({"E2E_PLIK_KONTA_BEZ_ASYSTENTA": str(plik)}, "staging") == (
         "x@y.pl",
         "sekret",

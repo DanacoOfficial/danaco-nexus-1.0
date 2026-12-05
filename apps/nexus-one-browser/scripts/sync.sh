@@ -16,16 +16,16 @@
 set -euo pipefail
 . "$(dirname "$0")/env.sh"
 
-version="$(tr -d '[:space:]' < "${NEXUS_BROWSER_ROOT}/CHROMIUM_VERSION")"
-commit="$(sed -n 's/^commit=//p' "${NEXUS_BROWSER_ROOT}/CHROMIUM_REVISION")"
+version="$(tr -d '[:space:]' < "${DANACO_NEXUS_1_BROWSER_ROOT}/CHROMIUM_VERSION")"
+commit="$(sed -n 's/^commit=//p' "${DANACO_NEXUS_1_BROWSER_ROOT}/CHROMIUM_REVISION")"
 # Comma-separated gclient target_os list; Windows is cross-built on Linux (ADR-0039).
 # Android adds "android" (docs/android-plan.md, stage A: about 40 GB more); a Mac
 # builds with "mac" (docs/adr/0056-macos-build-and-signing.md).
-target_os="${NEXUS_TARGET_OS:-linux,win}"
+target_os="${DANACO_NEXUS_1_TARGET_OS:-linux,win}"
 target_os_list="\"${target_os//,/\", \"}\""
 # Comma-separated gclient target_cpu list. Empty keeps the host CPU; linux-arm64 and win-arm64 need
 # "x64,arm64" (the arm64 sysroot of Linux and, with it, the arm64 side of the Windows toolchain).
-target_cpu="${NEXUS_TARGET_CPU:-}"
+target_cpu="${DANACO_NEXUS_1_TARGET_CPU:-}"
 target_cpu_line=""
 if [[ -n "${target_cpu}" ]]; then
   target_cpu_line="target_cpu = [\"${target_cpu//,/\", \"}\"]"

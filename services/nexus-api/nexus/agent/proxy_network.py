@@ -19,9 +19,9 @@ Dlatego piaskownica zostaje bez sieci, a ruch idzie przez to proxy — tą samą
 (``Lacze``) także proces CLI agenta i terminal modułu Kod. Proxy działa poza piaskownicą na
 gnieździe uniksowym, przyjmuje ``CONNECT`` (HTTPS) i zwykłe żądania HTTP, sam rozwiązuje nazwę
 i łączy się wyłącznie z adresem publicznym (``is_global``) na porcie z listy
-(``NEXUS_PROXY_PORTY``, domyślnie 80 i 443). Pętla, sieci prywatne, adresy lokalne łącza
+(``DANACO_NEXUS_1_PROXY_PORTS``, domyślnie 80 i 443). Pętla, sieci prywatne, adresy lokalne łącza
 (w tym metadane chmury), CGNAT i adresy zarezerwowane dostają odmowę, a tak samo adresy samego
-serwera (``NEXUS_PROXY_ADRESY_WLASNE`` i adresy interfejsów): są publiczne, a słuchają na
+serwera (``DANACO_NEXUS_1_PROXY_ADDRESSES_OWN`` i adresy interfejsów): są publiczne, a słuchają na
 nich usługi otwarte na wszystkich adresach, m.in. poczta na 25, 465, 587 i 993. Adres sprawdzany
 jest po rozwiązaniu nazwy, a połączenie idzie do sprawdzonego adresu, więc podmiana DNS między
 sprawdzeniem a połączeniem niczego nie daje.
@@ -190,7 +190,7 @@ def adresy_interfejsow(
 def adresy_wlasne() -> tuple[ipaddress.IPv4Network | ipaddress.IPv6Network, ...]:
     """Adresy samego serwera, do których proxy nie łączy — odczytane raz, przy starcie.
 
-    Ustawienie ``NEXUS_PROXY_ADRESY_WLASNE`` podaje to, czego interfejsy nie pokazują
+    Ustawienie ``DANACO_NEXUS_1_PROXY_ADDRESSES_OWN`` podaje to, czego interfejsy nie pokazują
     w całości (np. całą pulę IPv6 serwera), a adresy interfejsów działają bez wpisywania
     adresu do konfiguracji — także po przeprowadzce na inny serwer.
     """
@@ -207,7 +207,7 @@ def adresy_wlasne() -> tuple[ipaddress.IPv4Network | ipaddress.IPv6Network, ...]
 
 @functools.cache
 def porty_dozwolone() -> frozenset[int]:
-    """Porty z ustawienia ``NEXUS_PROXY_PORTY`` — odczytane raz, przy starcie."""
+    """Porty z ustawienia ``DANACO_NEXUS_1_PROXY_PORTS`` — odczytane raz, przy starcie."""
     return porty(get_settings().proxy_porty)
 
 

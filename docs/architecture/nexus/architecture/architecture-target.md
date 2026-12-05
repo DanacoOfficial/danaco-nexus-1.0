@@ -201,7 +201,7 @@ drugi, bez zmiany zachowania systemu.
   w każdym procesie (dziś model jest w słowniku klasy — `knowledge.py`).
 
 W kodzie od 11.10.2026: `nexus.proces_mowy` i `nexus.proces_indeksujacy` nasłuchują na gniazdach
-uniksowych (`NEXUS_MOWA_GNIAZDO`, `NEXUS_INDEXER_GNIAZDO`), a API, serwery narzędzi i polecenia
+uniksowych (`DANACO_NEXUS_1_SPEECH_SOCKET`, `DANACO_NEXUS_1_INDEXER_SOCKET`), a API, serwery narzędzi i polecenia
 administracyjne łączą się z nimi klientami `mowa_klient` i `indexer_klient`. Bez ustawionego gniazda
 proces robi to sam, jak dotąd (testy, rozwój).
 
@@ -263,8 +263,8 @@ Run(queued, pula = hash(conversation_id) % liczba_pul)
   jest tańsze niż streszczenie i nie gubi szczegółów.
 
 W kodzie od 11.10.2026 (`conversations.pula`, `nexus.migawki_sesji`): pulę rozmowy ustawia proces,
-który podjął jej zadanie (`NEXUS_PULA_ROBOCZA`); zadanie czekające dłużej niż `NEXUS_PULA_PRZEJECIE_S`
-przejmuje każda pula, a brak lokalnego zapisu sesji uzupełnia migawka z magazynu (`NEXUS_MIGAWKI_SESJI`, domyślnie włączone przy magazynie S3, usuwane z rozmową i kontem). Zamiast liczby pul z `hash(conversation_id)` rozmowa zapamiętuje
+który podjął jej zadanie (`DANACO_NEXUS_1_POOL_WORKING`); zadanie czekające dłużej niż `DANACO_NEXUS_1_POOL_TAKEOVER_S`
+przejmuje każda pula, a brak lokalnego zapisu sesji uzupełnia migawka z magazynu (`DANACO_NEXUS_1_SNAPSHOTS_SESSION`, domyślnie włączone przy magazynie S3, usuwane z rozmową i kontem). Zamiast liczby pul z `hash(conversation_id)` rozmowa zapamiętuje
 pulę, na której pracowała — zmiana liczby maszyn nie przestawia rozmów.
 
 Wariant prostszy, dopuszczalny jako etap pośredni: **współdzielony system plików** dla
@@ -328,7 +328,7 @@ Docelowo pliki trafiają do magazynu obiektowego zgodnego z S3 (MinIO albo Garag
 uruchamiane tak jak reszta usług — w katalogu projektu, pod systemd, na pętli zwrotnej).
 
 `FileStorage` w `storage.py` jest protokołem, a implementacje wybiera konfiguracja
-(`NEXUS_STORAGE_BACKEND`, fabryka `create_storage`) — w kodzie od 11.10.2026:
+(`DANACO_NEXUS_1_STORAGE_BACKEND`, fabryka `create_storage`) — w kodzie od 11.10.2026:
 
 ```
 FileStorage (protokół)
@@ -451,15 +451,15 @@ To dobry wybór i nie wymaga zmiany. Zmieniają się trzy rzeczy.
   logout z umowy kont): `logout_token` ES256 sprawdzany JWKS-em Home, `jti` przyjmowane raz, koniec sesji po `sid`
   albo wszystkich sesji konta po samym `sub`.
 - **Urządzenie** — klucz ma `expires_at` i `scope` (stan w kodzie). Termin domyślnie 180 dni
-  (`NEXUS_KLUCZ_URZADZENIA_WAZNOSC_DNI`), wygasły klucz dostaje 401 także w przekaźniku komputera
+  (`DANACO_NEXUS_1_KEY_DEVICES_VALIDITY_DAYS`), wygasły klucz dostaje 401 także w przekaźniku komputera
   (`modules/desktop.py`). Zakres odwzorowuje rodzaj urządzenia (`api/scopes.py`): `desktop` (czat,
   przekaźnik `pc_*`, urządzenia), `android` (czat, urządzenia), `rozszerzenie` (czat osadzonego panelu
   i konfiguracja — `modules/extension.py`), `inne` (czat, pliki, poczta, kalendarz, strony,
   badania). Klucz bez zakresu otwierającego ścieżkę dostaje 403; ścieżka spoza wykazu jest dla
   kluczy zamknięta. **Tryb ostrzegawczy:** klucze istniejące przed wprowadzeniem terminu i zakresu
-  (`device_tokens.tryb_ostrzegawczy`, rewizja `0006`) przy `NEXUS_KLUCZE_OSTRZEGAJ=1` (domyślnie) przechodzą
+  (`device_tokens.tryb_ostrzegawczy`, rewizja `0006`) przy `DANACO_NEXUS_1_KEYS_WARN=1` (domyślnie) przechodzą
   mimo przekroczenia terminu albo zakresu, a audyt zapisuje wpis `klucz_ostrzezenie`; po sprawdzeniu, że klienci
-  mają ważne klucze, ustawia się `NEXUS_KLUCZE_OSTRZEGAJ=0` i te klucze podlegają regułom jak nowe. **Narzędzia
+  mają ważne klucze, ustawia się `DANACO_NEXUS_1_KEYS_WARN=0` i te klucze podlegają regułom jak nowe. **Narzędzia
   agenta:** przebieg zlecony kluczem urządzenia (`runs.zakresy_klucza`, rewizja `0007`) dostaje wyłącznie narzędzia
   z zakresów tego klucza (`api/scopes.narzedzie_dozwolone`): klucz rozszerzenia nie ma w rozmowie poczty,
   kalendarza, stron ani przekaźnika `pc_*`.
@@ -543,9 +543,9 @@ dochodzą trzy warstwy; stan każdej opisuje ostatnia kolumna.
 
 | Warstwa | Środek | Ograniczenie, które usuwa | Stan w kodzie |
 |---|---|---|---|
-| Zasoby | każdy program zewnętrzny z `ToolContext.run_command` idzie przez `prlimit`: czas procesora (wielokrotność limitu czasu wywołania), największy zapisywany plik, liczba otwartych plików, opcjonalnie pamięć wirtualna; liczbę zadań ogranicza `TasksMax` jednostki | jedno wywołanie ImageMagick albo Real-ESRGAN mogło zająć cały procesor | limity na wywołanie włączone (`NEXUS_NARZEDZIA_*`); limit pamięci wirtualnej domyślnie wyłączony (modele ładowane przez `mmap` potrzebują dużej przestrzeni adresowej), pamięć całej jednostki ogranicza `MemoryMax` szablonu jednostki procesu roboczego |
-| System plików | program widzi w `bwrap` łańcuch narzędzi i `/usr` tylko do odczytu, katalog roboczy przebiegu do zapisu oraz istniejące pliki z argumentów tylko do odczytu | narzędzia dziedziczą uprawnienia procesu serwera MCP | w kodzie, domyślnie włączona (`NEXUS_NARZEDZIA_IZOLACJA`); bez działającego `bwrap` narzędzie nie uruchamia programu i zgłasza czytelny błąd (nie wyłącza izolacji po cichu), a kontrola `izolacja narzędzi` w `nexus-cli doctor` pokazuje ten stan; potwierdzenie działania na stagingu przed production opisuje [Eksploatacja: izolacja narzędzi](../operations/isolation-tools.md) |
-| Sieć | w tej piaskownicy domyślnie pusta przestrzeń sieciowa (`NEXUS_NARZEDZIA_SIEC=1` wpuszcza do sieci hosta); narzędzia sieciowe z listą docelowych hostów — nie zrobione | ochrona jest w warstwie adresów (`research/web.py`), nie w warstwie procesu | tylko wspólny przełącznik dla wszystkich narzędzi |
+| Zasoby | każdy program zewnętrzny z `ToolContext.run_command` idzie przez `prlimit`: czas procesora (wielokrotność limitu czasu wywołania), największy zapisywany plik, liczba otwartych plików, opcjonalnie pamięć wirtualna; liczbę zadań ogranicza `TasksMax` jednostki | jedno wywołanie ImageMagick albo Real-ESRGAN mogło zająć cały procesor | limity na wywołanie włączone (`DANACO_NEXUS_1_TOOLS_*`); limit pamięci wirtualnej domyślnie wyłączony (modele ładowane przez `mmap` potrzebują dużej przestrzeni adresowej), pamięć całej jednostki ogranicza `MemoryMax` szablonu jednostki procesu roboczego |
+| System plików | program widzi w `bwrap` łańcuch narzędzi i `/usr` tylko do odczytu, katalog roboczy przebiegu do zapisu oraz istniejące pliki z argumentów tylko do odczytu | narzędzia dziedziczą uprawnienia procesu serwera MCP | w kodzie, domyślnie włączona (`DANACO_NEXUS_1_TOOLS_ISOLATION`); bez działającego `bwrap` narzędzie nie uruchamia programu i zgłasza czytelny błąd (nie wyłącza izolacji po cichu), a kontrola `izolacja narzędzi` w `nexus-cli doctor` pokazuje ten stan; potwierdzenie działania na stagingu przed production opisuje [Eksploatacja: izolacja narzędzi](../operations/isolation-tools.md) |
+| Sieć | w tej piaskownicy domyślnie pusta przestrzeń sieciowa (`DANACO_NEXUS_1_TOOLS_NETWORK=1` wpuszcza do sieci hosta); narzędzia sieciowe z listą docelowych hostów — nie zrobione | ochrona jest w warstwie adresów (`research/web.py`), nie w warstwie procesu | tylko wspólny przełącznik dla wszystkich narzędzi |
 
 Izolacja plikowa dotyczy programów uruchamianych przez `run_command`; sam kod Pythona narzędzi (np. odczyt
 pliku przez bibliotekę w procesie serwera MCP) nadal działa z uprawnieniami tego procesu — jego izolacja
@@ -555,7 +555,7 @@ wymagałaby uruchamiania całych narzędzi w osobnym procesie.
 
 **Decyzja właściciela z 12.10.2026: serwer nie ma szyfrowania dysku (LUKS, dm-crypt).** Dane leżą na macierzy `md` z systemem
 plików ext4 bez warstwy dm-crypt i taki stan jest przyjęty; repozytorium nie zakłada wolumenu szyfrowanego, nie ma
-kontroli „szyfrowanie dysku” w `nexus-cli doctor` ani ustawienia `NEXUS_SZYFROWANIE_DYSKU_WYMAGANE` (usunięte razem
+kontroli „szyfrowanie dysku” w `nexus-cli doctor` ani ustawienia `DANACO_NEXUS_1_ENCRYPTION_DISK_REQUIRED` (usunięte razem
 z decyzją). Skutek trzeba znać: odczyt zdjętego lub oddanego nośnika odsłania dane. Granicę przed kontem usług ani
 rootem na działającym serwerze utrzymuje i tak izolacja kont ([Izolacja kont](../compliance/isolation-accounts.md)), nie
 szyfrowanie dysku.
@@ -713,7 +713,7 @@ Skutki uboczne skalowania, które trzeba przewidzieć:
 | Uwierzytelnianie klientów | klucze urządzeń z zakresem i terminem | wspólny klucz, klucz bezterminowy | dziś klucz jest bezterminowy i pełnozakresowy (`db.py`) |
 | Wielodostępność | konta i plany prowadzi Nexus Home; Nexus rozdziela dane kont | własny system kont i planów w Nexusie | konto powstaje w Home przy rejestracji; Nexus tylko izoluje dane i audytuje działania |
 | Klucz obiektu w magazynie | ścieżka z bazy (`storage_path`, `xx/<uuid>.<rozszerzenie>`) w obu implementacjach | osobny identyfikator obiektu, zmiana kolumny | przełączenie dysk ↔ S3 jest konfiguracją, a migracja plików nie dotyka rekordów |
-| Poświadczenia S3 | plik z kluczem (`ACCESS_KEY_ID=`, `SECRET_ACCESS_KEY=`, prawa 0600) wskazany `NEXUS_S3_CREDENTIALS_FILE` | zmienne środowiska, klucz w pliku konfiguracji | sekrety nie trafiają do środowiska procesów ani do logów; usługi czytają plik z `$NEXUS_SECRETS_DIR` |
+| Poświadczenia S3 | plik z kluczem (`ACCESS_KEY_ID=`, `SECRET_ACCESS_KEY=`, prawa 0600) wskazany `DANACO_NEXUS_1_S3_CREDENTIALS_FILE` | zmienne środowiska, klucz w pliku konfiguracji | sekrety nie trafiają do środowiska procesów ani do logów; usługi czytają plik z `$DANACO_NEXUS_1_SECRETS_DIR` |
 | Pliki dla narzędzi z magazynu obiektowego | pobranie kopii do katalogu roboczego (`FileStorage.fetch`), sprzątanie razem z katalogiem | montowanie kubełka jako systemu plików | narzędzia zostają bez zmian (`FileRef.path`), a magazyn dyskowy oddaje sam plik bez kopiowania |
 | Kolejność w kolejce | „wirtualny wiek” = czas utworzenia − priorytet × waga (`kolejka_waga_priorytetu_s`) | ścisły priorytet; osobne kolejki | zadanie głosowe wyprzedza badanie, a badanie nie głodnieje; jedno zapytanie `SKIP LOCKED` bez zmiany modelu kolejki |
 | Ponowienia zadań | tylko błąd przejściowy (przeciążenie usługi, sieć, start CLI), z opóźnieniem podwajanym i wznowieniem tej samej sesji CLI; po wyczerpaniu `runs.martwe_at` | ponawianie każdego błędu; nowy status „martwe” | błąd modelu lub zlecenia ponowiony dałby ten sam wynik i kolejny koszt; osobny status zepsułby zdarzenia końcowe i klientów (`failed` zostaje) |

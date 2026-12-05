@@ -34,7 +34,7 @@
 | **Poza zakresem** | pierwszy odcinek (przeglądarka do usługi, `POST /v1/assistant/{task}`) — `asystent/apps/assistant/openapi.json` w repozytorium Nexus Mail; te same punkty dla przeglądarki Nexus One — [Umowa Nexus z aplikacjami](../nexus-one/README.md) |
 | **Dokument nadrzędny** | [Umowy między aplikacjami](../README.md) |
 | **Dokumenty powiązane** | [Umowa Nexus z aplikacjami](../nexus-one/README.md) · [Umowa kont Nexus Home](../accounts/README.md) |
-| **Źródła normatywne** | `umowy/asystent/openapi.yaml` · `umowy/asystent/testy/` · kod Nexusa (`NEXUS_KOD`), Nexus Home (`NEXUS_HOME_KOD`) i usługi asystenta Nexus Mail (`NEXUS_MAIL_KOD`) |
+| **Źródła normatywne** | `umowy/asystent/openapi.yaml` · `umowy/asystent/testy/` · kod Nexusa (`DANACO_NEXUS_1_CODE`), Nexus Home (`DANACO_NEXUS_1_HOME_CODE`) i usługi asystenta Nexus Mail (`DANACO_NEXUS_1_MAIL_CODE`) |
 | **Zasada nadrzędna** | Gdzie użytkownik jest, tam jest jego osobisty asystent: ten sam Nexus z kontekstem izolowanym na pamięci per użytkownik; w Nexus Mail wyłącznie asystent Nexusa, bez Ollamy, trybu lokalnego i innych proxy modeli |
 
 ---
@@ -107,7 +107,7 @@ sprawdzają testy na kodzie, nie ruch. Token i plany: [Umowa kont Nexus Home](..
 ## 4. Testy
 
 Testy czytają źródła Nexusa, Nexus Home i usługi asystenta Nexus Mail (domyślnie `nexus/`, `nexus-home/`
-i `nexus-mail/` z korzenia monorepo; opcjonalne nadpisania `NEXUS_KOD`, `NEXUS_HOME_KOD`, `NEXUS_MAIL_KOD`), nie
+i `nexus-mail/` z korzenia monorepo; opcjonalne nadpisania `DANACO_NEXUS_1_CODE`, `DANACO_NEXUS_1_HOME_CODE`, `DANACO_NEXUS_1_MAIL_CODE`), nie
 uruchamiają ich.
 
 ```bash
@@ -123,7 +123,7 @@ spectral lint openapi.yaml --fail-severity=warn
 ## 5. Sprzątanie
 
 Środowisko `.venv/` można usunąć i odtworzyć. Domyślny katalog `nexus-mail/` monorepo wystarcza; inny katalog
-kodu wskazać w `NEXUS_MAIL_KOD`. Zmianę łamiącą sprawdza `oasdiff breaking <stara> openapi.yaml --fail-on ERR`.
+kodu wskazać w `DANACO_NEXUS_1_MAIL_CODE`. Zmianę łamiącą sprawdza `oasdiff breaking <stara> openapi.yaml --fail-on ERR`.
 
 ---
 

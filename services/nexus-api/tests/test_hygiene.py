@@ -35,7 +35,7 @@ WYJATKI_KRONIKI: dict[tuple[str, str], str] = {
     ("payments/plans.py", "Cena (28.09.2026)"): "plik bez zmian z decyzji właściciela (plans.py)",
     ("payments/configuration.py", "pakiety kredytów wycofane 28.09.2026"): "komunikat dziennika",
     ("payments/events.py", "wycofane 28.09.2026 — kredytów nie dopisuję"): "komunikat dziennika",
-    ("config.py", 'serwer: str = ""'): "domyślne NEXUS_SERWER, jak w deploy/instalacja.sh",
+    ("config.py", 'serwer: str = ""'): "domyślne DANACO_NEXUS_1_SERVER, jak w deploy/instalacja.sh",
 }
 
 

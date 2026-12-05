@@ -80,7 +80,7 @@ def znajdz_ffmpeg() -> str:
     from_path = shutil.which("ffmpeg")
     if from_path:
         return from_path
-    ostatnia = Path(os.environ.get("NEXUS_PROGRAMS_DIR", "")) / "video/ffmpeg-9/program/bin/ffmpeg"
+    ostatnia = Path(os.environ.get("DANACO_NEXUS_1_PROGRAMS_DIR", "")) / "video/ffmpeg-9/program/bin/ffmpeg"
     if ostatnia.exists():
         return str(ostatnia)
     sys.exit("Brak programu ffmpeg.")

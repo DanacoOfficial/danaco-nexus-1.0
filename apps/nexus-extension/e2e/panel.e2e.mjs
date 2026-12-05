@@ -15,7 +15,7 @@
 //
 // Strony https://admin.booking.com/… i https://app.danaco-nexus.pl/… są podstawiane przez
 // context.route (bez sieci): strona testowa z opiniami i atrapa trybu ?widok=panel.
-// Opcjonalnie NEXUS_TEST_SERWER + NEXUS_TEST_KLUCZ: prawdziwy serwer testowy Nexusa
+// Opcjonalnie DANACO_NEXUS_1_TEST_SERVER + DANACO_NEXUS_1_TEST_KEY: prawdziwy serwer testowy Nexusa
 // do sprawdzenia ekranu opcji (GET /api/rozszerzenie/konfiguracja z kluczem urządzenia).
 
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
@@ -26,7 +26,7 @@ import { fileURLToPath } from "node:url";
 
 const require = createRequire(import.meta.url);
 // Playwright z modułów globalnych bieżącego Node'a (<node>/lib/node_modules), w każdym układzie
-// $NEXUS_PROGRAMS_DIR — tak jak backend/nexus/creative/browser.mjs.
+// $DANACO_NEXUS_1_PROGRAMS_DIR — tak jak backend/nexus/creative/browser.mjs.
 const { chromium } = require(
   process.env.PLAYWRIGHT_MODULE ?? join(dirname(process.execPath), "..", "lib", "node_modules", "playwright"),
 );
@@ -58,7 +58,7 @@ async function czekaj(fn, czas = 8000, krok = 100) {
   }
 }
 
-const profil = mkdtempSync(join(process.env.NEXUS_E2E_TMP ?? tmpdir(), "nexus-rozszerzenie-"));
+const profil = mkdtempSync(join(process.env.DANACO_NEXUS_1_E2E_TMP ?? tmpdir(), "nexus-rozszerzenie-"));
 const context = await chromium.launchPersistentContext(profil, {
   channel: "chromium",
   headless: true,
@@ -160,10 +160,10 @@ try {
   const liczbaOpinii = await panel.locator(".opinia").count();
   sprawdz("Odpowiedz: rozpoznano 2 opinie z panelu partnera Booking", liczbaOpinii === 2, String(liczbaOpinii));
   sprawdz("Odpowiedz: przy opinii znaleziono pole odpowiedzi", (await panel.locator(".opinia-pole").count()) === 2);
-  if (process.env.NEXUS_E2E_ZRZUTY) {
+  if (process.env.DANACO_NEXUS_1_E2E_SCREENSHOTS) {
     await panel.locator(".opinia").first().hover();
     await new Promise((r) => setTimeout(r, 500));
-    await strona.screenshot({ path: join(process.env.NEXUS_E2E_ZRZUTY, "panel-opinie.png") });
+    await strona.screenshot({ path: join(process.env.DANACO_NEXUS_1_E2E_SCREENSHOTS, "panel-opinie.png") });
   }
   const { kontekst: kontekst2, polecenie: polecenie2 } = await poAkcji(() => panel.locator(".opinia").first().click());
   sprawdz(
@@ -291,11 +291,11 @@ try {
   }
 
   // ---------- ekran opcji z prawdziwym serwerem testowym ----------
-  if (process.env.NEXUS_TEST_SERWER && process.env.NEXUS_TEST_KLUCZ) {
+  if (process.env.DANACO_NEXUS_1_TEST_SERVER && process.env.DANACO_NEXUS_1_TEST_KEY) {
     const opcje = await context.newPage();
     await opcje.goto(`${pochodzenieRozszerzenia}/opcje.html`);
-    await opcje.fill("#nx-serwer", process.env.NEXUS_TEST_SERWER);
-    await opcje.fill("#nx-klucz", process.env.NEXUS_TEST_KLUCZ);
+    await opcje.fill("#nx-serwer", process.env.DANACO_NEXUS_1_TEST_SERVER);
+    await opcje.fill("#nx-klucz", process.env.DANACO_NEXUS_1_TEST_KEY);
     await opcje.click("button[type=submit]");
     const stan = await czekaj(async () => {
       const tekst = (await opcje.textContent(".stan")) ?? "";
@@ -312,7 +312,7 @@ try {
     const zapisany = await sw.evaluate(() => chrome.storage.local.get("nexus-rozszerzenie"));
     sprawdz(
       "Opcje: zapisano tylko poprawny klucz",
-      zapisany["nexus-rozszerzenie"].klucz === process.env.NEXUS_TEST_KLUCZ,
+      zapisany["nexus-rozszerzenie"].klucz === process.env.DANACO_NEXUS_1_TEST_KEY,
     );
   }
 } catch (blad) {

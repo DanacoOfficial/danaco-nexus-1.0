@@ -53,7 +53,7 @@ Nexus nie rozmawia ze Stripe i nie ma tabel płatności.
 |---|---|
 | `GET /api/platnosci/kredyty` | saldo, sumy i ostatnie zmiany konta (z Home) |
 | `GET /api/platnosci/subskrypcja` | plan i stan subskrypcji konta (z Home) |
-| `GET /api/platnosci/cennik` | publiczny cennik Home dla strony produktu, pamiętany krótko; do limitów dopisany jest `NEXUS_UPLOAD_LIMIT_MB` (rozmiar jednego pliku jest ustawieniem serwera, wspólnym dla planów) |
+| `GET /api/platnosci/cennik` | publiczny cennik Home dla strony produktu, pamiętany krótko; do limitów dopisany jest `DANACO_NEXUS_1_UPLOAD_LIMIT_MB` (rozmiar jednego pliku jest ustawieniem serwera, wspólnym dla planów) |
 
 ## 3. Limity planu: kredyty i reszta katalogu
 
@@ -82,19 +82,19 @@ usługodawcy; pilnuje tego `backend/tests/test_credits.py`.
 
 ## 4. Pułapy przebiegu
 
-`NEXUS_PULAP_PRZEBIEGU` (`klucz=wartość` po przecinku: `osobisty`, `probny`, `bez_limitu`, `*`) ogranicza
+`DANACO_NEXUS_1_CEILING_RUN` (`klucz=wartość` po przecinku: `osobisty`, `probny`, `bez_limitu`, `*`) ogranicza
 liczbę kredytów, które może zużyć jedno zadanie, niezależnie od salda. Podstawą jest zakres planu Osobisty,
 mnożony przez krotność pracy agenta z planu w Home (`nexus_krotnosc_agenta`). Bez wpisu pułapu nie ma.
 Kod: `backend/nexus/payments/pitfalls.py`.
 
 ## 5. Limit opublikowanych stron
 
-Kontrolę włącza `NEXUS_STRONY_LIMITY`; bez wpisu publikacja działa bez limitu. Konto bez opłaconego planu nie
+Kontrolę włącza `DANACO_NEXUS_1_PAGES_LIMITS`; bez wpisu publikacja działa bez limitu. Konto bez opłaconego planu nie
 publikuje (klucz `probny`, domyślnie 0) — strona zostaje szkicem z podglądem. Sprawdzenie jest w jednym
 miejscu (`sprawdz_publikacje`, `backend/nexus/payments/publishing.py`); woła je trasa publikacji
 (odmowa `402`) i narzędzie `site_publish`. Publikacje ponad limit po wygaśnięciu albo zmianie planu wycofuje
-pętla procesu roboczego tylko na production (`NEXUS_PETLE_PRODUKCYJNE`), po karencji
-`NEXUS_STRONY_KARENCJA_DNI`; zostają strony najstarsze.
+pętla procesu roboczego tylko na production (`DANACO_NEXUS_1_LOOPS_PRODUCTION`), po karencji
+`DANACO_NEXUS_1_PAGES_GRACE_DAYS`; zostają strony najstarsze.
 
 ## Wykaz
 

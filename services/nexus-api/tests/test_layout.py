@@ -65,13 +65,13 @@ def test_uklad_etapu_z_katalogu_danych(
 
 @pytest.mark.parametrize("dane", ["dane/app", "/tmp/x/data", "p/environments/inny/nexus/data"])
 def test_katalog_poza_ukladem_etapow(dane: str, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.delenv("NEXUS_KONFIGURACJA_DIR", raising=False)
+    monkeypatch.delenv("DANACO_NEXUS_1_CONFIGURATION_DIR", raising=False)
     assert uklad.uklad_etapu(Path(dane)) is None
     assert uklad.katalog_konfiguracji(Path(dane)) == Path(dane).parent / "konfiguracja"
 
 
 def test_zmienna_nadpisuje_katalog_konfiguracji(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    monkeypatch.setenv("NEXUS_KONFIGURACJA_DIR", str(tmp_path / "sekrety"))
+    monkeypatch.setenv("DANACO_NEXUS_1_CONFIGURATION_DIR", str(tmp_path / "sekrety"))
     assert uklad.katalog_konfiguracji("p/environments/production/nexus/data") == tmp_path / "sekrety"
 
 
@@ -86,13 +86,13 @@ def test_zmienna_nadpisuje_katalog_konfiguracji(monkeypatch: pytest.MonkeyPatch,
     ],
 )
 def test_katalog_sekretow_etapu(dane: str, sekrety: str, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.delenv("NEXUS_KONFIGURACJA_DIR", raising=False)
-    monkeypatch.delenv("NEXUS_SEKRETY_DIR", raising=False)
+    monkeypatch.delenv("DANACO_NEXUS_1_CONFIGURATION_DIR", raising=False)
+    monkeypatch.delenv("DANACO_NEXUS_1_SECRETS_DIR", raising=False)
     assert uklad.katalog_sekretow(Path(dane)) == Path(sekrety)
 
 
 def test_zmienna_nadpisuje_korzen_sekretow(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    monkeypatch.setenv("NEXUS_SEKRETY_DIR", str(tmp_path / "sekrety"))
+    monkeypatch.setenv("DANACO_NEXUS_1_SECRETS_DIR", str(tmp_path / "sekrety"))
     assert uklad.katalog_sekretow("p/environments/staging/nexus/data") == tmp_path / "sekrety" / "staging"
 
 
@@ -102,7 +102,11 @@ def test_uklad_projektu_ma_pierwszenstwo_przed_poprzednim(
     monkeypatch.setattr(uklad, "PROJEKT_DIR", tmp_path)
     # Platforma drzewa kodu (monorepo) ma pierwszeństwo; tu sprawdzamy wybór między układami projektu.
     monkeypatch.setattr(uklad, "PLATFORMA_DRZEWA", tmp_path / "brak")
-    for zmienna in ("NEXUS_PRODUKCJA_DIR", "NEXUS_PLATFORMA_DIR", "NEXUS_WERSJE_DIR"):
+    for zmienna in (
+        "DANACO_NEXUS_1_PRODUCTION_DIR",
+        "DANACO_NEXUS_1_PLATFORMA_DIR",
+        "DANACO_NEXUS_1_VERSIONS_DIR",
+    ):
         monkeypatch.delenv(zmienna, raising=False)
     (tmp_path / "nexus" / "produkcja").mkdir(parents=True)
     (tmp_path / "nexus" / "wersje").mkdir()

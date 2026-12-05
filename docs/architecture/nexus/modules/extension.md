@@ -87,7 +87,7 @@ tylko z ramki Nexusa i z pochodzenia serwera. Do czasu `nexus:ready` komunikaty 
 
 API serwera: `GET /api/rozszerzenie/konfiguracja` (klucz urządzenia) →
 `{wersja, urzadzenie, panel: "/?widok=panel", rozszerzenie: {wersja_minimalna}}`.
-Ustawienie `NEXUS_ROZSZERZENIE_WERSJA_MINIMALNA` (domyślnie `1.0.0`).
+Ustawienie `DANACO_NEXUS_1_EXTENSION_VERSION_MINIMUM` (domyślnie `1.0.0`).
 CORS pozostaje zamknięty: strony rozszerzenia mają uprawnienie do hosta i nie potrzebują nagłówków CORS.
 
 ## Wymagania wobec serwera (tryb osadzony)
@@ -97,7 +97,7 @@ Nexusa w panelu. Test e2e w Chromium potwierdził, że **Chromium sprawdza `fram
 przodków ramki – także dla strony, na której działa rozszerzenie**. Dlatego nie wystarcza
 `frame-ancestors chrome-extension://<id>` ani `'self' chrome-extension:`.
 
-Dla odpowiedzi `/?widok=panel` (i tylko dla niej) serwer wysyła (`backend/nexus/api/modules/embedding.py`, lista rodziców z `NEXUS_PANEL_FRAME_ANCESTORS`):
+Dla odpowiedzi `/?widok=panel` (i tylko dla niej) serwer wysyła (`backend/nexus/api/modules/embedding.py`, lista rodziców z `DANACO_NEXUS_1_PANEL_FRAME_ANCESTORS`):
 
 ```
 Content-Security-Policy: … frame-ancestors * chrome-extension: moz-extension: safari-web-extension: file:
@@ -182,7 +182,7 @@ npm test               # vitest (jsdom): ekstraktor, wstawianie, opinie, most, u
 ```
 
 Dystrybucja: kontrola wydań (`tools/nexus/release-checks/clients.sh`) buduje ZIP zawsze i kładzie go w `<wersja>/pobieranie`
-razem z `MANIFEST.json`; po włączeniu `NEXUS_POBIERANIE_Z_WYDANIA=1` `/pobierz/nexus-rozszerzenie.zip` serwuje
+razem z `MANIFEST.json`; po włączeniu `DANACO_NEXUS_1_DOWNLOAD_FROM_RELEASES=1` `/pobierz/nexus-rozszerzenie.zip` serwuje
 paczkę bieżącej wersji (wersja 1.0.N, dostęp do stron na żądanie), a nie dawną 0.1.0 z katalogu danych.
 Rozszerzenie nie wymaga podpisu; kanał dystrybucji (ZIP czy sklep Chrome) to decyzja właściciela.
 

@@ -30,17 +30,17 @@
 #                                           only; copy it to nexus-home strona/download/nexus-one.json
 # Linux is not in the Omaha catalog: publish-packages.sh covers apt, dnf and the archive.
 #
-# Needs (osslsigncode is optional: it only checks the signatures for the warning): the CRX3 tool of the Chromium tree (NEXUS_CRX_TOOL, default out/linux-x64/crx3_build_action),
-# the release key $NEXUS_SECRETS_DIR/nexus-one/crx-wydania.der (group danaco-official), zip, python3.
+# Needs (osslsigncode is optional: it only checks the signatures for the warning): the CRX3 tool of the Chromium tree (DANACO_NEXUS_1_CRX_TOOL, default out/linux-x64/crx3_build_action),
+# the release key $DANACO_NEXUS_1_SECRETS_DIR/nexus-one/crx-wydania.der (group danaco-official), zip, python3.
 set -euo pipefail
 
 workspace="$(cd "$(dirname "$0")/../.." && pwd)"
-project=${NEXUS_PROJECT_DIR:?ustaw NEXUS_PROJECT_DIR}
+project=${DANACO_NEXUS_1_PROJECT_DIR:?ustaw DANACO_NEXUS_1_PROJECT_DIR}
 stage_arg="${1:?stage: staging or production (the former przedsionek or produkcja is accepted too)}"
 windows_dir="$(realpath "${2:?directory with the output of package-windows.sh}")"
-repo="$(realpath -m "${3:-${NEXUS_ONE_REPO_DIR:-${project}/releases/nexus-one/repo}}")"
-crx_tool="${NEXUS_CRX_TOOL:-${project}/build/nexus-one/chromium/src/out/linux-x64/crx3_build_action}"
-key=${NEXUS_SECRETS_DIR:?ustaw NEXUS_SECRETS_DIR}/nexus-one/crx-wydania.der
+repo="$(realpath -m "${3:-${DANACO_NEXUS_1_ONE_REPO_DIR:-${project}/releases/nexus-one/repo}}")"
+crx_tool="${DANACO_NEXUS_1_CRX_TOOL:-${project}/build/nexus-one/chromium/src/out/linux-x64/crx3_build_action}"
+key=${DANACO_NEXUS_1_SECRETS_DIR:?ustaw DANACO_NEXUS_1_SECRETS_DIR}/nexus-one/crx-wydania.der
 appid='{8a4e2b91-5c3d-4f76-a1e8-6b9d0c2f4e37}'
 public_base='https://api.danaco-nexus.pl/nexus-one2/update/repo'
 

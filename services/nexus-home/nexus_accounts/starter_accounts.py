@@ -63,7 +63,7 @@ class PozycjaKonta:
 def wczytaj(plik: Path, settings: Settings) -> list[PozycjaKonta]:
     """Lista z pliku JSON ``{"konta": [{"adres", "plan", "imie"?}]}``; błąd przerywa całą listę."""
     if not settings.poczta_domena_kont:
-        raise BladPlikuKont("Konta startowe wymagają ustawionej NEXUS_HOME_POCZTA_DOMENA_KONT.")
+        raise BladPlikuKont("Konta startowe wymagają ustawionej DANACO_NEXUS_1_HOME_MAIL_DOMAIN_ACCOUNTS.")
     try:
         dane = json.loads(plik.read_text(encoding="utf-8"))
     except (OSError, ValueError) as blad:

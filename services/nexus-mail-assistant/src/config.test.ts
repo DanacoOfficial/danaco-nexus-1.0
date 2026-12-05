@@ -16,7 +16,7 @@ import { loadConfig, withFileSecrets } from './config.js';
 
 const base = {
   HOME_ISSUER: 'https://home.example.com',
-  NEXUS_API_URL: 'https://danaco-nexus.pl',
+  DANACO_NEXUS_1_API_URL: 'https://danaco-nexus.pl',
 };
 
 describe('withFileSecrets', () => {
@@ -25,14 +25,14 @@ describe('withFileSecrets', () => {
     expect(
       withFileSecrets(
         {
-          NEXUS_API_URL_FILE: '/run/secrets/key',
+          DANACO_NEXUS_1_API_URL_FILE: '/run/secrets/key',
           HOME_ISSUER: 'set',
           HOME_ISSUER_FILE: '/x',
           EMPTY_FILE: '',
         },
         read,
       ),
-    ).toMatchObject({ NEXUS_API_URL: 'value', HOME_ISSUER: 'set' });
+    ).toMatchObject({ DANACO_NEXUS_1_API_URL: 'value', HOME_ISSUER: 'set' });
   });
 
   it('reads real files by default', () => {
@@ -51,17 +51,17 @@ describe('loadConfig', () => {
     expect(loadConfig(base)).toMatchObject({
       HOST: '127.0.0.1',
       PORT: 13003,
-      NEXUS_API_URL: 'https://danaco-nexus.pl',
+      DANACO_NEXUS_1_API_URL: 'https://danaco-nexus.pl',
       HOME_AUDIENCE: 'nexus-mail',
       HOME_CLIENTS: ['nexus-mail-web', 'nexus-mail-mobile', 'nexus-mail-desktop'],
       MAX_INPUT_CHARS: 55_000,
-      NEXUS_ASSISTANT_TIMEOUT_MS: 120_000,
+      DANACO_NEXUS_1_ASSISTANT_TIMEOUT_MS: 120_000,
     });
   });
 
   it('rejects a missing Nexus address and missing settings', () => {
-    expect(() => loadConfig({ HOME_ISSUER: base.HOME_ISSUER })).toThrow('NEXUS_API_URL');
-    expect(() => loadConfig({ NEXUS_API_URL: base.NEXUS_API_URL })).toThrow();
+    expect(() => loadConfig({ HOME_ISSUER: base.HOME_ISSUER })).toThrow('DANACO_NEXUS_1_API_URL');
+    expect(() => loadConfig({ DANACO_NEXUS_1_API_URL: base.DANACO_NEXUS_1_API_URL })).toThrow();
     expect(() => loadConfig({})).toThrow();
     expect(() => loadConfig({ ...base, MAX_INPUT_CHARS: '60000' })).toThrow();
   });

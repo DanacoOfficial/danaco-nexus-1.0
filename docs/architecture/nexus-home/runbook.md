@@ -97,7 +97,7 @@ katalogu `oidc-klucze/` (0700); usługa czyta je tylko do odczytu.
 ## 3. Klucze aplikacji
 
 `CLI klucz-aplikacji nexus|nexus-one|nexus-mail` drukuje nowy klucz jeden raz i skrót do wpisu
-`NEXUS_HOME_KLUCZE_APLIKACJI`. Klucz przekazuje się wyłącznie przez plik 0600 serwera aplikacji.
+`DANACO_NEXUS_1_HOME_KEYS_APP`. Klucz przekazuje się wyłącznie przez plik 0600 serwera aplikacji.
 Rotacja: nowy skrót do konfiguracji etapu, przeładowanie etapu, zmiana klucza u aplikacji, usunięcie
 starego skrótu.
 
@@ -114,7 +114,7 @@ starego skrótu.
 
 Bez pliku konta wiadomości czekają do końca terminu ważności (odsyłacz odzyskiwania hasła: 60 minut).
 Wiadomości o planie i płatnościach żyją 3 doby. Wiadomość z formularza kontaktowego idzie do
-`support@danaco-nexus.pl` (`NEXUS_HOME_POCZTA_ODPOWIEDZ_DO`), a odpowiedź — na adres nadawcy.
+`support@danaco-nexus.pl` (`DANACO_NEXUS_1_HOME_MAIL_REPLY_DO`), a odpowiedź — na adres nadawcy.
 
 ---
 
@@ -148,7 +148,7 @@ jest tryb próbny). Polecenie jest idempotentne i robi kolejno:
 
 Wynik podaje liczby i identyfikatory Stripe (`sub_…`, `price_…`), bez danych osobowych; kod wyjścia 1 oznacza
 subskrypcje do ręcznego sprawdzenia (nietypowa kwota, harmonogram, kilka pozycji) albo błąd Stripe. Klucz
-Stripe czytany jest wyłącznie z pliku `NEXUS_HOME_PLATNOSCI_STRIPE_KLUCZ_PLIK` i nie trafia na ekran.
+Stripe czytany jest wyłącznie z pliku `DANACO_NEXUS_1_HOME_PAYMENTS_STRIPE_KEY_FILE` i nie trafia na ekran.
 
 **Kolejność.** Wdrożenie Home z `main` → `CLI subskrypcje-brutto` (próbny) → przejrzenie wyniku →
 `CLI subskrypcje-brutto --wykonaj` → `CLI platnosci kontrola`. Powód wynika z kodu wersji działającej dziś na
@@ -161,7 +161,7 @@ zapamiętuje identyfikatory cen i po wdrożeniu rozpoznaje subskrypcje przeniesi
 ceny brutto istniały wcześniej, a sama kasa działa dopiero po ich założeniu (bez nich: „Ten plan nie jest
 jeszcze w sprzedaży”), więc polecenie z `--wykonaj` zakłada je w tym samym przebiegu.
 
-Przed pierwszym uruchomieniem sprawdź w pliku konfiguracji etapu, że `NEXUS_HOME_PLATNOSCI_CENY` nie zmienia
+Przed pierwszym uruchomieniem sprawdź w pliku konfiguracji etapu, że `DANACO_NEXUS_1_HOME_PAYMENTS_PRICES` nie zmienia
 kluczy cen planów; polecenie ostrzega, gdy zmienia. Zmiany w Stripe skutkują zdarzeniami
 `customer.subscription.updated`, które Home przyjmuje webhookiem; do sprawdzenia po przebiegu służy
 `CLI platnosci kontrola`.
@@ -181,7 +181,7 @@ Home wróciła do wersji sprzed cen brutto, to jest jedyny krok powrotu subskryp
 `CLI lejek [--okres dzien|tydzien|miesiac] [--liczba N]` wypisuje rejestracje, aktywacje (pierwsze zalogowanie do
 aplikacji), zakupy planów, zmiany planu, rezygnacje, cofnięte rezygnacje i końce planu w okresach (UTC), zakupy według
 planu, przejścia między planami i stan bieżący; te same dane pokazuje strona `/administracja` (panel „Lejek”,
-`GET /api/konto/administracja/lejek`). Dostęp do strony mają konta z adresami w `NEXUS_HOME_ADMINISTRATORZY`
+`GET /api/konto/administracja/lejek`). Dostęp do strony mają konta z adresami w `DANACO_NEXUS_1_HOME_ADMINISTRATORZY`
 (po przecinku, w `nexus-home.env`); przy pustej wartości panel jest wyłączony. Zestawienie nie zawiera adresów ani
 innych danych kont (tabela `lejek_zdarzenia` nie ma identyfikatora konta). Zdarzenia są zapisywane od wdrożenia
 wersji z lejkiem; pole „zdarzenia zapisujemy od” podaje początek danych.
@@ -203,9 +203,9 @@ wysyła wszystkie oczekujące od razu, także odrzucone. Zdarzenia: `konto_usuni
 
 | Aplikacja | Adres (zmienna) | Ścieżka | Sekret odbioru (plik) |
 |---|---|---|---|
-| Nexus | `NEXUS_HOME_NEXUS_URL`, np. `http://127.0.0.1:8930` | `/api/wewnetrzne/zdarzenia-konta` | `NEXUS_HOME_ZDARZENIA_NEXUS_SEKRET_PLIK` |
-| Sync | `NEXUS_HOME_SYNC_URL` | `/wewnetrzne/zdarzenia-konta` | `NEXUS_HOME_ZDARZENIA_SYNC_SEKRET_PLIK` |
-| Mail | `NEXUS_HOME_MAIL_URL` | `/wewnetrzne/zdarzenia-konta` | `NEXUS_HOME_ZDARZENIA_MAIL_SEKRET_PLIK` |
+| Nexus | `DANACO_NEXUS_1_HOME_NEXUS_URL`, np. `http://127.0.0.1:8930` | `/api/wewnetrzne/zdarzenia-konta` | `DANACO_NEXUS_1_HOME_EVENTS_NEXUS_SECRET_FILE` |
+| Sync | `DANACO_NEXUS_1_HOME_SYNC_URL` | `/wewnetrzne/zdarzenia-konta` | `DANACO_NEXUS_1_HOME_EVENTS_SYNC_SECRET_FILE` |
+| Mail | `DANACO_NEXUS_1_HOME_MAIL_URL` | `/wewnetrzne/zdarzenia-konta` | `DANACO_NEXUS_1_HOME_EVENTS_MAIL_SECRET_FILE` |
 
 Adresy są wewnętrzne (pętla zwrotna); publiczny serwer Caddy zwraca 404 dla tras wewnętrznych. Sekret odbioru
 ma te same bajty, co ma odbiorca, i jest inny niż sekrety pozostałych tras.
@@ -220,16 +220,16 @@ ma te same bajty, co ma odbiorca, i jest inny niż sekrety pozostałych tras.
 ### 6.2 Zachowanie danych po braku opłaty
 
 `CLI zachowanie-danych kontrola` zgłasza kodem 1 konta po terminie bez zgłoszenia, a
-`CLI zachowanie-danych wykonaj` robi przegląd od razu (okres: `NEXUS_HOME_ZACHOWANIE_DANYCH_DNI`, 30;
+`CLI zachowanie-danych wykonaj` robi przegląd od razu (okres: `DANACO_NEXUS_1_HOME_RETENTION_DATA_DAYS`, 30;
 [ADR-0013](adr/0013-missing-fees-30-days-behavior-data.md)) i dopisuje miesięczne przydziały planów
 ręcznych.
 
 ### 6.3 Rejestracja z adresem w domenie kont
 
-Domenę `nexus.mail.pl` na obu etapach dopisuje `install-stage.sh` (`NEXUS_HOME_POCZTA_DOMENA_KONT`);
-adres Nexus Mail dopisuje tak samo (`NEXUS_HOME_MAIL_URL`: `http://127.0.0.1:8913` na production,
+Domenę `nexus.mail.pl` na obu etapach dopisuje `install-stage.sh` (`DANACO_NEXUS_1_HOME_MAIL_DOMAIN_ACCOUNTS`);
+adres Nexus Mail dopisuje tak samo (`DANACO_NEXUS_1_HOME_MAIL_URL`: `http://127.0.0.1:8913` na production,
 `http://127.0.0.1:8903` w stagingu; nadpisanie opcją `--mail`, Wdrożenie). Rejestracja wymaga
-`NEXUS_HOME_POCZTA_DOMENA_KONT`, `NEXUS_HOME_MAIL_URL` i pliku `NEXUS_HOME_MAIL_SEKRET_PLIK` (klucz
+`DANACO_NEXUS_1_HOME_MAIL_DOMAIN_ACCOUNTS`, `DANACO_NEXUS_1_HOME_MAIL_URL` i pliku `DANACO_NEXUS_1_HOME_MAIL_SECRET_FILE` (klucz
 usługi Home dla płaszczyzny sterowania Nexus Mail). Bez Mail rejestracja odpowiada 503
 `poczta_niedostepna` i nie zakłada konta ([ADR-0010](adr/0010-address-accounts-is-mailbox-nexus-mail.md)).
 Osierocona skrzynka (konto nie powstało po założeniu skrzynki) znika od razu, a w razie błędu — w
@@ -265,7 +265,7 @@ przy budowie wydania, w sesji z prawami roota.**
 1. Skopiuj `deploy/konta-startowe.json.wzor` do pliku konfiguracji etapu (`Settings.konta_startowe_plik`,
    domyślnie `konta-startowe.json` w katalogu konfiguracji etapu); lista zawiera adres i plan, bez haseł.
 2. Upewnij się, że działa Nexus Mail (skrzynki powstają przez trasę usługową) i ustawiono
-   `NEXUS_HOME_POCZTA_DOMENA_KONT`, `NEXUS_HOME_MAIL_URL` oraz `NEXUS_HOME_MAIL_SEKRET_PLIK`.
+   `DANACO_NEXUS_1_HOME_MAIL_DOMAIN_ACCOUNTS`, `DANACO_NEXUS_1_HOME_MAIL_URL` oraz `DANACO_NEXUS_1_HOME_MAIL_SECRET_FILE`.
 3. `CLI konta-startowe`. Polecenie jest idempotentne: istniejące konto zostaje bez zmiany hasła, brakujący
    plan jest dopisywany. Kod 1, gdy jakaś pozycja zawiodła (wiersz „BŁĄD” z przyczyną).
 4. Hasła początkowe leżą wyłącznie w plikach 0600 `konto-startowe-<nazwa>.haslo` w katalogu sekretów
@@ -291,11 +291,11 @@ Nowa wersja dokumentu obowiązuje od publikacji; zasady zapowiedzi z wyprzedzeni
 
 ## 10. Wydanie aplikacji w panelu konta
 
-Gdy Nexus One albo Nexus Mail jest wydany: wpis w `NEXUS_HOME_APLIKACJE_WEJSCIA` (adres `https`),
-ewentualnie `NEXUS_HOME_OIDC_ADRESY_KLIENTOW` dla klientów Nexus Mail, przeładowanie etapu. W tym
+Gdy Nexus One albo Nexus Mail jest wydany: wpis w `DANACO_NEXUS_1_HOME_APPS_INPUTS` (adres `https`),
+ewentualnie `DANACO_NEXUS_1_HOME_OIDC_ADDRESSES_CLIENTS` dla klientów Nexus Mail, przeładowanie etapu. W tym
 samym wydaniu strony zmienia się karta produktu w `strona/index.html` (stan „W przygotowaniu” jest tam
 tekstem statycznym) oraz teksty „w przygotowaniu” w `payments/plans.py` (plan Free). Strona
-`/nexus-mail` pokazuje wejście do poczty sama, z tego samego wpisu `NEXUS_HOME_APLIKACJE_WEJSCIA` co
+`/nexus-mail` pokazuje wejście do poczty sama, z tego samego wpisu `DANACO_NEXUS_1_HOME_APPS_INPUTS` co
 panel; ręcznie zostają w niej tylko stany aplikacji na komputer i telefon
 (`strona/nexus-mail.html`, sekcja `#aplikacje`).
 
@@ -306,7 +306,7 @@ Wykaz pobrań Nexus One (Windows x64 i Android: pliki `metainstalator`, `instala
 ## 11. Raport marży
 
 Cotygodniowy raport marży planów wysyła Home. `CLI marza --wyslij` składa zestawienie z
-faktur i księgi kredytów i wysyła je kontem SMTP Home na adres `NEXUS_HOME_RAPORT_MARZY_DO` (domyślnie
+faktur i księgi kredytów i wysyła je kontem SMTP Home na adres `DANACO_NEXUS_1_HOME_REPORT_MARGIN_DO` (domyślnie
 `support@danaco-nexus.pl`; pusta zmienna wyłącza wysyłkę). Raport uruchamia cyklicznie środowisko (poniedziałek o 7:00 czasu polskiego), poleceniem
 `tools/nexus-home/nexus-home-cli.sh production marza --wyslij`.
 
@@ -314,7 +314,7 @@ faktur i księgi kredytów i wysyła je kontem SMTP Home na adres `NEXUS_HOME_RA
 CLI marza                                       # tabela na ekran
 CLI marza --ustaw kurs_usd_pln=4,05 --ustaw prowizja_stripe_proc=1,5 \
   --ustaw prowizja_stripe_gr=100 --ustaw koszt_kont_modelu_zl_miesiecznie=0
-CLI marza --wyslij                              # e-mail na NEXUS_HOME_RAPORT_MARZY_DO
+CLI marza --wyslij                              # e-mail na DANACO_NEXUS_1_HOME_REPORT_MARGIN_DO
 ```
 
 Parametry kosztu, bez których kwoty w raporcie są puste, ustawia się poleceniem `--ustaw`; parametr
@@ -346,13 +346,13 @@ do rewizji `0001` tym samym `--migruj`: istniejące tabele zostają, brakujące 
 |---|---|
 | Klucz szyfrujący sekrety TOTP | `CLI mfa-klucz utworz` raz na etap (plik 0600, istniejącego nie nadpisuje); `CLI mfa-klucz pokaz` sprawdza plik. Bez klucza aplikacja uwierzytelniająca jest niedostępna. Utrata klucza unieważnia sekrety wszystkich kont |
 | Użytkownik zgubił telefon i kody | `CLI konto mfa-wylacz ADRES --powod "…"`: zdejmuje TOTP, kody i klucze dostępu, kończy sesje; wpis w `administracja_czynnosci` |
-| Wylogowanie jednokrotne | `NEXUS_HOME_OIDC_WYLOGOWANIE_ZAPLECZA` (JSON `{"<client_id>": "https://…"}`) dla `nexus-mail-*` (wpis domyślny `deploy/install-stage.sh`: każdy z pięciu klientów `nexus-mail-*` na `<NEXUS_HOME_MAIL_URL>/v1/auth/backchannel-logout`, czyli `http://127.0.0.1:8913/…` produkcja i `http://127.0.0.1:8903/…` staging; token niesie `sub` i `sid` rodziny, więc Nexus Mail kończy tylko tę sesję), `nexus-web` (`https://app.danaco-nexus.pl/api/auth/home/wylogowanie-zaplecza`, staging `https://test-app.danaco-nexus.pl/api/auth/home/wylogowanie-zaplecza`), `nexus-one-desktop`, `nexus-one-android` (Sync: `https://api.danaco-nexus.pl/nexus-one2/konto/oauth2/backchannel-logout`, staging `https://test.danaco-nexus.pl/nexus-one2/konto/oauth2/backchannel-logout`); kontrola `CLI wylogowania-zaplecza kontrola` (kod 1 przy zaległych, porzuconych albo odrzuconych), `ponow` wysyła wszystkie oczekujące od razu |
-| Logowanie Google i Microsoft | `NEXUS_HOME_SSO_GOOGLE_CLIENT_ID`, `NEXUS_HOME_SSO_MICROSOFT_CLIENT_ID` (+ `…_DZIERZAWA`) i pliki sekretów `sekrety/sso-google-sekret`, `sekrety/sso-microsoft-sekret` (0600); adres powrotu u dostawcy: `<NEXUS_HOME_PUBLIC_URL>/api/konto/sso/<google\|microsoft>/powrot`. Bez wartości przycisków nie ma |
-| Captcha Turnstile | `NEXUS_HOME_TURNSTILE_KLUCZ_WITRYNY` i plik `sekrety/turnstile-sekret`; serwer Caddy dopuszcza `challenges.cloudflare.com` w CSP. Pusty klucz wyłącza kontrolę |
-| Klucze dostępu | `NEXUS_HOME_WEBAUTHN_RP_ID` i `NEXUS_HOME_WEBAUTHN_ORIGINS` (domyślnie z `PUBLIC_URL`); etap pod adresem IP ich nie oferuje |
+| Wylogowanie jednokrotne | `DANACO_NEXUS_1_HOME_OIDC_LOGOUT_BACKEND` (JSON `{"<client_id>": "https://…"}`) dla `nexus-mail-*` (wpis domyślny `deploy/install-stage.sh`: każdy z pięciu klientów `nexus-mail-*` na `<DANACO_NEXUS_1_HOME_MAIL_URL>/v1/auth/backchannel-logout`, czyli `http://127.0.0.1:8913/…` produkcja i `http://127.0.0.1:8903/…` staging; token niesie `sub` i `sid` rodziny, więc Nexus Mail kończy tylko tę sesję), `nexus-web` (`https://app.danaco-nexus.pl/api/auth/home/wylogowanie-zaplecza`, staging `https://test-app.danaco-nexus.pl/api/auth/home/wylogowanie-zaplecza`), `nexus-one-desktop`, `nexus-one-android` (Sync: `https://api.danaco-nexus.pl/nexus-one2/konto/oauth2/backchannel-logout`, staging `https://test.danaco-nexus.pl/nexus-one2/konto/oauth2/backchannel-logout`); kontrola `CLI wylogowania-zaplecza kontrola` (kod 1 przy zaległych, porzuconych albo odrzuconych), `ponow` wysyła wszystkie oczekujące od razu |
+| Logowanie Google i Microsoft | `DANACO_NEXUS_1_HOME_SSO_GOOGLE_CLIENT_ID`, `DANACO_NEXUS_1_HOME_SSO_MICROSOFT_CLIENT_ID` (+ `…_DZIERZAWA`) i pliki sekretów `sekrety/sso-google-sekret`, `sekrety/sso-microsoft-sekret` (0600); adres powrotu u dostawcy: `<DANACO_NEXUS_1_HOME_PUBLIC_URL>/api/konto/sso/<google\|microsoft>/powrot`. Bez wartości przycisków nie ma |
+| Captcha Turnstile | `DANACO_NEXUS_1_HOME_TURNSTILE_KEY_SITES` i plik `sekrety/turnstile-sekret`; serwer Caddy dopuszcza `challenges.cloudflare.com` w CSP. Pusty klucz wyłącza kontrolę |
+| Klucze dostępu | `DANACO_NEXUS_1_HOME_WEBAUTHN_RP_ID` i `DANACO_NEXUS_1_HOME_WEBAUTHN_ORIGINS` (domyślnie z `PUBLIC_URL`); etap pod adresem IP ich nie oferuje |
 | SAML | konfiguracja i metadane działają, odbiór odpowiedzi jest wyłączony [BRAK] do zatwierdzenia biblioteki podpisu XML ([ADR-0006](adr/0006-saml-organization-configuration-without-acceptance.md)) |
 | Wiadomości o blokadzie i odblokowaniu | włączone zawsze ([ADR-0014](adr/0014-messages-about-lock-default-enabled.md)) |
-| Nowe logowanie i wznowienie planu | wychodzą domyślnie; `NEXUS_HOME_POCZTA_WIADOMOSCI_DODATKOWE=false` wyłącza je na etapie testowym ([ADR-0002](adr/0002-messages-additional-for-switch.md)) |
+| Nowe logowanie i wznowienie planu | wychodzą domyślnie; `DANACO_NEXUS_1_HOME_MAIL_MESSAGES_ADDITIONAL=false` wyłącza je na etapie testowym ([ADR-0002](adr/0002-messages-additional-for-switch.md)) |
 
 ---
 

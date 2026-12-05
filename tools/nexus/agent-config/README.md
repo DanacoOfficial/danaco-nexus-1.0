@@ -53,9 +53,9 @@ Runner w katalogu zadania (`<praca>/work/cli-<przebieg>/`, widocznym w piaskowni
 | `ustawienia.json` | `--settings` | `nexus-<profil>.settings.json` ze ścieżką tego katalogu w hookach |
 
 Źródła treści: zasady serwera z instrukcją właściciela — `nexus.md w katalogu zasad serwera`
-(`NEXUS_CLAUDE_ZASADY_SERWERA`; składa go środowisko z sekcji `nexus` pliku
-`serwer.md` i `CLAUDE-nexus.md` z katalogu `NEXUS_RULES_DIR`, który edytuje właściciel —
-opis: `OPIS.md` w tym katalogu), dziedziny programów z katalogu `NEXUS_PROGRAMS_DIR` (przy każdym
+(`DANACO_NEXUS_1_CLAUDE_RULES_SERVER`; składa go środowisko z sekcji `nexus` pliku
+`serwer.md` i `CLAUDE-nexus.md` z katalogu `DANACO_NEXUS_1_RULES_DIR`, który edytuje właściciel —
+opis: `OPIS.md` w tym katalogu), dziedziny programów z katalogu `DANACO_NEXUS_1_PROGRAMS_DIR` (przy każdym
 przebiegu; wykaz programów dziedziny daje narzędzie `server_programs`, opis programu `program_instrukcja`). Instrukcja powstaje przy każdym żądaniu, więc zmiana któregoś pliku dociera do trwających
 rozmów od następnej tury, bez wydania. Dziennik procesu roboczego zapisuje przy każdym przebiegu
 skróty SHA-256 i rozmiary części (`Instrukcja przebiegu (…): rdzen=…, zasady=…, katalog=…, stala=…`).

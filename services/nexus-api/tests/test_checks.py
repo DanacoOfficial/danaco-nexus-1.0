@@ -223,7 +223,7 @@ def test_doctor_cykliczny_w_wierszu_polecen(monkeypatch: pytest.MonkeyPatch) -> 
 
 
 def test_petle_produkcyjne_domyslnie_wylaczone(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Pętla zmieniająca wspólne dane działa tylko przy NEXUS_PETLE_PRODUKCYJNE=1 (produkcja.env).
+    """Pętla zmieniająca wspólne dane działa tylko przy DANACO_NEXUS_1_LOOPS_PRODUCTION=1 (produkcja.env).
 
     Przedsionek dzieli z produkcją bazę: bez przełącznika ta sama praca szłaby z dwóch
     procesów roboczych, na dwóch wersjach kodu.
@@ -236,27 +236,28 @@ def test_petle_produkcyjne_domyslnie_wylaczone(monkeypatch: pytest.MonkeyPatch) 
     petla = worker.PetlaProdukcyjna("próba", 60, krok)
     monkeypatch.setattr(worker, "PETLE_PRODUKCYJNE", (petla,))
 
-    monkeypatch.delenv("NEXUS_PETLE_PRODUKCYJNE", raising=False)
+    monkeypatch.delenv("DANACO_NEXUS_1_LOOPS_PRODUCTION", raising=False)
     assert Settings().petle_produkcyjne is False
     assert worker.petle_produkcyjne(Settings()) == ()
 
-    monkeypatch.setenv("NEXUS_PETLE_PRODUKCYJNE", "0")
+    monkeypatch.setenv("DANACO_NEXUS_1_LOOPS_PRODUCTION", "0")
     assert worker.petle_produkcyjne(Settings()) == ()
 
-    monkeypatch.setenv("NEXUS_PETLE_PRODUKCYJNE", "1")
+    monkeypatch.setenv("DANACO_NEXUS_1_LOOPS_PRODUCTION", "1")
     assert worker.petle_produkcyjne(Settings()) == (petla,)
 
 
 def test_chmura_wylaczona_to_ostrzezenie_a_nie_blad(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Puste NEXUS_CHMURA_URL (przedsionek: chmura jest jedna, produkcyjna) — ostrzeżenie z nazwą ustawienia.
+    """Puste DANACO_NEXUS_1_CLOUD_URL (przedsionek: chmura jest jedna, produkcyjna) — ostrzeżenie z nazwą
+    ustawienia.
 
     Dotąd kontrola pytała o ``/status.php`` pod adres bez schematu i zgłaszała błąd
     „: UnsupportedProtocol”, z którego nie dało się wyczytać przyczyny.
     """
-    monkeypatch.setenv("NEXUS_CHMURA_URL", "")
+    monkeypatch.setenv("DANACO_NEXUS_1_CLOUD_URL", "")
     wynik = doctor.check_chmura(Settings())
     assert wynik.ok and wynik.ostrzezenie
-    assert "NEXUS_CHMURA_URL" in wynik.detail
+    assert "DANACO_NEXUS_1_CLOUD_URL" in wynik.detail
 
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl

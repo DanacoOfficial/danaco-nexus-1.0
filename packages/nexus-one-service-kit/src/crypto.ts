@@ -45,7 +45,7 @@ export class Keyring {
     this.keys = new Map([current, ...previous].map((k) => [k.id, k.key]));
   }
 
-  /** Keyring from `id:base64` specs, e.g. NEXUS_KEK="2026-09:…" and NEXUS_KEK_PREVIOUS="2026-06:…". */
+  /** Keyring from `id:base64` specs, e.g. DANACO_NEXUS_1_KEK="2026-09:…" and DANACO_NEXUS_1_KEK_PREVIOUS="2026-06:…". */
   static fromSpecs(current: string, previous: string[] = []): Keyring {
     const parse = (spec: string): KeyringKey => {
       const separator = spec.indexOf(':');

@@ -45,21 +45,21 @@ HASLO_ADMINISTRATORA = "bardzo-tajne-haslo-2026"
 HASLO_KLIENTA = "klient-portalu-2026"
 HEADERS = {"X-Nexus-Request": "1"}
 ZMIENNE_PORTALU = (
-    "NEXUS_PORTAL_PUBLIC_URL",
-    "NEXUS_PORTAL_MAIL_NADAWCA",
-    "NEXUS_PORTAL_MAIL_FROM",
-    "NEXUS_PORTAL_MAIL_KONTO",
-    "NEXUS_PORTAL_MAIL_KONTO_PLIK",
-    "NEXUS_PORTAL_RESET_TTL_MINUTES",
-    "NEXUS_PORTAL_SESSION_DAYS",
-    "NEXUS_PORTAL_REJESTRACJA",
-    "NEXUS_PORTAL_LOGIN_PROBY_15MIN",
-    "NEXUS_PORTAL_RESET_PROBY_15MIN",
-    "NEXUS_PORTAL_KONTAKT_PROBY_15MIN",
-    "NEXUS_PORTAL_MAIL_REPLY_TO",
-    "NEXUS_PORTAL_FIRMA_NAZWA",
-    "NEXUS_PORTAL_FIRMA_ADRES",
-    "NEXUS_PORTAL_FIRMA_REJESTR",
+    "DANACO_NEXUS_1_PORTAL_PUBLIC_URL",
+    "DANACO_NEXUS_1_PORTAL_MAIL_SENDER",
+    "DANACO_NEXUS_1_PORTAL_MAIL_FROM",
+    "DANACO_NEXUS_1_PORTAL_MAIL_ACCOUNT",
+    "DANACO_NEXUS_1_PORTAL_MAIL_ACCOUNT_FILE",
+    "DANACO_NEXUS_1_PORTAL_RESET_TTL_MINUTES",
+    "DANACO_NEXUS_1_PORTAL_SESSION_DAYS",
+    "DANACO_NEXUS_1_PORTAL_REGISTRATION",
+    "DANACO_NEXUS_1_PORTAL_LOGIN_ATTEMPTS_15MIN",
+    "DANACO_NEXUS_1_PORTAL_RESET_ATTEMPTS_15MIN",
+    "DANACO_NEXUS_1_PORTAL_CONTACT_ATTEMPTS_15MIN",
+    "DANACO_NEXUS_1_PORTAL_MAIL_REPLY_TO",
+    "DANACO_NEXUS_1_PORTAL_COMPANY_NAME",
+    "DANACO_NEXUS_1_PORTAL_COMPANY_ADDRESS",
+    "DANACO_NEXUS_1_PORTAL_COMPANY_REGISTRY",
 )
 
 
@@ -97,7 +97,7 @@ def _srodowisko_portalu(monkeypatch: pytest.MonkeyPatch) -> None:
     """Testy nie zależą od zmiennych portalu ustawionych na serwerze."""
     for nazwa in ZMIENNE_PORTALU:
         monkeypatch.delenv(nazwa, raising=False)
-    monkeypatch.setenv("NEXUS_PORTAL_PUBLIC_URL", "https://danaco-nexus.pl")
+    monkeypatch.setenv("DANACO_NEXUS_1_PORTAL_PUBLIC_URL", "https://danaco-nexus.pl")
 
 
 @pytest.fixture
@@ -463,7 +463,7 @@ def test_formularz_kontaktu_trafia_do_panelu(client: TestClient, settings: Setti
 def test_formularz_kontaktu_ma_ograniczone_tempo(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("NEXUS_PORTAL_KONTAKT_PROBY_15MIN", "1")
+    monkeypatch.setenv("DANACO_NEXUS_1_PORTAL_CONTACT_ATTEMPTS_15MIN", "1")
     wiadomosc = {"name": "Anna", "email": "anna@example.com", "message": "Treść zapytania o ofertę."}
     assert client.post("/api/portal/kontakt", json=wiadomosc, headers=HEADERS).status_code == 201
     assert client.post("/api/portal/kontakt", json=wiadomosc, headers=HEADERS).status_code == 429
@@ -475,8 +475,8 @@ def test_formularz_kontaktu_ma_ograniczone_tempo(
 def test_ustawienia_portalu_maja_bezpieczne_wartosci(
     settings: Settings, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("NEXUS_PORTAL_KONTAKT_PROBY_15MIN", "9999")
-    monkeypatch.setenv("NEXUS_PORTAL_MAIL_NADAWCA", "nieznany")
+    monkeypatch.setenv("DANACO_NEXUS_1_PORTAL_CONTACT_ATTEMPTS_15MIN", "9999")
+    monkeypatch.setenv("DANACO_NEXUS_1_PORTAL_MAIL_SENDER", "nieznany")
     portal = portal_settings(settings)
     assert portal.contact_attempts == 100
     assert portal.mail_sender == "dziennik"
@@ -601,7 +601,7 @@ def test_poczta_systemowa_wychodzi_kontem_noreply_z_osobnego_pliku(
     tmp_path: Path,
     serwer_smtp: list[dict[str, Any]],
 ) -> None:
-    """``NEXUS_PORTAL_MAIL_KONTO`` wybiera konto systemowe z osobnego pliku (plan W3c pkt 1).
+    """``DANACO_NEXUS_1_PORTAL_MAIL_ACCOUNT`` wybiera konto systemowe z osobnego pliku (plan W3c pkt 1).
 
     Koperta i nagłówek From niosą ten sam adres (zgodność DMARC), a skrzynki właściciela
     w module Poczta zostają bez zmian — konto systemowe nie staje się jego skrzynką domyślną.
@@ -609,10 +609,10 @@ def test_poczta_systemowa_wychodzi_kontem_noreply_z_osobnego_pliku(
     skrzynki = zapisz_skrzynke_wlasciciela(settings)
     przed = skrzynki.read_text(encoding="utf-8")
     plik = zapisz_konto_systemowe(tmp_path / "konfiguracja" / "poczta-systemowa.json")
-    monkeypatch.setenv("NEXUS_PORTAL_MAIL_NADAWCA", "smtp")
-    monkeypatch.setenv("NEXUS_PORTAL_MAIL_KONTO", KONTO_SYSTEMOWE)
-    monkeypatch.setenv("NEXUS_PORTAL_MAIL_KONTO_PLIK", str(plik))
-    monkeypatch.setenv("NEXUS_PORTAL_MAIL_FROM", KONTO_SYSTEMOWE)
+    monkeypatch.setenv("DANACO_NEXUS_1_PORTAL_MAIL_SENDER", "smtp")
+    monkeypatch.setenv("DANACO_NEXUS_1_PORTAL_MAIL_ACCOUNT", KONTO_SYSTEMOWE)
+    monkeypatch.setenv("DANACO_NEXUS_1_PORTAL_MAIL_ACCOUNT_FILE", str(plik))
+    monkeypatch.setenv("DANACO_NEXUS_1_PORTAL_MAIL_FROM", KONTO_SYSTEMOWE)
 
     poczta_portalu.wyslij(settings, portal_settings(settings), "klient@example.com", wiadomosc())
 
@@ -639,9 +639,9 @@ def test_wiadomosc_przyjeta_przez_serwer_zostawia_slad_w_dzienniku(
     a treść z odsyłaczem do dziennika nie trafia.
     """
     plik = zapisz_konto_systemowe(tmp_path / "poczta-systemowa.json")
-    monkeypatch.setenv("NEXUS_PORTAL_MAIL_NADAWCA", "smtp")
-    monkeypatch.setenv("NEXUS_PORTAL_MAIL_KONTO", KONTO_SYSTEMOWE)
-    monkeypatch.setenv("NEXUS_PORTAL_MAIL_KONTO_PLIK", str(plik))
+    monkeypatch.setenv("DANACO_NEXUS_1_PORTAL_MAIL_SENDER", "smtp")
+    monkeypatch.setenv("DANACO_NEXUS_1_PORTAL_MAIL_ACCOUNT", KONTO_SYSTEMOWE)
+    monkeypatch.setenv("DANACO_NEXUS_1_PORTAL_MAIL_ACCOUNT_FILE", str(plik))
     tresc_z_odsylaczem = "https://danaco-nexus.pl/portal/konto?token=Sekret-123"
 
     with caplog.at_level("INFO", logger="nexus.portal.poczta"):
@@ -663,7 +663,7 @@ def test_bez_konta_systemowego_poczta_portalu_idzie_jak_dotad(
 ) -> None:
     """Bez nowych ustawień (stary serwer bez własnej poczty) nadawca SMTP bierze skrzynkę domyślną."""
     zapisz_skrzynke_wlasciciela(settings)
-    monkeypatch.setenv("NEXUS_PORTAL_MAIL_NADAWCA", "smtp")
+    monkeypatch.setenv("DANACO_NEXUS_1_PORTAL_MAIL_SENDER", "smtp")
 
     poczta_portalu.wyslij(settings, portal_settings(settings), "klient@example.com", wiadomosc())
 
@@ -680,8 +680,8 @@ def test_konto_systemowe_bez_pliku_nie_wysyla_skrzynka_wlasciciela(
 ) -> None:
     """Brak pliku konta systemowego to brak poczty systemowej, a nie wysyłka z prywatnej skrzynki."""
     zapisz_skrzynke_wlasciciela(settings)
-    monkeypatch.setenv("NEXUS_PORTAL_MAIL_NADAWCA", "smtp")
-    monkeypatch.setenv("NEXUS_PORTAL_MAIL_KONTO", KONTO_SYSTEMOWE)
+    monkeypatch.setenv("DANACO_NEXUS_1_PORTAL_MAIL_SENDER", "smtp")
+    monkeypatch.setenv("DANACO_NEXUS_1_PORTAL_MAIL_ACCOUNT", KONTO_SYSTEMOWE)
     portal = portal_settings(settings)
 
     with caplog.at_level("INFO", logger="nexus.portal.poczta"):
@@ -701,15 +701,15 @@ def test_stan_portalu_widzi_konto_systemowe_bez_skrzynki_wlasciciela(
     nie dojdzie, choć wiadomość wychodziła. Stan idzie za tą samą regułą co nadawca.
     """
     plik = tmp_path / "konfiguracja" / "poczta-systemowa.json"
-    monkeypatch.setenv("NEXUS_PORTAL_MAIL_NADAWCA", "smtp")
-    monkeypatch.setenv("NEXUS_PORTAL_MAIL_KONTO", KONTO_SYSTEMOWE)
-    monkeypatch.setenv("NEXUS_PORTAL_MAIL_KONTO_PLIK", str(plik))
+    monkeypatch.setenv("DANACO_NEXUS_1_PORTAL_MAIL_SENDER", "smtp")
+    monkeypatch.setenv("DANACO_NEXUS_1_PORTAL_MAIL_ACCOUNT", KONTO_SYSTEMOWE)
+    monkeypatch.setenv("DANACO_NEXUS_1_PORTAL_MAIL_ACCOUNT_FILE", str(plik))
     assert client.get("/api/portal/stan").json()["poczta_dziala"] is False
 
     zapisz_konto_systemowe(plik)
     assert client.get("/api/portal/stan").json()["poczta_dziala"] is True
 
-    monkeypatch.setenv("NEXUS_PORTAL_MAIL_NADAWCA", "dziennik")
+    monkeypatch.setenv("DANACO_NEXUS_1_PORTAL_MAIL_SENDER", "dziennik")
     assert client.get("/api/portal/stan").json()["poczta_dziala"] is False
 
 
@@ -720,20 +720,20 @@ def test_diagnostyka_pilnuje_zgodnosci_naglowka_from_z_koperta(
     from nexus.doctor import check_poczta_portalu
 
     plik = zapisz_konto_systemowe(tmp_path / "poczta-systemowa.json")
-    monkeypatch.setenv("NEXUS_PORTAL_MAIL_NADAWCA", "smtp")
-    monkeypatch.setenv("NEXUS_PORTAL_MAIL_KONTO", KONTO_SYSTEMOWE)
-    monkeypatch.setenv("NEXUS_PORTAL_MAIL_KONTO_PLIK", str(plik))
+    monkeypatch.setenv("DANACO_NEXUS_1_PORTAL_MAIL_SENDER", "smtp")
+    monkeypatch.setenv("DANACO_NEXUS_1_PORTAL_MAIL_ACCOUNT", KONTO_SYSTEMOWE)
+    monkeypatch.setenv("DANACO_NEXUS_1_PORTAL_MAIL_ACCOUNT_FILE", str(plik))
 
     zgodna = asyncio.run(check_poczta_portalu(settings))
     assert zgodna.ok is True
     assert KONTO_SYSTEMOWE in zgodna.detail
 
-    monkeypatch.setenv("NEXUS_PORTAL_MAIL_FROM", "Danaco Nexus <powiadomienia@danaco-group.pl>")
+    monkeypatch.setenv("DANACO_NEXUS_1_PORTAL_MAIL_FROM", "Danaco Nexus <powiadomienia@danaco-group.pl>")
     rozjazd = asyncio.run(check_poczta_portalu(settings))
     assert rozjazd.ok is False
     assert "DMARC" in rozjazd.detail
 
-    monkeypatch.setenv("NEXUS_PORTAL_MAIL_FROM", f"Danaco Nexus <{KONTO_SYSTEMOWE}>")
+    monkeypatch.setenv("DANACO_NEXUS_1_PORTAL_MAIL_FROM", f"Danaco Nexus <{KONTO_SYSTEMOWE}>")
     assert asyncio.run(check_poczta_portalu(settings)).ok is True
 
 
@@ -1133,7 +1133,7 @@ def test_diagnostyka_poczty_portalu_ostrzega_przy_nadawcy_dziennik(
     """Nadawca „dziennik”: odpowiedzi na zgłoszenia nie wychodzą — ostrzeżenie (konta wysyłają w Home)."""
     from nexus.doctor import check_poczta_portalu
 
-    monkeypatch.delenv("NEXUS_PORTAL_MAIL_NADAWCA", raising=False)
+    monkeypatch.delenv("DANACO_NEXUS_1_PORTAL_MAIL_SENDER", raising=False)
     wynik = asyncio.run(check_poczta_portalu(settings))
     assert (wynik.ok, wynik.ostrzezenie) == (True, True) and "dziennika" in wynik.detail
 

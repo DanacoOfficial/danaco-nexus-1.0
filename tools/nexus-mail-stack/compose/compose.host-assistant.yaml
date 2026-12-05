@@ -10,11 +10,11 @@
 # License:          see the LICENSE file or https://www.danaco-group.pl
 # The assistant in a stage on the the production server host (ADR-0073): it asks the Nexus assistant with the
 # person's own Nexus Home token. Used with compose.host.yaml and the stage overlay;
-# the image tag comes from obrazy.env (NEXUS_MAIL_OBRAZ_ASSISTANT). The webmail gets ASSISTANT_URL and asks
+# the image tag comes from obrazy.env (DANACO_NEXUS_1_MAIL_IMAGE_ASSISTANT). The webmail gets ASSISTANT_URL and asks
 # Nexus Home for the nexus.assistant scope at sign-in.
 services:
   assistant:
-    image: ${NEXUS_MAIL_OBRAZ_ASSISTANT:?}
+    image: ${DANACO_NEXUS_1_MAIL_IMAGE_ASSISTANT:?}
     restart: unless-stopped
     read_only: true
     tmpfs: [/tmp]
@@ -27,7 +27,7 @@ services:
       NODE_ENV: production
       HOST: 0.0.0.0
       HOME_ISSUER: ${HOME_URL:?}
-      NEXUS_API_URL: ${NEXUS_API_URL:?}
+      DANACO_NEXUS_1_API_URL: ${DANACO_NEXUS_1_API_URL:?}
 
   web:
     environment:

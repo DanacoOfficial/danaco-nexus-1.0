@@ -54,7 +54,7 @@ KODY = (zgloszenia.KOD_ZESPOL, zgloszenia.KOD_POTWIERDZENIE)
 @pytest.fixture
 def settings(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Settings:
     for nazwa in ("KONTAKT_ZESPOL", "KONTAKT_CZAS_ODPOWIEDZI", "MAIL_REPLY_TO", "PUBLIC_URL"):
-        monkeypatch.delenv(f"NEXUS_PORTAL_{nazwa}", raising=False)
+        monkeypatch.delenv(f"DANACO_NEXUS_1_PORTAL_{nazwa}", raising=False)
     return Settings(
         data_dir=tmp_path / "data",
         static_dir=tmp_path / "static",
@@ -146,8 +146,8 @@ def test_szablony_zgloszen_zadaja_dokladnie_zmiennych_z_kodu(
 def test_adres_zespolu_z_ustawien(
     client: TestClient, settings: Settings, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("NEXUS_PORTAL_KONTAKT_ZESPOL", "Zespół <zespol@danaco-nexus.pl>")
-    monkeypatch.setenv("NEXUS_PORTAL_KONTAKT_CZAS_ODPOWIEDZI", "1 dzień roboczy")
+    monkeypatch.setenv("DANACO_NEXUS_1_PORTAL_CONTACT_TEAM", "Zespół <zespol@danaco-nexus.pl>")
+    monkeypatch.setenv("DANACO_NEXUS_1_PORTAL_CONTACT_TIME_REPLIES", "1 dzień roboczy")
     client.post("/api/portal/kontakt", json=ZGLOSZENIE, headers=HEADERS)
     wiersze = {wiersz.kod: wiersz for wiersz in _kolejka(settings)}
     assert wiersze[zgloszenia.KOD_ZESPOL].odbiorca == "zespol@danaco-nexus.pl"
@@ -219,7 +219,7 @@ def test_kolejka_wysyla_zgloszenie_zespolowi_i_potwierdzenie_nadawcy(
     for tresc in (potwierdzenie.temat, potwierdzenie.tekst, potwierdzenie.html):
         assert "Kowalska" not in tresc and "Zakres pracy" not in tresc and "zapytania" not in tresc
     assert "w dni robocze" in potwierdzenie.tekst
-    # Bez NEXUS_PORTAL_KONTAKT_CZAS_ODPOWIEDZI potwierdzenie nie obiecuje terminu.
+    # Bez DANACO_NEXUS_1_PORTAL_CONTACT_TIME_REPLIES potwierdzenie nie obiecuje terminu.
     assert "Czas odpowiedzi" not in potwierdzenie.tekst and "Czas odpowiedzi" not in potwierdzenie.html
 
 
@@ -355,7 +355,7 @@ def test_diagnostyka_formularza_kontaktowego(monkeypatch: pytest.MonkeyPatch) ->
     from nexus.checks.mail import check_formularz_kontaktowy
 
     for nazwa in ("KONTAKT_ZESPOL", "KONTAKT_CZAS_ODPOWIEDZI", "MAIL_REPLY_TO"):
-        monkeypatch.delenv(f"NEXUS_PORTAL_{nazwa}", raising=False)
+        monkeypatch.delenv(f"DANACO_NEXUS_1_PORTAL_{nazwa}", raising=False)
     z = check_formularz_kontaktowy(Settings())
     assert z.ok and not z.ostrzezenie and "support@danaco-nexus.pl" in z.detail
     assert "bez deklarowanego czasu odpowiedzi" in z.detail
@@ -431,9 +431,9 @@ def test_usuwanie_obsluzonych_po_okresie(settings: Settings, monkeypatch: pytest
 
     asyncio.run(przygotuj())
     # Bez okresu przechowywania nic nie znika.
-    monkeypatch.delenv("NEXUS_PORTAL_KONTAKT_PRZECHOWANIE_DNI", raising=False)
+    monkeypatch.delenv("DANACO_NEXUS_1_PORTAL_CONTACT_RETENTION_DAYS", raising=False)
     assert asyncio.run(usun()) == 0
-    monkeypatch.setenv("NEXUS_PORTAL_KONTAKT_PRZECHOWANIE_DNI", "30")
+    monkeypatch.setenv("DANACO_NEXUS_1_PORTAL_CONTACT_RETENTION_DAYS", "30")
     assert asyncio.run(usun()) == 1
     assert sorted(wpis.name for wpis in _zgloszenia(settings)) == ["Bez odpowiedzi", "Świeże"]
 
@@ -441,9 +441,9 @@ def test_usuwanie_obsluzonych_po_okresie(settings: Settings, monkeypatch: pytest
 def test_usuwanie_zgloszen_tylko_na_produkcji(monkeypatch: pytest.MonkeyPatch) -> None:
     from nexus import worker
 
-    monkeypatch.delenv("NEXUS_PETLE_PRODUKCYJNE", raising=False)
+    monkeypatch.delenv("DANACO_NEXUS_1_LOOPS_PRODUCTION", raising=False)
     assert worker.petle_produkcyjne(Settings()) == ()
-    monkeypatch.setenv("NEXUS_PETLE_PRODUKCYJNE", "1")
+    monkeypatch.setenv("DANACO_NEXUS_1_LOOPS_PRODUCTION", "1")
     petle = {petla.nazwa: petla for petla in worker.petle_produkcyjne(Settings())}
     assert petle["usuwanie obsłużonych zgłoszeń"].krok is zgloszenia.usun_obsluzone
 

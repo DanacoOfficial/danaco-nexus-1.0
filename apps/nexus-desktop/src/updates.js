@@ -41,7 +41,7 @@ class Aktualizacje {
     this.timers = [];
   }
 
-  /** Czy kompilacja zna nazwę wydawcy certyfikatu (budowa z NEXUS_PODPIS_WYDAWCA). */
+  /** Czy kompilacja zna nazwę wydawcy certyfikatu (budowa z DANACO_NEXUS_1_SIGNATURE_PUBLISHER). */
   hasPublisher() {
     try {
       return /^publisherName:/m.test(this.readUpdateConfig());
@@ -50,12 +50,12 @@ class Aktualizacje {
     }
   }
 
-  /** Spakowana aplikacja z nazwą wydawcy, której użytkownik nie wyłączył aktualizacji (ustawienie, NEXUS_AKTUALIZACJE=0). */
+  /** Spakowana aplikacja z nazwą wydawcy, której użytkownik nie wyłączył aktualizacji (ustawienie, DANACO_NEXUS_1_UPDATES=0). */
   enabled() {
     return (
       this.app.isPackaged &&
       this.config.get('autoUpdate') !== false &&
-      this.env.NEXUS_AKTUALIZACJE !== '0' &&
+      this.env.DANACO_NEXUS_1_UPDATES !== '0' &&
       this.hasPublisher()
     );
   }

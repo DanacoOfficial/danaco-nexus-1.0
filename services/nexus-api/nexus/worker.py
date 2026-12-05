@@ -89,15 +89,15 @@ class PetlaProdukcyjna:
 
 
 #: Pętle tylko dla produkcji. Dopisuje je zadanie, któremu potrzebna jest praca w tle na
-#: wspólnej bazie; uruchamia je ``petle_produkcyjne`` wyłącznie przy NEXUS_PETLE_PRODUKCYJNE=1.
+#: wspólnej bazie; uruchamia je ``petle_produkcyjne`` wyłącznie przy DANACO_NEXUS_1_LOOPS_PRODUCTION=1.
 PETLE_PRODUKCYJNE: tuple[PetlaProdukcyjna, ...] = (
     # Obciążenia kredytów, których Nexus Home nie przyjął (przerwa w Home): wykonana praca nie znika.
     PetlaProdukcyjna("ponawianie obciążeń w Nexus Home", PONAWIANIE_OBCIAZEN_CO_SEKUND, ponow_obciazenia),
     # Publikacje stron ponad limit planu (wygasły albo niższy plan): zapowiedź, po karencji
-    # wycofanie. Bez NEXUS_STRONY_LIMITY krok nic nie robi.
+    # wycofanie. Bez DANACO_NEXUS_1_PAGES_LIMITS krok nic nie robi.
     PetlaProdukcyjna("wycofanie stron ponad limit planu", WYCOFANIE_STRON_CO_SEKUND, wycofaj_ponad_limit),
     # Obsłużone zgłoszenia z formularza kontaktowego po okresie przechowywania (rejestr czynności);
-    # bez NEXUS_PORTAL_KONTAKT_PRZECHOWANIE_DNI krok nic nie robi.
+    # bez DANACO_NEXUS_1_PORTAL_CONTACT_RETENTION_DAYS krok nic nie robi.
     PetlaProdukcyjna("usuwanie obsłużonych zgłoszeń", WYCOFANIE_STRON_CO_SEKUND, usun_obsluzone),
     # Konta usunięte w Nexus Home: dane w Nexusie znikają (RODO — przechowywanie do usunięcia konta).
     PetlaProdukcyjna(
@@ -337,7 +337,8 @@ class Worker:
         petle = petle_produkcyjne(self._settings)
         if PETLE_PRODUKCYJNE and not petle:
             logger.info(
-                "Pętle tylko dla produkcji wyłączone (NEXUS_PETLE_PRODUKCYJNE nie jest ustawione): %s",
+                "Pętle tylko dla produkcji wyłączone (DANACO_NEXUS_1_LOOPS_PRODUCTION nie jest ustawione): "
+                "%s",
                 ", ".join(petla.nazwa for petla in PETLE_PRODUKCYJNE),
             )
         produkcyjne = [asyncio.create_task(self._petla_produkcyjna(petla)) for petla in petle]

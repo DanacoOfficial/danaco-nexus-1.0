@@ -35,7 +35,7 @@ Usługa `danaco-nexus-home` (uruchamia `api.app`), polecenie `nexus-home-cli` (`
 | `admin_actions.py` | wspólne elementy czynności administratora: wykonawca, wpis w `administracja_czynnosci`, błąd czynności | zespół (git) | tak |
 | `aplikacje.py` | usługi dla serwerów aplikacji (klucz aplikacji): rozliczenie konta, kredyty, wiadomość o wyczerpanym dostępie | zespół (git) | tak |
 | `cli.py` | polecenia `nexus-home-cli` | zespół (git) | tak |
-| `config.py` | konfiguracja ze zmiennych `NEXUS_HOME_*` | zespół (git) | tak |
+| `config.py` | konfiguracja ze zmiennych `DANACO_NEXUS_1_HOME_*` | zespół (git) | tak |
 | `db.py` | dostęp do bazy (SQLAlchemy, asyncio), tworzenie tabel i kolumn | zespół (git) | tak |
 | `documents.py` | wersje regulaminu i polityki prywatności zapisywane przy zgodzie | zespół (git) | tak |
 | `documents_versions.json` | wersje dokumentów z `deploy/documents/content.json` | generator dokumentów | tak |

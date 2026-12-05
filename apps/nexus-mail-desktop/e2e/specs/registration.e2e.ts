@@ -15,13 +15,13 @@ import { $, browser, expect } from '@wdio/globals';
 import { application } from '../application.js';
 
 /**
- * Registration from the app (ADR-0108) on `tests/e2e/stack.sh up` (`NEXUS_E2E_HOME_URL`, `NEXUS_E2E_ACCOUNT_DOMAIN`;
+ * Registration from the app (ADR-0108) on `tests/e2e/stack.sh up` (`DANACO_NEXUS_1_E2E_HOME_URL`, `DANACO_NEXUS_1_E2E_ACCOUNT_DOMAIN`;
  * skipped without them). The system browser is the `xdg-open` of `e2e/bin`, which writes the address to
- * `NEXUS_E2E_OPENED`; the spec registers in Home as the page would and hands the return address to the running app.
+ * `DANACO_NEXUS_1_E2E_OPENED`; the spec registers in Home as the page would and hands the return address to the running app.
  */
-const home = process.env['NEXUS_E2E_HOME_URL'];
-const domain = process.env['NEXUS_E2E_ACCOUNT_DOMAIN'];
-const openedFile = process.env['NEXUS_E2E_OPENED'] ?? '';
+const home = process.env['DANACO_NEXUS_1_E2E_HOME_URL'];
+const domain = process.env['DANACO_NEXUS_1_E2E_ACCOUNT_DOMAIN'];
+const openedFile = process.env['DANACO_NEXUS_1_E2E_OPENED'] ?? '';
 const lastOpened = () =>
   existsSync(openedFile) ? (readFileSync(openedFile, 'utf8').trim().split('\n').at(-1) ?? '') : '';
 

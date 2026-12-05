@@ -28,7 +28,7 @@ import path from "node:path";
 // Playwright leży w instalacji globalnej Node’a, a nie w `node_modules` projektu.
 // Szukanie względem tego pliku kończy się „Cannot find module”, bo katalog `frontend`
 // go nie ma; wyszukanie od katalogu globalnego (<node>/lib/node_modules, w każdym układzie
-// $NEXUS_PROGRAMS_DIR) trafia od razu.
+// $DANACO_NEXUS_1_PROGRAMS_DIR) trafia od razu.
 function wczytajPlaywright() {
   const globalne = path.join(path.dirname(process.execPath), "..", "lib", "node_modules", "x.js");
   for (const skad of [import.meta.url, globalne]) {

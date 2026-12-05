@@ -11,7 +11,7 @@
 """Proces mowy: rozpoznawanie (faster-whisper) i synteza (Piper, Google) poza procesem API.
 
 Modele mowy zajmują pamięć i liczą na procesorze, więc w procesie API konkurowałyby z obsługą strumieni.
-Proces nasłuchuje na gnieździe uniksowym ``NEXUS_MOWA_GNIAZDO``; API łączy się z nim klientem
+Proces nasłuchuje na gnieździe uniksowym ``DANACO_NEXUS_1_SPEECH_SOCKET``; API łączy się z nim klientem
 ``nexus.speech_client``. Modele wczytuje przy starcie, żeby pierwsza rozmowa nie czekała.
 """
 

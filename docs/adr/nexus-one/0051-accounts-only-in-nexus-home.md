@@ -69,7 +69,7 @@ Nexus ich nie przejmie”.
 | Weryfikacja tokenów | podpis, wystawca, odbiorca i ważność z JWKS Home (ES256, biblioteka `jose`); wymiana tokenu wymaga `aud=nexus-one-sync`, zakresu `nexus.sync` i `id_token` tego samego logowania, a potem pytania `GET /api/dostep/ja?aplikacja=nexus-one` tokenem użytkownika (kod 401: token wylogowany lub konto zablokowane; `dostep=false`: brak dostępu, kod 403 `access_denied`) |
 | Odświeżenie sesji Chromium | fasada pyta Home kluczem aplikacji (`GET /api/dostep/konta/{sub}`); brak dostępu, konto zablokowane lub usunięte albo sesja konta nigdy niepowiązanego z Home kończy sesję na stałe (token dostępu przez listę odrzuceń w Valkey), a osoba loguje się ponownie w Home; przy niedostępnym Home odpowiedź to 503 `temporarily_unavailable`, a sesja zostaje; imię i adres fasada bierze z odpowiedzi Home |
 | Sync i tokeny Home | Sync przyjmuje też tokeny Home (`aud=nexus-one-sync`, zakres `nexus.sync`): konto lokalne to to powiązane z `sub`, a osoba bez wcześniejszego logowania w Nexus One dostaje 403 `account_not_linked`; token odrzucony przez Home (wylogowanie, zmiana hasła, blokada, usunięcie konta) dostaje w Sync 401 `token_revoked` przy najbliższym odczycie planu (około minuty), także przed sprawdzeniem powiązania (401, nie 403); wywołanie back-channel logout i usunięcie konta (`/wewnetrzne/konta/{sub}/usun`, zdarzenie `konto_usuniete`) kończą go od razu ([Odbiorca wylogowania jednokrotnego w Sync](0063-backchannel-logout-receiver-in-sync.md)) |
-| Konfiguracja | `NEXUS_HOME_ISSUER`, `NEXUS_HOME_JWKS_URL`, `NEXUS_HOME_API_URL` (domyślnie wystawca), `NEXUS_HOME_APP_KEY` albo `NEXUS_HOME_APP_KEY_FILE`, `NEXUS_HOME_CLIENT_IDS`; fasada nie startuje z wystawcą bez klucza aplikacji |
+| Konfiguracja | `DANACO_NEXUS_1_HOME_ISSUER`, `DANACO_NEXUS_1_HOME_JWKS_URL`, `DANACO_NEXUS_1_HOME_API_URL` (domyślnie wystawca), `DANACO_NEXUS_1_HOME_APP_KEY` albo `DANACO_NEXUS_1_HOME_APP_KEY_FILE`, `DANACO_NEXUS_1_HOME_CLIENT_IDS`; fasada nie startuje z wystawcą bez klucza aplikacji |
 | Tabele | schemat i migracje Drizzle bez zmian (hasła, TOTP, klucze dostępu, organizacje, płatności leżą nieużywane): ich usunięcie jest nieodwracalne i należy do decyzji właściciela |
 
 ---
@@ -77,7 +77,7 @@ Nexus ich nie przejmie”.
 ## 3. Konsekwencje
 
 - Zgodność z umową kont sprawdza `home-contract.test.ts` (schematy odpowiedzi, operacje, poświadczenia oraz nazwy aplikacji,
-  zakresów i klientów względem `openapi.yaml`; ścieżka umowy z `NEXUS_HOME_CONTRACT`).
+  zakresów i klientów względem `openapi.yaml`; ścieżka umowy z `DANACO_NEXUS_1_HOME_CONTRACT`).
 - Usunięcie konta w Home dochodzi do Sync przez `POST /wewnetrzne/konta/{sub}/usun` (sekret `X-Nexus-One-Sekret`): Home kolejkuje
   i wysyła to wywołanie przy usunięciu konta, a Sync kasuje całe konto Nexus One z danymi i dziennikiem audytowym natychmiast
   ([Natychmiastowe usunięcie konta Nexus One](0070-immediate-account-erasure.md)). Przebieg na stagingu nie został sprawdzony na żywo.

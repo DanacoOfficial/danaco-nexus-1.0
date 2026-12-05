@@ -16,14 +16,14 @@
 # Windows packages come from package-windows.sh, macOS ones from package-macos.sh (on a Mac) and
 # Android ones from package-android.sh. There is no AppImage (ADR-0052): Linux is distributed as
 # .deb and .rpm from signed repositories and as .tar.xz. linux-arm64 is packaged like linux-x64; it
-# is a cross-build that needs the arm64 sysroot (NEXUS_TARGET_CPU=x64,arm64 in sync.sh) and is
+# is a cross-build that needs the arm64 sysroot (DANACO_NEXUS_1_TARGET_CPU=x64,arm64 in sync.sh) and is
 # published only after the owner's decision on the first release
 # (docs/adr/0057-first-release-platforms.md).
 set -euo pipefail
 . "$(dirname "$0")/env.sh"
 
 variant="${1:?usage: package.sh <variant> [output dir]}"
-dest="$(realpath -m "${2:-${NEXUS_BROWSER_ROOT}/../dist}")"
+dest="$(realpath -m "${2:-${DANACO_NEXUS_1_BROWSER_ROOT}/../dist}")"
 case "${variant}" in
   linux-x64*) arch=amd64 ;;
   linux-arm64*) arch=arm64 ;;
@@ -34,11 +34,11 @@ out="${CHROMIUM_SRC}/out/${variant}"
 [[ -x "${out}/chrome" ]] || { echo "missing ${out}/chrome; run build.sh ${variant}" >&2; exit 2; }
 # Product version: Chromium's MAJOR.MINOR.BUILD with the Nexus PATCH (overrides/chrome/VERSION).
 version="$(awk -F= '{v[$1]=$2} END {print v["MAJOR"]"."v["MINOR"]"."v["BUILD"]"."v["PATCH"]}' \
-  "${NEXUS_BROWSER_ROOT}/overrides/chrome/VERSION")"
+  "${DANACO_NEXUS_1_BROWSER_ROOT}/overrides/chrome/VERSION")"
 
 # The browser's resource pack must be newer than the built WebUI pages, or the package ships stale
 # pages (the chrome target was not rebuilt after `pnpm -C webui build`).
-newest_page="$(find "${NEXUS_BROWSER_ROOT}/webui/dist" -type f -printf '%T@\n' | sort -n | tail -n 1)"
+newest_page="$(find "${DANACO_NEXUS_1_BROWSER_ROOT}/webui/dist" -type f -printf '%T@\n' | sort -n | tail -n 1)"
 pack_time="$(stat -c '%Y' "${out}/resources.pak")"
 if [[ -n "${newest_page}" && "${pack_time}" -lt "${newest_page%.*}" ]]; then
   echo "${out}/resources.pak is older than webui/dist; rebuild the chrome target first" >&2
@@ -71,7 +71,7 @@ fi
 
 mkdir -p "${work}/pkgroot/usr/bin" "${work}/pkgroot/usr/share/applications"
 ln -s /opt/nexus-one/nexus-one "${work}/pkgroot/usr/bin/nexus-one"
-cp "${NEXUS_BROWSER_ROOT}/build/linux/nexus-one.desktop" "${work}/pkgroot/usr/share/applications/"
+cp "${DANACO_NEXUS_1_BROWSER_ROOT}/build/linux/nexus-one.desktop" "${work}/pkgroot/usr/share/applications/"
 for size in 16 24 32 48 64 128 256; do
   icon="${CHROMIUM_SRC}/chrome/app/theme/chromium/product_logo_${size}.png"
   target="${work}/pkgroot/usr/share/icons/hicolor/${size}x${size}/apps"
@@ -93,7 +93,7 @@ rpm_arch="$([[ "${arch}" == amd64 ]] && echo x86_64 || echo aarch64)"
 rpm=""
 if command -v rpmbuild > /dev/null; then
   mkdir -p "${work}/rpm"
-  sed -e "s/@VERSION@/${version}/" "${NEXUS_BROWSER_ROOT}/build/linux/nexus-one.spec.in" \
+  sed -e "s/@VERSION@/${version}/" "${DANACO_NEXUS_1_BROWSER_ROOT}/build/linux/nexus-one.spec.in" \
     > "${work}/rpm/nexus-one.spec"
   rpmbuild -bb --quiet --target "${rpm_arch}" \
     --define "_topdir ${work}/rpm" --define "staged ${work}/pkgroot" \
@@ -106,9 +106,9 @@ fi
 
 mkdir -p "${work}/pkgroot/DEBIAN"
 sed -e "s/@VERSION@/${version}/" -e "s/@ARCH@/${arch}/" \
-  "${NEXUS_BROWSER_ROOT}/build/linux/control.in" > "${work}/pkgroot/DEBIAN/control"
-install -m 0755 "${NEXUS_BROWSER_ROOT}/build/linux/postinst" "${work}/pkgroot/DEBIAN/postinst"
-install -m 0755 "${NEXUS_BROWSER_ROOT}/build/linux/prerm" "${work}/pkgroot/DEBIAN/prerm"
+  "${DANACO_NEXUS_1_BROWSER_ROOT}/build/linux/control.in" > "${work}/pkgroot/DEBIAN/control"
+install -m 0755 "${DANACO_NEXUS_1_BROWSER_ROOT}/build/linux/postinst" "${work}/pkgroot/DEBIAN/postinst"
+install -m 0755 "${DANACO_NEXUS_1_BROWSER_ROOT}/build/linux/prerm" "${work}/pkgroot/DEBIAN/prerm"
 deb="${dest}/nexus-one_${version}_${arch}.deb"
 dpkg-deb --root-owner-group --build "${work}/pkgroot" "${deb}" > /dev/null
 

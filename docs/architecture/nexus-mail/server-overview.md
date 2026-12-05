@@ -138,7 +138,7 @@ Zmienne środowiskowe są walidowane przy starcie (`apps/control-plane/src/confi
 | `MAIL_TOKEN_ISSUER`, `MAIL_TOKEN_SIGNING_KEY`, `MAIL_TOKEN_PREVIOUS_KEY` | wystawca (kończy się `/mail-tokens`) i klucze ES256 (PKCS#8) tokenów serwera poczty |
 | `MAIL_TOKEN_AUDIENCE`, `MAIL_TOKEN_SCOPE`, `MAIL_TOKEN_TTL_SECONDS` | `requireAudience` i `requireScopes` katalogu OIDC Stalwarta oraz czas życia tokenu |
 | `ACCOUNT_SYNC_BATCH_SIZE`, `ACCOUNT_SYNC_INTERVAL_HOURS` | synchronizacja kont: liczba kont na przebieg i odstęp sprawdzeń konta |
-| `WEBHOOK_SECRET` | wspólny sekret podpisu webhooków Stalwarta (`NEXUS_WEBHOOK_KEY` po stronie serwera) |
+| `WEBHOOK_SECRET` | wspólny sekret podpisu webhooków Stalwarta (`DANACO_NEXUS_1_WEBHOOK_KEY` po stronie serwera) |
 | `SYSTEM_DOMAINS` | domeny platformy (weryfikowane od razu), domyślnie `danaco-nexus.pl` |
 | `MAIL_HOST`, `WEB_HOST`, `MAIL_HOST_IPV4`, `MAIL_HOST_IPV6`, `REPORT_DOMAIN` | parametry generowanych rekordów DNS |
 | `PUSH_FCM_SERVICE_ACCOUNT_PATH`, `PUSH_APNS_KEY_PATH`, `PUSH_APNS_KEY_ID`, `PUSH_APNS_TEAM_ID`, `PUSH_APNS_TOPIC`, `PUSH_APNS_ENVIRONMENT` | poświadczenia brokera powiadomień jako ścieżki plików sekretów ([ADR-0074](../../adr/nexus-mail/0074-broker-notifications-push.md)); bez nich wysyłka do platformy jest wyłączona i widać to w dzienniku |

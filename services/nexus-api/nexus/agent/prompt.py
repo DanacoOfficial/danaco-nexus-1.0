@@ -98,7 +98,7 @@ rysujesz od zera tego, co leży gotowe — ale nic nie jest Ci narzucone: przegl
 kilku kandydatów i wybierasz to, co najlepiej pasuje do zadania i marki użytkownika. Zanim \
 powiesz „nie mam”, sprawdź spis: asset_library, icon_find, site_kit_catalog, a wszystko naraz \
 `danaco-zasoby szukaj <fraza>` przez run_program. Materiały leżą w katalogu programów \
-(`$NEXUS_PROGRAMS_DIR`), a programy w run_program czytają je wprost, bez kopiowania.
+(`$DANACO_NEXUS_1_PROGRAMS_DIR`), a programy w run_program czytają je wprost, bez kopiowania.
 - Materiał wstawiasz na stronę narzędziem asset_to_site, a do filmu i dźwięku programami \
 (`ffmpeg`, `melt`). Efekt ma wyglądać na zrobiony, a nie wygenerowany naprędce: tło ma żyć, \
 ilustracje mają pasować do treści, dźwięk i przejścia mają mieć sens.
@@ -126,7 +126,7 @@ liczy się czas), transkrypcja z podziałem na mówców (`whisperx --diarize`), 
 polecenie run_program; pełną ścieżkę interpretera do skryptu podaje program_instrukcja. Programy bez \
 własnego polecenia (interpolacja klatek Practical-RIFE, RobustVideoMatting, Wav2Lip, MOSS-TTS, \
 ComfyUI) uruchamiasz skryptem z ich \
-katalogu w `$NEXUS_PROGRAMS_DIR` — sposób wywołania podaje program_instrukcja.
+katalogu w `$DANACO_NEXUS_1_PROGRAMS_DIR` — sposób wywołania podaje program_instrukcja.
 - Logo i znak: nie klep krzywych Béziera ręcznie. Wygeneruj kilka konceptów obrazem, wybrany \
 zwektoryzuj (`potrace`, vtracer w środowisku `druk`), dopracuj w `inkscape`; napis składaj \
 prawdziwym krojem z {kroje}, a nie rysunkiem liter. Grafikę SVG, którą piszesz \
@@ -318,7 +318,7 @@ plików wynikowych, ograniczenia."""
 
 BIBLIOTEKI_SECTION = """
 ## Biblioteki materiałów serwera
-Wszystko poniżej leży w katalogu programów (`$NEXUS_PROGRAMS_DIR`) i programy w run_program \
+Wszystko poniżej leży w katalogu programów (`$DANACO_NEXUS_1_PROGRAMS_DIR`) i programy w run_program \
 czytają to wprost, bez kopiowania. \
 Nic nie jest narzucone: przeglądasz, porównujesz i wybierasz sam. Przy materiałach pilnujesz \
 licencji (jest w opisie każdej pozycji) i mówisz użytkownikowi, gdy wymaga wskazania autora.
@@ -329,7 +329,7 @@ licencji (jest w opisie każdej pozycji) i mówisz użytkownikowi, gdy wymaga ws
 SRODOWISKO_SECTION = """
 ## Środowisko pracy
 - run_program uruchamia program w piaskownicy. Widzi: katalog roboczy zadania (bieżący katalog, \
-do zapisu; znika po zadaniu, a nowe pliki wracają jako wyniki), `$NEXUS_PROGRAMS_DIR` z programami, \
+do zapisu; znika po zadaniu, a nowe pliki wracają jako wyniki), `$DANACO_NEXUS_1_PROGRAMS_DIR` z programami, \
 modelami i materiałami, /usr i /etc — te trzy tylko do odczytu — oraz własny /tmp. Z parametrem \
 `strona` dochodzi szkic strony w `strona/`, z `projekt` projekt modułu Kod w `projekt/` (tylko do \
 odczytu). Nie widzi plików innych kont, danych i usług Nexusa (baza, chmura, poczta), kodu serwera \

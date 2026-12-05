@@ -10,8 +10,8 @@
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Przeniesienie kont z bazy Nexusa do bazy Nexus Home (SQLite i PostgreSQL).
 
-Wariant PostgreSQL wymaga NEXUS_HOME_TEST_POSTGRES_URL — adresu serwera testowego, na którym
-test zakłada i usuwa własne bazy (jak NEXUS_TEST_POSTGRES_URL w testach Nexusa).
+Wariant PostgreSQL wymaga DANACO_NEXUS_1_HOME_TEST_POSTGRES_URL — adresu serwera testowego, na którym
+test zakłada i usuwa własne bazy (jak DANACO_NEXUS_1_TEST_POSTGRES_URL w testach Nexusa).
 """
 
 from __future__ import annotations
@@ -45,7 +45,7 @@ from nexus_home.move_plans import przenies_plany
 from nexus_home.payments.credits import RuchKredytow, SaldoKredytow
 from nexus_home.payments.model import Subskrypcja
 
-POSTGRES_URL = os.environ.get("NEXUS_HOME_TEST_POSTGRES_URL", "")
+POSTGRES_URL = os.environ.get("DANACO_NEXUS_1_HOME_TEST_POSTGRES_URL", "")
 ADMIN_NEXUSA = uuid.UUID("00000000-0000-0000-0000-0000000000a1")
 HASLO = "Haslo-testowe-2026!"
 WYSTAWCA = "https://danaco-nexus.pl"
@@ -65,7 +65,7 @@ async def _wykonaj_bez_transakcji(adres: str, polecenie: str) -> None:
         pytest.param(
             "postgresql",
             # quality-check: vacuous-test-ok — wariant PostgreSQL wymaga serwera testowego
-            marks=pytest.mark.skipif(not POSTGRES_URL, reason="Brak NEXUS_HOME_TEST_POSTGRES_URL"),
+            marks=pytest.mark.skipif(not POSTGRES_URL, reason="Brak DANACO_NEXUS_1_HOME_TEST_POSTGRES_URL"),
         ),
     ]
 )
@@ -412,8 +412,8 @@ def test_polecenie_przenies_konta(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     Zrodlo(adresy[0]).przygotuj()
-    monkeypatch.setenv("NEXUS_HOME_DATA_DIR", str(tmp_path / "dane"))
-    monkeypatch.setenv("NEXUS_HOME_DATABASE_URL", adresy[1])
+    monkeypatch.setenv("DANACO_NEXUS_1_HOME_DATA_DIR", str(tmp_path / "dane"))
+    monkeypatch.setenv("DANACO_NEXUS_1_HOME_DATABASE_URL", adresy[1])
     monkeypatch.setenv(cli.ZMIENNA_ZRODLA, adresy[0])
     get_settings.cache_clear()
     try:

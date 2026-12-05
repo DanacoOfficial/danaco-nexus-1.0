@@ -31,8 +31,8 @@ z zewnątrz. Dawny pierwszy tor (`/nexus-one/…`, porty 8960/8961 i 8970/8971) 
 na niego 404, a porty 8960–8979 zajmują wewnętrzne metryki procesów Nexusa.
 
 Chmura (WebDAV dla `/api/nexus-one/chmura/dostep`): production `https://cloud.danaco-nexus.pl`,
-staging — osobny Nextcloud pod `https://test.danaco-nexus.pl/chmura` (`NEXUS_CHMURA_PUBLIC_URL` etapu,
-`deploy/chmura/README.md`). Adres WebDAV konta to `<NEXUS_CHMURA_PUBLIC_URL>/remote.php/dav/files/<login>/`;
+staging — osobny Nextcloud pod `https://test.danaco-nexus.pl/chmura` (`DANACO_NEXUS_1_CLOUD_PUBLIC_URL` etapu,
+`deploy/chmura/README.md`). Adres WebDAV konta to `<DANACO_NEXUS_1_CLOUD_PUBLIC_URL>/remote.php/dav/files/<login>/`;
 w stagingu ścieżki `/chmura/remote.php/*`, `/chmura/ocs/*` i `/chmura/status.php` nie wymagają hasła
 stagingu (uwierzytelnia Nextcloud hasłem aplikacji).
 
@@ -40,15 +40,15 @@ stagingu (uwierzytelnia Nextcloud hasłem aplikacji).
 
 Odkrywanie, `/oauth/authorize`, `/oauth/token`, `/oauth/revoke`, `/oauth/end-session`, zakresy, klienci
 (`nexus-one-desktop`, `nexus-one-android`) i oświadczenia (`nexus_plan`, `nexus_active`, `nexus_apps`,
-`nexus_grupa`) opisuje umowa kont Nexus Home. Wystawcą (`iss`) jest adres Home etapu (`NEXUS_HOME_URL`,
-albo `NEXUS_HOME_WYSTAWCA`, gdy różni się od adresu publicznego).
+`nexus_grupa`) opisuje umowa kont Nexus Home. Wystawcą (`iss`) jest adres Home etapu (`DANACO_NEXUS_1_HOME_URL`,
+albo `DANACO_NEXUS_1_HOME_ISSUER`, gdy różni się od adresu publicznego).
 
 Nexus jako zasób (`backend/nexus/home/asset.py`) przyjmuje token dostępu typu `at+jwt` z odbiorcą
 `nexus-api` (punkty Sync — także `nexus-one-sync`): podpis ES256 sprawdza JWKS Home (pamiętany godzinę,
 pobierany ponownie przy nieznanym `kid`), potem wystawcę, odbiorcę, ważność i zakres. Decyzję o koncie
 i urządzeniu (`GET /api/dostep/ja` w Home) Nexus pamięta na rodzinę tokenu (`sid`) przez 60 sekund, więc
 wylogowane urządzenie i zablokowane konto tracą dostęp najpóźniej po minucie. Konto Home właściciela
-instalacji (`NEXUS_ADMIN_SUB`) pracuje w przestrzeni administratora Nexusa.
+instalacji (`DANACO_NEXUS_1_ADMIN_SUB`) pracuje w przestrzeni administratora Nexusa.
 
 ## 3. Punkty dla przeglądarki
 
@@ -182,7 +182,7 @@ Konta prowadzi Nexus Home; Nexus trzyma przynależność konta (`sub`) do rodzin
 (tabele `rodziny*`, `organizacje*`, `nadzor_zdarzenia` zakłada rewizja Alembic `0004`, krok wdrożenia
 `nexus-cli schemat --migruj`). Zarządza nimi użytkownik w panelu konta Nexus Home, który woła Nexusa
 punktami wewnętrznymi `/api/wewnetrzne/konta/{sub}/…` z sekretem `X-Nexus-Home-Sekret` (plik
-`NEXUS_HOME_SEKRET_WEWNETRZNY_FILE`, domyślnie `home-sekret-wewnetrzny` w katalogu konfiguracji etapu, ten sam
+`DANACO_NEXUS_1_HOME_SECRET_INTERNAL_FILE`, domyślnie `home-sekret-wewnetrzny` w katalogu konfiguracji etapu, ten sam
 co po stronie Home). Publiczny serwer Caddy zwraca 404 na `/api/wewnetrzne`. Opis punktów i błędów:
 `repozytorium/umowy/rodzina-firma/openapi.yaml`.
 
@@ -223,7 +223,7 @@ co po stronie Home). Publiczny serwer Caddy zwraca 404 na `/api/wewnetrzne`. Opi
   najwyżej 3. `pozostale_dzis` to wydarzenia dnia ponad zwrócone na liście (razem dziś:
   `len(wydarzenia) + pozostale_dzis`). Wydarzenia całodniowe nie mają godziny — nie ma ich ani na liście,
   ani w liczniku.
-- Dzień i czasy liczy strefa kalendarza konta — dziś jedna dla instalacji, `NEXUS_KALENDARZ_TIMEZONE`
+- Dzień i czasy liczy strefa kalendarza konta — dziś jedna dla instalacji, `DANACO_NEXUS_1_CALENDAR_TIMEZONE`
   (domyślnie `Europe/Warsaw`). `poczatek` i `koniec` to ISO 8601 / RFC 3339 z sekundami i przesunięciem strefy.
   `miejsce` to pole `LOCATION` albo `null`.
 
@@ -323,7 +323,7 @@ POST /api/conversations
 - Koniec: `DELETE /api/conversations/{id}` → `200 {"ok": true}` kasuje rozmowę, wiadomości, przebiegi,
   pliki z dysku i zapis sesji CLI agenta (trwające zadanie zatrzymuje, jak przy każdej rozmowie). Bez tego
   proces roboczy co 5 minut kasuje rozmowy incognito bez aktywności dłużej niż `incognito_bezczynnosc_min`
-  (`NEXUS_INCOGNITO_BEZCZYNNOSC_MIN`, domyślnie 120). Aktywność to ostatnia wiadomość albo koniec ostatniego
+  (`DANACO_NEXUS_1_INCOGNITO_IDLE_MIN`, domyślnie 120). Aktywność to ostatnia wiadomość albo koniec ostatniego
   zadania; rozmowa z zadaniem w kolejce lub w toku nie jest kasowana. Po skasowaniu każdy punkt rozmowy
   odpowiada 404.
 - W aplikacji Nexus (PWA) przełącznik „Incognito” jest w pustym widoku nowej rozmowy; włączenie od razu
@@ -488,10 +488,10 @@ z tabelami kont (`nexus-cli tabele-kont --usun`).
 
 ## 7. Baza `nexus_one_sync`
 
-W klastrze PostgreSQL Nexusa (port 5433, gniazdo `$NEXUS_PROJECT_DIR/environments/production/nexus/data/run`, tylko gniazdo
+W klastrze PostgreSQL Nexusa (port 5433, gniazdo `$DANACO_NEXUS_1_PROJECT_DIR/environments/production/nexus/data/run`, tylko gniazdo
 uniksowe): baza `nexus_one_sync` należąca do roli `nexus_one_sync` (LOGIN, bez uprawnień administracyjnych, hasło
 scram-sha-256). Pozostałe role klastra nie mają do niej dostępu, a rola `nexus_one_sync` — do innych baz.
-Dane połączenia dla zespołu Nexus One: `$NEXUS_SECRETS_DIR/nexus-one/sync-db.env` (`root:root`, 0640;
+Dane połączenia dla zespołu Nexus One: `$DANACO_NEXUS_1_SECRETS_DIR/nexus-one/sync-db.env` (`root:root`, 0640;
 `EnvironmentFile=` w jednostce systemd). Katalog gniazda ma prawa 0750 `<konto>:<grupa>`, więc proces
 Sync musi mieć grupę usług. Skrypt: `deploy/postgres/rola-nexus-one-sync.sql`; wpis w
 `deploy/postgres/pg_hba.conf.szablon` (`local nexus_one_sync nexus_one_sync scram-sha-256`).
@@ -518,9 +518,9 @@ Konfiguracja serwera Caddy jest podzielona na pliki `repozytorium/platforma/cadd
 
 ## 9. Wdrożenie i ograniczenia
 
-Przed pierwszym logowaniem na etapie: `NEXUS_HOME_URL` w konfiguracji etapu, klucz aplikacji Nexus
+Przed pierwszym logowaniem na etapie: `DANACO_NEXUS_1_HOME_URL` w konfiguracji etapu, klucz aplikacji Nexus
 w Home zapisany poleceniem `deploy/nexus-cli.sh [--przedsionek] home-klucz zapisz` (plik 0600, wartość
-z wejścia) i `NEXUS_ADMIN_SUB` — konto Home właściciela instalacji. Bez klucza Nexus nie rozlicza pracy
+z wejścia) i `DANACO_NEXUS_1_ADMIN_SUB` — konto Home właściciela instalacji. Bez klucza Nexus nie rozlicza pracy
 ani nie zakłada kont próbnych.
 
 - Zablokowanie konta i cofnięcie urządzenia w module Sprzęt działają w API Nexusa od razu (każde żądanie z
@@ -538,10 +538,10 @@ ani nie zakłada kont próbnych.
   zacznie wysyłać zdarzenia, unieważnienie działa jak dotąd (sprawdzenie sesji co 5 minut, decyzja o tokenie 60 s).
 - Tabelę `oidc_hasla_chmury` (hasła aplikacji chmury urządzeń) zakłada rewizja Alembic `0001` (`nexus-cli schemat --migruj`,
   krok wdrożenia); procesy usług schematu nie zmieniają. Wydawanie i usuwanie haseł idzie przez `occ` z
-  `NEXUS_CHMURA_OCC`, tak jak zakładanie kont Nextcloud.
+  `DANACO_NEXUS_1_CLOUD_OCC`, tak jak zakładanie kont Nextcloud.
 - Staging ma własną chmurę testową (osobny Nextcloud, `https://test.danaco-nexus.pl/chmura`,
   `deploy/chmura/README.md`): konta `nexus-<id>` i hasła aplikacji z prób E2E powstają wyłącznie tam, nie
-  w produkcyjnym Nextcloud. Bez skonfigurowanej chmury etapu (`NEXUS_CHMURA_URL=`) `chmura/dostep` odpowiada
+  w produkcyjnym Nextcloud. Bez skonfigurowanej chmury etapu (`DANACO_NEXUS_1_CLOUD_URL=`) `chmura/dostep` odpowiada
   `502 chmura_niedostepna`, a `kalendarz/nastepne` — `503 kalendarz_niedostepny`.
 - Rozmowa incognito porzucona bez `DELETE` znika po limicie bezczynności z dokładnością do 5 minut (krok
   procesu roboczego); do tego czasu jej identyfikator otwiera ją normalnie.
@@ -550,7 +550,7 @@ ani nie zakłada kont próbnych.
 - `GET /.well-known/assetlinks.json` (bez logowania, `Cache-Control: public, max-age=3600`) podaje powiązania
   aplikacji Android z domeną w formacie Digital Asset Links. Odcisk `pl.danaco.nexus` pochodzi z
   `apps/nexus-android/scripts/fingerprint-certificate.txt`; pozostałe pakiety, w tym `pl.danaco.nexusone`, z pliku
-  `assetlinks.json` w katalogu konfiguracji etapu (`NEXUS_ASSETLINKS_PLIK` zmienia ścieżkę):
+  `assetlinks.json` w katalogu konfiguracji etapu (`DANACO_NEXUS_1_ASSETLINKS_FILE` zmienia ścieżkę):
   `{"pl.danaco.nexusone": ["AA:BB:…"]}`, odcisk SHA-256 certyfikatu podpisu z dwukropkami albo bez, a przy rotacji
   klucza lista kilku odcisków. Plik uzupełnia właściciel po dostarczeniu klucza Nexus One; bez wpisu pakiet nie
   jest wymieniony, a błędny plik daje 404 (i wpis w dzienniku), nie częściową listę. Plik odpowiada na `app.danaco-nexus.pl`

@@ -60,7 +60,7 @@
 ## 1. Konto i dane w nim
 
 Konto to wiersz tabeli `portal_users`. Adres konta zapisany małymi literami jest unikalny; z domeną
-kont (`NEXUS_HOME_POCZTA_DOMENA_KONT`, na production `nexus.mail.pl`) ma postać `nazwa@nexus.mail.pl`
+kont (`DANACO_NEXUS_1_HOME_MAIL_DOMAIN_ACCOUNTS`, na production `nexus.mail.pl`) ma postać `nazwa@nexus.mail.pl`
 i jest jednocześnie loginem, skrzynką w Nexus Mail i kontem przeglądarki Nexus One.
 
 | Pole | Znaczenie |
@@ -83,10 +83,10 @@ w polach `plan` i `nazwa_planu`.
 
 ## 2. Sesja w przeglądarce
 
-- Logowanie zakłada sesję: losowy token (32 bajty) w ciasteczku `NEXUS_HOME_COOKIE_NAME` (domyślnie
+- Logowanie zakłada sesję: losowy token (32 bajty) w ciasteczku `DANACO_NEXUS_1_HOME_COOKIE_NAME` (domyślnie
   `nexus_home`; `HttpOnly`, `SameSite=Lax`, `Secure` poza testami). W bazie leży wyłącznie skrót SHA-256
   (`portal_sessions`).
-- Ważność: `NEXUS_HOME_SESSION_DAYS` (14 dni) albo 7 dni bezczynności; rozstrzyga krótszy termin.
+- Ważność: `DANACO_NEXUS_1_HOME_SESSION_DAYS` (14 dni) albo 7 dni bezczynności; rozstrzyga krótszy termin.
   Aktywność zapisuje się najwyżej raz na 5 minut. Wygasłe sesje sprząta kolejne logowanie.
 - Zmiana stanu wymaga nagłówka `X-Nexus-Request: 1` (ochrona przed żądaniami z obcych witryn); odczyty
   (`GET`) go nie wymagają.
@@ -138,7 +138,7 @@ serwera ani do nagłówka Referer; strona przekazuje go zapleczu w treści żąd
 
 | Odsyłacz | Ważność | Zasada |
 |---|---|---|
-| odzyskiwanie hasła | `NEXUS_HOME_ODZYSKIWANIE_MINUTY` (60 minut) | działa raz; nowy unieważnia poprzedni |
+| odzyskiwanie hasła | `DANACO_NEXUS_1_HOME_RECOVERY_MINUTES` (60 minut) | działa raz; nowy unieważnia poprzedni |
 | potwierdzenie adresu | 24 godziny | działa raz; niczego nie blokuje, konto działa od razu |
 
 ---
@@ -213,7 +213,7 @@ przez 365 dni w rejestrze Nexus Mail.
 
 ## 9. Rejestracja z adresem w domenie kont
 
-Przy ustawionym `NEXUS_HOME_POCZTA_DOMENA_KONT` rejestracja zakłada konto `<nazwa>@nexus.mail.pl`
+Przy ustawionym `DANACO_NEXUS_1_HOME_MAIL_DOMAIN_ACCOUNTS` rejestracja zakłada konto `<nazwa>@nexus.mail.pl`
 ([ADR-0010](adr/0010-address-accounts-is-mailbox-nexus-mail.md)). Bez tej zmiennej
 rejestracja przyjmuje dowolny adres e-mail (etapy bez Nexus Mail).
 
@@ -254,7 +254,7 @@ Opisuje [ADR-0013](adr/0013-missing-fees-30-days-behavior-data.md).
 |---|---|
 | subskrypcja przechodzi w stan `anulowana` (Stripe wyczerpał ponowienia płatności albo minął okres po rezygnacji) | przegląd zapisuje `wygasla_at`; konto pracuje na planie `free` |
 | opłacenie planu przed końcem okresu | webhook ustawia status `aktywna`, a przegląd zeruje odliczanie |
-| 30. dzień (`NEXUS_HOME_ZACHOWANIE_DANYCH_DNI`) | zdarzenie `dane_ponad_plan_do_usuniecia` do Nexusa, Sync i Mail z limitami planu `free`; konto, skrzynka i poczta zostają |
+| 30. dzień (`DANACO_NEXUS_1_HOME_RETENTION_DATA_DAYS`) | zdarzenie `dane_ponad_plan_do_usuniecia` do Nexusa, Sync i Mail z limitami planu `free`; konto, skrzynka i poczta zostają |
 
 Przegląd działa co godzinę w usłudze oraz jako `nexus-home-cli zachowanie-danych wykonaj`; kontrola:
 `nexus-home-cli zachowanie-danych kontrola`. Plany nadawane ręcznie (`bez_limitu`, `pro_goscinny`) nie
@@ -302,7 +302,7 @@ Każda czynność ma wpis w `administracja_czynnosci`.
   konfiguracji jest wyłączony ([ADR-0005](adr/0005-login-account-external.md)).
 - **SAML.** Administrator organizacji zapisuje dostawcę tożsamości i domeny; odbiór odpowiedzi jest wyłączony
   [BRAK] ([ADR-0006](adr/0006-saml-organization-configuration-without-acceptance.md)).
-- **Wiadomości.** Wiadomości o blokadzie wychodzą zawsze; „plan wznowiony” i „nowe logowanie” wychodzą domyślnie, a przełącznik `NEXUS_HOME_POCZTA_WIADOMOSCI_DODATKOWE=false` wyłącza wyłącznie te dwie.
+- **Wiadomości.** Wiadomości o blokadzie wychodzą zawsze; „plan wznowiony” i „nowe logowanie” wychodzą domyślnie, a przełącznik `DANACO_NEXUS_1_HOME_MAIL_MESSAGES_ADDITIONAL=false` wyłącza wyłącznie te dwie.
 
 ---
 
@@ -312,7 +312,7 @@ Każda czynność ma wpis w `administracja_czynnosci`.
 |---|---|
 | Limit prób w bazie nie liczy się atomowo (odczyt, potem zapis) | przy równoległych żądaniach limit może zostać przekroczony o kilka prób |
 | Odbiór odpowiedzi SAML jest wyłączony do zatwierdzenia biblioteki podpisu XML | logowanie SAML nie działa [BRAK] |
-| Wylogowanie jednokrotne dochodzi tylko do klientów z adresem w `NEXUS_HOME_OIDC_WYLOGOWANIE_ZAPLECZA` | pozostałe sesje aplikacji wygasają same ([OIDC](oidc.md), rozdz. „Wylogowanie”) |
+| Wylogowanie jednokrotne dochodzi tylko do klientów z adresem w `DANACO_NEXUS_1_HOME_OIDC_LOGOUT_BACKEND` | pozostałe sesje aplikacji wygasają same ([OIDC](oidc.md), rozdz. „Wylogowanie”) |
 | Klucz szyfrujący sekrety aplikacji uwierzytelniającej nie ma rotacji | zmiana klucza wymaga ponownego włączenia drugiego składnika |
 
 ---

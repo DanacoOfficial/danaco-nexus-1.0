@@ -34,7 +34,7 @@
 | **Poza zakresem** | usuwanie danych Sync — [Umowa usuwania i widoku danych Sync](../sync/README.md); skrzynki — [Umowa skrzynek](../mailboxes/README.md) |
 | **Dokument nadrzędny** | [Umowy między aplikacjami](../README.md) |
 | **Dokumenty powiązane** | [Umowa usuwania i widoku danych Sync](../sync/README.md) · [Umowa skrzynek](../mailboxes/README.md) · [Umowa Nexus z aplikacjami](../nexus-one/README.md) · [Umowa asystenta](../assistant/README.md) · [Umowa rodzin i organizacji](../family-organization/README.md) · [Testy end-to-end platformy](../../tests/e2e/platform/README.md) |
-| **Źródła normatywne** | `umowy/konta/openapi.yaml` · `umowy/konta/testy/` · kod Nexus Home (`NEXUS_HOME_KOD`) |
+| **Źródła normatywne** | `umowy/konta/openapi.yaml` · `umowy/konta/testy/` · kod Nexus Home (`DANACO_NEXUS_1_HOME_CODE`) |
 | **Zasada nadrzędna** | Specyfikacja i zaplecze Home zmieniają się razem; niezgodność wykrywają testy zgodności |
 
 ---
@@ -71,8 +71,8 @@ Opis (OpenAPI 3.1) tego, czego aplikacje Nexus, Nexus One i Nexus Mail używają
 
 Pole `x-stan` przy operacjach i schematach oddziela to, co działa w Home (`zaimplementowane`), od propozycji
 (`zaproponowane`): odbiór odpowiedzi SAML `/saml/{organizacja}/acs` odpowiada 503 do czasu zatwierdzenia biblioteki
-podpisu XML. Witryna Nexusa (`nexus-web`) ma adresy powrotu od adresu aplikacji etapu (`NEXUS_HOME_ADRESY_APLIKACJI`),
-klienci Nexus Mail — z konfiguracji etapu Home (`NEXUS_HOME_OIDC_ADRESY_KLIENTOW`); zakres `nexus.mail` daje token dla
+podpisu XML. Witryna Nexusa (`nexus-web`) ma adresy powrotu od adresu aplikacji etapu (`DANACO_NEXUS_1_HOME_ADDRESSES_APP`),
+klienci Nexus Mail — z konfiguracji etapu Home (`DANACO_NEXUS_1_HOME_OIDC_ADDRESSES_CLIENTS`); zakres `nexus.mail` daje token dla
 odbiorcy `nexus-mail`.
 Klienci Nexus Mail to `nexus-mail-web`, `nexus-mail-account-center`, `nexus-mail-admin`, `nexus-mail-desktop`
 (Nexus Mail na komputer) i `nexus-mail-mobile`. Parametr `prompt=create` operacji `authorize` służy do rejestracji konta
@@ -116,7 +116,7 @@ uv pip install --python .venv/bin/python -e ../../nexus-home/backend aiosqlite -
 .venv/bin/pytest
 ```
 
-`NEXUS_HOME_KOD` jest opcjonalnym nadpisaniem katalogu `nexus-home` (domyślnie `nexus-home/` w korzeniu monorepo; tak czyta
+`DANACO_NEXUS_1_HOME_CODE` jest opcjonalnym nadpisaniem katalogu `nexus-home` (domyślnie `nexus-home/` w korzeniu monorepo; tak czyta
 kod `test_specification.py`). Kontrola: `QUALITY_CHECK_PYTHON=$PWD/.venv/bin/python danaco-quality-check umowy/konta`.
 
 | Plik testu | Co sprawdza |
@@ -141,8 +141,8 @@ oasdiff breaking <stara> openapi.yaml --fail-on ERR   # przed zmianą wydaną ap
 
 | Zmienna | Znaczenie |
 |---|---|
-| `NEXUS_HOME_KLUCZE_APLIKACJI` | skróty kluczy serwerów aplikacji (`nexus-home-cli klucz-aplikacji <aplikacja>`); klucz otwiera `/api/dostep/konta/…`, rozliczenie, kredyty i (tylko `nexus`) konta próbne |
-| `NEXUS_HOME_ADRESY_APLIKACJI` | adresy aplikacji na własnych hostach, w postaci `{"nexus": "https://nexus.danaco-nexus.pl"}`; bez wpisu klient `nexus-web` nie zaloguje (authorize odpowiada 400) |
+| `DANACO_NEXUS_1_HOME_KEYS_APP` | skróty kluczy serwerów aplikacji (`nexus-home-cli klucz-aplikacji <aplikacja>`); klucz otwiera `/api/dostep/konta/…`, rozliczenie, kredyty i (tylko `nexus`) konta próbne |
+| `DANACO_NEXUS_1_HOME_ADDRESSES_APP` | adresy aplikacji na własnych hostach, w postaci `{"nexus": "https://nexus.danaco-nexus.pl"}`; bez wpisu klient `nexus-web` nie zaloguje (authorize odpowiada 400) |
 
 ---
 
@@ -167,7 +167,7 @@ tokenów (`response-property-enum-value-added`). Token z `client_id` i `aud` ró
 |---|---|
 | odpowiedź dostępu | schemat `Dostep` (odpowiedzi `/api/dostep/*`) opisuje stan kodu Home w `nexus-home/`: `plan` zawsze podany dla konta aktywnego i wymagane pole `limity`; oba pola mają `x-stan: zaimplementowane` |
 | kod Home w `nexus-home/` | umowa opisuje kod Home: drugi składnik, `acr`/`amr`, `prompt=login`, `prompt=create` (rejestracja konta Home z aplikacji, bez sesji kieruje na `/create-account`), `max_age`, `acr_values`, back-channel logout, trasy sesji, dziennika, logowania zewnętrznego i SAML, wyszukiwanie konta |
-| wskazanie kodu Home | testy zgodności czytają kod z `nexus-home/` w korzeniu monorepo; inny katalog wskazuje opcjonalna zmienna `NEXUS_HOME_KOD` |
+| wskazanie kodu Home | testy zgodności czytają kod z `nexus-home/` w korzeniu monorepo; inny katalog wskazuje opcjonalna zmienna `DANACO_NEXUS_1_HOME_CODE` |
 | program kont | logowanie, sesje, drugi składnik, OIDC, SSO, SAML, rejestracja, eksport i zdarzenia konta realizuje pakiet `nexus-home/backend/nexus_accounts` (program kont, ADR-0021 Nexus Home); dostęp, plan, limity i rozliczenie (`/api/dostep/*`) zostają w `nexus_home`. Adresy i wystawca w umowie nie zmieniają się: po wdrożeniu programu kont Caddy kieruje trasy kont do usługi `danaco-nexus-accounts` (127.0.0.1:8922, staging 8923) |
 
 ---
@@ -185,7 +185,7 @@ Operacje `zalozKonto` (`POST /api/konto/rejestracja`), `sprawdzDostepnoscAdresu`
 | Ponawianie | po 1, 10 i 60 minutach, potem co godzinę do skutku; odmowa trwała (400, 404, 410, 422) kończy ponawianie |
 | Blokada prawna | Nexus Mail odpowiada 409 `legal-hold`, gdy po usunięciu reszty konta zostaje skrzynka pod blokadą prawną; to odpowiedź ponawialna (reszta konta jest już usunięta) |
 | Poczta | bez limitów wysyłania i odbierania, więc `LimityPlanu` nie zawiera limitów poczty |
-| Test | `test_specification.py` pilnuje zgodności `x-stan` z obecnością nazw zdarzeń w kodzie Home (opcjonalna zmienna `NEXUS_HOME_KOD` kieruje go na inny katalog Home) |
+| Test | `test_specification.py` pilnuje zgodności `x-stan` z obecnością nazw zdarzeń w kodzie Home (opcjonalna zmienna `DANACO_NEXUS_1_HOME_CODE` kieruje go na inny katalog Home) |
 
 ---
 

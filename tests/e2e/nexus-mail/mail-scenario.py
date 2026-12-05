@@ -23,8 +23,8 @@ uwierzytelnienie hasłem aplikacji, kolejka, doręczenie lokalne).
 są wymienione), 1 — co najmniej jeden błąd. Moduł można zaimportować: ``uruchom(ustawienia)`` zwraca listę
 ``(stan, nazwa, szczegoly)``, gdzie stan to ``OK``, ``BLAD`` albo ``POMINIETY``.
 
-Plik konta testowego (``NEXUS_MAIL_E2E_KONTO``, domyślnie
-``$NEXUS_SECRETS_DIR/nexus-mail/e2e-konto.json``, prawa 0600):
+Plik konta testowego (``DANACO_NEXUS_1_MAIL_E2E_ACCOUNT``, domyślnie
+``$DANACO_NEXUS_1_SECRETS_DIR/nexus-mail/e2e-konto.json``, prawa 0600):
 ``{"adres": "...", "haslo": "..."}``,
 hasło aplikacji skrzynki założonej do prób. Wartości nie są nigdzie wypisywane.
 """
@@ -49,7 +49,7 @@ from pathlib import Path
 
 Wynik = tuple[str, str, str]
 
-KONTO_DOMYSLNE = os.path.join(os.environ.get("NEXUS_SECRETS_DIR", ""), "nexus-mail/e2e-konto.json")
+KONTO_DOMYSLNE = os.path.join(os.environ.get("DANACO_NEXUS_1_SECRETS_DIR", ""), "nexus-mail/e2e-konto.json")
 CZAS = 20
 
 
@@ -66,7 +66,7 @@ class Ustawienia:
         "nexus-mail-mobile",
     )
     dym: bool = False
-    konto: str = field(default_factory=lambda: os.environ.get("NEXUS_MAIL_E2E_KONTO", KONTO_DOMYSLNE))
+    konto: str = field(default_factory=lambda: os.environ.get("DANACO_NEXUS_1_MAIL_E2E_ACCOUNT", KONTO_DOMYSLNE))
 
 
 def _cel(ustawienia: Ustawienia) -> str:
@@ -220,7 +220,7 @@ def uruchom(ustawienia: Ustawienia) -> list[Wynik]:
             )
             kod, _ = zadanie(adres, bez_przekierowan=True)
             if kod == 400:
-                raise RuntimeError("Home odrzuca klienta (brak wpisu w NEXUS_HOME_OIDC_ADRESY_KLIENTOW)")
+                raise RuntimeError("Home odrzuca klienta (brak wpisu w DANACO_NEXUS_1_HOME_OIDC_ADDRESSES_CLIENTS)")
             return f"HTTP {kod}"
 
         _krok(wyniki, f"klient Home {klient}", rejestracja)

@@ -10,12 +10,12 @@
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Polecenia programu kont: ``nexus-accounts-cli konto|schemat|przenies-dane``.
 
-Baza programu kont: ``NEXUS_ACCOUNTS_DATABASE_URL`` (``nexus_accounts.config``).
+Baza programu kont: ``DANACO_NEXUS_1_ACCOUNTS_DATABASE_URL`` (``nexus_accounts.config``).
 ``konto pokaz|blokuj|odblokuj|mfa-wylacz`` — czynności administratora na koncie klienta (``admin``);
 plan ręczny nadaje ``nexus-home-cli konto plan`` (Nexus Home).
 ``schemat --stan`` porównuje rewizję bazy z kodem bez zmian,
 ``--migruj`` doprowadza bazę do rewizji kodu (hak wydania), ``--sql`` wypisuje instrukcje bez łączenia.
-``przenies-dane`` kopiuje raz tabele kont z bazy Nexus Home (``NEXUS_ACCOUNTS_HOME_DATABASE_URL``).
+``przenies-dane`` kopiuje raz tabele kont z bazy Nexus Home (``DANACO_NEXUS_1_ACCOUNTS_HOME_DATABASE_URL``).
 Kody wyjścia: 0 powodzenie, 1 odmowa czynności albo nieaktualny schemat, 2 błąd użycia.
 """
 
@@ -118,7 +118,10 @@ def _main(argv: list[str] | None) -> int:
         return 0 if zgodna else 1
     if argumenty.command == "przenies-dane":
         if not get_accounts_settings().home_database_url:
-            print("Brak NEXUS_ACCOUNTS_HOME_DATABASE_URL (baza Nexus Home, źródło danych).", file=sys.stderr)
+            print(
+                "Brak DANACO_NEXUS_1_ACCOUNTS_HOME_DATABASE_URL (baza Nexus Home, źródło danych).",
+                file=sys.stderr,
+            )
             return 2
         try:
             print(asyncio.run(_przenies_dane()))

@@ -83,7 +83,7 @@ _WZOR_GENERATYWNYCH = re.compile(
     + "|".join(re.escape(nazwa) for nazwa in GENERATYWNE_CALE_NAZWY)
     + r")(?![\w.-])|(?:/srodowiska/|python \()(?:"
     + "|".join(re.escape(nazwa) for nazwa in SRODOWISKA_GENERATYWNE)
-    + r")|" + re.escape(str(host_dir("NEXUS_PROGRAMS_DIR"))) + r"/(?:"
+    + r")|" + re.escape(str(host_dir("DANACO_NEXUS_1_PROGRAMS_DIR"))) + r"/(?:"
     + "|".join(re.escape(katalog) for katalog in KATALOGI_GENERATYWNE)
     + r")"
 )

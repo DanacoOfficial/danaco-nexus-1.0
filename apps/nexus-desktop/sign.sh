@@ -13,32 +13,32 @@
 #
 #   desktop/podpisz.sh <plik.exe>...
 #
-# Certyfikat: NEXUS_PODPIS_PFX — plik PKCS#12 z kluczem i łańcuchem; hasło w pliku
-# NEXUS_PODPIS_HASLO_PLIK (prawa 600, poza repozytorium — runbook sekretów). Hasło nie trafia
+# Certyfikat: DANACO_NEXUS_1_SIGNATURE_PFX — plik PKCS#12 z kluczem i łańcuchem; hasło w pliku
+# DANACO_NEXUS_1_SIGNATURE_PASSWORD_FILE (prawa 600, poza repozytorium — runbook sekretów). Hasło nie trafia
 # do argumentów procesów (osslsigncode -readpass). Którego certyfikatu (OV czy EV) i skąd — decyzja właściciela.
-# Znacznik czasu RFC 3161: NEXUS_PODPIS_TSA (domyślnie http://timestamp.digicert.com; wystawca
+# Znacznik czasu RFC 3161: DANACO_NEXUS_1_SIGNATURE_TSA (domyślnie http://timestamp.digicert.com; wystawca
 # certyfikatu podaje własny) — bez niego podpis wygasa razem z certyfikatem. Pusty = bez znacznika
 # (tylko próby na certyfikacie testowym).
 #
-# Po podpisie każdy plik przechodzi `osslsigncode verify` (łańcuch z NEXUS_PODPIS_CA, domyślnie
+# Po podpisie każdy plik przechodzi `osslsigncode verify` (łańcuch z DANACO_NEXUS_1_SIGNATURE_CA, domyślnie
 # systemowy magazyn CA) i kontrolę, że katalog zabezpieczeń nagłówka PE nie jest pusty.
 # Kod ≠ 0 przy braku certyfikatu, złych prawach pliku hasła albo nieudanym podpisie czy weryfikacji.
 set -euo pipefail
 
-PFX="${NEXUS_PODPIS_PFX:-}"
-HASLO="${NEXUS_PODPIS_HASLO_PLIK:-}"
-TSA="${NEXUS_PODPIS_TSA-http://timestamp.digicert.com}"
-CA="${NEXUS_PODPIS_CA:-/etc/ssl/certs/ca-certificates.crt}"
-NAZWA="${NEXUS_PODPIS_NAZWA:-Nexus Desktop}"
-ADRES="${NEXUS_PODPIS_ADRES:-https://danaco-nexus.pl}"
+PFX="${DANACO_NEXUS_1_SIGNATURE_PFX:-}"
+HASLO="${DANACO_NEXUS_1_SIGNATURE_PASSWORD_FILE:-}"
+TSA="${DANACO_NEXUS_1_SIGNATURE_TSA-http://timestamp.digicert.com}"
+CA="${DANACO_NEXUS_1_SIGNATURE_CA:-/etc/ssl/certs/ca-certificates.crt}"
+NAZWA="${DANACO_NEXUS_1_SIGNATURE_NAME:-Nexus Desktop}"
+ADRES="${DANACO_NEXUS_1_SIGNATURE_ADDRESS:-https://danaco-nexus.pl}"
 
 [ $# -gt 0 ] || { echo "Podaj pliki do podpisu." >&2; exit 2; }
 if [ -z "$PFX" ] || [ ! -f "$PFX" ]; then
-  echo "Brak certyfikatu podpisu (NEXUS_PODPIS_PFX) — podpis wymaga certyfikatu." >&2
+  echo "Brak certyfikatu podpisu (DANACO_NEXUS_1_SIGNATURE_PFX) — podpis wymaga certyfikatu." >&2
   exit 1
 fi
 if [ -z "$HASLO" ] || [ ! -f "$HASLO" ]; then
-  echo "Brak pliku z hasłem certyfikatu (NEXUS_PODPIS_HASLO_PLIK)." >&2
+  echo "Brak pliku z hasłem certyfikatu (DANACO_NEXUS_1_SIGNATURE_PASSWORD_FILE)." >&2
   exit 1
 fi
 if [ "$(stat -c '%a' "$HASLO")" != 600 ]; then

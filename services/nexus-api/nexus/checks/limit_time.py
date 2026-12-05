@@ -10,7 +10,7 @@
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Kontrola „limit czasu zadania”: wartość w konfiguracji etapu zgodna z decyzją zapisaną w repozytorium.
 
-Limit przebiegu agenta (``NEXUS_RUN_TIMEOUT_MINUTES``) ma w kodzie wartość domyślną — dobę — a na
+Limit przebiegu agenta (``DANACO_NEXUS_1_RUN_TIMEOUT_MINUTES``) ma w kodzie wartość domyślną — dobę — a na
 serwerze bywa ustawiony w ``nexus.env`` inaczej. Sama różnica nie jest błędem, ale bez zapisu decyzji
 nie wiadomo, czy to wybór, czy pozostałość; a od limitu zależą obietnice planów (zadania trwające
 dobę) i krótsze limity kont bez opłaconego planu. Decyzję zapisuje się w pliku wartości serwera

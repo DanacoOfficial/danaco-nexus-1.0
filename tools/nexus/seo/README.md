@@ -40,24 +40,24 @@ Prerender powstaje w dwóch miejscach:
    inaczej niż adresów mapy albo są błędy. Zaraz po nim krok `język witryny (LanguageTool)`
    sprawdza teksty z `frontend/dist/prerender` (`languagetool_sites.py`, usługa
    `danaco-nexus-languagetool` na 127.0.0.1:8010): błędy przerywają, niedostępna usługa to
-   ostrzeżenie na ekranie (`NEXUS_WYDANIE_LANGUAGETOOL=wymagany` zmienia je w przerwanie).
-   `NEXUS_WYDANIE_PRERENDER=0` pomija oba kroki.
+   ostrzeżenie na ekranie (`DANACO_NEXUS_1_RELEASE_LANGUAGETOOL=wymagany` zmienia je w przerwanie).
+   `DANACO_NEXUS_1_RELEASE_PRERENDER=0` pomija oba kroki.
    Wynik kroku zapisuje plik `WYDANIE-JEZYK` wersji (`wynik=sprawdzony`, `niedostepny` albo
    `pominiety`). Przy wydaniu produkcyjnym `promote.sh` odmawia wersji bez
    `WYDANIE-JEZYK: wynik=sprawdzony`, czyli zbudowanej przy niedostępnej usłudze, z
-   `NEXUS_WYDANIE_PRERENDER=0`, z `--bez-kontroli` albo sprzed zapisu wyniku; na staging tylko
-   ostrzega. Obejście na wyraźne polecenie właściciela: `NEXUS_WYPCHNIJ_BEZ_JEZYKA=1` (zapis w
+   `DANACO_NEXUS_1_RELEASE_PRERENDER=0`, z `--bez-kontroli` albo sprzed zapisu wyniku; na staging tylko
+   ostrzega. Obejście na wyraźne polecenie właściciela: `DANACO_NEXUS_1_PUSH_WITHOUT_LANGUAGE=1` (zapis w
    dzienniku promocji). Szczegóły: `tools/nexus/release-checks/README.md`, „Prerender i język witryny”.
 2. **Publikacja materiału** (`backend/nexus/portal/prerender.py`): publikacja i zapis opublikowanej
    pozycji w panelu redaktora uruchamiają w tle prerender tego adresu, a
    `nexus-cli materialy-portalu … --opublikuj` odświeża całą mapę witryny. Wynik trafia do
-   `<NEXUS_DATA_DIR>/prerender` (katalog wydania jest tylko do odczytu, a usługa ma zapis w danych);
+   `<DANACO_NEXUS_1_DATA_DIR>/prerender` (katalog wydania jest tylko do odczytu, a usługa ma zapis w danych);
    serwer czyta go przed `<static>/prerender`, ale tylko gdy powstał z powłoki bieżącego wydania
    (plik `.odcisk-powloki`) – pliki odwołują się do skryptów z odciskiem w nazwie. Wydanie niesie
    środowisko skryptu w `zrodla/frontend` (`dist-ssr` i pakiety z `package-prerender.mjs`);
-   Node bierze z `NEXUS_NODE`, `PATH` albo `$NEXUS_PROGRAMS_DIR/code/node`. Brak któregoś elementu albo
+   Node bierze z `DANACO_NEXUS_1_NODE`, `PATH` albo `$DANACO_NEXUS_1_PROGRAMS_DIR/code/node`. Brak któregoś elementu albo
    błąd skryptu to ostrzeżenie w dzienniku (`<logi>/prerender.log`), nie błąd publikacji. Adres
-   instancji, z której skrypt czyta dane: `NEXUS_PRERENDER_BAZA` (domyślnie `http://127.0.0.1:8930`;
+   instancji, z której skrypt czyta dane: `DANACO_NEXUS_1_PRERENDER_DATABASE` (domyślnie `http://127.0.0.1:8930`;
    dla stagingu `http://127.0.0.1:8950`); `--bez-prerenderu` pomija odświeżenie.
 
 ### Kolejność po wydaniu treści
@@ -79,7 +79,7 @@ GET (bez JavaScriptu, ciasteczek i przekierowań) i sprawdza: kod 200, jeden `<h
 100 słów treści, co najmniej 10 odnośników, JSON-LD strony oraz dokładnie jeden `<title>`, adres
 kanoniczny i węzeł `Organization`. Wypisuje tabelę i wynik `N/M`; kod wyjścia 0 – wszystkie
 przechodzą, 1 – któryś nie, 2 – mapa witryny niedostępna. Staging: `--basic-auth-plik
-$NEXUS_SECRETS_DIR/caddy/admin-staging-basic-auth` (plik `login:hasło`, skrypt niczego z niego nie wypisuje).
+$DANACO_NEXUS_1_SECRETS_DIR/caddy/admin-staging-basic-auth` (plik `login:hasło`, skrypt niczego z niego nie wypisuje).
 Wysyła wyłącznie GET, więc może czytać production. `render_check.py` to osobna kontrola
 z przeglądarką (JavaScript, robots) – `raw.py` jej nie zastępuje.
 
@@ -159,7 +159,7 @@ obecność kwot i odpowiedź FAQ o cenie. Do czasu Search Console to jedyny spos
 czy artykuły nie renderują się jako „nie znaleziono” z „noindex”.
 
 ```bash
-PLAYWRIGHT_BROWSERS_PATH=$NEXUS_PROGRAMS_DIR/web/playwright TMPDIR=/tmp $NEXUS_PROGRAMS_DIR/bin/python-przegladarka tools/nexus/seo/render_check.py https://nexus.danaco-nexus.pl
+PLAYWRIGHT_BROWSERS_PATH=$DANACO_NEXUS_1_PROGRAMS_DIR/web/playwright TMPDIR=/tmp $DANACO_NEXUS_1_PROGRAMS_DIR/bin/python-przegladarka tools/nexus/seo/render_check.py https://nexus.danaco-nexus.pl
 ```
 
 ## Google Search Console i Bing Webmaster Tools

@@ -24,15 +24,15 @@ Administrator serwera i zespół Nexusa przy wydaniu na staging.
 
 ## Zasada działania
 
-1. Ustawienie `NEXUS_NARZEDZIA_IZOLACJA` ma domyślnie wartość `wlaczona`. Każdy program zewnętrzny uruchamiany przez
+1. Ustawienie `DANACO_NEXUS_1_TOOLS_ISOLATION` ma domyślnie wartość `wlaczona`. Każdy program zewnętrzny uruchamiany przez
    `ToolContext.run_command` (`backend/nexus/tools/base.py`) idzie przez `prlimit` (limity zasobów) i przez `bwrap`.
 2. W piaskownicy program widzi łańcuch narzędzi i `/usr` tylko do odczytu, katalog roboczy przebiegu do zapisu oraz
-   istniejące pliki i katalogi z argumentów tylko do odczytu; sieci hosta nie widzi, dopóki `NEXUS_NARZEDZIA_SIEC`
+   istniejące pliki i katalogi z argumentów tylko do odczytu; sieci hosta nie widzi, dopóki `DANACO_NEXUS_1_TOOLS_NETWORK`
    nie ma wartości `1`.
 3. Gdy `bwrap` nie działa (brak programu albo brak przestrzeni nazw użytkownika), narzędzie nie uruchamia programu
    i kończy się błędem: „Narzędzie nie zostało uruchomione: izolacja programów jest włączona, a piaskownica (bwrap)
    nie działa na tym serwerze”. Izolacja nie wyłącza się po cichu.
-4. Wyłączenie izolacji jest świadomą zmianą ustawienia (`NEXUS_NARZEDZIA_IZOLACJA=wylaczona`), a nie skutkiem awarii;
+4. Wyłączenie izolacji jest świadomą zmianą ustawienia (`DANACO_NEXUS_1_TOOLS_ISOLATION=wylaczona`), a nie skutkiem awarii;
    kontrola `izolacja narzędzi` pokazuje ją wtedy jako ostrzeżenie.
 
 ## Kontrola w diagnostyce
@@ -63,10 +63,10 @@ katalogu profilu, sieci).
 | powiększanie (`tools/images.py`) | Real-ESRGAN | powiększenie zdjęcia; modele widoczne w piaskownicy |
 | usuwanie tła (`tools/images.py`) | `rembg` | wycięcie obiektu; model widoczny w piaskownicy |
 | transkrypcja (`tools/speech.py`) | środowisko `faster-whisper` | transkrypcja nagrania; katalog modelu widoczny w piaskownicy |
-| tłumaczenie dokumentów (`tools/translator.py`, `creative/translation.py`) | Claude Code CLI przez miejsce funkcji | silnik potrzebuje sieci i katalogu profilu; przy `NEXUS_NARZEDZIA_SIEC=0` tłumaczenie może nie działać |
+| tłumaczenie dokumentów (`tools/translator.py`, `creative/translation.py`) | Claude Code CLI przez miejsce funkcji | silnik potrzebuje sieci i katalogu profilu; przy `DANACO_NEXUS_1_TOOLS_NETWORK=0` tłumaczenie może nie działać |
 | programy serwera (`tools/programs.py`, `run_program`) | programy z katalogu programów serwera | wywołanie ma własną piaskownicę i nie jest owijane drugi raz; potwierdzić, że wynik jest taki jak przed zmianą domyślnej wartości |
 
-Wynik z 15.11.2026 (staging, wydanie `nr-27`, `NEXUS_NARZEDZIA_IZOLACJA=wlaczona`, sieć narzędzi wyłączona): proces
+Wynik z 15.11.2026 (staging, wydanie `nr-27`, `DANACO_NEXUS_1_TOOLS_ISOLATION=wlaczona`, sieć narzędzi wyłączona): proces
 przejściowy `systemd-run` na koncie `danaco-nexus-agent` z plikami środowiska stagingu wywołał `ToolContext.run_command`
 w katalogu roboczym przebiegu; kontrola `izolacja narzędzi` w `nexus-cli doctor` — „programy narzędzi działają
 w piaskownicy bwrap (/usr/bin/bwrap)”.

@@ -188,7 +188,7 @@ def test_gniazdo_odrzuca_metody_spoza_wykazu(przegladarka: Przegladarka) -> None
 def test_przejecie_wstrzymuje_agenta_a_oddanie_go_wznawia(
     przegladarka: Przegladarka, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("NEXUS_CZEKANIE_NA_ODDANIE_MS", "10000")
+    monkeypatch.setenv("DANACO_NEXUS_1_WAIT_FOR_RETURN_MS", "10000")
     przegladarka.polecenie({"akcja": "otworz", "adres": "about:blank"})
     klient = KlientGniazda(gniazdo_konta(przegladarka.wlasciciel))
     try:
@@ -214,7 +214,7 @@ def test_przejecie_wstrzymuje_agenta_a_oddanie_go_wznawia(
 def test_agent_dostaje_informacje_gdy_sterowanie_nie_wraca(
     przegladarka: Przegladarka, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("NEXUS_CZEKANIE_NA_ODDANIE_MS", "300")
+    monkeypatch.setenv("DANACO_NEXUS_1_WAIT_FOR_RETURN_MS", "300")
     przegladarka.polecenie({"akcja": "otworz", "adres": "about:blank"})
     klient = KlientGniazda(gniazdo_konta(przegladarka.wlasciciel))
     try:
@@ -241,8 +241,8 @@ def test_rozlaczenie_podgladu_oddaje_sterowanie_agentowi(przegladarka: Przeglada
 def test_bezczynnosc_zamyka_sesje_a_agent_dostaje_wyjasnienie(
     przegladarka: Przegladarka, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("NEXUS_BEZCZYNNOSC_MS", "500")
-    monkeypatch.setenv("NEXUS_BEZCZYNNOSC_KROK_MS", "100")
+    monkeypatch.setenv("DANACO_NEXUS_1_IDLE_MS", "500")
+    monkeypatch.setenv("DANACO_NEXUS_1_IDLE_STEP_MS", "100")
     przegladarka.polecenie({"akcja": "otworz", "adres": "about:blank"})
     gniazdo = gniazdo_konta(przegladarka.wlasciciel)
     koniec = time.monotonic() + 30

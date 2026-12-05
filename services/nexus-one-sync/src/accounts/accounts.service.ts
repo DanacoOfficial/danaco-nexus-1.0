@@ -58,7 +58,7 @@ export class AccountsService {
       email: input.email,
       displayName: input.displayName,
       locale: input.locale,
-      homeRegion: this.config.NEXUS_REGION,
+      homeRegion: this.config.DANACO_NEXUS_1_REGION,
       emailVerifiedAt: now,
     });
     await this.audit.record('account_registered', id, meta, { method });

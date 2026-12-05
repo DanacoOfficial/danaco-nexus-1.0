@@ -98,7 +98,7 @@ Najważniejsze zależności po stronie Nexusa:
 |---|---|
 | Ciasteczka Nexusa: sesji (`nexus_session`) i początku logowania w Home (`nexus_logowanie_home`, 10 minut, ścieżka `/api/auth/home`) | `backend/nexus/api/auth.py` (`COOKIE_NAME`, `CIASTECZKO_LOGOWANIA`, `SCIEZKA_LOGOWANIA`), `backend/nexus/home/login.py` (`CZAS_LOGOWANIA`) |
 | Flagi `HttpOnly`, `SameSite=Lax`; `Secure` z ustawienia | wywołania `set_cookie` w `api/auth.py`; `settings.cookie_secure` w `backend/nexus/config.py` |
-| Zasięg `nexus_session` obejmuje poddomeny | `domain=settings.cookie_domain or None` — `backend/nexus/api/auth.py` (`_ciasteczko_sesji`), `NEXUS_COOKIE_DOMAIN` |
+| Zasięg `nexus_session` obejmuje poddomeny | `domain=settings.cookie_domain or None` — `backend/nexus/api/auth.py` (`_ciasteczko_sesji`), `DANACO_NEXUS_1_COOKIE_DOMAIN` |
 | Sesja aplikacji: 30 dni | `backend/nexus/config.py` (`session_days`) |
 | Nexus nie przechowuje haseł kont; loguje przez OIDC | `backend/nexus/home/login.py` |
 | Hasło podłączonej skrzynki i hasło do chmury przechowywane czytelnie, bo serwer loguje się nimi w imieniu użytkownika | `backend/nexus/mail.py` (`config_path`, `save_accounts`), `settings.chmura_token_file` |
@@ -135,7 +135,7 @@ która dotyka ich treści, wymaga zmiany tam; Nexus nie ma własnej kopii tych t
 | Nowy dostawca zewnętrzny (analityka, wysyłka, magazyn) | rejestr czynności, [DPA.md](dpa.md); polityka w Nexus Home |
 | Zmiana zakresu danych przekazywanych do Claude | rejestr czynności; polityka w Nexus Home |
 | Dodanie albo usunięcie klucza Google Cloud dla mowy (`voice_google_key_file`) | rejestr czynności, mapa danych |
-| Zmiana `NEXUS_CHMURA_URL` na adres poza serwerem Danaco | rejestr czynności, mapa danych |
+| Zmiana `DANACO_NEXUS_1_CLOUD_URL` na adres poza serwerem Danaco | rejestr czynności, mapa danych |
 
 ## 5. Sprawy otwarte
 

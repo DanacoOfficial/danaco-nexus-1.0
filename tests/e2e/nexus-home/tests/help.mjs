@@ -14,7 +14,7 @@ import { test as bazowy, expect } from "@playwright/test";
 
 export const HASLO = "haslo-testowe-2026-abc";
 export const NAGLOWEK = { "X-Nexus-Request": "1" };
-// Ten sam adres co w NEXUS_HOME_POWROT_DOZWOLONE z playwright.config.mjs; pod nim nic nie działa,
+// Ten sam adres co w DANACO_NEXUS_1_HOME_RETURN_ALLOWED z playwright.config.mjs; pod nim nic nie działa,
 // więc testy podstawiają odpowiedź aplikacji przez page.route.
 export const ADRES_APLIKACJI = `http://localhost:${process.env.E2E_PORT_APLIKACJI || "19102"}`;
 

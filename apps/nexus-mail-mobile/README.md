@@ -16,7 +16,7 @@ Aplikacja Nexus Mail na telefony (Android, iOS): poczta, kalendarz, zadania, kon
 
 Expo (React Native, expo-router). Aplikacja jest publicznym klientem OIDC Nexus Home `nexus-mail-mobile`: logowanie
 kontem Nexus przez przeglądarkę systemową z PKCE i przekierowaniem na schemat `pl.danaco-core.nexus-mail`
-(RFC 8252; adres musi być wpisany w `NEXUS_HOME_OIDC_ADRESY_KLIENTOW` etapu Home), tokeny Home w magazynie
+(RFC 8252; adres musi być wpisany w `DANACO_NEXUS_1_HOME_OIDC_ADDRESSES_CLIENTS` etapu Home), tokeny Home w magazynie
 systemu (Keychain / Android Keystore przez `expo-secure-store`), wylogowanie unieważnia token odświeżania
 w Home. Poczta przez JMAP (`@nexus-mail/jmap-client`) z tokenem serwera poczty, który aplikacja wymienia
 za token Home w płaszczyźnie sterowania (`POST /v1/me/mail-token`, ADR-0031) i trzyma tylko w pamięci. Katalogi
@@ -119,8 +119,8 @@ tłumaczone przez `describeError` na zwykły język z akcją (ponów, zaloguj si
 | `EXPO_PUBLIC_NEXUS_ISSUER`         | `https://danaco-nexus.pl` (Nexus Home)                                     |
 | `EXPO_PUBLIC_NEXUS_MAIL_TOKEN_URL` | `${EXPO_PUBLIC_NEXUS_URL}/v1/me/mail-token`                                |
 | `EXPO_PUBLIC_NEXUS_ASSISTANT_URL`  | adres usługi `assistant`                                                   |
-| `NEXUS_MAIL_VERSION_CODE`          | numer wersji Androida przy `prebuild` (fastlane ustawia z liczby commitów) |
-| `NEXUS_MAIL_APPLE_TEAM_ID`         | zespół Apple projektu iOS                                                  |
+| `DANACO_NEXUS_1_MAIL_VERSION_CODE`          | numer wersji Androida przy `prebuild` (fastlane ustawia z liczby commitów) |
+| `DANACO_NEXUS_1_MAIL_APPLE_TEAM_ID`         | zespół Apple projektu iOS                                                  |
 
 Poza HTTPS dopuszczony jest tylko loopback stosu deweloperskiego (`127.0.0.1`, w emulatorze `10.0.2.2`).
 
@@ -136,12 +136,12 @@ Ekran logowania pokazuje logo poziome 48 px (`assets/brand/logo-horizontal-*`).
 ## Polecenia
 
 Na serwerze produkcyjnym najpierw `. env.sh` z katalogu obszaru roboczego: wspólne Android SDK serwera
-`$NEXUS_PROGRAMS_DIR/code/android/sdk` (tylko do odczytu; NDK 28.2.13676358 przypięty zmienną
+`$DANACO_NEXUS_1_PROGRAMS_DIR/code/android/sdk` (tylko do odczytu; NDK 28.2.13676358 przypięty zmienną
 `ORG_GRADLE_PROJECT_ndkVersion`, CMake 3.22.1), JDK 21, Gradle w pamięci konta. Brakującego składnika
 Gradle nie doinstaluje (`The SDK directory is not writable`) — instaluje go administrator. Expo zapisuje
 stan w `~/.expo`, a dom jest zamknięty do zapisu, więc polecenia `expo` uruchamiaj z
-`HOME=$NEXUS_HOST_CACHE_DIR/accounts/$USER`. Gradle potrzebuje wspólnych zależności z
-`GRADLE_RO_DEP_CACHE=$NEXUS_HOST_CACHE_DIR/packages/gradle/caches` i własnego `GRADLE_USER_HOME` (zapisywalny
+`HOME=$DANACO_NEXUS_1_HOST_CACHE_DIR/accounts/$USER`. Gradle potrzebuje wspólnych zależności z
+`GRADLE_RO_DEP_CACHE=$DANACO_NEXUS_1_HOST_CACHE_DIR/packages/gradle/caches` i własnego `GRADLE_USER_HOME` (zapisywalny
 katalog w pamięci konta). Z ustawieniami domyślnymi konta budowa admina kończyła się błędem
 `Unresolved reference 'KtfmtCheckTask'` we wtyczce Gradle React Native; z czystym `GRADLE_USER_HOME` i tą pamięcią
 zależności AAB i APK zbudowały się.
@@ -155,8 +155,8 @@ pnpm run build:apk          # android/app/build/outputs/apk/release/app-release.
 ```
 
 Bez zmiennych podpisu `release` podpisuje klucz debug (budowa lokalna działa); sklepy przyjmują tylko pakiety podpisane
-kluczem wysyłki, który buduje maszyna z sekretami: `NEXUS_MAIL_UPLOAD_STORE_FILE`, `NEXUS_MAIL_UPLOAD_STORE_PASSWORD`,
-`NEXUS_MAIL_UPLOAD_KEY_ALIAS`, `NEXUS_MAIL_UPLOAD_KEY_PASSWORD` (właściwości Gradle czytane przez
+kluczem wysyłki, który buduje maszyna z sekretami: `DANACO_NEXUS_1_MAIL_UPLOAD_STORE_FILE`, `DANACO_NEXUS_1_MAIL_UPLOAD_STORE_PASSWORD`,
+`DANACO_NEXUS_1_MAIL_UPLOAD_KEY_ALIAS`, `DANACO_NEXUS_1_MAIL_UPLOAD_KEY_PASSWORD` (właściwości Gradle czytane przez
 `plugins/android-release-signing.js`; wzór w `fastlane/.env.example`).
 
 ## Wydanie

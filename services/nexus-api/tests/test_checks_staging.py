@@ -23,12 +23,12 @@ PRZEDSIONEK = f"{APLIKACJA}/przedsionek"
 
 #: Zmienne przedsionka po oddzieleniu od produkcji: produkcja tylko w gniazdach dane/run.
 POPRAWNE = {
-    "NEXUS_DATABASE_URL": f"postgresql+asyncpg://danaco-nexus@/nexus_przedsionek?host={PRODUKCJA}/dane/run&port=5433",
-    "NEXUS_REDIS_URL": f"unix://{PRODUKCJA}/dane/run/valkey.sock?db=2",
-    "NEXUS_DATA_DIR": f"{PRZEDSIONEK}/dane",
+    "DANACO_NEXUS_1_DATABASE_URL": f"postgresql+asyncpg://danaco-nexus@/nexus_przedsionek?host={PRODUKCJA}/dane/run&port=5433",
+    "DANACO_NEXUS_1_REDIS_URL": f"unix://{PRODUKCJA}/dane/run/valkey.sock?db=2",
+    "DANACO_NEXUS_1_DATA_DIR": f"{PRZEDSIONEK}/dane",
     "TMPDIR": f"{PRZEDSIONEK}/dane/tmp",
     "XDG_CACHE_HOME": f"{PRZEDSIONEK}/dane/cache",
-    "NEXUS_STATIC_DIR": f"{PRZEDSIONEK}/wersja/frontend/dist",
+    "DANACO_NEXUS_1_STATIC_DIR": f"{PRZEDSIONEK}/wersja/frontend/dist",
     "PATH": "/opt/test-programs/bin:/usr/bin:/bin",
 }
 
@@ -48,26 +48,26 @@ def test_przedsionek_z_katalogami_produkcji_nie_przechodzi() -> None:
         **POPRAWNE,
         "TMPDIR": f"{PRODUKCJA}/dane/tmp",
         "XDG_CACHE_HOME": f"{PRODUKCJA}/dane/cache",
-        "NEXUS_CHMURA_TOKEN_FILE": f"{PRODUKCJA}/konfiguracja/chmura-token",
+        "DANACO_NEXUS_1_CLOUD_TOKEN_FILE": f"{PRODUKCJA}/konfiguracja/chmura-token",
     }
     wynik = stage_isolation.sprawdz(_ustawienia("przedsionek"), srodowisko)
     assert not wynik.ok
-    assert "NEXUS_CHMURA_TOKEN_FILE, TMPDIR, XDG_CACHE_HOME" in wynik.detail
+    assert "DANACO_NEXUS_1_CLOUD_TOKEN_FILE, TMPDIR, XDG_CACHE_HOME" in wynik.detail
 
 
 def test_gniazdo_dozwolone_tylko_w_katalogu_run() -> None:
     """Baza przedsionka nie może wskazywać katalogu danych produkcji poza gniazdami."""
-    srodowisko = {**POPRAWNE, "NEXUS_DATABASE_URL": f"sqlite+aiosqlite:///{PRODUKCJA}/dane/nexus.db"}
+    srodowisko = {**POPRAWNE, "DANACO_NEXUS_1_DATABASE_URL": f"sqlite+aiosqlite:///{PRODUKCJA}/dane/nexus.db"}
     wynik = stage_isolation.sprawdz(_ustawienia("przedsionek"), srodowisko)
-    assert not wynik.ok and "NEXUS_DATABASE_URL" in wynik.detail
+    assert not wynik.ok and "DANACO_NEXUS_1_DATABASE_URL" in wynik.detail
 
 
 def test_produkcja_nie_wskazuje_przedsionka() -> None:
-    srodowisko = {"NEXUS_DATA_DIR": f"{PRODUKCJA}/dane", "TMPDIR": f"{PRODUKCJA}/dane/tmp"}
+    srodowisko = {"DANACO_NEXUS_1_DATA_DIR": f"{PRODUKCJA}/dane", "TMPDIR": f"{PRODUKCJA}/dane/tmp"}
     assert stage_isolation.sprawdz(_ustawienia("produkcja"), srodowisko).ok
-    zle = {**srodowisko, "NEXUS_CACHE_DIR": f"{PRZEDSIONEK}/dane/cache"}
+    zle = {**srodowisko, "DANACO_NEXUS_1_CACHE_DIR": f"{PRZEDSIONEK}/dane/cache"}
     wynik = stage_isolation.sprawdz(_ustawienia("produkcja"), zle)
-    assert not wynik.ok and "NEXUS_CACHE_DIR" in wynik.detail
+    assert not wynik.ok and "DANACO_NEXUS_1_CACHE_DIR" in wynik.detail
 
 
 def test_slady_wywolania_z_wersji_produkcji_to_nie_naruszenie() -> None:
@@ -88,7 +88,7 @@ def test_slady_wywolania_z_wersji_produkcji_to_nie_naruszenie() -> None:
 
 def test_podobna_nazwa_katalogu_to_nie_inny_etap() -> None:
     """``produkcja-archiwum`` to nie ``produkcja``: dopasowanie kończy się na granicy katalogu."""
-    srodowisko = {**POPRAWNE, "NEXUS_ARCHIWUM": f"{APLIKACJA}/produkcja-archiwum/x"}
+    srodowisko = {**POPRAWNE, "DANACO_NEXUS_1_ARCHIVE": f"{APLIKACJA}/produkcja-archiwum/x"}
     assert stage_isolation.sprawdz(_ustawienia("przedsionek"), srodowisko).ok
 
 

@@ -35,7 +35,7 @@ info:
     | `nexus-mail-desktop` | Nexus Mail na komputer (osobny klient publiczny, nie `nexus-mail-web`) | z konfiguracji etapu | z konfiguracji etapu |
     | `nexus-mail-mobile` | Nexus Mail na telefon (schemat własny aplikacji, RFC 8252) | z konfiguracji etapu | z konfiguracji etapu |
 
-    Adresy klientów Nexus Mail podaje konfiguracja etapu Home (`NEXUS_HOME_OIDC_ADRESY_KLIENTOW`,
+    Adresy klientów Nexus Mail podaje konfiguracja etapu Home (`DANACO_NEXUS_1_HOME_OIDC_ADDRESSES_CLIENTS`,
     JSON `{"nexus-mail-web": {"powrot": [...], "wylogowanie": [...]}}`); porównanie jest dokładne.
     Klient Nexus Mail bez wpisu w konfiguracji nie może się logować (strona HTML 400).
 
@@ -116,7 +116,7 @@ info:
     ### Stan back-channel logout
     | Strona | Stan |
     |---|---|
-    | nadawca (Nexus Home) | jest w `nexus-home/` (moduł `wylogowanie_zaplecza`, kolejka w tej samej transakcji co unieważnienie, `typ=logout+jwt`): Home wysyła `logout_token` pod adres klienta z `NEXUS_HOME_OIDC_WYLOGOWANIE_ZAPLECZA` (słownik `client_id` → adres; klient bez wpisu nie dostaje zdarzeń) i ogłasza `backchannel_logout_supported` tylko, gdy ten słownik nie jest pusty |
+    | nadawca (Nexus Home) | jest w `nexus-home/` (moduł `wylogowanie_zaplecza`, kolejka w tej samej transakcji co unieważnienie, `typ=logout+jwt`): Home wysyła `logout_token` pod adres klienta z `DANACO_NEXUS_1_HOME_OIDC_LOGOUT_BACKEND` (słownik `client_id` → adres; klient bez wpisu nie dostaje zdarzeń) i ogłasza `backchannel_logout_supported` tylko, gdy ten słownik nie jest pusty |
     | odbiorca Nexus Mail | jest (ADR-0040): `POST /v1/auth/backchannel-logout` w płaszczyźnie sterowania, token `logout+jwt` sprawdzany JWKS-em Home, jednorazowość po `jti`; serwer Caddy kieruje tę trasę do płaszczyzny sterowania |
     | odbiorca Nexus One (konto/Account API, ADR-0063 Nexus One) | jest w `nexus-one/` (Sync): `POST /oauth2/backchannel-logout` (przez serwer Caddy: `/nexus-one2/konto/oauth2/backchannel-logout`), sprawdzenie podpisu, `iss`, `aud` (klienci `nexus-one-desktop` i `nexus-one-android`), `events`, braku `nonce` i jednorazowości po `jti`; `sid` kończy tokeny tej sesji, samo `sub` — wszystkie sesje konta; Sync odrzuca tokeny Home po tym zapisie (401 `token_revoked`) |
     | odbiorca Nexus | jest w `nexus/` (`backend/nexus/home/logout.py`): `POST /api/auth/home/wylogowanie-zaplecza` na hoście aplikacji (`app.`, pole formularza `logout_token`); serwer Caddy kieruje tę trasę do API i jej nie blokuje (blokada 404 dotyczy tylko `/api/wewnetrzne`) |
@@ -961,7 +961,7 @@ webhooks:
       description: |
         Home wywołuje ten adres aplikacji, gdy sesja konta kończy się poza aplikacją:
         zmiana hasła z wylogowaniem wszędzie, blokada konta, zmiana adresu e-mail, usunięcie konta, zakończenie sesji
-        w panelu, cofnięcie urządzenia. Adres klienta Home bierze z `NEXUS_HOME_OIDC_WYLOGOWANIE_ZAPLECZA` i ogłasza
+        w panelu, cofnięcie urządzenia. Adres klienta Home bierze z `DANACO_NEXUS_1_HOME_OIDC_LOGOUT_BACKEND` i ogłasza
         obsługę w metadanych (`backchannel_logout_supported`). Na jedno zdarzenie wychodzi osobny token do każdego
         klienta (`aud` to jego `client_id`). Aplikacja sprawdza podpis tokenu JWKS-em Home, `iss`, `aud`, `events`,
         brak `nonce` i unikalność `jti`; przy `sid` kończy tę sesję, przy samym `sub` wszystkie sesje konta, i
@@ -997,7 +997,7 @@ webhooks:
         Decyzje 35, 36 (kod Home). Home wywołuje wewnętrzny adres aplikacji z nagłówkiem `X-Nexus-Sekret`.
         `konto_usuniete`: aplikacja natychmiast usuwa wszystkie dane konta, także własny dziennik audytowy. `dane_ponad_plan_do_usuniecia`: konto zostało
         przeniesione na plan `free` po 30 dniach braku opłaty; aplikacja usuwa dane ponad `limity` tego planu, nie usuwa konta ani skrzynki.
-        Adres odbiorcy Home konfiguruje osobno dla każdej aplikacji (`NEXUS_HOME_NEXUS_URL`, `NEXUS_HOME_SYNC_URL`, `NEXUS_HOME_MAIL_URL`): Nexus przyjmuje
+        Adres odbiorcy Home konfiguruje osobno dla każdej aplikacji (`DANACO_NEXUS_1_HOME_NEXUS_URL`, `DANACO_NEXUS_1_HOME_SYNC_URL`, `DANACO_NEXUS_1_HOME_MAIL_URL`): Nexus przyjmuje
         `POST /api/wewnetrzne/zdarzenia-konta` na adresie wewnętrznym (serwer Caddy blokuje `/api/wewnetrzne/*` od zewnątrz), Sync i Mail `POST /wewnetrzne/zdarzenia-konta`.
         Home uznaje za dostarczenie odpowiedź 200, 202 albo 204. Zdarzenie `dane_ponad_plan_do_usuniecia` niesie `limity` planu
         bezpłatnego, w tym wymagane `przestrzen_mb` i `zadania_rownolegle`; odbiorcy, które z nich korzystają (Nexus, Sync), bez nich odpowiadają 422 (Nexus Mail limitów
@@ -1050,7 +1050,7 @@ components:
       type: apiKey
       in: header
       name: X-Nexus-Sekret
-      description: Sekret współdzielony Home i danej aplikacji (osobny na aplikację), w pliku o prawach 600 w `${NEXUS_SECRETS_DIR:?ustaw NEXUS_SECRETS_DIR}/…`.
+      description: Sekret współdzielony Home i danej aplikacji (osobny na aplikację), w pliku o prawach 600 w `${DANACO_NEXUS_1_SECRETS_DIR:?ustaw DANACO_NEXUS_1_SECRETS_DIR}/…`.
     sesjaPrzegladarki:
       type: apiKey
       in: cookie
@@ -1156,7 +1156,7 @@ components:
       description: |
         Klienci publiczni Home (tabela „Klienci i adresy powrotu”). `nexus-web` — witryna i aplikacja
         Nexusa na własnym hoście: adres powrotu `<adres Nexusa>/api/auth/home/powrot`, strona po
-        wylogowaniu `<adres Nexusa>/`; adres Nexusa etapu ustawia `NEXUS_HOME_ADRESY_APLIKACJI`.
+        wylogowaniu `<adres Nexusa>/`; adres Nexusa etapu ustawia `DANACO_NEXUS_1_HOME_ADDRESSES_APP`.
     Aplikacja:
       type: string
       enum: [nexus, nexus-one, nexus-mail]
@@ -1229,7 +1229,7 @@ components:
         backchannel_logout_supported:
           type: boolean
           description: |
-            `true`, gdy Home ma skonfigurowane adresy wylogowania zaplecza klientów (`NEXUS_HOME_OIDC_WYLOGOWANIE_ZAPLECZA`);
+            `true`, gdy Home ma skonfigurowane adresy wylogowania zaplecza klientów (`DANACO_NEXUS_1_HOME_OIDC_LOGOUT_BACKEND`);
             inaczej `false`.
         backchannel_logout_session_supported:
           type: boolean

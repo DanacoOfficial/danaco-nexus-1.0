@@ -23,9 +23,9 @@ Konto powstaje w Nexus Home razem z adresem `nazwa@nexus.mail.pl`, który jest j
 e-mail i kontem przeglądarki Nexus One. Rejestracja z aplikacji Nexus Mail to ta sama rejestracja w Home. Nexus:
 
 - nie ma trasy zakładania skrzynki (`POST /api/poczta/skrzynki` i `GET /api/poczta/skrzynki/sprawdz` zniknęły), usługi
-  zakładania, reguł nazw, wiadomości powitalnej ani ustawienia `NEXUS_SKRZYNKI_KONTA`;
+  zakładania, reguł nazw, wiadomości powitalnej ani ustawienia `DANACO_NEXUS_1_MAILBOXES_ACCOUNTS`;
 - odsyła do skrzynki konta: `GET /api/poczta/skrzynki` zwraca `skrzynka_konta` (`adres` konta Home,
-  `w_domenie_nexusa`, `panel_url` = `<NEXUS_HOME_URL>/konto`), a ustawienia modułu Poczta pokazują ten adres z przyciskiem
+  `w_domenie_nexusa`, `panel_url` = `<DANACO_NEXUS_1_HOME_URL>/konto`), a ustawienia modułu Poczta pokazują ten adres z przyciskiem
   „Kopiuj” i odnośnikiem do konta Home;
 - dalej obsługuje skrzynki założone wcześniej przez Nexusa (hasła aplikacji, eksport, usunięcie, wznowienie wstrzymanych dawniej
   i zdjęcie z nich limitów, uzgodnienie z serwerem poczty). Nowych takich skrzynek nie przybywa; ich przeniesienie do konta Home nie jest
@@ -37,7 +37,7 @@ nie woła.
 ## 2. Kontrakt zdarzeń
 
 `POST /api/wewnetrzne/zdarzenia-konta`, pętla zwrotna, nagłówek `X-Nexus-Sekret` z osobnym sekretem
-zdarzeń konta z pliku `NEXUS_HOME_ZDARZENIA_SEKRET_FILE` (ADR-0011 Home: sekret na aplikację, plik Home
+zdarzeń konta z pliku `DANACO_NEXUS_1_HOME_EVENTS_SECRET_FILE` (ADR-0011 Home: sekret na aplikację, plik Home
 `sekrety/zdarzenia-nexus`; inny niż `X-Nexus-Home-Sekret` punktów rodzin i organizacji, który tu nie wystarcza; serwer Caddy
 publiczna odpowiada 404 na `/api/wewnetrzne`). Treść (`ZdarzenieKonta`): `id` (UUID, ten sam przy każdej próbie),
 `zdarzenie`, `sub`, `czas`, a przy `dane_ponad_plan_do_usuniecia` także `plan_docelowy` i `limity` (`przestrzen_mb`,
@@ -116,7 +116,7 @@ Pola `limity` są wymagane: brak pola nie może oznaczać „plan bezpłatny”,
 Testy napisane, nie uruchomione (jedno uruchomienie na końcu prac). Wyzwalacz PostgreSQL nie ma testu na
 prawdziwej bazie — sprawdza go tylko treść rewizji; do wykonania na stagingu przed production: usunięcie konta
 testowego z wpisami audytu, próba `DELETE` bez zmiennej (musi się nie udać) i `UPDATE` (musi się nie udać).
-Nadawca zdarzeń w Home i plik sekretu `zdarzenia-nexus` po jego stronie to zakres zespołu Nexus Home; ten sam sekret trzeba położyć po stronie Nexusa w pliku z `NEXUS_HOME_ZDARZENIA_SEKRET_FILE` (prawa 600).
+Nadawca zdarzeń w Home i plik sekretu `zdarzenia-nexus` po jego stronie to zakres zespołu Nexus Home; ten sam sekret trzeba położyć po stronie Nexusa w pliku z `DANACO_NEXUS_1_HOME_EVENTS_SECRET_FILE` (prawa 600).
 
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->

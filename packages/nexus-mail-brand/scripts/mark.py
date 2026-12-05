@@ -24,10 +24,10 @@ DIRECTIONS = ROOT / "directions"
 SOURCE = (ROOT / "source" / "danaco-nexus-logo.svg").read_text(encoding="utf-8")
 
 SQUIRCLE = re.search(r'<path fill="url\(#ka\)" d="([^"]+)"', SOURCE).group(1)
-NEXUS_WORD = re.search(r'<path fill="#1D1B22" d="([^"]+)"', SOURCE).group(1)
+DANACO_NEXUS_1_WORD = re.search(r'<path fill="#1D1B22" d="([^"]+)"', SOURCE).group(1)
 MAIL_WORD = (ROOT / "source" / "mail-word-figtree-500.path").read_text(encoding="utf-8").strip()
 # The master places "nexus" after "danaco"; the shift puts it right after the mark.
-NEXUS_TRANSFORM = "translate(-140.89 -12) scale(0.07200)"
+DANACO_NEXUS_1_TRANSFORM = "translate(-140.89 -12) scale(0.07200)"
 MAIL_TRANSFORM = "translate(302.0 -19.2)"
 
 WORD_COLORS = {
@@ -202,7 +202,7 @@ def logo_parts(direction: dict, variant: str, uid: str = "nm") -> tuple[str, str
         theme = "dark" if variant == "dark" else "light"
         word, product = WORD_COLORS[theme]["word"], WORD_COLORS[theme]["product"]
     body += (
-        f'<g transform="{NEXUS_TRANSFORM}"><path fill="{word}" d="{NEXUS_WORD}"/></g>'
+        f'<g transform="{DANACO_NEXUS_1_TRANSFORM}"><path fill="{word}" d="{DANACO_NEXUS_1_WORD}"/></g>'
         f'<g transform="{MAIL_TRANSFORM}"><path fill="{product}" d="{MAIL_WORD}"/></g>'
     )
     return defs, body
@@ -239,7 +239,7 @@ def stacked_logo_svg(direction: dict, variant: str, uid: str = "nm") -> str:
     mark = f'<g transform="translate({(width - TILE) / 2} 0)">{body}</g>'
     # In the horizontal lockup the words span x = 106..432; shift them under the mark and centre them.
     words = (
-        f'<g transform="translate(-89 80)"><g transform="{NEXUS_TRANSFORM}"><path fill="{word}" d="{NEXUS_WORD}"/></g>'
+        f'<g transform="translate(-89 80)"><g transform="{DANACO_NEXUS_1_TRANSFORM}"><path fill="{word}" d="{DANACO_NEXUS_1_WORD}"/></g>'
         f'<g transform="{MAIL_TRANSFORM}"><path fill="{product}" d="{MAIL_WORD}"/></g></g>'
     )
     return document(width, 184, defs, mark + words, "Nexus Mail")

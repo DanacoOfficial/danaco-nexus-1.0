@@ -235,8 +235,9 @@ def test_wpisy_rejestru_wskazuja_istniejace_programy() -> None:
 
 
 @pytest.mark.skipif(
-    os.environ.get("NEXUS_PROBY_PROGRAMOW") != "1",
-    reason="próby ponad tysiąca programów sprawdzają stan serwera, nie kod wydania (NEXUS_PROBY_PROGRAMOW=1)",
+    os.environ.get("DANACO_NEXUS_1_ATTEMPTS_PROGRAMS") != "1",
+    reason="próby ponad tysiąca programów sprawdzają stan serwera, nie kod wydania "
+           "(DANACO_NEXUS_1_ATTEMPTS_PROGRAMS=1)",
 )
 def test_proby_programow_z_rejestru(tmp_path: Path) -> None:
     """Pole ``proba`` każdego programu przechodzi tak, jak agent uruchamia programy: bez ekranu.

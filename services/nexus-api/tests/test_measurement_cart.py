@@ -313,15 +313,16 @@ async def test_zbierz_liczy_kredyty_koszt_i_czas_tylko_czytajac(koszyk: ModuleTy
 def test_adres_bazy_z_konfiguracji_bez_innych_kluczy(
     koszyk: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.delenv("NEXUS_DATABASE_URL", raising=False)
-    monkeypatch.delenv("NEXUS_CLAUDE_MODEL", raising=False)
+    monkeypatch.delenv("DANACO_NEXUS_1_DATABASE_URL", raising=False)
+    monkeypatch.delenv("DANACO_NEXUS_1_CLAUDE_MODEL", raising=False)
     wspolny = tmp_path / "nexus.env"
     etap = tmp_path / "przedsionek.env"
     wspolny.write_text(
-        "NEXUS_DATABASE_URL=postgresql+asyncpg:///nexus\nNEXUS_SEKRET=nie-czytac\n", encoding="utf-8"
+        "DANACO_NEXUS_1_DATABASE_URL=postgresql+asyncpg:///nexus\nDANACO_NEXUS_1_SECRET=nie-czytac\n",
+        encoding="utf-8",
     )
     etap.write_text(
-        "NEXUS_DATABASE_URL='postgresql+asyncpg:///nexus_przedsionek'\nNEXUS_CLAUDE_MODEL=m1\n",
+        "DANACO_NEXUS_1_DATABASE_URL='postgresql+asyncpg:///nexus_przedsionek'\nDANACO_NEXUS_1_CLAUDE_MODEL=m1\n",
         encoding="utf-8",
     )
     konfiguracja = f"{wspolny}:{etap}"

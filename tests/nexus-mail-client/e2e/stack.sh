@@ -16,7 +16,7 @@
 # (serwer/scripts/dev-stack.sh up: Stalwart, DNS, Mailpit), whose OIDC directory validates the mail
 # tokens of the control plane.
 #
-#   NEXUS_HOME_KOD=<nexus-home checkout with .venv> tests/e2e/stack.sh up     build and start the services
+#   DANACO_NEXUS_1_HOME_CODE=<nexus-home checkout with .venv> tests/e2e/stack.sh up     build and start the services
 #     (.venv from `uv sync --extra test` in backend/: the Home data of the stack live in SQLite, aiosqlite)
 #   tests/e2e/stack.sh down                                                   stop them and drop the Home data
 #
@@ -30,7 +30,7 @@ SERVER=$WORKSPACE/serwer
 ASSISTANT=$WORKSPACE/asystent
 ADMIN=$WORKSPACE/administracja
 INFRASTRUCTURE=$WORKSPACE/infrastruktura
-RUN=${NEXUS_E2E_RUN:-$ROOT/.run/e2e}
+RUN=${DANACO_NEXUS_1_E2E_RUN:-$ROOT/.run/e2e}
 STACK_ENV=$SERVER/.run/stack.env
 # The project Valkey asks for a password (ADR-0092): E2E_VALKEY_URL wins, otherwise the URL is built from the password
 # file of the infrastructure (E2E_VALKEY_PASSWORD_FILE). The value is never printed.
@@ -114,7 +114,7 @@ psql_project() {
 stop_dev_issuer() {
   # `dev-stack.sh up` leaves a stand-in issuer on the port of the control plane (scripts/dev-issuer.mjs); the control
   # plane of this stack takes the port over, and the next `dev-stack.sh up` sees the port taken and starts none.
-  local file=${NEXUS_STACK_RUN:-$SERVER/.run}/pids/issuer.pid pid
+  local file=${DANACO_NEXUS_1_STACK_RUN:-$SERVER/.run}/pids/issuer.pid pid
   [[ -f $file ]] || return 0
   pid=$(cat "$file")
   kill -0 "$pid" 2>/dev/null || return 0
@@ -216,7 +216,7 @@ register_owner() {
 
 up() {
   [[ -f $STACK_ENV ]] || fail "server stack is not running: $SERVER/scripts/dev-stack.sh up"
-  HOME_KOD=${NEXUS_HOME_KOD:?NEXUS_HOME_KOD: the nexus-home checkout with the backend .venv}
+  HOME_KOD=${DANACO_NEXUS_1_HOME_CODE:?DANACO_NEXUS_1_HOME_CODE: the nexus-home checkout with the backend .venv}
   # Mailboxes of the control plane carry the ids of the Stalwart that made them; without Home data (first start, after
   # `down`, a new working tree) the databases start empty, so the ids of a new Stalwart do not collide with old rows.
   [[ -d $RUN/home ]] || FRESH_DATABASES=1
@@ -241,11 +241,11 @@ up() {
   # own secret (HOME_EVENT_SECRETS, header X-Nexus-Sekret, ADR-0102). Variable names are those of config.py of Home (eab49b5d).
   secret home-service 48 >/dev/null
   secret home-event 48 >/dev/null
-  start home env NEXUS_HOME_DATABASE_URL="sqlite+aiosqlite:///$RUN/home/home.db" NEXUS_HOME_DATA_DIR="$RUN/home/app" \
-    NEXUS_HOME_COOKIE_SECURE=false NEXUS_HOME_PUBLIC_URL="$HOME_URL" \
-    NEXUS_HOME_POCZTA_DOMENA_KONT="$ACCOUNT_DOMAIN" NEXUS_HOME_MAIL_URL="$CONTROL_PLANE_URL" \
-    NEXUS_HOME_MAIL_SEKRET_PLIK="$RUN/secrets/home-service" NEXUS_HOME_ZDARZENIA_MAIL_SEKRET_PLIK="$RUN/secrets/home-event" \
-    NEXUS_HOME_KLUCZE_APLIKACJI="{\"nexus-mail\":\"$app_key_hash\"}" NEXUS_HOME_OIDC_ADRESY_KLIENTOW="$(write_home_clients)" \
+  start home env DANACO_NEXUS_1_HOME_DATABASE_URL="sqlite+aiosqlite:///$RUN/home/home.db" DANACO_NEXUS_1_HOME_DATA_DIR="$RUN/home/app" \
+    DANACO_NEXUS_1_HOME_COOKIE_SECURE=false DANACO_NEXUS_1_HOME_PUBLIC_URL="$HOME_URL" \
+    DANACO_NEXUS_1_HOME_MAIL_DOMAIN_ACCOUNTS="$ACCOUNT_DOMAIN" DANACO_NEXUS_1_HOME_MAIL_URL="$CONTROL_PLANE_URL" \
+    DANACO_NEXUS_1_HOME_MAIL_SECRET_FILE="$RUN/secrets/home-service" DANACO_NEXUS_1_HOME_EVENTS_MAIL_SECRET_FILE="$RUN/secrets/home-event" \
+    DANACO_NEXUS_1_HOME_KEYS_APP="{\"nexus-mail\":\"$app_key_hash\"}" DANACO_NEXUS_1_HOME_OIDC_ADDRESSES_CLIENTS="$(write_home_clients)" \
     bash -c "cd '$HOME_KOD/backend' && exec ../.venv/bin/uvicorn --factory nexus_home.api.app:create_app --host 127.0.0.1 --port $PORT_HOME_API"
   start caddy env XDG_DATA_HOME="$RUN/caddy" XDG_CONFIG_HOME="$RUN/caddy" caddy run --config "$RUN/Caddyfile" --adapter caddyfile
   wait_http "$HOME_URL/.well-known/openid-configuration" home
@@ -292,7 +292,7 @@ up() {
   start nexus-api env E2E_PORT_NEXUS_API=$PORT_NEXUS_API node "$ROOT/tests/e2e/nexus-assistant-double.mjs"
   wait_http "http://127.0.0.1:$PORT_NEXUS_API/health" nexus-api
   start assistant env NODE_ENV=development PORT=$PORT_ASSISTANT HOST=127.0.0.1 \
-    HOME_ISSUER="$HOME_URL" NEXUS_API_URL="http://127.0.0.1:$PORT_NEXUS_API" RATE_LIMIT_BURST=100 \
+    HOME_ISSUER="$HOME_URL" DANACO_NEXUS_1_API_URL="http://127.0.0.1:$PORT_NEXUS_API" RATE_LIMIT_BURST=100 \
     node "$ASSISTANT/services/nexus-mail-assistant/dist/main.js"
   wait_http "http://127.0.0.1:$PORT_ASSISTANT/health" assistant
 

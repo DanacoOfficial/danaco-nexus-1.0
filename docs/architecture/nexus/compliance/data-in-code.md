@@ -105,7 +105,7 @@ pochodzi z `settings.cookie_secure` (domyślnie włączona) — nie z tego, czy 
 szyfrowane. Innych ciasteczek kod nie ustawia — sprawdzenie: `rg "set_cookie" backend/nexus`.
 
 `nexus_session` dostaje `domain=settings.cookie_domain or None` (`auth.py`). Przy
-`NEXUS_COOKIE_DOMAIN=danaco-nexus.pl` (`.env.example`) zasięg obejmuje domenę wraz z poddomenami, w tym
+`DANACO_NEXUS_1_COOKIE_DOMAIN=danaco-nexus.pl` (`.env.example`) zasięg obejmuje domenę wraz z poddomenami, w tym
 `cloud.danaco-nexus.pl` — to jest mechanizm logowania jednokrotnego do chmury. `nexus_logowanie_home`
 ograniczony jest ścieżką.
 
@@ -159,7 +159,7 @@ Każdy odczyt i zapis jest w bloku `try`, więc blokada pamięci przeglądarki n
 | Nexus Home | kod autoryzacji i identyfikator konta; obciążenia kredytów za zakończoną pracę (konto, liczba kredytów, opis) | logowanie przez OIDC i rozliczenie pracy; płatności (Stripe) obsługuje wyłącznie Home | `backend/nexus/home/login.py`, `backend/nexus/home/settlement.py` |
 | dostawca powiadomień przeglądarki | punkt odbioru i zaszyfrowana treść powiadomienia | wysyłka powiadomienia | `backend/nexus/push_service.py` |
 | serwer poczty użytkownika (IMAP i SMTP) | treść czytanych i wysyłanych wiadomości wraz z załącznikami; wysyłka po zatwierdzeniu działania | praca w module Poczta | `backend/nexus/mail.py` |
-| serwer poczty portalu (SMTP) | adres odbiorcy, imię z profilu, temat i treść korespondencji stałej: wiadomości portalu (formularz kontaktu, wycofanie publikacji stron) | gdy `NEXUS_PORTAL_MAIL_NADAWCA=smtp` i konto poczty jest skonfigurowane; inaczej `NadawcaDoDziennika` zapisuje w dzienniku odbiorcę, kod i temat (bez treści z odsyłaczem) i nic nie wysyła | `backend/nexus/portal/mail_portal.py` (`NadawcaSmtp`, `nadawca`), `backend/nexus/portal/queue_mail.py` |
+| serwer poczty portalu (SMTP) | adres odbiorcy, imię z profilu, temat i treść korespondencji stałej: wiadomości portalu (formularz kontaktu, wycofanie publikacji stron) | gdy `DANACO_NEXUS_1_PORTAL_MAIL_SENDER=smtp` i konto poczty jest skonfigurowane; inaczej `NadawcaDoDziennika` zapisuje w dzienniku odbiorcę, kod i temat (bez treści z odsyłaczem) i nic nie wysyła | `backend/nexus/portal/mail_portal.py` (`NadawcaSmtp`, `nadawca`), `backend/nexus/portal/queue_mail.py` |
 
 Stan klucza mowy na tym serwerze: plik `dane/app/google-api-key` istnieje (40 B, prawa 600),
 a `.env.example` ustawia go domyślnie — czyli kierunek „Google Cloud” jest aktywny, nie hipotetyczny.
@@ -168,7 +168,7 @@ a `.env.example` ustawia go domyślnie — czyli kierunek „Google Cloud” jes
 z `settings.chmura_url`, domyślnie `http://127.0.0.1:8940` (`backend/nexus/config.py:49`), czyli
 z Nextcloud działającego na tym samym serwerze. To nie jest wyjście na zewnątrz i sekcja „Dane poza bazą relacyjną”
 opisuje je jako magazyn własny. Kierunkiem zewnętrznym stają się dopiero wtedy, gdy
-`NEXUS_CHMURA_URL` wskaże obcy serwer — wtedy trzeba je dopisać tutaj i do rejestru czynności.
+`DANACO_NEXUS_1_CLOUD_URL` wskaże obcy serwer — wtedy trzeba je dopisać tutaj i do rejestru czynności.
 
 Klient nie wczytuje żadnego skryptu ani kroju z serwera zewnętrznego — kroje i tła są
 serwowane z katalogu aplikacji, co opisuje `marka/design-system/deployment.md`, sekcja „Kroje”. Nie dotyczy

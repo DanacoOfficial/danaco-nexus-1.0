@@ -11,8 +11,8 @@
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Google Search Console kontem usługi (Z1 planu SEO): token | weryfikuj | mapa | wlasciciel EMAIL | stan.
 
-Klucz konta usługi: GSC_KLUCZ albo $NEXUS_API_SECRETS_DIR/google-search-console.json (odczyt przez sudo). Środowisko:
-$NEXUS_PROGRAMS_DIR/web/searchconsole/srodowisko/bin/python (google-auth).
+Klucz konta usługi: GSC_KLUCZ albo $DANACO_NEXUS_1_API_SECRETS_DIR/google-search-console.json (odczyt przez sudo). Środowisko:
+$DANACO_NEXUS_1_PROGRAMS_DIR/web/searchconsole/srodowisko/bin/python (google-auth).
 """
 import os
 import sys

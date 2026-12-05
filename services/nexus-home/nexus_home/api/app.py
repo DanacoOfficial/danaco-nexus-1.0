@@ -42,7 +42,7 @@ from nexus_home.payments.plans import synchronizuj_plany
 from nexus_home.service_auth import client_from_settings
 
 BEZ_PROGRAMU_KONT = (
-    "Tabele kont są usunięte z bazy Nexus Home, a etap nie ma NEXUS_HOME_ACCOUNTS_URL i klucza "
+    "Tabele kont są usunięte z bazy Nexus Home, a etap nie ma DANACO_NEXUS_1_HOME_ACCOUNTS_URL i klucza "
     "wewnętrznego API: ustaw je albo cofnij usunięcie (nexus-home-cli schemat --odtworz-tabele-kont)."
 )
 

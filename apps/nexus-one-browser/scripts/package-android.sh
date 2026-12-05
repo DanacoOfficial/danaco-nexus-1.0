@@ -27,11 +27,11 @@
 #
 # Keystores are PKCS#12 or JKS files with one key; their passwords are files. Paths come from the
 # environment, never from the command line:
-#   NEXUS_ONE_ANDROID_APK_KEYSTORE            default <secrets>/android-apk.p12
-#   NEXUS_ONE_ANDROID_APK_PASSWORD_FILE       default <secrets>/android-apk-haslo
-#   NEXUS_ONE_ANDROID_UPLOAD_KEYSTORE         default <secrets>/android-upload.p12
-#   NEXUS_ONE_ANDROID_UPLOAD_PASSWORD_FILE    default <secrets>/android-upload-haslo
-# <secrets> is $NEXUS_SECRETS_DIR/nexus-one. Both keys use the alias "nexusone".
+#   DANACO_NEXUS_1_ONE_ANDROID_APK_KEYSTORE            default <secrets>/android-apk.p12
+#   DANACO_NEXUS_1_ONE_ANDROID_APK_PASSWORD_FILE       default <secrets>/android-apk-haslo
+#   DANACO_NEXUS_1_ONE_ANDROID_UPLOAD_KEYSTORE         default <secrets>/android-upload.p12
+#   DANACO_NEXUS_1_ONE_ANDROID_UPLOAD_PASSWORD_FILE    default <secrets>/android-upload-haslo
+# <secrets> is $DANACO_NEXUS_1_SECRETS_DIR/nexus-one. Both keys use the alias "nexusone".
 # Without the keystores the files are copied unsigned unless --require-signature turns that into
 # exit status 3. Keys are generated once with keytool on the production server (docs/android-plan.md).
 set -euo pipefail
@@ -48,19 +48,19 @@ case "${variant}" in
   android-arm64 | android-x64) ;;
   *) echo "package-android.sh packages Android variants only: ${variant}" >&2; exit 2 ;;
 esac
-dest="$(realpath -m "${2:-${NEXUS_BROWSER_ROOT}/../dist}")/android"
+dest="$(realpath -m "${2:-${DANACO_NEXUS_1_BROWSER_ROOT}/../dist}")/android"
 out="${CHROMIUM_SRC}/out/${variant}/apks"
 for file in "${out}/ChromePublic.apk" "${out}/ChromePublic.aab"; do
   [[ -f "${file}" ]] || { echo "missing ${file}; build ${variant} first" >&2; exit 2; }
 done
 version="$(awk -F= '{v[$1]=$2} END {print v["MAJOR"]"."v["MINOR"]"."v["BUILD"]"."v["PATCH"]}' \
-  "${NEXUS_BROWSER_ROOT}/overrides/chrome/VERSION")"
+  "${DANACO_NEXUS_1_BROWSER_ROOT}/overrides/chrome/VERSION")"
 
-secrets=${NEXUS_SECRETS_DIR:?ustaw NEXUS_SECRETS_DIR}/nexus-one
-apk_keystore="${NEXUS_ONE_ANDROID_APK_KEYSTORE:-${secrets}/android-apk.p12}"
-apk_password="${NEXUS_ONE_ANDROID_APK_PASSWORD_FILE:-${secrets}/android-apk-haslo}"
-upload_keystore="${NEXUS_ONE_ANDROID_UPLOAD_KEYSTORE:-${secrets}/android-upload.p12}"
-upload_password="${NEXUS_ONE_ANDROID_UPLOAD_PASSWORD_FILE:-${secrets}/android-upload-haslo}"
+secrets=${DANACO_NEXUS_1_SECRETS_DIR:?ustaw DANACO_NEXUS_1_SECRETS_DIR}/nexus-one
+apk_keystore="${DANACO_NEXUS_1_ONE_ANDROID_APK_KEYSTORE:-${secrets}/android-apk.p12}"
+apk_password="${DANACO_NEXUS_1_ONE_ANDROID_APK_PASSWORD_FILE:-${secrets}/android-apk-haslo}"
+upload_keystore="${DANACO_NEXUS_1_ONE_ANDROID_UPLOAD_KEYSTORE:-${secrets}/android-upload.p12}"
+upload_password="${DANACO_NEXUS_1_ONE_ANDROID_UPLOAD_PASSWORD_FILE:-${secrets}/android-upload-haslo}"
 alias=nexusone
 
 work="$(mktemp -d)"

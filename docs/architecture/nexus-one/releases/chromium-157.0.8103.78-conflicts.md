@@ -138,10 +138,10 @@ Po przeniesieniu `scripts/apply-patches.sh` nałożył 22 z 22 łatek, a `script
 
 | Krok | Wynik |
 |---|---|
-| pobranie | `git fetch --depth=1 origin 4b3d0dab…` w `src` (96 s), potem `NEXUS_TARGET_OS=linux,win,android scripts/sync.sh` — gclient bierze commit już obecny i nie pobiera wszystkich gałęzi i tagów |
+| pobranie | `git fetch --depth=1 origin 4b3d0dab…` w `src` (96 s), potem `DANACO_NEXUS_1_TARGET_OS=linux,win,android scripts/sync.sh` — gclient bierze commit już obecny i nie pobiera wszystkich gałęzi i tagów |
 | CIPD | klient w `depot_tools` serwera jest tylko do wykonania (`root`, `0711`): `scripts/env.sh` ustawia `CUSTOM_CIPD_CLIENT`, gdy `depot_tools` nie jest zapisywalny |
 | pliki `root` | część plików drzewa to twarde dowiązania konta `root` do źródeł serwera; haki gclient zapisują w miejscu pliki generowane (`.landmines`, `build/win_toolchain.json`, `chromeos/tast_control.gni`, `win_toolchain/data.json` i inne nieśledzone, ignorowane przez git) — zastąpione kopiami konta `danaco-official` (kopia i `mv`) |
-| narzędzia Windows | `win_toolchain/vs_files.ciopfs` wskazuje `$NEXUS_HOST_CACHE_DIR/msvc-chromium/vs_files.ciopfs` (katalog odtworzony, 4,5 GB po rozpakowaniu pakietu `8c7fa958ee`) |
+| narzędzia Windows | `win_toolchain/vs_files.ciopfs` wskazuje `$DANACO_NEXUS_1_HOST_CACHE_DIR/msvc-chromium/vs_files.ciopfs` (katalog odtworzony, 4,5 GB po rozpakowaniu pakietu `8c7fa958ee`) |
 | wynik | `sync.sh` kod 0; `git -C src rev-parse HEAD` = `4b3d0dabb8250b6f152d2d85d79e7706e309d087`; drzewo 68 GB |
 
 ---

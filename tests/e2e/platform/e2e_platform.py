@@ -13,8 +13,8 @@
 
     python3 testy-e2e/e2e_platformy.py staging|production [--tylko nazwy] [--oczekujace]
 
-Konto testowe: plik testu dymnego Nexus Home etapu (NEXUS_SMOKE_LOGIN, NEXUS_SMOKE_PASSWORD; inny plik:
-E2E_PLIK_KONTA), hasło stagingu z konta testowego Nexus One (NEXUS_ONE_TEST_BASIC_*; inny plik:
+Konto testowe: plik testu dymnego Nexus Home etapu (DANACO_NEXUS_1_SMOKE_LOGIN, DANACO_NEXUS_1_SMOKE_PASSWORD; inny plik:
+E2E_PLIK_KONTA), hasło stagingu z konta testowego Nexus One (DANACO_NEXUS_1_ONE_TEST_BASIC_*; inny plik:
 E2E_PLIK_STAGINGU). Pliki czyta tylko root — uruchamia deploy/server-release/e2e.sh. Zmienne E2E_EMAIL, E2E_HASLO,
 E2E_BASIC_UZYTKOWNIK i E2E_BASIC_HASLO zastępują pliki. Żadna z tych wartości nie trafia na wyjście.
 
@@ -100,7 +100,7 @@ WYMIANA_TOKENU = "urn:ietf:params:oauth:grant-type:token-exchange"
 URZADZENIE_TESTU = "Testy E2E platformy"
 TRESC_NIE_PROTOBUF = b"\xff\xff"
 LIMIT_S = 60
-SEKRETY_PROJEKTU = os.environ.get("NEXUS_SECRETS_DIR", "")
+SEKRETY_PROJEKTU = os.environ.get("DANACO_NEXUS_1_SECRETS_DIR", "")
 #: Pliki sekretów etapów (nazwy po P10.2).
 PLIKI_KONTA = (SEKRETY_PROJEKTU + "/nexus-home/{srodowisko}/smoke-account.env",)
 PLIKI_STAGINGU = (SEKRETY_PROJEKTU + "/nexus-one/staging-test-account.env",)
@@ -148,7 +148,7 @@ def dane_konta(nazwa_etapu: str, srodowisko: Mapping[str, str]) -> dict[str, str
             or pierwszy_istniejacy(
                 tuple(plik.format(etap=nazwa_etapu, srodowisko=nazwa_etapu) for plik in PLIKI_KONTA)
             ),
-            {"E2E_EMAIL": "NEXUS_SMOKE_LOGIN", "E2E_HASLO": "NEXUS_SMOKE_PASSWORD"},
+            {"E2E_EMAIL": "DANACO_NEXUS_1_SMOKE_LOGIN", "E2E_HASLO": "DANACO_NEXUS_1_SMOKE_PASSWORD"},
         )
     ]
     if ETAPY[nazwa_etapu].haslo_stagingu:
@@ -156,8 +156,8 @@ def dane_konta(nazwa_etapu: str, srodowisko: Mapping[str, str]) -> dict[str, str
             (
                 srodowisko.get("E2E_PLIK_STAGINGU") or pierwszy_istniejacy(PLIKI_STAGINGU),
                 {
-                    "E2E_BASIC_UZYTKOWNIK": "NEXUS_ONE_TEST_BASIC_UZYTKOWNIK",
-                    "E2E_BASIC_HASLO": "NEXUS_ONE_TEST_BASIC_HASLO",
+                    "E2E_BASIC_UZYTKOWNIK": "DANACO_NEXUS_1_ONE_TEST_BASIC_USER",
+                    "E2E_BASIC_HASLO": "DANACO_NEXUS_1_ONE_TEST_BASIC_PASSWORD",
                 },
             )
         )

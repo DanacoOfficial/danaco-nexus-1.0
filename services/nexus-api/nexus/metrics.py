@@ -10,7 +10,8 @@
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Metryki Prometheus: instrumenty procesu, stan systemu z bazy i punkt ``/metrics`` na porcie wewnętrznym.
 
-Każdy proces wystawia własne metryki na ``NEXUS_METRYKI_ADRES:NEXUS_METRYKI_PORT`` (port 0 = wyłączone).
+Każdy proces wystawia własne metryki na ``DANACO_NEXUS_1_METRYKI_ADDRESS:DANACO_NEXUS_1_METRYKI_PORT`` (port 0
+= wyłączone).
 Liczniki zdarzeń rosną tam, gdzie zdarzenie się dzieje; stan współdzielony (kolejka, zadania modułów,
 limity konta, usługi pomocnicze) odświeża proces roboczy i czyta go ``nexus.alerts``.
 """

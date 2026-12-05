@@ -34,7 +34,7 @@
 | **Poza zakresem** | zdarzenia konta w pełnym brzmieniu — [Umowa kont Nexus Home](../accounts/README.md); polityka DNS poczty — CAA i egzekwowanie poczty |
 | **Dokument nadrzędny** | [Umowy między aplikacjami](../README.md) |
 | **Dokumenty powiązane** | [Umowa kont Nexus Home](../accounts/README.md) · CAA i egzekwowanie poczty |
-| **Źródła normatywne** | `umowy/skrzynki/openapi.yaml` · `umowy/skrzynki/testy/` · kod Nexus Mail (`NEXUS_MAIL_KOD`) i Nexusa (`NEXUS_KOD`) |
+| **Źródła normatywne** | `umowy/skrzynki/openapi.yaml` · `umowy/skrzynki/testy/` · kod Nexus Mail (`DANACO_NEXUS_1_MAIL_CODE`) i Nexusa (`DANACO_NEXUS_1_CODE`) |
 | **Zasada nadrzędna** | Skrzynkę osobistą zakłada wyłącznie Nexus Home trasą usługową Nexus Mail; Nexus skrzynek nie zakłada |
 
 ---
@@ -103,12 +103,12 @@ Plany i limity skrzynek: [Umowa kont Nexus Home](../accounts/README.md).
 ## 4. Testy
 
 Testy czytają źródła Nexusa (`nexus/`) i Nexus Mail (`nexus-mail/`) z korzenia monorepo, nie uruchamiają ich. Zmienne
-`NEXUS_KOD` i `NEXUS_MAIL_KOD` są opcjonalnymi nadpisaniami tych katalogów.
+`DANACO_NEXUS_1_CODE` i `DANACO_NEXUS_1_MAIL_CODE` są opcjonalnymi nadpisaniami tych katalogów.
 
 | Zmienna | Wskazanie |
 |---|---|
-| `NEXUS_KOD` | opcjonalnie; domyślnie `nexus/` w korzeniu monorepo |
-| `NEXUS_MAIL_KOD` | opcjonalnie; domyślnie `nexus-mail/` w korzeniu monorepo, gdzie leży kod umowy i trasy usługowe (`/v1/service/accounts/{sub}/mailbox`, `DELETE /v1/service/accounts/{sub}`, `GET /v1/service/addresses/{nazwa}`, blokada prawna 409 `legal-hold`, rezerwacja adresu 365 dni) |
+| `DANACO_NEXUS_1_CODE` | opcjonalnie; domyślnie `nexus/` w korzeniu monorepo |
+| `DANACO_NEXUS_1_MAIL_CODE` | opcjonalnie; domyślnie `nexus-mail/` w korzeniu monorepo, gdzie leży kod umowy i trasy usługowe (`/v1/service/accounts/{sub}/mailbox`, `DELETE /v1/service/accounts/{sub}`, `GET /v1/service/addresses/{nazwa}`, blokada prawna 409 `legal-hold`, rezerwacja adresu 365 dni) |
 
 Co sprawdzają testy: obiekty Stalwarta po obu stronach, wspólna domena i lista nowych skrzynek, reguły nazw i limity z
 tabeli, warunek założenia skrzynki.

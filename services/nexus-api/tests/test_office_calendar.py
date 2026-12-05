@@ -39,8 +39,8 @@ from nexus.tools import calendar as kalendarz_tools
 from nexus.tools import registry
 from nexus.tools.base import ToolError
 
-TOKEN_FILE = os.environ.get("NEXUS_TEST_CHMURA_TOKEN_FILE", "")
-CHMURA_URL = os.environ.get("NEXUS_TEST_CHMURA_URL", "http://127.0.0.1:8940")
+TOKEN_FILE = os.environ.get("DANACO_NEXUS_1_TEST_CLOUD_TOKEN_FILE", "")
+CHMURA_URL = os.environ.get("DANACO_NEXUS_1_TEST_CLOUD_URL", "http://127.0.0.1:8940")
 WARSAW = ZoneInfo("Europe/Warsaw")
 
 
@@ -323,7 +323,7 @@ def test_plan_with_nexus(api: TestClient) -> None:  # noqa: F811
 
 
 @pytest.mark.skipif(
-    not TOKEN_FILE or not Path(TOKEN_FILE).is_file(), reason="Brak NEXUS_TEST_CHMURA_TOKEN_FILE"
+    not TOKEN_FILE or not Path(TOKEN_FILE).is_file(), reason="Brak DANACO_NEXUS_1_TEST_CLOUD_TOKEN_FILE"
 )
 def test_real_nextcloud_calendar(tmp_path: Path) -> None:
     settings = Settings(

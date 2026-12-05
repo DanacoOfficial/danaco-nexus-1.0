@@ -370,7 +370,8 @@ def test_dostep_odmowy(
     waski, _, _ = _klient_z_planem(home, "professional", zakres="openid offline_access nexus.assistant")
     odpowiedz = client.post(DOSTEP, headers=_bearer(waski))
     assert odpowiedz.status_code == 403 and 'scope="nexus.cloud"' in odpowiedz.headers["www-authenticate"]
-    # Właściciel instalacji (konto Home NEXUS_ADMIN_SUB): konto techniczne nie dostaje hasła aplikacji.
+    # Właściciel instalacji (konto Home DANACO_NEXUS_1_ADMIN_SUB): konto techniczne nie dostaje hasła
+    # aplikacji.
     administrator = home.konto(plan="bez_limitu")
     client.app.state.settings = settings.model_copy(update={"admin_sub": str(administrator.sub)})
     odpowiedz = client.post(DOSTEP, headers=_bearer(_tokeny(home, administrator.sub)))

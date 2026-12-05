@@ -393,7 +393,9 @@ def test_echo_cd_potok_i_przekierowanie(client: TestClient, settings: Settings) 
         assert "42ok" in gniazdo.polecenie("echo $((6*7))ok", r"42ok")
         assert "/tmp\r\n" in gniazdo.polecenie("cd /tmp && pwd", r"/tmp\r\n")
         gniazdo.polecenie("cd", r"\$ ")
-        gniazdo.polecenie('cd "$NEXUS_KATALOG" && echo abc | tr a-z A-Z > wynik.txt && cat wynik.txt', r"ABC")
+        gniazdo.polecenie(
+            'cd "$DANACO_NEXUS_1_DIRECTORY" && echo abc | tr a-z A-Z > wynik.txt && cat wynik.txt', r"ABC"
+        )
         gniazdo.polecenie("ls | wc -l; echo koniec-$((1+2))", r"koniec-3")
     assert (katalog / "wynik.txt").read_text() == "ABC\n"
 
@@ -604,7 +606,7 @@ def test_z_terminala_nie_da_sie_odczytac_plikow_spoza_projektu_ani_sekretow(
     inny_projekt = settings.kod_dir / "cudzy"
     inny_projekt.mkdir(parents=True, exist_ok=True)
     (inny_projekt / "notatki.txt").write_text("CUDZE-NOTATKI")
-    monkeypatch.setenv("NEXUS_TAJNY_KLUCZ_TESTU", "TAJNA-WARTOSC-ZE-SRODOWISKA")
+    monkeypatch.setenv("DANACO_NEXUS_1_SECRET_KEY_TESTU", "TAJNA-WARTOSC-ZE-SRODOWISKA")
     with terminal_ws(client) as gniazdo:
         gniazdo.czekaj(r"\$ ")
         projekt = "/opt/test-project"
@@ -636,7 +638,7 @@ def test_zapis_tylko_w_projekcie(client: TestClient, settings: Settings) -> None
         gniazdo.czekaj(r"\$ ")
         odpowiedz = gniazdo.polecenie(
             "touch /usr/nie-wolno 2>&1 | head -1; "
-            'cd "$NEXUS_KATALOG" && touch wolno.txt && echo zapis-$((3*3))',
+            'cd "$DANACO_NEXUS_1_DIRECTORY" && touch wolno.txt && echo zapis-$((3*3))',
             r"zapis-9",
         )
         assert "nie-wolno" in odpowiedz  # komunikat o odmowie zapisu
@@ -644,7 +646,7 @@ def test_zapis_tylko_w_projekcie(client: TestClient, settings: Settings) -> None
     with terminal_ws(client) as gniazdo:
         gniazdo.czekaj(r"\$ ")
         # ``rm`` z systemu, nie nakładka serwera przenosząca do kosza (w piaskownicy go nie ma).
-        gniazdo.polecenie('cd "$NEXUS_KATALOG" && rm wolno.txt && echo usun-$((4*4))', r"usun-16")
+        gniazdo.polecenie('cd "$DANACO_NEXUS_1_DIRECTORY" && rm wolno.txt && echo usun-$((4*4))', r"usun-16")
     assert not (katalog / "wolno.txt").exists()
     assert (katalog / ".terminal" / ".gitignore").read_text() == "*\n"
 

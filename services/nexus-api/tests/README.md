@@ -145,7 +145,7 @@ Zespół Nexusa (programiści i agenci) oraz kontrola wydań `tools/nexus/releas
 | `test_browser_on_live.py` | Przeglądarka agenta na żywo: sterownik (gniazdo sesji CDP, proxy, sterowanie, bezczynność) | zespół (git) | tak |
 | `test_space_accounts.py` | Przestrzeń konta przy przyjmowaniu plików | zespół (git) | tak |
 | `test_toolbox.py` | Szybka akcja przybornika: jedno polecenie na zaznaczonym tekście, bez rozmowy | zespół (git) | tak |
-| `test_publishing_pages.py` | Kontrola planu dla publikacji stron klientów (``platnosci.publikacja``, ``NEXUS_STRONY_LIMITY``) | zespół (git) | tak |
+| `test_publishing_pages.py` | Kontrola planu dla publikacji stron klientów (``platnosci.publikacja``, ``DANACO_NEXUS_1_PAGES_LIMITS``) | zespół (git) | tak |
 | `test_pitfalls.py` | Pułap kredytów jednego zadania według krotności pracy agenta z planu Nexus Home | zespół (git) | tak |
 | `test_desktop.py` | Nexus Desktop: WebSocket komputerów i przekaźnik narzędzi pc_* (fałszywy komputer) | zespół (git) | tak |
 | `test_qdrant_klucz.py` | Klucz API Qdranta: bez ustawienia połączenie jak dotąd, z plikiem klucza — klucz wszędzie | zespół (git) | tak |
@@ -156,7 +156,7 @@ Zespół Nexusa (programiści i agenci) oraz kontrola wydań `tools/nexus/releas
 | `test_runner_node_bin.py` | Wybór binarki Node dla proxy MCP: brak dostępu do katalogu wersji Code CLI nie przerywa przebiegu (zapas z PATH) | zespół (git) | tak |
 | `test_scene_hero.py` | Scena hero strony produktu: wycinek filmu budowany przy zasobach (frontend/scripts/scene-hero.py) | zespół (git) | tak |
 | `test_sciezki_instalacji.py` | Ścieżki instalacji w ustawieniach: domyślnie układ serwera serwer, nadpisywane zmiennymi | zespół (git) | tak |
-| `test_paths_programs.py` | Ścieżki programów serwera: $NEXUS_PROGRAMS_DIR według dziedzin, usługi samego Nexusa w $NEXUS_SERVICES_DIR | zespół (git) | tak |
+| `test_paths_programs.py` | Ścieżki programów serwera: $DANACO_NEXUS_1_PROGRAMS_DIR według dziedzin, usługi samego Nexusa w $DANACO_NEXUS_1_SERVICES_DIR | zespół (git) | tak |
 | `test_server_tools_errors.py` | Serwer narzędzi MCP: nieoczekiwany błąd narzędzia nie przekazuje modelowi i klientowi wnętrza serwera | zespół (git) | tak |
 | `test_session_without_accounts.py` | Sesja okna albo klucz urządzenia konta, którego Nexus Home już nie zna, nie dostaje żadnych danych | zespół (git) | tak |
 | `test_mailboxes.py` | Moduł skrzynek: założenie przy opłaconym planie, nazwy i kolizje, wyłączony moduł (atrapa Stalwarta) | zespół (git) | tak |

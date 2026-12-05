@@ -91,7 +91,7 @@ hak wydania jej nie stosuje. Operator wykonuje ją raz, po przeniesieniu danych 
 przełączeniu ruchu na program kont: `tools/nexus-home/nexus-home-cli.sh <etap> schemat --usun-tabele-kont --baza-kont <adres bazy
 programu kont>` wypisuje porównanie liczby wierszy każdej tabeli kont i liczbę kont z Home nieobecnych w bazie programu
 kont (kod 1 przy różnicy), a z `--wykonaj` usuwa tabele tylko przy zgodności (`--mimo-roznic` — świadome usunięcie, zapis
-w dzienniku promocji). Po usunięciu kod Home sprzed części 2b oraz Home bez `NEXUS_HOME_ACCOUNTS_URL` nie działają (start
+w dzienniku promocji). Po usunięciu kod Home sprzed części 2b oraz Home bez `DANACO_NEXUS_1_HOME_ACCOUNTS_URL` nie działają (start
 kończy się błędem z poleceniem cofnięcia), więc `rollback/1` Home musi być wydaniem z częścią 2b. Cofnięcie:
 `schemat --odtworz-tabele-kont --wykonaj` zakłada puste tabele kont; dane wracają tylko kopią z bazy programu kont
 (polecenia kopii w kierunku Home nie ma — naprawa do przodu).

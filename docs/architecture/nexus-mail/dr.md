@@ -59,7 +59,7 @@ Dysk serwera nie jest szyfrowany ([ADR-0082](../../adr/nexus-mail/0082-encryptio
 | Wersja aplikacji | poprzednia wersja production zostaje do następnej zmiany; powrót jednym poleceniem | danych baz i poczty |
 | Poczta przychodząca w czasie awarii | nadawcy ponawiają doręczenie do 5 dni (RFC 5321), MX wskazuje ten sam host | poczty już doręczonej i skrzynek |
 | Konfiguracja serwera poczty | plan generowany z repozytorium (`serwer/stalwart/environments/host-production.json`), nakładany idempotentnie | wiadomości i kont zapisanych w serwerze |
-| Domeny i klucze DKIM | klucze w `$NEXUS_SECRETS_DIR`, rekordy w repozytorium DNS | — |
+| Domeny i klucze DKIM | klucze w `$DANACO_NEXUS_1_SECRETS_DIR`, rekordy w repozytorium DNS | — |
 
 ---
 

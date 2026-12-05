@@ -18,24 +18,24 @@
 set -euo pipefail
 . "$(dirname "$0")/env.sh"
 
-areas="${NEXUS_BROWSER_ROOT}/patches/areas.txt"
-series="${NEXUS_BROWSER_ROOT}/patches/series"
+areas="${DANACO_NEXUS_1_BROWSER_ROOT}/patches/areas.txt"
+series="${DANACO_NEXUS_1_BROWSER_ROOT}/patches/series"
 check_only=false
 [[ "${1:-}" == "--check" ]] && check_only=true
 
 cd "${CHROMIUM_SRC}"
 
 overridden=()
-if [[ -d "${NEXUS_BROWSER_ROOT}/overrides" ]]; then
+if [[ -d "${DANACO_NEXUS_1_BROWSER_ROOT}/overrides" ]]; then
   while IFS= read -r -d '' file; do
     overridden+=("${file#./}")
-  done < <(cd "${NEXUS_BROWSER_ROOT}/overrides" && find . -type f ! -name README.md -print0)
+  done < <(cd "${DANACO_NEXUS_1_BROWSER_ROOT}/overrides" && find . -type f ! -name README.md -print0)
 fi
 
 # Strings rewritten by rebrand-strings.py are generated at apply time.
 while IFS= read -r file; do
   overridden+=("${file}")
-done < <(python3 "${NEXUS_BROWSER_ROOT}/scripts/rebrand-strings.py" "${CHROMIUM_SRC}" --list)
+done < <(python3 "${DANACO_NEXUS_1_BROWSER_ROOT}/scripts/rebrand-strings.py" "${CHROMIUM_SRC}" --list)
 
 is_overridden() {
   local candidate="$1" file
@@ -82,8 +82,8 @@ for name in "${!files_by_patch[@]}"; do
   # taken against HEAD: `git apply --3way` stages what it applies, so a diff against the index
   # would be empty for those files.
   git add --intent-to-add -- "${files[@]}"
-  git diff HEAD --no-color --no-ext-diff --full-index -- "${files[@]}" > "${NEXUS_BROWSER_ROOT}/patches/${name}"
-  if [[ ! -s "${NEXUS_BROWSER_ROOT}/patches/${name}" ]]; then
+  git diff HEAD --no-color --no-ext-diff --full-index -- "${files[@]}" > "${DANACO_NEXUS_1_BROWSER_ROOT}/patches/${name}"
+  if [[ ! -s "${DANACO_NEXUS_1_BROWSER_ROOT}/patches/${name}" ]]; then
     echo "empty diff for patches/${name}" >&2
     exit 1
   fi

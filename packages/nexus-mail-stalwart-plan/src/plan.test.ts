@@ -557,8 +557,8 @@ describe('cli', () => {
     let output = '';
     const variables = {
       MAIL_DOMAINS: 'example.com',
-      NEXUS_ADMIN_PASSWORD: 'a',
-      NEXUS_SYSTEM_PASSWORD: 's',
+      DANACO_NEXUS_1_ADMIN_PASSWORD: 'a',
+      DANACO_NEXUS_1_SYSTEM_PASSWORD: 's',
     };
     expect(run(['--container'], variables, (text) => (output += text))).toBe(0);
     expect(output).toContain('0.0.0.0:25');

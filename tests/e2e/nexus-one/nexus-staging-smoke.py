@@ -16,11 +16,11 @@ code exchange, refresh per resource, a conversation with page context and its SS
 /api/cloud. Prints claims and event names only, never tokens or passwords.
 
 Usage: nexus-staging-smoke.py [credentials env file]
-  (default $NEXUS_SECRETS_DIR/nexus-one/staging-test-account.env: NEXUS_ONE_TEST_ADRES, _EMAIL,
+  (default $DANACO_NEXUS_1_SECRETS_DIR/nexus-one/staging-test-account.env: DANACO_NEXUS_1_ONE_TEST_ADDRESS, _EMAIL,
   _HASLO; on a stage behind Basic Auth also _BASIC_UZYTKOWNIK, _BASIC_HASLO; when the Nexus One
-  services live on another host than the issuer, NEXUS_ONE_TEST_USLUGI, e.g. https://api.danaco-nexus.pl)
+  services live on another host than the issuer, DANACO_NEXUS_1_ONE_TEST_SERVICES, e.g. https://api.danaco-nexus.pl)
 The release smoke test (infrastruktura/tools/nexus/release-checks/aplikacja.sh) runs it with
-$NEXUS_SECRETS_DIR/nexus-one/<etap>-konto-testowe.env.
+$DANACO_NEXUS_1_SECRETS_DIR/nexus-one/<etap>-konto-testowe.env.
 """
 
 import os
@@ -68,13 +68,13 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 
 def main():
-    env = load_env(sys.argv[1] if len(sys.argv) > 1 else os.environ["NEXUS_ONE_TEST_ACCOUNT_FILE"])
-    issuer = env["NEXUS_ONE_TEST_ADRES"].rstrip("/")
-    services = env.get("NEXUS_ONE_TEST_USLUGI", issuer).rstrip("/")
+    env = load_env(sys.argv[1] if len(sys.argv) > 1 else os.environ["DANACO_NEXUS_1_ONE_TEST_ACCOUNT_FILE"])
+    issuer = env["DANACO_NEXUS_1_ONE_TEST_ADDRESS"].rstrip("/")
+    services = env.get("DANACO_NEXUS_1_ONE_TEST_SERVICES", issuer).rstrip("/")
     portal_headers = {"x-nexus-request": "1"}
-    if env.get("NEXUS_ONE_TEST_BASIC_UZYTKOWNIK"):
+    if env.get("DANACO_NEXUS_1_ONE_TEST_BASIC_USER"):
         portal_headers["authorization"] = "Basic " + base64.b64encode(
-            f'{env["NEXUS_ONE_TEST_BASIC_UZYTKOWNIK"]}:{env["NEXUS_ONE_TEST_BASIC_HASLO"]}'.encode()
+            f'{env["DANACO_NEXUS_1_ONE_TEST_BASIC_USER"]}:{env["DANACO_NEXUS_1_ONE_TEST_BASIC_PASSWORD"]}'.encode()
         ).decode()
     jar = http.cookiejar.CookieJar()
     opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar), NoRedirect())
@@ -115,7 +115,7 @@ def main():
     status, _, _ = call(
         "POST",
         "/api/konto/logowanie",
-        {"email": env["NEXUS_ONE_TEST_EMAIL"], "password": env["NEXUS_ONE_TEST_HASLO"]},
+        {"email": env["DANACO_NEXUS_1_ONE_TEST_EMAIL"], "password": env["DANACO_NEXUS_1_ONE_TEST_PASSWORD"]},
         portal_headers,
     )
     check("Nexus Home sign-in (staging Basic Auth)", status == 200, f"HTTP {status}")

@@ -231,7 +231,7 @@ def test_blokada_modeli_prawa_0644(tmp_path: Path, monkeypatch: pytest.MonkeyPat
     from nexus.tools.common import ciezki_model
 
     plik = tmp_path / "modele.lock"
-    monkeypatch.setenv("NEXUS_BLOKADA_MODELI", str(plik))
+    monkeypatch.setenv("DANACO_NEXUS_1_LOCK_MODELS", str(plik))
     ctx = SimpleNamespace(check_cancelled=lambda: None, progress=lambda _tekst: None)
     for umask in (0o000, 0o077):
         plik.unlink(missing_ok=True)

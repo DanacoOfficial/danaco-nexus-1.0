@@ -201,7 +201,7 @@ def test_rejestracja_i_logowanie_wracaja_do_aplikacji(
     ["https://app.danaco-nexus.pl/sciezka", "ftp://app.danaco-nexus.pl", "http://app.danaco-nexus.pl", "*"],
 )
 def test_lista_powrotu_przyjmuje_tylko_poczatki_adresow(settings: Settings, wpis: str) -> None:
-    with pytest.raises(ValueError, match="NEXUS_HOME_POWROT_DOZWOLONE"):
+    with pytest.raises(ValueError, match="DANACO_NEXUS_1_HOME_RETURN_ALLOWED"):
         Settings(**{**settings.model_dump(), "powrot_dozwolone": [wpis]})
 
 

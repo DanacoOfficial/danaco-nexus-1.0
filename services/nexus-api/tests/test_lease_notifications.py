@@ -23,7 +23,7 @@ from nexus.config import Settings
 from nexus.db import Database
 from nexus.lease import Dzierzawa
 
-POSTGRES_URL = os.environ.get("NEXUS_TEST_POSTGRES_URL", "")
+POSTGRES_URL = os.environ.get("DANACO_NEXUS_1_TEST_POSTGRES_URL", "")
 KLUCZ = 7_314_999
 
 
@@ -44,7 +44,7 @@ async def test_w_sqlite_dzierzawa_zawsze_nalezy_do_jedynego_procesu(sqlite: Data
     assert not pierwsza.trzymana
 
 
-@pytest.mark.skipif(not POSTGRES_URL, reason="Brak NEXUS_TEST_POSTGRES_URL")
+@pytest.mark.skipif(not POSTGRES_URL, reason="Brak DANACO_NEXUS_1_TEST_POSTGRES_URL")
 async def test_w_postgresql_dzierzawe_ma_jedna_instancja_a_druga_przejmuje_po_zwolnieniu() -> None:
     baza = Database(POSTGRES_URL)
     pierwsza, druga = Dzierzawa(baza, KLUCZ), Dzierzawa(baza, KLUCZ)
@@ -58,7 +58,7 @@ async def test_w_postgresql_dzierzawe_ma_jedna_instancja_a_druga_przejmuje_po_zw
     await baza.close()
 
 
-@pytest.mark.skipif(not POSTGRES_URL, reason="Brak NEXUS_TEST_POSTGRES_URL")
+@pytest.mark.skipif(not POSTGRES_URL, reason="Brak DANACO_NEXUS_1_TEST_POSTGRES_URL")
 async def test_w_postgresql_upadek_polaczenia_oddaje_dzierzawe() -> None:
     baza = Database(POSTGRES_URL)
     pierwsza, druga = Dzierzawa(baza, KLUCZ + 1), Dzierzawa(baza, KLUCZ + 1)

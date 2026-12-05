@@ -33,19 +33,19 @@
       "przyklad": "https://danaco-nexus.pl/privacy"
     },
     "email_pomocy": {
-      "opis": "adres pomocy — adres z NEXUS_PORTAL_MAIL_REPLY_TO",
+      "opis": "adres pomocy — adres z DANACO_NEXUS_1_PORTAL_MAIL_REPLY_TO",
       "przyklad": "support@danaco-nexus.pl"
     },
     "firma_nazwa": {
-      "opis": "firma usługodawcy (NEXUS_PORTAL_FIRMA_NAZWA)",
+      "opis": "firma usługodawcy (DANACO_NEXUS_1_PORTAL_COMPANY_NAME)",
       "przyklad": "Danaco Holding Group Sp. z o.o."
     },
     "firma_adres": {
-      "opis": "siedziba i adres (art. 206 KSH, NEXUS_PORTAL_FIRMA_ADRES); pusty = bez adresu",
+      "opis": "siedziba i adres (art. 206 KSH, DANACO_NEXUS_1_PORTAL_COMPANY_ADDRESS); pusty = bez adresu",
       "przyklad": "ul. Gen. J. Hallera 81, 43-400 Cieszyn"
     },
     "firma_rejestr": {
-      "opis": "sąd rejestrowy, KRS, NIP, kapitał zakładowy (art. 206 KSH, NEXUS_PORTAL_FIRMA_REJESTR); pusty = bez wiersza",
+      "opis": "sąd rejestrowy, KRS, NIP, kapitał zakładowy (art. 206 KSH, DANACO_NEXUS_1_PORTAL_COMPANY_REGISTRY); pusty = bez wiersza",
       "przyklad": "KRS 0000882447, NIP 5482734802, REGON 388115432"
     },
     "regulamin_wersja": {
@@ -74,11 +74,11 @@
           "przyklad": "Anna"
         },
         "kiedy": {
-          "opis": "termin wycofania: chwila zapowiedzi + NEXUS_STRONY_KARENCJA_DNI (data, czas polski)",
+          "opis": "termin wycofania: chwila zapowiedzi + DANACO_NEXUS_1_PAGES_GRACE_DAYS (data, czas polski)",
           "przyklad": "13 października 2026"
         },
         "limit": {
-          "opis": "ile stron plan pozwala mieć opublikowanych naraz (NEXUS_STRONY_LIMITY); 0 = zakres bez publikacji",
+          "opis": "ile stron plan pozwala mieć opublikowanych naraz (DANACO_NEXUS_1_PAGES_LIMITS); 0 = zakres bez publikacji",
           "przyklad": 1
         },
         "link_stron": {
@@ -114,7 +114,7 @@
       "preheader": "{{ nadawca_imie }}, {{ kiedy }}. Odpowiedź na tę wiadomość trafi wprost do nadawcy.",
       "zmienne": {
         "email": {
-          "opis": "adres zespołu (odbiorca): NEXUS_PORTAL_KONTAKT_ZESPOL albo adres pomocy",
+          "opis": "adres zespołu (odbiorca): DANACO_NEXUS_1_PORTAL_CONTACT_TEAM albo adres pomocy",
           "przyklad": "support@danaco-nexus.pl"
         },
         "imie": {
@@ -165,7 +165,7 @@
       "preheader": "Odpowiedź przyjdzie na ten adres w dni robocze.{% if czas_odpowiedzi %} Czas odpowiedzi: {{ czas_odpowiedzi }}.{% endif %}",
       "zmienne": {
         "czas_odpowiedzi": {
-          "opis": "NEXUS_PORTAL_KONTAKT_CZAS_ODPOWIEDZI — fraza w mianowniku, np. „1 dzień roboczy”; pusty = bez wiersza i bez obietnicy terminu",
+          "opis": "DANACO_NEXUS_1_PORTAL_CONTACT_TIME_REPLIES — fraza w mianowniku, np. „1 dzień roboczy”; pusty = bez wiersza i bez obietnicy terminu",
           "przyklad": ""
         },
         "email": {

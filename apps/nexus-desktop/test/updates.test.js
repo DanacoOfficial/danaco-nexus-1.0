@@ -78,7 +78,7 @@ test('brak pliku app-update.yml też wyłącza aktualizacje', () => {
 
 test('użytkownik i zmienna środowiska mogą wyłączyć aktualizacje', () => {
   assert.equal(create({ autoUpdate: false }).instance.start(), false);
-  assert.equal(create({ env: { NEXUS_AKTUALIZACJE: '0' } }).instance.start(), false);
+  assert.equal(create({ env: { DANACO_NEXUS_1_UPDATES: '0' } }).instance.start(), false);
 });
 
 test('kanał aktualizacji wskazuje serwer Nexusa', () => {

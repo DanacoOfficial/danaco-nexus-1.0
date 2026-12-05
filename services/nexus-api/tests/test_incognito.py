@@ -36,8 +36,8 @@ from nexus.db import Conversation, Database, Run, StoredFile, utcnow
 
 @pytest.fixture
 def settings(tmp_path: Path) -> Settings:
-    """SQLite albo PostgreSQL (``NEXUS_TEST_POSTGRES_URL``, jak w ``test_api``)."""
-    postgres = os.environ.get("NEXUS_TEST_POSTGRES_URL", "")
+    """SQLite albo PostgreSQL (``DANACO_NEXUS_1_TEST_POSTGRES_URL``, jak w ``test_api``)."""
+    postgres = os.environ.get("DANACO_NEXUS_1_TEST_POSTGRES_URL", "")
     if postgres:
         _reset_postgres(postgres)
     return Settings(
@@ -373,14 +373,14 @@ def test_serwer_narzedzi_odmawia_bazy_wiedzy_w_incognito(
         return str(ukryta.id), str(zwykla.id)
 
     ukryta, zwykla = _baza(settings, rozmowy)
-    monkeypatch.setenv("NEXUS_DATABASE_URL", settings.database_url)
-    monkeypatch.setenv("NEXUS_RUN_ID", str(uuid.uuid4()))
-    monkeypatch.setenv("NEXUS_OWNER_ID", str(uuid.uuid4()))
-    monkeypatch.setenv("NEXUS_WORK_DIR", str(tmp_path / "praca"))
-    monkeypatch.setenv("NEXUS_DATA_DIR", str(settings.data_dir))
+    monkeypatch.setenv("DANACO_NEXUS_1_DATABASE_URL", settings.database_url)
+    monkeypatch.setenv("DANACO_NEXUS_1_RUN_ID", str(uuid.uuid4()))
+    monkeypatch.setenv("DANACO_NEXUS_1_OWNER_ID", str(uuid.uuid4()))
+    monkeypatch.setenv("DANACO_NEXUS_1_WORK_DIR", str(tmp_path / "praca"))
+    monkeypatch.setenv("DANACO_NEXUS_1_DATA_DIR", str(settings.data_dir))
 
     async def wywolaj(rozmowa: str, narzedzie: str, argumenty: dict) -> types.CallToolResult:
-        monkeypatch.setenv("NEXUS_CONVERSATION_ID", rozmowa)
+        monkeypatch.setenv("DANACO_NEXUS_1_CONVERSATION_ID", rozmowa)
         mcp_server.get_settings.cache_clear()
         serwer = mcp_server.ToolServer()
         try:

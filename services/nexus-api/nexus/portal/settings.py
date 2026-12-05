@@ -8,7 +8,7 @@
 # Author:           Danaco Official
 # Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
-"""Konfiguracja portalu ze zmiennych środowiskowych ``NEXUS_PORTAL_*``.
+"""Konfiguracja portalu ze zmiennych środowiskowych ``DANACO_NEXUS_1_PORTAL_*``.
 
 Ustawienia aplikacji (``nexus.config.Settings``) są wspólne dla API i procesu roboczego; portal
 czyta własne zmienne bezpośrednio ze środowiska, żeby nie zmieniać tamtej klasy. Wartości są
@@ -24,7 +24,7 @@ from email.utils import parseaddr
 
 from nexus.config import Settings
 
-PREFIX = "NEXUS_PORTAL_"
+PREFIX = "DANACO_NEXUS_1_PORTAL_"
 NADAWCA_DZIENNIK = "dziennik"
 NADAWCA_SMTP = "smtp"
 #: Odpowiedź na wiadomość automatyczną trafia do ludzi, a nie do skrzynki noreply@.
@@ -74,7 +74,7 @@ class PortalSettings:
     # Po ilu dniach od odpowiedzi obsłużone zgłoszenie znika z bazy (okres z rejestru czynności);
     # 0 = zgłoszenia zostają (bez decyzji niczego nie kasujemy).
     kontakt_przechowanie_dni: int = 0
-    # Adres aplikacji (``NEXUS_PUBLIC_URL``); odsyłacze do modułów i panelu w wiadomościach.
+    # Adres aplikacji (``DANACO_NEXUS_1_PUBLIC_URL``); odsyłacze do modułów i panelu w wiadomościach.
     app_url: str = ADRES_APLIKACJI
 
     @property
@@ -99,25 +99,25 @@ class PortalSettings:
 
 
 def portal_settings(settings: Settings) -> PortalSettings:
-    """Ustawienia portalu; adres publiczny z ``NEXUS_PORTAL_PUBLIC_URL``, domyślnie ``ADRES_STRONY``.
+    """Ustawienia portalu; adres publiczny z ``DANACO_NEXUS_1_PORTAL_PUBLIC_URL``, domyślnie ``ADRES_STRONY``.
 
-    ``NEXUS_PUBLIC_URL`` to adres aplikacji (``app.``), więc strona i portal go nie dziedziczą.
+    ``DANACO_NEXUS_1_PUBLIC_URL`` to adres aplikacji (``app.``), więc strona i portal go nie dziedziczą.
     """
-    sender = _text("MAIL_NADAWCA", NADAWCA_DZIENNIK).lower()
+    sender = _text("MAIL_SENDER", NADAWCA_DZIENNIK).lower()
     return PortalSettings(
         public_url=_text("PUBLIC_URL") or ADRES_STRONY,
         mail_sender=sender if sender in {NADAWCA_DZIENNIK, NADAWCA_SMTP} else NADAWCA_DZIENNIK,
         mail_from=_text("MAIL_FROM"),
-        mail_konto=_text("MAIL_KONTO").lower(),
-        mail_konto_plik=_text("MAIL_KONTO_PLIK"),
-        contact_attempts=_number("KONTAKT_PROBY_15MIN", 5, 1, 100),
+        mail_konto=_text("MAIL_ACCOUNT").lower(),
+        mail_konto_plik=_text("MAIL_ACCOUNT_FILE"),
+        contact_attempts=_number("CONTACT_ATTEMPTS_15MIN", 5, 1, 100),
         mail_reply_to=_text("MAIL_REPLY_TO", REPLY_TO_DOMYSLNY),
-        firma_nazwa=_text("FIRMA_NAZWA") or FIRMA_DOMYSLNA,
-        firma_adres=_text("FIRMA_ADRES"),
-        firma_rejestr=_text("FIRMA_REJESTR"),
-        kontakt_zespol_adres=_text("KONTAKT_ZESPOL"),
-        kontakt_czas_odpowiedzi=_text("KONTAKT_CZAS_ODPOWIEDZI"),
-        kontakt_przechowanie_dni=_number("KONTAKT_PRZECHOWANIE_DNI", 0, 0, 3650),
+        firma_nazwa=_text("COMPANY_NAME") or FIRMA_DOMYSLNA,
+        firma_adres=_text("COMPANY_ADDRESS"),
+        firma_rejestr=_text("COMPANY_REGISTRY"),
+        kontakt_zespol_adres=_text("CONTACT_TEAM"),
+        kontakt_czas_odpowiedzi=_text("CONTACT_TIME_REPLIES"),
+        kontakt_przechowanie_dni=_number("CONTACT_RETENTION_DAYS", 0, 0, 3650),
         app_url=settings.public_url.strip().rstrip("/") or ADRES_APLIKACJI,
     )
 

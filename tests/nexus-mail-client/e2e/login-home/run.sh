@@ -16,13 +16,13 @@
 # /admin, each with its own session cookies). Data, keys and logs live in a temporary directory under $TMPDIR, removed at the end;
 # the sessions in the Valkey databases E2E_VALKEY_DB..+2 of the project Valkey are flushed.
 #
-#   NEXUS_HOME_KOD=<nexus-home checkout with .venv> tests/e2e/login-home/run.sh [playwright args]
+#   DANACO_NEXUS_1_HOME_CODE=<nexus-home checkout with .venv> tests/e2e/login-home/run.sh [playwright args]
 set -euo pipefail
 
 HERE=$(cd "$(dirname "$0")" && pwd)
 APP=$(cd "$HERE/../../.." && pwd)
 WORKSPACE=$(cd "$APP/.." && pwd)
-HOME_KOD=${NEXUS_HOME_KOD:?NEXUS_HOME_KOD: katalog repozytorium nexus-home (z .venv zaplecza)}
+HOME_KOD=${DANACO_NEXUS_1_HOME_CODE:?DANACO_NEXUS_1_HOME_CODE: katalog repozytorium nexus-home (z .venv zaplecza)}
 # The project Valkey asks for a password (ADR-0092): E2E_VALKEY_URL wins, otherwise the URL is built from the password file.
 VALKEY_PASSWORD_FILE=${E2E_VALKEY_PASSWORD_FILE:-$WORKSPACE/infrastruktura/compose/secrets/valkey_password}
 if [[ -n ${E2E_VALKEY_URL:-} ]]; then
@@ -138,9 +138,9 @@ cat >"$DANE/Caddyfile" <<CADDY
 CADDY
 CLIENTS=$(printf '{"nexus-mail-web":{"powrot":["%s/auth/callback"],"wylogowanie":["%s/"]},"nexus-mail-account-center":{"powrot":["%s/auth/callback"],"wylogowanie":["%s/"]},"nexus-mail-admin":{"powrot":["%s/auth/callback"],"wylogowanie":["%s/"]}}' \
   "$WEB_URL" "$WEB_URL" "$CENTER_URL" "$CENTER_URL" "$ADMIN_URL" "$ADMIN_URL")
-start home env NEXUS_HOME_DATABASE_URL="sqlite+aiosqlite:///$DANE/home.db" NEXUS_HOME_DATA_DIR="$DANE/home/app" \
-  NEXUS_HOME_COOKIE_SECURE=false NEXUS_HOME_PUBLIC_URL="$HOME_URL" \
-  NEXUS_HOME_KLUCZE_APLIKACJI="{\"nexus-mail\":\"$APP_KEY_HASH\"}" NEXUS_HOME_OIDC_ADRESY_KLIENTOW="$CLIENTS" \
+start home env DANACO_NEXUS_1_HOME_DATABASE_URL="sqlite+aiosqlite:///$DANE/home.db" DANACO_NEXUS_1_HOME_DATA_DIR="$DANE/home/app" \
+  DANACO_NEXUS_1_HOME_COOKIE_SECURE=false DANACO_NEXUS_1_HOME_PUBLIC_URL="$HOME_URL" \
+  DANACO_NEXUS_1_HOME_KEYS_APP="{\"nexus-mail\":\"$APP_KEY_HASH\"}" DANACO_NEXUS_1_HOME_OIDC_ADDRESSES_CLIENTS="$CLIENTS" \
   bash -c "cd '$HOME_KOD/backend' && exec ../.venv/bin/uvicorn --factory nexus_home.api.app:create_app --host 127.0.0.1 --port $E2E_PORT_HOME_API"
 start caddy env XDG_DATA_HOME="$DANE/caddy" XDG_CONFIG_HOME="$DANE/caddy" caddy run --config "$DANE/Caddyfile" --adapter caddyfile
 wait_http "$HOME_URL/.well-known/openid-configuration" home
@@ -182,7 +182,7 @@ wait_http "$WEB_URL/ustawienia/signed-out" caddy
 log 'testy'
 export E2E_HOME_URL=$HOME_URL E2E_WEB_URL=$WEB_URL E2E_CENTER_URL=$CENTER_URL E2E_ADMIN_URL=$ADMIN_URL
 export E2E_JMAP_URL=http://127.0.0.1:$E2E_PORT_JMAP E2E_DANE=$DANE
-export PLAYWRIGHT_BROWSERS_PATH=${NEXUS_PROGRAMS_DIR:?ustaw NEXUS_PROGRAMS_DIR}/web/playwright
+export PLAYWRIGHT_BROWSERS_PATH=${DANACO_NEXUS_1_PROGRAMS_DIR:?ustaw DANACO_NEXUS_1_PROGRAMS_DIR}/web/playwright
 status=0
 (cd "$APP" && node_modules/.bin/playwright test -c tests/e2e/login-home/playwright.config.ts "$@") || status=$?
 [[ $status -eq 0 ]] || for name in home uslugi web center admin; do

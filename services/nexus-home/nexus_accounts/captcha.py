@@ -10,7 +10,8 @@
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Kontrola captcha Cloudflare Turnstile przy zakładaniu konta (i skrzynek w Nexus Mail).
 
-Kontrola jest wyłączona, dopóki ``NEXUS_HOME_TURNSTILE_KLUCZ_WITRYNY`` jest pusty. Po włączeniu brak pliku
+Kontrola jest wyłączona, dopóki ``DANACO_NEXUS_1_HOME_TURNSTILE_KEY_SITES`` jest pusty. Po włączeniu brak
+pliku
 sekretu albo niedostępność usługi weryfikacji odrzuca żądanie (nie przepuszcza go): bez odpowiedzi Cloudflare
 nie wiadomo, czy to człowiek.
 """

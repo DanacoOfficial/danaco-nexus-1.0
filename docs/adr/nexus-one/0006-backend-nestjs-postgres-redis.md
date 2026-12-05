@@ -77,7 +77,7 @@ wygaśnięcia, więc pamięć procesu nie przechowuje stanu sesji.
 
 ## 3. Wdrożenie wielu regionów
 
-Region jest parametrem konfiguracji (`NEXUS_REGION`) trafiającym do logów, metryk i kolumny `home_region` konta.
+Region jest parametrem konfiguracji (`DANACO_NEXUS_1_REGION`) trafiającym do logów, metryk i kolumny `home_region` konta.
 Pierwotny model wielu regionów (replikacja baz, przełączenie awaryjne regionu) i wdrożenie na Kubernetes
 zastąpiono wdrożeniem Docker Compose i skryptami wydań na serwerze Danaco Nexus
 ([Usługi na stagingu Danaco Nexus](0046-nexus-one2-staging-services.md)).

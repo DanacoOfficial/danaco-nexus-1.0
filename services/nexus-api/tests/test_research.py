@@ -554,12 +554,12 @@ def _online(host: str = "api.openalex.org") -> bool:
 
 # Samo otwarte gniazdo nie znaczy, że OpenAlex odpowie: serwer bywa niedostępny, odrzuca
 # ruch z serwerowni albo zwraca błąd. Zestaw testów ma być zielony bez sieci, więc test
-# sięgający do obcej usługi uruchamia się wyłącznie na żądanie: NEXUS_TESTY_SIEC=1.
-TESTY_SIEC = os.environ.get("NEXUS_TESTY_SIEC", "") == "1"
+# sięgający do obcej usługi uruchamia się wyłącznie na żądanie: DANACO_NEXUS_1_TESTY_NETWORK=1.
+TESTY_SIEC = os.environ.get("DANACO_NEXUS_1_TESTY_NETWORK", "") == "1"
 
 
 @pytest.mark.skipif(
-    not (TESTY_SIEC and _online()), reason="Test sieciowy — uruchom z NEXUS_TESTY_SIEC=1"
+    not (TESTY_SIEC and _online()), reason="Test sieciowy — uruchom z DANACO_NEXUS_1_TESTY_NETWORK=1"
 )
 def test_openalex_real_network() -> None:
     with scholar.scholar_client() as client:

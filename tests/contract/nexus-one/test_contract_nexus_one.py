@@ -11,7 +11,7 @@
 """Umowa Nexus z aplikacjami (Nexus One): poprawność specyfikacji i zgodność z kodem obu stron.
 
 Strony umowy sprawdzamy w ich źródłach: Nexus (trasy, zakresy, kody odmów) i Nexus One (klient przeglądarki).
-Katalogi repozytoriów: ``NEXUS_KOD`` (nexus), ``NEXUS_HOME_KOD`` (nexus-home) i ``NEXUS_ONE_KOD`` (nexus-one);
+Katalogi repozytoriów: ``DANACO_NEXUS_1_CODE`` (nexus), ``DANACO_NEXUS_1_HOME_CODE`` (nexus-home) i ``DANACO_NEXUS_1_ONE_CODE`` (nexus-one);
 opcjonalne nadpisania; domyślnie komponenty z korzenia monorepo. Testy czytają źródła, nie uruchamiają aplikacji.
 """
 
@@ -31,9 +31,9 @@ SPECYFIKACJA = Path(__file__).resolve().parent.parent / "openapi.yaml"
 SPECYFIKACJA_RODZINA_FIRMA = SPECYFIKACJA.parent.parent / "rodzina-firma/openapi.yaml"
 #: Korzeń monorepo (umowy/<umowa>/testy/<plik> -> korzeń); nadpisania: NEXUS_*_KOD.
 KORZEN = Path(__file__).resolve().parents[3]
-NEXUS = Path(os.environ.get("NEXUS_KOD", KORZEN / "nexus")) / "backend/nexus"
-HOME = Path(os.environ.get("NEXUS_HOME_KOD", KORZEN / "nexus-home")) / "backend/nexus_home"
-ONE = Path(os.environ.get("NEXUS_ONE_KOD", KORZEN / "nexus-one"))
+NEXUS = Path(os.environ.get("DANACO_NEXUS_1_CODE", KORZEN / "nexus")) / "backend/nexus"
+HOME = Path(os.environ.get("DANACO_NEXUS_1_HOME_CODE", KORZEN / "nexus-home")) / "backend/nexus_home"
+ONE = Path(os.environ.get("DANACO_NEXUS_1_ONE_CODE", KORZEN / "nexus-one"))
 METODY = ("get", "post", "put", "patch", "delete")
 MODULY_TRAS = {
     "api/modules/nexus_one.py": None,

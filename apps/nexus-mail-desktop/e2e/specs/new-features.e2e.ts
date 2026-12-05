@@ -13,9 +13,9 @@ import { $, $$, browser, expect } from '@wdio/globals';
 
 /**
  * Settings sections and the combined inbox of the signed-in app. Like `mailbox.e2e.ts`, it needs the development stack
- * and `NEXUS_E2E_TOKENS`; without them it is skipped.
+ * and `DANACO_NEXUS_1_E2E_TOKENS`; without them it is skipped.
  */
-const tokens = process.env['NEXUS_E2E_TOKENS'];
+const tokens = process.env['DANACO_NEXUS_1_E2E_TOKENS'];
 const openTab = async (name: string) => {
   const tab = await $(`[role="tab"]=${name}`);
   await tab.scrollIntoView({ block: 'nearest', inline: 'center' });

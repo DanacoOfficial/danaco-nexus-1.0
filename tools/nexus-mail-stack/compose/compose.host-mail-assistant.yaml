@@ -9,7 +9,7 @@
 # Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
 # The assistant of the production stage next to the host mail server: used after compose.host-mail.yaml and
-# compose.host-assistant.yaml (stack.sh adds it when production.env names NEXUS_API_URL).
+# compose.host-assistant.yaml (stack.sh adds it when production.env names DANACO_NEXUS_1_API_URL).
 #
 # The webmail of production runs on the host network, where the service name `assistant` does not resolve, so
 # the assistant joins the host network on 127.0.0.1:PORT_ASSISTANT (the address the platform gateway forwards

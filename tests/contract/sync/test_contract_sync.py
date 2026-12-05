@@ -13,7 +13,7 @@
 Strony umowy sprawdzamy w ich źródłach w repozytoriach aplikacji projektu: klient — stałe modułu
 ``nexus_accounts/sync_deletion.py``, serwer — kontroler trasy wewnętrznej Sync Nexus One.
 Katalogi repozytoriów:
-``NEXUS_HOME_KOD`` i ``NEXUS_ONE_KOD`` (opcjonalne nadpisania); domyślnie ``nexus-home/`` i ``nexus-one/``
+``DANACO_NEXUS_1_HOME_CODE`` i ``DANACO_NEXUS_1_ONE_CODE`` (opcjonalne nadpisania); domyślnie ``nexus-home/`` i ``nexus-one/``
 z korzenia monorepo.
 """
 
@@ -31,8 +31,8 @@ from openapi_spec_validator import validate
 SPECYFIKACJA = Path(__file__).resolve().parent.parent / "openapi.yaml"
 #: Korzeń monorepo (umowy/<umowa>/testy/<plik> -> korzeń); nadpisania: NEXUS_*_KOD.
 KORZEN = Path(__file__).resolve().parents[3]
-HOME = Path(os.environ.get("NEXUS_HOME_KOD", KORZEN / "nexus-home")) / "backend/nexus_home"
-ONE = Path(os.environ.get("NEXUS_ONE_KOD", KORZEN / "nexus-one"))
+HOME = Path(os.environ.get("DANACO_NEXUS_1_HOME_CODE", KORZEN / "nexus-home")) / "backend/nexus_home"
+ONE = Path(os.environ.get("DANACO_NEXUS_1_ONE_CODE", KORZEN / "nexus-one"))
 KLIENT = HOME.parent / "nexus_accounts/sync_deletion.py"
 SERWER = ONE / "sync/apps/api/src/sync/internal.controller.ts"
 PANEL_KLIENT = HOME / "family_company.py"
@@ -139,9 +139,9 @@ def test_odpowiedz_serwera_zgodna_ze_schematem_dane_sync(specyfikacja: dict[str,
 
 def test_pliki_sekretow_leza_w_katalogu_sekretow_serwera(specyfikacja: dict[str, Any]) -> None:
     opis = specyfikacja["info"]["description"]
-    sciezki = re.findall(r"`(\$NEXUS_SECRETS_DIR/[^`]+)`", opis)
+    sciezki = re.findall(r"`(\$DANACO_NEXUS_1_SECRETS_DIR/[^`]+)`", opis)
     assert len(sciezki) == 4
-    assert all(sciezka.startswith("$NEXUS_SECRETS_DIR/") for sciezka in sciezki)
+    assert all(sciezka.startswith("$DANACO_NEXUS_1_SECRETS_DIR/") for sciezka in sciezki)
     assert "/produkcja/" not in opis and "konfiguracja/sekrety" not in opis
 
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.

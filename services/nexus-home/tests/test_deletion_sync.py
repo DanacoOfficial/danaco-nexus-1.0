@@ -390,7 +390,7 @@ async def test_stan_kolejki(database: Database) -> None:
     ("odpowiedz", "wynik"),
     [
         (httpx.Response(200, json={"status": "ok"}), "ok — http://sync.test/health/live → HTTP 200"),
-        (httpx.Response(503, json={"status": "ok"}), "→ HTTP 503: pod adresem NEXUS_HOME_SYNC_URL"),
+        (httpx.Response(503, json={"status": "ok"}), "→ HTTP 503: pod adresem DANACO_NEXUS_1_HOME_SYNC_URL"),
         (httpx.Response(200, json={"status": "inny"}), "→ HTTP 200: pod adresem"),
         (httpx.Response(200, json=["ok"]), "→ HTTP 200: pod adresem"),
         (httpx.Response(200, text="<html>"), "→ HTTP 200: pod adresem"),
@@ -415,7 +415,7 @@ def test_konfiguracja_adresu_i_pliku_sekretu(tmp_path: Path) -> None:
     assert Settings(sync_url="https://sync.example.com").sync_url == "https://sync.example.com"
     assert Settings().sync_url == "" and Settings().sync_odstep_s == 60.0
     for zly in ("ftp://127.0.0.1:8991", "http://", "http://127.0.0.1:8991/?a=1", "127.0.0.1:8991"):
-        with pytest.raises(ValidationError, match="NEXUS_HOME_SYNC_URL"):
+        with pytest.raises(ValidationError, match="DANACO_NEXUS_1_HOME_SYNC_URL"):
             Settings(sync_url=zly)
     with pytest.raises(ValidationError):
         Settings(sync_odstep_s=0)
@@ -563,10 +563,10 @@ def test_polecenie_usuwanie_sync(
     tmp_path: Path, atrapa_sync: AtrapaSync, monkeypatch: pytest.MonkeyPatch, capsys: Any
 ) -> None:
     settings = _settings(tmp_path, sync_url=atrapa_sync.adres)
-    monkeypatch.setenv("NEXUS_HOME_DATA_DIR", str(settings.data_dir))
-    monkeypatch.setenv("NEXUS_HOME_DATABASE_URL", settings.database_url)
-    monkeypatch.setenv("NEXUS_HOME_SYNC_SEKRET_PLIK", str(settings.sync_sekret_plik))
-    monkeypatch.setenv("NEXUS_HOME_SYNC_URL", "")
+    monkeypatch.setenv("DANACO_NEXUS_1_HOME_DATA_DIR", str(settings.data_dir))
+    monkeypatch.setenv("DANACO_NEXUS_1_HOME_DATABASE_URL", settings.database_url)
+    monkeypatch.setenv("DANACO_NEXUS_1_HOME_SYNC_SECRET_FILE", str(settings.sync_sekret_plik))
+    monkeypatch.setenv("DANACO_NEXUS_1_HOME_SYNC_URL", "")
     get_settings.cache_clear()
     try:
         assert cli.main(["usuwanie-sync", "kontrola"]) == 0
@@ -574,7 +574,7 @@ def test_polecenie_usuwanie_sync(
         assert cli.main(["usuwanie-sync", "ponow"]) == 1
         assert "Wysyłka wyłączona" in capsys.readouterr().out
 
-        monkeypatch.setenv("NEXUS_HOME_SYNC_URL", atrapa_sync.adres)
+        monkeypatch.setenv("DANACO_NEXUS_1_HOME_SYNC_URL", atrapa_sync.adres)
         get_settings.cache_clear()
 
         async def przygotuj() -> tuple[uuid.UUID, uuid.UUID]:
@@ -610,8 +610,8 @@ def test_kontrola_zglasza_wpisy_po_limicie_prob(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: Any
 ) -> None:
     settings = _settings(tmp_path, sync_url="")
-    monkeypatch.setenv("NEXUS_HOME_DATA_DIR", str(settings.data_dir))
-    monkeypatch.setenv("NEXUS_HOME_DATABASE_URL", settings.database_url)
+    monkeypatch.setenv("DANACO_NEXUS_1_HOME_DATA_DIR", str(settings.data_dir))
+    monkeypatch.setenv("DANACO_NEXUS_1_HOME_DATABASE_URL", settings.database_url)
     get_settings.cache_clear()
 
     async def przygotuj() -> None:

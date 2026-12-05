@@ -8,7 +8,8 @@
 # Author:           Danaco Official
 # Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
-"""Kontrola planu dla publikacji stron klientów (``platnosci.publikacja``, ``NEXUS_STRONY_LIMITY``)."""
+"""Kontrola planu dla publikacji stron klientów (``platnosci.publikacja``,
+``DANACO_NEXUS_1_PAGES_LIMITS``)."""
 
 # Wspólne fikstury z skrzynki_pomoc są importowane i używane jako parametry testów.
 # ruff: noqa: F811
@@ -49,10 +50,10 @@ LIMITY = "premium=1,professional=2,*=0"
 @pytest.fixture
 def kontrola_limitu(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     """Kontrola publikacji włączona na czas testu (``Limity`` czyta ustawienia globalne)."""
-    monkeypatch.setenv("NEXUS_STRONY_LIMITY", LIMITY)
+    monkeypatch.setenv("DANACO_NEXUS_1_PAGES_LIMITS", LIMITY)
     get_settings.cache_clear()
     yield
-    monkeypatch.delenv("NEXUS_STRONY_LIMITY")
+    monkeypatch.delenv("DANACO_NEXUS_1_PAGES_LIMITS")
     get_settings.cache_clear()
 
 
@@ -98,7 +99,7 @@ def test_limity_zawieraja_strony(kontrola_limitu: None, settings: Settings) -> N
 
 
 def test_bez_kontroli_limitu_stron_nie_ma() -> None:
-    """Bez ``NEXUS_STRONY_LIMITY`` (dziś na produkcji) publikacja działa jak dotąd."""
+    """Bez ``DANACO_NEXUS_1_PAGES_LIMITS`` (dziś na produkcji) publikacja działa jak dotąd."""
     get_settings.cache_clear()
     assert limit_stron("premium", True) == STRONY_BEZ_LIMITU
     assert not publikacja.kontrola_wlaczona()
@@ -258,7 +259,7 @@ async def test_zapowiedz_wycofania_idzie_do_kolejki_poczty(
     from nexus.portal import mail_portal as poczta_portalu
     from nexus.portal import queue_mail as kolejka_poczty
 
-    monkeypatch.delenv("NEXUS_PORTAL_PUBLIC_URL", raising=False)
+    monkeypatch.delenv("DANACO_NEXUS_1_PORTAL_PUBLIC_URL", raising=False)
     owner = await konto_portalu(
         database, plan="premium", status="aktywna", email="ola@example.com", nazwa="Ola"
     )
@@ -322,19 +323,19 @@ async def test_zapowiedz_wycofania_idzie_do_kolejki_poczty(
 
 
 def test_wycofanie_wylaczone_poza_produkcja(monkeypatch: pytest.MonkeyPatch, tmp_path: Any) -> None:
-    """Pętla wycofania zmienia wspólne dane — działa tylko przy NEXUS_PETLE_PRODUKCYJNE=1."""
+    """Pętla wycofania zmienia wspólne dane — działa tylko przy DANACO_NEXUS_1_LOOPS_PRODUCTION=1."""
     from nexus import worker
 
-    monkeypatch.delenv("NEXUS_PETLE_PRODUKCYJNE", raising=False)
+    monkeypatch.delenv("DANACO_NEXUS_1_LOOPS_PRODUCTION", raising=False)
     assert worker.petle_produkcyjne(Settings()) == ()
 
-    monkeypatch.setenv("NEXUS_PETLE_PRODUKCYJNE", "1")
+    monkeypatch.setenv("DANACO_NEXUS_1_LOOPS_PRODUCTION", "1")
     petle = {petla.nazwa: petla for petla in worker.petle_produkcyjne(Settings())}
     assert petle["wycofanie stron ponad limit planu"].krok is publikacja.wycofaj_ponad_limit
 
     # Bez kontroli krok nic nie robi — nie czyta nawet katalogu stron.
     get_settings.cache_clear()
-    monkeypatch.delenv("NEXUS_STRONY_LIMITY", raising=False)
+    monkeypatch.delenv("DANACO_NEXUS_1_PAGES_LIMITS", raising=False)
     ustawienia = Settings(data_dir=tmp_path / "brak", database_url="sqlite+aiosqlite:///:memory:")
 
     async def krok() -> dict[str, int]:

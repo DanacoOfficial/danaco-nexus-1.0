@@ -26,10 +26,10 @@ import readline from "node:readline";
 import { pathToFileURL } from "node:url";
 
 // Playwright stoi we wspólnych modułach serwera, a nie obok tego pliku — ESM nie czyta
-// NODE_PATH, więc ścieżkę podaje serwer (NEXUS_PLAYWRIGHT) i importujemy ją wprost. Bez niej:
+// NODE_PATH, więc ścieżkę podaje serwer (DANACO_NEXUS_1_PLAYWRIGHT) i importujemy ją wprost. Bez niej:
 // moduły globalne tego Node'a (<node>/lib/node_modules), w każdym układzie katalogu programów.
 const PLAYWRIGHT =
-  process.env.NEXUS_PLAYWRIGHT ||
+  process.env.DANACO_NEXUS_1_PLAYWRIGHT ||
   path.join(path.dirname(process.execPath), "..", "lib", "node_modules", "playwright");
 const { chromium } = await import(pathToFileURL(path.join(PLAYWRIGHT, "index.mjs")).href);
 
@@ -37,21 +37,21 @@ const SZEROKOSCI = { telefon: [390, 844], tablet: [820, 1180], komputer: [1440, 
 const LIMIT_TEKSTU = 12000;
 const LIMIT_ELEMENTOW = 60;
 // Pod obciążeniem (testy równoległe, zajęty host) start Chromium i ładowanie strony trwają dłużej:
-// limit można podnieść zmienną NEXUS_CZAS_AKCJI_MS; domyślnie 20 s.
-const CZAS_AKCJI_MS = Number(process.env.NEXUS_CZAS_AKCJI_MS) > 0 ? Number(process.env.NEXUS_CZAS_AKCJI_MS) : 20000;
+// limit można podnieść zmienną DANACO_NEXUS_1_TIME_ACTION_MS; domyślnie 20 s.
+const CZAS_AKCJI_MS = Number(process.env.DANACO_NEXUS_1_TIME_ACTION_MS) > 0 ? Number(process.env.DANACO_NEXUS_1_TIME_ACTION_MS) : 20000;
 
 // Podgląd na żywo: ta sama karta, którą steruje agent, jest widoczna dla użytkownika przez sesję
 // CDP (Playwright newCDPSession — rura, bez otwartego portu debugowania). Gniazdo uniksowe
-// konta (NEXUS_GNIAZDO_NA_ZYWO) jest jednocześnie rejestrem sesji: zajęte = na koncie działa już
-// przeglądarka. Ruch przeglądarki idzie przez proxy sieci (NEXUS_PROXY_URL).
-const GNIAZDO = process.env.NEXUS_GNIAZDO_NA_ZYWO || "";
-const PROXY = process.env.NEXUS_PROXY_URL || "";
+// konta (DANACO_NEXUS_1_SOCKET_FOR_LIVE) jest jednocześnie rejestrem sesji: zajęte = na koncie działa już
+// przeglądarka. Ruch przeglądarki idzie przez proxy sieci (DANACO_NEXUS_1_PROXY_URL).
+const GNIAZDO = process.env.DANACO_NEXUS_1_SOCKET_FOR_LIVE || "";
+const PROXY = process.env.DANACO_NEXUS_1_PROXY_URL || "";
 // W piaskownicy serwera (bwrap) Chromium nie założy własnej przestrzeni użytkownika, więc procesy
 // strony izoluje bwrap; poza nią (instalacja bez bwrap) działa izolacja samego Chromium.
-const W_PIASKOWNICY = process.env.NEXUS_PRZEGLADARKA_W_PIASKOWNICY === "1";
-const BEZCZYNNOSC_MS = Number(process.env.NEXUS_BEZCZYNNOSC_MS) || 10 * 60 * 1000;
-const KROK_BEZCZYNNOSCI_MS = Number(process.env.NEXUS_BEZCZYNNOSC_KROK_MS) || 15000;
-const CZEKANIE_NA_ODDANIE_MS = Number(process.env.NEXUS_CZEKANIE_NA_ODDANIE_MS) || 30000;
+const W_PIASKOWNICY = process.env.DANACO_NEXUS_1_BROWSER_W_SANDBOX === "1";
+const BEZCZYNNOSC_MS = Number(process.env.DANACO_NEXUS_1_IDLE_MS) || 10 * 60 * 1000;
+const KROK_BEZCZYNNOSCI_MS = Number(process.env.DANACO_NEXUS_1_IDLE_STEP_MS) || 15000;
+const CZEKANIE_NA_ODDANIE_MS = Number(process.env.DANACO_NEXUS_1_WAIT_FOR_RETURN_MS) || 30000;
 
 /** Metody CDP dostępne dla klienta podglądu; reszta jest odrzucana. */
 const METODY_CDP = new Set([

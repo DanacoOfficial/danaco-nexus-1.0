@@ -36,7 +36,7 @@
 
 ## Konsekwencje
 
-- Polecenie wymaga klucza Stripe w pliku (`NEXUS_HOME_PLATNOSCI_STRIPE_KLUCZ_PLIK`) i uruchomienia przez administratora z uprawnieniami do plików sekretów etapu; w tej wersji nie uruchomiono go na żadnym etapie.
+- Polecenie wymaga klucza Stripe w pliku (`DANACO_NEXUS_1_HOME_PAYMENTS_STRIPE_KEY_FILE`) i uruchomienia przez administratora z uprawnieniami do plików sekretów etapu; w tej wersji nie uruchomiono go na żadnym etapie.
 - Subskrypcje odrzucone przez regułę 5 wymagają zmiany w panelu Stripe albo zmiany planu w portalu rozliczeń.
 - Cena brutto planu zmieniona w katalogu wymaga ponownego `stripe-create-products.py`; dotychczasowe subskrypcje zostają przy cenie, którą płacą.
 

@@ -11,7 +11,7 @@
 """Pułapy jednego zadania: ile kredytów może zużyć przebieg, niezależnie od salda konta.
 
 Bez pułapu jedno zadanie konta z dużym saldem mogło zużyć cały przydział okresu. Pułap ustawia
-``NEXUS_PULAP_PRZEBIEGU`` („osobisty=…,probny=…,bez_limitu=…,*=…”); bez wpisu pułapu nie ma.
+``DANACO_NEXUS_1_CEILING_RUN`` („osobisty=…,probny=…,bez_limitu=…,*=…”); bez wpisu pułapu nie ma.
 Podstawą jest zakres dawnego planu Osobisty, mnożony przez krotność pracy agenta z planu w Nexus Home
 (``nexus_krotnosc_agenta``: 1, 5, 20). Wartości ustala właściciel.
 """
@@ -36,8 +36,9 @@ PLAN_BEZ_OPLATY = "free"
 KLUCZ_DOMYSLNY = "*"
 
 
-def odczytaj_pulapy(tekst: str, zmienna: str = "NEXUS_PULAP_PRZEBIEGU") -> dict[str, int]:
-    """Pary „klucz=liczba” po przecinku albo średniku (też ``NEXUS_STRONY_LIMITY``); błędne pomijane."""
+def odczytaj_pulapy(tekst: str, zmienna: str = "DANACO_NEXUS_1_CEILING_RUN") -> dict[str, int]:
+    """Pary „klucz=liczba” po przecinku albo średniku (też ``DANACO_NEXUS_1_PAGES_LIMITS``); błędne
+    pomijane."""
     pulapy: dict[str, int] = {}
     for wpis in tekst.replace(";", ",").split(","):
         klucz, _, wartosc = wpis.partition("=")

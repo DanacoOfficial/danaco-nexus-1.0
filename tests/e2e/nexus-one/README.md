@@ -27,12 +27,12 @@ Testy na żywo na etapie Danaco Nexus (przedsionek albo staging) z kontem testow
 `compose/` usunięto 2026-10-11; wynik „5 z 5 (2026-09-30)” cytowany w starych dokumentach nie opisuje obecnego systemu ([Konta wyłącznie w Nexus Home](../../../docs/adr/nexus-one/0051-accounts-only-in-nexus-home.md)).
 
 ## Kto korzysta
-Autorzy testów Nexus One i właściciel przy wydaniu. Dane konta testowego: `$NEXUS_SECRETS_DIR/nexus-one/<etap>-konto-testowe.env` (`NEXUS_ONE_TEST_ADRES`, `NEXUS_ONE_TEST_EMAIL`,
-`NEXUS_ONE_TEST_HASLO`); inny plik wskazuje `NEXUS_ONE_TEST_ENV`.
+Autorzy testów Nexus One i właściciel przy wydaniu. Dane konta testowego: `$DANACO_NEXUS_1_SECRETS_DIR/nexus-one/<etap>-konto-testowe.env` (`DANACO_NEXUS_1_ONE_TEST_ADDRESS`, `DANACO_NEXUS_1_ONE_TEST_EMAIL`,
+`DANACO_NEXUS_1_ONE_TEST_PASSWORD`); inny plik wskazuje `DANACO_NEXUS_1_ONE_TEST_ENV`.
 
 ## Uruchomienie
-`pnpm install && pnpm test` w tym katalogu (pod `xvfb-run`; panele boczne istnieją tylko w przeglądarce z oknem). Zmienne: `NEXUS_BROWSER` (wymagana: ścieżka pliku wykonywalnego zbudowanej przeglądarki
-Nexus One; bez niej albo ze ścieżką do nieistniejącego pliku testy przeglądarki kończą się czytelnym błędem, a domyślnej ścieżki nie ma) i `NEXUS_E2E_LOOPBACK=1` (na serwerze produkcyjnym: przeglądarka łączy się
+`pnpm install && pnpm test` w tym katalogu (pod `xvfb-run`; panele boczne istnieją tylko w przeglądarce z oknem). Zmienne: `DANACO_NEXUS_1_BROWSER` (wymagana: ścieżka pliku wykonywalnego zbudowanej przeglądarki
+Nexus One; bez niej albo ze ścieżką do nieistniejącego pliku testy przeglądarki kończą się czytelnym błędem, a domyślnej ścieżki nie ma) i `DANACO_NEXUS_1_E2E_LOOPBACK=1` (na serwerze produkcyjnym: przeglądarka łączy się
 z etapem przez `127.0.0.1`, bez hasła Basic). Testy API wymagają etapu, na którym konto testowe ma plan z asystentem i chmurą.
 
 ## Wykaz

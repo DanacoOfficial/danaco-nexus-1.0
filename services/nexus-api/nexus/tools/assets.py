@@ -40,9 +40,9 @@ from nexus.tools.base import ToolContext, ToolError, ToolInput, ToolResult, regi
 #: Działy bibliotek i ich katalogi na serwerze. Ścieżki z otoczenia, żeby instalacja na innym
 #: serwerze nie wymagała zmiany kodu.
 DZIALY: dict[str, Path] = {
-    "grafika": sciezka_programu("grafika", nadpisanie=os.environ.get("NEXUS_ZASOBY_GRAFIKA")),
-    "ruch": sciezka_programu("ruch", nadpisanie=os.environ.get("NEXUS_ZASOBY_RUCH")),
-    "media": sciezka_programu("media", nadpisanie=os.environ.get("NEXUS_ZASOBY_MEDIA")),
+    "grafika": sciezka_programu("grafika", nadpisanie=os.environ.get("DANACO_NEXUS_1_RESOURCES_GRAPHICS")),
+    "ruch": sciezka_programu("ruch", nadpisanie=os.environ.get("DANACO_NEXUS_1_RESOURCES_MOTION")),
+    "media": sciezka_programu("media", nadpisanie=os.environ.get("DANACO_NEXUS_1_RESOURCES_MEDIA")),
 }
 OPISY_DZIALOW = {
     "grafika": "ilustracje SVG, wzory i tekstury teł, gradienty, makiety urządzeń",

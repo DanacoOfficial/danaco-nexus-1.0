@@ -26,7 +26,7 @@ ADR-0031 Mail i zlecenie Nexus Mail (faza „Accounts”: rejestracja, SSO, MFA,
 | 2 | Zakończenie sesji kończy logowania aplikacji wydane z niej (kolumna `sesja_hash` w `oidc_kody` i `oidc_rodziny`) i wywołuje wylogowanie zaplecza (ADR-0003) | jedna sesja — jedno wylogowanie we wszystkich aplikacjach |
 | 3 | Dziennik: tabela `dziennik_bezpieczenstwa` (bez klucza obcego), wpis w transakcji zdarzenia; zdarzenia kończące się odmową zapisuje osobna transakcja; `GET /api/konto/dziennik` zwraca 100 ostatnich; wpisy żyją 180 dni | konta znikają razem z wpisami |
 | 4 | Powód odmowy logowania do konta zablokowanego trafia tylko do dziennika; klient dostaje wspólny komunikat 401 | rozstrzygnięcie koordynatora nr 11 |
-| 5 | Wiadomości o blokadzie i odblokowaniu konta są przygotowane za przełącznikiem `NEXUS_HOME_POCZTA_WIADOMOSCI_DODATKOWE` (ADR-0002) | decyzja otwarta o wiadomościach kont |
+| 5 | Wiadomości o blokadzie i odblokowaniu konta są przygotowane za przełącznikiem `DANACO_NEXUS_1_HOME_MAIL_MESSAGES_ADDITIONAL` (ADR-0002) | decyzja otwarta o wiadomościach kont |
 
 ## Konsekwencje
 

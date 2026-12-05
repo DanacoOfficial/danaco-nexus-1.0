@@ -37,8 +37,8 @@ def konto(sciezka: str) -> str:
     """
     return f"{katalog_konta(ADMIN_OWNER)}{sciezka}"
 
-TOKEN_FILE = os.environ.get("NEXUS_TEST_CHMURA_TOKEN_FILE", "")
-CHMURA_URL = os.environ.get("NEXUS_TEST_CHMURA_URL", "http://127.0.0.1:8940")
+TOKEN_FILE = os.environ.get("DANACO_NEXUS_1_TEST_CLOUD_TOKEN_FILE", "")
+CHMURA_URL = os.environ.get("DANACO_NEXUS_1_TEST_CLOUD_URL", "http://127.0.0.1:8940")
 FILES = "/remote.php/dav/files/admin"
 UPLOADS = "/remote.php/dav/uploads/admin/"
 
@@ -590,7 +590,7 @@ def test_sync_info(api: TestClient) -> None:  # noqa: F811
 
 
 @pytest.mark.skipif(
-    not TOKEN_FILE or not Path(TOKEN_FILE).is_file(), reason="Brak NEXUS_TEST_CHMURA_TOKEN_FILE"
+    not TOKEN_FILE or not Path(TOKEN_FILE).is_file(), reason="Brak DANACO_NEXUS_1_TEST_CLOUD_TOKEN_FILE"
 )
 def test_real_nextcloud_roundtrip() -> None:
     """Pełny obieg na prawdziwym Nextcloud w katalogu testowym (sprzątanym na końcu)."""

@@ -23,7 +23,7 @@ Trzy kroki, każdy osobnym poleceniem:
               wpisana w dokumentacja/payments/measurement-cart.md.
 
 Interpreter: środowisko wersji aplikacji (sqlalchemy, httpx, pymupdf, opencv, python-docx),
-np. $NEXUS_PROJECT_DIR/environments/staging/nexus/current/.venv/bin/python. Kolejność kroków, konto
+np. $DANACO_NEXUS_1_PROJECT_DIR/environments/staging/nexus/current/.venv/bin/python. Kolejność kroków, konto
 testowe i okno czasu opisuje dokumentacja/payments/measurement-cart.md.
 """
 
@@ -59,7 +59,7 @@ NAGRANIE = "nagranie-1h.mp3"
 DOKUMENT_EN = "dokument-10-stron-en.docx"
 #: Pliki, które tworzy krok „przygotuj” (odwołania „przygotowane:” w koszyku).
 PRZYGOTOWANE = (*FAKTURY, NAGRANIE, DOKUMENT_EN)
-FFMPEG_SERWERA = os.path.join(os.environ.get("NEXUS_PROGRAMS_DIR", ""), "video/ffmpeg-9/program/bin/ffmpeg")
+FFMPEG_SERWERA = os.path.join(os.environ.get("DANACO_NEXUS_1_PROGRAMS_DIR", ""), "video/ffmpeg-9/program/bin/ffmpeg")
 
 
 class BladPomiaru(RuntimeError):
@@ -484,28 +484,28 @@ def uruchom(
 
 
 def adres_bazy(konfiguracja: str = "") -> str:
-    """NEXUS_DATABASE_URL ze środowiska albo z plików zmiennych etapu (późniejszy wygrywa).
+    """DANACO_NEXUS_1_DATABASE_URL ze środowiska albo z plików zmiennych etapu (późniejszy wygrywa).
 
     Z plików czytany jest wyłącznie ten jeden klucz; wartość nigdzie nie jest wypisywana.
     """
-    adres = os.environ.get("NEXUS_DATABASE_URL", "")
+    adres = os.environ.get("DANACO_NEXUS_1_DATABASE_URL", "")
     for plik in filter(None, konfiguracja.split(":")):
         for wiersz in Path(plik).read_text(encoding="utf-8").splitlines():
             klucz, rowna, wartosc = wiersz.strip().partition("=")
-            if rowna and klucz.strip() == "NEXUS_DATABASE_URL":
+            if rowna and klucz.strip() == "DANACO_NEXUS_1_DATABASE_URL":
                 adres = wartosc.strip().strip("'\"")
     if not adres:
-        raise BladPomiaru("Brak NEXUS_DATABASE_URL (zmienna środowiska albo --konfiguracja).")
+        raise BladPomiaru("Brak DANACO_NEXUS_1_DATABASE_URL (zmienna środowiska albo --konfiguracja).")
     return adres
 
 
 def model_z_konfiguracji(konfiguracja: str = "") -> str:
-    """Model silnika etapu (NEXUS_CLAUDE_MODEL) do nagłówka pomiaru — wartość jawna, nie sekret."""
-    model = os.environ.get("NEXUS_CLAUDE_MODEL", "")
+    """Model silnika etapu (DANACO_NEXUS_1_CLAUDE_MODEL) do nagłówka pomiaru — wartość jawna, nie sekret."""
+    model = os.environ.get("DANACO_NEXUS_1_CLAUDE_MODEL", "")
     for plik in filter(None, konfiguracja.split(":")):
         for wiersz in Path(plik).read_text(encoding="utf-8").splitlines():
             klucz, rowna, wartosc = wiersz.strip().partition("=")
-            if rowna and klucz.strip() == "NEXUS_CLAUDE_MODEL":
+            if rowna and klucz.strip() == "DANACO_NEXUS_1_CLAUDE_MODEL":
                 model = wartosc.strip().strip("'\"")
     return model
 
@@ -756,7 +756,7 @@ async def zbierz(
 
 
 def _wydanie_przedsionka() -> str:
-    wersja = Path(os.environ.get("NEXUS_STAGING_RELEASE_DIR", ""))
+    wersja = Path(os.environ.get("DANACO_NEXUS_1_STAGING_RELEASE_DIR", ""))
     return wersja.resolve().name if wersja.is_symlink() else ""
 
 
@@ -792,7 +792,7 @@ def main(argumenty: list[str] | None = None) -> int:
         if args.polecenie == "uruchom":
             import httpx
 
-            klucz = os.environ.get("NEXUS_POMIAR_KLUCZ") or getpass.getpass("Klucz urządzenia konta testowego: ")
+            klucz = os.environ.get("DANACO_NEXUS_1_MEASUREMENT_KEY") or getpass.getpass("Klucz urządzenia konta testowego: ")
             with httpx.Client(base_url=args.adres, timeout=120, headers={"x-nexus-request": "1"}) as klient:
                 wyniki = uruchom(
                     klient,

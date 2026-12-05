@@ -34,7 +34,7 @@
 | **Poza zakresem** | asystent w Nexus Mail — [Umowa asystenta](../assistant/README.md); logowanie i tokeny — [Umowa kont Nexus Home](../accounts/README.md); zasady rodzin i organizacji — [Umowa rodzin i organizacji](../family-organization/README.md) |
 | **Dokument nadrzędny** | [Umowy między aplikacjami](../README.md) |
 | **Dokumenty powiązane** | [Umowa asystenta](../assistant/README.md) · [Umowa kont Nexus Home](../accounts/README.md) · [Umowa rodzin i organizacji](../family-organization/README.md) |
-| **Źródła normatywne** | `umowy/nexus-one/openapi.yaml` · `umowy/nexus-one/testy/` · routery Nexusa (`NEXUS_KOD`) · kod Nexus Home (`NEXUS_HOME_KOD`) · kod przeglądarki (`NEXUS_ONE_KOD`) |
+| **Źródła normatywne** | `umowy/nexus-one/openapi.yaml` · `umowy/nexus-one/testy/` · routery Nexusa (`DANACO_NEXUS_1_CODE`) · kod Nexus Home (`DANACO_NEXUS_1_HOME_CODE`) · kod przeglądarki (`DANACO_NEXUS_1_ONE_CODE`) |
 | **Zasada nadrzędna** | Pole `x-stan` oddziela to, co działa w Nexusie, od propozycji; `x-klient` mówi, czy przeglądarka już wywołuje punkt |
 
 ---
@@ -100,7 +100,7 @@ Logowanie i tokeny: [Umowa kont Nexus Home](../accounts/README.md); zasady organ
 ## 4. Testy
 
 Testy czytają źródła Nexusa (`nexus/`), Nexus Home (`nexus-home/`) i Nexus One (`nexus-one/`) z korzenia monorepo (opcjonalne
-nadpisania: `NEXUS_KOD`, `NEXUS_HOME_KOD`, `NEXUS_ONE_KOD`), nie uruchamiają ich: zgodność tras i zakresów z routerami, kody odmów, ograniczenia pól, zdarzenia strumienia i obecność wywołań w
+nadpisania: `DANACO_NEXUS_1_CODE`, `DANACO_NEXUS_1_HOME_CODE`, `DANACO_NEXUS_1_ONE_CODE`), nie uruchamiają ich: zgodność tras i zakresów z routerami, kody odmów, ograniczenia pól, zdarzenia strumienia i obecność wywołań w
 kodzie przeglądarki.
 
 Trasa `GET /api/nexus-one/katalog-zasad` leży w routerze Nexus One, ale jej właścicielem jest umowa `rodzina-firma/`

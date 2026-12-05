@@ -17,17 +17,17 @@
 #
 # Usage: publish-packages.sh [packages dir] [repository dir]
 #   defaults: <workspace>/dist (*.deb) and the directory the update servers mount as /repo
-#   (NEXUS_ONE_REPO_DIR, default releases/nexus-one/repo of the project)
+#   (DANACO_NEXUS_1_ONE_REPO_DIR, default releases/nexus-one/repo of the project)
 # Needs: dpkg-scanpackages (dpkg-dev), gpg, python3, read access to
-# $NEXUS_SECRETS_DIR/nexus-one/gpg (group danaco-official).
+# $DANACO_NEXUS_1_SECRETS_DIR/nexus-one/gpg (group danaco-official).
 set -euo pipefail
 
 workspace="$(cd "$(dirname "$0")/../.." && pwd)"
 packages="$(realpath "${1:-${workspace}/dist}")"
-repo="$(realpath -m "${2:-${NEXUS_ONE_REPO_DIR:-${NEXUS_PROJECT_DIR:?ustaw NEXUS_PROJECT_DIR}/releases/nexus-one/repo}}")"
+repo="$(realpath -m "${2:-${DANACO_NEXUS_1_ONE_REPO_DIR:-${DANACO_NEXUS_1_PROJECT_DIR:?ustaw DANACO_NEXUS_1_PROJECT_DIR}/releases/nexus-one/repo}}")"
 public_base='https://api.danaco-nexus.pl/nexus-one2/update/repo'
-keyring=${NEXUS_SECRETS_DIR:?ustaw NEXUS_SECRETS_DIR}/nexus-one/gpg
-fingerprint="$(cat ${NEXUS_SECRETS_DIR:?ustaw NEXUS_SECRETS_DIR}/nexus-one/gpg-fingerprint)"
+keyring=${DANACO_NEXUS_1_SECRETS_DIR:?ustaw DANACO_NEXUS_1_SECRETS_DIR}/nexus-one/gpg
+fingerprint="$(cat ${DANACO_NEXUS_1_SECRETS_DIR:?ustaw DANACO_NEXUS_1_SECRETS_DIR}/nexus-one/gpg-fingerprint)"
 
 shopt -s nullglob
 debs=("${packages}"/*.deb)

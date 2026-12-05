@@ -13,7 +13,8 @@
 Stary serwer czyta i pisze dane klientów pod dotychczasowymi ścieżkami, więc wartości
 domyślne muszą dawać dokładnie te same katalogi co przed podziałem. Nowy układ (dane kont
 w ``uzytkownicy/``, katalogi robocze w ``dane/``) włączają dopiero zmienne
-``NEXUS_UZYTKOWNICY_DIR``, ``NEXUS_PRACA_DIR``, ``NEXUS_CACHE_DIR`` i ``NEXUS_POBIERANIE_DIR``.
+``DANACO_NEXUS_1_USERS_DIR``, ``DANACO_NEXUS_1_WORK_DIR``, ``DANACO_NEXUS_1_CACHE_DIR`` i
+``DANACO_NEXUS_1_DOWNLOAD_DIR``.
 """
 
 from __future__ import annotations
@@ -34,7 +35,12 @@ from nexus.db import ADMIN_OWNER, Run
 from nexus.deletion_accounts import _usun_poczte
 from nexus.mail import MailConfig, config_path, load_accounts, save_accounts
 
-NOWE_ZMIENNE = ("NEXUS_UZYTKOWNICY_DIR", "NEXUS_PRACA_DIR", "NEXUS_CACHE_DIR", "NEXUS_POBIERANIE_DIR")
+NOWE_ZMIENNE = (
+    "DANACO_NEXUS_1_USERS_DIR",
+    "DANACO_NEXUS_1_WORK_DIR",
+    "DANACO_NEXUS_1_CACHE_DIR",
+    "DANACO_NEXUS_1_DOWNLOAD_DIR",
+)
 
 
 def ustawienia_starego_serwera(tmp_path: Path) -> Settings:
@@ -94,10 +100,10 @@ def test_wartosci_serwera_ze_zmiennych_srodowiska(
     produkcja = tmp_path / "aplikacja" / "produkcja"
     uzytkownicy, dane = produkcja / "uzytkownicy", produkcja / "dane"
     konfiguracja = produkcja / "konfiguracja"
-    monkeypatch.setenv("NEXUS_UZYTKOWNICY_DIR", str(uzytkownicy))
-    monkeypatch.setenv("NEXUS_PRACA_DIR", str(dane / "praca"))
-    monkeypatch.setenv("NEXUS_CACHE_DIR", str(dane / "cache"))
-    monkeypatch.setenv("NEXUS_POBIERANIE_DIR", str(dane / "pobieranie"))
+    monkeypatch.setenv("DANACO_NEXUS_1_USERS_DIR", str(uzytkownicy))
+    monkeypatch.setenv("DANACO_NEXUS_1_WORK_DIR", str(dane / "praca"))
+    monkeypatch.setenv("DANACO_NEXUS_1_CACHE_DIR", str(dane / "cache"))
+    monkeypatch.setenv("DANACO_NEXUS_1_DOWNLOAD_DIR", str(dane / "pobieranie"))
     # Katalog danych celowo gdzie indziej: układ mają wyznaczać same nowe zmienne.
     ustawienia = Settings(
         data_dir=tmp_path / "gdzie-indziej",
@@ -137,12 +143,13 @@ def test_pusta_zmienna_to_uklad_jak_dotad(tmp_path: Path, monkeypatch: pytest.Mo
 def test_pamiec_podreczna_czyta_dokladnie_nexus_cache_dir(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Pole nazywa się inaczej niż właściwość ``cache_dir``, ale zmienna to dokładnie NEXUS_CACHE_DIR."""
+    """Pole nazywa się inaczej niż właściwość ``cache_dir``, ale zmienna to dokładnie
+    DANACO_NEXUS_1_CACHE_DIR."""
     dane = tmp_path / "dane"
-    monkeypatch.setenv("NEXUS_NEXUS_CACHE_DIR", str(tmp_path / "podwojny-przedrostek"))
+    monkeypatch.setenv("DANACO_NEXUS_1_NEXUS_CACHE_DIR", str(tmp_path / "podwojny-przedrostek"))
     assert Settings(data_dir=dane).cache_dir == dane / "cache"
 
-    monkeypatch.setenv("NEXUS_CACHE_DIR", str(tmp_path / "cache"))
+    monkeypatch.setenv("DANACO_NEXUS_1_CACHE_DIR", str(tmp_path / "cache"))
     assert Settings(data_dir=dane).cache_dir == tmp_path / "cache"
     # Podany wprost w kodzie wygrywa ze środowiskiem, jak każde inne ustawienie.
     assert Settings(data_dir=dane, nexus_cache_dir=tmp_path / "wprost").cache_dir == tmp_path / "wprost"

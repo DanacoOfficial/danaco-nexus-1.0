@@ -12,7 +12,7 @@
 
 Hasła haszuje Argon2 (``auth.hasher``), sesja to losowy token w ciasteczku ``HttpOnly``
 (w bazie wyłącznie skrót SHA-256), a żądania zmieniające stan wymagają nagłówka ``X-Nexus-Request``.
-Sesja gaśnie po upływie czasu życia (``NEXUS_HOME_SESSION_DAYS``) albo po ``BEZCZYNNOSC``.
+Sesja gaśnie po upływie czasu życia (``DANACO_NEXUS_1_HOME_SESSION_DAYS``) albo po ``BEZCZYNNOSC``.
 Potwierdzenie adresu poczty niczego nie blokuje: konto działa od razu.
 """
 
@@ -258,7 +258,8 @@ async def zaloz_sesje(
 
 def bezpieczny_adres(wartosc: str, dozwolone: Collection[str] = ()) -> str:
     """Adres powrotu po rejestracji i logowaniu: ścieżka w tej witrynie albo pełny adres aplikacji,
-    której początek (schemat, host i port) jest na liście ``dozwolone`` (``NEXUS_HOME_POWROT_DOZWOLONE``)."""
+    której początek (schemat, host i port) jest na liście ``dozwolone``
+    (``DANACO_NEXUS_1_HOME_RETURN_ALLOWED``)."""
     adres = (wartosc or "").strip()
     if "\\" in adres or len(adres) > 500:
         return ""

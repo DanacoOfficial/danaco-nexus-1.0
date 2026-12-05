@@ -25,7 +25,7 @@ Wizytówka 85×55 mm na blacie: karta przodem na wierzchu, karta tyłem obok i s
 ## Przykład
 
 ```bash
-W=$NEXUS_PROGRAMS_DIR/zasoby/sceny-mockupow/przyklady/wejscia
+W=$DANACO_NEXUS_1_PROGRAMS_DIR/zasoby/sceny-mockupow/przyklady/wejscia
 mockup wizytowka --logo $W/mark-white-2048.png --kolor '#15131A' --logo-tyl $W/logo-vertical-on-light-2048.png \
        --folia auto --kolor-folii zloto --tloczenie auto --wykonczenie softtouch --ujecie oba -o wizytowka.png
 ```

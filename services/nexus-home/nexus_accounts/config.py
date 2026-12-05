@@ -8,7 +8,7 @@
 # Author:           Danaco Official
 # Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
-"""Konfiguracja programu kont ze zmiennych ``NEXUS_ACCOUNTS_*`` (P1 krok 4e).
+"""Konfiguracja programu kont ze zmiennych ``DANACO_NEXUS_1_ACCOUNTS_*`` (P1 krok 4e).
 
 Pola są te same co w ``nexus_home.config.Settings`` (logowanie, OIDC, poczta, drugi składnik, SSO);
 zmienia się przedrostek zmiennych i baza: program kont ma własną bazę ``nexus_accounts``. Układ katalogów
@@ -22,11 +22,16 @@ from functools import lru_cache
 
 from pydantic_settings import SettingsConfigDict
 
-from nexus_home.config import Settings
+from nexus_home.config import ENV_SUFFIXES, Settings
+from nexus_home.env_names import env_name_for
 
 
 class AccountsSettings(Settings):
-    model_config = SettingsConfigDict(env_prefix="NEXUS_ACCOUNTS_", extra="ignore")
+    model_config = SettingsConfigDict(
+        alias_generator=env_name_for("DANACO_NEXUS_1_ACCOUNTS_", ENV_SUFFIXES),
+        populate_by_name=True,
+        extra="ignore",
+    )
 
     database_url: str = "postgresql+asyncpg://nexus_accounts@127.0.0.1:5433/nexus_accounts"
     #: Baza Nexus Home, z której ``nexus-accounts-cli przenies-dane`` jednorazowo kopiuje tabele kont.
@@ -36,6 +41,7 @@ class AccountsSettings(Settings):
 @lru_cache(maxsize=1)
 def get_accounts_settings() -> AccountsSettings:
     return AccountsSettings()
+
 
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl

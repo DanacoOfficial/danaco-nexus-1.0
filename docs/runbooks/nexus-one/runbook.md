@@ -69,7 +69,7 @@ Wydania jak w całym Nexus 1.0 (`repozytorium/wydania`, konfiguracja `nexus-one.
 | test na żywo | `python3 e2e/nexus-staging-smoke.py` (staging; test dymny wersji robi to sam) |
 
 Usunięcie konta w Nexus Home czyści konto Nexus One (`POST /wewnetrzne/konta/<sub>/usun` z sekretem, [Natychmiastowe usunięcie konta Nexus One](../../adr/nexus-one/0070-immediate-account-erasure.md)).
-Klucze (CUP 2, OpenPGP) i sekrety etapów leżą w `$NEXUS_SECRETS_DIR/nexus-one/`.
+Klucze (CUP 2, OpenPGP) i sekrety etapów leżą w `$DANACO_NEXUS_1_SECRETS_DIR/nexus-one/`.
 
 ---
 

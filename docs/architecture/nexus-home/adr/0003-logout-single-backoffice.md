@@ -24,7 +24,7 @@ Home był jedynym dostawcą tożsamości bez nadawcy wylogowania: aplikacje dowi
 | Nr | Decyzja | Uzasadnienie |
 |---|---|---|
 | 1 | Każde unieważnienie rodziny tokenów (`oidc.serwis._uniewaznij_rodziny`) zapisuje wpis w kolejce `wylogowania_zaplecza` w tej samej transakcji | zdarzenie i wywołanie nie rozjeżdżają się |
-| 2 | Wywołanie to `POST` formularza `logout_token` (JWT ES256, `typ=logout+jwt`, `aud` = klient, `events`, bez `nonce`, stałe `iat` i `jti`, ważność 2 godziny) pod adres klienta z `NEXUS_HOME_OIDC_WYLOGOWANIE_ZAPLECZA` | wymaganie odbiorców (OpenID Connect Back-Channel Logout 1.0) |
+| 2 | Wywołanie to `POST` formularza `logout_token` (JWT ES256, `typ=logout+jwt`, `aud` = klient, `events`, bez `nonce`, stałe `iat` i `jti`, ważność 2 godziny) pod adres klienta z `DANACO_NEXUS_1_HOME_OIDC_LOGOUT_BACKEND` | wymaganie odbiorców (OpenID Connect Back-Channel Logout 1.0) |
 | 3 | Powody dotyczące konta (hasło, blokada, zmiana adresu, usunięcie) dają token z samym `sub`, jeden na klienta; pozostałe — `sub` i `sid` (rodzina tokenów) | odbiorca kończy tylko właściwą sesję |
 | 4 | 2xx kończy wpis, 400 odrzuca bez ponawiania, inne odpowiedzi i błędy połączenia — ponowienie po 1, 10 i 60 minutach, potem porzucenie | zgodne z umową; odbiorcy nie przyjmują tokenów starszych niż dwie godziny |
 | 5 | Wywołanie nie blokuje operacji na koncie; pewność daje zawsze pełne sprawdzenie przy odświeżeniu (`/api/dostep`) | niedostępny odbiorca nie psuje wylogowania |

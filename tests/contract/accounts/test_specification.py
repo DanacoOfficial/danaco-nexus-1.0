@@ -20,7 +20,7 @@ import pytest
 from nexus_accounts.oidc.clients import APLIKACJE, KLIENCI, ZAKRESY, ZASOBY
 from openapi_spec_validator import validate
 
-#: Korzeń monorepo (umowy/konta/testy/<plik> -> korzeń); nadpisanie ścieżki Home: NEXUS_HOME_KOD.
+#: Korzeń monorepo (umowy/konta/testy/<plik> -> korzeń); nadpisanie ścieżki Home: DANACO_NEXUS_1_HOME_CODE.
 KORZEN = Path(__file__).resolve().parents[3]
 METODY = ("get", "post", "put", "patch", "delete")
 
@@ -154,7 +154,7 @@ def test_propozycje_rejestracji_i_zdarzen_zmienia_sie_w_zaimplementowane_razem_z
     specyfikacja: dict[str, Any],
 ) -> None:
     """Gdy kod Home zdefiniuje zdarzenia konta, ten test przypomni o zmianie `x-stan` w umowie."""
-    backend = Path(os.environ.get("NEXUS_HOME_KOD", KORZEN / "nexus-home")) / "backend"
+    backend = Path(os.environ.get("DANACO_NEXUS_1_HOME_CODE", KORZEN / "nexus-home")) / "backend"
     zrodla = "\n".join(
         plik.read_text(encoding="utf-8")
         for pakiet in ("nexus_home", "nexus_accounts")

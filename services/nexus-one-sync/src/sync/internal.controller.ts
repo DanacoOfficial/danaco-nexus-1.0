@@ -57,7 +57,7 @@ export class InternalController {
   }
 
   private requireSecret(secret: string | undefined): void {
-    if (!this.secretMatches(secret, this.config.NEXUS_ONE_SYNC_SEKRET)) {
+    if (!this.secretMatches(secret, this.config.DANACO_NEXUS_1_ONE_SYNC_SECRET)) {
       throw new ForbiddenError('forbidden', 'Invalid internal call secret');
     }
   }

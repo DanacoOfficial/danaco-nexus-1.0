@@ -10,7 +10,7 @@
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Klient procesu mowy: te same operacje co ``VoiceEngine``, wykonywane w osobnym procesie (STT i TTS).
 
-Proces API z ustawionym ``NEXUS_MOWA_GNIAZDO`` nie ładuje modeli rozpoznawania i syntezy mowy do
+Proces API z ustawionym ``DANACO_NEXUS_1_SPEECH_SOCKET`` nie ładuje modeli rozpoznawania i syntezy mowy do
 własnej pamięci; wysyła nagrania i teksty do ``nexus.process_speech``. Metody są synchroniczne, jak
 w ``VoiceEngine`` — API wywołuje je w wątku (``asyncio.to_thread``).
 """

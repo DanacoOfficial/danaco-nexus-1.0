@@ -46,7 +46,7 @@ from nexus.home.asset import sprawdz_token_dostepu, token_z_naglowka
 from nexus.home.client import BladHome
 from nexus.logging_setup import ustaw_kontekst
 
-#: Domyślna nazwa ciasteczka sesji; obowiązująca pochodzi z ustawień (``NEXUS_COOKIE_NAME``).
+#: Domyślna nazwa ciasteczka sesji; obowiązująca pochodzi z ustawień (``DANACO_NEXUS_1_COOKIE_NAME``).
 COOKIE_NAME = "nexus_session"
 CSRF_HEADER = "x-nexus-request"
 SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
@@ -68,7 +68,7 @@ def token_hash(token: str) -> str:
 
 
 def nazwa_ciasteczka(request: Request) -> str:
-    """Nazwa ciasteczka sesji tego etapu (``NEXUS_COOKIE_NAME``; przedsionek ma własną)."""
+    """Nazwa ciasteczka sesji tego etapu (``DANACO_NEXUS_1_COOKIE_NAME``; przedsionek ma własną)."""
     return request.app.state.settings.cookie_name
 
 
@@ -355,7 +355,8 @@ async def wlasciciel(sesja: UserSession = Depends(require_session)) -> uuid.UUID
 
 
 async def require_admin(sesja: UserSession = Depends(require_session)) -> UserSession:
-    """Zależność FastAPI: sesja właściciela instalacji (konto ``NEXUS_ADMIN_SUB``), nie dowolnego konta."""
+    """Zależność FastAPI: sesja właściciela instalacji (konto ``DANACO_NEXUS_1_ADMIN_SUB``), nie dowolnego
+    konta."""
     if sesja.owner_id != ADMIN_OWNER:
         raise HTTPException(
             status.HTTP_403_FORBIDDEN, "Ta część panelu jest dostępna tylko dla administratora instalacji."
@@ -472,7 +473,7 @@ async def wylogowanie_zaplecza(request: Request) -> Response:
 
 @router.get("/home/zaloz-konto", include_in_schema=False)
 async def zaloz_konto_home(request: Request) -> Response:
-    """Zakładanie konta w Home z powrotem do logowania Nexusa (adres z NEXUS_HOME_POWROT_DOZWOLONE)."""
+    """Zakładanie konta w Home z powrotem do logowania Nexusa (adres z DANACO_NEXUS_1_HOME_RETURN_ALLOWED)."""
     settings = request.app.state.settings
     adres = f"{settings.home_url.rstrip('/')}/create-account"
     parametry = {}

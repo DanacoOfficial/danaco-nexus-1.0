@@ -329,7 +329,7 @@ class DiskFileStorage:
 
 
 def create_storage(settings: Settings) -> FileStorage:
-    """Magazyn plików wybrany konfiguracją ``NEXUS_STORAGE_BACKEND`` (``disk`` albo ``s3``)."""
+    """Magazyn plików wybrany konfiguracją ``DANACO_NEXUS_1_STORAGE_BACKEND`` (``disk`` albo ``s3``)."""
     if settings.storage_backend == "s3":
         from nexus.storage_s3 import create_s3_storage
 

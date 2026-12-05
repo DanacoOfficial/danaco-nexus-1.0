@@ -15,7 +15,7 @@
 (żadnych kont próbnych ani formularzy). Wypisuje JSON: meta robots, adres kanoniczny, tytuł, H1,
 liczbę słów, obecność kwot, odpowiedź FAQ o cenie i listę przerwanych żądań.
 
-Użycie (środowisko z Playwright, np. ``$NEXUS_PROGRAMS_DIR/bin/python-przegladarka``):
+Użycie (środowisko z Playwright, np. ``$DANACO_NEXUS_1_PROGRAMS_DIR/bin/python-przegladarka``):
 
     render_check.py https://nexus.danaco-nexus.pl [ścieżka ...]
 """

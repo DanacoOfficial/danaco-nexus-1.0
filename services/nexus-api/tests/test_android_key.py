@@ -39,7 +39,7 @@ def _uruchom(polecenie: list[str], env: dict[str, str]) -> subprocess.CompletedP
 def test_brak_klucza_konczy_budowe_bez_nowego_klucza(tmp_path: Path) -> None:
     """KLUCZE bez magazynu: kod ≠ 0 zanim cokolwiek się zainstaluje; żaden .jks nie powstaje."""
     klucze = tmp_path / "nie-ma-kluczy"
-    env = {**os.environ, "KLUCZE": str(klucze), "NEXUS_PROJEKT": str(tmp_path / "projekt")}
+    env = {**os.environ, "KLUCZE": str(klucze), "DANACO_NEXUS_1_PROJECT": str(tmp_path / "projekt")}
     wynik = _uruchom(["bash", str(BUDUJ), "--tylko-klucz"], env)
     assert wynik.returncode == 1
     assert "Brak klucza podpisu" in wynik.stderr and "--nowy-klucz" in wynik.stderr
@@ -87,7 +87,7 @@ def test_porownanie_odcisku_klucza_bez_ujawniania_hasla(tmp_path: Path) -> None:
     )
     plik_odcisku = tmp_path / "odcisk.txt"
     plik_odcisku.write_text(f"# testowy\n{odcisk}\n", encoding="utf-8")
-    env = {**os.environ, "NEXUS_ODCISK_PLIK": str(plik_odcisku), "KEYTOOL": str(KEYTOOL)}
+    env = {**os.environ, "DANACO_NEXUS_1_FINGERPRINT_FILE": str(plik_odcisku), "KEYTOOL": str(KEYTOOL)}
 
     zgodny = _uruchom(["bash", str(POROWNAJ), str(klucze)], env)
     assert zgodny.returncode == 0 and "zgodny" in zgodny.stdout and odcisk in zgodny.stdout

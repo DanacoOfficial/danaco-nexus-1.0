@@ -139,10 +139,10 @@ def test_ciezkie_narzedzia_maja_wlasna_stawke() -> None:
 def test_cennik_kredytow_da_sie_zmienic_srodowiskiem(monkeypatch: pytest.MonkeyPatch) -> None:
     """Stawki są cennikiem, nie stałą w kodzie — zmiana nie wymaga nowej wersji."""
     assert kredyty.koszt_przebiegu({"output_tokens": 1000}) == kredyty.DOMYSLNIE_1K_WYJSCIE
-    monkeypatch.setenv("NEXUS_KREDYT_1K_WYJSCIE", "9")
+    monkeypatch.setenv("DANACO_NEXUS_1_CREDIT_1K_OUTPUT", "9")
     assert kredyty.koszt_przebiegu({"output_tokens": 1000}) == 9
     # Błędna wartość nie może wyłączyć naliczania — wraca stawka domyślna.
-    monkeypatch.setenv("NEXUS_KREDYT_1K_WYJSCIE", "bez sensu")
+    monkeypatch.setenv("DANACO_NEXUS_1_CREDIT_1K_OUTPUT", "bez sensu")
     assert kredyty.koszt_przebiegu({"output_tokens": 1000}) == kredyty.DOMYSLNIE_1K_WYJSCIE
 
 
@@ -282,7 +282,8 @@ def test_zuzyte_konto_nie_przyjmuje_zlecenia(ustawienia: Settings, home: AtrapaH
 def test_wlasciciel_instalacji_bez_konta_home_pracuje_bez_limitu(
     baza: Database, ustawienia: Settings, home: AtrapaHome
 ) -> None:
-    """Bez ``NEXUS_ADMIN_SUB`` przestrzeń administratora nie ma kogo rozliczać — pracuje bez limitu."""
+    """Bez ``DANACO_NEXUS_1_ADMIN_SUB`` przestrzeń administratora nie ma kogo rozliczać — pracuje bez
+    limitu."""
 
     async def przebieg_pracy() -> None:
         assert (await kredyty.stan(ustawienia, ADMIN_OWNER)).saldo == rozliczenie.BEZ_LIMITU
@@ -296,7 +297,8 @@ def test_wlasciciel_instalacji_bez_konta_home_pracuje_bez_limitu(
 def test_wlasciciel_instalacji_z_kontem_home_rozlicza_je(
     baza: Database, ustawienia: Settings, home: AtrapaHome
 ) -> None:
-    """``NEXUS_ADMIN_SUB``: przestrzeń administratora to konto Home właściciela i z niego schodzi praca."""
+    """``DANACO_NEXUS_1_ADMIN_SUB``: przestrzeń administratora to konto Home właściciela i z niego schodzi
+    praca."""
     wlasciciel = home.konto(saldo=50, przydzielone=50)
     ustawienia = ustawienia.model_copy(update={"admin_sub": str(wlasciciel.sub)})
     assert asyncio.run(kredyty.obciaz(ustawienia, baza, ADMIN_OWNER, 20, uuid.uuid4())) == 30

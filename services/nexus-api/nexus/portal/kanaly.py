@@ -10,7 +10,8 @@
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Kanały portalu dla wyszukiwarek i czytników: Atom 1.0, ``sitemap.xml`` i ``robots.txt``.
 
-Adresy budowane są z adresu publicznego (``NEXUS_PORTAL_PUBLIC_URL`` albo ``NEXUS_PUBLIC_URL``)
+Adresy budowane są z adresu publicznego (``DANACO_NEXUS_1_PORTAL_PUBLIC_URL`` albo
+``DANACO_NEXUS_1_PUBLIC_URL``)
 i ścieżek portalu opisanych w ``docs/architecture/nexus/portal/README.md``.
 """
 

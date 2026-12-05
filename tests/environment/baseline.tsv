@@ -3,43 +3,43 @@
 apps/nexus-android/android/app/src/main/java/pl/danaco/nexus/config/NexusConfig.kt	domain	1	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
 apps/nexus-android/capacitor.config.json	domain	2	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
 apps/nexus-android/scripts/test-native-api.mjs	domain	1	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
-apps/nexus-android/www/error.html	domain	1	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
+apps/nexus-android/www/error.html	domain	1	Treść strony lub wiadomości: adres publiczny produktu jest częścią tekstu widocznego dla klienta, nie ustawieniem środowiska.
 apps/nexus-desktop/sign.sh	domain	1	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
 apps/nexus-desktop/src/config.js	domain	2	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
 apps/nexus-extension/src/common/connection.ts	domain	2	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
 apps/nexus-extension/src/common/settings.ts	domain	2	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
 apps/nexus-home-web/components/nexus-mail/nexus-mail.js	domain	2	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
-apps/nexus-home-web/contact.html	domain	8	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
-apps/nexus-home-web/cookies.html	domain	6	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
-apps/nexus-home-web/create-account.html	domain	1	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
-apps/nexus-home-web/index.html	domain	16	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
-apps/nexus-home-web/nexus-mail.html	domain	15	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
-apps/nexus-home-web/nexus-one.html	domain	8	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
-apps/nexus-home-web/privacy.html	domain	15	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
-apps/nexus-home-web/terms.html	domain	16	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
-apps/nexus-mail-account-center/src/i18n/messages.ts	domain	4	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
+apps/nexus-home-web/contact.html	domain	8	Treść strony lub wiadomości: adres publiczny produktu jest częścią tekstu widocznego dla klienta, nie ustawieniem środowiska.
+apps/nexus-home-web/cookies.html	domain	6	Treść strony lub wiadomości: adres publiczny produktu jest częścią tekstu widocznego dla klienta, nie ustawieniem środowiska.
+apps/nexus-home-web/create-account.html	domain	1	Treść strony lub wiadomości: adres publiczny produktu jest częścią tekstu widocznego dla klienta, nie ustawieniem środowiska.
+apps/nexus-home-web/index.html	domain	16	Treść strony lub wiadomości: adres publiczny produktu jest częścią tekstu widocznego dla klienta, nie ustawieniem środowiska.
+apps/nexus-home-web/nexus-mail.html	domain	15	Treść strony lub wiadomości: adres publiczny produktu jest częścią tekstu widocznego dla klienta, nie ustawieniem środowiska.
+apps/nexus-home-web/nexus-one.html	domain	8	Treść strony lub wiadomości: adres publiczny produktu jest częścią tekstu widocznego dla klienta, nie ustawieniem środowiska.
+apps/nexus-home-web/privacy.html	domain	15	Treść strony lub wiadomości: adres publiczny produktu jest częścią tekstu widocznego dla klienta, nie ustawieniem środowiska.
+apps/nexus-home-web/terms.html	domain	16	Treść strony lub wiadomości: adres publiczny produktu jest częścią tekstu widocznego dla klienta, nie ustawieniem środowiska.
+apps/nexus-mail-account-center/src/i18n/messages.ts	domain	4	Tekst interfejsu lub treść publiczna: adres produktu jest częścią napisu, a nie ustawieniem środowiska.
 apps/nexus-mail-account-center/src/server/handlers.ts	domain	1	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
 apps/nexus-mail-desktop/src-tauri/capabilities/interface.json	domain	2	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
 apps/nexus-mail-desktop/src-tauri/tauri.conf.json	domain	1	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
 apps/nexus-mail-desktop/src-tauri/tauri.conf.json	port	2	dług zamrożony: adres lokalny z portem do przeniesienia do konfiguracji (zmienna w .env.example)
 apps/nexus-mail-mobile/.maestro/scripts/second-client-change.js	port	3	dług zamrożony: adres lokalny z portem do przeniesienia do konfiguracji (zmienna w .env.example)
 apps/nexus-mail-web/src/app/welcome.tsx	domain	2	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
-apps/nexus-one-browser/app/strings.json	domain	2	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
+apps/nexus-one-browser/app/strings.json	domain	2	Tekst interfejsu lub treść publiczna: adres produktu jest częścią napisu, a nie ustawieniem środowiska.
 apps/nexus-one-browser/scripts/generate_policy_templates_test.py	domain	1	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
 apps/nexus-one-browser/scripts/sign-windows.sh	domain	1	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
-apps/nexus-one-browser/webui/preview/data-demo.ts	domain	2	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
-apps/nexus-one-browser/webui/src/strings.generated.ts	domain	2	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
-apps/nexus-web/index.html	domain	15	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
+apps/nexus-one-browser/webui/preview/data-demo.ts	domain	2	Tekst interfejsu lub treść publiczna: adres produktu jest częścią napisu, a nie ustawieniem środowiska.
+apps/nexus-one-browser/webui/src/strings.generated.ts	domain	2	Tekst interfejsu lub treść publiczna: adres produktu jest częścią napisu, a nie ustawieniem środowiska.
+apps/nexus-web/index.html	domain	15	Treść strony lub wiadomości: adres publiczny produktu jest częścią tekstu widocznego dla klienta, nie ustawieniem środowiska.
 apps/nexus-web/scripts/pattern-pages.mjs	port	1	dług zamrożony: adres lokalny z portem do przeniesienia do konfiguracji (zmienna w .env.example)
 apps/nexus-web/scripts/prerender.ts	port	1	dług zamrożony: adres lokalny z portem do przeniesienia do konfiguracji (zmienna w .env.example)
 apps/nexus-web/scripts/width.mjs	port	1	dług zamrożony: adres lokalny z portem do przeniesienia do konfiguracji (zmienna w .env.example)
 apps/nexus-web/src/account-home.ts	domain	1	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
 apps/nexus-web/src/address-public.ts	domain	2	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
-apps/nexus-web/src/landing/content.ts	domain	3	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
+apps/nexus-web/src/landing/content.ts	domain	3	Tekst interfejsu lub treść publiczna: adres produktu jest częścią napisu, a nie ustawieniem środowiska.
 apps/nexus-web/src/landing/install-section.tsx	domain	3	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
 apps/nexus-web/src/landing/sections.tsx	domain	2	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
 apps/nexus-web/src/landing/show-installation.tsx	domain	2	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
-apps/nexus-web/src/portal/content.ts	domain	3	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
+apps/nexus-web/src/portal/content.ts	domain	3	Tekst interfejsu lub treść publiczna: adres produktu jest częścią napisu, a nie ustawieniem środowiska.
 apps/nexus-web/src/portal/pages/documentation.tsx	domain	1	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
 apps/nexus-web/src/portal/pages/home.tsx	domain	1	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
 apps/nexus-web/src/portal/seller.ts	domain	1	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
@@ -47,7 +47,7 @@ apps/nexus-web/src/voice/voice-mode.tsx	domain	1	dług zamrożony: domena public
 apps/nexus-web/src/website/map-sites.ts	domain	2	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
 apps/nexus-web/vite.config.ts	port	1	dług zamrożony: adres lokalny z portem do przeniesienia do konfiguracji (zmienna w .env.example)
 packages/nexus-mail-client-core/src/config.ts	domain	2	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
-packages/nexus-mail-client-core/src/messages.ts	domain	2	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
+packages/nexus-mail-client-core/src/messages.ts	domain	2	Tekst interfejsu lub treść publiczna: adres produktu jest częścią napisu, a nie ustawieniem środowiska.
 packages/nexus-mail-stalwart-plan/src/container.ts	port	10	dług zamrożony: adres lokalny z portem do przeniesienia do konfiguracji (zmienna w .env.example)
 services/nexus-api/nexus/agent/prompt.py	port	1	dług zamrożony: adres lokalny z portem do przeniesienia do konfiguracji (zmienna w .env.example)
 services/nexus-api/nexus/agent/proxy_network.py	port	1	dług zamrożony: adres lokalny z portem do przeniesienia do konfiguracji (zmienna w .env.example)
@@ -76,35 +76,34 @@ services/nexus-api/nexus/research/web.py	domain	1	dług zamrożony: domena publi
 services/nexus-api/nexus/tools/programs.py	port	1	dług zamrożony: adres lokalny z portem do przeniesienia do konfiguracji (zmienna w .env.example)
 services/nexus-home/nexus_accounts/config.py	database	1	dług zamrożony: adres bazy domyślny w module konfiguracji; docelowo wyłącznie ze zmiennej środowiskowej
 services/nexus-home/nexus_accounts/config.py	port	1	dług zamrożony: adres lokalny z portem do przeniesienia do konfiguracji (zmienna w .env.example)
-services/nexus-home/nexus_accounts/mail/messages.py	domain	2	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
-services/nexus-home/nexus_accounts/mail/templates/_layout.html	domain	1	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
-services/nexus-home/nexus_accounts/mail/templates/account-deleted.html	domain	1	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
-services/nexus-home/nexus_accounts/mail/templates/change-documents.html	domain	1	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
-services/nexus-home/nexus_accounts/mail/templates/confirmation-address.html	domain	1	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
-services/nexus-home/nexus_accounts/mail/templates/message-with-form.html	domain	1	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
-services/nexus-home/nexus_accounts/mail/templates/password-changed.html	domain	1	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
-services/nexus-home/nexus_accounts/mail/templates/reset-passwords.html	domain	1	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
-services/nexus-home/nexus_accounts/mail/templates/safeguards-changed.html	domain	1	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
+services/nexus-home/nexus_accounts/mail/messages.py	domain	2	Tekst interfejsu lub treść publiczna: adres produktu jest częścią napisu, a nie ustawieniem środowiska.
+services/nexus-home/nexus_accounts/mail/templates/_layout.html	domain	1	Treść strony lub wiadomości: adres publiczny produktu jest częścią tekstu widocznego dla klienta, nie ustawieniem środowiska.
+services/nexus-home/nexus_accounts/mail/templates/account-deleted.html	domain	1	Treść strony lub wiadomości: adres publiczny produktu jest częścią tekstu widocznego dla klienta, nie ustawieniem środowiska.
+services/nexus-home/nexus_accounts/mail/templates/change-documents.html	domain	1	Treść strony lub wiadomości: adres publiczny produktu jest częścią tekstu widocznego dla klienta, nie ustawieniem środowiska.
+services/nexus-home/nexus_accounts/mail/templates/confirmation-address.html	domain	1	Treść strony lub wiadomości: adres publiczny produktu jest częścią tekstu widocznego dla klienta, nie ustawieniem środowiska.
+services/nexus-home/nexus_accounts/mail/templates/message-with-form.html	domain	1	Treść strony lub wiadomości: adres publiczny produktu jest częścią tekstu widocznego dla klienta, nie ustawieniem środowiska.
+services/nexus-home/nexus_accounts/mail/templates/password-changed.html	domain	1	Treść strony lub wiadomości: adres publiczny produktu jest częścią tekstu widocznego dla klienta, nie ustawieniem środowiska.
+services/nexus-home/nexus_accounts/mail/templates/reset-passwords.html	domain	1	Treść strony lub wiadomości: adres publiczny produktu jest częścią tekstu widocznego dla klienta, nie ustawieniem środowiska.
+services/nexus-home/nexus_accounts/mail/templates/safeguards-changed.html	domain	1	Treść strony lub wiadomości: adres publiczny produktu jest częścią tekstu widocznego dla klienta, nie ustawieniem środowiska.
 services/nexus-home/nexus_accounts/mailboxes.py	domain	1	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
 services/nexus-home/nexus_accounts/starter_accounts.py	domain	1	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
 services/nexus-home/nexus_home/config.py	database	1	dług zamrożony: adres bazy domyślny w module konfiguracji; docelowo wyłącznie ze zmiennej środowiskowej
 services/nexus-home/nexus_home/config.py	domain	4	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
 services/nexus-home/nexus_home/config.py	port	1	dług zamrożony: adres lokalny z portem do przeniesienia do konfiguracji (zmienna w .env.example)
 services/nexus-home/nexus_home/payments/plans.py	domain	1	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
-services/nexus-mail-admin-api/openapi.json	port	1	dług zamrożony: adres lokalny z portem do przeniesienia do konfiguracji (zmienna w .env.example)
+services/nexus-mail-admin-api/openapi.json	port	1	Opis kontraktu OpenAPI generowany z kodu: adres serwera jest przykładem w dokumentacji, nie ustawieniem środowiska.
 services/nexus-mail-admin-api/src/portal.controller.ts	domain	1	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
-services/nexus-mail-assistant/openapi.json	port	1	dług zamrożony: adres lokalny z portem do przeniesienia do konfiguracji (zmienna w .env.example)
+services/nexus-mail-assistant/openapi.json	port	1	Opis kontraktu OpenAPI generowany z kodu: adres serwera jest przykładem w dokumentacji, nie ustawieniem środowiska.
 services/nexus-mail-assistant/src/problem.ts	domain	1	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
-services/nexus-mail-control-plane/openapi.json	domain	1	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
+services/nexus-mail-control-plane/openapi.json	domain	1	Opis kontraktu OpenAPI generowany z kodu: adres serwera jest przykładem w dokumentacji, nie ustawieniem środowiska.
 services/nexus-mail-control-plane/src/config.ts	domain	5	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
 services/nexus-mail-control-plane/src/openapi-export.ts	database	1	dług zamrożony: adres bazy domyślny w module konfiguracji; docelowo wyłącznie ze zmiennej środowiskowej
 services/nexus-mail-control-plane/src/openapi-export.ts	domain	1	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
 services/nexus-mail-control-plane/src/problem.ts	domain	1	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
 services/nexus-mail-control-plane/src/service-accounts/service-accounts.controller.ts	domain	1	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
 services/nexus-one-update-server/src/threats.ts	domain	1	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
-tools/nexus-home/documents/content.json	domain	22	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
-tools/nexus-home/documents/generate.py	domain	2	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
-tools/nexus-home/test-postgres.sh	database	1	dług zamrożony: adres bazy domyślny w module konfiguracji; docelowo wyłącznie ze zmiennej środowiskowej
+tools/nexus-home/documents/content.json	domain	22	Treść dokumentów prawnych: adres publiczny produktu jest częścią tekstu publikowanego klientom.
+tools/nexus-home/documents/generate.py	domain	2	Treść dokumentów prawnych: adres publiczny produktu jest częścią tekstu publikowanego klientom.
 tools/nexus-mail-server/docker/stalwart-init/init.sh	port	1	dług zamrożony: adres lokalny z portem do przeniesienia do konfiguracji (zmienna w .env.example)
 tools/nexus-mail-stack/compose/compose.dev.yaml	port	14	dług zamrożony: adres lokalny z portem do przeniesienia do konfiguracji (zmienna w .env.example)
 tools/nexus-mail-stack/compose/compose.host-mail.yaml	domain	1	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej

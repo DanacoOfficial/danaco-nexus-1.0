@@ -61,15 +61,18 @@ from nexus_home.payments.events import ponow_zdarzenia, stan_dziennika
 from nexus_home.payments.prices_stripe import cofnij_na_ceny_netto, przenies_na_ceny_brutto
 from nexus_home.service_auth import client_from_settings
 
-ZMIENNA_ZRODLA = "NEXUS_HOME_ZRODLO_DATABASE_URL"
-ZMIENNA_BAZY_KONT = "NEXUS_ACCOUNTS_DATABASE_URL"
+ZMIENNA_ZRODLA = "DANACO_NEXUS_1_HOME_SOURCE_DATABASE_URL"
+ZMIENNA_BAZY_KONT = "DANACO_NEXUS_1_ACCOUNTS_DATABASE_URL"
 #: Tyle płatności bez przydziału wypisuje kontrola; resztę podaje liczbą.
 POKAZ_PRZYPADKOW = 5
-WYSYLKA_WYLACZONA = "Wysyłka wyłączona: brak NEXUS_HOME_SYNC_URL albo pliku NEXUS_HOME_SYNC_SEKRET_PLIK."
+WYSYLKA_WYLACZONA = (
+    "Wysyłka wyłączona: brak DANACO_NEXUS_1_HOME_SYNC_URL albo pliku DANACO_NEXUS_1_HOME_SYNC_SECRET_FILE."
+)
 
 
 def _w_home[T](korutyna: Coroutine[Any, Any, T]) -> T:
-    """Polecenie planów i płatności; katalog kont przez program kont przy ``NEXUS_HOME_ACCOUNTS_URL``."""
+    """Polecenie planów i płatności; katalog kont przez program kont przy
+    ``DANACO_NEXUS_1_HOME_ACCOUNTS_URL``."""
 
     async def przebieg() -> T:
         settings = get_settings()
@@ -107,7 +110,7 @@ def _klucz_aplikacji(aplikacja: str) -> str:
     klucz = PREFIKS_KLUCZA + secrets.token_urlsafe(32)
     return (
         f"Klucz aplikacji (dla jej serwera, nie zostanie pokazany ponownie):\n{klucz}\n"
-        f'Wpis w NEXUS_HOME_KLUCZE_APLIKACJI:\n"{aplikacja}": "{skrot_klucza(klucz)}"'
+        f'Wpis w DANACO_NEXUS_1_HOME_KEYS_APP:\n"{aplikacja}": "{skrot_klucza(klucz)}"'
     )
 
 
@@ -314,7 +317,7 @@ async def _wylogowania_zaplecza(dzialanie: str) -> tuple[str, int]:
         await database.wymagaj_aktualnego_schematu()
         if dzialanie == "ponow":
             if not settings.oidc_wylogowanie_zaplecza:
-                return "Wysyłka wyłączona: brak NEXUS_HOME_OIDC_WYLOGOWANIE_ZAPLECZA.", 1
+                return "Wysyłka wyłączona: brak DANACO_NEXUS_1_HOME_OIDC_LOGOUT_BACKEND.", 1
             wynik = await wylogowanie_zaplecza.wyslij_oczekujace(settings, database, wszystkie=True)
             opis = ", ".join(f"{nazwa} {liczba}" for nazwa, liczba in wynik.items() if liczba)
             return f"Wylogowania zaplecza: {opis or 'brak oczekujących'}.", 1 if wynik.get("porzucone") else 0
@@ -326,7 +329,7 @@ async def _wylogowania_zaplecza(dzialanie: str) -> tuple[str, int]:
         f"z ostatniej doby: porzucone {stan['porzucone']}, odrzucone {stan['odrzucone']}."
     )
     if not settings.oidc_wylogowanie_zaplecza:
-        wiersz += " Adresy klientów (NEXUS_HOME_OIDC_WYLOGOWANIE_ZAPLECZA) nie są ustawione."
+        wiersz += " Adresy klientów (DANACO_NEXUS_1_HOME_OIDC_LOGOUT_BACKEND) nie są ustawione."
     return wiersz, 1 if stan["zalegle"] or stan["porzucone"] or stan["odrzucone"] else 0
 
 
@@ -484,7 +487,7 @@ async def _marza(tygodnie: int, ustaw: list[str], usun: list[str], wyslij: bool)
     if not wyslij:
         return wynik.tekst, 0
     if not settings.raport_marzy_do:
-        return "Raport marży: odbiorca wyłączony (pusta NEXUS_HOME_RAPORT_MARZY_DO).", 1
+        return "Raport marży: odbiorca wyłączony (pusta DANACO_NEXUS_1_HOME_REPORT_MARGIN_DO).", 1
     try:
         konto = smtp.wczytaj_konto(settings.poczta_plik)
         tresc = wiadomosci.Wiadomosc("raport-marzy", wynik.temat, wynik.tekst, wynik.html)
@@ -658,7 +661,9 @@ def _main(argv: list[str] | None) -> int:
     raport_marzy.add_argument("--ustaw", action="append", default=[], help="Parametr NAZWA=WARTOŚĆ")
     raport_marzy.add_argument("--usun", action="append", default=[], help="Usuń zapisany parametr NAZWA")
     raport_marzy.add_argument(
-        "--wyslij", action="store_true", help="Wyślij na NEXUS_HOME_RAPORT_MARZY_DO (bez tego: ekran)"
+        "--wyslij",
+        action="store_true",
+        help="Wyślij na DANACO_NEXUS_1_HOME_REPORT_MARGIN_DO (bez tego: ekran)",
     )
     argumenty = parser.parse_args(argv)
 

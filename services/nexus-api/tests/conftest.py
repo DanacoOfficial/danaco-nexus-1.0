@@ -32,16 +32,16 @@ import pytest
 
 # Katalogi hosta w testach: zmienne środowiska wskazują katalogi testowe (moduły czytają je przy imporcie).
 for _variable, _value in {
-    "NEXUS_PROGRAMS_DIR": "/opt/test-programs",
-    "NEXUS_SERVICES_DIR": "/opt/test-services",
-    "NEXUS_HOST_CACHE_DIR": "/opt/test-cache",
-    "NEXUS_MAIL_SERVER_DIR": "/opt/test-mail-server",
-    "NEXUS_PROJECT_DIR": "/opt/test-project",
-    "NEXUS_SECRETS_DIR": "/opt/test-secrets",
-    "NEXUS_RULES_DIR": "/opt/test-rules",
-    "NEXUS_API_KEYS_DIR": "/opt/test-api-keys",
-    "NEXUS_RUNTIME_DIR": "/opt/test-runtime",
-    "NEXUS_AGENT_STREAM_ROOTS": (
+    "DANACO_NEXUS_1_PROGRAMS_DIR": "/opt/test-programs",
+    "DANACO_NEXUS_1_SERVICES_DIR": "/opt/test-services",
+    "DANACO_NEXUS_1_HOST_CACHE_DIR": "/opt/test-cache",
+    "DANACO_NEXUS_1_MAIL_SERVER_DIR": "/opt/test-mail-server",
+    "DANACO_NEXUS_1_PROJECT_DIR": "/opt/test-project",
+    "DANACO_NEXUS_1_SECRETS_DIR": "/opt/test-secrets",
+    "DANACO_NEXUS_1_RULES_DIR": "/opt/test-rules",
+    "DANACO_NEXUS_1_API_KEYS_DIR": "/opt/test-api-keys",
+    "DANACO_NEXUS_1_RUNTIME_DIR": "/opt/test-runtime",
+    "DANACO_NEXUS_1_AGENT_STREAM_ROOTS": (
         "/opt/test-project/environments/production/nexus/data:"
         "/opt/test-project/environments/staging/nexus/data"
     ),
@@ -263,44 +263,46 @@ def _baza_postgres_procesu(config: pytest.Config) -> None:
     """Każdy proces pytest-xdist dostaje własną bazę PostgreSQL testów.
 
     Fikstury trybu PostgreSQL (``test_api._reset_postgres``, ``test_postgres``, ``test_lejek``…) wołają
-    ``drop_all``/``create_all`` na bazie z ``NEXUS_TEST_POSTGRES_URL``. Procesy na jednej bazie kasowały
+    ``drop_all``/``create_all`` na bazie z ``DANACO_NEXUS_1_TEST_POSTGRES_URL``. Procesy na jednej bazie
+    kasowały
     sobie nawzajem tabele w trakcie testów (CI na main: ``relation "sessions" does not exist``).
     Zmiana zmiennej w ``pytest_configure`` wyprzedza zbieranie testów, więc widzą ją także moduły,
     które czytają adres przy imporcie.
     """
-    adres = os.environ.get("NEXUS_TEST_POSTGRES_URL", "")
+    adres = os.environ.get("DANACO_NEXUS_1_TEST_POSTGRES_URL", "")
     proces = os.environ.get("PYTEST_XDIST_WORKER") or getattr(config, "workerinput", {}).get("workerid", "")
     if not adres or not proces:
         return
     nowy, nazwa = adres_bazy_procesu(adres, proces)
     _zaloz_baze_procesu(adres, nazwa)
-    os.environ["NEXUS_TEST_POSTGRES_URL"] = nowy
+    os.environ["DANACO_NEXUS_1_TEST_POSTGRES_URL"] = nowy
 
 
 def pytest_configure(config: pytest.Config) -> None:
     _baza_postgres_procesu(config)
-    os.environ.setdefault("NEXUS_DATABASE_URL", "sqlite+aiosqlite:///:memory:")
+    os.environ.setdefault("DANACO_NEXUS_1_DATABASE_URL", "sqlite+aiosqlite:///:memory:")
     # Blokada ciężkich modeli stoi domyślnie w /dev/shm, wspólna z procesami roboczymi
     # serwera — test nie może czekać w kolejce za prawdziwym zleceniem produkcji.
     os.environ.setdefault(
-        "NEXUS_BLOKADA_MODELI", str(Path(tempfile.gettempdir()) / f"nexus-test-models-{os.getpid()}.lock")
+        "DANACO_NEXUS_1_LOCK_MODELS",
+        str(Path(tempfile.gettempdir()) / f"nexus-test-models-{os.getpid()}.lock"),
     )
     # Domyślny occ to prawdziwy skrypt Nextcloud serwera — test nie może zakładać ani
     # usuwać kont w produkcyjnej chmurze. Testy podają własną atrapę occ wprost.
-    os.environ["NEXUS_CHMURA_OCC"] = "/nie-istnieje/occ.sh"
+    os.environ["DANACO_NEXUS_1_CLOUD_OCC"] = "/nie-istnieje/occ.sh"
     # Maszyna testowa nie musi mieć programów narzędzi na ścieżce; gotowość procesu roboczego sprawdza
     # osobny test (``test_readiness_process_work.py``), który włącza wymóg wprost.
-    os.environ.setdefault("NEXUS_WORKER_WYMAGA_PROGRAMOW", "0")
+    os.environ.setdefault("DANACO_NEXUS_1_WORKER_REQUIRES_PROGRAMS", "0")
     # Izolacja narzędzi jest domyślnie włączona i wymaga działającego bwrap;
     # testy narzędzi uruchamiają
     # programy bezpośrednio, a izolację włączają wprost
     # (``test_tools_limits.py``, ``test_isolation_tools.py``).
-    os.environ.setdefault("NEXUS_NARZEDZIA_IZOLACJA", "wylaczona")
+    os.environ.setdefault("DANACO_NEXUS_1_TOOLS_ISOLATION", "wylaczona")
 
 
 def pytest_unconfigure(config: pytest.Config) -> None:
     # Usuwa tylko zamek utworzony przez ten proces; zamka ustawionego z zewnątrz nie dotyka.
-    lock_path = Path(os.environ.get("NEXUS_BLOKADA_MODELI", ""))
+    lock_path = Path(os.environ.get("DANACO_NEXUS_1_LOCK_MODELS", ""))
     if lock_path.name == f"nexus-test-models-{os.getpid()}.lock":
         lock_path.unlink(missing_ok=True)
 
@@ -309,20 +311,20 @@ def pytest_unconfigure(config: pytest.Config) -> None:
 # w testach: domena ciasteczka, adresy publiczne, klucze usług zewnętrznych, katalog
 # dzienników (bez niego dzienniki idą za `data_dir` testu, czyli do katalogu tymczasowego).
 PRODUCTION_ONLY_SETTINGS = (
-    "NEXUS_COOKIE_DOMAIN",
-    "NEXUS_PUBLIC_URL",
-    "NEXUS_CHMURA_PUBLIC_URL",
-    "NEXUS_COOKIE_SECURE",
-    "NEXUS_VOICE_GOOGLE_KEY_FILE",
-    "NEXUS_LOGI_DIR",
+    "DANACO_NEXUS_1_COOKIE_DOMAIN",
+    "DANACO_NEXUS_1_PUBLIC_URL",
+    "DANACO_NEXUS_1_CLOUD_PUBLIC_URL",
+    "DANACO_NEXUS_1_COOKIE_SECURE",
+    "DANACO_NEXUS_1_VOICE_GOOGLE_KEY_FILE",
+    "DANACO_NEXUS_1_LOGS_DIR",
     # Katalogi danych z .env serwera skierowałyby pliki testów do danych kont klientów.
-    "NEXUS_UZYTKOWNICY_DIR",
-    "NEXUS_PRACA_DIR",
-    "NEXUS_CACHE_DIR",
-    "NEXUS_POBIERANIE_DIR",
+    "DANACO_NEXUS_1_USERS_DIR",
+    "DANACO_NEXUS_1_WORK_DIR",
+    "DANACO_NEXUS_1_CACHE_DIR",
+    "DANACO_NEXUS_1_DOWNLOAD_DIR",
     # /pobierz z klientów wersji — test przełącznika włącza go sam.
-    "NEXUS_POBIERANIE_Z_WYDANIA",
-    "NEXUS_ASSETLINKS_PLIK",
+    "DANACO_NEXUS_1_DOWNLOAD_FROM_RELEASES",
+    "DANACO_NEXUS_1_ASSETLINKS_FILE",
 )
 
 
@@ -351,13 +353,15 @@ WSPOLNE_ZASOBY = frozenset(
 
 
 def _host_programs_missing() -> bool:
-    katalog = os.environ.get("NEXUS_PROGRAMS_DIR", "")
+    katalog = os.environ.get("DANACO_NEXUS_1_PROGRAMS_DIR", "")
     return not Path(katalog).is_dir()
 
 
 def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
     if _host_programs_missing():
-        brak_programow = pytest.mark.skip(reason="wymaga katalogu programów hosta (NEXUS_PROGRAMS_DIR)")
+        brak_programow = pytest.mark.skip(
+            reason="wymaga katalogu programów hosta (DANACO_NEXUS_1_PROGRAMS_DIR)"
+        )
         for item in items:
             if (
                 item.path.name in HOST_PROGRAMS_FILES
@@ -398,7 +402,7 @@ def _code_cli_broker_socket():  # type: ignore[no-untyped-def]
 @pytest.fixture(autouse=True)
 def _code_cli_broker_mock(monkeypatch: pytest.MonkeyPatch, _code_cli_broker_socket: Path) -> None:
     """Broker Code CLI funkcji pomocniczych z mocka: testy nie zależą od jednostki i launchera serwera."""
-    monkeypatch.setenv("NEXUS_CODE_CLI_SOCKET", str(_code_cli_broker_socket))
+    monkeypatch.setenv("DANACO_NEXUS_1_CODE_CLI_SOCKET", str(_code_cli_broker_socket))
 
 
 @pytest.fixture(autouse=True)
@@ -416,8 +420,8 @@ def home(monkeypatch: pytest.MonkeyPatch, tmp_path_factory: pytest.TempPathFacto
     atrapa = AtrapaHome()
     plik = tmp_path_factory.mktemp("home") / "klucz"
     plik.write_text(KLUCZ_APLIKACJI + "\n", encoding="utf-8")
-    monkeypatch.setenv("NEXUS_HOME_URL", ADRES)
-    monkeypatch.setenv("NEXUS_HOME_KLUCZ_FILE", str(plik))
+    monkeypatch.setenv("DANACO_NEXUS_1_HOME_URL", ADRES)
+    monkeypatch.setenv("DANACO_NEXUS_1_HOME_KEY_FILE", str(plik))
     monkeypatch.setattr(klient, "TRANSPORT", httpx.MockTransport(atrapa.obsluz))
     for modul in (rozliczenie, tokeny, zasob):
         modul.wyczysc_pamiec()
@@ -427,7 +431,7 @@ def home(monkeypatch: pytest.MonkeyPatch, tmp_path_factory: pytest.TempPathFacto
         modul.wyczysc_pamiec()
 
 
-#: Testy wymagające żywego katalogu programów hosta (``NEXUS_PROGRAMS_DIR``): bez niego są pomijane.
+#: Testy wymagające żywego katalogu programów hosta (``DANACO_NEXUS_1_PROGRAMS_DIR``): bez niego są pomijane.
 HOST_PROGRAMS_TESTS = frozenset(
     {
         "test_clone_sandbox.py::test_klon_repozytorium_w_piaskownicy",

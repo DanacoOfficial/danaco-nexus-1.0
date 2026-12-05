@@ -20,7 +20,7 @@
 import { createRequire } from "node:module";
 
 const require = createRequire(
-  `${process.env.E2E_PLAYWRIGHT_MODULY || "$NEXUS_PROGRAMS_DIR/code/node/lib/node_modules"}/`,
+  `${process.env.E2E_PLAYWRIGHT_MODULY || "$DANACO_NEXUS_1_PROGRAMS_DIR/code/node/lib/node_modules"}/`,
 );
 const { chromium } = require("playwright");
 

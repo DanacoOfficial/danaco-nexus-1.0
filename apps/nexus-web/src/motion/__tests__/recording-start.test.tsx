@@ -67,10 +67,10 @@ describe("nagrania startowe", () => {
       existsSync: (sciezka: string) => boolean;
       readdirSync: (sciezka: string) => string[];
     };
-    // Media pakietu (`design/brand`) nie są w repozytorium kodu; bez nich (NEXUS_MEDIA_OPCJONALNE=1)
+    // Media pakietu (`design/brand`) nie są w repozytorium kodu; bez nich (DANACO_NEXUS_1_MEDIA_OPTIONAL=1)
     // katalog publiczny nie ma nagrań i nie ma czego porównywać.
     const srodowisko = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env;
-    if (srodowisko?.NEXUS_MEDIA_OPCJONALNE === "1" && !fs.existsSync("public/ruch/start")) return;
+    if (srodowisko?.DANACO_NEXUS_1_MEDIA_OPTIONAL === "1" && !fs.existsSync("public/ruch/start")) return;
     const pliki = new Set(fs.readdirSync("public/ruch/start"));
     for (const nazwa of BEZ_PODPISU) {
       expect(pliki.has(`${nazwa}-alfa.webm`), `${nazwa}-alfa.webm`).toBe(true);

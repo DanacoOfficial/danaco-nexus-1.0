@@ -15,9 +15,9 @@ import { $, browser } from '@wdio/globals';
  * Change made in another client (dokumentacja/testy-e2e.md, section 6): a message stored in the inbox over JMAP by
  * this process, with the session the app keeps in its key store, shows in the open inbox of the app within 2 s.
  */
-const tokens = process.env['NEXUS_E2E_TOKENS'];
-const CONTROL_PLANE = process.env['NEXUS_E2E_CONTROL_PLANE_URL'] ?? 'http://127.0.0.1:13002';
-const STALWART = process.env['NEXUS_E2E_STALWART_URL'] ?? 'http://127.0.0.1:12080';
+const tokens = process.env['DANACO_NEXUS_1_E2E_TOKENS'];
+const CONTROL_PLANE = process.env['DANACO_NEXUS_1_E2E_CONTROL_PLANE_URL'] ?? 'http://127.0.0.1:13002';
+const STALWART = process.env['DANACO_NEXUS_1_E2E_STALWART_URL'] ?? 'http://127.0.0.1:12080';
 const BUDGET_MS = 2_000;
 const STORE = ['service', 'pl.danaco-core.nexus-mail', 'username', 'tokens'];
 

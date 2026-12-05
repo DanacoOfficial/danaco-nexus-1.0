@@ -10,7 +10,7 @@
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Klient procesu indeksującego: operacje ``KnowledgeBase`` wykonywane w osobnym procesie.
 
-Proces, który ma ustawione ``NEXUS_INDEXER_GNIAZDO``, nie wczytuje modelu osadzeń ani nie łączy się
+Proces, który ma ustawione ``DANACO_NEXUS_1_INDEXER_SOCKET``, nie wczytuje modelu osadzeń ani nie łączy się
 z Qdrantem — przekazuje żądania do ``nexus.process_indexing``. Metody są synchroniczne, jak w
 ``KnowledgeBase``.
 """

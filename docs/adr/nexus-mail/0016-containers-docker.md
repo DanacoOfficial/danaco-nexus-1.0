@@ -26,12 +26,12 @@ kontenerów. Host jest produkcyjny, z UFW; partycja `/` ma 6,8 GB wolnego.
 |---|---|---|---|
 | `docker compose up`, Testcontainers | natywnie | przez gniazdo zgodności, Ryuk wyłączony | niemożliwe |
 | Ryzyko ominięcia UFW publikacją portu | wyeliminowane domyślnym `ip: 127.0.0.1` | brak | brak |
-| Miejsce na `/` | brak zużycia (`$NEXUS_HOST_CACHE_DIR/docker`, `$NEXUS_HOST_CACHE_DIR/containerd`) | brak | brak |
+| Miejsce na `/` | brak zużycia (`$DANACO_NEXUS_1_HOST_CACHE_DIR/docker`, `$DANACO_NEXUS_1_HOST_CACHE_DIR/containerd`) | brak | brak |
 
 ## Decyzja
 
-Docker Engine 29 z pakietu dystrybucji, `data-root` `$NEXUS_HOST_CACHE_DIR/docker`, magazyn containerd
-`$NEXUS_HOST_CACHE_DIR/containerd`, domyślny adres publikacji `127.0.0.1`, logi `local` z rotacją.
+Docker Engine 29 z pakietu dystrybucji, `data-root` `$DANACO_NEXUS_1_HOST_CACHE_DIR/docker`, magazyn containerd
+`$DANACO_NEXUS_1_HOST_CACHE_DIR/containerd`, domyślny adres publikacji `127.0.0.1`, logi `local` z rotacją.
 Testy integracyjne szybkiej pętli używają procesów natywnych (Stalwart, PostgreSQL, Valkey z plików
 binarnych na hoście) na portach z `CLAUDE.md`; `docker compose` jest ścieżką pełnego stosu i kontroli lokalnej wydania.
 

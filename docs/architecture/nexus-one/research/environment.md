@@ -81,7 +81,7 @@ Kompilacja Nexus One jest uruchamiana z `nice` i `ionice`, a czasy kompilacji w 
 | trivy | 0.74.0 | skan kontenerów i systemu plików |
 | gitleaks | 8.30.1 | skan sekretów |
 | osv-scanner | 2.6.0 | skan zależności |
-| semgrep, codeql, zap | `$NEXUS_PROGRAMS_DIR/bin` | analiza statyczna i dynamiczna |
+| semgrep, codeql, zap | `$DANACO_NEXUS_1_PROGRAMS_DIR/bin` | analiza statyczna i dynamiczna |
 | PostgreSQL | 18.6 (`postgres`, `pg_ctl`) | baza testów |
 | Valkey | 9.1.2 | zgodny z protokołem Redis |
 | Chrome for Testing | 153.0.8010.36 | przeglądarka referencyjna testów WebUI |
@@ -105,9 +105,9 @@ Kompilacja Nexus One jest uruchamiana z `nice` i `ionice`, a czasy kompilacji w 
 Wersja przypięta w `przegladarka/CHROMIUM_VERSION`, a commit w `przegladarka/CHROMIUM_REVISION` (tag może zostać przesunięty, skrót commitu nie; `scripts/sync.sh`
 porównuje oba po pobraniu). Od 2026-10-12 pin wskazywał 156.0.8078.25 ([Przejście na Chromium 156](../../../adr/nexus-one/0073-chromium-156.md)), od 2026-11-15 wskazuje 157.0.8103.78
 ([Raport konfliktów Chromium 157.0.8103.78](../releases/chromium-157.0.8103.78-conflicts.md)); drzewo 157 do budowy leży w
-`$NEXUS_PROJECT_DIR/build/nexus-one/chromium/src` (commit `4b3d0dabb8250b6f152d2d85d79e7706e309d087`) i od 2026-11-15
+`$DANACO_NEXUS_1_PROJECT_DIR/build/nexus-one/chromium/src` (commit `4b3d0dabb8250b6f152d2d85d79e7706e309d087`) i od 2026-11-15
 jest domyślnym źródłem ścieżek sprawdzanych przez `./tools/check-chromium-paths.py` (133 ze 133). Czyste drzewo 154
-(`$NEXUS_PROGRAMS_DIR/code/chromium/154.0.8037.57/src`) zostaje na serwerze jako źródło opisu mechanizmów z badań
+(`$DANACO_NEXUS_1_PROGRAMS_DIR/code/chromium/154.0.8037.57/src`) zostaje na serwerze jako źródło opisu mechanizmów z badań
 (`CHROMIUM_SRC` wskazuje je w skrypcie).
 
 Drzewo leży poza repozytoriami (w `.gitignore`) i jest pobierane bez historii. Szacowane zajęcie: około 60 GB źródeł i 80–120 GB katalogu `out/` dla wariantu oficjalnego.

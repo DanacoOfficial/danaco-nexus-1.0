@@ -10,7 +10,8 @@
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Konto Home widziane z Nexusa: przestrzeń danych (``owner_id``), pamięć odpowiedzi Home, aktywność.
 
-Przestrzeń danych konta to jego ``sub``. Wyjątek: konto Home właściciela instalacji (``NEXUS_ADMIN_SUB``)
+Przestrzeń danych konta to jego ``sub``. Wyjątek: konto Home właściciela instalacji
+(``DANACO_NEXUS_1_ADMIN_SUB``)
 pracuje w przestrzeni administratora ``ADMIN_OWNER``, w której leżą dane sprzed kont Home.
 """
 
@@ -42,7 +43,8 @@ def przestrzen(settings: Settings, sub: uuid.UUID) -> uuid.UUID:
 
 
 def konto_home(settings: Settings, owner: uuid.UUID) -> uuid.UUID | None:
-    """Konto Home przestrzeni ``owner``; ``None`` dla przestrzeni administratora bez ``NEXUS_ADMIN_SUB``."""
+    """Konto Home przestrzeni ``owner``; ``None`` dla przestrzeni administratora bez
+    ``DANACO_NEXUS_1_ADMIN_SUB``."""
     if owner == ADMIN_OWNER:
         return uuid.UUID(settings.admin_sub) if settings.admin_sub else None
     return owner
