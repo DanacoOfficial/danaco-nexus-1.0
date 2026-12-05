@@ -100,7 +100,7 @@ def test_zasoby_bez_mediow_i_bez_zrodel_wymaganych(
     assert brakujace and int(brakujace.group(1)) > 0, wyjscie
     kod_ladowania = (marka / "landing" / "loading" / "loading.js").read_bytes()
     assert (publiczny / "loading" / "loading.js").read_bytes() == kod_ladowania
-    assert (publiczny / "backgrounds" / "aurora" / "aurora.js").is_file()
+    assert (publiczny / "tla" / "aurora" / "aurora.js").is_file()
     # Bez trybu mediów opcjonalnych brak mediów zatrzymuje budowę, jak dotąd.
     assert zasoby.main([]) == 1
     capsys.readouterr()

@@ -226,7 +226,7 @@ Legenda: tx — transakcja bazy; podczas wywołania Nexus Mail baza nie jest zaj
 | Nexus Mail nie odpowiada | 503 `poczta_niedostepna`, konta nie ma |
 | zapis konta zawiódł po założeniu skrzynki | Home natychmiast woła `DELETE /v1/service/accounts/{sub}`; rezerwacja nazwy zawsze się zwalnia |
 | plan płatny | konto działa na planie `free`; odpowiedź ma `platnosc_url` i `plan_do_zakupu`, a `dalej` wskazuje stronę planów albo, gdy podano `next`, zostaje adresem aplikacji |
-| rejestracja z aplikacji | `prompt=create` w `/oauth/authorize` albo `/zaloz-konto?next=<adres /oauth/authorize>` (do 500 znaków) |
+| rejestracja z aplikacji | `prompt=create` w `/oauth/authorize` albo `/create-account?next=<adres /oauth/authorize>` (do 500 znaków) |
 | konto Google lub Microsoft przy ustawionej domenie kont | nie zakłada konta (`adres_wybor`); połączenie możliwe po założeniu konta |
 
 `GET /adres/dostepnosc?nazwa=…` zwraca `{dostepny, powod}` z powodem `zajety`, `zastrzezony` albo

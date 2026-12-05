@@ -7,7 +7,7 @@ import kotlin.math.max
 import kotlin.math.sqrt
 
 /**
- * Energetyczne wykrywanie mowy (VAD) – te same progi co `frontend/src/voice/VoiceMode.tsx`:
+ * Energetyczne wykrywanie mowy (VAD) – te same progi co `frontend/src/voice/voice-mode.tsx`:
  * start mowy po 200 ms powyżej progu, koniec po 700 ms ciszy (min. 350 ms mowy), najwyżej 60 s,
  * przerwanie odpowiedzi głosem po 180 ms wyraźnie głośniejszego dźwięku niż echo.
  * Klasa jest czysta (bez API Androida) – wywoływana co ramkę z wartością RMS i czasem w ms.

@@ -5,11 +5,11 @@ import { dkimPublicKeyValue, tlsaSpkiSha256, type ZoneRecord } from '@nexus-mail
 import { StalwartError } from '@nexus-mail/stalwart-client';
 import { execFileSync } from 'node:child_process';
 import { generateKeyPairSync } from 'node:crypto';
-import { mkdtempSync, readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import request from 'supertest';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createHarness, type Harness } from '../test-support/harness.js';
 
 let h: Harness;
@@ -175,6 +175,7 @@ describe('MTA-STS settings of the domain records', () => {
 
 describe('DANE record of the mail host', () => {
   const directory = mkdtempSync(join(tmpdir(), 'dane-'));
+  afterAll(() => rmSync(directory, { recursive: true, force: true }));
   const certificatePath = join(directory, 'cert.pem');
   execFileSync(
     'openssl',

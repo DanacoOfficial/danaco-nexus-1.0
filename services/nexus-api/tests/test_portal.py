@@ -993,7 +993,7 @@ def test_szkice_nie_maja_zawinietych_akapitow() -> None:
     """
     # Wiersze zaczynające się od tych znaków to nagłówki, wypunktowania, tabele, cytaty
     # i bloki kodu — tam złamanie wiersza jest częścią składni, nie przypadkiem.
-    skladnia = ("#", "-", "|", ">", "`", "*", "1.", "2.", "3.")
+    skladnia = ("#", "-", "|", ">", "`", "*", "1.", "2.", "3.", "<!--")
     zawiniete: list[str] = []
     katalog = KORZEN / "dokumentacja" / "portal" / "content-starter"
     # README opisuje katalog człowiekowi i nie trafia do portalu, więc zawijanie mu wolno.

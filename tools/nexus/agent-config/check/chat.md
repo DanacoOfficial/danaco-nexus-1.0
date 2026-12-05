@@ -36,6 +36,6 @@ Pliki: `<przebieg>/run-czat/ustawienia.json`; flagi: `tools/nexus/agent-config/c
 | kontrola-modeli-i-effortu | kontrola modeli (availableModels lub deny Agent(model:*)) i sufit effortu | OK |  | cc:model-config |
 | telemetria-bez-tresci | telemetria bez treści rozmów | OK |  | cc:monitoring-usage |
 
-Równoważniki Nexusa (sprawdzone maszynowo w tools/nexus/agent-config/kontrola.py): polecenia-ukosnika — lista poleceń „/” w runnerze (agent/commands.py): /config, /model, /effort… nie trafiają do CLI; --disable-slash-commands odrzucone decyzją właściciela 2026-10-02 (wyłącza też skille)
+Równoważniki Nexusa (sprawdzone maszynowo w tools/nexus/agent-config/check.py): polecenia-ukosnika — lista poleceń „/” w runnerze (agent/commands.py): /config, /model, /effort… nie trafiają do CLI; --disable-slash-commands odrzucone decyzją właściciela 2026-10-02 (wyłącza też skille)
 
 Wynik: 28/28.

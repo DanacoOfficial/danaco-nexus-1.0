@@ -5,8 +5,8 @@
 # Konfiguracja CLI agenta Nexusa: generator wtyczki claude-code-konfiguracja → nakładki Nexusa →
 # walidator ustawień (z `claude doctor` wskazanej binarki) → lista kontrolna na poleceniu runnera.
 #
-#   tools/nexus/agent-config/generuj.sh                 # pliki + walidacja + lista kontrolna
-#   WTYCZKA_KONFIGURACJI=<katalog wtyczki> CLAUDE_BIN=<binarka> WERSJA_CLI=2.1.283 tools/nexus/agent-config/generuj.sh
+#   tools/nexus/agent-config/generate.sh                 # pliki + walidacja + lista kontrolna
+#   WTYCZKA_KONFIGURACJI=<katalog wtyczki> CLAUDE_BIN=<binarka> WERSJA_CLI=2.1.283 tools/nexus/agent-config/generate.sh
 #
 # Wynik (w repozytorium): database/ (surowe wyjście generatora), nexus-{czat,kod}.settings.json
 # i nexus-{czat,kod}.variables.txt (czyta je runner), check/ (raporty listy kontrolnej).

@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
-# Nexus Mail next to the mail server of the host (danaco-nexus: the Stalwart unit danaco-poczta, ADR-0032).
+# Nexus Mail next to the mail server of the host (the production server: the Stalwart unit danaco-poczta, ADR-0032).
 # Run by infrastruktura/deploy/stos/stack.sh produkcja (unit nexus-mail@produkcja).
 #
 # The host already runs Stalwart on the mail ports and the gateway (Caddy) on 80/443, so the stack brings
@@ -98,7 +98,7 @@ services:
       HOSTNAME: 127.0.0.1
       PORT: ${PORT_SETTINGS:?}
       PUBLIC_URL: https://${PUBLIC_HOST:?}/ustawienia
-      HOME_ACCOUNT_URL: ${HOME_URL:?}/konto
+      HOME_ACCOUNT_URL: ${HOME_URL:?}/account
       CONTROL_PLANE_URL: http://127.0.0.1:${PORT_CONTROL_PLANE:?}
       WEBMAIL_URL: https://${PUBLIC_HOST:?}
 

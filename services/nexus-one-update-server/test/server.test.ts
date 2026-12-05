@@ -2,7 +2,7 @@
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 import { createHash, generateKeyPairSync, verify } from 'node:crypto';
-import { mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -190,6 +190,7 @@ describe('update server', () => {
 
 describe('package repository', () => {
   const root = mkdtempSync(join(process.env.TMPDIR ?? tmpdir(), 'repo-'));
+  afterAll(() => rmSync(root, { recursive: true, force: true }));
   mkdirSync(join(root, 'repo', 'dists', 'stable'), { recursive: true });
   mkdirSync(join(root, 'repo', 'pool'), { recursive: true });
   mkdirSync(join(root, 'repo', 'android', 'staging'), { recursive: true });

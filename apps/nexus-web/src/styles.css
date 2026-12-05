@@ -3,7 +3,7 @@
 /* https://github.com/DanacoOfficial | support@danaco-group.pl */
 /* Danaco Nexus — arkusz aplikacji (Tailwind CSS 4).
    Wszystkie wartości wizualne pochodzą z tokenów (design-tokens/dist/tokens.css → tokens.css).
-   Reguły użycia: design-system/DESIGN_SYSTEM.md. Motyw ciemny domyślnie, jasny opcjonalnie. */
+   Reguły użycia: design-system/design-system.md. Motyw ciemny domyślnie, jasny opcjonalnie. */
 
 @import "tailwindcss";
 @import "./tokens.css";
@@ -176,7 +176,7 @@
      reszty jak łata i był jedynym elementem, po którym widać, że to strona, a nie aplikacja.
      Jedna reguła ustawia je wszystkie naraz: własna strzałka, tło i barwa z tokenów, a
      `color-scheme` (tokens.css) pilnuje, żeby rozwinięta lista też była ciemna.
-     Komponent `ui/Select` zostaje dla miejsc, gdzie pozycja ma mieć opis albo ikonę. */
+     Komponent `ui/select` zostaje dla miejsc, gdzie pozycja ma mieć opis albo ikonę. */
   select:not([multiple]):not([size]) {
     appearance: none;
     -webkit-appearance: none;
@@ -652,7 +652,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   /* Przesunięcia znikają w jednym miejscu, bez rozgałęzień w komponentach
-     (motion/MOTION_GUIDELINES.md, sekcja „Ograniczenie ruchu”). Zostaje sama zmiana krycia. */
+     (motion/motion-guidelines.md, sekcja „Ograniczenie ruchu”). Zostaje sama zmiana krycia. */
   :root {
     --distance-nudge: 0px;
     --distance-small: 0px;

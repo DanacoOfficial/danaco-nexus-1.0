@@ -18,3 +18,16 @@ docs.phase-document	docs/changelog/**	Dziennik zmian produktu: wiersze ze znaczn
 docs.phase-document	docs/architecture/nexus/portal/content-blog/**	Wpis publikacji z datą w identyfikatorze (slug w adresie publicznym).
 docs.phase-document	services/nexus-home/nexus_accounts/mail/templates/plan-*	Plan oznacza plan abonamentowy klienta (funkcja produktu), nie dokument planu prac.
 layout.root-entries	ruff.toml	Program ruff szuka konfiguracji w korzeniu repozytorium.
+host.paths	tests/standard/**	Dane testowe kontroli standardu: przykładowe ścieżki hosta, które kontrola ma wykrywać.
+host.paths	deploy/release.conf	Karta wydania dla danaco-release: nazwa grupy projektu (identyfikator, nie ścieżka ani host).
+host.paths	docs/changelog/**	Dziennik zmian produktu opisuje historyczne zmiany, w tym nazwy kont i ścieżek serwera obowiązujące w chwili zmiany.
+host.paths	packages/nexus-mail-brand/**	Nazwa pliku i identyfikator znaku (nazwa produktu) w danych marki; nie jest nazwą hosta.
+host.paths	services/nexus-api/pyproject.toml	Nazwa pakietu dystrybucyjnego (nazwa produktu); zmiana wymaga przebudowy blokady zależności.
+host.paths	services/nexus-api/uv.lock	Plik blokady zależności generowany przez uv: nazwa pakietu projektu.
+host.paths	services/nexus-api/nexus/calendar.py	Człon domenowy identyfikatora UID zdarzeń iCalendar zapisanych w kalendarzach klientów; zmiana duplikuje zdarzenia.
+host.paths	services/nexus-home/nexus_home/payments/prices_stripe.py	Znacznik metadanych cen w Stripe (wartość danych zewnętrznego systemu); zmiana osierocałaby ceny.
+host.paths	services/nexus-mail-control-plane/src/mailboxes/address-policy.ts	Zarezerwowana nazwa skrzynki (nazwa produktu) na liście nazw niedostępnych dla klientów.
+host.paths	services/nexus-one-sync/src/home/home-links.ts	Identyfikator dostawcy konta (HOME_PROVIDER) zapisany w danych kont; nie jest nazwą hosta.
+host.paths	tools/nexus/release-checks/compliance-lock.py	Nazwa projektu pomijana w kontroli licencji zależności (identyfikator pakietu).
+host.paths	tools/nexus/seo/*exceptions.json	Słownik wyjątków sprawdzania pisowni: nazwa produktu jest nazwą własną produktu.
+host.paths	services/nexus-api/tests/**	Dane testowe: nazwy kont i ról (nazwa produktu) oraz ciągi, których wyjście narzędzi nie może zawierać (kontrola wycieku ścieżek serwera).

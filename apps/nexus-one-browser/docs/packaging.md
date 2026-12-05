@@ -20,7 +20,7 @@
 | **Odbiorcy** | autor wydań · administrator serwera budującego |
 | **Przeznaczenie** | Opisuje budowę i pakowanie Nexus One dla Linuksa, Windows, macOS i Androida, nazwy wyników, podpisy oraz stan, w jakim każda platforma jest zbudowana. |
 | **Zakres** | pakiety Linux, instalator Windows, Windows ARM64, Linux arm64, macOS, Android, nowa wersja Chromium, instalator MSI |
-| **Poza zakresem** | publikacja wydań na etapy — [Stos etapu i wydania](../../../tools/nexus-one-stack/deploy/stos/README.md); decyzje o platformach — [Platformy i formaty pierwszego wydania](../../../docs/adr/nexus-one/0057-first-release-platforms.md) |
+| **Poza zakresem** | publikacja wydań na etapy — [Stos etapu i wydania](../../../tools/nexus-one-stack/README.md); decyzje o platformach — [Platformy i formaty pierwszego wydania](../../../docs/adr/nexus-one/0057-first-release-platforms.md) |
 | **Dokument nadrzędny** | [Przeglądarka Nexus One](../README.md) |
 | **Dokumenty powiązane** | [Kontrola wydań](../../../docs/runbooks/nexus-one/check-releases.md) · [Budowa, podpis i notaryzacja na macOS](../../../docs/adr/nexus-one/0056-macos-build-and-signing.md) · [Automatyczne aktualizacje na Windows](../../../docs/adr/nexus-one/0050-windows-auto-update.md) · Plan wersji Android · Blokady |
 | **Źródła normatywne** | `przegladarka/scripts/package.sh` · `przegladarka/scripts/package-windows.sh` · `przegladarka/scripts/package-macos.sh` · `przegladarka/scripts/package-android.sh` · `przegladarka/scripts/sign-windows.sh` |

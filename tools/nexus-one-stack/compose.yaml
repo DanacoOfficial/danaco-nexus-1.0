@@ -7,7 +7,7 @@
 # started from the release the stage points to by stack.sh (unit danaco-nexus-one@<stage>): the stage's
 # public settings in <stage>.env, secrets in $NEXUS_SECRETS_DIR/nexus-one/<stage>.env (never in git), the
 # image tag of the release in obrazy.env (written by the release build), data in
-# $NEXUS_PROJECT_DIR/nexus-one/<stage>. Caddy of danaco-nexus routes
+# $NEXUS_PROJECT_DIR/nexus-one/<stage>. Caddy of the production server routes
 # <host>/nexus-one2/{konto,sync,update}/* to the stage's ports (prefix stripped; the public prefix
 # is compiled into released browsers).
 x-account-env: &account-env

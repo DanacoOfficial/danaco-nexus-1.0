@@ -1,10 +1,10 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, onTestFinished } from 'vitest';
 import { loadConfig, withFileSecrets } from './config.js';
 
 const base = {
@@ -30,6 +30,7 @@ describe('withFileSecrets', () => {
 
   it('reads real files by default', () => {
     const directory = mkdtempSync(join(tmpdir(), 'secrets-'));
+    onTestFinished(() => rmSync(directory, { recursive: true, force: true }));
     writeFileSync(join(directory, 'issuer'), 'https://home.example.com');
     expect(
       loadConfig({ ...base, HOME_ISSUER_FILE: join(directory, 'issuer'), HOME_ISSUER: undefined })

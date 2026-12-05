@@ -223,7 +223,7 @@ fi
 # się to „AAPT2 … Daemon startup failed” — proces nie ma się gdzie rozwidlić. Ograniczenie
 # kosztuje kilkanaście sekund, a zdejmuje całą klasę nieodtwarzalnych awarii.
 ROBOTNICY="${NEXUS_GRADLE_ROBOTNICY:-4}"
-# Wersja z wydania (tools/nexus/release-checks/klienci.sh): NEXUS_WERSJA → versionName, NEXUS_WERSJA_KOD →
+# Wersja z wydania (tools/nexus/release-checks/clients.sh): NEXUS_WERSJA → versionName, NEXUS_WERSJA_KOD →
 # versionCode (rośnie z każdym wydaniem); bez nich wartości domyślne z build.gradle.
 WERSJA_ANDROID=()
 if [ -n "${NEXUS_WERSJA:-}" ]; then WERSJA_ANDROID+=("-PnexusVersionName=$NEXUS_WERSJA"); fi

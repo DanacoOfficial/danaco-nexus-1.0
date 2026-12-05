@@ -56,7 +56,7 @@ wyłącznie Testcontainers z obrazami przypiętymi wersją, zdefiniowanymi w `sy
 | Valkey | `valkey/valkey:9-alpine` |
 
 Jedna ścieżka uruchamiania infrastruktury eliminuje ryzyko rozjazdu między lokalnym uruchomieniem a kontrolą wydań.
-Obraz Valkey stosu produkcyjnego opisuje [Stos etapu i wydania](../../../tools/nexus-one-stack/deploy/stos/README.md).
+Obraz Valkey stosu produkcyjnego opisuje [Stos etapu i wydania](../../../tools/nexus-one-stack/README.md).
 
 ---
 

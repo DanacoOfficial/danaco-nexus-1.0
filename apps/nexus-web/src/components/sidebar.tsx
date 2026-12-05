@@ -411,7 +411,7 @@ export function Sidebar(props: Props) {
             tylko pozycje), a przy okazji stan dostępu widać bez otwierania czegokolwiek. */}
           {props.onDostep && <PasekDostepu onOtworz={props.onDostep} />}
           {/* Konto jest wejściem do wszystkiego, co dotyczy „mnie”: ustawień, wyglądu,
-            planu i wyjścia. Menu z `ui/Menu`: strzałki, Home, End, Esc i fokus na pozycjach. */}
+            planu i wyjścia. Menu z `ui/menu`: strzałki, Home, End, Esc i fokus na pozycjach. */}
           <Menu
             label="Konto"
             side="top"

@@ -95,7 +95,7 @@ def test_naglowek_sekretu_zgodny_po_obu_stronach(specyfikacja: dict[str, Any]) -
 
 def test_panel_home_wola_dokladnie_trasy_umowy(specyfikacja: dict[str, Any]) -> None:
     assert 'f"/api/wewnetrzne/konta/{sub}{sciezka}"' in _zrodlo(HOME / "family_company.py")
-    zrodlo = _zrodlo(HOME / "api/rodzina_firma.py")
+    zrodlo = _zrodlo(HOME / "api/family_company.py")
     wywolania = {
         (metoda, sciezka)
         for metoda, sciezka in re.findall(r'_nexus\(\s*request,\s*user,\s*"([A-Z]+)",\s*f?"([^"]+)"', zrodlo)

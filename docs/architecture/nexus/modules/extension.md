@@ -57,7 +57,7 @@ zmieni układ – wtedy działa heurystyka albo zaznaczenie tekstu.
 ```
 strona WWW (np. admin.booking.com)
   └─ skrypt treści tresc.js (świat izolowany)
-       ├─ <danaco-nexus> z zamkniętym Shadow DOM: przycisk, panel, podświetlenie
+       ├─ <nexus-panel> z zamkniętym Shadow DOM: przycisk, panel, podświetlenie
        │    └─ iframe chrome-extension://…/panel.html#k=<jednorazowy klucz>
        │         ├─ pasek akcji, lista opinii, formularz połączenia
        │         └─ iframe https://app.danaco-nexus.pl/?widok=panel ← umowa postMessage „nexus:*”
@@ -174,7 +174,7 @@ npm test               # vitest (jsdom): ekstraktor, wstawianie, opinie, most, u
 ./buduj.sh             # katalog rozpakowany + ZIP w .tmp/rozszerzenie/out/
 ```
 
-Dystrybucja: kontrola wydań (`tools/nexus/release-checks/klienci.sh`) buduje ZIP zawsze i kładzie go w `<wersja>/pobieranie`
+Dystrybucja: kontrola wydań (`tools/nexus/release-checks/clients.sh`) buduje ZIP zawsze i kładzie go w `<wersja>/pobieranie`
 razem z `MANIFEST.json`; po włączeniu `NEXUS_POBIERANIE_Z_WYDANIA=1` `/pobierz/nexus-rozszerzenie.zip` serwuje
 paczkę bieżącej wersji (wersja 1.0.N, dostęp do stron na żądanie), a nie dawną 0.1.0 z katalogu danych.
 Rozszerzenie nie wymaga podpisu; kanał dystrybucji (ZIP czy sklep Chrome) to decyzja właściciela.

@@ -49,7 +49,7 @@ o „koncie Nexus” bez wskazania, gdzie je założyć.
 ## 2. Decyzja
 
 - Przeglądarka nie rejestruje kont. Strona powitalna i ustawienia (konto niezalogowane) pokazują obok „Zaloguj się” przycisk „Załóż konto”,
-  który otwiera `<wystawca>/zaloz-konto` w Nexus Home, oraz zdanie, że adres `@nexus.mail.pl` jest kontem, skrzynką e-mail i kontem przeglądarki.
+  który otwiera `<wystawca>/create-account` w Nexus Home, oraz zdanie, że adres `@nexus.mail.pl` jest kontem, skrzynką e-mail i kontem przeglądarki.
 - Tekst zachęty do logowania mówi o koncie Nexus z adresem `@nexus.mail.pl`; komunikat profilu zarządzanego odsyła do Nexus Home. Zarządzanie
   kontem prowadzi do `/portal/konto` w Home.
 - Plan wybierany przy rejestracji jest sprawą Home; przeglądarka pokazuje plan i kredyty w ustawieniach

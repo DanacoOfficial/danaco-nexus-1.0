@@ -10,7 +10,7 @@ i klawiatury użytkownika, konsola i sieć strony oraz inspektor elementów („
 Kanał ma jedną kopertę: każda wiadomość do klienta to obiekt JSON z polami ``typ`` i ``seq``
 (numer nadaje wyłącznie serwer), a każda wiadomość od klienta ma pole ``typ``. Nie ma tu
 ``shared/contract.json`` (to repozytorium go nie prowadzi), więc komunikaty opisują obsługa
-klienta w ``frontend/src/components/preview-www/channelOnLive.ts`` i słownik ``obsluga`` w
+klienta w ``frontend/src/components/preview-www/channel-on-live.ts`` i słownik ``obsluga`` w
 ``SesjaPodgladu.obsluz`` (od klienta), a od serwera — metody ``komunikat``, ``blad`` i ``stan``.
 
 Zasady:

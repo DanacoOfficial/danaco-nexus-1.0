@@ -420,16 +420,19 @@ def test_kopia_hookow_z_wydania_tylko_do_odczytu_daje_sie_usunac(tmp_path: Path)
     shutil.copytree(KONFIGURACJA, wydanie)
     for sciezka in (*wydanie.rglob("*"), wydanie):
         sciezka.chmod(sciezka.stat().st_mode & ~(stat.S_IWUSR | stat.S_IWGRP | stat.S_IWOTH))
-    settings = Settings(claude_konfiguracja_dir=wydanie)
-    run_dir = tmp_path / "work" / "cli-1"
-    run_dir.mkdir(parents=True)
-    pierwsza = runner.kopiuj_hooki(settings, run_dir)
-    druga = runner.kopiuj_hooki(settings, run_dir)  # kolejna próba w tym samym przebiegu
-    assert pierwsza == druga and (druga / "consent_bash.py").is_file()
-    runner._remove_tree(druga)
-    assert not druga.exists()
-    for sciezka in (*wydanie.rglob("*"), wydanie):
-        sciezka.chmod(sciezka.stat().st_mode | stat.S_IWUSR)
+    try:
+        settings = Settings(claude_konfiguracja_dir=wydanie)
+        run_dir = tmp_path / "work" / "cli-1"
+        run_dir.mkdir(parents=True)
+        pierwsza = runner.kopiuj_hooki(settings, run_dir)
+        druga = runner.kopiuj_hooki(settings, run_dir)  # kolejna próba w tym samym przebiegu
+        assert pierwsza == druga and (druga / "consent_bash.py").is_file()
+        runner._remove_tree(druga)
+        assert not druga.exists()
+    finally:
+        # Prawo zapisu wraca także po błędzie, żeby katalog testu dał się usunąć.
+        for sciezka in (*wydanie.rglob("*"), wydanie):
+            sciezka.chmod(sciezka.stat().st_mode | stat.S_IWUSR)
 
 
 def test_cli_z_dowiazania_startuje_w_piaskownicy_spod_sciezki_docelowej(tmp_path: Path) -> None:

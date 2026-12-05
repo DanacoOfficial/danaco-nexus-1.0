@@ -197,7 +197,7 @@ def test_site_api_preview_and_publication(client: TestClient, settings: Settings
     assert (
         anonymous.get(detail["preview_url"] + "css/style.css").headers["content-type"].startswith("text/css")
     )
-    forged = detail["preview_url"].replace("/preview/", "/preview/9")
+    forged = detail["preview_url"].replace("/podglad/", "/podglad/9")
     assert anonymous.get(forged).status_code == 403
     other = anonymous.get(detail["preview_url"].replace("pensjonat-zuraw/", "pensjonat-zuraw-2/"))
     assert other.status_code == 403

@@ -2,11 +2,11 @@
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 import { randomBytes } from 'node:crypto';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT } from 'jose';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, onTestFinished } from 'vitest';
 import {
   completeLogin,
   controlPlaneMailTokens,
@@ -192,6 +192,7 @@ describe('container secrets', () => {
       ),
     ).toMatchObject({ SESSION_KEY: 'k', VALKEY_URL: 'set' });
     const directory = mkdtempSync(join(tmpdir(), 'secrets-'));
+    onTestFinished(() => rmSync(directory, { recursive: true, force: true }));
     writeFileSync(join(directory, 'key'), 'from-file');
     expect(withFileSecrets({ SESSION_KEY_FILE: join(directory, 'key') })['SESSION_KEY']).toBe('from-file');
   });

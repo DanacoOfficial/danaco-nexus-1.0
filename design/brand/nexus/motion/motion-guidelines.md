@@ -1235,17 +1235,17 @@ ani jedno ujęcie, choć pakiet był kompletny, a strona produktu korzystała z 
 
 | Moment / ujęcie | Kiedy widać | Plik |
 |---|---|---|
-| `uruchomienie-*` (pętla) | otwarcie okna, minimum 820 ms | `shell/ScreenStart.tsx`, próg w `App.tsx` |
-| `logowanie-*` | po poprawnym logowaniu, jako przejście | `components/Login.tsx` → `motion/ScreenTransitions.tsx` |
-| znak `spoczynek` | pusta rozmowa i ekran logowania — znak oddycha | `shell/Workspace.tsx`, `components/Login.tsx` |
-| znak `mysli` / `sukces` / `blad` | awatar przy odpowiedzi, wg stanu tury; „sukces” tylko przy ostatniej | `components/Turns.tsx` |
-| `moment-sukces` | powiadomienie o skończonym zadaniu | `shell/Toasts.tsx` |
-| `moment-blad` | pasek błędu nad polem wiadomości | `shell/Workspace.tsx` |
-| `moment-brak-polaczenia` | ekran utraconego połączenia | `shell/WithoutConnections.tsx` |
-| `moment-wylogowanie` | wyjście z konta | `shell/ScreenLogout.tsx` |
-| spinacz (podskok) | plik przeciągany nad oknem — ujęcie `stany/upuszczanie` to plansza z makietą okna, w nakładce 128 × 80 px nieczytelna | `shell/Workspace.tsx` |
-| praca agenta wg narzędzia — **kod** `motion/states` (10 animacji, wersja „duża” 160 px), nie nagrania | karta kroku w czasie pracy narzędzia; tylko rodzina „praca agenta”, stany i przejścia widoków nie trafiają do karty | `components/RecordingStep.tsx`, kopia 1:1 `motion/states/code` w `src/motion/states` |
-| przejście widoku | zmiana modułu w oknie | `motion/TransitionView.tsx` |
+| `uruchomienie-*` (pętla) | otwarcie okna, minimum 820 ms | `shell/screen-start.tsx`, próg w `App.tsx` |
+| `logowanie-*` | po poprawnym logowaniu, jako przejście | `components/login.tsx` → `motion/screen-transitions.tsx` |
+| znak `spoczynek` | pusta rozmowa i ekran logowania — znak oddycha | `shell/workspace.tsx`, `components/login.tsx` |
+| znak `mysli` / `sukces` / `blad` | awatar przy odpowiedzi, wg stanu tury; „sukces” tylko przy ostatniej | `components/turns.tsx` |
+| `moment-sukces` | powiadomienie o skończonym zadaniu | `shell/toasts.tsx` |
+| `moment-blad` | pasek błędu nad polem wiadomości | `shell/workspace.tsx` |
+| `moment-brak-polaczenia` | ekran utraconego połączenia | `shell/without-connections.tsx` |
+| `moment-wylogowanie` | wyjście z konta | `shell/screen-logout.tsx` |
+| spinacz (podskok) | plik przeciągany nad oknem — ujęcie `stany/upuszczanie` to plansza z makietą okna, w nakładce 128 × 80 px nieczytelna | `shell/workspace.tsx` |
+| praca agenta wg narzędzia — **kod** `motion/states` (10 animacji, wersja „duża” 160 px), nie nagrania | karta kroku w czasie pracy narzędzia; tylko rodzina „praca agenta”, stany i przejścia widoków nie trafiają do karty | `components/recording-step.tsx`, kopia 1:1 `motion/states/code` w `src/motion/states` |
+| przejście widoku | zmiana modułu w oknie | `motion/transition-view.tsx` |
 
 Poprawka z 27 września 2026: nagrania `motion/states/wideo` to **plansze specyfikacji** (tytuł, podpisy
 skali, oś czasu, miniatura okna 1 : 1). Wpięte w kartę kroku i nakładkę upuszczania, przycięte do paska,
@@ -1289,7 +1289,7 @@ w każdym przypadku `.ruch-widok` z `data-przejscie="true"` i pełną grupą mig
 Ten sam pomiar pokazał, czego w oknie nie ma: **treść, która dociera po zmianie modułu,
 wchodzi bez ruchu**. Lista plików po odpowiedzi serwera, karty stron, gotowy obraz po
 pracy narzędzia — wszystko pojawiało się skokiem. Kaskada `Stagger` z biblioteki
-(`frontend/src/ui/Stagger.tsx`) miała testy i nie była użyta w aplikacji ani razu; żyła
+(`frontend/src/ui/stagger.tsx`) miała testy i nie była użyta w aplikacji ani razu; żyła
 tylko na stronie produktu i w portalu.
 
 Od 21 września 2026 kaskada obejmuje treść **dochodzącą**, nie treść wchodzącą razem
@@ -1297,8 +1297,8 @@ z widokiem:
 
 | Miejsce | Klasa | Dlaczego tu, a nie wyżej |
 |---|---|---|
-| siatka plików (`modules/files/FilesPage.tsx`) | `Stagger as="ul"` | lista przychodzi po odpowiedzi serwera, długo po końcu przejścia widoku |
-| karty stron (`modules/pages/SiteList.tsx`) | `Stagger` | jak wyżej |
+| siatka plików (`modules/files/files-page.tsx`) | `Stagger as="ul"` | lista przychodzi po odpowiedzi serwera, długo po końcu przejścia widoku |
+| karty stron (`modules/pages/site-list.tsx`) | `Stagger` | jak wyżej |
 | gotowy obraz (`modules/images/index.tsx`) | `ui-wejscie` | wynik zjawia się po pracy narzędzia, w środku sesji |
 | wyniki wyszukiwania (`modules/knowledge/index.tsx`) | `ui-wejscie` + `opoznienieKaskady` | odpowiedź na zapytanie — kaskada mówi, że to nowy wynik, a nie odświeżony stary |
 

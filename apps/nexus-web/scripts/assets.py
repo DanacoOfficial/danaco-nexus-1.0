@@ -186,7 +186,7 @@ NAPISY_ROZSZ = (".vtt",)
 # `logowanie-*` to makieta produktu nagrana na pokaz: widać na niej formularz logowania
 # z wpisanym prawdziwym adresem właściciela i powitanie „Dzień dobry, Dariuszu”. Jako
 # domknięcie logowania pokazywała każdemu cudze imię i adres, więc aplikacja jej nie
-# odtwarza (`components/Login.tsx`, `demo/WejscieGoscia.tsx` rysują znak w ruchu).
+# odtwarza (`components/login.tsx`, `demo/WejscieGoscia.tsx` rysują znak w ruchu).
 # Nieużywany plik nie ma po co leżeć pod publicznym adresem razem z tym adresem w kadrze.
 POMIJANE_NAGRANIA = ("logowanie-ciemny", "logowanie-jasny", "logowanie-ograniczone-ciemny")
 
@@ -199,7 +199,7 @@ KATALOGI: list[tuple[str, str, tuple[str, ...]]] = [
     ("motion/states/wideo", "motion/states", WIDEO),
     # Nagrania momentów startu. Znak w stanach aplikacji rysuje CSS
     # (`src/motion/mark.css`, komponent `ZnakRuchu`) – ten sam gest waży tysiące razy mniej
-    # od nagrania i stoi sam przy ograniczonym ruchu. Nagrania wczytuje `motion/RecordingStart.tsx`
+    # od nagrania i stoi sam przy ograniczonym ruchu. Nagrania wczytuje `motion/recording-start.tsx`
     # tam, gdzie moment ma wypełnić całe okno: ekran startowy, brak połączenia, powiadomienia.
     ("motion/start/wideo", "ruch/start", WIDEO),
 ]

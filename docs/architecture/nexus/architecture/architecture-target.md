@@ -441,7 +441,7 @@ To dobry wybór i nie wymaga zmiany. Zmieniają się trzy rzeczy.
   albo wszystkich sesji konta po samym `sub`.
 - **Urządzenie** — klucz ma `expires_at` i `scope` (stan w kodzie). Termin domyślnie 180 dni
   (`NEXUS_KLUCZ_URZADZENIA_WAZNOSC_DNI`), wygasły klucz dostaje 401 także w przekaźniku komputera
-  (`modules/desktop.py`). Zakres odwzorowuje rodzaj urządzenia (`api/zakresy.py`): `desktop` (czat,
+  (`modules/desktop.py`). Zakres odwzorowuje rodzaj urządzenia (`api/scopes.py`): `desktop` (czat,
   przekaźnik `pc_*`, urządzenia), `android` (czat, urządzenia), `rozszerzenie` (czat osadzonego panelu
   i konfiguracja — `modules/extension.py`), `inne` (czat, pliki, poczta, kalendarz, strony,
   badania). Klucz bez zakresu otwierającego ścieżkę dostaje 403; ścieżka spoza wykazu jest dla
@@ -450,7 +450,7 @@ To dobry wybór i nie wymaga zmiany. Zmieniają się trzy rzeczy.
   mimo przekroczenia terminu albo zakresu, a audyt zapisuje wpis `klucz_ostrzezenie`; po sprawdzeniu, że klienci
   mają ważne klucze, ustawia się `NEXUS_KLUCZE_OSTRZEGAJ=0` i te klucze podlegają regułom jak nowe. **Narzędzia
   agenta:** przebieg zlecony kluczem urządzenia (`runs.zakresy_klucza`, rewizja `0007`) dostaje wyłącznie narzędzia
-  z zakresów tego klucza (`api/zakresy.narzedzie_dozwolone`): klucz rozszerzenia nie ma w rozmowie poczty,
+  z zakresów tego klucza (`api/scopes.narzedzie_dozwolone`): klucz rozszerzenia nie ma w rozmowie poczty,
   kalendarza, stron ani przekaźnika `pc_*`.
 - **Integracja** — nowy rodzaj podmiotu dla automatyzacji korzystających z
   `api.danaco-nexus.pl` (`platforma/caddy/danaco-nexus-aplikacja.caddy`), z wąskim zakresem
@@ -460,7 +460,7 @@ To dobry wybór i nie wymaga zmiany. Zmieniają się trzy rzeczy.
 
 Zależność `require_session` (`auth.py`) uwierzytelnia sesję, token aplikacji albo klucz urządzenia,
 a dla klucza sprawdza jeszcze zakres: wykaz przedrostków ścieżek API i zakresów leży w jednym pliku
-(`api/zakresy.py`), więc nowy moduł otwiera się dla urządzeń świadomym wpisem, a nie domyślnie.
+(`api/scopes.py`), więc nowy moduł otwiera się dla urządzeń świadomym wpisem, a nie domyślnie.
 Sesja przeglądarki zakresów nie ma. Agent uruchomiony kluczem rozszerzenia nie dostaje przez to
 modułu Kod ani przekaźnika `pc_*` w API, ale narzędzia `pc_*` w jego rozmowie nadal wymagają zgody
 użytkownika w oknie Nexus Desktop (ograniczenie narzędzi agenta do zakresu klucza nie jest zrobione).

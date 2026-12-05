@@ -311,7 +311,7 @@ def _zapisz_w_projekcie(katalog: Path, wzgledna: str, dane: bytes) -> str | None
 #: Katalog pracy w maszynie każdej strefy (projekt po ``przeslij``) i miejsce programów.
 KATALOG_PRACY = {
     "windows": "C:\\praca",
-    "linux": "/home/danaco/praca",
+    "linux": "~/praca",
     "android": "przesłane (wejscie/)",
     "design-studio": "/praca (projekt tylko do odczytu w /projekt)",
 }
@@ -407,7 +407,7 @@ class SrodowiskoInput(ToolInput):
     polecenie: str = Field(
         "",
         description='operacja polecenie: windows — PowerShell w C:\\praca (np. "dotnet build -c Release"); '
-        "linux — bash w /home/danaco/praca (sudo bez hasła, apt działa); android — powłoka urządzenia "
+        "linux — bash w ~/praca (sudo bez hasła, apt działa); android — powłoka urządzenia "
         '(np. "am instrument -w pl.firma.app.test/androidx.test.runner.AndroidJUnitRunner"). Kod wyjścia '
         "wraca w wyniku.",
     )
@@ -431,7 +431,7 @@ class SrodowiskoInput(ToolInput):
     program: str = Field(
         "",
         description="przeslij_program: program z katalogu programów serwera — ścieżka (np. kod/bundletool) "
-        "albo nazwa polecenia (np. scrcpy). Trafia do maszyny (linux: /home/danaco/programy/<nazwa>, "
+        "albo nazwa polecenia (np. scrcpy). Trafia do maszyny (linux: ~/programy/<nazwa>, "
         "windows: C:\\praca\\programy\\<nazwa>, android: /data/local/tmp/programy/<nazwa>); tam go "
         "przerabiasz i budujesz.",
     )
@@ -778,7 +778,7 @@ POLA_RENDERU_SERWERA = ("konto", "rola", "wyniki", "komunikat", "katalog_wynikow
 STANY_KONCOWE_RENDERU = ("gotowe", "blad", "anulowane", "przerwane")
 USTAWIENIA_RENDERU = ("probki", "rozdzielczosc", "klatki", "jakosc", "format", "fps", "crf")
 MAX_SCIEZKI_RENDERU = 500
-SCIEZKA_SERWERA = re.compile(r"/danaco-nexus[^\s,;:)\]'\"]*")
+SCIEZKA_SERWERA = re.compile(r"(?<![\w:/.~-])/(?:[\w.@+-]+/)+[\w.@+-]*")
 
 
 def _arkusz_studia(ctx: ToolContext, args: SrodowiskoInput) -> ToolResult:

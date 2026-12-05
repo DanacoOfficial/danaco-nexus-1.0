@@ -793,7 +793,7 @@ async def eksport(request: Request, user: PortalUser = Depends(konta.wymagaj_kon
     )
 
 
-@router.post("/contact", status_code=status.HTTP_202_ACCEPTED)
+@router.post("/kontakt", status_code=status.HTTP_202_ACCEPTED)
 async def kontakt(payload: Kontakt, request: Request) -> dict[str, Any]:
     """Wiadomość z formularza kontaktowego do pomocy; odpowiedź przyjdzie na podany adres.
 

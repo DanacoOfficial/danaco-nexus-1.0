@@ -3,7 +3,7 @@
 # https://github.com/DanacoOfficial | support@danaco-group.pl
 """Pytanie aplikacji o konto: kto to jest i czy ma dostęp do danej aplikacji.
 
-Dwa sposoby pytania (``api/dostep.py``): access tokenem konta albo kluczem serwera aplikacji
+Dwa sposoby pytania (``api/access.py``): access tokenem konta albo kluczem serwera aplikacji
 i identyfikatorem konta. Decyzja jest jedna i wynika z konta oraz jego planu.
 """
 

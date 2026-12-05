@@ -60,7 +60,7 @@ describe("ekstraktor treści", () => {
   });
 
   it("pomija panel rozszerzenia na stronie", () => {
-    strona(`<p>Treść strony widoczna dla użytkownika.</p><danaco-nexus>Panel Nexusa</danaco-nexus>`);
+    strona(`<p>Treść strony widoczna dla użytkownika.</p><nexus-panel>Panel Nexusa</nexus-panel>`);
     expect(tekstElementu(document.body)).toBe("Treść strony widoczna dla użytkownika.");
   });
 

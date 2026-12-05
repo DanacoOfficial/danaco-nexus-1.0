@@ -1,13 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { HttpException } from '@nestjs/common';
 import { StalwartError } from '@nexus-mail/stalwart-client';
 import request from 'supertest';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, onTestFinished } from 'vitest';
 import { productionDependencies } from './app.module.js';
 import { JsonLogger, openApiDocument } from './bootstrap.js';
 import { ConfigError, loadConfig, withFileSecrets } from './config.js';
@@ -89,6 +89,7 @@ describe('configuration', () => {
       ),
     ).toMatchObject({ SERVICE_TOKENS: 't'.repeat(32), WEBHOOK_SECRET: 'set' });
     const directory = mkdtempSync(join(tmpdir(), 'secrets-'));
+    onTestFinished(() => rmSync(directory, { recursive: true, force: true }));
     writeFileSync(join(directory, 'webhook'), 'w'.repeat(40));
     writeFileSync(join(directory, 'mail-token-key'), `${MAIL_TOKEN_KEY}\n`);
     const config = loadConfig({

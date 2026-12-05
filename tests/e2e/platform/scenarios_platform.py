@@ -478,8 +478,8 @@ def scenariusz_bez_asystenta(kontekst: Kontekst) -> Rezultat:
         )
         wynik.krok("wymagany_plan_z_asystentem" in tresc, "odpowiedź z kodem wymagany_plan_z_asystentem")
         wynik.krok(
-            f"{DOMENA}/konto/plany" in tresc.replace("\\/", "/"),
-            f"odpowiedź odsyła do wyboru planu w Home ({DOMENA}/konto/plany)",
+            f"{DOMENA}/account/plans" in tresc.replace("\\/", "/"),
+            f"odpowiedź odsyła do wyboru planu w Home ({DOMENA}/account/plans)",
         )
         zlecenia = klient.zadanie(
             "GET",

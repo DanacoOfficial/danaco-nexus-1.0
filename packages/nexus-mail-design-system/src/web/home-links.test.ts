@@ -10,8 +10,8 @@ describe('homeSecurityUrl', () => {
   });
 
   it('replaces another section and keeps the query', () => {
-    expect(homeSecurityUrl('https://home.example.com/konto?lang=pl#profil')).toBe(
-      'https://home.example.com/konto?lang=pl#bezpieczenstwo',
+    expect(homeSecurityUrl('https://home.example.com/account?lang=pl#profil')).toBe(
+      'https://home.example.com/account?lang=pl#bezpieczenstwo',
     );
   });
 });
@@ -19,7 +19,7 @@ describe('homeSecurityUrl', () => {
 describe('homeRegistrationUrl', () => {
   it('points at the registration page on the host of the account page', () => {
     expect(homeRegistrationUrl('https://danaco-nexus.pl/account')).toBe('https://danaco-nexus.pl/create-account');
-    expect(homeRegistrationUrl('https://home.example.com/konto?lang=pl#profil')).toBe(
+    expect(homeRegistrationUrl('https://home.example.com/account?lang=pl#profil')).toBe(
       'https://home.example.com/create-account',
     );
   });

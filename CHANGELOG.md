@@ -15,6 +15,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersjonowanie:
 - Nazwy plików i katalogów wyłącznie angielskie, według funkcji elementu.
 - Kontrole jakości egzekwują haki git (`.githooks/pre-commit`, `.githooks/pre-push`) i program `danaco-release`.
 
+### Dodane
+- Kontrola standardu projektu (`tools/standard`, profil `wieloskladnikowy`, `.github/project-standard.json`) w hakach `pre-commit` i `pre-push`.
+- Kontrola wartości zależnych od środowiska (`tests/environment`): zero ścieżek serwera, zapadka dla adresów z portem, adresów baz i domen własnych.
+
 ### Usunięte
 - Pliki zależne od konkretnego serwera: jednostki systemd, strony serwera HTTP, instalatory hosta, skrypty dotychczasowego systemu wydań, pliki ze zmiennymi etapów.
 - Dokumenty fazowe, plany wykonawcze i raporty jednorazowe.

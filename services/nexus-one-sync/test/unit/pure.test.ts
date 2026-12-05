@@ -1,10 +1,10 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, onTestFinished } from 'vitest';
 import { Clock } from '../../src/common/clock';
 import { uuidv7 } from '../../src/common/ids';
 import { requestMeta } from '../../src/common/request-meta';
@@ -30,6 +30,7 @@ describe('configuration', () => {
 
   it('reads the Sync deletion secret from a mounted file unless the variable is set', () => {
     const dir = mkdtempSync(join(tmpdir(), 'nexus-config-'));
+    onTestFinished(() => rmSync(dir, { recursive: true, force: true }));
     const file = join(dir, 'sync-secret');
     writeFileSync(file, 'from-file-secret-0123456789abcdef\n');
     expect(
@@ -55,6 +56,7 @@ describe('configuration', () => {
 
   it('reads the secret of the Home account events from its own mounted file unless the variable is set', () => {
     const dir = mkdtempSync(join(tmpdir(), 'nexus-config-'));
+    onTestFinished(() => rmSync(dir, { recursive: true, force: true }));
     const file = join(dir, 'zdarzenia-sync');
     writeFileSync(file, 'events-secret-0123456789abcdef\n');
     const fromFile = loadAccountConfig({ ...baseEnv, ZDARZENIA_KONTA_SEKRET_FILE: file });

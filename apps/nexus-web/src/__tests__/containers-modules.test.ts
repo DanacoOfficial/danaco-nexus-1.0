@@ -28,7 +28,7 @@ async function zrodlo(sciezka: string): Promise<string> {
 }
 
 /** Pliki układu strony modułu (bez okien dialogowych, które są nakładkami na cały ekran). */
-const UKLAD = ["pages/SiteEditor.tsx", "mail/MessageView.tsx", "calendar/CalendarPage.tsx", "calendar/PanelSide.tsx"];
+const UKLAD = ["pages/site-editor.tsx", "mail/message-view.tsx", "calendar/calendar-page.tsx", "calendar/panel-side.tsx"];
 const OKNO = /(?<![\w@-])(?:sm|md|lg|xl|2xl):[a-z\[!-]/;
 
 describe("warianty kontenerowe w układach modułów (7.4)", () => {
@@ -41,7 +41,7 @@ describe("warianty kontenerowe w układach modułów (7.4)", () => {
   });
 
   it("Poczta: układ listy i czytania zależy od kontenera; stan „niepodłączona” może mieć klasy okna", async () => {
-    const tresc = await zrodlo("mail/MailPage.tsx");
+    const tresc = await zrodlo("mail/mail-page.tsx");
     const czesc = tresc.slice(tresc.indexOf("export function PocztaPage"));
     expect(OKNO.test(czesc)).toBe(false);
     expect(czesc).toContain("@5xl:w-96");
@@ -52,9 +52,9 @@ describe("warianty kontenerowe w układach modułów (7.4)", () => {
     // `container-type` zamyka blok zawierający dla `position: fixed`: nakładki musiałyby
     // zmieścić się w module zamiast na całym ekranie, więc nie mogą być jego potomkami.
     for (const [plik, nakladka] of [
-      ["mail/MailPage.tsx", "{compose && ("],
-      ["calendar/CalendarPage.tsx", "{dialog && ("],
-      ["pages/SiteEditor.tsx", "{source && <PodgladKodu"],
+      ["mail/mail-page.tsx", "{compose && ("],
+      ["calendar/calendar-page.tsx", "{dialog && ("],
+      ["pages/site-editor.tsx", "{source && <PodgladKodu"],
     ] as const) {
       const tresc = await zrodlo(plik);
       const kontener = tresc.lastIndexOf('className="@container ');
@@ -65,7 +65,7 @@ describe("warianty kontenerowe w układach modułów (7.4)", () => {
   });
 
   it("siatka tygodnia nie wypycha modułu poza panel: kolumna z widokiem ma min-w-0", async () => {
-    expect(await zrodlo("calendar/CalendarPage.tsx")).toContain('<div className="relative min-h-0 min-w-0 flex-1">');
+    expect(await zrodlo("calendar/calendar-page.tsx")).toContain('<div className="relative min-h-0 min-w-0 flex-1">');
   });
 
   it("przyciski paska Kalendarza mają nazwę także wtedy, gdy w wąskim panelu znika ich podpis", async () => {

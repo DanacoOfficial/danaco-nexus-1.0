@@ -54,7 +54,7 @@ info:
     | Sprawa | Zasada |
     |---|---|
     | rejestracja (33) | `POST /api/konto/rejestracja`: wybiera się adres `nazwa@nexus.mail.pl` i plan (także bezpłatny); powstaje jedno konto, które jest jednocześnie kontem użytkownika, skrzynką e-mail i kontem przeglądarki Nexus One. Home zakłada skrzynkę w Nexus Mail przez trasę usługową (umowa `skrzynki/`); gdy poczta nie odpowiada, konto nie powstaje (503 `poczta_niedostepna`) |
-    | rejestracja z aplikacji (34) | aplikacje Nexus Mail (web, desktop, mobile) kierują do tej samej strony rejestracji Home (`/zaloz-konto?next=…`); nie zakładają skrzynek, ani Account Center, ani aplikacja Nexus |
+    | rejestracja z aplikacji (34) | aplikacje Nexus Mail (web, desktop, mobile) kierują do tej samej strony rejestracji Home (`/create-account?next=…`); nie zakładają skrzynek, ani Account Center, ani aplikacja Nexus |
     | usunięcie konta (35) | po usunięciu przez użytkownika Home natychmiast usuwa konto i swoje dane razem z wpisami dziennika bezpieczeństwa oraz wysyła zdarzenie `konto_usuniete` do każdej aplikacji; aplikacja natychmiast usuwa wszystkie dane konta, także wpisy własnego dziennika audytowego (zniesione dotychczasowe uzgadnianie dobowe i retencja audytu po usunięciu konta) |
     | brak opłaty (36) | po nieudanej opłacie subskrypcji dane konta zostają 30 dni; do 30. dnia opłacenie zaległości przedłuża plan i kasuje zadanie usunięcia; po 30 dniach Home przenosi konto na plan `free` (konto zostaje) i wysyła zdarzenie `dane_ponad_plan_do_usuniecia` z limitami planu `free`: aplikacja usuwa dane ponad te limity (np. pliki chmury ponad `przestrzen_mb` planu `free`, historię rozmów asystenta, dane Sync ponad plan), nie usuwając konta ani skrzynki |
     | poczta (37) | bez limitów wysyłania i odbierania listów i korzystania ze skrzynki, także w planie `free`; `poczta_wysylka_dzien` nie jest limitem planu, a `skrzynki` w `LimityPlanu` nie liczy już skrzynek (konto ma dokładnie jedną skrzynkę osobistą) |
@@ -209,7 +209,7 @@ paths:
             `none` — bez ekranu: brak sesji kończy się `error=login_required`. `login` — wymusza ponowne logowanie
             (hasło i drugi składnik, gdy konto go ma), ale sesja założona po tym wymuszeniu spełnia wymóg, więc nie
             ma pętli. `create` — rejestracja konta Home z aplikacji: bez sesji kieruje na formularz rejestracji
-            (`/zaloz-konto?next=<ten sam adres bez prompt=create>`), a po założeniu konta użytkownik wraca na authorize
+            (`/create-account?next=<ten sam adres bez prompt=create>`), a po założeniu konta użytkownik wraca na authorize
             już zalogowany, więc nie loguje się drugi raz; z sesją parametr jest ignorowany. `none` nie łączy się
             z innymi wartościami (`invalid_request`).
           schema: { type: string, enum: [none, login, create] }
@@ -637,7 +637,7 @@ paths:
                     properties:
                       plan: { type: string }
                       okres: { type: string, enum: [miesiac, rok] }
-                  platnosc_url: { type: [string, "null"], format: uri, description: "Adres strony planów (`/konto/plany?plan=…&okres=…`) dla planu płatnego, nie sesja Stripe; dla `free` null." }
+                  platnosc_url: { type: [string, "null"], format: uri, description: "Adres strony planów (`/account/plans?plan=…&okres=…`) dla planu płatnego, nie sesja Stripe; dla `free` null." }
         "400":
           description: Treść żądania nie jest poprawnym dokumentem JSON (błąd parsowania przed walidacją pól).
         "403":

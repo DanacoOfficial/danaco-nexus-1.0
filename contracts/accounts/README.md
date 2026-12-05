@@ -155,7 +155,7 @@ tokenów (`response-property-enum-value-added`). Token z `client_id` i `aud` ró
 | Obszar | Stan |
 |---|---|
 | odpowiedź dostępu | schemat `Dostep` (odpowiedzi `/api/dostep/*`) opisuje stan kodu Home w `nexus-home/`: `plan` zawsze podany dla konta aktywnego i wymagane pole `limity`; oba pola mają `x-stan: zaimplementowane` |
-| kod Home w `nexus-home/` | umowa opisuje kod Home: drugi składnik, `acr`/`amr`, `prompt=login`, `prompt=create` (rejestracja konta Home z aplikacji, bez sesji kieruje na `/zaloz-konto`), `max_age`, `acr_values`, back-channel logout, trasy sesji, dziennika, logowania zewnętrznego i SAML, wyszukiwanie konta |
+| kod Home w `nexus-home/` | umowa opisuje kod Home: drugi składnik, `acr`/`amr`, `prompt=login`, `prompt=create` (rejestracja konta Home z aplikacji, bez sesji kieruje na `/create-account`), `max_age`, `acr_values`, back-channel logout, trasy sesji, dziennika, logowania zewnętrznego i SAML, wyszukiwanie konta |
 | wskazanie kodu Home | testy zgodności czytają kod z `nexus-home/` w korzeniu monorepo; inny katalog wskazuje opcjonalna zmienna `NEXUS_HOME_KOD` |
 | program kont | logowanie, sesje, drugi składnik, OIDC, SSO, SAML, rejestracja, eksport i zdarzenia konta realizuje pakiet `nexus-home/backend/nexus_accounts` (program kont, ADR-0021 Nexus Home); dostęp, plan, limity i rozliczenie (`/api/dostep/*`) zostają w `nexus_home`. Adresy i wystawca w umowie nie zmieniają się: po wdrożeniu programu kont Caddy kieruje trasy kont do usługi `danaco-nexus-accounts` (127.0.0.1:8922, staging 8923) |
 

@@ -19,7 +19,7 @@ Zespół Nexusa i kontrola wydań (`tools/nexus/release-checks/aplikacja.sh`, kr
 |---|---|---|---|
 | `README.md` | ten opis | zespół (git) | tak |
 | `events-sse.json` | schemat zdarzeń: typy, pola, zdarzenia końcowe i kluczowe | zespół (git) | tak |
-| `generuj.py` | generator `backend/nexus/events_sse.py`, `frontend/src/eventsSse.ts` i `android/…/api/ZdarzeniaSse.kt`; `--sprawdz` porównuje bez zapisu | zespół (git) | tak |
+| `generuj.py` | generator `backend/nexus/events_sse.py`, `frontend/src/events-sse.ts` i `android/…/api/EventsSse.kt`; `--sprawdz` porównuje bez zapisu | zespół (git) | tak |
 
 ## Zmiana zdarzenia
 

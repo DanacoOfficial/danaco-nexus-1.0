@@ -86,9 +86,9 @@ describe('files', () => {
   });
 
   it('saves a file under its name, opening it or not', async () => {
-    tauri.invoke.mockResolvedValue('/home/anna/zażółć.pdf');
+    tauri.invoke.mockResolvedValue('/Users/anna/zażółć.pdf');
     const bytes = new Uint8Array([1]);
-    expect(await tauriShell.saveFile('zażółć.pdf', bytes, true)).toBe('/home/anna/zażółć.pdf');
+    expect(await tauriShell.saveFile('zażółć.pdf', bytes, true)).toBe('/Users/anna/zażółć.pdf');
     expect(tauri.invoke).toHaveBeenLastCalledWith('save_file', bytes, {
       headers: { 'x-file-name': encodeURIComponent('zażółć.pdf'), 'x-open': '1' },
     });

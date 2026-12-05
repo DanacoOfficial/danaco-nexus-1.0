@@ -454,7 +454,7 @@ def cli_environment(
     # Agent korzysta z subskrypcji Claude (token OAuth), nigdy z klucza API.
     for name in NO_API_KEY_VARIABLES:
         env.pop(name, None)
-    env.update(zmienne_cli(settings, "kod" if code else "czat"))
+    env.update(zmienne_cli(settings, PROFIL_KOD if code else PROFIL_CZAT))
     env["CLAUDE_CONFIG_DIR"] = str(katalog_konfiguracji_konta(profile, wlasciciel))
     env["CLAUDE_CODE_PROJECT_DIR_NAME"] = klucz_konta(wlasciciel)
     env["HOME"] = str(profile.parent)

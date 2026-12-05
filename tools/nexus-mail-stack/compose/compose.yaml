@@ -3,7 +3,7 @@
 # https://github.com/DanacoOfficial | support@danaco-group.pl
 # Nexus Mail on one host: `make secrets && make images && docker compose up -d` (README).
 # Production ports are published only by the edge (Caddy) and the mail server. On the development host
-# (danaco-nexus is production for other services) use compose.dev.yaml instead of these ports.
+# (the production server is production for other services) use compose.dev.yaml instead of these ports.
 name: nexus-mail
 
 x-service: &service
@@ -270,7 +270,7 @@ services:
       # The application lives under its base path (`apps/nexus-mail-account-center/src/base-path.ts`).
       PUBLIC_URL: https://konto.${DOMAIN}/ustawienia
       HOME_ISSUER: ${HOME_URL}
-      HOME_ACCOUNT_URL: ${HOME_URL}/konto
+      HOME_ACCOUNT_URL: ${HOME_URL}/account
       CONTROL_PLANE_URL: http://control-plane:13002
       WEBMAIL_URL: https://mail.${DOMAIN}
       MAIL_DOMAINS: ${SELF_SERVICE_DOMAINS:-${PRIMARY_DOMAIN}}

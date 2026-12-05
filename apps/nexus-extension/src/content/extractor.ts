@@ -7,7 +7,7 @@
 // Strona nie jest modyfikowana: drzewo DOM jest tylko przeglądane.
 
 export const LIMIT_ZNAKOW = 24000;
-export const HOST_PANELU = "danaco-nexus";
+export const HOST_PANELU = "nexus-panel";
 /** Element gospodarza przybornika zaznaczenia (własne drzewo cienia). */
 export const HOST_PRZYBORNIKA = "danaco-nexus-przybornik";
 

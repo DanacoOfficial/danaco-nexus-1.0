@@ -8,7 +8,7 @@ aplikacji) i kanałami dla wyszukiwarek. Działa w tej samej aplikacji co Danaco
 oddzielony: własne trasy i własna nawigacja. **Konta klientów, logowanie, rejestracja, odzyskiwanie hasła,
 zgody i dokumenty prawne prowadzi Nexus Home** — portal w Nexusie nie ma kont klientów ani ich sesji
 (stan po przeniesieniu z 11.10.2026); zalogowanie i założenie konta prowadzą do Home
-(`/api/auth/home/…`, `frontend/src/accountHome.ts`).
+(`/api/auth/home/…`, `frontend/src/account-home.ts`).
 
 ## Cel
 
@@ -226,7 +226,7 @@ otworzyć część produktową i zamknąć aplikację jedną regułą.
 | `/portal/admin` | Panel administratora (redagowanie treści i odczyt wiadomości z formularza) |
 
 Trasowanie portalu jest wewnętrzne (`frontend/src/portal/routes.ts`). W trasowaniu aplikacji
-(`frontend/src/shell/route.ts`) dopisana jest jedna trasa `portal`, a `frontend/src/App.tsx` podpina
+(`frontend/src/shell/route.ts`) dopisana jest jedna trasa `portal`, a `frontend/src/app.tsx` podpina
 ekran przez `React.lazy`. Każda strona portalu jest osobnym pakietem ładowanym na żądanie. Konto, rejestracja
 i panel klienta leżą w Nexus Home.
 
@@ -354,7 +354,7 @@ autor: Imię Nazwisko
 Tytuł SEO z marką „— Danaco Nexus” nie dostaje jej drugi raz: serwer (`znaczniki.z_marka`)
 i przeglądarka (`portal/seo.ts`) dopisują markę tylko do tytułu, który jej nie ma. Odnośniki
 wewnętrzne w treści (`[wypróbuj Nexusa bez rejestracji](/wyprobuj)`) otwierają się w tej samej
-karcie, zewnętrzne — w nowej (`components/Markdown.tsx`).
+karcie, zewnętrzne — w nowej (`components/markdown.tsx`).
 
 Z `--synchronizuj` katalog jest jedynym źródłem prawdy dla swojego rodzaju: pozycje,
 których nie ma wśród plików, znikają z portalu. Bez tej opcji wycofany materiał zostaje

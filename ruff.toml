@@ -8,7 +8,7 @@ line-length = 110
 target-version = "py312"
 force-exclude = true
 # Wyłączenia: skrypty scen Blendera (design/mockups) i skrypty z zaległymi zgłoszeniami sprzed przeniesienia.
-extend-exclude = ["design/mockups", "apps/nexus-one-browser/scripts", "tools/nexus-home/documents", "packages/nexus-mail-brand", "tests/contract", "tests/e2e/nexus-one", "tools/nexus-one"]
+extend-exclude = ["design/mockups", "tools/standard", "tests/standard", "apps/nexus-one-browser/scripts", "tools/nexus-home/documents", "packages/nexus-mail-brand", "tests/contract", "tests/e2e/nexus-one", "tools/nexus-one"]
 
 [lint]
 select = ["E", "F", "W", "I", "B", "UP"]

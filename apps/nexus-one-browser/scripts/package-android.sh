@@ -26,7 +26,7 @@
 #   NEXUS_ONE_ANDROID_UPLOAD_PASSWORD_FILE    default <secrets>/android-upload-haslo
 # <secrets> is $NEXUS_SECRETS_DIR/nexus-one. Both keys use the alias "nexusone".
 # Without the keystores the files are copied unsigned unless --require-signature turns that into
-# exit status 3. Keys are generated once with keytool on danaco-nexus (docs/android-plan.md).
+# exit status 3. Keys are generated once with keytool on the production server (docs/android-plan.md).
 set -euo pipefail
 # shellcheck source=env.sh
 . "$(dirname "$0")/env.sh"

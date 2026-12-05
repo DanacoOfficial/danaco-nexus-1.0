@@ -1,14 +1,14 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
-"""Buduje szablony korespondencji stałej do pakietu ``backend/nexus/portal/mail_templates``.
+"""Buduje szablony korespondencji stałej do pakietu ``services/nexus-api/nexus/portal/mail_templates``.
 
 Źródłem prawdy są ``system.py`` (oprawa, komponenty) i ``content.py`` (treści, zmienne,
 przykłady); katalog w pakiecie jest wynikiem tego skryptu i nie podlega ręcznej edycji —
-tak jak ``design-tokens/dist`` jest wynikiem ``build.py`` tokenów.
+tak jak ``packages/nexus-design-tokens/dist`` jest wynikiem ``build.py`` tokenów.
 
-    python3 narzedzia/mail/build.py            # zapisuje szablony i wiadomosci.json
-    python3 narzedzia/mail/build.py --sprawdz  # kod 1, gdy pakiet rozjechał się ze źródłami
+    python3 tools/nexus/mail/build.py            # zapisuje szablony i messages.json
+    python3 tools/nexus/mail/build.py --sprawdz  # kod 1, gdy pakiet rozjechał się ze źródłami
 """
 
 from __future__ import annotations
@@ -26,6 +26,19 @@ from content import WSPOLNE, Wiadomosc, wdrozone  # noqa: E402
 KORZEN = Path(__file__).resolve().parents[3]
 CEL = KORZEN / "services" / "nexus-api" / "nexus" / "portal" / "mail_templates"
 METADANE = "messages.json"
+#: Kod wiadomości (klucz w danych) → nazwa pliku szablonu bez rozszerzenia; zgodnie z PLIKI_SZABLONOW w pakiecie.
+PLIKI_SZABLONOW = {
+    "kontakt-potwierdzenie": "contact-confirmation",
+    "kontakt-zespol": "contact-team",
+    "strony-wycofanie": "pages-withdrawal",
+}
+
+#: Nagłówek licencyjny wstawiany po deklaracji typu dokumentu (jak w pozostałych plikach repozytorium).
+NAGLOWEK_HTML = (
+    "<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->\n"
+    "<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->\n"
+    "<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->\n"
+)
 
 _ZMIENNA = re.compile(r"\{\{\s*([a-z_][a-z0-9_]*)")
 _WARUNEK = re.compile(r"\{%\s*(?:if|elif)\s+([a-z_][a-z0-9_]*)")
@@ -68,8 +81,10 @@ def zbuduj() -> dict[str, str]:
     wiadomosci = []
     for w in wdrozone():
         html, tekst = system.wiadomosc(w.temat, w.preheader, w.bloki, w.powod, w.dopisek)
-        pliki[f"{w.kod}.html"] = html
-        pliki[f"{w.kod}.txt"] = tekst
+        plik = PLIKI_SZABLONOW.get(w.kod, w.kod)
+        pierwszy, _, reszta = html.partition("\n")
+        pliki[f"{plik}.html"] = f"{pierwszy}\n{NAGLOWEK_HTML}{reszta}" if pierwszy.startswith("<!DOCTYPE") else html
+        pliki[f"{plik}.txt"] = tekst
         wiadomosci.append(_metadane(w, html, tekst))
     wspolne = {nazwa: {"opis": opis, "przyklad": przyklad} for nazwa, (opis, przyklad) in WSPOLNE.items()}
     pliki[METADANE] = (
@@ -95,7 +110,7 @@ def main(argumenty: list[str]) -> int:
         rozne = roznice(pliki)
         if rozne:
             print("Szablony w pakiecie różnią się od generatora: " + ", ".join(rozne), file=sys.stderr)
-            print("Uruchom: python3 narzedzia/mail/build.py", file=sys.stderr)
+            print("Uruchom: python3 tools/nexus/mail/build.py", file=sys.stderr)
             return 1
         print(f"Szablony zgodne z generatorem ({len(pliki)} plików).")
         return 0

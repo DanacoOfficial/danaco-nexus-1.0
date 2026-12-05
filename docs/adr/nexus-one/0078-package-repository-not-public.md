@@ -23,7 +23,7 @@
 | **Zakres** | miejsce egzekwowania (serwer Caddy), niezmieniony serwer aktualizacji, skutek dla istniejących instalacji Linuksa, instrukcje użytkownika, zdjęcie blokady przy wydaniu Linuksa |
 | **Poza zakresem** | budowa i publikacja pakietów Linuksa — `infrastruktura/deploy/publish-packages.sh`; konfiguracja serwera Caddy — repozytorium główne (`platforma/caddy`) |
 | **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
-| **Dokumenty powiązane** | [Platformy i formaty pierwszego wydania](0057-first-release-platforms.md) · [Brak formatu AppImage](0052-no-appimage.md) · [Publikacja pliku APK Androida na serwer i wpis w wykazie pobrań](0077-android-apk-publication.md) · [Usługi na przedsionku i produkcji Danaco Nexus oraz jedno logowanie](0046-nexus-one2-staging-services.md) · [Stos etapu i wydania](../../../tools/nexus-one-stack/deploy/stos/README.md) |
+| **Dokumenty powiązane** | [Platformy i formaty pierwszego wydania](0057-first-release-platforms.md) · [Brak formatu AppImage](0052-no-appimage.md) · [Publikacja pliku APK Androida na serwer i wpis w wykazie pobrań](0077-android-apk-publication.md) · [Usługi na przedsionku i produkcji Danaco Nexus oraz jedno logowanie](0046-nexus-one2-staging-services.md) · [Stos etapu i wydania](../../../tools/nexus-one-stack/README.md) |
 | **Źródła normatywne** | `platforma/caddy/00-nexus-wspolne.caddy` (repozytorium główne, gałąź `realizacja-caddy`) · `infrastruktura/update-server/src/server.ts` · `infrastruktura/deploy/stos/compose.yaml` |
 | **Zasada nadrzędna** | Do wydania Linuksa serwer Caddy odpowiada 404 na ścieżki repozytorium apt i dnf oraz archiwum Linuksa; pliki leżą dalej na dysku, a Nexus One nie zmienia swojej konfiguracji. |
 

@@ -276,7 +276,7 @@ ZALEZNOSCI_BUDOW = {
 }
 #: Wspólne pamięci serwera (modele, moduły Go, zależności Gradle i Mavena): w piaskownicy tylko do odczytu.
 PAMIEC_SERWERA = host_dir("NEXUS_HOST_CACHE_DIR")
-#: Pamięci kont serwera (``danaco-official``, ``danaco-nexus``) w ``PAMIEC_SERWERA``: w piaskownicy
+#: Pamięci kont serwera (``danaco-official``, ``the production server``) w ``PAMIEC_SERWERA``: w piaskownicy
 #: zawsze pusty ``tmpfs``. Katalog konta usługi jest czytelny dla procesu w piaskownicy, a zbierałby
 #: pliki programów uruchamianych dla wszystkich klientów poza piaskownicą. Katalogiem jest ``accounts``;
 #: ``tmpfs`` na dowiązaniu nie zakrywałby treści, więc ukrywamy katalog właściwy.

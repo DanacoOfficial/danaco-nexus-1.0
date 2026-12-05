@@ -47,7 +47,7 @@ MODULY_KONT = (
 )
 DO_ROZCIECIA: frozenset[str] = frozenset()
 MODULY_PLATNOSCI = (
-    "platnosci",
+    "payments",
     "funnel.py",
     "plans_manual.py",
     "move_plans.py",
@@ -67,10 +67,10 @@ ZAKAZANE_PLATNOSCIOM = (
 MODULY_HOME = (
     "access.py",
     "apps.py",
-    "api/dostep.py",
-    "api/platnosci.py",
-    "api/rodzina_firma.py",
-    "api/administracja.py",
+    "api/access.py",
+    "api/payments.py",
+    "api/family_company.py",
+    "api/administration.py",
 )
 
 

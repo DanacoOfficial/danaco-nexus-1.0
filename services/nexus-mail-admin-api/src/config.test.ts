@@ -1,10 +1,10 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, onTestFinished } from 'vitest';
 import { loadConfig, withFileSecrets } from './config.js';
 
 describe('withFileSecrets', () => {
@@ -25,6 +25,7 @@ describe('withFileSecrets', () => {
 
   it('loads the configuration with secrets from real files', () => {
     const directory = mkdtempSync(join(tmpdir(), 'secrets-'));
+    onTestFinished(() => rmSync(directory, { recursive: true, force: true }));
     writeFileSync(join(directory, 'db'), 'postgres://u:p@127.0.0.1:15432/admin\n');
     writeFileSync(join(directory, 'key'), `nxa_${'k'.repeat(43)}\n`);
     const config = loadConfig({

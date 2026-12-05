@@ -5,7 +5,7 @@
 
 - Status: przyjęta w kodzie 12.10.2026 (decyzja właściciela: zestawienia lejka jako panel w administracji Home, z danych Home, bez nowych usług); do zatwierdzenia przez właściciela
 - Data: 2026-10-12
-- Dotyczy: `backend/nexus_home/{lejek,config}.py`, `models/funnel.py`, `api/administracja.py`, `payments/services.py`, `oidc/serwis.py`, `cli.py` (`lejek`), `strona/administration.html`, `strona/components/panel-funnel/`
+- Dotyczy: `backend/nexus_home/{lejek,config}.py`, `models/funnel.py`, `api/administration.py`, `payments/services.py`, `oidc/serwis.py`, `cli.py` (`lejek`), `strona/administration.html`, `strona/components/panel-funnel/`
 
 ## Kontekst
 

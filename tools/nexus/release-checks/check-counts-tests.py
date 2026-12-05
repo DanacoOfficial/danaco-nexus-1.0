@@ -3,7 +3,7 @@
 # https://github.com/DanacoOfficial | support@danaco-group.pl
 """Czy pytest wykonał wszystkie zebrane testy – bez cichego odznaczania.
 
-    python3 tools/nexus/release-checks/kontrola-liczby-testow.py <zebrane> <dozwolone odznaczone> <wynik pytest>
+    python3 tools/nexus/release-checks/check-counts-tests.py <zebrane> <dozwolone odznaczone> <wynik pytest>
 
 ``<zebrane>`` to liczba z ``pytest --collect-only -q`` w tym samym środowisku i bez żadnego
 ``--deselect``/``-m``/``-k``. ``<dozwolone odznaczone>`` to liczba testów odznaczonych jawnie w

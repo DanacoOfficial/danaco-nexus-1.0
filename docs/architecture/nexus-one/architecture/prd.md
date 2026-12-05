@@ -104,7 +104,7 @@ Konto prowadzi Nexus Home; Nexus One zachowuje fasadę Gaia, wymianę tokenu i S
 
 | Wymaganie | Kryterium akceptacji |
 |---|---|
-| Rejestracja tylko w Nexus Home; przeglądarka pokazuje „Załóż konto” | przycisk otwiera `<wystawca>/zaloz-konto` |
+| Rejestracja tylko w Nexus Home; przeglądarka pokazuje „Załóż konto” | przycisk otwiera `<wystawca>/create-account` |
 | Logowanie kontem Nexus Home przez OIDC (klient publiczny, PKCE S256, `nonce`) | test przeglądarkowy przepływu na lokalnym wystawcy |
 | Dostęp wszystkich aktywnych kont do Nexusa, Nexus One i Nexus Mail; w przeglądarce działają tylko aktywne plany płatne (próbne i gość dostają kod 402) | konto bez planu widzi „Bez planu”, a API Nexusa odpowiada 402 |
 | Urządzenia i sesje przeglądarki | sesje wygasają po 30 dniach bezczynności i 180 dniach łącznie; unieważnienie sesji kończy token odświeżania |

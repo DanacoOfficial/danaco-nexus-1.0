@@ -4,9 +4,9 @@
 // the Sync server of this workspace (test.danaco-nexus.pl/nexus-one2/sync).
 //
 // Usage: node sync-two-browsers.mjs <chrome binary> [credentials env file]
-// Run on danaco-nexus: the browsers reach staging through 127.0.0.1 (no Basic Auth there).
+// Run on the production server: the browsers reach staging through 127.0.0.1 (no Basic Auth there).
 // Prints step results only, never passwords or tokens.
-import { mkdtempSync, readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -32,8 +32,11 @@ const switches = [
 ];
 const marker = `Nexus Sync ${Date.now()}`;
 
+const profiles = [];
+
 async function browser() {
   const profile = mkdtempSync(join(process.env.TMPDIR ?? tmpdir(), 'nexus-sync-'));
+  profiles.push(profile);
   // A persistent context is a real profile (Sync needs one). Staging does not ask the server
   // itself for its Basic Auth password, so the browsers reach it through the loopback address.
   return chromium.launchPersistentContext(profile, {
@@ -225,5 +228,6 @@ try {
   console.log(`FAIL ${error.message.split('\n')[0]}`);
 } finally {
   for (const context of [first, second]) await context.close().catch(() => undefined);
+  for (const profile of profiles) rmSync(profile, { recursive: true, force: true });
 }
 process.exit(failed ? 1 : 0);

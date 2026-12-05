@@ -9,7 +9,7 @@ Kontrole repozytorium uruchamiane w kontroli wydań.
 
 ## Kto korzysta
 
-`tools/nexus/release-checks/aplikacja.sh`, `tools/nexus/release-checks/testy-klientow.sh`.
+`tools/nexus/release-checks/aplikacja.sh`, `tools/nexus/release-checks/tests-clients.sh`.
 
 ## Wykaz
 

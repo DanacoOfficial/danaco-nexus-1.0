@@ -117,11 +117,8 @@ def test_reply_headers_and_build_message(tmp_path: Path) -> None:
     assert wstrzykniety["In-Reply-To"] == "<a@b> X-Inny: 1"
 
 
-def load_config_from(data: dict[str, object], tmp: Path | None = None) -> object:
-    import tempfile
-
-    directory = Path(tmp or tempfile.mkdtemp())
-    path = directory / "poczta.json"
+def load_config_from(data: dict[str, object], tmp: Path) -> object:
+    path = tmp / "poczta.json"
     path.write_text(json.dumps(data), encoding="utf-8")
     return load_config(Settings(poczta_config_file=path, database_url="sqlite+aiosqlite:///:memory:"))
 

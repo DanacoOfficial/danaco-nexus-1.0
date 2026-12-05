@@ -1,10 +1,10 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, onTestFinished } from 'vitest';
 import { loadAccountConfig, requireHomeAppKey } from '../../src/config';
 import { HomeClient } from '../../src/home/home.client';
 
@@ -39,6 +39,7 @@ describe('Nexus Home configuration', () => {
 
   it('reads the application key from a mounted file, and refuses an empty one', () => {
     const dir = mkdtempSync(join(tmpdir(), 'home-config-'));
+    onTestFinished(() => rmSync(dir, { recursive: true, force: true }));
     const file = join(dir, 'klucz');
     writeFileSync(file, `nxa_${'k'.repeat(43)}\n`);
     expect(

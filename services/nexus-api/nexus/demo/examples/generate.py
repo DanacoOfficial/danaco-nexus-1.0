@@ -289,7 +289,7 @@ def generuj() -> None:
             {"etykieta": "Odczyt kwoty i terminu", "czas_ms": 2380, "opis": "Odpowiedź modelu"},
         ],
         ODPOWIEDZ_FAKTURA,
-        [{"nazwa": "fv-2026-08-117-ocr.pdf", "plik": "invoice/FV_2026_08_117_OCR.pdf"}],
+        [{"nazwa": "fv-2026-08-117-ocr.pdf", "plik": "invoice/fv-2026-08-117-ocr.pdf"}],
     )
     _nagranie_json(
         "zdjecie",
@@ -314,7 +314,7 @@ def generuj() -> None:
             },
         ],
         ODPOWIEDZ_SKANY,
-        [{"nazwa": "contract-merged-ocr.pdf", "plik": "scans/contract_merged_OCR.pdf"}],
+        [{"nazwa": "contract-merged-ocr.pdf", "plik": "scans/contract-merged-ocr.pdf"}],
     )
     _nagranie_json(
         "notatka",
@@ -328,7 +328,7 @@ def generuj() -> None:
             {"etykieta": "Zapis notatki", "czas_ms": 210, "opis": "Utworzono Notatka z narady.md"},
         ],
         NOTATKA,
-        [{"nazwa": "Notatka z narady.md", "plik": "notatka/Notatka z narady.md"}],
+        [{"nazwa": "Notatka z narady.md", "plik": "note/Note with meetings.md"}],
     )
     _nagranie_json(
         "wyszukiwanie",

@@ -25,7 +25,7 @@ PLIKI_POWLOKI=()
 while IFS= read -r -d '' plik; do
   case "$plik" in
     *.py) PLIKI_PYTHON+=("$plik") ;;
-    *.sh | .githooks/* | deploy/steps/*) PLIKI_POWLOKI+=("$plik") ;;
+    *.sh | .githooks/* | deploy/steps/* | apps/*/e2e/bin/* | apps/nexus-one-browser/build/linux/* | design/mockups/shared/bin/*) PLIKI_POWLOKI+=("$plik") ;;
   esac
 done < <(git -c core.quotepath=off diff --cached --name-only -z --diff-filter=ACMR)
 
@@ -48,7 +48,7 @@ if [ "${#PLIKI_POWLOKI[@]}" -gt 0 ]; then
 fi
 
 # Standard projektu (warstwa 1): szybki podzbiór reguł dla zmian w indeksie.
-python3 -I tools/standard/check-project-standard.py --staged || odmowa "kontrola standardu projektu zgłasza naruszenia (tools/standard)."
+python3 -I tools/standard/check-project-standard.py --root "$KORZEN" --staged || odmowa "kontrola standardu projektu zgłasza naruszenia (tools/standard)."
 
 # Sekrety: gitleaks na zindeksowanych zmianach i wzorce repozytorium.
 command -v gitleaks > /dev/null 2>&1 || odmowa "brak programu gitleaks."

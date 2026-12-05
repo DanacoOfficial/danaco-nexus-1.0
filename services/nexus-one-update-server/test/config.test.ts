@@ -2,10 +2,10 @@
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 import { generateKeyPairSync } from 'node:crypto';
-import { mkdtemp, readdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, onTestFinished } from 'vitest';
 import { envSchema, loadReleases, parseCupKeys } from '../src/config.js';
 import { fileSink, IntakeFullError } from '../src/intake.js';
 
@@ -39,6 +39,7 @@ describe('config', () => {
 
   it('reads keys and catalogs from disk by default', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'cfg-'));
+    onTestFinished(() => rm(dir, { recursive: true, force: true }));
     await writeFile(join(dir, 'k.pem'), pem);
     await writeFile(join(dir, 'r.json'), '[]');
     expect(parseCupKeys(`5=${join(dir, 'k.pem')}`)[0]!.version).toBe(5);
@@ -69,6 +70,7 @@ describe('config', () => {
 describe('file intake', () => {
   it('writes reports per kind and day with their content type', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'intake-'));
+    onTestFinished(() => rm(dir, { recursive: true, force: true }));
     const sink = fileSink(dir, () => new Date(Date.UTC(2026, 8, 30)));
     await sink.crashReport(Buffer.from('dump'), 'application/octet-stream');
     await sink.eventLog(Buffer.from('{}'), 'application/json');
@@ -89,6 +91,7 @@ describe('file intake', () => {
 
   it('keeps one entry per host and day with a count of the reports', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'intake-'));
+    onTestFinished(() => rm(dir, { recursive: true, force: true }));
     let moment = Date.UTC(2026, 8, 30, 8);
     const sink = fileSink(dir, () => new Date(moment));
     await Promise.all([sink.threatReport('a.example'), sink.threatReport('a.example')]);
@@ -116,6 +119,7 @@ describe('file intake', () => {
 
   it('refuses new threat entries over the daily quota but still counts known hosts', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'intake-'));
+    onTestFinished(() => rm(dir, { recursive: true, force: true }));
     const sink = fileSink(dir, () => new Date(Date.UTC(2026, 8, 30)), 150);
     await sink.threatReport('a.example');
     await expect(sink.threatReport('b.example')).rejects.toBeInstanceOf(IntakeFullError);
@@ -124,6 +128,7 @@ describe('file intake', () => {
 
   it('refuses reports over the daily quota, also after a restart', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'intake-'));
+    onTestFinished(() => rm(dir, { recursive: true, force: true }));
     const day = () => new Date(Date.UTC(2026, 8, 30));
     const sink = fileSink(dir, day, 20);
     await sink.crashReport(Buffer.from('0123456789'), 'a/b');

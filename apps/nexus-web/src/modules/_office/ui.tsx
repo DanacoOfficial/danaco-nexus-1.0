@@ -60,7 +60,7 @@ export function Modal({
   );
 }
 
-/** Klasy przycisku identyczne z `ui/Button` w rozmiarze `md` (36 px, promień `md`, pismo 14 px).
+/** Klasy przycisku identyczne z `ui/button` w rozmiarze `md` (36 px, promień `md`, pismo 14 px).
  *
  * Nowy kod używa komponentu `<Button>`. Te klasy zostały dla miejsc, które nie mogą go użyć
  * (np. odsyłacz `<a>` wyglądający jak przycisk) i dla modułów jeszcze niemigrowanych – dzięki

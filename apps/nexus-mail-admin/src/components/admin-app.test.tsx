@@ -11,7 +11,7 @@ import { AdminApp } from './admin-app';
 import { accessibilityViolations } from '../../../../tests/nexus-mail-client/setup/accessibility';
 
 const t = messages('pl');
-const HOME = 'https://home.example.com/konto';
+const HOME = 'https://home.example.com/account';
 
 afterEach(() => {
   cleanup();

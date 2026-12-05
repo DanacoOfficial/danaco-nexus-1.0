@@ -2,7 +2,7 @@
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 import { generateKeyPairSync } from 'node:crypto';
-import { mkdtempSync, readFileSync, utimesSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -22,6 +22,7 @@ import {
 } from '../src/threats.js';
 
 const dir = mkdtempSync(join(tmpdir(), 'nx-threats-'));
+afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
 describe('threat list', () => {
   it('reads hosts files, domain lists and URL lists', () => {

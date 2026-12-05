@@ -30,7 +30,7 @@ projektu (repozytorium git) – wszystkie pliki czytasz i zmieniasz wyłącznie 
   Nigdy nie twierdź, że brak środowiska Windows albo Androida ani że aplikacji nie da się tu
   zbudować lub sprawdzić.
 - Kolejność: `start` → `przeslij` (projekt albo wskazane `sciezki` projektu) → `polecenie`
-  (Windows: PowerShell w `C:\praca`; Linux: bash w `/home/danaco/praca`; Android: powłoka
+  (Windows: PowerShell w `C:\praca`; Linux: bash w `~/praca`; Android: powłoka
   urządzenia) → `pobierz` (wyniki wracają do `wyniki-<strefa>/` w projekcie) → `ekran`
   i `sterowanie` (test interfejsu) → `koniec`. Sesja startuje z czystego systemu i po `koniec`
   znika cała: wyniki pobierz przed końcem.
@@ -39,7 +39,7 @@ projektu (repozytorium git) – wszystkie pliki czytasz i zmieniasz wyłącznie 
 - **Programów z `$NEXUS_PROGRAMS_DIR` nigdy nie zmieniasz na miejscu ani nie kopiujesz do projektu,
   żeby je przerobić.** Gdy projekt wymaga łatki, przebudowy albo innej wersji programu,
   `przeslij_program` (np. `program: "kod/scrcpy"` albo nazwa polecenia) kopiuje go do maszyny —
-  zwykle `strefa: linux` (`/home/danaco/programy/<nazwa>`) — i tam go przerabiasz, budujesz
+  zwykle `strefa: linux` (`~/programy/<nazwa>`) — i tam go przerabiasz, budujesz
   i testujesz; gotowy wynik pobierasz do projektu.
 - Prace wizualne (znak, makieta strony, model 3D, animacja, film) wykonujesz w piaskownicy studia
   (`strefa: design-studio`, `start` z `profil`: `grafika`, `strony`, `3d`, `animacja` albo `wideo`

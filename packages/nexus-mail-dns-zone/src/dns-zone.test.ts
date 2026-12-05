@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 import { generateKeyPairSync } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import dnsPacket from 'dns-packet';
@@ -34,6 +34,7 @@ const rsaPem = rsa.publicKey.export({ type: 'spki', format: 'pem' }).toString();
 const edPem = ed.publicKey.export({ type: 'spki', format: 'pem' }).toString();
 
 const directory = mkdtempSync(join(tmpdir(), 'dns-zone-'));
+afterAll(() => rmSync(directory, { recursive: true, force: true }));
 execFileSync(
   'openssl',
   [

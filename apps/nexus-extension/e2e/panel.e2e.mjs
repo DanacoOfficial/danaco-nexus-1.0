@@ -96,11 +96,11 @@ try {
   naglowekRamki = NAGLOWEK_ZALECANY;
   const strona = await context.newPage();
   await strona.goto(ADRES_STRONY);
-  const host = await strona.waitForSelector("danaco-nexus", { state: "attached", timeout: 10000 }).catch(() => null);
-  sprawdz("skrypt treści wstrzyknął panel (<danaco-nexus>, zamknięty Shadow DOM)", !!host);
+  const host = await strona.waitForSelector("nexus-panel", { state: "attached", timeout: 10000 }).catch(() => null);
+  sprawdz("skrypt treści wstrzyknął panel (<nexus-panel>, zamknięty Shadow DOM)", !!host);
   sprawdz(
     "Shadow DOM panelu niedostępny dla skryptów strony",
-    await strona.evaluate(() => document.querySelector("danaco-nexus")?.shadowRoot === null),
+    await strona.evaluate(() => document.querySelector("nexus-panel")?.shadowRoot === null),
   );
 
   // Pływający przycisk przy prawej krawędzi (62% wysokości, 44 px).
@@ -255,7 +255,7 @@ try {
     naglowekRamki = naglowek;
     const s = await context.newPage();
     await s.goto(`${ADRES_STRONY}?proba=${encodeURIComponent(naglowek)}`);
-    await s.waitForSelector("danaco-nexus", { state: "attached" });
+    await s.waitForSelector("nexus-panel", { state: "attached" });
     await s.keyboard.press("Control+Shift+Space");
     const gotowy = await czekaj(async () => {
       const { nexus: n } = ramki(s);

@@ -6,6 +6,7 @@
 import importlib.util
 import json
 import pathlib
+import shutil
 import tempfile
 import unittest
 
@@ -21,6 +22,7 @@ APPID = "{8a4e2b91-5c3d-4f76-a1e8-6b9d0c2f4e37}"
 class CatalogTest(unittest.TestCase):
     def setUp(self):
         self.dir = pathlib.Path(tempfile.mkdtemp(dir=tempfile.gettempdir()))
+        self.addCleanup(shutil.rmtree, self.dir, ignore_errors=True)
 
     def write(self, name: str, content: bytes) -> pathlib.Path:
         path = self.dir / name

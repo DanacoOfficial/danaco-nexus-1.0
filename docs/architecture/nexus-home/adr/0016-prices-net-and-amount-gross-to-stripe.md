@@ -5,7 +5,7 @@
 
 - Status: przyjęta w kodzie 12.10.2026; do zatwierdzenia przez właściciela
 - Data: 2026-10-12
-- Dotyczy: `backend/nexus_home/payments/{uslugi,plany,konfiguracja,kredyty,zdarzenia}.py`, `api/platnosci.py`, `zgody.py`, `deploy/stripe-zaloz-produkty.py`, `strona/js/{plany,cennik}.js`, `deploy/documents/content.json` (regulamin 1.5)
+- Dotyczy: `backend/nexus_home/payments/{uslugi,plany,konfiguracja,kredyty,zdarzenia}.py`, `api/payments.py`, `zgody.py`, `deploy/stripe-zaloz-produkty.py`, `strona/js/{plany,cennik}.js`, `deploy/documents/content.json` (regulamin 1.5)
 
 ## Kontekst
 

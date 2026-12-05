@@ -59,7 +59,7 @@ dokumencie zasad serwera, rozdz. 7, pkt 2.
 ## Zmiana konfiguracji
 
 1. Zmieniasz nakładkę (`overlays/<profil>.json`) albo parametry generatora w `generate.sh`.
-2. `tools/nexus/agent-config/generuj.sh` (`CLAUDE_BIN=<binarka usług>` dokłada `claude doctor`) — wynik musi
+2. `tools/nexus/agent-config/generate.sh` (`CLAUDE_BIN=<binarka usług>` dokłada `claude doctor`) — wynik musi
    przejść walidator i listę kontrolną 28/28 (`check/`).
 3. `backend/tests/test_configuration_cli.py` sprawdza, że runner podaje wszystkie flagi i pliki.
 4. Wydanie: staging, próby, production.

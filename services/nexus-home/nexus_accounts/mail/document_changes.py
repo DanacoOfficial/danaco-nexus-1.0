@@ -28,8 +28,8 @@ from nexus_home.models.mail import WiadomoscPoczty
 KOD = "zmiana-dokumentow"
 #: Dokument → (mianownik, miejscownik, ścieżka na stronie dokumentów).
 DOKUMENTY = {
-    "terms": ("terms", "regulaminie", "/terms"),
-    "privacy": ("polityka prywatności", "polityce prywatności", "/privacy"),
+    "regulamin": ("regulamin", "regulaminie", "/terms"),
+    "prywatnosc": ("polityka prywatności", "polityce prywatności", "/privacy"),
 }
 #: Jak długo wiadomość informacyjna czeka w kolejce na wysyłkę, zanim traci sens.
 WAZNOSC_INFORMACJI = timedelta(days=30)

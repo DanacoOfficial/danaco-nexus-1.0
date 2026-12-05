@@ -11,7 +11,7 @@ import { czyBrakSrodkow } from "../../payments/missing-funds";
 import { buttonClass } from "../_office/ui";
 import { UploadIcon } from "./icons";
 
-// Odsyłacze `<a>` wyglądające jak przycisk (np. „Pobierz”) mają te same wymiary co `ui/Button`.
+// Odsyłacze `<a>` wyglądające jak przycisk (np. „Pobierz”) mają te same wymiary co `ui/button`.
 export const buttonPrimary = buttonClass.primary;
 export const buttonSecondary = buttonClass.secondary;
 export const inputClass =

@@ -5,9 +5,9 @@
 
 | | |
 |---|---|
-| **Dotyczy** | 3 wiadomości z `backend/nexus/portal/mail_templates` (`strony-wycofanie`, `kontakt-zespol`, `kontakt-potwierdzenie`); źródło: `narzedzia/mail/content.py`, `system.py` |
+| **Dotyczy** | 3 wiadomości z `backend/nexus/portal/mail_templates` (`strony-wycofanie`, `kontakt-zespol`, `kontakt-potwierdzenie`); źródło: `tools/nexus/mail/content.py`, `system.py` |
 | **Poza zakresem** | Wiadomości kont, płatności, grup i dokumentów prowadzi Nexus Home. W `content.py` mają `wdrozona=False`; ich lista kontrolna należy do dokumentacji Home |
-| **Narzędzie** | `narzedzia/mail/dispatch_sample.py` — kontrola treści i wysyłka próbna z przykładowymi zmiennymi |
+| **Narzędzie** | `tools/nexus/mail/dispatch_sample.py` — kontrola treści i wysyłka próbna z przykładowymi zmiennymi |
 | **Kiedy powtarzać** | po każdej zmianie w `narzedzia/poczta/`, po zmianie `NEXUS_PORTAL_FIRMA_*` albo nadawcy poczty |
 | **Ostatnia próba** | kontrola treści i render w lokalnym mailpit z 29.09.2026 (wiadomości 25–27 dawnej listy: wynik OK); doręczenie do skrzynek zewnętrznych — do wykonania |
 
@@ -17,8 +17,8 @@ na przykład `backend/.venv/bin/python` po `uv sync`), bo narzędzie składa wia
 ## 1. Kontrola treści (bez wysyłki)
 
 ```
-$PY narzedzia/mail/dispatch_sample.py --sprawdz
-python3 narzedzia/mail/build.py --sprawdz
+$PY tools/nexus/mail/dispatch_sample.py --sprawdz
+python3 tools/nexus/mail/build.py --sprawdz
 ```
 
 Pierwsze polecenie składa każdą wiadomość tym samym kodem co production (`korespondencja.zbuduj`) z przykładami
@@ -33,7 +33,7 @@ Wiadomości nie wychodzą poza serwer. Wolne porty dobrać przed startem (`ss -l
 
 ```
 $NEXUS_PROGRAMS_DIR/bin/mailpit --smtp 127.0.0.1:18025 --listen 127.0.0.1:18026 --database "$TMPDIR/mailpit-proba.db" &
-$PY narzedzia/mail/dispatch_sample.py --do proba@danaco-nexus.test --port 18025
+$PY tools/nexus/mail/dispatch_sample.py --do proba@danaco-nexus.test --port 18025
 curl -s http://127.0.0.1:18026/api/v1/messages | jq '.total'                 # oczekiwane: 3
 curl -s http://127.0.0.1:18026/api/v1/message/<ID>/html-check | jq '.Total'  # zgodność z klientami poczty
 ```
@@ -50,7 +50,7 @@ testową właściciela (zewnętrzną: Gmail albo Outlook):
 
 ```
 sudo -u <konto-usług> bash -c 'set -a; . $NEXUS_SECRETS_DIR/nexus/staging/nexus.env; \
-  exec <venv stagingu>/bin/python narzedzia/mail/dispatch_sample.py --do <skrzynka testowa> --przez-portal'
+  exec <venv stagingu>/bin/python tools/nexus/mail/dispatch_sample.py --do <skrzynka testowa> --przez-portal'
 ```
 
 Dla każdej wiadomości zapisać: nagłówek `Authentication-Results` (spf, dkim, dmarc = pass), folder (odebrane

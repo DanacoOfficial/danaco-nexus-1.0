@@ -50,8 +50,8 @@ async function install(respond: (url: string, init?: RequestInit) => Response) {
     },
     publicOrigin: PUBLIC,
     webmailUrl: 'https://mail.example.com',
-    homeAccountUrl: 'https://home.example.com/konto',
-    homeSecurityUrl: 'https://home.example.com/konto#bezpieczenstwo',
+    homeAccountUrl: 'https://home.example.com/account',
+    homeSecurityUrl: 'https://home.example.com/account#bezpieczenstwo',
     homeRegistrationUrl: 'https://home.example.com/create-account',
     domains: ['example.com'],
     counters,
@@ -88,7 +88,7 @@ describe('runtime', () => {
       ...environment,
       PUBLIC_URL: PUBLIC,
       HOME_ISSUER: 'https://home.example.com',
-      HOME_ACCOUNT_URL: 'https://home.example.com/konto',
+      HOME_ACCOUNT_URL: 'https://home.example.com/account',
       CONTROL_PLANE_URL: 'http://127.0.0.1:13002',
       WEBMAIL_URL: 'https://mail.example.com',
       MAIL_DOMAINS: 'example.com',
@@ -99,8 +99,8 @@ describe('runtime', () => {
       const first = runtime();
       expect(runtime()).toBe(first);
       expect(first).toMatchObject({ publicOrigin: PUBLIC, domains: ['example.com'] });
-      expect(first.homeAccountUrl).toBe('https://home.example.com/konto');
-      expect(first.homeSecurityUrl).toBe('https://home.example.com/konto#bezpieczenstwo');
+      expect(first.homeAccountUrl).toBe('https://home.example.com/account');
+      expect(first.homeSecurityUrl).toBe('https://home.example.com/account#bezpieczenstwo');
       expect(first.homeRegistrationUrl).toBe('https://home.example.com/create-account');
       (first.auth.sessions as unknown as { kv: { disconnect: () => void } }).kv.disconnect();
     } finally {
@@ -117,8 +117,8 @@ describe('Account Center routes', () => {
       mailboxes: [],
       domains: ['example.com'],
       webmailUrl: 'https://mail.example.com',
-      homeAccountUrl: 'https://home.example.com/konto',
-      homeSecurityUrl: 'https://home.example.com/konto#bezpieczenstwo',
+      homeAccountUrl: 'https://home.example.com/account',
+      homeSecurityUrl: 'https://home.example.com/account#bezpieczenstwo',
       homeRegistrationUrl: 'https://home.example.com/create-account',
     });
     expect(await (await me(new Request(`${PUBLIC}/api/me`, { headers: { cookie } }))).json()).toMatchObject({

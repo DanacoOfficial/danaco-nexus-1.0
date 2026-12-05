@@ -37,7 +37,7 @@ export function runtime(): AdminRuntime {
   current = {
     auth: { oidc, sessions, key, publicUrl: config.PUBLIC_URL, cookies: COOKIES },
     adminApiUrl: config.ADMIN_API_URL,
-    homeAccountUrl: config.HOME_ACCOUNT_URL ?? `${config.HOME_ISSUER.replace(/\/+$/, '')}/konto`,
+    homeAccountUrl: config.HOME_ACCOUNT_URL ?? `${config.HOME_ISSUER.replace(/\/+$/, '')}/account`,
     publicOrigin: new URL(config.PUBLIC_URL).origin,
     limits: { counters: valkey, hops: trustedProxyHops() },
   };

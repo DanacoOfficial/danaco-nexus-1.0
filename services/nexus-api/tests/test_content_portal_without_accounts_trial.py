@@ -26,7 +26,7 @@ ZAKAZANE = (
 
 
 def test_tresci_portalu_nie_wracaja_do_konta_probnego() -> None:
-    pliki = sorted(KATALOG.glob("tresci-*/*.md"))
+    pliki = sorted(KATALOG.glob("content-*/*.md"))
     assert len(pliki) > 10
     naruszenia = [
         f"{plik.relative_to(KATALOG)}: {wzor.pattern}"

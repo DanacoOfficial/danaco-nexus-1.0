@@ -206,7 +206,7 @@ i zrzuty ekranu w obu motywach oraz w szerokościach 390, 834 i 1440 px.
 | Sprawa | Stan |
 |---|---|
 | Ruch sterowany przewijaniem w sekcji „Jedno zdanie. Cztery kroki.” | zrealizowany jako wejście kaskadowe; oś `view-timeline` z prototypu czeka na szerszą obsługę w przeglądarkach |
-| Paleta poleceń | podłączona (`Ctrl K`, `frontend/src/shell/Palette.tsx`): moduły, rozmowy, motyw; pliki i projekty do dołożenia |
+| Paleta poleceń | podłączona (`Ctrl K`, `frontend/src/shell/palette.tsx`): moduły, rozmowy, motyw; pliki i projekty do dołożenia |
 | Tła WebGL na żywo z `landing/backgrounds/` | w aplikacji użyte są klatki statyczne (AVIF i WebP); moduły WebGL pozostają w pakiecie |
 | Scena produktu w oknie na stronie | statyczna; pętla trzech spraw z prototypu do podpięcia |
 

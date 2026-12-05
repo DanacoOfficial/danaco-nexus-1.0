@@ -26,7 +26,7 @@ sprowadza alias do identyfikatora, więc podświetlenie paska i przejście widok
 tak samo jak pod adresem właściwym.
 
 Dwie pozycje paska nie są modułami rejestru, a mimo to mają adres pod `/m/`: `/m/glos`
-otwiera nakładkę rozmowy głosowej (`shell/Workspace.tsx`), a `/m/czat` (oraz `/m/chat`
+otwiera nakładkę rozmowy głosowej (`shell/workspace.tsx`), a `/m/czat` (oraz `/m/chat`
 i `/m/rozmowa`) prowadzi do rozmowy — rozpoznaje je `parseRoute`, zanim adres trafi do
 rejestru modułów.
 
@@ -34,18 +34,18 @@ Zainstalowana aplikacja (PWA) bez sesji otwiera się od razu na logowaniu, nie n
 
 ## Powłoka aplikacji
 
-- Komputer: pionowy pasek modułów po lewej (`shell/ModuleNav.tsx`): **Czat**, **Głos**
+- Komputer: pionowy pasek modułów po lewej (`shell/module-nav.tsx`): **Czat**, **Głos**
   (otwiera istniejący tryb rozmowy głosowej), potem moduły z `MODULES` (rejestr
   `modules/registry.ts`, kolejność `order`), na dole przycisk „Zadania”.
 - Telefon: dolny pasek (najwyżej 5 miejsc; nadmiar w arkuszu „Więcej”); chowa się,
   gdy pole tekstowe ma fokus (klawiatura ekranowa).
 - Moduły innych strumieni pojawiają się same – wystarczy `modules/<id>/index.tsx`.
-- Stan czatu jest wydzielony do `shell/useChat.ts` (wspólny dla aplikacji i panelu).
+- Stan czatu jest wydzielony do `shell/use-chat.ts` (wspólny dla aplikacji i panelu).
 
 ## Tryb osadzony (`?widok=panel`)
 
 Kompaktowy czat do ramki (`iframe`) rozszerzenia lub Nexus Desktop albo do WebView.
-Implementacja: `shell/PanelApp.tsx`, protokół: `shell/embed.ts`.
+Implementacja: `shell/panel-app.tsx`, protokół: `shell/embed.ts`.
 
 Rodzic → panel (`postMessage`):
 

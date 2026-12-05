@@ -20,9 +20,9 @@
 | **Odbiorcy** | deweloper · tester · administrator usług |
 | **Przeznaczenie** | Zbiera adresy, punkty i zasady dostępu usług Danaco Nexus i Nexus Home, z którymi Nexus One łączy się na stagingu. |
 | **Zakres** | wystawca OIDC, punkty OAuth, zasoby z tokenem Bearer, usługi Nexus One na stagingu, token dostępu, usunięcie konta, konto bez planu płatnego |
-| **Poza zakresem** | kontrakt punktów — repozytorium Nexus (`dokumentacja/integrations/nexus-one.md`); stos usług — [Stos etapu i wydania](../../../../../tools/nexus-one-stack/deploy/stos/README.md) |
+| **Poza zakresem** | kontrakt punktów — repozytorium Nexus (`dokumentacja/integrations/nexus-one.md`); stos usług — [Stos etapu i wydania](../../../../tools/nexus-one-stack/README.md) |
 | **Dokument nadrzędny** | [Integracje Nexus One z innymi aplikacjami](README.md) |
-| **Dokumenty powiązane** | [Logowanie przeglądarki kontem Nexus (OIDC)](../../../adr/nexus-one/0045-nexus-oidc-in-the-browser.md) · [Konta wyłącznie w Nexus Home](../../../adr/nexus-one/0051-accounts-only-in-nexus-home.md) · [Stos etapu i wydania](../../../../../tools/nexus-one-stack/deploy/stos/README.md) |
+| **Dokumenty powiązane** | [Logowanie przeglądarki kontem Nexus (OIDC)](../../../adr/nexus-one/0045-nexus-oidc-in-the-browser.md) · [Konta wyłącznie w Nexus Home](../../../adr/nexus-one/0051-accounts-only-in-nexus-home.md) · [Stos etapu i wydania](../../../../tools/nexus-one-stack/README.md) |
 | **Źródła normatywne** | kontrakt Nexusa (`dokumentacja/integrations/nexus-one.md`) · `przegladarka/build/args/staging.gni` · `infrastruktura/deploy/stos/przedsionek.env` |
 | **Zasada nadrzędna** | Wystawcą tożsamości jest Nexus Home pod adresem `https://test.danaco-nexus.pl` na stagingu i `https://danaco-nexus.pl` na production. |
 

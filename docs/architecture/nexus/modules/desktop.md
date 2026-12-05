@@ -61,7 +61,7 @@ Nexus Desktop (Windows) ─ PcTools: pc_info, pc_find_files, pc_read_file, pc_po
 
 ## Bezpieczeństwo
 
-* **Zgoda na zmiany.** `desktop/src/agent/powershellPolicy.js` klasyfikuje polecenie; domyślnie wymagana jest
+* **Zgoda na zmiany.** `desktop/src/agent/powershell-policy.js` klasyfikuje polecenie; domyślnie wymagana jest
   zgoda. Bez zgody wykonuje się tylko polecenie, w którym każde wywołanie jest na białej liście
   (`Get-Process`, `Get-CimInstance`, `Get-ChildItem`, `Select-Object`, `ipconfig /all`…), a składnia nie pozwala
   uruchomić niczego innego: blokowane są m.in. wywołania metod (`.Kill()`), operator `&`, dot-sourcing,
@@ -165,7 +165,7 @@ Dwie rzeczy, o które łatwo się potknąć:
 
 Certyfikat to plik sekretu, nie wartość w zmiennej: `NEXUS_PODPIS_PFX` (PKCS#12) i
 `NEXUS_PODPIS_HASLO_PLIK` (plik z hasłem, prawa 600, poza repozytorium). Kontrola wydań
-(`tools/nexus/release-checks/klienci.sh`) szuka ich w katalogu sekretów production
+(`tools/nexus/release-checks/clients.sh`) szuka ich w katalogu sekretów production
 `$NEXUS_SECRETS_DIR/nexus/production/`: `podpis-authenticode.pfx` i
 `podpis-authenticode.haslo`; zmienne wskazane wprost mają pierwszeństwo. Znacznik czasu RFC 3161:
 `NEXUS_PODPIS_TSA` (domyślnie DigiCert, wystawca certyfikatu podaje własny). Po każdym podpisie

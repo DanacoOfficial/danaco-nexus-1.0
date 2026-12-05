@@ -11,6 +11,7 @@ i zamiast launchera uruchamia wskazany program z argumentami żądania. Program 
 from __future__ import annotations
 
 import json
+import shutil
 import socketserver
 import subprocess
 import sys
@@ -74,8 +75,7 @@ def stop_brokers() -> None:
         server.shutdown()
         server.server_close()
         path = Path(str(server.server_address))
-        path.unlink(missing_ok=True)
-        path.parent.rmdir()
+        shutil.rmtree(path.parent, ignore_errors=True)
 
 
 def use_engine_program(settings: Settings, program: Path | str) -> None:

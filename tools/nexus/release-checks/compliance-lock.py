@@ -3,7 +3,7 @@
 # https://github.com/DanacoOfficial | support@danaco-group.pl
 """Czy środowisko Pythona wersji ma dokładnie pakiety z blokady backend/uv.lock.
 
-    <python wersji> tools/nexus/release-checks/zgodnosc-blokady.py <eksport blokady> <uv pip freeze wersji>
+    <python wersji> tools/nexus/release-checks/compliance-lock.py <eksport blokady> <uv pip freeze wersji>
 
 Eksport to ``uv export --frozen --no-dev --no-emit-project --no-hashes``: pakiety ze znacznikami
 platformy (``; sys_platform == 'win32'``). Znaczniki ocenia interpreter wersji, więc pakiety

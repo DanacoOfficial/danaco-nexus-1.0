@@ -148,7 +148,7 @@ apps/nexus-android/scripts/build-apk.sh --bez-testow
 Klucz podpisu powstaje raz, wyłącznie z jawnym `--nowy-klucz` (RSA 4096, PKCS12, alias `nexus`, hasło losowe zapisane
 tylko w `keystore.properties`). Jedyne miejsce klucza to `$KLUCZE` (w katalogu sekretów, nie w konfiguracji etapu ani w `.tmp`); budowa
 bez klucza kończy się błędem, a odcisk certyfikatu porównuje `apps/nexus-android/scripts/compare-fingerprint.sh`.
-Kontrola wydań (`tools/nexus/release-checks/klienci.sh`) bierze klucz z tego samego miejsca, buduje APK razem z wydaniem
+Kontrola wydań (`tools/nexus/release-checks/clients.sh`) bierze klucz z tego samego miejsca, buduje APK razem z wydaniem
 i porównuje jego odcisk z `apps/nexus-android/scripts/fingerprint-certificate.txt` (odcisk opublikowanej aplikacji,
 `38ad3104…ca0a`): APK podpisane innym kluczem do wydania nie trafia, a wpis `podpisany` w manifeście
 mają tylko APK, które przeszły to porównanie. Bez klucza w katalogu sekretów Android jest pominięty

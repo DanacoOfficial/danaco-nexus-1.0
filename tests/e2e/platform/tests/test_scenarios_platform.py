@@ -249,7 +249,7 @@ def test_wyprobuj_witryna_moze_przekierowac_na_aplikacje() -> None:
     """Witryna oddaje /wyprobuj aplikacji (301 na app.); obcy cel z /wyprobuj nadal psuje wynik."""
     app, nexus = "https://test-app.danaco-nexus.pl", "https://test-nexus.danaco-nexus.pl"
     tabela = {
-        ("GET", f"{app}/wyprobuj"): Odp(301, {"Location": "/api/auth/home/create-account"}),
+        ("GET", f"{app}/wyprobuj"): Odp(301, {"Location": "/api/auth/home/zaloz-konto"}),
         ("GET", f"{app}/api/demo"): Odp(404),
         ("GET", f"{app}/api/demo/session"): Odp(404),
         ("GET", f"{app}/api/auth/me"): Odp(401),

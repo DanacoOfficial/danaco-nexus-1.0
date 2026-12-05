@@ -7,7 +7,7 @@
 | **Status** | **Projekt procedury do akceptacji właściciela.** Role, wzór zawiadomienia i miejsce ewidencji naruszeń czekają na decyzję właściciela (sekcja „Role — czeka na decyzję właściciela”); brzmienie zawiadomień — na opinię radcy (pytanie 7 zlecenia przeglądu) |
 | **Data** | 2026-09-28 |
 | **Dotyczy** | production i staging na serwerze: aplikacja, API, proces roboczy, baza, Qdrant, Valkey, chmura, poczta |
-| **Powiązane** | rotacja sekretów — `repozytorium/platforma/kontrole/ROTACJA-SEKRETOW.md` (w przygotowaniu); rejestr czynności — [`dokumentacja/compliance/REGISTRY-ACTIVITIES.md`](../compliance/registry-activities.md); izolacja kont — [`dokumentacja/compliance/ISOLATION-ACCOUNTS.md`](../compliance/isolation-accounts.md) |
+| **Powiązane** | rotacja sekretów — `repozytorium/platforma/kontrole/ROTACJA-SEKRETOW.md` (w przygotowaniu); rejestr czynności — [`dokumentacja/compliance/registry-activities.md`](../compliance/registry-activities.md); izolacja kont — [`dokumentacja/compliance/isolation-accounts.md`](../compliance/isolation-accounts.md) |
 
 Dokument mówi, co zrobić od chwili, w której ktoś zauważy, że coś poszło nie tak: jak odróżnić incydent od
 naruszenia ochrony danych i od zwykłej awarii, kto co robi, jak zmieścić się w 72 godzinach i gdzie zapisać,
@@ -117,7 +117,7 @@ rozstrzygnięcia, że nie jest wymagany:
 
 | Data | Zdarzenie | Źródło faktów |
 |---|---|---|
-| 24.09.2026 | agent konta klienta mógł sięgać do danych innych kont (narzędzia chmury, baza wiedzy, pliki po numerze; kosz chmury w module Pliki) — według sprawdzenia w bazie niewykorzystane | `CHANGELOG.md` (Bezpieczeństwo), `dokumentacja/compliance/ISOLATION-ACCOUNTS.md` |
+| 24.09.2026 | agent konta klienta mógł sięgać do danych innych kont (narzędzia chmury, baza wiedzy, pliki po numerze; kosz chmury w module Pliki) — według sprawdzenia w bazie niewykorzystane | `CHANGELOG.md` (Bezpieczeństwo), `dokumentacja/compliance/isolation-accounts.md` |
 | 28.09.2026 | agent konta klienta mógł pracować bez piaskownicy, gdy `bwrap` nie działał | `CHANGELOG.md` (Bezpieczeństwo) |
 
 ## 6. Awaria

@@ -4,7 +4,7 @@
 |---|---|
 | **Produkt** | Danaco Nexus |
 | **Rodzaj** | Warstwa kliencka — biblioteka komponentów React |
-| **Opis** | Komponenty i warstwa ruchu zbudowane wprost ze specyfikacji `marka/ui-kit/COMPONENT_LIBRARY.md`, tokenów `design-tokens/dist/tokens.css` i wytycznych `marka/motion/MOTION_GUIDELINES.md`. |
+| **Opis** | Komponenty i warstwa ruchu zbudowane wprost ze specyfikacji `marka/ui-kit/component-library.md`, tokenów `design-tokens/dist/tokens.css` i wytycznych `marka/motion/motion-guidelines.md`. |
 | **Producent** | Danaco Holding Group Sp. z o.o. |
 | **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
 | **Wersja** | 1.0 |

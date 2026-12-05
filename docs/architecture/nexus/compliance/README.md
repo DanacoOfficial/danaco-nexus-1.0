@@ -73,7 +73,7 @@ Dokument aktualizuje się razem ze zmianą w katalogu; nieaktualny fragment popr
 |---|---|
 | [registry-activities.md](registry-activities.md) | rejestr czynności przetwarzania |
 | [data-in-code.md](data-in-code.md) | mapa danych w kodzie |
-| [DPA.md](DPA.md) | umowy powierzenia i instrumenty przekazania poza EOG |
+| [DPA.md](dpa.md) | umowy powierzenia i instrumenty przekazania poza EOG |
 | LOKALIZACJA-SERWERA.md | lokalizacja serwera (dowód) |
 | [accessibility.md](accessibility.md) | dostępność usługi dla osób z niepełnosprawnościami (projekt do akceptacji) |
 | [isolation-accounts.md](isolation-accounts.md) | rozdzielenie danych kont |
@@ -95,7 +95,7 @@ Najważniejsze zależności po stronie Nexusa:
 | Kredyty konta i księga ich zmian w Home; naliczenia z Nexusa | `backend/nexus/home/settlement.py` (`ObciazenieHome`), `backend/nexus/payments/credits.py`, `GET /api/platnosci/kredyty` |
 | Usunięcie konta w Home jest nieodwracalne, a Nexus kasuje natychmiast po zdarzeniu Home dane konta, także jego wpisy dziennika audytowego; dobowe uzgodnienie zostaje zabezpieczeniem | `backend/nexus/api/modules/accounts_internal.py`, `backend/nexus/deletion_accounts.py` (`usun_dane_konta`, `uzgodnij_konta_z_home`) |
 | Po 30 dniach braku opłaty Nexus usuwa dane funkcji płatnych ponad plan bezpłatny (rozmowy asystenta, zadania, baza wiedzy, pliki ponad przydział); konto zostaje | `backend/nexus/api/modules/accounts_internal.py`, `backend/nexus/deletion_accounts.py` (`usun_dane_ponad_plan`) |
-| Klucze pamięci lokalnej i wpis pamięci sesji `dn-ladowanie` | `frontend/src/theme.ts`, `frontend/src/voice/VoiceMode.tsx`, `frontend/src/modules/research/index.tsx`, `frontend/public/loading/loading.js` |
+| Klucze pamięci lokalnej i wpis pamięci sesji `dn-ladowanie` | `frontend/src/theme.ts`, `frontend/src/voice/voice-mode.tsx`, `frontend/src/modules/research/index.tsx`, `frontend/public/loading/loading.js` |
 | Zasobnik `nexus-share` z plikami przekazanymi przez „Udostępnij” | `frontend/public/share-target.js`, `frontend/src/share.ts` |
 | Brak analityki i ciasteczek podmiotów trzecich | brak skryptów zewnętrznych w `frontend/index.html` |
 | Co trafia do silnika (Claude) | `backend/nexus/agent/runner.py`, `backend/nexus/agent/prompt.py`, `backend/nexus/config.py` |
@@ -105,7 +105,7 @@ Najważniejsze zależności po stronie Nexusa:
 | Poczta, kalendarz i chmura osobista jako kategorie danych | `backend/nexus/mail.py`, `backend/nexus/calendar.py`, `backend/nexus/cloud_service.py` |
 | Strony użytkownika pod `/s/<adres>` mogą wczytywać skrypty zewnętrzne | `backend/nexus/api/modules/pages.py` (`SITE_CSP`) |
 | Plany, cennik, Stripe, faktury | Nexus Home; w Nexusie [płatności](../payments/README.md) |
-| Działania poza Nexusem dopiero po zatwierdzeniu | `backend/nexus/models/office.py` (`PendingAction`), `desktop/src/agent/powershellPolicy.js` |
+| Działania poza Nexusem dopiero po zatwierdzeniu | `backend/nexus/models/office.py` (`PendingAction`), `desktop/src/agent/powershell-policy.js` |
 
 ## 3. Dokumenty prawne
 
@@ -121,7 +121,7 @@ która dotyka ich treści, wymaga zmiany tam; Nexus nie ma własnej kopii tych t
 | Nowy klucz w `localStorage`, `sessionStorage` albo nowy zasobnik `Cache Storage` | mapa danych; informacja o cookie w Nexus Home |
 | Zmiana cennika kredytów | [KREDYTY.md](../payments/credits.md), rejestr; regulamin i polityka w Nexus Home |
 | Nowa tabela z `owner_id` albo zmiana zakresu rozdzielenia kont | [isolation-accounts.md](isolation-accounts.md), rejestr |
-| Nowy dostawca zewnętrzny (analityka, wysyłka, magazyn) | rejestr czynności, [DPA.md](DPA.md); polityka w Nexus Home |
+| Nowy dostawca zewnętrzny (analityka, wysyłka, magazyn) | rejestr czynności, [DPA.md](dpa.md); polityka w Nexus Home |
 | Zmiana zakresu danych przekazywanych do Claude | rejestr czynności; polityka w Nexus Home |
 | Dodanie albo usunięcie klucza Google Cloud dla mowy (`voice_google_key_file`) | rejestr czynności, mapa danych |
 | Zmiana `NEXUS_CHMURA_URL` na adres poza serwerem Danaco | rejestr czynności, mapa danych |
@@ -135,7 +135,7 @@ które wymagają decyzji właściciela i opinii radcy prawnego, zanim Home je op
 | Sprawa | Dlaczego |
 |---|---|
 | Brzmienie zgody na wizerunek w polityce Home | podstawa rozstrzygnięta: wyraźna zgoda przy pierwszym użyciu, art. 9 ust. 2 lit. a RODO, z rejestrem zgód i wycofaniem w Ustawieniach (rejestr czynności, „Wizerunek”); do rozstrzygnięcia zostaje tylko opis w polityce Home i opinia radcy o treści okna zgody (`wizerunek.py`) |
-| Umowy powierzenia przetwarzania | art. 28 RODO: standardowe umowy Google, Stripe i OVH, które użytkownik przyjmuje polem wyboru przy zakładaniu konta w Nexus Home (decyzja właściciela z 12.10.2026); pole i zapis akceptacji prowadzi Home, do wdrożenia; umowa silnika (Anthropic) — silnik bez zmian, rodzaj umowy do oceny radcy; model i stan opisuje [DPA.md](DPA.md) |
+| Umowy powierzenia przetwarzania | art. 28 RODO: standardowe umowy Google, Stripe i OVH, które użytkownik przyjmuje polem wyboru przy zakładaniu konta w Nexus Home (decyzja właściciela z 12.10.2026); pole i zapis akceptacji prowadzi Home, do wdrożenia; umowa silnika (Anthropic) — silnik bez zmian, rodzaj umowy do oceny radcy; model i stan opisuje [DPA.md](dpa.md) |
 | Inspektor ochrony danych | nie wyznaczono; stan bez zmiany (rozstrzygnięcie właściciela z 12.10.2026); polityka Home nie twierdzi ani że jest, ani że go nie ma |
 | Rodzaj konta Anthropic, na które zalogowany jest Claude Code CLI | od tego zależy, czy przekazane treści mogą posłużyć do rozwoju modeli |
 | Rozmowa głosowa przez Google Cloud | dziś rozstrzyga o tym obecność klucza Google serwera, a nie osobne ustawienie produktu (rejestr czynności, „rozmowa głosowa”) |

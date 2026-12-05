@@ -103,7 +103,7 @@ ograniczony jest ścieżką.
 | Klucz | Plik | Rodzaj | Zawartość |
 |---|---|---|---|
 | `nexus-theme` | `frontend/src/theme.ts` | `localStorage` | wybrany motyw |
-| `nexus-voice` | `frontend/src/voice/VoiceMode.tsx` | `localStorage` | wybrany głos czytania |
+| `nexus-voice` | `frontend/src/voice/voice-mode.tsx` | `localStorage` | wybrany głos czytania |
 | `nexus.research.preferencje` | `frontend/src/modules/research/index.tsx` | `localStorage` | rodzaj i głębokość badania |
 | `dn-ladowanie` | `frontend/public/loading/loading.js:7`, zapis `:32-33` | `sessionStorage` | wartość `"1"` — ekran ładowania pokazał się już w tej sesji |
 | `nexus-share` | `frontend/public/share-target.js:5`, zapis `:14-31`, odczyt i kasowanie `frontend/src/share.ts:14-28` | `Cache Storage` | pliki i tekst przekazane do Nexusa przez Web Share Target, do czasu odebrania przez aplikację |
@@ -118,7 +118,7 @@ w `.gitignore:41`, bo skrypt pochodzi z pakietu marki i kopiuje go `frontend/scr
 Bez tego przełącznika wyszukiwanie pomija `dn-ladowanie` i daje obraz niepełny.
 
 Zapis `dn-ladowanie` wykonuje się przy każdym wejściu na stronę, bo skrypt jest wpięty
-w `frontend/index.html:93` (`<script src="/ladowanie/ladowanie.js" data-raz="sesja">`).
+w `frontend/index.html:93` (`<script src="/loading/loading.js" data-raz="sesja">`).
 Każdy odczyt i zapis jest w bloku `try`, więc blokada pamięci przeglądarki nie psuje aplikacji.
 
 ## 4. Dane poza bazą relacyjną
@@ -160,7 +160,7 @@ opisuje je jako magazyn własny. Kierunkiem zewnętrznym stają się dopiero wte
 `NEXUS_CHMURA_URL` wskaże obcy serwer — wtedy trzeba je dopisać tutaj i do rejestru czynności.
 
 Klient nie wczytuje żadnego skryptu ani kroju z serwera zewnętrznego — kroje i tła są
-serwowane z katalogu aplikacji, co opisuje `marka/design-system/DEPLOYMENT.md`, sekcja „Kroje”. Nie dotyczy
+serwowane z katalogu aplikacji, co opisuje `marka/design-system/deployment.md`, sekcja „Kroje”. Nie dotyczy
 to stron publikowanych modułem Twórca stron pod `/s/<adres>`: `SITE_CSP`
 (`backend/nexus/api/modules/pages.py:35-44`) dopuszcza w nich skrypty z unpkg.com,
 cdn.jsdelivr.net, cdnjs.cloudflare.com, esm.sh i cdn.tailwindcss.com oraz `connect-src https:`.

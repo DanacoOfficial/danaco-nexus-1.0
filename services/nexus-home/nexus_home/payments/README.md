@@ -9,7 +9,7 @@ Plany, subskrypcje, faktury, kupony, kredyty i obsługa zdarzeń Stripe (bez bib
 
 ## Kto korzysta
 
-`api/platnosci.py` (trasy), `nexus_accounts/api/account.py` (plan konta w profilu), `aplikacje.py` (rozliczenie dla aplikacji), `behavior_data.py` i `plans_manual.py`, polecenia `nexus-home-cli platnosci` i `marza`, testy `test_platnosci*.py`, `test_kredyty.py`, `test_margin.py`.
+`api/payments.py` (trasy), `nexus_accounts/api/account.py` (plan konta w profilu), `aplikacje.py` (rozliczenie dla aplikacji), `behavior_data.py` i `plans_manual.py`, polecenia `nexus-home-cli platnosci` i `marza`, testy `test_platnosci*.py`, `test_kredyty.py`, `test_margin.py`.
 
 ## Wykaz
 

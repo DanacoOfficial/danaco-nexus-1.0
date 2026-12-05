@@ -1,11 +1,11 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import request from 'supertest';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, onTestFinished } from 'vitest';
 import { createHarness, type Harness } from '../test-support/harness.js';
 import { compareVersions } from './desktop-releases.service.js';
 
@@ -27,6 +27,7 @@ afterEach(async () => {
 
 async function serve(content?: unknown): Promise<ReturnType<typeof request>> {
   const directory = mkdtempSync(join(tmpdir(), 'releases-'));
+  onTestFinished(() => rmSync(directory, { recursive: true, force: true }));
   mkdirSync(directory, { recursive: true });
   if (content !== undefined) writeFileSync(join(directory, 'latest.json'), JSON.stringify(content));
   h = await createHarness({ DESKTOP_RELEASES_DIR: directory });

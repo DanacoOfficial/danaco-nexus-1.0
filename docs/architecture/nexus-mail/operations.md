@@ -52,7 +52,7 @@
 ## 1. Zasady użycia
 
 Dokument opisuje codzienną obsługę instalacji Compose (`infrastruktura/compose`). Na serwerze produkcyjnym stos etapu uruchamia jednostka
-`danaco-nexus-mail@<etap>` ([stos etapu](../../../tools/nexus-mail-stack/deploy/stos/README.md)), a serwer poczty to usługa hosta `danaco-poczta`. Polecenia wydaje się
+`danaco-nexus-mail@<etap>` ([stos etapu](../../../tools/nexus-mail-stack/README.md)), a serwer poczty to usługa hosta `danaco-poczta`. Polecenia wydaje się
 z katalogu `infrastruktura`; `dc` oznacza `docker compose -f compose/compose.yaml`.
 
 ---

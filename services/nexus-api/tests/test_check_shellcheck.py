@@ -1,12 +1,11 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
-"""Kontrola wydań (haki ``tools/nexus/release-checks/aplikacja.sh``): shellcheck obejmuje wszystkie skrypty
-powłoki.
-"""
+"""Kontrola lokalna (``tools/run-tests.sh``, krok lint): shellcheck obejmuje wszystkie skrypty powłoki."""
 
 from __future__ import annotations
 
+import fnmatch
 import re
 import subprocess
 
@@ -14,33 +13,25 @@ import pytest
 from product_root import product_root
 
 KORZEN = product_root()
-HAKI = KORZEN / "tools" / "nexus" / "release-checks" / "aplikacja.sh"
+SKRYPT = KORZEN / "tools" / "run-tests.sh"
 #: Pliki powłoki spoza zakresu: wrapper generowany przez Gradle.
-#: Katalogi produktu Nexus w repozytorium (dawny katalog nexus/).
-KATALOGI_PRODUKTU = (
-    "services/nexus-api",
-    "apps/nexus-web",
-    "apps/nexus-desktop",
-    "apps/nexus-extension",
-    "apps/nexus-android",
-    "deploy/nexus",
-    "tools/nexus",
-)
 POZA_ZAKRESEM = {"apps/nexus-android/android/gradlew"}
 
 
-def _krok_shellcheck() -> str:
-    tekst = HAKI.read_text(encoding="utf-8")
-    poczatek = tekst.index('powiedz "--- shellcheck ---"')
-    return tekst[poczatek : tekst.index('powiedz "--- ', poczatek + 1)]
+def _krok_lint() -> str:
+    tekst = SKRYPT.read_text(encoding="utf-8")
+    poczatek = tekst.index("lint() {")
+    return tekst[poczatek : tekst.index("\n}\n", poczatek)]
 
 
 def test_shellcheck_w_kontroli_obejmuje_wszystkie_skrypty_powloki() -> None:
-    krok = _krok_shellcheck()
-    assert "git ls-files -z '*.sh'" in krok
+    krok = _krok_lint()
+    assert "shellcheck" in krok
+    wzorce = re.findall(r"'([^']+)'", krok.split("git ls-files", 1)[1])
+    assert "*.sh" in wzorce
     try:
         sledzone = subprocess.run(
-            ["git", "-C", str(KORZEN), "ls-files", "--", *KATALOGI_PRODUKTU],
+            ["git", "-C", str(KORZEN), "ls-files"],
             capture_output=True,
             text=True,
             check=True,
@@ -55,4 +46,4 @@ def test_shellcheck_w_kontroli_obejmuje_wszystkie_skrypty_powloki() -> None:
         with plik.open("rb") as uchwyt:
             if re.match(rb"#!.*\b(bash|sh)\b", uchwyt.readline()):
                 bez_rozszerzenia.append(nazwa)
-    assert [nazwa for nazwa in bez_rozszerzenia if nazwa not in krok] == []
+    assert [nazwa for nazwa in bez_rozszerzenia if not any(fnmatch.fnmatch(nazwa, w) for w in wzorce)] == []

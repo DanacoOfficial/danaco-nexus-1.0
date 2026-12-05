@@ -3,9 +3,9 @@
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
 # Kontrole i testy repozytorium. Każdy składnik ma własne polecenia (README składnika); ten skrypt uruchamia je zbiorczo.
-#   tools/run-tests.sh fast    analiza statyczna, kontrola sekretów i standardu projektu (minuty)
+#   tools/run-tests.sh fast    analiza statyczna, sekrety, standard projektu i wartości środowiska (minuty)
 #   tools/run-tests.sh full    fast oraz testy jednostkowe usług i aplikacji (kilkanaście minut)
-#   tools/run-tests.sh <składnik>...  tylko wskazane kroki (nazwy: lint, secrets, standard, contracts, api,
+#   tools/run-tests.sh <składnik>...  tylko wskazane kroki (nazwy: lint, secrets, standard, environment, contracts, api,
 #                              home, web, extension, desktop, mail, one)
 # Wymagania: uv, node >= 24, pnpm 12 (corepack), shellcheck, gitleaks. Brakujące narzędzie kończy krok błędem.
 set -uo pipefail
@@ -31,10 +31,11 @@ in_dir() {
 
 lint() {
   ruff check --no-cache . &&
-    git ls-files '*.sh' '.githooks/*' 'deploy/steps/*' | xargs shellcheck -x -S warning
+    git ls-files '*.sh' '.githooks/*' 'deploy/steps/*' 'apps/*/e2e/bin/*' 'apps/nexus-one-browser/build/linux/*' 'design/mockups/shared/bin/*' | xargs shellcheck -x -S warning
 }
 secrets() { bash tools/secret-scan.sh --tree; }
-standard() { bash tests/standard/test-standard.sh; }
+standard() { bash tests/standard/test-standard.sh && python3 -I tools/standard/check-project-standard.py --root "$KORZEN" --full; }
+environment() { python3 -I -m unittest discover -s tests/environment -p 'test_*.py'; }
 contracts() { in_dir tests/contract/accounts python3 -m pytest -q -p no:cacheprovider; }
 api() {
   in_dir services/nexus-api uv sync --frozen --extra test >/dev/null &&
@@ -77,7 +78,7 @@ for cel in "${wybor[@]}"; do
       krok mail mail
       krok one one
       ;;
-    lint | secrets | standard | contracts | api | home | web | extension | desktop | mail | one) krok "$cel" "$cel" ;;
+    lint | secrets | standard | environment | contracts | api | home | web | extension | desktop | mail | one) krok "$cel" "$cel" ;;
     *)
       echo "run-tests: nieznany cel: $cel" >&2
       exit 2

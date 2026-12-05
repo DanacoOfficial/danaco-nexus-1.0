@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
-// Typy wspólne biblioteki (ui-kit/COMPONENT_LIBRARY.md, sekcja „Typy wspólne API”) i pomocniki klas.
+// Typy wspólne biblioteki (ui-kit/component-library.md, sekcja „Typy wspólne API”) i pomocniki klas.
 
 import type { ReactNode } from "react";
 

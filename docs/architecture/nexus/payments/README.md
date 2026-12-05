@@ -7,7 +7,7 @@
 |---|---|
 | **Przeniesienie** | Plany, subskrypcje Stripe, faktury, kupony, grupy i księga kredytów prowadzi Nexus Home: kod `nexus-home/backend/nexus_home/payments/`, opis `nexus-home/dokumentacja/payments/README.md`. Treść wiążąca cennika (nazwy, zakresy, przydziały kredytów, limity) jest w `KATALOG` w `plans.py` Home. |
 | **Zakres tego dokumentu** | To, co zostało w Nexusie: cennik pracy i obciążenie (`backend/nexus/payments/credits.py`), pułapy przebiegu (`pulapy.py`), egzekwowanie limitów podanych przez Home (`uprawnienia.py`), limit opublikowanych stron (`publishing.py`) oraz trasy `backend/nexus/api/modules/payments.py`. |
-| **Kredyty** | [`KREDYTY.md`](KREDYTY.md) — przelicznik pracy na kredyty i zasady naliczania. |
+| **Kredyty** | [`KREDYTY.md`](credits.md) — przelicznik pracy na kredyty i zasady naliczania. |
 | **Testy** | `backend/tests/test_credits.py`, `backend/tests/test_pricing_credits.py` |
 | **Data** | 2026-10-11 |
 
@@ -51,7 +51,7 @@ Nexus nie rozmawia ze Stripe i nie ma tabel płatności.
 ## 3. Limity planu: kredyty i reszta katalogu
 
 Najważniejszym limitem jest przydział kredytów — rozstrzyga, ile pracy konto wykona między odnowieniami
-([`KREDYTY.md`](KREDYTY.md)).
+([`KREDYTY.md`](credits.md)).
 
 | Gdzie | Co się dzieje |
 |---|---|

@@ -34,7 +34,7 @@ Wybrany wariant: usunięcie formularza; Account Center pokazuje i porządkuje is
    `GET /v1/me/captcha`, reguła CSP dla Cloudflare), ciasteczko urządzenia i dzienne limity zakładania skrzynek (`device.ts`, `CREATE_LIMITS`), limity prób sprawdzania adresu.
    Polityka CSP strony wraca do ścisłej bez zewnętrznych źródeł.
 2. Osoba bez skrzynki widzi `NoMailbox`: wyjaśnienie, że skrzynka powstaje razem z kontem w Nexus Home, odnośnik „Załóż konto Nexus” do strony rejestracji Home
-   (`<host konta Home>/zaloz-konto`, `homeRegistrationUrl` z `HOME_ACCOUNT_URL`) i przycisk „Odśwież” na wypadek skrzynki dopiero przygotowywanej po rejestracji. Ekran nieudanego
+   (`<host konta Home>/create-account`, `homeRegistrationUrl` z `HOME_ACCOUNT_URL`) i przycisk „Odśwież” na wypadek skrzynki dopiero przygotowywanej po rejestracji. Ekran nieudanego
    logowania zawiera ten sam odnośnik dla osoby, która nie ma konta.
 3. Osoba ze skrzynką widzi: skrzynkę z adresem, zajętym miejscem i odnośnikiem „Przejdź do poczty”, aliasy, grupy, domeny własne z kreatorem DNS i odnośnik do ustawień konta Home.
 4. Zostają limity prób dodawania i weryfikowania domen (ochrona platformy przed nadużyciem wyszukiwań DNS; nie są limitem korzystania z poczty, poczta bez limitów).

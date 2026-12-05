@@ -20,9 +20,9 @@
 | **Odbiorcy** | programista Nexus Home, administrator Nexus Home, zespół aplikacji platformy |
 | **Przeznaczenie** | Opisuje katalog planów, ścieżkę zakupu, zdarzenia Stripe, koniec planu i konfigurację sprzedaży, żeby zmieniać płatności bez naruszenia rozliczeń. |
 | **Zakres** | model danych, trasy, ścieżka zakupu, zdarzenia Stripe, brak opłaty i usunięcie konta, zmienne środowiskowe, konfiguracja Stripe, plan w aplikacjach, przeniesienie z bazy Nexusa, bezpieczeństwo |
-| **Poza zakresem** | księga kredytów ([Kredyty](KREDYTY.md)), wiadomości ([Poczta systemowa](../mail-system.md)), konta ([Konta i sesje](../accounts-and-sessions.md)) |
+| **Poza zakresem** | księga kredytów ([Kredyty](credits.md)), wiadomości ([Poczta systemowa](../mail-system.md)), konta ([Konta i sesje](../accounts-and-sessions.md)) |
 | **Dokument nadrzędny** | [Plany i płatności — katalog](README.md) |
-| **Dokumenty powiązane** | [Kredyty](KREDYTY.md) · [Integracja aplikacji](../integration-app.md) · [Poczta systemowa](../mail-system.md) · [Runbook](../runbook.md) |
+| **Dokumenty powiązane** | [Kredyty](credits.md) · [Integracja aplikacji](../integration-app.md) · [Poczta systemowa](../mail-system.md) · [Runbook](../runbook.md) |
 | **Źródła normatywne** | `backend/nexus_home/payments/` (w tym `plans.py` — `KATALOG` jest jedynym źródłem nazw, kwot, krotności pracy asystenta, przydziałów kredytów i limitów), `backend/nexus_home/models/payments.py`, `backend/nexus_home/api/payments.py`, `backend/nexus_accounts/oidc/roszczenia.py`, `deploy/stripe-zaloz-produkty.py`, [ADR-0007](../adr/0007-events-stripe-only-after-uuid-and-client.md), [ADR-0012](../adr/0012-immediate-deletion-accounts.md), [ADR-0013](../adr/0013-missing-fees-30-days-behavior-data.md), [ADR-0015](../adr/0015-accounts-starter-and-plan-pro-guest.md) |
 | **Zasada nadrzędna** | Stan wdrożenia po stronie Stripe (klucze i ceny, adres i zdarzenia webhooka, zakup próbny) potwierdza właściciel w panelu Stripe; dokument nie deklaruje go jako faktu. |
 
@@ -132,7 +132,7 @@ Cennik jest jeden: katalog `KATALOG` z `plans.py`; publiczny cennik i ekran plan
 nazwy, zakresy i kwoty. Kwoty w katalogu i w cenniku są netto (małym drukiem „+ VAT”); brutto liczy się ze
 stawki VAT z konfiguracji (`NEXUS_HOME_PLATNOSCI_STAWKA_VAT`, domyślnie 23 %), a rok to 11 × cena
 miesięczna. Stripe Tax jest wyłączony ([ADR-0016](../adr/0016-prices-net-and-amount-gross-to-stripe.md)):
-kasa nie zależy od rejestracji VAT w Stripe, a do Stripe idzie kwota brutto. Ekran planów konta to `/konto/plany` (`konfiguracja.EKRAN_PLANOW`): tam wraca kasa Stripe
+kasa nie zależy od rejestracji VAT w Stripe, a do Stripe idzie kwota brutto. Ekran planów konta to `/account/plans` (`konfiguracja.EKRAN_PLANOW`): tam wraca kasa Stripe
 (`?zakup=udany&sesja=…`, `?zakup=anulowany`) i portal rozliczeniowy (`?powrot=rozliczenia`); ten sam
 ekran przyjmuje `?plan=…&okres=…` z rejestracji i podświetla wybrany plan.
 

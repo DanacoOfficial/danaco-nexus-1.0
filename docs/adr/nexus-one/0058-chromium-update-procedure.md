@@ -23,7 +23,7 @@
 | **Zakres** | terminy dotrzymania wersji, polecenia narzędzia, harmonogram kontroli, kolejność przejścia, wynik pierwszego uruchomienia |
 | **Poza zakresem** | przypięta wersja 157 — [Raport konfliktów Chromium 157.0.8103.78](../../architecture/nexus-one/releases/chromium-157.0.8103.78-conflicts.md); model nakładki — [Model nakładki na Chromium](0001-chromium-overlay-model.md) |
 | **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
-| **Dokumenty powiązane** | [Model nakładki na Chromium](0001-chromium-overlay-model.md) · [Przejście na Chromium 156](0073-chromium-156.md) · [Raport konfliktów Chromium 157.0.8103.78](../../architecture/nexus-one/releases/chromium-157.0.8103.78-conflicts.md) · [Stos etapu i wydania](../../../tools/nexus-one-stack/deploy/stos/README.md) |
+| **Dokumenty powiązane** | [Model nakładki na Chromium](0001-chromium-overlay-model.md) · [Przejście na Chromium 156](0073-chromium-156.md) · [Raport konfliktów Chromium 157.0.8103.78](../../architecture/nexus-one/releases/chromium-157.0.8103.78-conflicts.md) · [Stos etapu i wydania](../../../tools/nexus-one-stack/README.md) |
 | **Źródła normatywne** | `przegladarka/scripts/update-chromium.py` · `przegladarka/CHROMIUM_VERSION` · `przegladarka/CHROMIUM_REVISION` · `przegladarka/patches/areas.txt` · `docs/wydania/` |
 | **Zasada nadrzędna** | Od wydania stabilnego Chromium do wydania Nexus mija najwyżej 7 dni, a poprawki bezpieczeństwa dociera się w ciągu 48 godzin. |
 

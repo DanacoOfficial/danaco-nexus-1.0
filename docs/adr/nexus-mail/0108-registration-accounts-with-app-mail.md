@@ -16,7 +16,7 @@ użytkownika i skrzynką (decyzja o koncie w Nexus Home). Dotąd osoba bez skrzy
 ## Decyzja
 
 1. Wejście „Utwórz konto Nexus” jest na ekranie startowym webmaila (strona dla niezalogowanych), desktopu i telefonu. Prowadzi
-   do rejestracji w Nexus Home (`/zaloz-konto`), a nie do własnego formularza aplikacji.
+   do rejestracji w Nexus Home (`/create-account`), a nie do własnego formularza aplikacji.
 2. Powrót do aplikacji: adres rejestracji niesie `next` z żądaniem logowania aplikacji (`/oauth/authorize?…`, ścieżka
    serwisu Home, więc przyjmuje ją `bezpieczny_adres`). Po rejestracji Home ma już sesję konta i kontynuuje to żądanie, więc
    aplikacja loguje się na nowe konto bez drugiego logowania. Adres składa `registrationUrl` (`domain`); za długie żądanie (ponad

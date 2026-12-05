@@ -18,8 +18,8 @@ Szablony wiadomości (`{{ zasoby }}/…`), test `test_obrazy_wiadomosci_leza_w_s
 | `README.md` | ten opis | zespół (git) | tak |
 | `typefaces/` | kroje pisma wiadomości (Figtree, Inter) z licencją OFL | kopia z marki | tak |
 | `monogram.png` | monogram w stopce wiadomości | kopia z marki | tak |
-| `sygnet.png` | sygnet w nagłówku wiadomości | kopia z marki | tak |
-| `witaj-jasny.png` | obraz powitalny wiadomości o potwierdzeniu adresu | kopia z marki | tak |
+| `signet.png` | sygnet w nagłówku wiadomości | kopia z marki | tak |
+| `welcome-light.png` | obraz powitalny wiadomości o potwierdzeniu adresu | kopia z marki | tak |
 
 ## Sprzątanie
 

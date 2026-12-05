@@ -80,6 +80,9 @@ ignore = ["B008", "UP042"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# Katalogi tmp_path znikają po teście i po sesji: przebieg nie zostawia śladów w katalogu tymczasowym.
+tmp_path_retention_policy = "none"
+tmp_path_retention_count = 0
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 markers = [

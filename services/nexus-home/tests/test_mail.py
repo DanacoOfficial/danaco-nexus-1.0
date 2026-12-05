@@ -525,7 +525,7 @@ def test_szablony_jasne_z_odsylaczami_witryny(kod: str, settings: Settings) -> N
         "tresc": "Dzień dobry,\nmam pytanie o plan.",
         "zdarzenie": "włączono weryfikację dwuetapową",
         **zmiana_dokumentow.zmienne(
-            zmiana_dokumentow.Zapowiedz(dt.date(2026, 11, 1), {"terms": "1.4"}, ["Nowy rozdział."]),
+            zmiana_dokumentow.Zapowiedz(dt.date(2026, 11, 1), {"regulamin": "1.4"}, ["Nowy rozdział."]),
             settings,
         ),
     }
@@ -556,19 +556,19 @@ def test_informacja_o_zmianie_dokumentow_bez_wyprzedzenia_raz_na_konto(settings:
     """Nowa wersja obowiązuje od publikacji: dzień obowiązywania może być dzisiejszy albo wcześniejszy."""
     dzis = dt.date(2026, 10, 12)
     z_przyszlosci = zmiana_dokumentow.Zapowiedz(
-        dt.date(2026, 10, 13), {"terms": "1.4"}, ["Nowy rozdział."]
+        dt.date(2026, 10, 13), {"regulamin": "1.4"}, ["Nowy rozdział."]
     )
     with pytest.raises(zmiana_dokumentow.BladZapowiedzi, match="nie może być późniejsza niż 2026-10-12"):
         zmiana_dokumentow.sprawdz(z_przyszlosci, dzis)
     zmiana_dokumentow.sprawdz(
-        zmiana_dokumentow.Zapowiedz(dzis, {"terms": "1.4"}, ["Nowy rozdział."]), dzis
+        zmiana_dokumentow.Zapowiedz(dzis, {"regulamin": "1.4"}, ["Nowy rozdział."]), dzis
     )
     with pytest.raises(zmiana_dokumentow.BladZapowiedzi, match="Nieznane dokumenty"):
         zmiana_dokumentow.sprawdz(
             zmiana_dokumentow.Zapowiedz(dt.date(2026, 10, 12), {"cennik": "2"}, ["X"]), dzis
         )
     zapowiedz = zmiana_dokumentow.Zapowiedz(
-        dt.date(2026, 10, 12), {"privacy": "1.4", "terms": "1.4"}, ["Nowy rozdział.", " "]
+        dt.date(2026, 10, 12), {"prywatnosc": "1.4", "regulamin": "1.4"}, ["Nowy rozdział.", " "]
     )
     zmiana_dokumentow.sprawdz(zapowiedz, dzis)
 

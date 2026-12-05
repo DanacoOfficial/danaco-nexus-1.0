@@ -6,7 +6,7 @@
 // a wybór wstawia tekst polecenia do wiersza poleceń (bez Enter).
 //
 // Dymek jest rysowany poza przewijaną listą (portal, położenie z getBoundingClientRect):
-// dymek z ui/Tooltip leży w pozycji bezwzględnej wewnątrz elementu, więc przewijana lista
+// dymek z ui/tooltip leży w pozycji bezwzględnej wewnątrz elementu, więc przewijana lista
 // obcinałaby go przy krawędzi. Wygląd jest ten sam (klasa ui-dymek, te same tokeny).
 
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";

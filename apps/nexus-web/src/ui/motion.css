@@ -4,7 +4,7 @@
 /* Danaco Nexus — ruch i stany biblioteki frontend/src/ui.
    Wartości wyłącznie z tokenów (design-tokens/dist/tokens.css → src/tokens.css).
    Podłączenie: @import "./ui/motion.css"; w frontend/src/styles.css.
-   Czasy, krzywe i choreografia: motion/MOTION_GUIDELINES.md. */
+   Czasy, krzywe i choreografia: motion/motion-guidelines.md. */
 
 /* ── Stany kontrolek ─────────────────────────────────────────────── */
 

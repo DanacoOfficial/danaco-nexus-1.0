@@ -4,7 +4,7 @@
 //
 // Domyślnie: <repozytorium>/.tmp/rozszerzenie/out/ (nexus-rozszerzenie/ i nexus-rozszerzenie.zip).
 // Wersja pochodzi z manifest.json, a w kontroli wydań z NEXUS_WERSJA i NEXUS_WERSJA_OPIS
-// (tools/nexus/release-checks/klienci.sh); ikony z pakietu marki (logo/pwa).
+// (tools/nexus/release-checks/clients.sh); ikony z pakietu marki (logo/pwa).
 
 import { build } from "esbuild";
 import { copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -19,7 +19,7 @@ const NAZWA = "nexus-rozszerzenie";
 const CEL = join(WYJSCIE, NAZWA);
 
 const manifest = JSON.parse(readFileSync(join(KATALOG, "manifest.json"), "utf8"));
-// Wersja z wydania (tools/nexus/release-checks/klienci.sh) trafia wyłącznie do kopii w katalogu wyjściowym —
+// Wersja z wydania (tools/nexus/release-checks/clients.sh) trafia wyłącznie do kopii w katalogu wyjściowym —
 // źródłowy manifest.json zostaje bez zmian, więc budowa nie brudzi drzewa roboczego.
 if (process.env.NEXUS_WERSJA) manifest.version = process.env.NEXUS_WERSJA;
 if (process.env.NEXUS_WERSJA_OPIS) manifest.version_name = process.env.NEXUS_WERSJA_OPIS;

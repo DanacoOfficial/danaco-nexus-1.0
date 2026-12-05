@@ -297,7 +297,7 @@ def test_podglad_katalogu_bez_kreski_przekierowuje(client: TestClient, settings:
     (katalog / "sub/index.html").write_text("<p>sub</p>", encoding="utf-8")
     odp = client.get(f"/api/kod/projekty/{PROJEKT}/podglad/sub", follow_redirects=False)
     assert odp.status_code == 308
-    assert odp.headers["location"].endswith("/preview/sub/")
+    assert odp.headers["location"].endswith("/podglad/sub/")
 
 
 def test_podglad_cudzy_projekt_i_sciezki_poza_projektem(client: TestClient, settings: Settings) -> None:  # noqa: F811
@@ -327,7 +327,7 @@ def test_podglad_z_podpisanym_adresem_bez_ciasteczka(client: TestClient, setting
     assert strona.status_code == 200 and strona.headers["content-security-policy"] == SITE_CSP
     assert bez_sesji.get(adres + "a.js").status_code == 200
     assert bez_sesji.get(adres + ".git/config").status_code == 404
-    zly = adres.replace("/preview/", "/preview/x", 1)
+    zly = adres.replace("/podglad/", "/podglad/x", 1)
     assert bez_sesji.get(zly + "index.html").status_code == 403
     # podpis dotyczy jednego projektu
     inny = adres.replace(f"/{PROJEKT}/", "/inny/")

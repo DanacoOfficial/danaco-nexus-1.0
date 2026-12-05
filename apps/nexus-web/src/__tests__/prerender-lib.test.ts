@@ -145,7 +145,7 @@ describe("zlozDokument", () => {
   });
 
   it("odmawia powłoki, w której #root nie jest pusty", () => {
-    expect(() => zlozDokument(POWLOKA.replace('<div id="root"></div>', '<div id="root">x</div>'), dane)).toThrow(/root/);
+    expect(() => zlozDokument(POWLOKA.replace('<div id="root"></div>', '<div id="root">x</div>'), dane)).toThrow("root");
   });
 });
 

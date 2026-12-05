@@ -115,8 +115,8 @@ describe("wstawianie tekstu", () => {
 
 describe("śledzenie ostatniego pola", () => {
   it("pamięta ostatnie pole po utracie fokusu i wstawia do niego", () => {
-    document.body.innerHTML = `<textarea id="a"></textarea><button id="b">x</button><danaco-nexus id="p"></danaco-nexus>`;
-    const sledzenie = new SledzeniePol(document, (el) => el.tagName.toLowerCase() === "danaco-nexus");
+    document.body.innerHTML = `<textarea id="a"></textarea><button id="b">x</button><nexus-panel id="p"></nexus-panel>`;
+    const sledzenie = new SledzeniePol(document, (el) => el.tagName.toLowerCase() === "nexus-panel");
     const zmiany: Array<HTMLElement | null> = [];
     sledzenie.naZmiane((pole) => zmiany.push(pole));
     sledzenie.podlacz();

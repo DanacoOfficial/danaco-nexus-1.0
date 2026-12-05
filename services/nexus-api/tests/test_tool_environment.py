@@ -262,7 +262,7 @@ def test_katalog_projektu_do_serwera_mcp_tylko_od_runnera(
 
 
 def test_instrukcja_trybu_kod_mowi_o_windows() -> None:
-    tryb = (Path(runner.__file__).with_name("tryby") / "code.md").read_text(encoding="utf-8")
+    tryb = (Path(runner.__file__).with_name("modes") / "code.md").read_text(encoding="utf-8")
     assert "Nigdy nie twierdź, że brak" in tryb and "srodowisko" in tryb
     for haslo in ("WinUI", "MAUI", "Flutter", "Electron", "Tauri", "Go i Rust"):
         assert haslo in tryb

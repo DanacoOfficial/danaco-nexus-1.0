@@ -2,10 +2,10 @@
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, onTestFinished } from 'vitest';
 
 const dist = new URL('../dist/', import.meta.url);
 const read = (path: string) => readFileSync(new URL(path, dist), 'utf8');
@@ -75,6 +75,7 @@ describe('CSS output', () => {
 describe('Chromium header', () => {
   it('compiles as C++20 against SkColor', () => {
     const work = mkdtempSync(join(tmpdir(), 'nx-tokens-'));
+    onTestFinished(() => rmSync(work, { recursive: true, force: true }));
     const skia = join(work, 'third_party/skia/include/core');
     mkdirSync(skia, { recursive: true });
     writeFileSync(

@@ -6,8 +6,30 @@
 from __future__ import annotations
 
 import os
+import shutil
+import tempfile
+from collections.abc import Iterator
+from pathlib import Path
+
+import pytest
 
 # Wiadomości „plan wznowiony” i „nowe logowanie” wychodzą domyślnie. Testy, które nie dotyczą tych
 # wiadomości, liczą wiadomości w kolejce i nie zapisują odcisków urządzeń, więc zaczynają od wyłączonego
 # przełącznika; test poczty włącza go jawnie (``poczta_wiadomosci_dodatkowe=True``).
 os.environ.setdefault("NEXUS_HOME_POCZTA_WIADOMOSCI_DODATKOWE", "false")
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _katalog_tymczasowy_sesji() -> Iterator[None]:
+    """Katalogi z ``tempfile`` (także z kodu produktu) trafiają do krótkiego katalogu usuwanego po sesji.
+
+    Krótka ścieżka jest potrzebna gniazdom uniksowym (limit 107 bajtów); zmienna TMPDIR zostaje bez zmian.
+    """
+    baza = Path(tempfile.mkdtemp(prefix="nx-", dir="/tmp"))
+    poprzedni = tempfile.tempdir
+    tempfile.tempdir = str(baza)
+    try:
+        yield
+    finally:
+        tempfile.tempdir = poprzedni
+        shutil.rmtree(baza, ignore_errors=True)

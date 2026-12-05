@@ -214,7 +214,7 @@ Wydanie `2026-10-14_1945_nr-14`, rewizja `a6585df74`; poprzednie wydanie: nr-11.
 - **Izolacja narzędzi domyślnie włączona:** `NEXUS_NARZEDZIA_IZOLACJA` ma domyślnie wartość `wlaczona`.
   Bez działającego `bwrap` narzędzie nie uruchamia programu i zgłasza czytelny błąd (izolacja nie wyłącza się po
   cichu). Nowa kontrola `izolacja narzędzi` w `nexus-cli doctor`. Potwierdzenie na przedsionku przed produkcją i lista
-  programów do sprawdzenia: `dokumentacja/operations/ISOLATION-TOOLS.md`.
+  programów do sprawdzenia: `dokumentacja/operations/isolation-tools.md`.
 - **Bez szyfrowania dysku:** usunięta kontrola `szyfrowanie dysku` i ustawienie
   `NEXUS_SZYFROWANIE_DYSKU_WYMAGANE`; architektura, roadmapa i backlog zapisują decyzję.
 - **Godziny dostępu dziecka:** `rodziny_zasady_dzieci.godziny_dostepu` (rewizja `0010`), pole
@@ -272,7 +272,7 @@ Wydanie `2026-10-14_1945_nr-14`, rewizja `a6585df74`; poprzednie wydanie: nr-11.
 
 - **Klucze urządzeń**: rewizja `0005` dodaje `device_tokens.expires_at` i `scope`. Klucz ma termin (domyślnie 180 dni,
   `NEXUS_KLUCZ_URZADZENIA_WAZNOSC_DNI`; istniejące klucze dostały 180 dni od migracji) i zakresy rodzaju urządzenia
-  (`api/zakresy.py`): wygasły klucz dostaje 401, klucz poza zakresem — 403 (rozszerzenie nie otwiera modułu Kod ani
+  (`api/scopes.py`): wygasły klucz dostaje 401, klucz poza zakresem — 403 (rozszerzenie nie otwiera modułu Kod ani
   przekaźnika komputera). Moduł Sprzęt pokazuje termin ważności i wygasłe klucze.
 - **Dziennik audytowy**: tabela `audit_log` tylko do dopisywania (wyzwalacz PostgreSQL) i `nexus.audyt`; zapisują
   wydanie i cofnięcie klucza, wysyłka poczty, usunięcie wydarzenia, polecenie PowerShell, publikacja i wycofanie
@@ -301,7 +301,7 @@ Wydanie `2026-10-14_1945_nr-14`, rewizja `a6585df74`; poprzednie wydanie: nr-11.
 - **Licznik prób w Valkey:** formularz kontaktowy liczy nieudane próby w Valkey (`nexus/counter_attempts.py`), a bez Valkey
   — w pamięci procesu (rezerwa).
 - **Narzędzia agenta w zakresie klucza:** przebieg zlecony kluczem urządzenia dostaje tylko narzędzia z zakresów tego
-  klucza (`runs.zakresy_klucza`, `NEXUS_ZAKRESY_KLUCZA` serwera MCP, `api/zakresy.narzedzie_dozwolone`).
+  klucza (`runs.zakresy_klucza`, `NEXUS_ZAKRESY_KLUCZA` serwera MCP, `api/scopes.narzedzie_dozwolone`).
 - **Wylogowanie jednokrotne z Home:** odbiorca back-channel logout `POST /api/auth/home/wylogowanie-zaplecza`
   (`home/logout.py`): podpis, wymagane `exp`, `iat` w oknie dwóch godzin, `jti` jednorazowe, koniec sesji po `sid`
   albo `sub`.
@@ -1009,7 +1009,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   wysyłało tytuł rozmowy na urządzenia wszystkich kont, lista oczekujących maili i usunięć
   wydarzeń pokazywała propozycje wszystkich kont (z adresatami i treścią), a stan zadania
   modułu twórczego dało się odczytać po numerze z innego konta. W produkcji nie było ani
-  subskrypcji push, ani oczekujących działań. Pełny przegląd: `docs/compliance/ISOLATION-ACCOUNTS.md`.
+  subskrypcji push, ani oczekujących działań. Pełny przegląd: `docs/compliance/isolation-accounts.md`.
 - **Cofnięcie klucza urządzenia wylogowuje okno aplikacji, a zmiana hasła — pozostałe okna.**
   Okno aplikacji na Androidzie i w Nexus Desktop ma własną sesję (do 30 dni), niezwiązaną
   z kluczem urządzenia: po „Cofnij” w module Sprzęt zgubiony telefon dalej pracował w oknie
@@ -1295,7 +1295,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   modułu rusza się jak trzeba — jedenaście animacji w szczycie, pełne przejście widoku.
   Ale to, co przychodzi chwilę później, pojawiało się skokiem: siatka plików po odpowiedzi
   serwera, karty stron, gotowy obraz po pracy narzędzia. Komponent kaskady
-  (`frontend/src/ui/Stagger.tsx`) miał komplet testów i nie był w aplikacji użyty ani
+  (`frontend/src/ui/stagger.tsx`) miał komplet testów i nie był w aplikacji użyty ani
   razu — żył wyłącznie na stronie produktu i w portalu. Teraz obejmuje siatkę plików,
   karty stron, blok wyniku w Obrazach i wyniki wyszukiwania w Bazie wiedzy. Kaskada trzyma się kluczy Reacta, więc przy
   filtrowaniu listy animują się tylko nowe pozycje, a te, które już były, stoją.
@@ -1859,7 +1859,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   i kreska; czytnik ekranu dostaje go przez `aria-label` grupy.
 - **Wejście na konto próbne ma to samo domknięcie co logowanie.** Pasek postępu znikał,
   a okno aplikacji pojawiało się w tej samej klatce. Teraz po założeniu konta leci ujęcie
-  z pakietu ruchu — jedno miejsce (`motion/ScreenTransitions.tsx`) obsługuje logowanie, wejście
+  z pakietu ruchu — jedno miejsce (`motion/screen-transitions.tsx`) obsługuje logowanie, wejście
   gościa i wylogowanie, więc wszystkie trzy przejścia zachowują się tak samo.
 - **Ekran logowania przestał puszczać film o logowaniu.** Ujęcie „logowanie” pokazuje to,
   co dopiero ma się wydarzyć, a chodziło w tle formularza, pod polami, w których człowiek
@@ -2004,7 +2004,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   każdy zakończony przebieg pomniejsza saldo według cennika (żetony modelu plus dopłata za
   narzędzia liczone czasem maszyny), a puste konto nie przyjmuje kolejnego zlecenia. Każda
   zmiana salda ma wpis w księdze. Saldo i historia w module Płatności oraz pod
-  `GET /api/platnosci/kredyty`; cennik opisuje `docs/payments/CREDITS.md`.
+  `GET /api/platnosci/kredyty`; cennik opisuje `docs/payments/credits.md`.
 - **Podłączanie skrzynki pocztowej w aplikacji.** Konto, hasło i serwery podaje się w module
   Poczta (z podpowiedziami dla Gmaila, Outlooka, WP, Onetu, Interii i o2); zapis następuje
   dopiero po udanym logowaniu IMAP i SMTP. Zniknęło zapisywanie poświadczeń skryptem na
@@ -2081,7 +2081,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
 
 ### Zmieniono
 
-- **Mapa danych w kodzie nie znała sześciu tabel.** `docs/compliance/DATA-in-CODE.md` stawia
+- **Mapa danych w kodzie nie znała sześciu tabel.** `docs/compliance/data-in-code.md` stawia
   zasadę „tabela bez wiersza w tym dokumencie jest luką dokumentacji”, a porównanie
   `Base.metadata.tables` z treścią dokumentu pokazało brak sześciu: `grupy`,
   `grupy_czlonkowie`, `grupy_zaproszenia`, `agenci_uzytkownika`, `pliki_katalogi`,
@@ -2159,9 +2159,9 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   niedokończone. Wykaz jest domknięty: każda pozycja bierze nagranie sąsiada z tej samej
   rodziny, więc nie przybył ani jeden plik.
 
-- **Koniec cyklu importów w warstwie ruchu.** `motion/ScreenTransitions.tsx` brał `ZnakRuchu`,
+- **Koniec cyklu importów w warstwie ruchu.** `motion/screen-transitions.tsx` brał `ZnakRuchu`,
   `NagranieStartu` i `ograniczonyRuch` z beczki `motion/index.ts`, a ta eksportuje ten sam
-  plik — madge pokazywał cykl `motion/index.ts > motion/ScreenTransitions.tsx`. Import idzie
+  plik — madge pokazywał cykl `motion/index.ts > motion/screen-transitions.tsx`. Import idzie
   teraz wprost do sąsiadów; po zmianie „No circular dependency found” na 252 plikach.
 
 - **Zapasowe pobranie z arXiv ma limit rozmiaru.** Gdy brama arXiv odrzuca zapytanie
@@ -2343,7 +2343,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   ujęcie uruchomienia zostaje wyłącznie na wypadek długiego oczekiwania (słaba sieć,
   zimny serwer) i w zwykłym otwarciu nie pokazuje się wcale.
 
-- **Pola formularzy wreszcie słuchają podanej szerokości.** Wspólne pole (`ui/Field`)
+- **Pola formularzy wreszcie słuchają podanej szerokości.** Wspólne pole (`ui/field`)
   dokładało sobie `w-full` nawet wtedy, gdy wywołujący podał własną szerokość: `w-full`
   i `w-44` to dwie klasy tej samej warstwy, więc o zwycięzcy decydowała kolejność
   w arkuszu, a nie w atrybucie — i zawsze wygrywała pełna szerokość. W Tłumaczu pasek
@@ -2542,7 +2542,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
 - **Natywne pola wyboru w barwach produktu.** W modułach zostało kilkanaście zwykłych
   `select`-ów (języki, kalendarze, formaty, konta pocztowe); każdy rysował się strzałką
   i tłem systemu i w motywie ciemnym odstawał od reszty. Jedna reguła w `styles.css`
-  ustawia je wszystkie; `ui/Select` zostaje tam, gdzie pozycja ma opis albo ikonę.
+  ustawia je wszystkie; `ui/select` zostaje tam, gdzie pozycja ma opis albo ikonę.
 - **Słowo „kredyty” zniknęło z komunikatów rozliczeń.** Stan konta bez planu i opis pakietu
   mówiły o „przydzielonych kredytach”; jednostka rozliczeniowa jest nasza, nie
   użytkownika — na zewnątrz mówimy o zakresie pracy i dostępie w okresie rozliczeniowym.

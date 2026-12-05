@@ -40,7 +40,7 @@ fi
 
 work="$(mktemp -d)"
 trap 'rm -rf "${work}"' EXIT
-app="${work}/root/opt/nexus-one"
+app="${work}/pkgroot/opt/nexus-one"
 mkdir -p "${app}" "${dest}"
 
 # Runtime files of the browser (the list chrome/installer/linux ships).
@@ -62,24 +62,24 @@ else
   echo "warning: ${out}/chrome_sandbox not built; the package relies on user namespaces" >&2
 fi
 
-mkdir -p "${work}/root/usr/bin" "${work}/root/usr/share/applications"
-ln -s /opt/nexus-one/nexus-one "${work}/root/usr/bin/nexus-one"
-cp "${NEXUS_BROWSER_ROOT}/build/linux/nexus-one.desktop" "${work}/root/usr/share/applications/"
+mkdir -p "${work}/pkgroot/usr/bin" "${work}/pkgroot/usr/share/applications"
+ln -s /opt/nexus-one/nexus-one "${work}/pkgroot/usr/bin/nexus-one"
+cp "${NEXUS_BROWSER_ROOT}/build/linux/nexus-one.desktop" "${work}/pkgroot/usr/share/applications/"
 for size in 16 24 32 48 64 128 256; do
   icon="${CHROMIUM_SRC}/chrome/app/theme/chromium/product_logo_${size}.png"
-  target="${work}/root/usr/share/icons/hicolor/${size}x${size}/apps"
+  target="${work}/pkgroot/usr/share/icons/hicolor/${size}x${size}/apps"
   [[ -f "${icon}" ]] && mkdir -p "${target}" && cp "${icon}" "${target}/nexus-one.png"
 done
 
 # Build outputs are group-writable; installed files must not be.
-chmod -R go-w "${work}/root"
+chmod -R go-w "${work}/pkgroot"
 for file in "${files[@]}"; do
   [[ "${file}" == chrome_sandbox || -e "${out}/${file}" ]] && continue
   echo "warning: ${out}/${file} missing" >&2
 done
 
 tarball="${dest}/nexus-one-${version}-${arch}.tar.xz"
-tar -C "${work}/root/opt" -cJf "${tarball}" nexus-one
+tar -C "${work}/pkgroot/opt" -cJf "${tarball}" nexus-one
 
 # RPM from the same tree, before the Debian control files join it.
 rpm_arch="$([[ "${arch}" == amd64 ]] && echo x86_64 || echo aarch64)"
@@ -89,7 +89,7 @@ if command -v rpmbuild > /dev/null; then
   sed -e "s/@VERSION@/${version}/" "${NEXUS_BROWSER_ROOT}/build/linux/nexus-one.spec.in" \
     > "${work}/rpm/nexus-one.spec"
   rpmbuild -bb --quiet --target "${rpm_arch}" \
-    --define "_topdir ${work}/rpm" --define "staged ${work}/root" \
+    --define "_topdir ${work}/rpm" --define "staged ${work}/pkgroot" \
     "${work}/rpm/nexus-one.spec" > /dev/null
   rpm="${dest}/nexus-one-${version}-1.${rpm_arch}.rpm"
   cp "${work}/rpm/RPMS/${rpm_arch}/$(basename "${rpm}")" "${rpm}"
@@ -97,13 +97,13 @@ else
   echo "warning: rpmbuild missing; no .rpm" >&2
 fi
 
-mkdir -p "${work}/root/DEBIAN"
+mkdir -p "${work}/pkgroot/DEBIAN"
 sed -e "s/@VERSION@/${version}/" -e "s/@ARCH@/${arch}/" \
-  "${NEXUS_BROWSER_ROOT}/build/linux/control.in" > "${work}/root/DEBIAN/control"
-install -m 0755 "${NEXUS_BROWSER_ROOT}/build/linux/postinst" "${work}/root/DEBIAN/postinst"
-install -m 0755 "${NEXUS_BROWSER_ROOT}/build/linux/prerm" "${work}/root/DEBIAN/prerm"
+  "${NEXUS_BROWSER_ROOT}/build/linux/control.in" > "${work}/pkgroot/DEBIAN/control"
+install -m 0755 "${NEXUS_BROWSER_ROOT}/build/linux/postinst" "${work}/pkgroot/DEBIAN/postinst"
+install -m 0755 "${NEXUS_BROWSER_ROOT}/build/linux/prerm" "${work}/pkgroot/DEBIAN/prerm"
 deb="${dest}/nexus-one_${version}_${arch}.deb"
-dpkg-deb --root-owner-group --build "${work}/root" "${deb}" > /dev/null
+dpkg-deb --root-owner-group --build "${work}/pkgroot" "${deb}" > /dev/null
 
 (cd "${dest}" && sha256sum "$(basename "${tarball}")" "$(basename "${deb}")" \
   ${rpm:+"$(basename "${rpm}")"} > "SHA256SUMS-${arch}")

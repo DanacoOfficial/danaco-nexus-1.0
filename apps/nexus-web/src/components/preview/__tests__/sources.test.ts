@@ -105,8 +105,8 @@ describe("adapterZrodla – adresy", () => {
   it("projekt Kodu: HTML pod podpisanym adresem z serwera (ramka nie niesie ciasteczek)", async () => {
     const wywolania = atrapaFetch(() => new Response(JSON.stringify({ adres: "/api/kod/podglad/123.uuid.podpis/sklep%20demo/", wygasa_za_s: 43200 })));
     const a = adapterZrodla({ rodzaj: "projektKodu", kontekst: "sklep demo" });
-    expect(await a.adresHtml!("strony/index strony.html")).toBe(
-      "/api/kod/podglad/123.uuid.podpis/sklep%20demo/strony/index%20strony.html",
+    expect(await a.adresHtml!("pages/index strony.html")).toBe(
+      "/api/kod/podglad/123.uuid.podpis/sklep%20demo/pages/index%20strony.html",
     );
     expect(wywolania[0].url).toBe("/api/kod/projekty/sklep%20demo/podglad-adres");
   });

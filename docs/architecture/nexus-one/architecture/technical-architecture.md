@@ -180,7 +180,7 @@ adresach wysyła platforma (`danaco-sondy`); alarmy awarii trafiają na adres `s
 
 ### 6.3 Wdrożenie
 
-Systemd i Docker Compose na serwerze produkcyjnym, po jednym stosie na etap, za serwerem Caddy platformy; wersje i promocje przez wspólne skrypty wydań ([Stos etapu i wydania](../../../../../tools/nexus-one-stack/deploy/stos/README.md),
+Systemd i Docker Compose na serwerze produkcyjnym, po jednym stosie na etap, za serwerem Caddy platformy; wersje i promocje przez wspólne skrypty wydań ([Stos etapu i wydania](../../../../tools/nexus-one-stack/README.md),
 [Wydania Nexus One przez lokalną kontrolę skryptów wydań](../../../adr/nexus-one/0074-releases-through-the-local-gate.md)). Dawny wariant Kubernetes z Helm i Terraform oraz serwer nginx usunięto 2026-10-11; historia zostaje w git.
 
 ### 6.4 Wersjonowanie API

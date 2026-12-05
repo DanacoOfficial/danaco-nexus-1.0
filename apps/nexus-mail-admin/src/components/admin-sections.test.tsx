@@ -9,7 +9,7 @@ import { fakeClient } from '../test-support/fake-client';
 import { AdminApp } from './admin-app';
 
 const t = messages('pl');
-const HOME = 'https://home.example.com/konto';
+const HOME = 'https://home.example.com/account';
 const originalMatchMedia = Object.getOwnPropertyDescriptor(window, 'matchMedia');
 
 afterEach(() => {

@@ -23,7 +23,8 @@ def test_kopia_zawiera_niezmieniony_oryginal(nazwa: str) -> None:
     if not zrodlo.is_file():
         # Kod pakietu ruchu jest w gicie; nie ma go tylko w kopii źródeł poza repozytorium.
         pytest.skip("brak kodu pakietu ruchu marka/motion/states/code")
-    oryginal = zrodlo.read_text(encoding="utf-8")
+    # Pierwsze trzy wiersze to nagłówek licencyjny; kopia wstawia po nim własny komentarz.
+    oryginal = "".join(zrodlo.read_text(encoding="utf-8").splitlines(keepends=True)[3:])
     kopia = (KORZEN / "frontend" / "src" / "motion" / "states" / nazwa).read_text(encoding="utf-8")
     assert len(oryginal) > 1000
     assert oryginal in kopia, f"frontend/src/motion/states/{nazwa} różni się od marka/motion/states/code/{nazwa}"  # noqa: E501

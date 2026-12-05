@@ -275,7 +275,7 @@ describe('runtime and handlers', () => {
         publicUrl: ORIGIN,
       },
       adminApiUrl: 'http://127.0.0.1:13004',
-      homeAccountUrl: 'https://home.example.com/konto',
+      homeAccountUrl: 'https://home.example.com/account',
       publicOrigin: ORIGIN,
       fetch: fetchImpl as typeof fetch,
     });
@@ -306,7 +306,7 @@ describe('runtime and handlers', () => {
       expect(runtime()).toBe(first);
       expect(first.auth.scope).toBeUndefined();
       expect(first.publicOrigin).toBe(ORIGIN);
-      expect(first.homeAccountUrl).toBe('https://home.example.com/konto');
+      expect(first.homeAccountUrl).toBe('https://home.example.com/account');
       // The sign-in routes are limited with counters in the Valkey of the sessions.
       expect(first.limits?.hops).toBe(2);
       expect(first.limits?.counters).toBe((first.auth.sessions as unknown as { kv: unknown }).kv);

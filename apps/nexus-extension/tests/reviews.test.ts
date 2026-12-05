@@ -115,7 +115,7 @@ describe("wyszukiwanie opinii", () => {
   });
 
   it("pomija panel rozszerzenia i zbyt krótkie elementy", () => {
-    document.body.innerHTML = `<div class="review">ok</div><danaco-nexus><div class="review">Opinia w panelu, nie na stronie.</div></danaco-nexus>`;
+    document.body.innerHTML = `<div class="review">ok</div><nexus-panel><div class="review">Opinia w panelu, nie na stronie.</div></nexus-panel>`;
     expect(znajdzOpinie(document, "https://example.com/")).toEqual([]);
   });
 

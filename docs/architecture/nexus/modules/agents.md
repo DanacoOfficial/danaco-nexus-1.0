@@ -73,7 +73,7 @@ Historia rozmowy zawiera tylko wpisy agenta głównego; podagent zostaje w niej 
 narzędzie `podagent` z podsumowaniem i plikami. Wywołania narzędzi podagentów są
 w tabeli `tool_calls`. Zużycie przebiegu to suma wszystkich tur CLI.
 
-Interfejs (`frontend/src/runState.ts`, `frontend/src/components/Turns.tsx`): podagent to
+Interfejs (`frontend/src/run-state.ts`, `frontend/src/components/turns.tsx`): podagent to
 element narzędzia z polem `agent` (`AgentItem`, zagnieżdżone `agent.items`); w czacie
 zwijany blok „Podagent: <opis>” ze stanem, liczbą narzędzi, postępem, plikami i po
 rozwinięciu – własnym tekstem, narzędziami i ewentualnymi kolejnymi podagentami.

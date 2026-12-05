@@ -5,7 +5,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { Samouczek } from "../tutorial";
-import { KROKI_SAMOUCZKA, samouczekObejrzany, zapamietajSamouczek } from "../tutorial";
+import { KROKI_SAMOUCZKA, samouczekObejrzany, zapamietajSamouczek } from "../tutorial-steps";
 import { POLECENIA, programPolecenia } from "../commands";
 import { dialogWJsdom } from "./dialog-jsdom";
 

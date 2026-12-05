@@ -4,7 +4,7 @@
 # https://github.com/DanacoOfficial | support@danaco-group.pl
 # Testy klientów aplikacji — pulpitu (desktop) i rozszerzenia (extension) — w kontroli wydań.
 #
-#   tools/nexus/release-checks/testy-klientow.sh <katalog klienta>...
+#   tools/nexus/release-checks/tests-clients.sh <katalog klienta>...
 #
 # W każdym katalogu: zależności z blokady, `npm run --if-present typecheck` (rozszerzenie:
 # tsc --noEmit) i `npm test`. Pełne wyjście idzie na standardowe wyjście, a podsumowanie
@@ -21,7 +21,7 @@
 set -euo pipefail
 
 KORZEN="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-DRYF="$KORZEN/narzedzia/kontrola/dryf-node-modules.mjs"
+DRYF="$KORZEN/narzedzia/check/drift-node-modules.mjs"
 
 if [ $# -eq 0 ]; then
   echo "Podaj katalog klienta, np.: $0 desktop extension" >&2

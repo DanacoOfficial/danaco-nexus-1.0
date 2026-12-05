@@ -1473,7 +1473,7 @@ async def search_files(
 #
 # Plik projektu podajemy tak, jak strony użytkownika: przez ``strony._site_response`` z nagłówkiem
 # ``SITE_CSP`` (``sandbox``, więc dokument nie ma pochodzenia aplikacji i nie sięga do jej ciasteczek).
-# Ścieżki względne w HTML działają, bo podgląd to katalog: ``…/podglad/index.html`` ładuje
+# Ścieżki względne w HTML działają, bo podgląd to katalog: ``…/preview/index.html`` ładuje
 # ``…/podglad/style.css``. Ramka w piaskownicy nie wysyła ciasteczek sesji, więc dla niej służy
 # adres z podpisem (``GET …/podglad-adres``), a ta sama treść jest też pod adresem z sesją.
 

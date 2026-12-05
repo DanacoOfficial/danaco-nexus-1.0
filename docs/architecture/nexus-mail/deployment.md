@@ -20,9 +20,9 @@
 | **Odbiorcy** | Operator · deweloper |
 | **Przeznaczenie** | Opisuje uruchomienie Nexus Mail na serwerze produkcyjnym i na samodzielnym hoście Docker Compose: wymagania, rekordy DNS, instalację, rozgrzewanie adresu IP i aktualizacje. |
 | **Zakres** | wymagania hosta, rekordy DNS domeny systemowej, instalacja Compose, monitoring, rozgrzewanie adresu IP, aktualizacje |
-| **Poza zakresem** | obsługa codzienna — [Runbook operacyjny](operations.md); powrót wersji — [Powrót wersji i skutki braku kopii](dr.md); kolejność kroków na serwerze produkcyjnym — [Stos etapu](../../../tools/nexus-mail-stack/deploy/stos/README.md) |
+| **Poza zakresem** | obsługa codzienna — [Runbook operacyjny](operations.md); powrót wersji — [Powrót wersji i skutki braku kopii](dr.md); kolejność kroków na serwerze produkcyjnym — [Stos etapu](../../../tools/nexus-mail-stack/README.md) |
 | **Dokument nadrzędny** | [Spis dokumentacji](README.md) |
-| **Dokumenty powiązane** | [Runbook operacyjny](operations.md) · [Powrót wersji i skutki braku kopii](dr.md) · [Instalacja od zera](installation-from-zero.md) · [Stos etapu](../../../tools/nexus-mail-stack/deploy/stos/README.md) |
+| **Dokumenty powiązane** | [Runbook operacyjny](operations.md) · [Powrót wersji i skutki braku kopii](dr.md) · [Instalacja od zera](installation-from-zero.md) · [Stos etapu](../../../tools/nexus-mail-stack/README.md) |
 | **Źródła normatywne** | `infrastruktura/compose` · `infrastruktura/deploy` · `serwer/stalwart/environments/host-production.json` |
 | **Zasada nadrzędna** | Gdy opis i pliki Compose różnią się, rozstrzygają pliki Compose. |
 
@@ -45,7 +45,7 @@
 Dwa sposoby uruchomienia, oba z tych samych obrazów, zmiennych i sekretów:
 
 - **serwer produkcyjny (produkcja Danaco)** — stos etapu z serwerem poczty hosta `danaco-poczta` ([ADR-0032](../../adr/nexus-mail/0032-one-address-and-server-mail-host.md)). Kolejność kroków,
-  sekrety i wpisy w Nexus Home: [stos etapu](../../../tools/nexus-mail-stack/deploy/stos/README.md). Plan serwera poczty: `nexus/deploy/poczta` (repozytorium
+  sekrety i wpisy w Nexus Home: [stos etapu](../../../tools/nexus-mail-stack/README.md). Plan serwera poczty: `nexus/deploy/poczta` (repozytorium
   `nexus`), generowany z `serwer/stalwart/environments/host-production.json`.
 - **Samodzielny host Docker Compose** (ADR-0026) — własny Stalwart w stosie, opisany niżej. Helm i Terraform nie są używane ([ADR-0034](../../adr/nexus-mail/0034-without-helm-terraform-and-backup.md)); wdrożenie to Docker Compose i skrypty wydań.
 
@@ -164,7 +164,7 @@ TAG=<nowa wersja> docker compose -f compose/compose.yaml up -d --wait
 baz wykonują usługi przy starcie. Po aktualizacji: `scripts/smoke.sh`.
 
 serwer produkcyjny: `build.sh nexus-mail`, `promote.sh nexus-mail przedsionek`, `promote.sh nexus-mail produkcja`, powrót `rollback.sh nexus-mail 1`
-([stos etapu](../../../tools/nexus-mail-stack/deploy/stos/README.md)). Poprzednia wersja produkcji zostaje punktem przywracania do następnej zmiany.
+([stos etapu](../../../tools/nexus-mail-stack/README.md)). Poprzednia wersja produkcji zostaje punktem przywracania do następnej zmiany.
 
 ---
 

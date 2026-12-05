@@ -20,9 +20,9 @@
 | **Odbiorcy** | deweloper · Operator |
 | **Przeznaczenie** | Opisuje składniki Nexus Mail, ich połączenia, uwierzytelnianie, przepływy danych i granice rozwiązania w bieżącym wydaniu. |
 | **Zakres** | składniki i porty, uwierzytelnianie, przepływy, magazyny danych, granice rozwiązania |
-| **Poza zakresem** | schematy tabel — [Model danych](dane.md); diagramy sekwencji — [Sekwencje](sequences.md); diagramy kontekstu — [C4](c4.md) |
+| **Poza zakresem** | schematy tabel — [Model danych](data.md); diagramy sekwencji — [Sekwencje](sequences.md); diagramy kontekstu — [C4](c4.md) |
 | **Dokument nadrzędny** | [Spis dokumentacji](../README.md) |
-| **Dokumenty powiązane** | [Model danych](dane.md) · [Sekwencje](sequences.md) · [C4](c4.md) · [Wymagania produktowe](../prd.md) · [API](../api.md) |
+| **Dokumenty powiązane** | [Model danych](data.md) · [Sekwencje](sequences.md) · [C4](c4.md) · [Wymagania produktowe](../prd.md) · [API](../api.md) |
 | **Źródła normatywne** | kod w `serwer/`, `asystent/`, `administracja/`, `aplikacja/`, `infrastruktura/` · [Rejestr decyzji](../../../adr/nexus-mail/README.md) |
 | **Zasada nadrzędna** | Gdy opis i kod różnią się, rozstrzyga kod, a opis poprawia się razem z nim. |
 
@@ -117,7 +117,7 @@ Diagramy sekwencji: [sekwencje](sequences.md).
 
 ## 4. Dane
 
-Schematy tabel: [model danych](dane.md).
+Schematy tabel: [model danych](data.md).
 
 | Magazyn | Zawartość |
 |---|---|

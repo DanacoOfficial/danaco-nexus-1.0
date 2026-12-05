@@ -679,8 +679,8 @@ def css_outlook_com() -> str:
 def css_kroje() -> str:
     return (
         "@media screen{"
-        "@font-face{font-family:'Figtree';font-style:normal;font-weight:500 800;src:url('{{ zasoby }}/kroje/figtree.woff2') format('woff2');}"
-        "@font-face{font-family:'Inter';font-style:normal;font-weight:400 600;src:url('{{ zasoby }}/kroje/inter.woff2') format('woff2');}"
+        "@font-face{font-family:'Figtree';font-style:normal;font-weight:500 800;src:url('{{ zasoby }}/typefaces/figtree.woff2') format('woff2');}"
+        "@font-face{font-family:'Inter';font-style:normal;font-weight:400 600;src:url('{{ zasoby }}/typefaces/inter.woff2') format('woff2');}"
         "}"
     )
 
@@ -749,7 +749,7 @@ def stopka(powod: str, dopisek: str = "") -> Blok:
 def naglowek_karty() -> str:
     return (
         f'<a href="{{{{ adres_portalu }}}}" style="text-decoration:none;display:inline-block;">'
-        f'<img src="{{{{ zasoby }}}}/sygnet.png" width="40" height="40" alt="Danaco Nexus" '
+        f'<img src="{{{{ zasoby }}}}/signet.png" width="40" height="40" alt="Danaco Nexus" '
         f'style="display:block;width:40px;height:40px;border:0;{s_tekst(11, 13, J["mocny"], 600)}"></a>'
     )
 

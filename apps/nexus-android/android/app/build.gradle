@@ -22,7 +22,7 @@ android {
         applicationId "pl.danaco.nexus"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        // Wersja z wydania (tools/nexus/release-checks/klienci.sh: -PnexusVersionCode, -PnexusVersionName);
+        // Wersja z wydania (tools/nexus/release-checks/clients.sh: -PnexusVersionCode, -PnexusVersionName);
         // bez nich wartości domyślne do budowy ręcznej. versionCode musi rosnąć z każdym wydaniem.
         versionCode((project.findProperty("nexusVersionCode") ?: "2") as Integer)
         versionName(project.findProperty("nexusVersionName") ?: "1.0.0")

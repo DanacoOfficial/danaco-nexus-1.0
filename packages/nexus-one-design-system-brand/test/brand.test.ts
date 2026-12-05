@@ -1,11 +1,11 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
-import { mkdtempSync, readFileSync, existsSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it, onTestFinished } from 'vitest';
 import {
   centred,
   document,
@@ -31,6 +31,7 @@ import { readPngInfo } from '../src/png';
 const logoDir = fileURLToPath(new URL('../src/logo', import.meta.url));
 const sources = loadSources(logoDir);
 const outDir = mkdtempSync(join(tmpdir(), 'nx-brand-'));
+afterAll(() => rmSync(outDir, { recursive: true, force: true }));
 const result = generateAssets(sources, outDir);
 const read = (path: string) => readFileSync(join(outDir, path));
 
@@ -148,6 +149,7 @@ describe('generated assets', () => {
 
   it('installs Chromium overrides', () => {
     const overrides = mkdtempSync(join(tmpdir(), 'nx-overrides-'));
+    onTestFinished(() => rmSync(overrides, { recursive: true, force: true }));
     const count = installChromiumOverrides(outDir, overrides, result.files);
     expect(count).toBe(result.files.filter((f) => f.startsWith('chromium/')).length);
     expect(existsSync(join(overrides, 'chrome/app/theme/chromium/product_logo_256.png'))).toBe(

@@ -28,7 +28,7 @@ DANE="$TEST/dane-e2e"
 rm -rf "$DANE"
 mkdir -p "$DANE"
 BAZA="sqlite+aiosqlite:///$DANE/nexus.db"
-(cd "$REPO/backend" && "$TEST/venv/bin/python" "$REPO/extension/e2e/klucz_testowy.py" "$BAZA" "$DANE/klucz")
+(cd "$REPO/backend" && "$TEST/venv/bin/python" "$REPO/extension/e2e/key_test.py" "$BAZA" "$DANE/klucz")
 
 NEXUS_DATABASE_URL="$BAZA" NEXUS_DATA_DIR="$DANE/app" NEXUS_STATIC_DIR="$DANE/brak" NEXUS_REDIS_URL="" \
 NEXUS_VOICE_WARM_UP=false NEXUS_COOKIE_SECURE=false NEXUS_QDRANT_URL="http://127.0.0.1:1" \

@@ -123,7 +123,7 @@ def _rozbierz(plik: Path, rodzaj: str) -> Material:
     tytul = wiersze[naglowek][2:].strip()
     if not tytul:
         raise BladMaterialu(f"{plik.name}: nagłówek „# ” jest pusty.")
-    # Tytuł rysuje strona pozycji osobno (``frontend/src/portal/pages/Entry.tsx``), więc treść
+    # Tytuł rysuje strona pozycji osobno (``frontend/src/portal/pages/entry.tsx``), więc treść
     # zaczyna się dopiero pod nagłówkiem — inaczej czytelnik zobaczyłby go dwa razy.
     body = "\n".join(wiersze[naglowek + 1 :]).strip()
     if not body:

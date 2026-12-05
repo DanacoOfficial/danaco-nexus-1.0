@@ -16,7 +16,7 @@ import { SesjaTerminala, type StanSesji, type UchwytSesji } from "./session-term
 import { WykazPolecen } from "./index-commands";
 import { nazwyProgramow, type Polecenie } from "./commands";
 import type { LimityTerminala } from "./protocol";
-import { samouczekObejrzany, zapamietajSamouczek } from "./tutorial";
+import { samouczekObejrzany, zapamietajSamouczek } from "./tutorial-steps";
 import { TEKSTY } from "./text";
 
 export interface TerminalPowlokiProps {

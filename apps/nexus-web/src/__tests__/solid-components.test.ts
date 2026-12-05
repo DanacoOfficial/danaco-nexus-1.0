@@ -76,7 +76,7 @@ describe("jednolite komponenty", () => {
     expect(naruszenia, `poza biblioteką: ${naruszenia.join("; ")}`).toEqual([]);
   });
 
-  it("przycisk główny to ui/Button, a nie <button> z własnym tłem akcentu", async () => {
+  it("przycisk główny to ui/button, a nie <button> z własnym tłem akcentu", async () => {
     // Trzy klienty pisali przyciski po swojemu: w aplikacji było jedenaście wariantów wysokości,
     // promienia i pisma. Przycisk z tłem akcentu ma być `<Button variant="primary">` (rozmiar sm albo md).
     const naruszenia: string[] = [];

@@ -18,7 +18,7 @@ from nexus_home import funnel as lejek
 from nexus_home.account_directory import KontoKlienta, wymagaj_konta
 from nexus_home.config import Settings
 
-router = APIRouter(prefix="/api/konto/administracja", tags=["administration"])
+router = APIRouter(prefix="/api/konto/administracja", tags=["administracja"])
 
 PANEL_WYLACZONY = "Panel administracji jest wyłączony."
 BRAK_DOSTEPU = "To konto nie ma dostępu do administracji."

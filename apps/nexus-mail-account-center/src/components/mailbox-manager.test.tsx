@@ -41,7 +41,7 @@ function stubServer(options: { mailboxes?: unknown[]; overview?: Response } = {}
           mailboxes: options.mailboxes ?? [],
           domains: ['example.com', 'example.net'],
           webmailUrl: 'https://mail.example.com',
-          homeSecurityUrl: 'https://home.example.com/konto#bezpieczenstwo',
+          homeSecurityUrl: 'https://home.example.com/account#bezpieczenstwo',
           homeRegistrationUrl: REGISTRATION,
         }),
     );
@@ -113,7 +113,7 @@ describe('mailbox manager', () => {
     stubServer({ mailboxes: [EXISTING] });
     render(<MailboxManager name="Ewa" locale="pl" />);
     const link = await screen.findByRole('link', { name: new RegExp(t.accountSettings) });
-    expect(link.getAttribute('href')).toBe('https://home.example.com/konto#bezpieczenstwo');
+    expect(link.getAttribute('href')).toBe('https://home.example.com/account#bezpieczenstwo');
     expect(screen.getByRole('heading', { name: t.security })).toBeTruthy();
   });
 

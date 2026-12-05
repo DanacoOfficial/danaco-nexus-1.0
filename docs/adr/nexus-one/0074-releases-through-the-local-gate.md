@@ -21,7 +21,7 @@
 | **Odbiorcy** | wydawca przeglądarki · deweloper · administrator serwera budującego |
 | **Przeznaczenie** | Ustala, że wydania Nexus One przechodzą przez lokalną kontrolę skryptów wydań repozytorium głównego, a repozytorium nie używa GitHub Actions. |
 | **Zakres** | zakres kontroli, część Chromium poza kontrolą, brak workflowów, Dependabot, dokumenty |
-| **Poza zakresem** | opis kontroli — [Kontrola wydań](../../runbooks/nexus-one/check-releases.md); stos i wersje — [Stos etapu i wydania](../../../tools/nexus-one-stack/deploy/stos/README.md) |
+| **Poza zakresem** | opis kontroli — [Kontrola wydań](../../runbooks/nexus-one/check-releases.md); stos i wersje — [Stos etapu i wydania](../../../tools/nexus-one-stack/README.md) |
 | **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
 | **Dokumenty powiązane** | [Model nakładki na Chromium](0001-chromium-overlay-model.md) · [Polityki łańcucha dostaw pnpm](0036-pnpm-supply-chain-policies.md) · [Budowa Windows na serwerze Linux i maszyna testowa Windows](0039-windows-cross-build-and-test-machine.md) · [Kontrola wydań](../../runbooks/nexus-one/check-releases.md) |
 | **Źródła normatywne** | `infrastruktura/tools/nexus/release-checks/aplikacja.sh` · `infrastruktura/docs/kontrola-wydan.md` · `sync/.github/dependabot.yml` · `przegladarka/.github/dependabot.yml` |

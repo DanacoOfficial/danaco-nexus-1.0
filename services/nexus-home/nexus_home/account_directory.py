@@ -183,7 +183,7 @@ async def konto(session: AsyncSession, konto_id: uuid.UUID) -> KontoKlienta | No
 async def konto_po_adresie(session: AsyncSession, email: str) -> KontoKlienta | None:
     if _client is None:
         return await directory.account_by_email(session, email)
-    return await _account_or_none("/account", {"email": email})
+    return await _account_or_none("/konto", {"email": email})
 
 
 async def identyfikatory_w_domenie(session: AsyncSession, domena: str) -> set[str]:

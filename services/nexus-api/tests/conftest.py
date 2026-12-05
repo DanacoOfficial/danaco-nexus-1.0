@@ -12,6 +12,7 @@ import sys
 import tempfile
 import threading
 import uuid
+from collections.abc import Iterator
 from pathlib import Path
 
 import cv2
@@ -38,6 +39,22 @@ for _variable, _value in {
     os.environ.setdefault(_variable, _value)
 
 BACKEND = Path(__file__).resolve().parent.parent
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _katalog_tymczasowy_sesji() -> Iterator[None]:
+    """Katalogi z ``tempfile`` (także z kodu produktu) trafiają do krótkiego katalogu usuwanego po sesji.
+
+    Krótka ścieżka jest potrzebna gniazdom uniksowym (limit 107 bajtów); zmienna TMPDIR zostaje bez zmian.
+    """
+    baza = Path(tempfile.mkdtemp(prefix="nx-", dir="/tmp"))
+    poprzedni = tempfile.tempdir
+    tempfile.tempdir = str(baza)
+    try:
+        yield
+    finally:
+        tempfile.tempdir = poprzedni
+        shutil.rmtree(baza, ignore_errors=True)
 if str(BACKEND) not in sys.path:
     sys.path.insert(0, str(BACKEND))
 

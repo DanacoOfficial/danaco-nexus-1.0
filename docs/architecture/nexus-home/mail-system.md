@@ -130,7 +130,7 @@ wymaga aktualizacji wierszy 4, 6–13, 18–22 (decyzja: przenieść do Home alb
 
 Szablony wskazują `{{ zasoby }}/…`, czyli `{adres witryny}/marka/e-mail/v1/…`
 (`NEXUS_HOME_POCZTA_ADRES_WITRYNY`, domyślnie `https://danaco-nexus.pl`). Pliki leżą w
-`strona/brand/e-mail/v1/` (`sygnet.png`, `monogram.png`, `witaj-jasny.png`, `kroje/`) i serwuje je
+`strona/brand/e-mail/v1/` (`signet.png`, `monogram.png`, `welcome-light.png`, `kroje/`) i serwuje je
 strona Home. W grafikach występują tylko zatwierdzone znaki Nexusa. Katalog jest wersjonowany: zmiana
 znaku to nowy katalog `v2`, bo wysłane wiadomości nadal wskazują `v1`.
 

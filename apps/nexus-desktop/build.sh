@@ -42,7 +42,7 @@ if [ "$PODPIS" -eq 1 ]; then unset NEXUS_PODPIS_POMIN; else export NEXUS_PODPIS_
 
 npm ci --no-audit --no-fund >&2
 rm -rf dist
-# Wersja z wydania (tools/nexus/release-checks/klienci.sh) tylko w metadanych budowy — package.json zostaje.
+# Wersja z wydania (tools/nexus/release-checks/clients.sh) tylko w metadanych budowy — package.json zostaje.
 WERSJA=()
 if [ -n "${NEXUS_WERSJA:-}" ]; then WERSJA=("-c.extraMetadata.version=$NEXUS_WERSJA"); fi
 # Nazwa wydawcy z certyfikatu (CN) trafia do app-update.yml: tylko z nią electron-updater sprawdza podpis

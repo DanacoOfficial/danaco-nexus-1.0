@@ -16,7 +16,7 @@ import { QuarantinePanel } from './quarantine-panel';
 import { SharedMailboxesPanel } from './shared-mailboxes-panel';
 
 const t = messages('pl');
-const HOME = 'https://home.example.com/konto';
+const HOME = 'https://home.example.com/account';
 
 /** A required field's label ends with a mark, so such fields are found by the start of their label. */
 const startsWith = (text: string) => new RegExp(`^${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`);

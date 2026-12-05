@@ -1,10 +1,10 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
-import { mkdtempSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, onTestFinished } from 'vitest';
 import {
   BRAND,
   DIRECTIONS,
@@ -97,6 +97,7 @@ describe('logo sources', () => {
 
   it('writes every source and removes stale direction files', () => {
     const dir = mkdtempSync(join(tmpdir(), 'nx-logo-'));
+    onTestFinished(() => rmSync(dir, { recursive: true, force: true }));
     mkdirSync(join(dir, 'directions'));
     writeFileSync(join(dir, 'directions', 'old-light.svg'), '');
     const written = writeLogoSources(dir);

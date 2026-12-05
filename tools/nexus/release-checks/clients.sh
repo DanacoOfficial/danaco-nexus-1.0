@@ -4,7 +4,7 @@
 # https://github.com/DanacoOfficial | support@danaco-group.pl
 # Klienci natywni w wydaniu: rozszerzenie, Nexus Desktop i aplikacja Android z wersją z wydania.
 #
-#   tools/nexus/release-checks/klienci.sh <katalog wyjściowy>
+#   tools/nexus/release-checks/clients.sh <katalog wyjściowy>
 #
 # build.sh woła go po budowie interfejsu z katalogiem .tmp/klienci-<znacznik> kopii do budowy,
 # a wynik przenosi do <wersja>/pobieranie (objęty MANIFEST.sha256 wersji).

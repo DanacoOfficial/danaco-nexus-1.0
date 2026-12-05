@@ -75,7 +75,7 @@ praca agenta pokazana jawnie.
              └───────────────────────────┬──────────────────────────┘
                                          ▼
 ┌──────────────────┐   ┌──────────────────────────────┐   ┌─────────────────────────┐
-│ design-tokens/   │──▶│ design-system/DESIGN_SYSTEM  │──▶│ ui-kit/COMPONENT_LIBRARY │──▶ ekrany
+│ design-tokens/   │──▶│ design-system/design-system  │──▶│ ui-kit/component-library │──▶ ekrany
 │ wartości (JSON)  │   │ reguły, role, kontrast       │   │ komponenty, stany, API   │   (Produkt i UX)
 └──────────────────┘   └──────────────────────────────┘   └─────────────────────────┘
 ```

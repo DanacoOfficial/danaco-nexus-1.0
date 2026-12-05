@@ -113,7 +113,7 @@ strona główna produkcji w motywie jasnym na 1440 (hero nie przełącza motywu 
 3. `<meta name="robots" content="noindex,nofollow">` → `index,follow,max-image-preview:large`.
 4. Usunąć pasek „Wersja próbna…” (`p.demo-banner.nx-proba`).
 5. `og:image` zmienić na adres bezwzględny (`https://www.danaco-group.pl/…/og-danaco-nexus.jpg`),
-   tak samo `image` w JSON-LD (teraz wskazuje `https://www.danaco-group.pl/obrazy/nexus-okno-komputer.webp`).
+   tak samo `image` w JSON-LD (teraz wskazuje `https://www.danaco-group.pl/images/nexus-window-computer.webp`).
 6. Menu i stopka są wspólne dla wszystkich stron serwisu: dopisany odnośnik „Danaco Nexus”
    (Portfolio i Danaco Share w menu, kolumna „Działalność” w stopce) trzeba dodać na **każdej** stronie
    albo w szablonie/wstawce, z której serwis je generuje. Tu `aria-current="page"` stoi przy wpisie

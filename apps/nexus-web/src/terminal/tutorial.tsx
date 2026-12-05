@@ -1,14 +1,14 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
-// Samouczek terminala: krótki przewodnik krok po kroku w oknie dialogowym (ui/Dialog:
+// Samouczek terminala: krótki przewodnik krok po kroku w oknie dialogowym (ui/dialog:
 // natywny <dialog>, pułapka fokusu i Esc od przeglądarki). Pokazuje się przy pierwszym
 // otwarciu terminala, potem wraca przyciskiem „Samouczek”.
 
 import { useEffect, useState } from "react";
 import { Button } from "../ui/button";
 import { Dialog } from "../ui/dialog";
-import { KROKI_SAMOUCZKA } from "./tutorial";
+import { KROKI_SAMOUCZKA } from "./tutorial-steps";
 
 export interface SamouczekProps {
   otwarty: boolean;

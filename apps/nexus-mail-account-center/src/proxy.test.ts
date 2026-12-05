@@ -9,7 +9,7 @@ beforeAll(() => {
   Object.assign(process.env, {
     PUBLIC_URL: 'https://poczta.example.com/ustawienia',
     HOME_ISSUER: 'https://home.example.com',
-    HOME_ACCOUNT_URL: 'https://home.example.com/konto',
+    HOME_ACCOUNT_URL: 'https://home.example.com/account',
     CONTROL_PLANE_URL: 'http://127.0.0.1:12080',
     WEBMAIL_URL: 'https://poczta.example.com',
     MAIL_DOMAINS: 'example.com',

@@ -19,7 +19,7 @@ lista zagrożeń ochrony przeglądarki ([Ochrona oparta na otwartych listach zag
 
 ## Kto korzysta
 
-Autor wydań (wpisy w `releases.json`), administrator usług (klucze, lista zagrożeń, wyjątki) i dewelopersi serwera (`pnpm test`, `pnpm typecheck`, `pnpm lint`). Uruchomienie na etapie opisuje [Stos etapu i wydania](../../tools/nexus-one-stack/deploy/stos/README.md).
+Autor wydań (wpisy w `releases.json`), administrator usług (klucze, lista zagrożeń, wyjątki) i dewelopersi serwera (`pnpm test`, `pnpm typecheck`, `pnpm lint`). Uruchomienie na etapie opisuje [Stos etapu i wydania](../../tools/nexus-one-stack/README.md).
 
 ## Wykaz
 
@@ -81,7 +81,7 @@ komentarz). Najbliższa dobowa aktualizacja pomija w liście dokładnie te hosty
 ## 4. Klucze
 
 Klucz deweloperski: `dev-keys/cup-1.pem` (poza repozytorium). Klucz publiczny trafia do przeglądarki przez `nexus_cup_public_key` w `przegladarka/build/config/nexus_services.gni`. Klucz produkcyjny (CUP 2) leży
-w katalogu sekretów etapu ([Stos etapu i wydania](../../tools/nexus-one-stack/deploy/stos/README.md)).
+w katalogu sekretów etapu ([Stos etapu i wydania](../../tools/nexus-one-stack/README.md)).
 
 ## 5. Testy
 

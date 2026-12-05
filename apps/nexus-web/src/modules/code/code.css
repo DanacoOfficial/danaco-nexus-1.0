@@ -3,7 +3,7 @@
 /* https://github.com/DanacoOfficial | support@danaco-group.pl */
 /* Moduł Kod: kolory podświetlania składni (highlight.js) i różnic git – motyw jasny i ciemny.
    Podświetlanie potrzebuje więcej odcieni, niż ma warstwa semantyczna, więc sięga do skal
-   bazowych tokenów — świadomy wyjątek opisany w design-system/DEPLOYMENT.md, sekcja „Role semantyczne w kodzie”. */
+   bazowych tokenów — świadomy wyjątek opisany w design-system/deployment.md, sekcja „Role semantyczne w kodzie”. */
 
 .kod-code {
   --kod-keyword: var(--color-primary-700);

@@ -17,7 +17,7 @@ import { wejscieDoAplikacji, zapamietajZalogowanie } from "../trace-login";
 
 describe("wyprzedzające pobranie pakietu okna", () => {
   it("stoi w MainApp, do którego strona produktu nie dochodzi", () => {
-    const pobranie = zrodloApp.indexOf('void import("./shell/Workspace")');
+    const pobranie = zrodloApp.indexOf('void import("./shell/workspace")');
     const mainApp = zrodloApp.indexOf("function MainApp(");
     const strona = zrodloApp.indexOf('if (route.view === "landing") {');
     expect(pobranie).toBeGreaterThan(-1);

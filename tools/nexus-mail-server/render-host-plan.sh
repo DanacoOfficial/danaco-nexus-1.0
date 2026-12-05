@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
-# Renders the Stalwart plan of the danaco-nexus host from stalwart/environments/host-production.json with the
+# Renders the Stalwart plan of the the production server host from stalwart/environments/host-production.json with the
 # same generator the container stacks use (packages/nexus-mail-stalwart-plan), so there is one source of plan objects.
 #
 #   scripts/render-host-plan.sh <katalog>            writes konfiguracja-start.ndjson and konfiguracja.ndjson

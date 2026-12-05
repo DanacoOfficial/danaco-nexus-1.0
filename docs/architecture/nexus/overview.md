@@ -135,7 +135,7 @@ a brak opłaty przez 30 dni usuwa dane funkcji płatnych ponad plan bezpłatny, 
 oba zdarzenia opisuje [nexus-home-events-accounts.md](integrations/nexus-home-events-accounts.md).
 
 Rozdzielenie sprawdza `backend/tests/test_isolation_accounts.py`. Rozliczenie pracy opisuje
-[`dokumentacja/payments/CREDITS.md`](payments/credits.md); silnik, jego konta i limity nie
+[`dokumentacja/payments/credits.md`](payments/credits.md); silnik, jego konta i limity nie
 pojawiają się nigdzie w interfejsie ani w komunikatach dla użytkownika.
 
 ## Wydania: strefa robocza → staging → production
@@ -435,7 +435,7 @@ procesy wydzielone (`NEXUS_STORAGE_BACKEND`, `NEXUS_S3_*`, `NEXUS_PULA_ROBOCZA`,
 `services/nexus-api/.env.example`. Modułu „Piaskownica” (pokazu
 bez konta) w Nexusie nie ma; `/wyprobuj` zakłada konto próbne w Nexus Home.
 
-Zabezpieczenia (domyślne wartości: `backend/nexus/config.py`, opis: `dokumentacja/architecture/ARCHITECTURE-TARGET.md`,
+Zabezpieczenia (domyślne wartości: `backend/nexus/config.py`, opis: `dokumentacja/architecture/architecture-target.md`,
 rozdziały 10 i 11): `NEXUS_KLUCZ_URZADZENIA_WAZNOSC_DNI` (ważność nowego klucza urządzenia, `180`, `0` = bez terminu),
 `NEXUS_KLUCZE_OSTRZEGAJ` (klucze istniejące przed terminem i zakresem: `1` = przekroczenie tylko w audycie jako
 `klucz_ostrzezenie`, `0` = egzekwowanie), `NEXUS_LIMIT_ZADAN_SESJA_MIN` i `NEXUS_LIMIT_ZADAN_ADRES_MIN` (limit żądań API na minutę dla poświadczenia i dla

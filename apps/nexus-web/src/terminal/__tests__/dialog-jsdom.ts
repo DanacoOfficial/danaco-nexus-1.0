@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
-// jsdom nie ma `HTMLDialogElement.close()` ani `showModal()`, a ui/Dialog zamyka się nimi.
+// jsdom nie ma `HTMLDialogElement.close()` ani `showModal()`, a ui/dialog zamyka się nimi.
 import { afterAll, beforeAll } from "vitest";
 
 export function dialogWJsdom(): void {

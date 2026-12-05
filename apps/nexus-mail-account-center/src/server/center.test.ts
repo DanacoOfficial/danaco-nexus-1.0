@@ -116,7 +116,7 @@ describe('configuration', () => {
   const environment = {
     PUBLIC_URL: 'https://konto.example.com',
     HOME_ISSUER: 'https://home.example.com',
-    HOME_ACCOUNT_URL: 'https://home.example.com/konto',
+    HOME_ACCOUNT_URL: 'https://home.example.com/account',
     CONTROL_PLANE_URL: 'http://127.0.0.1:13002',
     WEBMAIL_URL: 'https://mail.example.com',
     MAIL_DOMAINS: 'Example.com, example.net,',

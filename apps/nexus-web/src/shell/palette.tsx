@@ -2,7 +2,7 @@
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 // Paleta poleceń (Ctrl K): moduły, rozmowy, pliki, projekty i działania powłoki w jednym polu.
-// Zasada „klawiatura jest pierwszym wskaźnikiem” — design-system/DESIGN_SYSTEM.md, sekcja „Zasady projektowe”.
+// Zasada „klawiatura jest pierwszym wskaźnikiem” — design-system/design-system.md, sekcja „Zasady projektowe”.
 // Polecenia opisuje tablica `POLECENIA_PALETY` (`./commands`); tryby (`>`, `@`, `#`, `?`) dają różne wyniki.
 
 import { useEffect, useMemo, useRef, useState } from "react";

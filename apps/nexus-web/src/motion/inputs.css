@@ -3,7 +3,7 @@
 /* https://github.com/DanacoOfficial | support@danaco-group.pl */
 /* Przejścia widoków i zatrzymanie pętli ozdobnych strony produktu i portalu.
    Kaskadę wejścia prowadzi jedna klasa `.ui-ujawnij` z `ui/motion.css` — tutaj jej nie ma.
-   Wytyczne: motion/MOTION_GUIDELINES.md, rozdz. 5 (choreografia), 13 (przejścia widoków). */
+   Wytyczne: motion/motion-guidelines.md, rozdz. 5 (choreografia), 13 (przejścia widoków). */
 
 /* ── Przejście między widokami ───────────────────────────────────── */
 

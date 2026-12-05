@@ -26,7 +26,7 @@ Właściciel produktu, dewelopersi, projektanci, testerzy i administratorzy. Rej
 | `research/` | badania kodu Chromium ([Badania kodu Chromium 154.0.8037.57](research/README.md)) | człowiek | tak |
 | `security/` | model zagrożeń i kontrola ASVS ([Bezpieczeństwo](security/README.md)) | człowiek | tak |
 | `validation/` | stan weryfikacji kontroli ([Weryfikacja](validation/README.md)) | człowiek | tak |
-| `wydania/` | opisy wydań przeglądarki i raporty konfliktów przy przejściu na nową wersję Chromium ([Wydania Nexus One](wydania/README.md)) | człowiek i `update-chromium.py` | tak |
+| `wydania/` | opisy wydań przeglądarki i raporty konfliktów przy przejściu na nową wersję Chromium ([Wydania Nexus One](releases/README.md)) | człowiek i `update-chromium.py` | tak |
 | `integration/` | integracje z Nexusem i Nexus Home ([Integracje Nexus One z innymi aplikacjami](integration/README.md)) | człowiek | tak |
 | `design/` | projekt wizualny i zrzuty stron ([Projekt wizualny Nexus One](design/README.md)) | człowiek | tak |
 | `android-plan.md` | Android: plan i stan | człowiek | tak |

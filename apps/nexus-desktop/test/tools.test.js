@@ -32,8 +32,14 @@ function tools(overrides = {}) {
   return { instance, asked };
 }
 
+const roots = [];
+test.after(() => {
+  for (const root of roots) fs.rmSync(root, { recursive: true, force: true });
+});
+
 function sandbox() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nexus-narzedzia-'));
+  roots.push(root);
   fs.mkdirSync(path.join(root, 'Faktury'));
   fs.mkdirSync(path.join(root, 'node_modules'));
   fs.mkdirSync(path.join(root, '.ssh'));

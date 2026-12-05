@@ -206,7 +206,7 @@ def main() -> int:
             )
             with (wyjscie / f"{profil}.md").open("a", encoding="utf-8") as raport:
                 raport.write(
-                    "\nRównoważniki Nexusa (sprawdzone maszynowo w tools/nexus/agent-config/kontrola.py): "
+                    "\nRównoważniki Nexusa (sprawdzone maszynowo w tools/nexus/agent-config/check.py): "
                     + ("; ".join(f"{i} — {ROWNOWAZNIKI[i]}" for i in rownowazne) or "brak")
                     + f"\n\nWynik: {razem}/{len(wynik['wyniki'])}.\n"
                 )
