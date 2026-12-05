@@ -3,20 +3,73 @@
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
 # Aktywacja elementu nexus przed restartem jednostek etapu: migracja schematu bazy etapu do rewizji kodu wydania.
-# Wywołanie: activate-nexus ETAP KATALOG_WYDANIA (z katalogu wydania; zmienne bazy z pliku wskazanego przez
-# DANACO_NEXUS_1_STAGE_ENV_FILE albo z bieżącego środowiska). Migracje są zgodne wstecz z poprzednim wydaniem.
+# Wywołanie: activate-nexus ETAP KATALOG_WYDANIA (uruchamiane przez danaco-release jako root, z katalogu wydania).
+# Migracje są zgodne wstecz z poprzednim wydaniem.
+#
+# Środowisko bazy (kolejność; późniejsze źródło wygrywa):
+#   1. DANACO_NEXUS_1_SECRETS_DIR (wartość z konfiguracji serwera): pliki <katalog>/nexus/<etap>/nexus.env i
+#      <katalog>/nexus/<etap>/<etap>.env, te same, które jednostki etapu wczytują jako EnvironmentFile;
+#   2. DANACO_NEXUS_1_STAGE_ENV_FILE: jeden plik środowiska wskazany wprost (zamiast katalogu sekretów);
+#   3. bieżące środowisko procesu.
+# Pliki są czytane jak EnvironmentFile systemd (wiersze KLUCZ=wartość, cudzysłowy zdejmowane), bez wykonywania ich treści,
+# i tylko klucze DANACO_NEXUS_1_*. Wartości nie są wypisywane.
+# Jako root (tak uruchamia go danaco-release) migracja działa na koncie usługi z DANACO_NEXUS_1_SERVICE_USER (wartość z konfiguracji
+# serwera): baza łączy się przez gniazdo unix z uwierzytelnieniem peer, więc root nie jest tam rozpoznawany, a konto usługi tak.
+# DANACO_NEXUS_1_ACTIVATE_DRY=1: zamiast migracji tylko odczyt rewizji bazy (`schemat --stan`); nic nie jest zmieniane.
 set -euo pipefail
 
 stage="${1:?brak etapu}"
 release_dir="${2:?brak katalogu wydania}"
 
-if [ -n "${DANACO_NEXUS_1_STAGE_ENV_FILE:-}" ]; then
-  set -a
-  # shellcheck disable=SC1090
-  . "$DANACO_NEXUS_1_STAGE_ENV_FILE"
-  set +a
+case "$stage" in
+  staging | production) ;;
+  *) echo "activate-nexus: etap musi być staging albo production (jest: ${stage})" >&2; exit 2 ;;
+esac
+
+load_environment() { # file: ładuje klucze DANACO_NEXUS_1_* bez wykonywania treści pliku
+  local file="$1" line key value
+  [ -r "$file" ] || { echo "activate-nexus: brak dostępu do pliku środowiska ${file}" >&2; exit 1; }
+  while IFS= read -r line || [ -n "$line" ]; do
+    case "$line" in
+      DANACO_NEXUS_1_[A-Z0-9_]*=*)
+        key="${line%%=*}"
+        value="${line#*=}"
+        value="${value#\"}"
+        value="${value%\"}"
+        export "$key=$value"
+        ;;
+    esac
+  done < "$file"
+}
+
+if [ -n "${DANACO_NEXUS_1_SECRETS_DIR:-}" ]; then
+  secrets_path="${DANACO_NEXUS_1_SECRETS_DIR}/nexus/${stage}"
+  load_environment "${secrets_path}/nexus.env"
+  load_environment "${secrets_path}/${stage}.env"
+elif [ -n "${DANACO_NEXUS_1_STAGE_ENV_FILE:-}" ]; then
+  load_environment "$DANACO_NEXUS_1_STAGE_ENV_FILE"
 fi
 
+if [ -z "${DANACO_NEXUS_1_DATABASE_URL:-}" ]; then
+  echo "activate-nexus: brak DANACO_NEXUS_1_DATABASE_URL (ustaw DANACO_NEXUS_1_SECRETS_DIR albo DANACO_NEXUS_1_STAGE_ENV_FILE)" >&2
+  exit 1
+fi
+
+export PATH="$PATH:/usr/sbin:/sbin"
+export PYTHONDONTWRITEBYTECODE=1
 cd "$release_dir/services/nexus-api"
-echo "activate-nexus: etap ${stage}, migracja schematu bazy"
-.venv/bin/python -m nexus.cli schemat --migruj
+run_prefix=()
+if [ "$(id -u)" -eq 0 ]; then
+  if [ -z "${DANACO_NEXUS_1_SERVICE_USER:-}" ]; then
+    echo "activate-nexus: jako root wymaga DANACO_NEXUS_1_SERVICE_USER (konto usługi etapu)" >&2
+    exit 1
+  fi
+  run_prefix=(runuser -u "$DANACO_NEXUS_1_SERVICE_USER" --)
+fi
+if [ "${DANACO_NEXUS_1_ACTIVATE_DRY:-}" = "1" ]; then
+  echo "activate-nexus: etap ${stage}, tryb suchy: odczyt rewizji schematu bazy"
+  "${run_prefix[@]}" .venv/bin/python -m nexus.cli schemat --stan
+else
+  echo "activate-nexus: etap ${stage}, migracja schematu bazy"
+  "${run_prefix[@]}" .venv/bin/python -m nexus.cli schemat --migruj
+fi

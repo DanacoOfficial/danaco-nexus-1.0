@@ -654,9 +654,10 @@ def katalog_ruchu() -> int:
         "export type Nagranie = { id: string; zrodla: Zrodla };\n"
         "export type Stan = Nagranie & { rodzina: string };\n",
     )
-    for nazwa in ("filmy", "kampania", "stany", "start"):
+    pliki_spisu = {"filmy": "films", "kampania": "campaign", "stany": "states", "start": "start"}
+    for nazwa, plik_spisu in pliki_spisu.items():
         zapisz_gdy_inny(
-            media / f"katalog-{nazwa}.ts",
+            media / f"catalog-{plik_spisu}.ts",
             naglowek + f"export const {nazwa.upper()} = "
             f"{json.dumps(spis[nazwa], ensure_ascii=False, indent=2)} as const;\n",
         )
@@ -665,11 +666,11 @@ def katalog_ruchu() -> int:
     zapisz_gdy_inny(
         media / "catalog.ts",
         naglowek
-        + 'export type { Film, Kampania, Nagranie, Stan, Zrodla } from "./katalog-typy";\n'
-        'export { FILMY } from "./katalog-filmy";\n'
-        'export { KAMPANIA } from "./katalog-kampania";\n'
-        'export { STANY } from "./katalog-stany";\n'
-        'export { START } from "./katalog-start";\n',
+        + 'export type { Film, Kampania, Nagranie, Stan, Zrodla } from "./catalog-types";\n'
+        'export { FILMY } from "./catalog-films";\n'
+        'export { KAMPANIA } from "./catalog-campaign";\n'
+        'export { STANY } from "./catalog-states";\n'
+        'export { START } from "./catalog-start";\n',
     )
     print(
         "katalog ruchu: "

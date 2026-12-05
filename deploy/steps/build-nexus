@@ -4,10 +4,30 @@
 # https://github.com/DanacoOfficial | support@danaco-group.pl
 # Budowa elementu nexus: klient webowy (apps/nexus-web) i usługa API (services/nexus-api) w jednym wydaniu.
 # Wywołanie: build-nexus ŹRÓDŁO WYJŚCIE (ścieżki bezwzględne; skrypt działa wyłącznie na plikach źródła).
+#
+# Zmienne środowiska (wartości z konfiguracji serwera, nie z repozytorium):
+#   DANACO_NEXUS_1_BRAND_MEDIA   katalog mediów marki (nagrania, plakaty, tła) czytany przez apps/nexus-web/scripts/assets.py;
+#                                wymagany, chyba że DANACO_NEXUS_1_MEDIA_OPTIONAL=1 (budowa bez mediów: tylko do prób)
+#   DANACO_NEXUS_1_CLIENTS_DIR   katalog gotowych klientów do pobrania (nexus-android.apk, nexus-desktop-setup.exe,
+#                                nexus-rozszerzenie.zip i MANIFEST.json); trafia do <wydanie>/pobieranie, skąd /download
+#                                serwuje pliki przy DANACO_NEXUS_1_DOWNLOAD_FROM_RELEASES=1; wymagany
 set -euo pipefail
 
 zrodlo="${1:?brak katalogu źródła}"
 wyjscie="${2:?brak katalogu wyjścia}"
+
+klienci="${DANACO_NEXUS_1_CLIENTS_DIR:-}"
+if [ -z "$klienci" ] || [ ! -f "$klienci/MANIFEST.json" ]; then
+  echo "build-nexus: DANACO_NEXUS_1_CLIENTS_DIR musi wskazywać katalog z klientami i MANIFEST.json (jest: '${klienci}')" >&2
+  exit 1
+fi
+if [ "${DANACO_NEXUS_1_MEDIA_OPTIONAL:-}" != "1" ] && { [ -z "${DANACO_NEXUS_1_BRAND_MEDIA:-}" ] || [ ! -d "${DANACO_NEXUS_1_BRAND_MEDIA:-}" ]; }; then
+  echo "build-nexus: DANACO_NEXUS_1_BRAND_MEDIA musi wskazywać katalog mediów marki (jest: '${DANACO_NEXUS_1_BRAND_MEDIA:-}')" >&2
+  exit 1
+fi
+
+# Skrypt `narzedzia` aplikacji nexus-web uruchamia interpreter środowiska usługi nexus-api, więc środowisko powstaje przed budową klienta.
+(cd "$zrodlo/services/nexus-api" && uv sync --frozen --no-dev)
 
 cd "$zrodlo/apps/nexus-web"
 npm ci --no-audit --no-fund --loglevel=error
@@ -19,11 +39,34 @@ npm run build
 
 mkdir -p "$wyjscie/apps/nexus-web" "$wyjscie/services"
 cp -a "$zrodlo/services/nexus-api" "$wyjscie/services/nexus-api"
+rm -rf "$wyjscie/services/nexus-api/.venv"
 cp -a "$zrodlo/contracts" "$wyjscie/contracts"
 cp -a dist "$wyjscie/apps/nexus-web/dist"
+mkdir -p "$wyjscie/pobieranie"
+cp -a "$klienci"/. "$wyjscie/pobieranie/"
+# Pliki, które usługa czyta w czasie działania względem korzenia wydania (nexus.repo_layout.CODE_ROOT), poza apps/nexus-web/dist:
+#   apps/nexus-web/src/data            nexus/api/markers.py: pages-seo.json (wymagany przy imporcie aplikacji)
+#   apps/nexus-android/scripts/...     nexus/api/modules/assetlinks.py: odcisk certyfikatu aplikacji Android
+#   tools/nexus/agent-config           nexus/agent/runner.py: konfiguracja agenta (profile czatu i kodu)
+#   docs/release-notes/nexus.md        nexus/api/modules/nowosci.py: nowości dla klienta
+#   docs/architecture/nexus/portal/content-starter   nexus/cli.py: domyślny katalog materiałów portalu
+runtime_paths=(
+  apps/nexus-web/src/data
+  apps/nexus-android/scripts/fingerprint-certificate.txt
+  tools/nexus/agent-config
+  docs/release-notes/nexus.md
+  docs/architecture/nexus/portal/content-starter
+)
+for runtime_path in "${runtime_paths[@]}"; do
+  if [ ! -e "$zrodlo/$runtime_path" ]; then
+    echo "build-nexus: brak ${runtime_path} w źródle (usługa czyta go w czasie działania)" >&2
+    exit 1
+  fi
+  mkdir -p "$wyjscie/$(dirname "$runtime_path")"
+  cp -a "$zrodlo/$runtime_path" "$wyjscie/$runtime_path"
+done
 mkdir -p "$wyjscie/deploy/steps"
 cp -a "$zrodlo/deploy/steps/activate-nexus" "$wyjscie/deploy/steps/activate-nexus"
 
-# Środowisko Pythona usługi w wydaniu: zależności z uv.lock, bez pakietów deweloperskich.
 cd "$wyjscie/services/nexus-api"
 uv sync --frozen --no-dev
