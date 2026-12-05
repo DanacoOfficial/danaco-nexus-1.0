@@ -1,0 +1,61 @@
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* https://github.com/DanacoOfficial | support@danaco-group.pl */
+/* */
+/* Module:           apps/nexus-one-browser/webui/src/ui/pill.css */
+/* Responsibility:   Configures pill.css. */
+/* Dependencies:     none */
+/* Author:           Danaco Official */
+/* Version:          1.0.0, 2026-12-05 */
+/* License:          see the LICENSE file or https://www.danaco-group.pl */
+/* Status pill: a dot and a word, colours from the status tokens. */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border: 1px solid var(--nx-color-border-default);
+  border-radius: 999px;
+  background: var(--nx-color-bg-surface-sunken);
+  color: var(--nx-color-fg-muted);
+  font-size: var(--nx-font-size-caption);
+  font-weight: var(--nx-font-weight-semibold);
+  line-height: var(--nx-font-line-height-caption);
+  white-space: nowrap;
+}
+
+.pill::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.pill--ok {
+  border-color: var(--nx-color-status-success-border);
+  background: var(--nx-color-status-success-bg);
+  color: var(--nx-color-status-success-fg);
+}
+
+.pill--warn {
+  border-color: var(--nx-color-status-warning-border);
+  background: var(--nx-color-status-warning-bg);
+  color: var(--nx-color-status-warning-fg);
+}
+
+.pill--danger {
+  border-color: var(--nx-color-status-danger-border);
+  background: var(--nx-color-status-danger-bg);
+  color: var(--nx-color-status-danger-fg);
+}
+
+.pill--info {
+  border-color: var(--nx-color-status-info-border);
+  background: var(--nx-color-status-info-bg);
+  color: var(--nx-color-status-info-fg);
+}
+
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* Support: support@danaco-group.pl */

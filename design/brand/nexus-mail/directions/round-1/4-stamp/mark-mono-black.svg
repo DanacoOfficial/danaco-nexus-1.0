@@ -1,0 +1,15 @@
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           design/brand/nexus-mail/directions/round-1/4-stamp/mark-mono-black.svg -->
+<!-- Responsibility:   Configures mark-mono-black.svg. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
+<svg xmlns="http://www.w3.org/2000/svg" width="84" height="84" viewBox="0 0 84 84" role="img" aria-label="Nexus Mail"><title>Nexus Mail</title><defs><mask id="nm-k" maskUnits="userSpaceOnUse" x="0" y="0" width="84" height="84"><rect width="84" height="84" fill="#FFFFFF"/><circle cx="30" cy="30" r="11" fill="#000000"/><circle cx="62" cy="62" r="13" fill="none" stroke="#000000" stroke-width="14"/></mask></defs><path fill="#000000" mask="url(#nm-k)" d="M7.00 5.00L7.30 5.00A3.2 3.2 0 0 0 13.70 5.00L18.30 5.00A3.2 3.2 0 0 0 24.70 5.00L29.30 5.00A3.2 3.2 0 0 0 35.70 5.00L40.30 5.00A3.2 3.2 0 0 0 46.70 5.00L51.30 5.00A3.2 3.2 0 0 0 57.70 5.00L62.30 5.00A3.2 3.2 0 0 0 68.70 5.00L69.00 5.00A2 2 0 0 1 71.00 7.00L71.00 7.30A3.2 3.2 0 0 0 71.00 13.70L71.00 18.30A3.2 3.2 0 0 0 71.00 24.70L71.00 29.30A3.2 3.2 0 0 0 71.00 35.70L71.00 40.30A3.2 3.2 0 0 0 71.00 46.70L71.00 51.30A3.2 3.2 0 0 0 71.00 57.70L71.00 62.30A3.2 3.2 0 0 0 71.00 68.70L71.00 69.00A2 2 0 0 1 69.00 71.00L68.70 71.00A3.2 3.2 0 0 0 62.30 71.00L57.70 71.00A3.2 3.2 0 0 0 51.30 71.00L46.70 71.00A3.2 3.2 0 0 0 40.30 71.00L35.70 71.00A3.2 3.2 0 0 0 29.30 71.00L24.70 71.00A3.2 3.2 0 0 0 18.30 71.00L13.70 71.00A3.2 3.2 0 0 0 7.30 71.00L7.00 71.00A2 2 0 0 1 5.00 69.00L5.00 68.70A3.2 3.2 0 0 0 5.00 62.30L5.00 57.70A3.2 3.2 0 0 0 5.00 51.30L5.00 46.70A3.2 3.2 0 0 0 5.00 40.30L5.00 35.70A3.2 3.2 0 0 0 5.00 29.30L5.00 24.70A3.2 3.2 0 0 0 5.00 18.30L5.00 13.70A3.2 3.2 0 0 0 5.00 7.30L5.00 7.00A2 2 0 0 1 7.00 5.00Z"/><circle cx="62" cy="62" r="13" fill="none" stroke="#000000" stroke-width="6"/></svg>
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

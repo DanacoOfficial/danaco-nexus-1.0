@@ -1,0 +1,23 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           apps/nexus-mail-mobile/.maestro/login.yaml
+# Responsibility:   Configures login.yaml.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
+appId: pl.danacocore.nexusmail
+name: Logowanie kontem Nexus przez przeglądarkę kończy się skrzynką
+tags: [konto]
+---
+- runFlow:
+    file: subflows/login.yaml
+- assertVisible: 'Poczta'
+- assertVisible: 'Kalendarz'
+- takeScreenshot: skrzynka-po-logowaniu
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

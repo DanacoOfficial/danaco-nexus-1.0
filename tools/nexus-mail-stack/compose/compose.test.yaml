@@ -1,0 +1,22 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/nexus-mail-stack/compose/compose.test.yaml
+# Responsibility:   Configures compose.test.yaml.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
+# Isolated test installation (scripts/smoke.sh): no published ports at all and no edge proxy, so it runs
+# next to anything else on the host; checks go through `docker compose exec`.
+# The mail-token issuer is internal (control plane), so the plan, milter, webhook and services are the same.
+services:
+  stalwart:
+    ports: !reset []
+  caddy:
+    profiles: [edge]
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,0 +1,261 @@
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* https://github.com/DanacoOfficial | support@danaco-group.pl */
+/* */
+/* Module:           design/brand/nexus/motion/states/code/states.css */
+/* Responsibility:   Configures states.css. */
+/* Dependencies:     none */
+/* Author:           Danaco Official */
+/* Version:          1.0.0, 2026-12-05 */
+/* License:          see the LICENSE file or https://www.danaco-group.pl */
+/* Animacje stanów Danaco Nexus — style wspólne. Wszystkie wartości z design-tokens/dist/tokens.css. */
+
+/* Role barw ilustracji ruchomej (księga marki, rozdz. 6.5), motyw ciemny i jasny. */
+:root {
+  --nr-linia: var(--color-neutral-300);
+  --nr-wyrazna: var(--color-neutral-400);
+  --nr-pasek: var(--color-neutral-200);
+  --nr-pasek-jasny: var(--color-neutral-500);
+  --nr-tor: var(--color-neutral-200);
+  --nr-wypelnienie: var(--color-neutral-200);
+  --nr-wypelnienie-2: var(--color-neutral-100);
+  --nr-szklo-a: var(--color-white);
+  --nr-szklo-b: #FFFFFFB8;
+  --nr-krawedz: var(--color-neutral-300);
+}
+.dark {
+  --nr-linia: var(--color-neutral-700);
+  --nr-wyrazna: var(--color-neutral-600);
+  --nr-pasek: var(--color-neutral-700);
+  --nr-pasek-jasny: var(--color-neutral-400);
+  --nr-tor: var(--color-neutral-800);
+  --nr-wypelnienie: var(--color-neutral-700);
+  --nr-wypelnienie-2: var(--color-neutral-800);
+  --nr-szklo-a: #FFFFFF1A;
+  --nr-szklo-b: #FFFFFF06;
+  --nr-krawedz: #FFFFFF29;
+}
+
+/* Wszystkie elementy makiet liczą wymiary z obramowaniem i dopełnieniem. */
+:where([class*="nr-"]), :where([class*="nr-"]) * { box-sizing: border-box; }
+
+/* Płótno: --k = jednostki viewBox na 1 px CSS; obrys zawsze 2 px jak w ikonach. */
+.nr-plotno { display: block; overflow: visible; flex: none; --o: 2px; }
+.nr-plotno .ob { fill: none; stroke: currentColor; stroke-width: calc(var(--k) * var(--o)); stroke-linecap: round; stroke-linejoin: round; }
+.nr-plotno .ob-cienki { fill: none; stroke-width: calc(var(--k) * 1.5px); stroke-linecap: round; stroke-linejoin: round; }
+.nr-plotno .ob-gruby { fill: none; stroke-width: calc(var(--k) * 3px); stroke-linecap: round; stroke-linejoin: round; }
+.nr-plotno .rys { stroke-dasharray: 1 3; stroke-dashoffset: 1.15; }
+.nr-plotno .szklo { stroke: var(--nr-krawedz); stroke-width: calc(var(--k) * 1px); }
+
+/* Wiersz statusu agenta (AgentStatus, głowa kroku w toku). */
+.nr-status { display: flex; align-items: center; gap: var(--space-3); color: var(--muted); }
+.nr-status .nr-tekst { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.nr-status .nr-tytul { font: var(--text-style-body); font-weight: var(--font-weight-medium); color: var(--fg); white-space: nowrap; }
+.nr-status .nr-szczegoly { font: var(--text-style-caption); color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.nr-karta-agenta { position: relative; width: 560px; border-radius: var(--radius-lg); background: var(--raised);
+  padding: var(--space-4) var(--space-5); }
+.nr-karta-agenta::before { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--shadow-glow-ai); pointer-events: none; }
+.nr-karta-agenta::after { content: ""; position: absolute; left: var(--space-4); right: var(--space-4); top: 0; height: 2px;
+  border-radius: var(--radius-pill); background: var(--color-brand-aurora-cool); }
+.nr-karta-agenta .nr-glowa { display: flex; align-items: center; gap: var(--space-3); }
+.nr-karta-agenta .nr-zegar { margin-left: auto; font: var(--text-style-body-sm); color: var(--muted); font-variant-numeric: tabular-nums; }
+.nr-karta-agenta .nr-wynik { margin-top: var(--space-4); border-radius: var(--radius-md); background: var(--app);
+  border: 1px dashed var(--line-strong); display: grid; place-items: center; padding: var(--space-5) 0 var(--space-4); gap: var(--space-2); }
+.nr-karta-agenta .nr-wynik-opis { font: var(--text-style-body-sm); color: var(--muted); }
+
+/* Ogólne elementy makiet interfejsu. */
+.nr-ik { width: var(--icon-size-md); height: var(--icon-size-md); fill: none; stroke: currentColor; stroke-width: var(--icon-stroke-md);
+  stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.nr-ik.sm { width: var(--icon-size-sm); height: var(--icon-size-sm); }
+
+.nr-toast { position: relative; width: var(--layout-toast); display: flex; gap: var(--space-3); align-items: flex-start;
+  background: var(--raised); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: var(--space-3) var(--space-4); }
+.nr-toast .nr-cien { position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--shadow-floating); pointer-events: none; }
+.nr-toast .nr-toast-tresc { flex: 1; min-width: 0; padding-top: 1px; }
+.nr-toast .nr-toast-tytul { font: var(--text-style-label); color: var(--fg); }
+.nr-toast .nr-toast-opis { font: var(--text-style-body-sm); color: var(--muted); margin-top: 2px; }
+.nr-toast .nr-toast-akcja { font: var(--text-style-label); color: var(--accent); margin-top: var(--space-2); display: inline-block; }
+.nr-toast .nr-zamknij { color: var(--subtle); }
+
+.nr-przycisk { display: inline-flex; align-items: center; gap: var(--space-2); height: 32px; padding: 0 var(--space-3);
+  border-radius: var(--radius-md); border: 1px solid var(--line-strong); font: var(--text-style-label); color: var(--fg); background: var(--raised); }
+.nr-pill { display: inline-flex; align-items: center; gap: var(--space-2); height: 32px; padding: 0 var(--space-3);
+  border-radius: var(--radius-pill); font: var(--text-style-label); }
+
+/* Kursor demonstracyjny — nie należy do interfejsu. */
+.nr-kursor { position: absolute; left: 0; top: 0; width: 22px; height: 22px; z-index: 50; pointer-events: none; }
+.nr-kursor .nr-klik { position: absolute; left: -14px; top: -14px; width: 28px; height: 28px; border-radius: 50%;
+  border: 2px solid var(--color-white); opacity: 0; }
+.nr-palec { position: absolute; left: 0; top: 0; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%;
+  background: #FFFFFF38; border: 2px solid #FFFFFF8C; z-index: 50; pointer-events: none; }
+
+/* Makiety stanów: okno aplikacji w miniaturze. */
+.nr-okno-mini { position: relative; overflow: hidden; background: var(--app); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+.nr-gora { height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 var(--space-4);
+  border-bottom: 1px solid var(--line); font: var(--text-style-label); color: var(--fg); position: relative; z-index: 2; background: var(--app); }
+.nr-tresc-mini { padding: var(--space-5) var(--space-6); display: flex; flex-direction: column; gap: var(--space-4); }
+.nr-dymek-mini { align-self: flex-end; background: var(--bubble); border-radius: var(--radius-xl); border-bottom-right-radius: var(--radius-sm);
+  padding: var(--space-2) var(--space-4); font: var(--text-style-body); color: var(--fg); }
+.nr-paski { display: flex; flex-direction: column; gap: 10px; }
+.nr-paski i { display: block; height: 8px; border-radius: var(--radius-pill); background: var(--hover); }
+.nr-pasek-stanu { position: relative; z-index: 1; height: 36px; display: flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-4);
+  background: var(--warning-soft); color: var(--fg); overflow: hidden; }
+.nr-pasek-ok { position: absolute; inset: 0; background: var(--success-soft); }
+.nr-pasek-tekst { position: absolute; left: 44px; right: var(--space-4); font: var(--text-style-body-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.nr-wiersz-chmury { display: flex; align-items: center; gap: var(--space-3); width: 300px; padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg); background: var(--side); border: 1px solid var(--line); }
+
+/* Przesyłanie (UploadCard). */
+.nr-karta-przesylania { position: relative; width: 420px; height: 84px; display: flex; align-items: center; gap: var(--space-3);
+  padding: 0 var(--space-4); background: var(--raised); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+.nr-kafel-typu { position: relative; width: 40px; height: 40px; border-radius: var(--radius-md); background: var(--accent-soft); color: var(--accent); flex: none; overflow: hidden; }
+.nr-kafel-ok { position: absolute; inset: 0; background: var(--success-soft); }
+.nr-kafel-ikona { position: absolute; inset: 0; display: grid; place-items: center; }
+.nr-kolumna { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.nr-nazwa { font: var(--text-style-label); color: var(--fg); }
+.nr-meta { font: var(--text-style-caption); color: var(--muted); font-variant-numeric: tabular-nums; }
+.nr-meta.nr-gotowe { color: var(--success); }
+.nr-tor { position: relative; height: 4px; margin-top: 4px; border-radius: var(--radius-pill); background: var(--hover); overflow: hidden; }
+.nr-wyp { position: absolute; inset: 0; border-radius: inherit; background: var(--accent-fill); }
+.nr-akcja-przes { position: relative; width: 56px; height: 32px; display: grid; place-items: center; color: var(--subtle); }
+.nr-akcja-przes > * { grid-area: 1 / 1; }
+.nr-otworz { font: var(--text-style-label); color: var(--accent); }
+.nr-blysk { position: absolute; left: 0; top: 0; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%;
+  background: radial-gradient(circle, var(--color-white) 0 30%, var(--color-brand-sky) 45%, transparent 72%); box-shadow: var(--shadow-glow-ai); pointer-events: none; }
+
+/* Nakładka upuszczania (DropOverlay). */
+.nr-nakladka { position: absolute; inset: var(--space-3); border-radius: var(--radius-xl); background: var(--glass); backdrop-filter: blur(var(--blur-sm)); z-index: 5; }
+.nr-nakladka-ramka { position: absolute; inset: 0; border-radius: inherit; border: 2px dashed var(--accent); }
+.nr-nakladka-ramka.nr-ciagla { border-style: solid; box-shadow: var(--shadow-glow-ai); }
+.nr-nakladka-srodek { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-2); }
+.nr-kafel-cel { position: relative; width: 64px; height: 64px; margin-bottom: var(--space-2); }
+.nr-kafel-cel-wew { position: absolute; inset: 0; border-radius: var(--radius-lg); background: var(--color-brand-aurora-cool-fill); color: var(--on-accent);
+  display: grid; place-items: center; box-shadow: var(--shadow-glow-ai); }
+.nr-kafel-fala { position: absolute; inset: 0; border-radius: var(--radius-lg); border: 2px solid var(--color-brand-sky); }
+.nr-nakladka-tytuly { position: relative; height: 24px; width: 100%; }
+.nr-nakladka-tytul { position: absolute; left: 0; right: 0; text-align: center; font: var(--text-style-title); color: var(--fg); }
+.nr-nakladka-opis { font: var(--text-style-body-sm); color: var(--muted); }
+.nr-karta-duch { position: absolute; left: 0; top: 0; z-index: 8; width: 240px; display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3);
+  background: var(--raised); border: 1px solid var(--line-strong); border-radius: var(--radius-md); box-shadow: var(--shadow-floating); }
+.nr-karta-duch b { display: block; font: var(--text-style-label); color: var(--fg); }
+.nr-karta-duch i { display: block; font: var(--text-style-caption); font-style: normal; color: var(--muted); }
+.nr-kafel-mini { width: 32px; height: 32px; border-radius: var(--radius-sm); background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; flex: none; }
+
+/* Puste stany i ilustracje. */
+.nr-pusty { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); width: 360px; }
+.nr-pusty-tekst { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); text-align: center; }
+.nr-pusty-tytul { font: var(--text-style-h4); letter-spacing: var(--text-style-h4-tracking); color: var(--fg); }
+.nr-pusty-opis { font: var(--text-style-body); color: var(--muted); max-width: 340px; }
+.nr-pusty-tekst .nr-przycisk { margin-top: var(--space-2); }
+
+/* Pierwsze uruchomienie. */
+.nr-wdrozenie { position: relative; width: 420px; height: 560px; border-radius: var(--radius-2xl); background: var(--raised); border: 1px solid var(--line); overflow: hidden; }
+.nr-wdrozenie-scena { position: absolute; left: 50px; top: 32px; }
+.nr-wdrozenie-teksty { position: absolute; left: 40px; right: 40px; top: 300px; height: 150px; }
+.nr-wdrozenie-blok { position: absolute; inset: 0; display: flex; flex-direction: column; gap: var(--space-2); text-align: center; align-items: center; }
+.nr-wdrozenie-dol { position: absolute; left: 32px; right: 32px; bottom: 28px; display: flex; align-items: center; justify-content: space-between; }
+.nr-kropki { position: relative; display: flex; gap: 8px; }
+.nr-kropki i { width: 8px; height: 8px; border-radius: 50%; background: var(--line-strong); }
+.nr-kropki b { position: absolute; left: -6px; top: 0; width: 20px; height: 8px; border-radius: var(--radius-pill); background: var(--accent); }
+.nr-wdrozenie-przyciski { display: flex; gap: var(--space-2); }
+.nr-przycisk.nr-duch { border-color: transparent; background: transparent; color: var(--muted); }
+.nr-przycisk.nr-glowny { position: relative; border-color: transparent; background: var(--accent-fill); color: var(--on-accent); min-width: 104px; justify-content: center; }
+
+/* Powiadomienie. */
+.nr-dzwonek { position: relative; width: 36px; height: 36px; display: grid; place-items: center; color: var(--muted); margin-right: -8px; }
+.nr-znacznik-dzw { position: absolute; right: 7px; top: 7px; width: 8px; height: 8px; border-radius: 50%; background: var(--color-brand-aurora-cool); box-shadow: 0 0 0 2px var(--app); }
+.nr-miejsce-toastu { position: absolute; right: var(--space-4); bottom: var(--space-4); z-index: 3; }
+.nr-kafel-ai { width: 32px; height: 32px; border-radius: var(--radius-md); background: var(--color-brand-aurora-cool-fill); color: var(--on-accent); display: grid; place-items: center; flex: none; }
+.nr-lecacy-punkt { position: absolute; left: 0; top: 0; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; z-index: 9;
+  background: var(--color-brand-aurora-cool); box-shadow: var(--shadow-glow-ai); }
+
+/* Blok kodu i „Skopiowano”. */
+.nr-blok-kodu { position: relative; width: 600px; border-radius: var(--radius-lg); border: 1px solid var(--line); background: var(--code); overflow: hidden; }
+.nr-blok-pasek { height: 40px; display: flex; align-items: center; justify-content: space-between; padding: 0 var(--space-2) 0 var(--space-4);
+  border-bottom: 1px solid var(--line); font: var(--text-style-caption); color: var(--muted); }
+.nr-kopiuj { display: inline-flex; align-items: center; gap: var(--space-2); height: 28px; padding: 0 var(--space-2); border-radius: var(--radius-sm); color: var(--muted); font: var(--text-style-label); }
+.nr-kopiuj-ikony { position: relative; width: 16px; height: 16px; }
+.nr-warstwa { position: absolute; inset: 0; display: grid; }
+.nr-kopiuj-napisy { position: relative; width: 84px; height: 18px; }
+.nr-kopiuj-napisy span { position: absolute; left: 0; top: 0; white-space: nowrap; transform-origin: 0 50%; }
+.nr-rys { stroke-dasharray: 1 3; stroke-dashoffset: 1.15; }
+.nr-blok-tresc { position: relative; padding: var(--space-4); font: var(--text-style-code); color: var(--fg); white-space: pre; }
+.nr-kw { color: var(--accent); }
+.nr-blok-swiatlo { position: absolute; inset: var(--space-2); border-radius: var(--radius-sm); background: var(--accent-soft); pointer-events: none; }
+
+/* Lista boczna i przypięcie. */
+.nr-lista-boczna { position: relative; width: 272px; height: 220px; padding: 0; background: var(--side); border-radius: var(--radius-lg); border: 1px solid var(--line); }
+.nr-lista-boczna .nr-sekcja { position: absolute; left: var(--space-3); right: var(--space-3); height: 28px; display: flex; align-items: flex-end; padding: 0 var(--space-3) 6px;
+  font: var(--text-style-overline); letter-spacing: var(--font-letter-spacing-caps); text-transform: uppercase; color: var(--subtle); }
+.nr-wiersz { position: absolute; left: var(--space-3); right: var(--space-3); height: 36px; display: flex; align-items: center; gap: var(--space-2);
+  padding: 0 var(--space-2) 0 var(--space-3); border-radius: var(--radius-sm); color: var(--muted); font: var(--text-style-body-sm); }
+.nr-wiersz-nazwa { position: relative; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nr-wiersz-pod { position: absolute; inset: 0; border-radius: inherit; background: var(--hover); }
+.nr-pin { position: relative; width: 28px; height: 28px; display: grid; place-items: center; flex: none; }
+.nr-pin-tlo { position: absolute; inset: 0; border-radius: var(--radius-sm); background: var(--accent-soft); }
+.nr-pin-ik { position: relative; display: grid; }
+.nr-pin-fala { position: absolute; left: 50%; bottom: 3px; width: 14px; height: 6px; margin-left: -7px; border-radius: 50%; border: 1.5px solid var(--accent); }
+
+/* Powłoka aplikacji do przejść widoków (1280 × 720). */
+.nr-app { position: relative; width: 1280px; height: 720px; overflow: hidden; background: var(--app); border-radius: var(--radius-lg); border: 1px solid var(--line); }
+.nr-app-bok { position: absolute; inset: 0 auto 0 0; width: var(--layout-sidebar); background: var(--side); border-right: 1px solid var(--line); padding: var(--space-3); }
+.nr-app-marka { display: flex; align-items: center; gap: var(--space-2); height: 40px; padding: 0 var(--space-1); font: var(--font-weight-medium) var(--font-size-base)/1 var(--font-family-heading); color: var(--fg); }
+.nr-app-marka b { font-weight: var(--font-weight-bold); }
+.nr-app-znak { width: 26px; height: 26px; border-radius: 7px; background: var(--color-brand-aurora); position: relative; }
+.nr-app-znak::after { content: ""; position: absolute; left: 8px; top: 7px; width: 10px; height: 12px; border: 2.5px solid #fff; border-bottom: 0; border-radius: 6px 6px 0 0; }
+.nr-app-nowa { display: flex; align-items: center; gap: var(--space-2); height: 40px; padding: 0 var(--space-3); margin: var(--space-2) 0; border: 1px solid var(--line); border-radius: var(--radius-md); font: var(--text-style-label); color: var(--fg); }
+.nr-app-nav { position: relative; }
+.nr-app-pod { position: absolute; left: 0; right: 0; top: 0; height: 36px; border-radius: var(--radius-sm); background: var(--hover); }
+.nr-app-poz { position: relative; display: flex; align-items: center; gap: var(--space-3); height: 36px; padding: 0 var(--space-3); border-radius: var(--radius-sm); color: var(--muted); font: var(--text-style-body-sm); white-space: nowrap; }
+.nr-app-hist { color: var(--subtle); }
+.nr-app-sekcja { font: var(--text-style-overline); letter-spacing: var(--font-letter-spacing-caps); text-transform: uppercase; color: var(--subtle); padding: var(--space-4) var(--space-3) var(--space-1); }
+.nr-app-glowna { position: absolute; inset: 0 0 0 var(--layout-sidebar); }
+.nr-app-gora { position: relative; height: var(--layout-topbar); border-bottom: 1px solid var(--line); }
+.nr-app-tytul { position: absolute; left: var(--space-5); top: 0; line-height: var(--layout-topbar); font: var(--text-style-label); line-height: var(--layout-topbar); color: var(--fg); }
+.nr-app-tresc { position: absolute; inset: var(--layout-topbar) 0 0 0; }
+.nr-widok { position: absolute; inset: 0; padding: var(--space-6) var(--space-8); display: flex; flex-direction: column; gap: var(--space-4); }
+.nr-widok-rozmowa { width: 720px; margin: 0 auto; left: 0; right: 0; padding-top: var(--space-8); }
+.nr-app-odp p { margin: 0 0 var(--space-3); font: var(--text-style-body-lg); color: var(--fg); }
+.nr-app-kompozytor { position: absolute; left: var(--space-8); right: var(--space-8); bottom: var(--space-6); height: 56px; display: flex; align-items: center; justify-content: space-between;
+  padding: 0 var(--space-3) 0 var(--space-5); border: 1px solid var(--line-strong); border-radius: var(--radius-xl); background: var(--raised); font: var(--text-style-body); color: var(--subtle); }
+.nr-app-wyslij { width: 36px; height: 36px; border-radius: var(--radius-pill); background: var(--hover); display: grid; place-items: center; }
+.nr-app-naglowek b { display: block; font: var(--text-style-h3); letter-spacing: var(--text-style-h3-tracking); color: var(--fg); }
+.nr-app-naglowek span { font: var(--text-style-body-sm); color: var(--muted); }
+.nr-app-siatka { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4); }
+.nr-app-karta { border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--raised); padding: var(--space-2); }
+.nr-app-min { height: 150px; border-radius: var(--radius-md); background-size: cover; }
+.nr-app-karta-opis { padding: var(--space-2) var(--space-1) var(--space-1); }
+.nr-app-karta-opis b { display: block; font: var(--text-style-label); color: var(--fg); }
+.nr-app-karta-opis span { font: var(--text-style-caption); color: var(--muted); }
+.nr-app-szukaj { display: flex; align-items: center; gap: var(--space-2); height: 44px; padding: 0 var(--space-4); border: 1px solid var(--line-strong); border-radius: var(--radius-md); color: var(--subtle); font: var(--text-style-body); }
+.nr-app-kolekcja { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--raised); }
+.nr-app-kolekcja b { display: block; font: var(--text-style-label); color: var(--fg); }
+.nr-app-kolekcja i { font: var(--text-style-caption); font-style: normal; color: var(--muted); }
+.nr-app-panel { position: absolute; top: var(--layout-topbar); right: 0; bottom: 0; width: var(--layout-panel); background: var(--side); border-left: 1px solid var(--line);
+  padding: var(--space-6); display: flex; flex-direction: column; gap: var(--space-3); z-index: 4; }
+.nr-app-hero-miejsce { height: 248px; flex: none; border-radius: var(--radius-md); margin-bottom: var(--space-2); }
+.nr-app-panel-tytul { display: flex; justify-content: space-between; align-items: center; font: var(--text-style-title); color: var(--fg); }
+.nr-app-panel-tytul b { font-weight: var(--font-weight-semibold); }
+.nr-app-x { color: var(--subtle); display: grid; }
+.nr-app-panel-meta { font: var(--text-style-body-sm); color: var(--muted); }
+.nr-app-panel-akcje { display: flex; gap: var(--space-2); margin: var(--space-2) 0; }
+.nr-lot { position: absolute; z-index: 20; }
+.nr-lot > div { width: 100%; height: 100%; }
+.nr-lot-obraz { height: 100%; box-shadow: var(--shadow-floating); }
+
+/* Telefon i szuflada. */
+.nr-telefon { position: relative; width: 393px; height: 852px; border-radius: 48px; padding: 10px; background: var(--color-neutral-800); box-shadow: var(--shadow-floating); }
+.nr-telefon-ekran { position: relative; width: 100%; height: 100%; border-radius: 40px; overflow: hidden; background: var(--app); padding-top: 44px; }
+.nr-zaslona { position: absolute; inset: 0; background: var(--scrim); z-index: 5; }
+.nr-szuflada { position: absolute; inset: 0 auto 0 0; width: var(--layout-sidebar); background: var(--side); border-right: 1px solid var(--line); padding: 56px var(--space-3) var(--space-3); z-index: 6; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --duration-moderate: 0ms; --duration-slow: 0ms; --duration-slower: 0ms;
+    --distance-nudge: 0px; --distance-small: 0px; --distance-medium: 0px; }
+}
+
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* Support: support@danaco-group.pl */

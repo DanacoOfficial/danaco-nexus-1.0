@@ -1,0 +1,29 @@
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* https://github.com/DanacoOfficial | support@danaco-group.pl */
+/* */
+/* Module:           packages/nexus-mail-design-system/src/web/enter.css */
+/* Responsibility:   Configures enter.css. */
+/* Dependencies:     none */
+/* Author:           Danaco Official */
+/* Version:          1.0.0, 2026-12-05 */
+/* License:          see the LICENSE file or https://www.danaco-group.pl */
+/* Entrance of a floating panel: fades in and rises a few pixels; reduced motion zeroes the duration through the tokens. */
+.nm-enter {
+  animation: nm-enter var(--nm-motion-duration-normal) var(--nm-motion-easing-emphasized) both;
+}
+
+@keyframes nm-enter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* Support: support@danaco-group.pl */

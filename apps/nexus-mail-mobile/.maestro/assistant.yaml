@@ -1,0 +1,40 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           apps/nexus-mail-mobile/.maestro/assistant.yaml
+# Responsibility:   Configures assistant.yaml.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
+appId: pl.danacocore.nexusmail
+name: Panel asystenta Nexus odpowiada na gotowe pytanie o otwartą wiadomość
+tags: [konto]
+---
+- runFlow:
+    file: subflows/login.yaml
+- tapOn: 'Witamy w Nexus Mail'
+# The actions of the reader scroll sideways; the assistant is the last of them.
+- repeat:
+    while:
+      notVisible: 'Zapytaj Nexusa'
+    times: 8
+    commands:
+      - swipe:
+          start: '90%, 24%'
+          end: '10%, 24%'
+          duration: 400
+- tapOn: 'Zapytaj Nexusa'
+- assertVisible: 'Streść wiadomość'
+- assertVisible: 'Zaproponuj odpowiedź'
+- tapOn: 'Streść wiadomość'
+# The answer of the assistant comes under the list of tasks of the panel.
+- scrollUntilVisible:
+    element: '.*Odpowiedź przygotował asystent Nexusa.*'
+    timeout: 30000
+- takeScreenshot: asystent
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

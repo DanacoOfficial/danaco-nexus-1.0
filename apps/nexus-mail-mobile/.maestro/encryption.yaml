@@ -1,0 +1,94 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           apps/nexus-mail-mobile/.maestro/encryption.yaml
+# Responsibility:   Configures encryption.yaml.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
+appId: pl.danacocore.nexusmail
+name: Klucz OpenPGP na telefonie, wiadomość zaszyfrowana do siebie i odszyfrowana na urządzeniu
+tags: [konto]
+---
+- runFlow:
+    file: subflows/login.yaml
+- assertVisible: 'Odebrane'
+- tapOn: 'Ustawienia'
+- scrollUntilVisible:
+    element: 'Szyfrowanie wiadomości'
+- tapOn: 'Szyfrowanie wiadomości'
+- tapOn: 'Imię i nazwisko'
+- inputText: 'Osoba Maestro'
+- hideKeyboard
+- scrollUntilVisible:
+    element: 'Hasło klucza'
+- tapOn: 'Hasło klucza'
+- inputText: 'haslo-do-klucza-1'
+- hideKeyboard
+# The chip of the mode and the button have the same text; the button is the second match.
+- scrollUntilVisible:
+    element:
+      text: 'Utwórz klucz OpenPGP'
+      index: 1
+- tapOn:
+    text: 'Utwórz klucz OpenPGP'
+    index: 1
+- extendedWaitUntil:
+    visible: 'Brak potwierdzonej kopii.*'
+    timeout: 60000
+- tapOn: 'Zapisz kopię klucza'
+# The backup goes to the share sheet of the system, which hides the app; closing it leaves the confirmation.
+- extendedWaitUntil:
+    visible: 'Udostępnianie.*'
+    timeout: 10000
+- back
+- tapOn: 'Zapisałem kopię'
+- assertNotVisible: 'Brak potwierdzonej kopii.*'
+- back
+- back
+- tapOn: 'Napisz wiadomość'
+- tapOn: 'Do'
+- inputText: ${NEXUS_E2E_EMAIL}
+- pressKey: Enter
+- tapOn: 'Temat'
+- inputText: 'Poufne Maestro'
+# With the keyboard open the text field may sit under it and the next text would go to the subject.
+- hideKeyboard
+- tapOn:
+    text: 'Treść'
+    index: 1
+- inputText: 'Treść widoczna tylko na urządzeniu'
+- hideKeyboard
+- scrollUntilVisible:
+    element: 'Szyfruj'
+- tapOn: 'Szyfruj'
+- extendedWaitUntil:
+    visible: '.*: klucz znaleziony'
+    timeout: 30000
+- tapOn: 'Wyślij'
+# The server releases a sent message after the undo window.
+- extendedWaitUntil:
+    visible: 'Poufne Maestro'
+    timeout: 45000
+- tapOn: 'Poufne Maestro'
+- assertVisible: 'Wiadomość zaszyfrowana \(OpenPGP\)\.'
+- tapOn: 'Odszyfruj na tym urządzeniu'
+- runFlow:
+    when:
+      visible: 'Podaj hasło klucza.*'
+    commands:
+      - tapOn: 'Hasło klucza'
+      - inputText: 'haslo-do-klucza-1'
+      - tapOn: 'Odblokuj'
+- extendedWaitUntil:
+    visible: 'Odszyfrowano na tym urządzeniu.*'
+    timeout: 60000
+# The opened text keeps the line break that ends the part.
+- assertVisible: 'Treść widoczna tylko na urządzeniu\s*'
+- takeScreenshot: szyfrowanie-odszyfrowane
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

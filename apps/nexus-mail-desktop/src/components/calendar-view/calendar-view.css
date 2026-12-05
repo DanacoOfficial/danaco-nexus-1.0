@@ -1,0 +1,105 @@
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* https://github.com/DanacoOfficial | support@danaco-group.pl */
+/* */
+/* Module:           apps/nexus-mail-desktop/src/components/calendar-view/calendar-view.css */
+/* Responsibility:   Configures calendar-view.css. */
+/* Dependencies:     none */
+/* Author:           Danaco Official */
+/* Version:          1.0.0, 2026-12-05 */
+/* License:          see the LICENSE file or https://www.danaco-group.pl */
+.calendar-view {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--nm-theme-bg-surface);
+}
+
+.calendar-view-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--nm-space-3);
+  padding: var(--nm-space-3) var(--nm-space-5);
+  border-bottom: 1px solid var(--nm-theme-border-default);
+}
+
+.calendar-view-heading {
+  margin: 0;
+  margin-inline-end: auto;
+  font-size: var(--nm-font-size-xl);
+  font-weight: var(--nm-font-weight-bold);
+  text-transform: capitalize;
+}
+
+.calendar-view-body {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) minmax(14rem, 20rem);
+  min-height: 0;
+}
+
+.calendar-view-day {
+  padding: var(--nm-space-4);
+  border-inline-start: 1px solid var(--nm-theme-border-default);
+  overflow-y: auto;
+}
+
+.calendar-view-day-title {
+  margin: 0 0 var(--nm-space-3);
+  font-size: var(--nm-font-size-lg);
+}
+
+.calendar-view-day-list {
+  display: grid;
+  gap: var(--nm-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.calendar-view-day-event {
+  display: flex;
+  gap: var(--nm-space-3);
+  width: 100%;
+  min-height: var(--nm-size-control-lg);
+  padding: var(--nm-space-2) var(--nm-space-3);
+  border: 1px solid var(--nm-theme-border-default);
+  border-radius: var(--nm-radius-md);
+  background: var(--nm-theme-bg-raised);
+  color: var(--nm-theme-text-primary);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.calendar-view-day-time {
+  min-width: 4.5rem;
+  color: var(--nm-theme-text-secondary);
+}
+
+.calendar-view-form {
+  display: grid;
+  gap: var(--nm-space-3);
+}
+
+.calendar-view-check {
+  display: flex;
+  align-items: center;
+  gap: var(--nm-space-2);
+}
+
+.calendar-view-invitation {
+  display: flex;
+  gap: var(--nm-space-2);
+}
+
+.calendar-view-problem {
+  margin: 0;
+  color: var(--nm-theme-text-danger);
+}
+
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* Support: support@danaco-group.pl */

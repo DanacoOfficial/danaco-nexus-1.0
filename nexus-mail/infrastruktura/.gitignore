@@ -1,6 +1,0 @@
-compose/.env
-compose/.env.smoke
-compose/secrets/
-compose/tls/
-compose/dkim/
-compose/desktop-releases/

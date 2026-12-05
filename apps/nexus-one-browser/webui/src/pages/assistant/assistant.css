@@ -1,0 +1,94 @@
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* https://github.com/DanacoOfficial | support@danaco-group.pl */
+/* */
+/* Module:           apps/nexus-one-browser/webui/src/pages/assistant/assistant.css */
+/* Responsibility:   Configures assistant.css. */
+/* Dependencies:     none */
+/* Author:           Danaco Official */
+/* Version:          1.0.0, 2026-12-05 */
+/* License:          see the LICENSE file or https://www.danaco-group.pl */
+/* Files handed to the assistant: the paperclip of the message field and the chips of the files
+   that go with the next message. */
+.assistant-attach {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  color: var(--nx-color-fg-muted);
+  cursor: pointer;
+}
+
+.assistant-attach:hover,
+.assistant-attach:focus-within {
+  background: var(--nx-color-bg-surface-sunken);
+  color: var(--nx-color-fg-default);
+}
+
+.assistant-attach svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.assistant-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.assistant-files__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 4px 6px 4px 12px;
+  border: 1px solid var(--nx-color-border-default);
+  border-radius: 999px;
+  background: var(--nx-color-bg-surface);
+  font-size: var(--nx-font-size-body-sm);
+}
+
+.assistant-files__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.assistant-files__remove {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--nx-color-fg-muted);
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.assistant-files__remove:hover {
+  background: var(--nx-color-bg-surface-sunken);
+  color: var(--nx-color-fg-default);
+}
+
+.assistant-files__remove:focus-visible {
+  outline: var(--nx-size-focus-ring) solid var(--nx-color-border-focus);
+  outline-offset: var(--nx-size-focus-offset);
+}
+
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* Support: support@danaco-group.pl */

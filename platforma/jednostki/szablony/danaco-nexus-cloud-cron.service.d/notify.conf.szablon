@@ -1,4 +1,0 @@
-# Powiadomienie o awarii (B2): ten sam cel co w szablonach repozytorium Nexusa.
-# Działa po `systemctl daemon-reload`, bez restartu usługi.
-[Unit]
-OnFailure=danaco-notify@%n.service

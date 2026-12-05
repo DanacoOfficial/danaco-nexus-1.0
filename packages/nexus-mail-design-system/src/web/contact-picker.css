@@ -1,0 +1,102 @@
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* https://github.com/DanacoOfficial | support@danaco-group.pl */
+/* */
+/* Module:           packages/nexus-mail-design-system/src/web/contact-picker.css */
+/* Responsibility:   Configures contact-picker.css. */
+/* Dependencies:     none */
+/* Author:           Danaco Official */
+/* Version:          1.0.0, 2026-12-05 */
+/* License:          see the LICENSE file or https://www.danaco-group.pl */
+.nm-contacts {
+  position: relative;
+}
+
+.nm-contacts-box {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nm-space-1);
+  align-items: center;
+  box-sizing: border-box;
+  min-height: var(--nm-size-control-md);
+  padding: var(--nm-space-1) var(--nm-space-2);
+  border: 1px solid var(--nm-theme-border-strong);
+  border-radius: var(--nm-radius-md);
+  background: var(--nm-theme-bg-surface);
+}
+
+.nm-contacts-box:focus-within {
+  border-color: var(--nm-theme-border-focus);
+  outline: 2px solid var(--nm-theme-border-focus);
+}
+
+.nm-contacts-input {
+  flex: 1;
+  min-width: 8rem;
+  min-height: var(--nm-size-control-sm);
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--nm-theme-text-primary);
+  font: inherit;
+  font-size: var(--nm-font-size-md);
+}
+
+@media (max-width: 40rem) {
+  .nm-contacts-input {
+    font-size: var(--nm-font-size-lg);
+  }
+}
+
+.nm-contacts-list {
+  position: absolute;
+  top: calc(100% + var(--nm-space-1));
+  right: 0;
+  left: 0;
+  z-index: var(--nm-layer-dropdown);
+  max-height: 16rem;
+  margin: 0;
+  padding: var(--nm-space-1);
+  overflow-y: auto;
+  border: 1px solid var(--nm-theme-border-default);
+  border-radius: var(--nm-radius-md);
+  background: var(--nm-theme-bg-raised);
+  list-style: none;
+}
+
+.nm-contacts-list[hidden] {
+  display: none;
+}
+
+.nm-contacts-option {
+  display: flex;
+  gap: var(--nm-space-3);
+  align-items: baseline;
+  justify-content: space-between;
+  padding: var(--nm-space-2) var(--nm-space-3);
+  border-radius: var(--nm-radius-sm);
+  color: var(--nm-theme-text-primary);
+  cursor: pointer;
+}
+
+.nm-contacts-option:hover,
+.nm-contacts-option[aria-selected='true'] {
+  background: var(--nm-theme-bg-selected);
+}
+
+.nm-contacts-email {
+  overflow: hidden;
+  color: var(--nm-theme-text-secondary);
+  font-size: var(--nm-font-size-sm);
+  text-overflow: ellipsis;
+}
+
+.nm-contacts-empty {
+  padding: var(--nm-space-2) var(--nm-space-3);
+  color: var(--nm-theme-text-secondary);
+  font-size: var(--nm-font-size-sm);
+}
+
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* Support: support@danaco-group.pl */

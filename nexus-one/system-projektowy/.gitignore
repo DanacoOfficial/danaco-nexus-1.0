@@ -1,9 +1,0 @@
-node_modules
-dist
-coverage
-storybook-static
-test-results
-playwright-report
-*.tsbuildinfo
-.vitest
-packages/brand/assets

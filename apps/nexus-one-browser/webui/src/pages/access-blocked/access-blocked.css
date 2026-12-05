@@ -1,0 +1,127 @@
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* https://github.com/DanacoOfficial | support@danaco-group.pl */
+/* */
+/* Module:           apps/nexus-one-browser/webui/src/pages/access-blocked/access-blocked.css */
+/* Responsibility:   Configures access-blocked.css. */
+/* Dependencies:     none */
+/* Author:           Danaco Official */
+/* Version:          1.0.0, 2026-12-05 */
+/* License:          see the LICENSE file or https://www.danaco-group.pl */
+/* Page of the closed hours of access: one calm card on the Laguna background; the time of the next
+   opening is the one thing that stands out. */
+nexus-access-blocked-app {
+  position: relative;
+  display: block;
+  min-height: 100vh;
+}
+
+.access-blocked {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 64px 20px 72px;
+  animation: access-blocked-rise 0.6s var(--nexus-ease-rise) both;
+}
+
+@keyframes access-blocked-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+.access-blocked__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.access-blocked__brand .brand-mark {
+  width: 36px;
+  height: 36px;
+}
+
+.access-blocked__wordmark {
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.access-blocked__wordmark span {
+  font-weight: var(--nx-font-weight-medium);
+  color: var(--nx-color-fg-muted);
+}
+
+.access-blocked__wordmark strong {
+  font-weight: var(--nx-font-weight-bold);
+}
+
+.access-blocked__card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 28px;
+  border: 1px solid var(--nx-color-border-default);
+  border-radius: 24px;
+  background: var(--nexus-glass);
+  box-shadow: var(--nx-shadow-3);
+  backdrop-filter: var(--nexus-glass-blur);
+}
+
+.access-blocked__icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 1px solid var(--nx-color-border-default);
+  border-radius: 16px;
+  background: var(--nx-color-bg-surface-raised);
+  color: var(--nx-color-fg-muted);
+}
+
+.access-blocked__icon svg {
+  width: 28px;
+  height: 28px;
+}
+
+.access-blocked__title {
+  margin: 4px 0 0;
+  font-size: var(--nx-font-size-headline);
+  font-weight: var(--nx-font-weight-bold);
+  line-height: var(--nx-font-line-height-headline);
+  letter-spacing: -0.025em;
+}
+
+.access-blocked__body {
+  margin: 0;
+  font-size: var(--nx-font-size-body-lg);
+  line-height: var(--nx-font-line-height-body-lg);
+  color: var(--nx-color-fg-muted);
+}
+
+.access-blocked__next {
+  margin: 4px 0 0;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--nx-color-bg-surface-raised);
+  font-weight: var(--nx-font-weight-bold);
+  text-transform: capitalize;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .access-blocked {
+    animation: none;
+  }
+}
+
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* Support: support@danaco-group.pl */

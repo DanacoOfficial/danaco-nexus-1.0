@@ -1,0 +1,129 @@
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* https://github.com/DanacoOfficial | support@danaco-group.pl */
+/* */
+/* Module:           apps/nexus-home-web/css/nexus-one.css */
+/* Responsibility:   Configures nexus-one.css. */
+/* Dependencies:     none */
+/* Author:           Danaco Official */
+/* Version:          1.0.0, 2026-12-05 */
+/* License:          see the LICENSE file or https://www.danaco-group.pl */
+/* Strona produktu Nexus One. Klasy zaczynają się od „nexus-one-”; kolory i kroje pochodzą ze zmiennych page.css.
+   Gradient „Laguna” (ADR-0042 Nexus One) jest tylko w znaku produktu. */
+.nexus-one-strona {
+  --nexus-one-biel: #FFFFFF;
+  --nexus-one-linia-mocna: #B9BDCA;
+  --nexus-one-kod-tlo: #10131D;
+  --nexus-one-kod-tekst: #E8ECF8;
+  --nexus-one-kod-linia: rgba(255, 255, 255, .24);
+  --nexus-one-kod-wypelnienie: rgba(255, 255, 255, .08);
+  --nexus-one-kod-wypelnienie-mocne: rgba(255, 255, 255, .16);
+  --nexus-one-poswiata: rgba(31, 168, 240, .6);
+  --nexus-one-odblask: rgba(255, 255, 255, .3);
+}
+.nexus-one-strona code { font: 500 .9em/1.4 ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace; background: var(--tlo-2); border: 1px solid var(--linia); border-radius: 6px; padding: 1px 6px; overflow-wrap: anywhere; }
+@media (max-width: 900px) { .nexus-one-wejscie { display: none; } }
+
+/* Znak */
+.nexus-one-kafel { position: relative; display: grid; place-items: center; aspect-ratio: 1; border-radius: 22.5%; background: var(--laguna); overflow: hidden; color: var(--nexus-one-biel); }
+.nexus-one-kafel::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 25% 12%, var(--nexus-one-odblask), transparent 75%); }
+.nexus-one-kafel svg { position: relative; z-index: 1; width: 100%; height: 100%; }
+.nexus-one-kafel--hero { width: min(100%, 360px); box-shadow: 0 48px 96px -40px rgba(31, 168, 240, .6); }
+.nexus-one-znak__luk { fill: none; stroke: currentColor; stroke-width: 12; stroke-linecap: round; }
+.nexus-one-znak__orbita { transform-origin: 42px 42px; animation: nexus-one-orbita 6s ease-in-out infinite alternate; }
+@keyframes nexus-one-orbita { from { transform: rotate(-16deg); } to { transform: rotate(16deg); } }
+
+/* Początek strony */
+.nexus-one-poczatek { padding: clamp(56px, 9vw, 112px) 0 clamp(56px, 8vw, 96px); overflow: hidden; }
+.nexus-one-poczatek__siatka { display: grid; grid-template-columns: 7fr 5fr; gap: clamp(32px, 6vw, 96px); align-items: center; }
+.nexus-one-poczatek h1 { margin-top: 20px; font-size: clamp(40px, 6.4vw, 80px); font-weight: 700; letter-spacing: -0.04em; line-height: 1.02; text-wrap: balance; }
+.nexus-one-poczatek__opis { margin-top: 28px; max-width: 560px; font-size: clamp(17px, 1.5vw, 20px); color: var(--tekst-2); }
+.nexus-one-poczatek__akcje { margin-top: 36px; display: flex; flex-wrap: wrap; gap: 12px; }
+.nexus-one-poczatek__stan { margin-top: 20px; max-width: 520px; font-size: 14px; color: var(--tekst-2); }
+.nexus-one-znak { position: relative; display: grid; place-items: center; }
+.nexus-one-znak__poswiata { position: absolute; width: 90%; aspect-ratio: 1; border-radius: 50%; background: var(--laguna); filter: blur(90px); opacity: .28; }
+@media (max-width: 860px) {
+  .nexus-one-poczatek__siatka { grid-template-columns: 1fr; }
+  .nexus-one-znak { order: -1; justify-items: start; }
+  .nexus-one-kafel--hero { width: min(60%, 220px); }
+}
+
+/* Pobieranie */
+.nexus-one-pobranie { margin-top: clamp(32px, 5vw, 56px); border: 1px solid var(--linia); border-radius: 28px; background: var(--karta); overflow: hidden; }
+.nexus-one-karty { display: flex; flex-wrap: wrap; gap: 4px; padding: 12px 12px 0; border-bottom: 1px solid var(--linia); background: var(--tlo-2); }
+.nexus-one-karta { min-height: 48px; padding: 0 20px; border: 1px solid transparent; border-bottom: 0; border-radius: 14px 14px 0 0; background: none; color: var(--tekst-2); font: 600 15px/1 var(--krój-tekst); cursor: pointer; }
+.nexus-one-karta:hover { color: var(--tekst); }
+.nexus-one-karta[aria-selected="true"] { background: var(--karta); border-color: var(--linia); color: var(--tekst); margin-bottom: -1px; padding-bottom: 1px; }
+.nexus-one-panel { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 4vw, 64px); padding: clamp(24px, 4vw, 48px); }
+.nexus-one-panel[hidden] { display: none; }
+.nexus-one-panel__plik, .nexus-one-panel__kroki, .nexus-one-dane > div { min-width: 0; }
+.nexus-one-dane__suma code { word-break: break-all; }
+.nexus-one-panel h3 { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; }
+.nexus-one-panel__opis { margin-top: 12px; color: var(--tekst-2); max-width: 460px; }
+.nexus-one-niedostepne { margin-top: 24px; padding: 14px 16px; border-radius: 14px; border: 1px dashed var(--nexus-one-linia-mocna); color: var(--tekst-2); font-size: 15px; }
+.nexus-one-panel__plik .przycisk { margin-top: 24px; }
+.nexus-one-panel__alternatywa { margin-top: 20px; font-size: 14px; color: var(--tekst-2); }
+.nexus-one-dane { margin: 24px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; }
+.nexus-one-dane dt { font: 600 12px/1 var(--krój-tekst); letter-spacing: .06em; text-transform: uppercase; color: var(--tekst-2); }
+.nexus-one-dane dd { margin: 6px 0 0; font-size: 16px; }
+.nexus-one-dane__suma { grid-column: 1 / -1; }
+.nexus-one-dane__suma code { display: block; padding: 8px 10px; }
+.nexus-one-kroki { margin: 16px 0 0; padding: 0; list-style: none; counter-reset: krok; display: grid; gap: 16px; }
+.nexus-one-kroki li { position: relative; padding-left: 44px; counter-increment: krok; color: var(--tekst-2); }
+.nexus-one-kroki li::before { content: counter(krok); position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font: 700 14px/1 var(--krój-naglowki); color: var(--nexus-one-biel); background: var(--laguna-75); }
+.nexus-one-polecenie { position: relative; margin-top: 16px; border-radius: 16px; background: var(--nexus-one-kod-tlo); color: var(--nexus-one-kod-tekst); }
+.nexus-one-polecenie pre { margin: 0; padding: 20px 20px 20px 20px; overflow-x: auto; font: 500 13px/1.7 ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace; }
+.nexus-one-polecenie code { background: none; border: 0; padding: 0; font: inherit; overflow-wrap: normal; }
+.nexus-one-kopiuj { position: absolute; top: 8px; right: 8px; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--nexus-one-kod-linia); background: var(--nexus-one-kod-wypelnienie); color: var(--nexus-one-kod-tekst); font: 600 13px/1 var(--krój-tekst); cursor: pointer; }
+.nexus-one-kopiuj:hover { background: var(--nexus-one-kod-wypelnienie-mocne); }
+.nexus-one-kopiuj .ik { width: 16px; height: 16px; }
+.nexus-one-polecenie:has(.nexus-one-kopiuj:not([hidden])) pre { padding-top: 52px; }
+.nexus-one-wkrotce__tytul { margin-top: 40px; font: 600 18px/1.3 var(--krój-naglowki); }
+.nexus-one-inne-systemy { margin-top: 12px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.nexus-one-inne-systemy li { display: grid; gap: 4px; padding: 16px 18px; border: 1px solid var(--linia); border-radius: 16px; font-size: 14px; color: var(--tekst-2); }
+.nexus-one-inne-systemy strong { color: var(--tekst); font: 600 16px/1.3 var(--krój-naglowki); }
+@media (max-width: 860px) {
+  .nexus-one-panel { grid-template-columns: 1fr; }
+  .nexus-one-inne-systemy { grid-template-columns: 1fr; }
+  .nexus-one-karty { overflow-x: auto; flex-wrap: nowrap; }
+  .nexus-one-karta { white-space: nowrap; }
+}
+
+/* Możliwości */
+.nexus-one-mozliwosci { margin-top: clamp(32px, 5vw, 56px); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--linia); }
+.nexus-one-mozliwosci li { padding: 32px 32px 32px 0; border-bottom: 1px solid var(--linia); }
+.nexus-one-mozliwosci li:nth-child(even) { padding-left: 32px; padding-right: 0; border-left: 1px solid var(--linia); }
+.nexus-one-mozliwosci h3 { font-size: clamp(20px, 2.2vw, 26px); font-weight: 600; letter-spacing: -0.02em; }
+.nexus-one-mozliwosci p { margin-top: 10px; color: var(--tekst-2); max-width: 520px; }
+.nexus-one-konto { margin-top: 28px; color: var(--tekst-2); }
+@media (max-width: 760px) {
+  .nexus-one-mozliwosci { grid-template-columns: 1fr; }
+  .nexus-one-mozliwosci li, .nexus-one-mozliwosci li:nth-child(even) { padding: 24px 0; border-left: 0; }
+}
+
+/* Wymagania */
+.nexus-one-wymagania { display: grid; grid-template-columns: 5fr 7fr; gap: clamp(32px, 6vw, 96px); align-items: start; }
+.nexus-one-wymagania__lista { margin: 0; border-top: 1px solid var(--linia); }
+.nexus-one-wymagania__lista > div { display: grid; grid-template-columns: 1fr 2fr; gap: 16px; padding: 22px 0; border-bottom: 1px solid var(--linia); }
+.nexus-one-wymagania__lista dt { font: 600 17px/1.4 var(--krój-naglowki); }
+.nexus-one-wymagania__lista dd { margin: 0; color: var(--tekst-2); }
+@media (max-width: 860px) {
+  .nexus-one-wymagania { grid-template-columns: 1fr; }
+  .nexus-one-wymagania__lista > div { grid-template-columns: 1fr; gap: 6px; }
+}
+
+/* Wersje */
+.nexus-one-pusto { margin-top: 24px; color: var(--tekst-2); max-width: 620px; }
+.nexus-one-wersje { margin: 40px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--linia); }
+.nexus-one-wersje:empty { display: none; }
+.nexus-one-wersja { display: grid; grid-template-columns: 1fr 3fr; gap: 24px; padding: 28px 0; border-bottom: 1px solid var(--linia); }
+.nexus-one-wersja h3 { font: 700 22px/1.2 var(--krój-naglowki); letter-spacing: -0.02em; }
+.nexus-one-wersja time { display: block; margin-top: 6px; font-size: 14px; color: var(--tekst-2); }
+.nexus-one-wersja ul { display: grid; gap: 8px; color: var(--tekst-2); }
+.nexus-one-wersja li { position: relative; padding-left: 20px; }
+.nexus-one-wersja li::before { content: ""; position: absolute; left: 0; top: .6em; width: 8px; height: 8px; border-radius: 50%; background: var(--laguna-40); }
+@media (max-width: 760px) { .nexus-one-wersja { grid-template-columns: 1fr; gap: 12px; } }
+
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* Support: support@danaco-group.pl */

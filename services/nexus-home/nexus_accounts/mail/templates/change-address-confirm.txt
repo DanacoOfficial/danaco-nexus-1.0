@@ -1,0 +1,15 @@
+{% from "_macros.txt" import stopka with context %}Potwierdź nowy adres
+
+Dzień dobry{% if imie %}, {{ imie }}{% endif %}.
+
+Na konto {{ email_obecny }} ktoś poprosił o zmianę adresu e-mail na {{ email }}. Jeśli to Ty, potwierdź nowy adres. Do tego czasu logujesz się dotychczasowym adresem.
+
+Potwierdź nowy adres:
+{{ link }}
+
+Odsyłacz jest ważny {{ waznosc }} i działa jeden raz.
+
+To nie Ty?
+Zignoruj tę wiadomość: adres konta się nie zmieni. Jeśli ktoś mógł poznać Twoje dane logowania, zmień hasło, a w razie wątpliwości napisz na {{ email_pomocy }}.
+
+{{ stopka("Ta wiadomość trafiła na adres " ~ email ~ ", bo wskazano go jako nowy adres konta w Danaco Nexus. To wiadomość o koncie, nie reklama — przychodzi niezależnie od zgód marketingowych.") }}

@@ -1,0 +1,44 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/tests/product_root.py
+# Responsibility:   Implements product_root.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
+"""Katalog produktu Nexus Home: dawne ścieżki ``nexus-home/`` mapują się na nowe położenie w repozytorium."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+REPOSITORY = Path(__file__).resolve().parents[3]
+#: Pierwszy segment ścieżki dawnego katalogu produktu → ścieżka w repozytorium.
+SEGMENTS = {
+    "strona": "apps/nexus-home-web",
+    "deploy": "tools/nexus-home",
+    "dokumentacja": "docs/architecture/nexus-home",
+    "e2e": "tests/e2e/nexus-home",
+    "backend": "services/nexus-home",
+}
+
+
+class ProductRoot(type(Path())):  # type: ignore[misc]
+    """Korzeń produktu: pierwszy segment dołączanej ścieżki wskazuje nowe położenie."""
+
+    def __truediv__(self, key):  # noqa: ANN001, ANN204
+        parts = Path(key).parts
+        if parts and parts[0] in SEGMENTS:
+            return REPOSITORY.joinpath(SEGMENTS[parts[0]], *parts[1:])
+        return REPOSITORY / key
+
+
+def product_root() -> Path:
+    """Korzeń produktu (dawny katalog ``nexus-home/``) jako obiekt mapujący pierwszy segment ścieżki."""
+    return ProductRoot(REPOSITORY)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

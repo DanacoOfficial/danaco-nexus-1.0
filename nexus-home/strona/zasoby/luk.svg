@@ -1,8 +1,0 @@
-<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
-<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
-<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 640" fill="none">
-  <path d="M190 640V420a400 400 0 0 1 800 0v220" stroke="#191B25" stroke-opacity=".16" stroke-width="1.5"/>
-  <path d="M330 640V420a260 260 0 0 1 520 0v220" stroke="#191B25" stroke-opacity=".11" stroke-width="1.5"/>
-  <path d="M40 640V420a550 550 0 0 1 1100 0v220" stroke="#191B25" stroke-opacity=".07" stroke-width="1.5"/>
-</svg>

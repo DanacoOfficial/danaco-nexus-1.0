@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           apps/nexus-home-web/nexus-mail.html -->
+<!-- Responsibility:   Configures nexus-mail.html. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nexus Mail — poczta, kalendarz i kontakty na koncie Danaco Nexus</title>
+<meta name="description" content="Nexus Mail to poczta z adresem @nexus.mail.pl albo Twoją domeną, kalendarzem, zadaniami, kontaktami i notatkami. Asystent Nexus streszcza wątki i pisze szkice odpowiedzi, a kont Gmail, Microsoft 365 i IMAP używasz obok własnej skrzynki.">
+<link rel="canonical" href="https://danaco-nexus.pl/nexus-mail">
+<link rel="icon" type="image/svg+xml" href="assets/nexus-mail/favicon.svg">
+<link rel="icon" href="assets/nexus-mail/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="assets/nexus-mail/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pl_PL">
+<meta property="og:site_name" content="Danaco Nexus">
+<meta property="og:title" content="Nexus Mail — poczta, kalendarz i kontakty na koncie Danaco Nexus">
+<meta property="og:description" content="Poczta z adresem @nexus.mail.pl, kalendarz, zadania, kontakty, notatki i asystent Nexus.">
+<meta property="og:url" content="https://danaco-nexus.pl/nexus-mail">
+<meta property="og:image" content="https://danaco-nexus.pl/assets/nexus-mail/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Znak Nexus Mail: litera m z dwóch łuków i punktem, na tle w odcieniach głębokiego turkusu">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light">
+<link rel="stylesheet" href="css/page.css">
+<link rel="stylesheet" href="components/nexus-mail/nexus-mail.css">
+<script type="module" src="components/nexus-mail/nexus-mail.js"></script>
+</head>
+<body class="nexus-mail-strona">
+<svg width="0" height="0" class="ukryte" aria-hidden="true" focusable="false">
+  <symbol id="i-menu" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></symbol>
+</svg>
+
+<a class="pomin" href="#tresc">Przejdź do treści</a>
+
+<header class="naglowek">
+  <div class="kontener naglowek__wnetrze">
+    <a class="naglowek__logo" href="/" aria-label="Danaco Nexus — strona główna"><img src="assets/logo-horizontal-on-light.svg" alt="Danaco Nexus" width="152" height="24"></a>
+    <button class="menu-przycisk" type="button" aria-expanded="false" aria-controls="nawigacja" data-menu>
+      <svg class="ik" aria-hidden="true"><use href="#i-menu"/></svg><span class="ukryte">Menu</span>
+    </button>
+    <nav class="nawigacja" id="nawigacja" aria-label="Nexus Mail">
+      <ul>
+        <li><a href="#mozliwosci">Możliwości</a></li>
+        <li><a href="#konta-zewnetrzne">Inne konta</a></li>
+        <li><a href="#aplikacje">Aplikacje</a></li>
+        <li><a href="#plany">Plany</a></li>
+        <li><a href="#pytania">Pytania</a></li>
+        <li class="nawigacja__logowanie" data-gosc><a href="login">Zaloguj się</a></li>
+        <li class="nawigacja__logowanie" data-zalogowany hidden><a href="account">Twoje konto</a></li>
+      </ul>
+    </nav>
+    <div class="naglowek__akcje">
+      <a class="przycisk-tekst nexus-mail-wejscie" href="login" data-gosc>Zaloguj się</a>
+      <a class="przycisk przycisk--glowny przycisk--maly" href="create-account" data-gosc>Załóż konto</a>
+      <a class="przycisk przycisk--glowny przycisk--maly" href="account" data-zalogowany hidden>Twoje konto</a>
+    </div>
+  </div>
+</header>
+
+<main id="tresc">
+  <section class="nexus-mail-poczatek" aria-labelledby="poczatek-tytul">
+    <div class="kontener nexus-mail-poczatek__siatka">
+      <div class="nexus-mail-poczatek__tekst">
+        <img class="nexus-mail-poczatek__logo" src="assets/nexus-mail/logo-horizontal-light.svg" alt="Nexus Mail" width="206" height="40">
+        <p class="nadtytul">Nexus Mail · poczta</p>
+        <h1 id="poczatek-tytul">Poczta, która zostaje Twoja.</h1>
+        <p class="nexus-mail-poczatek__opis">Skrzynka z adresem w domenie nexus.mail.pl albo w Twojej własnej, a obok niej kalendarz, zadania, kontakty i notatki. Asystent Nexus streszcza długie wątki i przygotowuje szkice odpowiedzi. Wchodzisz tym samym kontem Danaco Nexus.</p>
+        <div class="nexus-mail-poczatek__akcje">
+          <a class="przycisk przycisk--glowny" href="#start" data-wejscie hidden>Otwórz Nexus Mail</a>
+          <a class="przycisk przycisk--glowny" href="create-account" data-gosc>Załóż konto</a>
+          <a class="przycisk przycisk--drugi" href="#mozliwosci">Zobacz możliwości</a>
+        </div>
+        <p class="nexus-mail-poczatek__stan" role="status" data-stan-glowny>Wejście do poczty jest jeszcze niedostępne. Poczta ruszy po uruchomieniu produkcji, a stan zobaczysz tu i w panelu konta.</p>
+      </div>
+      <div class="nexus-mail-stan">
+        <h2 class="nexus-mail-stan__tytul">Stan usługi</h2>
+        <dl class="nexus-mail-stan__dane">
+          <div><dt>Wejście do poczty</dt><dd><span class="stan stan--przygotowanie" data-stan-wejscia>W przygotowaniu</span></dd></div>
+          <div><dt>Zakładanie skrzynki</dt><dd><span class="stan stan--przygotowanie" data-stan-skrzynki>W przygotowaniu</span></dd></div>
+          <div><dt>Adres</dt><dd data-poczta-skrzynki>Adres @nexus.mail.pl jest w planie każdego konta.</dd></div>
+          <div><dt>Konto</dt><dd>To samo co w pozostałych produktach Danaco Nexus.</dd></div>
+        </dl>
+        <p class="nexus-mail-stan__akcja" hidden data-skrzynka-akcja><a class="przycisk przycisk--drugi" href="#start" data-zaloz-skrzynke>Załóż skrzynkę</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sekcja sekcja--linia" id="start" aria-labelledby="start-tytul">
+    <div class="kontener">
+      <p class="nadtytul">Jak zacząć</p>
+      <h2 id="start-tytul">Trzy kroki do pierwszej wiadomości.</h2>
+      <ol class="nexus-mail-kroki">
+        <li><strong>Załóż konto Danaco Nexus.</strong><span>Jedno konto działa we wszystkich produktach. <a href="create-account">Załóż konto</a>.</span></li>
+        <li><strong>Wybierz adres.</strong><span>Nazwa w domenie nexus.mail.pl albo adres w Twojej domenie, jeśli ją dodasz.</span></li>
+        <li><strong>Otwórz pocztę.</strong><span>Zalogujesz się kontem Danaco Nexus, bez osobnego hasła do poczty.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="sekcja sekcja--linia" id="mozliwosci" aria-labelledby="mozliwosci-tytul">
+    <div class="kontener">
+      <p class="nadtytul">Co dostajesz</p>
+      <h2 id="mozliwosci-tytul">Poczta i to, co do niej należy.</h2>
+      <ul class="nexus-mail-mozliwosci">
+        <li>
+          <h3>Adres i własne domeny</h3>
+          <p>Adres w domenie nexus.mail.pl w planie każdego konta. Własną domenę dodajesz w ustawieniach poczty, a kreator pokazuje rekordy DNS do wpisania u operatora domeny.</p>
+        </li>
+        <li>
+          <h3>Poczta</h3>
+          <p>Wątki, wyszukiwanie z operatorami, foldery, kategorie, reguły i odpowiedź automatyczna. Wysyłkę możesz cofnąć w ciągu kilku sekund albo zaplanować na później.</p>
+        </li>
+        <li>
+          <h3>Kalendarz</h3>
+          <p>Widoki dnia, tygodnia i miesiąca, wiele kalendarzy, zaproszenia z odpowiedzią i propozycją innego terminu, przypomnienia oraz import i eksport plików ICS.</p>
+        </li>
+        <li>
+          <h3>Zadania</h3>
+          <p>Lista zadań obok poczty. Zadanie możesz utworzyć z wiadomości, a asystent zaproponuje je sam, gdy w wątku jest coś do zrobienia.</p>
+        </li>
+        <li>
+          <h3>Kontakty</h3>
+          <p>Książka adresowa podpowiadająca adresy przy pisaniu wiadomości. Działa z innymi programami przez standard CardDAV.</p>
+        </li>
+        <li>
+          <h3>Notatki</h3>
+          <p>Notatki leżą w skrzynce, w folderze Notes, więc szukasz w nich tak samo jak w poczcie, a inne programy pocztowe widzą ten folder.</p>
+        </li>
+        <li>
+          <h3>Asystent Nexus w poczcie</h3>
+          <p>Streszcza wątki, pisze szkice odpowiedzi, poprawia ton, tłumaczy, odpowiada na pytania o Twoją skrzynkę i podpowiada wydarzenia oraz zadania. Wiadomość trafia do asystenta tylko wtedy, gdy o to poprosisz, a każdą akcję zatwierdzasz sam. Asystent jest <span data-cennik-asystent>w wybranych planach płatnych</span>.</p>
+        </li>
+        <li>
+          <h3>Praca bez sieci</h3>
+          <p>Pobrane wiadomości otworzysz bez internetu. Napisane szkice i wiadomości czekają w kolejce i wychodzą po powrocie połączenia.</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sekcja sekcja--linia" id="konta-zewnetrzne" aria-labelledby="konta-zewnetrzne-tytul">
+    <div class="kontener nexus-mail-dwie">
+      <div>
+        <p class="nadtytul">Inne konta pocztowe</p>
+        <h2 id="konta-zewnetrzne-tytul">Gmail, Microsoft 365 i dowolny IMAP w jednym miejscu.</h2>
+        <p class="wstep">Możesz dodać konta z innych serwisów i czytać pocztę ze wszystkich w jednej wspólnej skrzynce odbiorczej.</p>
+      </div>
+      <dl class="nexus-mail-lista">
+        <div><dt>Gmail</dt><dd>Logowanie kontem Google, z Twoją zgodą na odczyt i wysyłanie poczty.</dd></div>
+        <div><dt>Microsoft 365 i Outlook.com</dt><dd>Logowanie kontem Microsoft, z Twoją zgodą na odczyt i wysyłanie poczty.</dd></div>
+        <div><dt>Dowolny IMAP i SMTP</dt><dd>Kreator sam wykrywa ustawienia serwera dla większości dostawców.</dd></div>
+        <div><dt>Bezpieczeństwo</dt><dd>Dane logowania do cudzych kont są na serwerze zaszyfrowane, a treści tych wiadomości serwer nie zapisuje na stałe.</dd></div>
+        <div><dt>Dostępność</dt><dd>Konta zewnętrzne włączamy osobno od poczty. Logowanie przez Google i Microsoft wymaga zatwierdzenia aplikacji przez tych dostawców, więc może ruszyć później.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="sekcja sekcja--linia" id="aplikacje" aria-labelledby="aplikacje-tytul">
+    <div class="kontener">
+      <p class="nadtytul">Aplikacje</p>
+      <h2 id="aplikacje-tytul">Przeglądarka, komputer i telefon.</h2>
+      <ul class="nexus-mail-aplikacje">
+        <li>
+          <h3>Przeglądarka</h3>
+          <p>Poczta w przeglądarce, bez instalowania czegokolwiek.</p>
+          <span class="stan stan--przygotowanie" data-stan-przegladarki>W przygotowaniu</span>
+        </li>
+        <li>
+          <h3>Komputer</h3>
+          <p>Aplikacja na Windows, macOS i Linuksa.</p>
+          <span class="stan stan--przygotowanie">W przygotowaniu</span>
+        </li>
+        <li>
+          <h3>Telefon</h3>
+          <p>Aplikacja na Androida i iPhone’a.</p>
+          <span class="stan stan--przygotowanie">W przygotowaniu</span>
+        </li>
+      </ul>
+      <p class="nexus-mail-uwaga">Programy pocztowe innych producentów łączą się ze skrzynką standardowymi protokołami IMAP, SMTP, CalDAV i CardDAV.</p>
+    </div>
+  </section>
+
+  <section class="sekcja sekcja--linia" id="plany" aria-labelledby="plany-tytul">
+    <div class="kontener">
+      <p class="nadtytul">Plany</p>
+      <h2 id="plany-tytul">Co daje plan.</h2>
+      <p class="wstep">Poczta jest w każdym planie, bez limitów wysyłania i odbierania. Dane planów pochodzą z aktualnego cennika konta.</p>
+      <p class="nexus-mail-stan-listy" role="status" data-plany-ladowanie>Wczytuję plany…</p>
+      <div class="nexus-mail-blad" data-plany-blad hidden>
+        <p class="komunikat" role="alert" data-plany-komunikat></p>
+        <button class="przycisk przycisk--drugi przycisk--maly" type="button" data-plany-ponow>Spróbuj ponownie</button>
+      </div>
+      <section class="nexus-mail-plany" data-plany-tabela tabindex="0" aria-label="Plany i limity poczty" hidden>
+        <table>
+          <caption class="ukryte">Plany i limity poczty</caption>
+          <thead>
+            <tr><th scope="col">Plan</th><th scope="col">Cena netto</th><th scope="col">Adresy @nexus.mail.pl</th><th scope="col">Asystent Nexus</th></tr>
+          </thead>
+          <tbody data-plany-wiersze></tbody>
+        </table>
+      </section>
+      <p class="nexus-mail-uwaga" data-plany-uwaga></p>
+      <p class="nexus-mail-uwaga"><a href="/#plany">Pełny cennik i zawartość planów</a></p>
+    </div>
+  </section>
+
+  <section class="sekcja sekcja--linia" id="pytania" aria-labelledby="pytania-tytul">
+    <div class="kontener">
+      <p class="nadtytul">Pytania</p>
+      <h2 id="pytania-tytul">Najczęstsze pytania o Nexus Mail.</h2>
+      <div class="pytania">
+        <details>
+          <summary>Czy poczta już działa?</summary>
+          <p>Jeszcze nie. Wejście do poczty i zakładanie skrzynek włączymy po uruchomieniu produkcji. Do tego czasu strona pokazuje te funkcje jako niedostępne, a stan zmieni się tu i w panelu konta w tym samym dniu co wydanie.</p>
+        </details>
+        <details>
+          <summary>Czy potrzebuję osobnego konta do poczty?</summary>
+          <p>Nie. Konto Danaco Nexus jest kontem poczty: logujesz się nim bez osobnego hasła. Adres skrzynki wybierasz po pierwszym wejściu.</p>
+        </details>
+        <details>
+          <summary>Czy mogę używać własnej domeny?</summary>
+          <p>Tak. W ustawieniach poczty dodajesz domenę, a kreator podaje rekordy DNS do wpisania i sprawdza, czy zostały ustawione.</p>
+        </details>
+        <details>
+          <summary>Czy mogę cofnąć wysłaną wiadomość?</summary>
+          <p>Tak. Po kliknięciu „Wyślij” wiadomość czeka w kolejce serwera, domyślnie 10 sekund (w ustawieniach do 60 sekund albo wyłączone), i w tym czasie możesz ją cofnąć. Wiadomość możesz też zaplanować na później, nawet gdy zamkniesz przeglądarkę.</p>
+        </details>
+        <details>
+          <summary>Czy asystent czyta całą moją pocztę?</summary>
+          <p>Nie. Asystent Nexus dostaje treść tylko tej wiadomości lub wątku, o który go prosisz, a rozmowa nie zostaje w historii. Wydarzenie czy zadanie z wiadomości powstaje dopiero po Twoim potwierdzeniu.</p>
+        </details>
+        <details>
+          <summary>Czy poczta działa bez internetu?</summary>
+          <p>Częściowo. Pobrane wiadomości otworzysz i przejrzysz, a nowe wiadomości i szkice zapiszesz w kolejce do wysłania po powrocie sieci. Pierwsze uruchomienie wymaga połączenia, a kalendarz i pliki działają tylko z siecią.</p>
+        </details>
+        <details>
+          <summary>Czy mogę czytać w Nexus Mail pocztę z Gmaila?</summary>
+          <p>Tak, po dodaniu konta Gmail w ustawieniach, gdy funkcja kont zewnętrznych będzie włączona. Wiadomości z kilku kont zobaczysz we wspólnej skrzynce odbiorczej.</p>
+        </details>
+        <details>
+          <summary>Gdzie są moje wiadomości?</summary>
+          <p>Na serwerze w Polsce. Zasady przetwarzania opisuje <a href="privacy">polityka prywatności</a>.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="stopka">
+  <div class="kontener">
+    <div class="stopka__siatka">
+      <div class="stopka__marka">
+        <img src="assets/logo-horizontal-on-dark.svg" alt="Danaco Nexus" width="152" height="24">
+        <p>Rodzina produktów AI od Danaco. Jedno konto, prywatna przestrzeń, serwery w Polsce.</p>
+      </div>
+      <nav aria-labelledby="st-produkty"><h2 id="st-produkty">Produkty</h2><ul>
+        <li><a href="/#nexus">Nexus</a></li>
+        <li><a href="nexus-one">Nexus One</a></li>
+        <li><a href="nexus-mail">Nexus Mail</a></li>
+      </ul></nav>
+      <nav aria-labelledby="st-konto"><h2 id="st-konto">Konto</h2><ul>
+        <li><a href="create-account">Załóż konto</a></li>
+        <li><a href="login">Zaloguj się</a></li>
+        <li><a href="/#plany">Plany</a></li>
+        <li><a href="/#pytania">Pytania</a></li>
+      </ul></nav>
+      <nav aria-labelledby="st-spolka"><h2 id="st-spolka">Danaco</h2><ul>
+        <li><a href="https://danaco-group.pl">Danaco Group</a></li>
+        <li><a href="mailto:support@danaco-nexus.pl">support@danaco-nexus.pl</a></li>
+        <li><a href="https://danaco-nexus.pl/terms">Regulamin</a></li>
+        <li><a href="https://danaco-nexus.pl/privacy">Polityka prywatności</a></li>
+        <li><a href="https://danaco-nexus.pl/cookies">Pliki cookie</a></li>
+      </ul></nav>
+    </div>
+    <div class="stopka__dol">
+      <p>© 2026 Danaco Holding Group Sp. z o.o. — producent i operator usług Danaco Nexus.</p>
+    </div>
+  </div>
+</footer>
+<script src="/_o.js" defer></script>
+</body>
+</html>
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

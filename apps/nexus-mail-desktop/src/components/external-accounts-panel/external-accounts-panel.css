@@ -1,0 +1,68 @@
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* https://github.com/DanacoOfficial | support@danaco-group.pl */
+/* */
+/* Module:           apps/nexus-mail-desktop/src/components/external-accounts-panel/external-accounts-panel.css */
+/* Responsibility:   Configures external-accounts-panel.css. */
+/* Dependencies:     none */
+/* Author:           Danaco Official */
+/* Version:          1.0.0, 2026-12-05 */
+/* License:          see the LICENSE file or https://www.danaco-group.pl */
+.external-accounts {
+  display: grid;
+  gap: var(--nm-space-3);
+  max-width: 44rem;
+}
+
+.external-accounts-hint {
+  margin: 0;
+  color: var(--nm-theme-text-secondary);
+  font-size: var(--nm-font-size-sm);
+}
+
+.external-accounts-list {
+  display: grid;
+  gap: var(--nm-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.external-accounts-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--nm-space-3);
+  padding: var(--nm-space-2) var(--nm-space-3);
+  border: 1px solid var(--nm-theme-border-default);
+  border-radius: var(--nm-radius-md);
+}
+
+.external-accounts-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.external-accounts-kind {
+  color: var(--nm-theme-text-secondary);
+  font-size: var(--nm-font-size-sm);
+}
+
+.external-accounts-form {
+  display: grid;
+  gap: var(--nm-space-3);
+  padding: var(--nm-space-4);
+  border: 1px solid var(--nm-theme-border-default);
+  border-radius: var(--nm-radius-md);
+}
+
+.external-accounts-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--nm-space-2);
+}
+
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* Support: support@danaco-group.pl */

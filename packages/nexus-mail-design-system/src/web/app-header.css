@@ -1,0 +1,52 @@
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* https://github.com/DanacoOfficial | support@danaco-group.pl */
+/* */
+/* Module:           packages/nexus-mail-design-system/src/web/app-header.css */
+/* Responsibility:   Configures app-header.css. */
+/* Dependencies:     none */
+/* Author:           Danaco Official */
+/* Version:          1.0.0, 2026-12-05 */
+/* License:          see the LICENSE file or https://www.danaco-group.pl */
+.nm-app-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nm-space-3) var(--nm-space-6);
+  padding-bottom: var(--nm-space-4);
+  border-bottom: 1px solid var(--nm-theme-border-default);
+}
+
+.nm-app-header-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--nm-space-3);
+}
+
+.nm-app-header-logo {
+  display: flex;
+  align-items: center;
+}
+
+.nm-app-header-title {
+  margin: 0;
+  font-size: var(--nm-font-size-2xl);
+  font-weight: var(--nm-font-weight-semibold);
+  line-height: 1.25;
+}
+
+.nm-app-header-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--nm-space-2) var(--nm-space-5);
+}
+
+.nm-app-header-user {
+  color: var(--nm-theme-text-secondary);
+}
+
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* Support: support@danaco-group.pl */

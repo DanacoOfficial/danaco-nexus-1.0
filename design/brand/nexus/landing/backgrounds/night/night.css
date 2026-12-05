@@ -1,0 +1,52 @@
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* https://github.com/DanacoOfficial | support@danaco-group.pl */
+/* */
+/* Module:           design/brand/nexus/landing/backgrounds/night/night.css */
+/* Responsibility:   Configures night.css. */
+/* Dependencies:     none */
+/* Author:           Danaco Official */
+/* Version:          1.0.0, 2026-12-05 */
+/* License:          see the LICENSE file or https://www.danaco-group.pl */
+/* Danaco Nexus — tło „noc”. Warstwa wypełnia element, na którym wywołano mount(). */
+:where(.dn-tlo-night) { position: relative; }
+.dn-tlo-night {
+  overflow: hidden;
+  isolation: isolate;
+  background-color: var(--color-neutral-950, #0D0F17);
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+.dn-tlo-night > .dn-tlo__plotno {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: -1;
+  opacity: 0;
+  transition: opacity var(--duration-slow, 420ms) var(--easing-enter, cubic-bezier(0, 0, 0, 1));
+}
+.dn-tlo-night.dn-tlo--zywe > .dn-tlo__plotno { opacity: 1; }
+
+/* Obraz zastępczy: bez JS (html bez klasy dn-js) albo bez WebGL 2 (klasa dn-tlo--statyczne). */
+html:not(.dn-js) .dn-tlo-night,
+.dn-tlo-night.dn-tlo--statyczne {
+  background-image: url("noc-1920x1080.webp");
+  background-image: image-set(url("noc-1920x1080.avif") type("image/avif") 1x, url("noc-1920x1080.webp") type("image/webp") 1x, url("noc-3840x2160.avif") type("image/avif") 2x, url("noc-3840x2160.webp") type("image/webp") 2x);
+}
+@media (max-aspect-ratio: 4/5) {
+  html:not(.dn-js) .dn-tlo-night,
+  .dn-tlo-night.dn-tlo--statyczne {
+    background-image: url("noc-1170x2532.webp");
+    background-image: image-set(url("noc-1170x2532.avif") type("image/avif"), url("noc-1170x2532.webp") type("image/webp"));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dn-tlo-night > .dn-tlo__plotno { transition: none; }
+}
+
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* Support: support@danaco-group.pl */

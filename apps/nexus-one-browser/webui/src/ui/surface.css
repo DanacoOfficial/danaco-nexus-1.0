@@ -1,0 +1,210 @@
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* https://github.com/DanacoOfficial | support@danaco-group.pl */
+/* */
+/* Module:           apps/nexus-one-browser/webui/src/ui/surface.css */
+/* Responsibility:   Configures surface.css. */
+/* Dependencies:     none */
+/* Author:           Danaco Official */
+/* Version:          1.0.0, 2026-12-05 */
+/* License:          see the LICENSE file or https://www.danaco-group.pl */
+/* Glass card of Nexus One pages (the cards of the new tab): optional head with an icon tile, rows
+   with a label on the left and the control on the right. */
+.surface {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+  padding: 18px 22px;
+  border: 1px solid var(--nexus-glass-edge);
+  border-radius: var(--nexus-radius-card);
+  background: var(--nexus-glass);
+  box-shadow: var(--nx-shadow-2);
+  backdrop-filter: var(--nexus-glass-blur);
+  color: var(--nx-color-fg-default);
+}
+
+.surface__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 2px;
+  padding: 0;
+}
+
+.surface__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: var(--nx-color-accent-subtle);
+  color: var(--nx-color-accent-on-subtle);
+}
+
+.surface__icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.surface__heading {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.surface__title {
+  margin: 0;
+  padding: 0;
+  font-size: var(--nx-font-size-title-sm);
+  font-weight: var(--nx-font-weight-semibold);
+  line-height: var(--nx-font-line-height-title-sm);
+}
+
+.surface__hint {
+  margin: 0;
+  font-size: var(--nx-font-size-body-sm);
+  line-height: var(--nx-font-line-height-body-sm);
+  color: var(--nx-color-fg-muted);
+}
+
+.surface__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 20px;
+  padding-block: 12px;
+  border-top: 1px solid var(--nx-color-border-default);
+}
+
+.surface__head + .surface__row {
+  border-top: 0;
+}
+
+.surface__row:last-child {
+  padding-bottom: 2px;
+}
+
+.surface__label {
+  display: flex;
+  flex: 1 1 14rem;
+  flex-direction: column;
+  min-width: 0;
+  font-size: var(--nx-font-size-body);
+  line-height: var(--nx-font-line-height-body);
+}
+
+.surface__note {
+  font-size: var(--nx-font-size-body-sm);
+  line-height: var(--nx-font-line-height-body-sm);
+  color: var(--nx-color-fg-muted);
+}
+
+.surface__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.surface__body {
+  margin: 0;
+  padding-block: 4px;
+  font-size: var(--nx-font-size-body);
+  line-height: var(--nx-font-line-height-body);
+  overflow-wrap: anywhere;
+}
+
+.surface__body--muted {
+  color: var(--nx-color-fg-muted);
+}
+
+.surface__figure {
+  margin: 0;
+  font-size: var(--nx-font-size-headline);
+  font-weight: var(--nx-font-weight-bold);
+  line-height: var(--nx-font-line-height-headline);
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+}
+
+.surface__figure-unit {
+  margin-inline-start: 6px;
+  font-size: var(--nx-font-size-body);
+  font-weight: var(--nx-font-weight-medium);
+  letter-spacing: 0;
+  color: var(--nx-color-fg-muted);
+}
+
+.surface__choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-block: 8px;
+  font-size: var(--nx-font-size-body);
+  cursor: pointer;
+}
+
+.surface__choice input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--nx-color-accent-default);
+}
+
+.surface__choice input:focus-visible {
+  outline: var(--nx-size-focus-ring) solid var(--nx-color-border-focus);
+  outline-offset: var(--nx-size-focus-offset);
+}
+
+.surface__link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--nx-color-accent-fg);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.surface__link:focus-visible {
+  outline: var(--nx-size-focus-ring) solid var(--nx-color-border-focus);
+  outline-offset: var(--nx-size-focus-offset);
+}
+
+.surface__tick {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--nx-color-status-success-border);
+  border-radius: 50%;
+  background: var(--nx-color-status-success-bg);
+  color: var(--nx-color-status-success-fg);
+}
+
+.surface__tick svg {
+  width: 14px;
+  height: 14px;
+}
+
+.surface__foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+  padding-top: 14px;
+  border-top: 1px solid var(--nx-color-border-default);
+}
+
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* Support: support@danaco-group.pl */

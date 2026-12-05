@@ -1,0 +1,22 @@
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           services/nexus-home/nexus_accounts/mail/templates/change-address-confirm.html -->
+<!-- Responsibility:   Configures change-address-confirm.html. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
+{% extends "_layout.html" %}
+{% from "_macros.html" import powitanie, akapit, mocno, drobne, przycisk, adres_tekstem, ramka, pomoc %}
+{% block temat %}Potwierdź nowy adres e-mail w Danaco Nexus{% endblock %}
+{% block podglad %}Adres konta zmieni się po potwierdzeniu. Odsyłacz jest ważny {{ waznosc }}.{% endblock %}
+{% block kategoria %}KONTO{% endblock %}
+{% block tytul %}Potwierdź nowy adres{% endblock %}
+{% block tresc %}{{ powitanie(imie) }}{% call akapit() %}Na konto {{ mocno(email_obecny) }} ktoś poprosił o zmianę adresu e-mail na {{ mocno(email) }}. Jeśli to Ty, potwierdź nowy adres. Do tego czasu logujesz się dotychczasowym adresem.{% endcall %}{{ przycisk(link, "Potwierdź nowy adres") }}{% call drobne() %}Odsyłacz jest ważny {{ waznosc }} i działa jeden raz.{% endcall %}{% call ramka("To nie Ty?") %}Zignoruj tę wiadomość: adres konta się nie zmieni. Jeśli ktoś mógł poznać Twoje dane logowania, zmień hasło, a w razie wątpliwości napisz na {{ pomoc(email_pomocy) }}.{% endcall %}{{ adres_tekstem(link) }}{% endblock %}
+{% block powod %}Ta wiadomość trafiła na adres {{ email }}, bo wskazano go jako nowy adres konta w Danaco Nexus. To wiadomość o koncie, nie reklama — przychodzi niezależnie od zgód marketingowych.{% endblock %}
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

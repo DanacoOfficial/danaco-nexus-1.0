@@ -1,0 +1,13 @@
+# Release configuration used for every shipped binary.
+is_official_build = true
+is_debug = false
+is_component_build = false
+symbol_level = 1
+blink_symbol_level = 0
+v8_symbol_level = 0
+dcheck_always_on = false
+
+# CUP key 2 of the Nexus One update servers (ADR-0040, ADR-0046), generated on
+# the production server; the private key stays in $NEXUS_SECRETS_DIR/nexus-one/cup-2.pem.
+nexus_cup_key_version = 2
+nexus_cup_public_key = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEG1UhXjcVCYU2CXUGGDQ1MnWW2jQIu6H8avzw2svY41iYQLJAnDCJJP5a/e0wWnFifu3onTxew83hgLZVZo0WUw=="

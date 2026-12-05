@@ -1,0 +1,1633 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           contracts/schemas/accounts.openapi.yaml
+# Responsibility:   Configures accounts.openapi.yaml.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
+openapi: 3.1.0
+info:
+  title: Umowa kont Nexus Home
+  version: 1.0.0
+  summary: Co aplikacje Nexus, Nexus One i Nexus Mail biorą od Nexus Home.
+  description: |
+    Konta istnieją wyłącznie w Nexus Home. Aplikacje logują użytkownika kontem Home (OpenID Connect,
+    kod autoryzacji z PKCE) i pytają Home, kto to jest i czy ma dostęp do danej aplikacji.
+
+    ## Stan wdrożenia
+    Każda operacja i schemat ma pole `x-stan`: `zaimplementowane` (działa w Nexus Home i jest
+    sprawdzane testami zgodności z tym plikiem) albo `zaproponowane` (część umowy, której Home jeszcze nie robi:
+    dziś odbiór odpowiedzi SAML organizacji). Stan `zaimplementowane` dotyczy kodu Home w `nexus-home/` tego monorepo
+    (drugi składnik, `acr`/`amr`, back-channel logout, trasy panelu konta).
+
+    ## Klienci i adresy powrotu
+    | Klient | Aplikacja | `redirect_uri` | `post_logout_redirect_uri` |
+    |---|---|---|---|
+    | `nexus-one-desktop` | Nexus One na komputer | `{wystawca}/oauth/nexus-one/callback` | ten sam adres |
+    | `nexus-one-android` | Nexus One na Androida | `{wystawca}/oauth/nexus-one/android` | ten sam adres |
+    | `nexus-web` | Nexus (witryna i aplikacja) | `{adres Nexusa}/api/auth/home/powrot` | ten sam adres albo `{adres Nexusa}/` |
+    | `nexus-mail-web` | Nexus Mail w przeglądarce | z konfiguracji etapu | z konfiguracji etapu |
+    | `nexus-mail-account-center` | Nexus Mail: zakładanie skrzynek i domen | z konfiguracji etapu | z konfiguracji etapu |
+    | `nexus-mail-admin` | Nexus Mail: portal administratora | z konfiguracji etapu | z konfiguracji etapu |
+    | `nexus-mail-desktop` | Nexus Mail na komputer (osobny klient publiczny, nie `nexus-mail-web`) | z konfiguracji etapu | z konfiguracji etapu |
+    | `nexus-mail-mobile` | Nexus Mail na telefon (schemat własny aplikacji, RFC 8252) | z konfiguracji etapu | z konfiguracji etapu |
+
+    Adresy klientów Nexus Mail podaje konfiguracja etapu Home (`NEXUS_HOME_OIDC_ADRESY_KLIENTOW`,
+    JSON `{"nexus-mail-web": {"powrot": [...], "wylogowanie": [...]}}`); porównanie jest dokładne.
+    Klient Nexus Mail bez wpisu w konfiguracji nie może się logować (strona HTML 400).
+
+    Zakres `nexus.mail` daje token dostępu dla odbiorcy `nexus-mail` (usługi Nexus Mail: płaszczyzna
+    sterowania, asystent, portal administratora). Adres skrzynki nie jest roszczeniem Home: Nexus Mail
+    wiąże skrzynki z `sub` i sam wydaje serwerowi poczty token z adresem skrzynki.
+
+    ## Unieważnienie dostępu
+    | Zdarzenie | Skutek w Home (zaimplementowane) | Powiadomienie aplikacji |
+    |---|---|---|
+    | zmiana hasła z wylogowaniem wszędzie | rodziny tokenów konta unieważnione, sesje przeglądarki usunięte | wyciągane: `refresh_token` daje `invalid_grant`, `/api/dostep/ja` daje 401; wypychane: back-channel logout z samym `sub` (zaimplementowane po stronie Home) |
+    | wylogowanie aplikacji (`/oauth/revoke`, `/oauth/end-session`, cofnięcie urządzenia) | rodzina tokenu unieważniona | jak wyżej, z `sid` rodziny |
+    | zakończenie sesji w panelu konta (`DELETE /api/konto/sesje/{id}`, `/api/konto/sesje/pozostale`) | sesja przeglądarki usunięta, logowania aplikacji wydane z niej unieważnione | jak wyżej, z `sid` |
+    | blokada konta (`active=false`) | tokeny dostępu i odświeżania przestają działać od razu | jak wyżej; `/api/dostep/konta/{id}` daje `konto_nieaktywne` |
+    | zmiana adresu e-mail | rodziny tokenów konta unieważnione | wypychane z samym `sub`; reszta jak wyżej |
+    | usunięcie konta | dane OIDC konta usunięte | jak wyżej; `/api/dostep/konta/{id}` daje `konto_nieznane` |
+
+    ## Konto zaczyna się w Home: rejestracja, usunięcie konta, dane ponad plan (decyzje 33–37; ZAIMPLEMENTOWANE w Home)
+    Ta sekcja opisuje decyzje właściciela z 12.10.2026 w brzmieniu zgodnym z kodem Home (`nexus-home/`): rejestracja, sprawdzenie dostępności adresu i wysyłanie zdarzeń mają `x-stan: zaimplementowane` po stronie Home.
+    Odbiorniki zdarzeń w aplikacjach (Nexus, Sync, Mail) dostosowują się do tej umowy w swoich komponentach (`nexus/`, `nexus-one/`, `nexus-mail/`). Test w
+    `testy/test_specyfikacja.py` pilnuje zgodności `x-stan` z obecnością nazw zdarzeń w kodzie Home.
+
+    | Sprawa | Zasada |
+    |---|---|
+    | rejestracja (33) | `POST /api/konto/rejestracja`: wybiera się adres `nazwa@nexus.mail.pl` i plan (także bezpłatny); powstaje jedno konto, które jest jednocześnie kontem użytkownika, skrzynką e-mail i kontem przeglądarki Nexus One. Home zakłada skrzynkę w Nexus Mail przez trasę usługową (umowa `skrzynki/`); gdy poczta nie odpowiada, konto nie powstaje (503 `poczta_niedostepna`) |
+    | rejestracja z aplikacji (34) | aplikacje Nexus Mail (web, desktop, mobile) kierują do tej samej strony rejestracji Home (`/create-account?next=…`); nie zakładają skrzynek, ani Account Center, ani aplikacja Nexus |
+    | usunięcie konta (35) | po usunięciu przez użytkownika Home natychmiast usuwa konto i swoje dane razem z wpisami dziennika bezpieczeństwa oraz wysyła zdarzenie `konto_usuniete` do każdej aplikacji; aplikacja natychmiast usuwa wszystkie dane konta, także wpisy własnego dziennika audytowego (zniesione dotychczasowe uzgadnianie dobowe i retencja audytu po usunięciu konta) |
+    | brak opłaty (36) | po nieudanej opłacie subskrypcji dane konta zostają 30 dni; do 30. dnia opłacenie zaległości przedłuża plan i kasuje zadanie usunięcia; po 30 dniach Home przenosi konto na plan `free` (konto zostaje) i wysyła zdarzenie `dane_ponad_plan_do_usuniecia` z limitami planu `free`: aplikacja usuwa dane ponad te limity (np. pliki chmury ponad `przestrzen_mb` planu `free`, historię rozmów asystenta, dane Sync ponad plan), nie usuwając konta ani skrzynki |
+    | poczta (37) | bez limitów wysyłania i odbierania listów i korzystania ze skrzynki, także w planie `free`; `poczta_wysylka_dzien` nie jest limitem planu, a `skrzynki` w `LimityPlanu` nie liczy już skrzynek (konto ma dokładnie jedną skrzynkę osobistą) |
+
+    ### Zdarzenia konta (webhook `zdarzeniaKonta`)
+    | Pole | Znaczenie |
+    |---|---|
+    | `id` | identyfikator zdarzenia (UUID), ten sam przy każdej próbie; aplikacja przetwarza go idempotentnie |
+    | `zdarzenie` | `konto_usuniete` albo `dane_ponad_plan_do_usuniecia` |
+    | `sub` | identyfikator konta |
+    | `czas` | chwila zdarzenia (UTC) |
+    | `plan_docelowy`, `limity` | wymagane przy `dane_ponad_plan_do_usuniecia` (422 bez nich): plan `free` i jego limity, w tym `przestrzen_mb` i `zadania_rownolegle`, według których aplikacja zostawia dane |
+
+    Home wysyła `POST` na wewnętrzny adres aplikacji, konfigurowany osobno dla każdej (Nexus: `/api/wewnetrzne/zdarzenia-konta`, którą serwer Caddy blokuje od zewnątrz; Mail i Sync: `/wewnetrzne/zdarzenia-konta`) z nagłówkiem
+    `X-Nexus-Sekret` (osobny sekret na aplikację, w osobnym pliku Home `sekrety/zdarzenia-nexus`, `zdarzenia-sync`, `zdarzenia-mail`, inny niż sekrety pozostałych tras, w tym `X-Nexus-One-Sekret` Sync).
+    Aplikacja odpowiada 200 po dostarczeniu (`wykonano: false` = nic do zrobienia, też dostarczone); odpowiedź 400, 404, 410 albo 422 to odmowa trwała (zdarzenie błędne albo
+    nieznane): Home nie ponawia, tylko zgłasza błąd w kontroli. Każda inna odpowiedź i błąd połączenia to ponowienie po 1, 10 i 60 minutach, a potem co godzinę do skutku,
+    bo usunięcie danych jest obowiązkiem, a nie powiadomieniem (inaczej niż back-channel logout). Dla Nexus One Sync wykonaniem `konto_usuniete` jest istniejąca trasa
+    z umowy `sync/` (`/wewnetrzne/konta/{owner}/usun`), więc Home wysyła do Sync tylko `dane_ponad_plan_do_usuniecia` (odbiornik Sync przyjmuje też `konto_usuniete`).
+
+    ## Plany i usługi (umowa planów z 07.10.2026)
+    Plany konta: `free`, `standard`, `premium`, `professional`, `ultra` (cennik:
+    `GET /api/konto/platnosci/cennik`) oraz wewnętrzny `bez_limitu`. Wewnętrzne plany ręczne Home (np. `pro_goscinny`)
+    aplikacje widzą jako `professional`: osobnego kodu nie ma w tej umowie. Każde aktywne konto ma dostęp do
+    wszystkich aplikacji, także w planie `free`; gościa ani konta próbnego nie ma. Asystent Nexus
+    (rozmowy, zlecenia) wymaga usługi `agent` (`nexus_uslugi` w `/api/dostep`) — mają ją plany `premium`, `professional`,
+    `ultra` i `bez_limitu`; bez niej aplikacja Nexus odpowiada 402 z kodem `wymagany_plan_z_asystentem`
+    i odsyła do `https://danaco-nexus.pl/account/plans`. `nexus_krotnosc_agenta` to zakres pracy agenta
+    względem Personal Premium (0, 1, 5, 20). Grup (plan „Grupa”) nie ma: `grupa`
+    i `konto_rozliczeniowe` zostają w odpowiedziach dla zgodności i są wycofywane.
+
+    ### Token tylko tożsamości (decyzja z 15.11.2026)
+    `id_token` i `userinfo` niosą wyłącznie tożsamość konta: `sub`, adres (`email`, `email_verified`)
+    i nazwę (`name`, `locale`). Plan, usługi, limity i dostęp do aplikacji aplikacja odczytuje z
+    `/api/dostep/ja` albo `/api/dostep/konta/{id}` po `sub`. Oświadczenia `nexus_plan`, `nexus_active`,
+    `nexus_uslugi`, `nexus_krotnosc_agenta`, `nexus_apps` i `nexus_grupa` w tokenach usunięto.
+
+    ### Kto egzekwuje plan (stan z 11.10.2026)
+    Home tylko podaje plan, usługi i limity (`/api/dostep/ja`, `/api/dostep/konta/{id}`, rozliczenie); egzekwuje je aplikacja.
+
+    | Aplikacja | Co czyta z Home | Co egzekwuje | Stan |
+    |---|---|---|---|
+    | Nexus | `plan`, `nexus_active`, usługi, krotność agenta, limity (zadania naraz, miejsce, skrzynki), saldo kredytów | usługa `agent` (402 `wymagany_plan_z_asystentem` dla sesji, `wymagana_usluga_nexus` dla tokenu Nexus One), kredyty (402 `brak_kredytow`), limity zadań i miejsca chmury, liczba skrzynek | zaimplementowane |
+    | Nexus One (przeglądarka) | przez Nexusa: `GET /api/nexus-one/uprawnienia` | funkcje asystenta, chmury i kalendarza przez Nexusa (umowa `nexus-one/`); zasady profilu bez planu | zaimplementowane |
+    | Nexus One Sync | `plan` i mapa `limity` z `/api/dostep/ja` (token Home) przy weryfikacji tokenu; wpis planu żyje minutę na `sub`, przeterminowany wraca od razu i odświeża się w tle (jedno zapytanie na `sub`, krótki limit czasu); enum planów Sync zgodny z planami Home (migracja `0005`, zmienia wartości enum) | plan i limity trafiają do zasady (`Principal.plan`, `Principal.limits`); Sync nie ma jeszcze limitów zależnych od planu, a gdy Home nie odpowiada, konto ma `free` przez dziesięć sekund i Sync nie staje | zaimplementowane |
+    | Nexus Mail | tylko `dostep` (boolean) | brak limitów poczty zależnych od planu: bez limitów wysyłania, odbierania i korzystania ze skrzynki także w planie `free` (decyzja 37); skrzynkę osobistą zakłada Home, Account Center jej nie zakłada (decyzje 33, 34) | zaproponowane (decyzje 33–37); do czasu wydania Home i Nexus Mail obowiązuje dawny stan z limitem skrzynek na osobę |
+
+    Token dostępu żyje 15 minut i jest podpisany (ES256), więc sam JWKS wystarcza do jego sprawdzenia, ale
+    nie widzi unieważnienia. Aplikacja, która musi reagować od razu, pyta `/api/dostep/ja` albo
+    `/api/dostep/konta/{id}`, a przyjmuje także wywołanie back-channel logout (webhook `wylogowanieZaplecza`).
+
+    ### Stan back-channel logout
+    | Strona | Stan |
+    |---|---|
+    | nadawca (Nexus Home) | jest w `nexus-home/` (moduł `wylogowanie_zaplecza`, kolejka w tej samej transakcji co unieważnienie, `typ=logout+jwt`): Home wysyła `logout_token` pod adres klienta z `NEXUS_HOME_OIDC_WYLOGOWANIE_ZAPLECZA` (słownik `client_id` → adres; klient bez wpisu nie dostaje zdarzeń) i ogłasza `backchannel_logout_supported` tylko, gdy ten słownik nie jest pusty |
+    | odbiorca Nexus Mail | jest (ADR-0040): `POST /v1/auth/backchannel-logout` w płaszczyźnie sterowania, token `logout+jwt` sprawdzany JWKS-em Home, jednorazowość po `jti`; serwer Caddy kieruje tę trasę do płaszczyzny sterowania |
+    | odbiorca Nexus One (konto/Account API, ADR-0063 Nexus One) | jest w `nexus-one/` (Sync): `POST /oauth2/backchannel-logout` (przez serwer Caddy: `/nexus-one2/konto/oauth2/backchannel-logout`), sprawdzenie podpisu, `iss`, `aud` (klienci `nexus-one-desktop` i `nexus-one-android`), `events`, braku `nonce` i jednorazowości po `jti`; `sid` kończy tokeny tej sesji, samo `sub` — wszystkie sesje konta; Sync odrzuca tokeny Home po tym zapisie (401 `token_revoked`) |
+    | odbiorca Nexus | jest w `nexus/` (`backend/nexus/home/logout.py`): `POST /api/auth/home/wylogowanie-zaplecza` na hoście aplikacji (`app.`, pole formularza `logout_token`); serwer Caddy kieruje tę trasę do API i jej nie blokuje (blokada 404 dotyczy tylko `/api/wewnetrzne`) |
+  license:
+    name: Własność Danaco Group
+    identifier: LicenseRef-Danaco
+servers:
+  - url: https://danaco-nexus.pl
+    description: Nexus Home (wystawca tokenów; w przedsionku adres etapu)
+tags:
+  - name: odkrywanie
+    description: Metadane dostawcy i klucze publiczne.
+  - name: logowanie
+    description: Kod autoryzacji z PKCE, tokeny, wylogowanie.
+  - name: dostep
+    description: Kto to jest i czy ma dostęp do aplikacji.
+  - name: rozliczenie
+    description: Plan, usługi i limity konta, kredyty za pracę w aplikacji (klucz aplikacji).
+  - name: panel-konta
+    description: Trasy panelu konta Home (sesje, dziennik bezpieczeństwa, logowanie zewnętrzne); wołają je strony Home z sesją przeglądarki, nie aplikacje.
+  - name: saml
+    description: Logowanie jednokrotne SAML organizacji (metadane usługodawcy, odbiór asercji).
+  - name: rejestracja
+    description: Zakładanie konta Nexus z adresem w domenie nexus.mail.pl i wyborem planu (strona Home; aplikacje tylko do niej kierują).
+  - name: zdarzenia-konta
+    description: Zdarzenia Home dla aplikacji o końcu konta i danych ponad plan.
+paths:
+  /.well-known/openid-configuration:
+    get:
+      operationId: pobierzKonfiguracjeOidc
+      summary: Metadane dostawcy OpenID Connect
+      description: Adres odkrywania, od którego aplikacja zaczyna; reszta adresów wynika z odpowiedzi.
+      x-stan: zaimplementowane
+      tags: [odkrywanie]
+      responses:
+        "200":
+          description: Metadane dostawcy.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControl"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MetadaneDostawcy"
+        "503":
+          $ref: "#/components/responses/DostawcaNieskonfigurowany"
+  /.well-known/jwks.json:
+    get:
+      operationId: pobierzKluczePubliczne
+      summary: Klucze publiczne do sprawdzania podpisu tokenów
+      description: Sam JWKS wystarcza do sprawdzenia podpisu tokenu dostępu (np. w serwerze Sync).
+      x-stan: zaimplementowane
+      tags: [odkrywanie]
+      responses:
+        "200":
+          description: Zestaw kluczy JWK (ES256), także poprzedni klucz przez dobę po rotacji.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControl"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ZestawKluczy"
+        "503":
+          $ref: "#/components/responses/DostawcaNieskonfigurowany"
+  /oauth/authorize:
+    get:
+      operationId: rozpocznijLogowanie
+      summary: Początek logowania (kod autoryzacji z PKCE S256)
+      description: |
+        Zawsze odpowiada przekierowaniem 302. Bez sesji konta w przeglądarce kieruje na `/zaloguj?next=...`
+        (przy `prompt=none` wraca do aplikacji z `error=login_required`). Z sesją wraca na `redirect_uri`
+        z parametrami `code`, `state`, `iss`. Nieznany `client_id` albo `redirect_uri` spoza adresów klienta
+        (tabela „Klienci i adresy powrotu”) kończy się stroną HTML 400, bez przekierowania. Klienci to aplikacje pierwszej strony, bez ekranu zgody.
+      x-stan: zaimplementowane
+      tags: [logowanie]
+      parameters:
+        - { name: response_type, in: query, required: true, schema: { type: string, const: code } }
+        - { name: client_id, in: query, required: true, schema: { $ref: "#/components/schemas/IdentyfikatorKlienta" } }
+        - { name: redirect_uri, in: query, required: true, schema: { type: string, format: uri } }
+        - name: scope
+          in: query
+          required: true
+          description: Zakresy rozdzielone spacją; wymagany `openid`.
+          schema: { type: string }
+        - { name: state, in: query, required: true, schema: { type: string, minLength: 1, maxLength: 500 } }
+        - { name: nonce, in: query, required: true, schema: { type: string, minLength: 1, maxLength: 200 } }
+        - name: code_challenge
+          in: query
+          required: true
+          schema: { type: string, pattern: "^[A-Za-z0-9_-]{43}$" }
+        - { name: code_challenge_method, in: query, required: true, schema: { type: string, const: S256 } }
+        - name: prompt
+          in: query
+          required: false
+          description: |
+            `none` — bez ekranu: brak sesji kończy się `error=login_required`. `login` — wymusza ponowne logowanie
+            (hasło i drugi składnik, gdy konto go ma), ale sesja założona po tym wymuszeniu spełnia wymóg, więc nie
+            ma pętli. `create` — rejestracja konta Home z aplikacji: bez sesji kieruje na formularz rejestracji
+            (`/create-account?next=<ten sam adres bez prompt=create>`), a po założeniu konta użytkownik wraca na authorize
+            już zalogowany, więc nie loguje się drugi raz; z sesją parametr jest ignorowany. `none` nie łączy się
+            z innymi wartościami (`invalid_request`).
+          schema: { type: string, enum: [none, login, create] }
+        - name: max_age
+          in: query
+          required: false
+          description: Największy wiek ostatniego logowania w sekundach; starsza sesja wymusza ponowne logowanie. Nie-liczba to `invalid_request`.
+          schema: { type: integer, minimum: 0 }
+        - name: acr_values
+          in: query
+          required: false
+          description: |
+            Życzenie klienta (OIDC Core §3.1.2.1), wartości rozdzielone spacją z `acr_values_supported`. Gdy żąda
+            `https://refeds.org/profile/mfa`, a sesja nie ma drugiego składnika, Home wymusza ponowne logowanie z nim,
+            jeśli konto go ma; konto bez drugiego składnika dostaje token z faktycznym `acr`, a decyzję podejmuje klient.
+          schema: { type: string }
+        - { name: device_id, in: query, required: false, description: Identyfikator instalacji (do 64 znaków)., schema: { type: string, maxLength: 64 } }
+        - { name: device_name, in: query, required: false, description: Nazwa urządzenia na liście aplikacji konta (do 100 znaków)., schema: { type: string, maxLength: 100 } }
+      responses:
+        "302":
+          description: Przekierowanie na ekran logowania Home albo na `redirect_uri` z kodem lub błędem.
+          headers:
+            Location:
+              required: true
+              schema: { type: string }
+        "400":
+          description: Nieznany klient albo adres powrotu (strona HTML, bez przekierowania).
+          content:
+            text/html:
+              schema: { type: string }
+        "503":
+          $ref: "#/components/responses/DostawcaNieskonfigurowany"
+  /oauth/token:
+    post:
+      operationId: wymienToken
+      summary: Wymiana kodu na tokeny albo odświeżenie tokenu
+      description: |
+        Klienci są publiczni (bez sekretu); żądanie z sekretem kończy się `invalid_client`. Refresh token
+        jest jednorazowy: ponowne użycie unieważnia całą rodzinę tokenów urządzenia. Nieudane próby z jednego
+        adresu IP są limitowane (429 na 15 minut). Serwer aplikacji (witryna Nexusa odświeża tokeny wszystkich
+        swoich sesji z jednego adresu) dołącza `Authorization: Bearer <klucz aplikacji>` i nie podlega temu
+        limitowi; klucz nie zmienia samej wymiany (klient pozostaje publiczny).
+      x-stan: zaimplementowane
+      tags: [logowanie]
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/ZadanieTokenu"
+      responses:
+        "200":
+          description: Tokeny.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/BezPamieci"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OdpowiedzTokenu"
+        "400":
+          $ref: "#/components/responses/BladOAuth"
+        "401":
+          $ref: "#/components/responses/BladOAuth"
+        "429":
+          description: Zbyt wiele nieudanych wymian z tego adresu.
+          headers:
+            Retry-After:
+              required: true
+              schema: { type: string }
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BladOAuth"
+        "503":
+          $ref: "#/components/responses/DostawcaNieskonfigurowany"
+  /oauth/userinfo:
+    get:
+      operationId: pobierzUserinfo
+      summary: Oświadczenia o koncie właściciela tokenu dostępu
+      description: Wymaga zakresu `openid`; zawartość zależy od zakresów tokenu.
+      x-stan: zaimplementowane
+      tags: [logowanie]
+      security:
+        - tokenDostepu: []
+      responses:
+        "200":
+          $ref: "#/components/responses/Userinfo"
+        "401":
+          $ref: "#/components/responses/BladTokenu"
+        "403":
+          $ref: "#/components/responses/BladTokenu"
+    post:
+      operationId: pobierzUserinfoPost
+      summary: To samo co GET, metodą POST
+      description: OpenID Connect Core 5.3.1 dopuszcza oba sposoby.
+      x-stan: zaimplementowane
+      tags: [logowanie]
+      security:
+        - tokenDostepu: []
+      responses:
+        "200":
+          $ref: "#/components/responses/Userinfo"
+        "401":
+          $ref: "#/components/responses/BladTokenu"
+        "403":
+          $ref: "#/components/responses/BladTokenu"
+  /oauth/revoke:
+    post:
+      operationId: uniewaznijToken
+      summary: Unieważnienie tokenu (RFC 7009)
+      description: Odpowiada 200 także dla nieznanego tokenu; unieważnia całą rodzinę tokenu (wylogowanie urządzenia).
+      x-stan: zaimplementowane
+      tags: [logowanie]
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [client_id]
+              properties:
+                token: { type: string, description: "Brak tokenu też daje 200." }
+                client_id: { $ref: "#/components/schemas/IdentyfikatorKlienta" }
+      responses:
+        "200":
+          description: Token unieważniony albo nieznany.
+        "401":
+          $ref: "#/components/responses/BladOAuth"
+  /oauth/end-session:
+    get:
+      operationId: zakonczSesje
+      summary: Wylogowanie aplikacji i sesji konta w przeglądarce
+      description: |
+        Z `id_token_hint` kończy rodzinę tokenów i sesję konta w przeglądarce. Gdy podano
+        `post_logout_redirect_uri` równe adresowi wylogowania klienta (tabela „Klienci i adresy powrotu”;
+        `nexus-web`: adres powrotu albo `<adres Nexusa>/`), odpowiada 302 (z `state`, gdy podano),
+        inaczej stroną „Wylogowano”.
+      x-stan: zaimplementowane
+      tags: [logowanie]
+      parameters:
+        - { name: id_token_hint, in: query, required: false, schema: { type: string } }
+        - { name: client_id, in: query, required: false, schema: { $ref: "#/components/schemas/IdentyfikatorKlienta" } }
+        - { name: post_logout_redirect_uri, in: query, required: false, schema: { type: string, format: uri } }
+        - { name: state, in: query, required: false, schema: { type: string } }
+      responses:
+        "200":
+          description: Strona HTML „Wylogowano”.
+          content:
+            text/html:
+              schema: { type: string }
+        "302":
+          description: Powrót do aplikacji.
+          headers:
+            Location:
+              required: true
+              schema: { type: string }
+        "400":
+          description: Nieprawidłowy token wylogowania (strona HTML).
+          content:
+            text/html:
+              schema: { type: string }
+        "503":
+          $ref: "#/components/responses/DostawcaNieskonfigurowany"
+    post:
+      operationId: zakonczSesjePost
+      summary: To samo co GET, parametry w formularzu
+      description: Parametry jak w GET, w treści formularza.
+      x-stan: zaimplementowane
+      tags: [logowanie]
+      requestBody:
+        required: false
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                id_token_hint: { type: string }
+                client_id: { $ref: "#/components/schemas/IdentyfikatorKlienta" }
+                post_logout_redirect_uri: { type: string, format: uri }
+                state: { type: string }
+      responses:
+        "200":
+          description: Strona HTML „Wylogowano”.
+          content:
+            text/html:
+              schema: { type: string }
+        "302":
+          description: Powrót do aplikacji.
+          headers:
+            Location:
+              required: true
+              schema: { type: string }
+        "400":
+          description: Nieprawidłowy token wylogowania (strona HTML).
+          content:
+            text/html:
+              schema: { type: string }
+        "503":
+          $ref: "#/components/responses/DostawcaNieskonfigurowany"
+  /api/dostep/ja:
+    get:
+      operationId: sprawdzDostepTokenu
+      summary: Kto to jest i czy ma dostęp (po tokenie dostępu konta)
+      description: |
+        Pytanie z poziomu aplikacji, która ma token dostępu użytkownika. Token wylogowany, z unieważnionej
+        rodziny albo konta zablokowanego daje 401, więc ten punkt jest też sposobem sprawdzenia, czy
+        token nadal żyje.
+      x-stan: zaimplementowane
+      tags: [dostep]
+      security:
+        - tokenDostepu: []
+      parameters:
+        - $ref: "#/components/parameters/Aplikacja"
+      responses:
+        "200":
+          $ref: "#/components/responses/Dostep"
+        "401":
+          $ref: "#/components/responses/BladTokenu"
+        "422":
+          $ref: "#/components/responses/BladZadania"
+  /api/dostep/konta/{konto_id}:
+    get:
+      operationId: sprawdzDostepKonta
+      summary: Kto to jest i czy ma dostęp (po kluczu aplikacji)
+      description: |
+        Pytanie z serwera aplikacji o konto znane z `sub`. Aplikację wyznacza klucz. Konto zablokowane
+        albo usunięte to odpowiedź 200 z `dostep=false`, bez danych osobowych. Klucz dla aplikacji tworzy
+        `nexus-home-cli klucz-aplikacji <aplikacja>`; Home trzyma tylko jego skrót.
+      x-stan: zaimplementowane
+      tags: [dostep]
+      security:
+        - kluczAplikacji: []
+      parameters:
+        - name: konto_id
+          in: path
+          required: true
+          description: Identyfikator konta (`sub`).
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          $ref: "#/components/responses/Dostep"
+        "401":
+          $ref: "#/components/responses/BladTokenu"
+        "422":
+          $ref: "#/components/responses/BladZadania"
+  /api/dostep/konta/{konto_id}/rozliczenie:
+    get:
+      operationId: pobierzRozliczenieKonta
+      summary: Plan, usługi, limity planu i saldo kredytów konta
+      description: |
+        Limity egzekwuje aplikacja (przestrzeń, zadania naraz, skrzynki); Home podaje je z planu konta.
+        Konto bez opłaconego planu ma plan `free`. Saldo dotyczy zawsze tego samego konta.
+      x-stan: zaimplementowane
+      tags: [rozliczenie]
+      security:
+        - kluczAplikacji: []
+      parameters:
+        - $ref: "#/components/parameters/KontoId"
+      responses:
+        "200":
+          description: Rozliczenie konta.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/BezPamieci"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Rozliczenie"
+        "401":
+          $ref: "#/components/responses/BladTokenu"
+        "404":
+          $ref: "#/components/responses/KontoNieznane"
+        "409":
+          $ref: "#/components/responses/KontoZablokowane"
+        "422":
+          $ref: "#/components/responses/BladZadania"
+  /api/dostep/konta/{konto_id}/kredyty/przed-zleceniem:
+    post:
+      operationId: sprawdzKredytyPrzedZleceniem
+      summary: Czy saldo wystarcza na nowe zlecenie
+      description: |
+        Aplikacja pyta przed przyjęciem pracy. Kredyty przychodzą wyłącznie z planu z usługą `agent`
+        i z przedłużenia dostępu — przydziału startowego nie ma. `wystarczy=false` znaczy saldo poniżej
+        progu zlecenia (1 kredyt). Metoda POST zostaje dla zgodności aplikacji.
+      x-stan: zaimplementowane
+      tags: [rozliczenie]
+      security:
+        - kluczAplikacji: []
+      parameters:
+        - $ref: "#/components/parameters/KontoId"
+      responses:
+        "200":
+          description: Decyzja i saldo konta rozliczeniowego.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/BezPamieci"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PrzedZleceniem"
+        "401":
+          $ref: "#/components/responses/BladTokenu"
+        "404":
+          $ref: "#/components/responses/KontoNieznane"
+        "409":
+          $ref: "#/components/responses/KontoZablokowane"
+        "422":
+          $ref: "#/components/responses/BladZadania"
+  /api/dostep/konta/{konto_id}/kredyty/obciazenia:
+    post:
+      operationId: obciazKredyty
+      summary: Obciążenie za zakończoną pracę (idempotentne po kluczu)
+      description: |
+        Koszt liczy aplikacja własnym cennikiem; Home zapisuje go w księdze konta. Saldo nie schodzi
+        poniżej zera: praca droższa niż reszta salda kosztuje tyle,
+        ile zostało (`zaksiegowane`). `klucz` jest jednorazowy w obrębie aplikacji — ponowione zgłoszenie
+        (zerwane połączenie, wznowiony proces) zwraca pierwszy wynik z `powtorzone=true`. Konto zablokowane
+        po pracy nadal za nią płaci; nieznane daje 404.
+      x-stan: zaimplementowane
+      tags: [rozliczenie]
+      security:
+        - kluczAplikacji: []
+      parameters:
+        - $ref: "#/components/parameters/KontoId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ZadanieObciazenia"
+      responses:
+        "200":
+          description: Obciążenie zaksięgowane albo powtórzone.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/BezPamieci"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Obciazenie"
+        "400":
+          description: Treść nie jest poprawnym JSON-em.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BladZadania"
+        "401":
+          $ref: "#/components/responses/BladTokenu"
+        "404":
+          $ref: "#/components/responses/KontoNieznane"
+        "422":
+          $ref: "#/components/responses/BladWalidacji"
+  /api/dostep/wyszukaj:
+    get:
+      operationId: wyszukajKontoPoAdresie
+      summary: Konto o danym adresie e-mail (dla zaufanej usługi)
+      description: |
+        Dla usług z kluczem aplikacji (np. zakładanie skrzynek, udostępnianie): zwraca wyłącznie `sub` i stan konta.
+        Brak konta daje 404 bez rozróżnienia przyczyny, żeby trasa nie ujawniała kont poza zaufanymi usługami.
+      x-stan: zaimplementowane
+      tags: [dostep]
+      security:
+        - kluczAplikacji: []
+      parameters:
+        - { name: email, in: query, required: true, schema: { type: string, minLength: 1, maxLength: 320 } }
+      responses:
+        "200":
+          description: Konto istnieje.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/BezPamieci"
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [sub, konto_aktywne]
+                properties:
+                  sub: { type: string, format: uuid }
+                  konto_aktywne: { type: boolean }
+        "401":
+          $ref: "#/components/responses/BladTokenu"
+        "404":
+          description: Nie ma takiego konta.
+        "422":
+          $ref: "#/components/responses/BladZadania"
+  /api/konto/rejestracja:
+    post:
+      operationId: zalozKonto
+      summary: Rejestracja konta Nexus z adresem @nexus.mail.pl i wyborem planu
+      description: |
+        Decyzje 33, 34 (kod Home). Jedno konto jest kontem użytkownika, skrzynką e-mail `adres` i kontem przeglądarki Nexus One. Home zakłada
+        skrzynkę w Nexus Mail (umowa `skrzynki/`, trasa usługowa) i dopiero wtedy tworzy konto; błąd poczty to 503 bez konta. Plan płatny oznacza
+        przejście do płatności (`platnosc_url`), a konto działa na planie `free`, dopóki opłata nie wejdzie. Wymaga nagłówka `X-Nexus-Request`.
+        Home przyjmuje `adres` (pełny, w domenie `nexus.mail.pl`) albo samą `nazwa` (część przed `@`) i dla zgodności ze starym formularzem `email`
+        (w domenie kont też pełny adres), `captcha` obok `captchaToken`; `name` i `plan` są opcjonalne (pusty plan to `free`), `okres` (`miesiac`, `rok`)
+        dotyczy planu płatnego, a `next` to adres powrotu po rejestracji. Reguły nazwy skrzynki (długość, znaki, nazwy zastrzeżone) należą do Nexus Mail
+        (umowa `skrzynki/`). Adres kontaktowy (`email_kontaktowy`, spoza domeny kont) służy do odzyskania hasła, gdy skrzynka jest niedostępna.
+        Plan płatny kupuje się na stronie planów: `platnosc_url` jest jej adresem, nie sesją Stripe, a konto do czasu opłaty działa na `free`.
+      x-stan: zaimplementowane
+      tags: [rejestracja]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RejestracjaKonta" }
+      responses:
+        "201":
+          description: "Konto i skrzynka założone, sesja ustawiona ciasteczkiem. Treść to profil konta (pola jak w `GET /api/konto/ja`: `id`, `email`, `name`, `company`, `plan`, `nazwa_planu` i dalsze) oraz pola rejestracji."
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, adres, plan, dalej, platnosc_url]
+                properties:
+                  id: { type: string, format: uuid }
+                  adres: { type: string, format: email }
+                  plan: { $ref: "#/components/schemas/KodPlanu" }
+                  dalej: { type: string, description: "Adres powrotu: `next`, gdy zaplecze go dopuszcza (np. `/oauth/authorize`, aplikacja), a przy planie płatnym bez `next` strona planów; w pozostałych przypadkach pusty." }
+                  plan_do_zakupu:
+                    type: object
+                    description: Tylko przy planie płatnym; konto działa na `free`, dopóki opłata nie wejdzie.
+                    required: [plan, okres]
+                    properties:
+                      plan: { type: string }
+                      okres: { type: string, enum: [miesiac, rok] }
+                  platnosc_url: { type: [string, "null"], format: uri, description: "Adres strony planów (`/account/plans?plan=…&okres=…`) dla planu płatnego, nie sesja Stripe; dla `free` null." }
+        "400":
+          description: Treść żądania nie jest poprawnym dokumentem JSON (błąd parsowania przed walidacją pól).
+        "403":
+          description: Rejestracja wyłączona.
+        "409":
+          description: Adres zajęty albo zastrzeżony.
+        "422":
+          $ref: "#/components/responses/BladWalidacji"
+        "503":
+          description: Nexus Mail nie odpowiada; konto nie powstało (`poczta_niedostepna`).
+  /api/konto/adres/dostepnosc:
+    get:
+      operationId: sprawdzDostepnoscAdresu
+      summary: Czy adres w domenie nexus.mail.pl jest wolny (formularz rejestracji)
+      description: "Decyzja 33 (kod Home). Home sprawdza zasady nazw i rejestr adresów (kont Home oraz, przy skonfigurowanym Nexus Mail, jego rejestr) i zwraca wynik bez ujawniania, kto zajął adres. Publiczne, ograniczone tempem (60 zapytań na 15 minut z adresu IP): 429. 404, gdy etap nie ma domeny kont."
+      x-stan: zaimplementowane
+      tags: [rejestracja]
+      parameters:
+        - { name: nazwa, in: query, required: true, description: Część przed `@`., schema: { type: string, minLength: 1, maxLength: 64 } }
+      responses:
+        "200":
+          description: Wynik sprawdzenia.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [dostepny]
+                properties:
+                  dostepny: { type: boolean }
+                  powod: { type: [string, "null"], enum: [zajety, zastrzezony, zla_nazwa, null] }
+        "404":
+          description: Etap bez domeny kont.
+        "422":
+          $ref: "#/components/responses/BladWalidacji"
+        "429":
+          description: Za wiele zapytań z jednego adresu.
+  /api/konto/stan:
+    get:
+      operationId: pobierzStanRejestracji
+      summary: Stan formularza rejestracji (publiczny)
+      description: "Dane potrzebne formularzowi rejestracji: czy rejestracja jest otwarta, domena kont, klucz witryny captcha (pusty, gdy captcha wyłączona), czy etap obsługuje klucze dostępu oraz treść pola zgody przy rejestracji (`zgoda_rejestracji`: akceptacja warunków świadczenia usługi, w tym standardowych umów powierzenia przetwarzania danych dostawców, decyzja właściciela z 12.10.2026). Bez danych konta."
+      x-stan: zaimplementowane
+      tags: [rejestracja]
+      responses:
+        "200":
+          description: Stan rejestracji.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [registration_open, domena_kont, captcha_klucz, klucze_dostepu, zgoda_rejestracji]
+                properties:
+                  registration_open: { type: boolean }
+                  domena_kont: { type: string, description: "Domena adresów kont (`nexus.mail.pl`); pusta, gdy etap jej nie ma." }
+                  captcha_klucz: { type: string, description: "Klucz witryny captcha; pusty napis, gdy captcha jest wyłączona." }
+                  klucze_dostepu: { type: boolean }
+                  zgoda_rejestracji: { type: string, description: "Treść pola zgody wyświetlana przy rejestracji (jedna wersja obowiązująca)." }
+  /api/konto/sesje:
+    get:
+      operationId: listaSesjiKonta
+      summary: Ważne sesje konta w przeglądarkach
+      description: Panel konta Home. Bieżąca sesja (pole `biezaca` równe `true`) jest pierwsza.
+      x-stan: zaimplementowane
+      tags: [panel-konta]
+      security:
+        - sesjaPrzegladarki: []
+      responses:
+        "200":
+          description: Lista sesji.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required: [id, biezaca, urzadzenie, adres_ip, utworzona, ostatnia_aktywnosc, wygasa]
+                  properties:
+                    id: { type: string, description: Publiczny identyfikator sesji (skrót, nie wartość ciasteczka). }
+                    biezaca: { type: boolean }
+                    urzadzenie: { type: string }
+                    adres_ip: { type: [string, "null"] }
+                    utworzona: { type: string, format: date-time }
+                    ostatnia_aktywnosc: { type: string, format: date-time }
+                    wygasa: { type: string, format: date-time }
+        "401":
+          description: Brak sesji konta.
+  /api/konto/sesje/pozostale:
+    delete:
+      operationId: zakonczPozostaleSesje
+      summary: Kończy wszystkie sesje poza bieżącą
+      description: Kończy też logowania aplikacji wydane z tych sesji i wysyła back-channel logout (`sid`).
+      x-stan: zaimplementowane
+      tags: [panel-konta]
+      security:
+        - sesjaPrzegladarki: []
+      responses:
+        "200":
+          description: Liczba zakończonych sesji.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, zakonczone]
+                properties:
+                  ok: { const: true }
+                  zakonczone: { type: integer, minimum: 0 }
+        "401":
+          description: Brak sesji konta.
+  /api/konto/sesje/{sesja_id}:
+    delete:
+      operationId: zakonczSesjePrzegladarki
+      summary: Kończy jedną sesję konta
+      description: Bieżącej sesji nie wolno zakończyć tą trasą (409) — od tego jest wylogowanie.
+      x-stan: zaimplementowane
+      tags: [panel-konta]
+      security:
+        - sesjaPrzegladarki: []
+      parameters:
+        - { name: sesja_id, in: path, required: true, schema: { type: string, maxLength: 64 } }
+      responses:
+        "200":
+          description: Sesja zakończona.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok]
+                properties:
+                  ok: { const: true }
+        "401":
+          description: Brak sesji konta.
+        "404":
+          description: Nie ma takiej sesji (mogła wygasnąć).
+        "409":
+          description: To jest sesja, z której przychodzi żądanie.
+  /api/konto/dziennik:
+    get:
+      operationId: dziennikBezpieczenstwaKonta
+      summary: Ostatnie zdarzenia bezpieczeństwa konta
+      description: Od najnowszego; Home przechowuje je ograniczony czas i usuwa razem z kontem.
+      x-stan: zaimplementowane
+      tags: [panel-konta]
+      security:
+        - sesjaPrzegladarki: []
+      responses:
+        "200":
+          description: Lista zdarzeń.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required: [id, zdarzenie, opis, czas]
+                  properties:
+                    id: { type: string, format: uuid }
+                    zdarzenie: { type: string, description: "Kod zdarzenia, np. `logowanie`, `haslo_zmienione`, `sesja_zakonczona`, `mfa_wlaczone`." }
+                    opis: { type: string }
+                    czas: { type: string, format: date-time }
+                    adres_ip: { type: [string, "null"] }
+                    urzadzenie: { type: [string, "null"] }
+                    szczegoly: { type: [object, "null"] }
+        "401":
+          description: Brak sesji konta.
+  /api/konto/sso:
+    get:
+      operationId: wykazDostawcowSso
+      summary: Włączeni dostawcy logowania zewnętrznego (Google, Microsoft)
+      description: Bez konfiguracji lista jest pusta, a strony Home nie pokazują przycisków.
+      x-stan: zaimplementowane
+      tags: [panel-konta]
+      responses:
+        "200":
+          description: Wykaz dostawców.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [dostawcy]
+                properties:
+                  dostawcy:
+                    type: array
+                    items:
+                      type: object
+                      required: [kod, nazwa]
+                      properties:
+                        kod: { type: string, enum: [google, microsoft] }
+                        nazwa: { type: string }
+  /api/konto/sso/polaczenia:
+    get:
+      operationId: polaczeniaSsoKonta
+      summary: Zewnętrzne tożsamości połączone z kontem
+      x-stan: zaimplementowane
+      tags: [panel-konta]
+      security:
+        - sesjaPrzegladarki: []
+      responses:
+        "200":
+          description: Lista połączeń (para dostawca i `sub` dostawcy, nigdy sam adres e-mail).
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required: [id, dostawca, nazwa, email, utworzone]
+                  properties:
+                    id: { type: string, format: uuid }
+                    dostawca: { type: string }
+                    nazwa: { type: string }
+                    email: { type: [string, "null"] }
+                    utworzone: { type: string, format: date-time }
+                    ostatnie_logowanie: { type: [string, "null"], format: date-time }
+        "401":
+          description: Brak sesji konta.
+  /api/konto/sso/polaczenia/{polaczenie_id}:
+    delete:
+      operationId: odlaczSso
+      summary: Odłącza zewnętrzną tożsamość od konta
+      x-stan: zaimplementowane
+      tags: [panel-konta]
+      security:
+        - sesjaPrzegladarki: []
+      parameters:
+        - { name: polaczenie_id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Połączenie usunięte.
+        "401":
+          description: Brak sesji konta.
+        "404":
+          description: Nie znaleziono połączenia.
+  /api/konto/sso/{kod}/start:
+    get:
+      operationId: rozpocznijSso
+      summary: Przekierowanie do dostawcy logowania zewnętrznego
+      description: |
+        Zawsze 302. `cel`: `logowanie`, `rejestracja` (wymaga `zgoda=true`) albo `polaczenie` (wymaga sesji konta).
+        Dostawca niewłączony kończy się 404, nieznany `cel` — 422.
+      x-stan: zaimplementowane
+      tags: [panel-konta]
+      parameters:
+        - { name: kod, in: path, required: true, schema: { type: string, enum: [google, microsoft] } }
+        - { name: cel, in: query, required: false, schema: { type: string, enum: [logowanie, rejestracja, polaczenie], default: logowanie } }
+        - { name: next, in: query, required: false, schema: { type: string } }
+        - { name: zgoda, in: query, required: false, schema: { type: boolean, default: false } }
+      responses:
+        "302":
+          description: Przekierowanie do dostawcy albo na stronę Home z kodem błędu `sso_blad`.
+        "404":
+          description: To logowanie nie jest dostępne.
+        "422":
+          description: Nieznany cel logowania.
+  /api/konto/sso/{kod}/powrot:
+    get:
+      operationId: powrotSso
+      summary: Powrót od dostawcy logowania zewnętrznego
+      description: Zakłada sesję konta albo wraca na stronę Home z kodem błędu `sso_blad`; zawsze 302.
+      x-stan: zaimplementowane
+      tags: [panel-konta]
+      parameters:
+        - { name: kod, in: path, required: true, schema: { type: string, enum: [google, microsoft] } }
+        - { name: code, in: query, required: false, schema: { type: string } }
+        - { name: state, in: query, required: false, schema: { type: string } }
+        - { name: error, in: query, required: false, schema: { type: string } }
+      responses:
+        "302":
+          description: Strona Home po zalogowaniu albo z błędem.
+        "404":
+          description: To logowanie nie jest dostępne.
+  /saml/{organizacja}/metadata:
+    get:
+      operationId: metadaneSamlOrganizacji
+      summary: Metadane usługodawcy SAML organizacji
+      description: Do wgrania u dostawcy tożsamości organizacji; publiczne, bez danych organizacji.
+      x-stan: zaimplementowane
+      tags: [saml]
+      parameters:
+        - { name: organizacja, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Dokument metadanych.
+          content:
+            application/samlmetadata+xml:
+              schema: { type: string }
+        "422":
+          $ref: "#/components/responses/BladWalidacji"
+        "503":
+          description: Adres etapu nie jest skonfigurowany.
+  /saml/{organizacja}/acs:
+    post:
+      operationId: odbiorAsercjiSaml
+      summary: Odbiór odpowiedzi SAML organizacji (wyłączony)
+      description: |
+        Odbiór odpowiedzi SAML jest wyłączony do czasu zatwierdzenia biblioteki weryfikacji podpisu XML: trasa istnieje
+        i zawsze odpowiada 503. Konfiguracja organizacji (`/api/konto/organizacja/sso-saml`) jest zapisywana, ale
+        logowanie SAML nie działa.
+      x-stan: zaproponowane
+      tags: [saml]
+      parameters:
+        - { name: organizacja, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "422":
+          $ref: "#/components/responses/BladWalidacji"
+        "503":
+          description: Logowanie przez SAML nie jest jeszcze włączone dla tej platformy.
+webhooks:
+  wylogowanieZaplecza:
+    post:
+      operationId: przyjmijWylogowanieZaplecza
+      summary: Back-channel logout (OpenID Connect Back-Channel Logout 1.0)
+      description: |
+        Home wywołuje ten adres aplikacji, gdy sesja konta kończy się poza aplikacją:
+        zmiana hasła z wylogowaniem wszędzie, blokada konta, zmiana adresu e-mail, usunięcie konta, zakończenie sesji
+        w panelu, cofnięcie urządzenia. Adres klienta Home bierze z `NEXUS_HOME_OIDC_WYLOGOWANIE_ZAPLECZA` i ogłasza
+        obsługę w metadanych (`backchannel_logout_supported`). Na jedno zdarzenie wychodzi osobny token do każdego
+        klienta (`aud` to jego `client_id`). Aplikacja sprawdza podpis tokenu JWKS-em Home, `iss`, `aud`, `events`,
+        brak `nonce` i unikalność `jti`; przy `sid` kończy tę sesję, przy samym `sub` wszystkie sesje konta, i
+        odpowiada 2xx. Home ponawia wywołanie po 1, 10 i 60 minutach (odpowiedź 400 oznacza odrzucenie bez ponawiania,
+        po czwartej nieudanej próbie wpis jest porzucany), `iat` i `jti` są stałe przez wszystkie próby, a token ważny jest
+        dwie godziny. Wywołanie nie blokuje operacji na koncie; pewność daje zawsze sprawdzenie pełne
+        (`/api/dostep/...`) przy odświeżeniu tokenu. Kontrola kolejki: `nexus-home-cli wylogowania-zaplecza kontrola`.
+      x-stan: zaimplementowane
+      tags: [logowanie]
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [logout_token]
+              properties:
+                logout_token:
+                  type: string
+                  contentMediaType: application/jwt
+                  contentSchema: { $ref: "#/components/schemas/TokenWylogowania" }
+                  description: JWT ES256 z nagłówkiem `typ=logout+jwt`.
+      responses:
+        "200":
+          description: Wylogowanie przyjęte.
+        "400":
+          description: Token odrzucony (Home nie ponawia przy 400).
+  zdarzeniaKonta:
+    post:
+      operationId: przyjmijZdarzenieKonta
+      summary: Zdarzenie konta Home dla aplikacji (usunięcie konta, dane ponad plan)
+      description: |
+        Decyzje 35, 36 (kod Home). Home wywołuje wewnętrzny adres aplikacji z nagłówkiem `X-Nexus-Sekret`.
+        `konto_usuniete`: aplikacja natychmiast usuwa wszystkie dane konta, także własny dziennik audytowy. `dane_ponad_plan_do_usuniecia`: konto zostało
+        przeniesione na plan `free` po 30 dniach braku opłaty; aplikacja usuwa dane ponad `limity` tego planu, nie usuwa konta ani skrzynki.
+        Adres odbiorcy Home konfiguruje osobno dla każdej aplikacji (`NEXUS_HOME_NEXUS_URL`, `NEXUS_HOME_SYNC_URL`, `NEXUS_HOME_MAIL_URL`): Nexus przyjmuje
+        `POST /api/wewnetrzne/zdarzenia-konta` na adresie wewnętrznym (serwer Caddy blokuje `/api/wewnetrzne/*` od zewnątrz), Sync i Mail `POST /wewnetrzne/zdarzenia-konta`.
+        Home uznaje za dostarczenie odpowiedź 200, 202 albo 204. Zdarzenie `dane_ponad_plan_do_usuniecia` niesie `limity` planu
+        bezpłatnego, w tym wymagane `przestrzen_mb` i `zadania_rownolegle`; odbiorcy, które z nich korzystają (Nexus, Sync), bez nich odpowiadają 422 (Nexus Mail limitów
+        nie używa, bo nie usuwa nic ponad plan, i tego nie sprawdza).
+        Idempotencja może wynikać z konstrukcji odbiorcy (np. usunięcie nieistniejących danych nic nie zmienia), nie musi opierać się na zapisie `id`. Odpowiedź 200 (albo 202/204) oznacza
+        dostarczenie; w treści `wykonano: false` oznacza, że odbiorca nie miał nic do zrobienia (też dostarczone, bez ponowienia; Nexus dodaje `powod: konto_wlasciciela`
+        dla konta właściciela instalacji, którego danych nie usuwa). Odpowiedzi 400, 404, 410 i 422 to odmowa trwała (bez ponowień). Przy każdej innej odpowiedzi Home
+        ponawia po 1, 10 i 60 minutach, a potem co godzinę do skutku.
+      x-stan: zaimplementowane
+      tags: [zdarzenia-konta]
+      security:
+        - sekretUslugi: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ZdarzenieKonta" }
+      responses:
+        "200":
+          description: "Zdarzenie dostarczone: wykonane, już wykonane albo bez skutku (`wykonano: false`)."
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  wykonano: { type: boolean, description: "false — odbiorca nie miał nic do zrobienia; zdarzenie i tak jest dostarczone." }
+        "202":
+          description: Zdarzenie przyjęte (Home uznaje za dostarczone).
+        "204":
+          description: Zdarzenie wykonane bez treści (Home uznaje za dostarczone).
+        "401":
+          description: Zły sekret.
+        "409":
+          description: "Odpowiedź ponawialna. Nexus: `zadania_trwaja` (zadania konta jeszcze się zatrzymują, ponów za chwilę). `legal-hold` (Nexus Mail): reszta konta w Nexus Mail jest już usunięta, a zostaje wyłącznie skrzynka pod blokadą prawną (decyzja 43, blokada prawna wygrywa z usunięciem konta; skrzynka znika automatycznie po zdjęciu blokady). Odpowiedź ponawialna: Home ponawia zdarzenie `konto_usuniete`, a ponowienie niczego już nie usuwa poza skrzynką po zdjęciu blokady."
+        "422":
+          description: "Nieznane zdarzenie, brak pola albo brak `limity` (`przestrzen_mb`, `zadania_rownolegle`) przy `dane_ponad_plan_do_usuniecia`."
+components:
+  securitySchemes:
+    tokenDostepu:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Token dostępu (`typ=at+jwt`, ES256, 15 minut) wydany w `/oauth/token`.
+    kluczAplikacji:
+      type: http
+      scheme: bearer
+      bearerFormat: nxa_
+      description: Klucz serwera aplikacji (`nxa_` i 43 znaki), przechowywany wyłącznie po stronie serwera aplikacji.
+    sekretUslugi:
+      type: apiKey
+      in: header
+      name: X-Nexus-Sekret
+      description: Sekret współdzielony Home i danej aplikacji (osobny na aplikację), w pliku o prawach 600 w `${NEXUS_SECRETS_DIR:?ustaw NEXUS_SECRETS_DIR}/…`.
+    sesjaPrzegladarki:
+      type: apiKey
+      in: cookie
+      name: nexus_home
+      description: Ciasteczko sesji konta Home (nazwa z ustawienia `cookie_name`, domyślnie `nexus_home`); tylko dla stron Home.
+  headers:
+    CacheControl:
+      description: Metadane i klucze można buforować 5 minut.
+      required: true
+      schema: { type: string, const: "public, max-age=300" }
+    BezPamieci:
+      required: true
+      schema: { type: string, const: no-store }
+  parameters:
+    KontoId:
+      name: konto_id
+      in: path
+      required: true
+      description: Identyfikator konta (`sub`).
+      schema: { type: string, format: uuid }
+    Aplikacja:
+      name: aplikacja
+      in: query
+      required: true
+      schema: { $ref: "#/components/schemas/Aplikacja" }
+  responses:
+    DostawcaNieskonfigurowany:
+      description: Dostawca nie ma wystawcy (metadane) albo klucza podpisu (JWKS).
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/BladOAuth"
+    BladOAuth:
+      description: Błąd w formie RFC 6749 §5.2.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/BladOAuth"
+    BladTokenu:
+      description: Token nieprawidłowy, wygasły, wylogowany albo bez wymaganego zakresu.
+      headers:
+        WWW-Authenticate:
+          required: true
+          schema: { type: string }
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/BladZadania"
+    KontoNieznane:
+      description: Nie ma konta o tym identyfikatorze.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/BladZadania"
+    KontoZablokowane:
+      description: Konto zablokowane (`active=false`).
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/BladZadania"
+    BladWalidacji:
+      description: Treść żądania niezgodna ze schematem (lista błędów w `detail`).
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/BladWalidacji"
+    BladZadania:
+      description: Nieprawidłowe żądanie (komunikat po polsku w `detail`).
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/BladZadania"
+    Userinfo:
+      description: Oświadczenia konta według zakresów tokenu.
+      headers:
+        Cache-Control:
+          $ref: "#/components/headers/BezPamieci"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/OswiadczeniaKonta"
+    Dostep:
+      description: Decyzja o dostępie.
+      headers:
+        Cache-Control:
+          $ref: "#/components/headers/BezPamieci"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Dostep"
+  schemas:
+    IdentyfikatorKlienta:
+      type: string
+      enum:
+        - nexus-one-desktop
+        - nexus-one-android
+        - nexus-web
+        - nexus-mail-web
+        - nexus-mail-account-center
+        - nexus-mail-admin
+        - nexus-mail-desktop
+        - nexus-mail-mobile
+      description: |
+        Klienci publiczni Home (tabela „Klienci i adresy powrotu”). `nexus-web` — witryna i aplikacja
+        Nexusa na własnym hoście: adres powrotu `<adres Nexusa>/api/auth/home/powrot`, strona po
+        wylogowaniu `<adres Nexusa>/`; adres Nexusa etapu ustawia `NEXUS_HOME_ADRESY_APLIKACJI`.
+    Aplikacja:
+      type: string
+      enum: [nexus, nexus-one, nexus-mail]
+      description: |
+        `nexus`, `nexus-one` i `nexus-mail` — każde aktywne konto, w każdym planie, także `free`
+        (umowa planów z 07.10.2026). Asystenta Nexus rozstrzyga usługa `agent`, nie dostęp do aplikacji.
+    Zakres:
+      type: string
+      enum:
+        - openid
+        - email
+        - profile
+        - offline_access
+        - nexus.sync
+        - nexus.assistant
+        - nexus.cloud
+        - nexus.browser_policy
+        - nexus.calendar
+        - nexus.mail
+    MetadaneDostawcy:
+      type: object
+      additionalProperties: false
+      required:
+        - issuer
+        - authorization_endpoint
+        - token_endpoint
+        - userinfo_endpoint
+        - revocation_endpoint
+        - end_session_endpoint
+        - jwks_uri
+        - scopes_supported
+        - response_types_supported
+        - response_modes_supported
+        - grant_types_supported
+        - subject_types_supported
+        - id_token_signing_alg_values_supported
+        - token_endpoint_auth_methods_supported
+        - revocation_endpoint_auth_methods_supported
+        - code_challenge_methods_supported
+        - authorization_response_iss_parameter_supported
+        - claims_supported
+        - resource_indicators_supported
+      properties:
+        issuer: { type: string, format: uri }
+        authorization_endpoint: { type: string, format: uri }
+        token_endpoint: { type: string, format: uri }
+        userinfo_endpoint: { type: string, format: uri }
+        revocation_endpoint: { type: string, format: uri }
+        end_session_endpoint: { type: string, format: uri }
+        jwks_uri: { type: string, format: uri }
+        scopes_supported: { type: array, items: { $ref: "#/components/schemas/Zakres" } }
+        response_types_supported: { type: array, items: { const: code } }
+        response_modes_supported: { type: array, items: { const: query } }
+        grant_types_supported:
+          type: array
+          items: { enum: [authorization_code, refresh_token] }
+        subject_types_supported: { type: array, items: { const: public } }
+        id_token_signing_alg_values_supported: { type: array, items: { const: ES256 } }
+        token_endpoint_auth_methods_supported: { type: array, items: { const: none } }
+        revocation_endpoint_auth_methods_supported: { type: array, items: { const: none } }
+        code_challenge_methods_supported: { type: array, items: { const: S256 } }
+        authorization_response_iss_parameter_supported: { type: boolean }
+        claims_supported: { type: array, items: { type: string } }
+        resource_indicators_supported: { type: array, items: { type: string } }
+        acr_values_supported:
+          type: array
+          items: { enum: ["https://refeds.org/profile/mfa", "https://refeds.org/profile/sfa"] }
+          description: Poziomy uwierzytelnienia (profile REFEDS) — wiele składników i jeden składnik.
+        prompt_values_supported: { type: array, items: { enum: [none, login, create] } }
+        backchannel_logout_supported:
+          type: boolean
+          description: |
+            `true`, gdy Home ma skonfigurowane adresy wylogowania zaplecza klientów (`NEXUS_HOME_OIDC_WYLOGOWANIE_ZAPLECZA`);
+            inaczej `false`.
+        backchannel_logout_session_supported:
+          type: boolean
+          description: Jak `backchannel_logout_supported`; token z `sid` kończy jedną sesję.
+    ZestawKluczy:
+      type: object
+      additionalProperties: false
+      required: [keys]
+      properties:
+        keys:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            additionalProperties: false
+            required: [kty, crv, x, y, kid, alg, use]
+            properties:
+              kty: { const: EC }
+              crv: { const: P-256 }
+              x: { type: string }
+              y: { type: string }
+              kid: { type: string }
+              alg: { const: ES256 }
+              use: { const: sig }
+    ZadanieTokenu:
+      type: object
+      required: [grant_type, client_id]
+      properties:
+        grant_type: { enum: [authorization_code, refresh_token] }
+        client_id: { $ref: "#/components/schemas/IdentyfikatorKlienta" }
+        code: { type: string, description: "Dla authorization_code." }
+        redirect_uri: { type: string, format: uri, description: "Dla authorization_code." }
+        code_verifier: { type: string, pattern: "^[A-Za-z0-9._~-]{43,128}$", description: "Dla authorization_code." }
+        refresh_token: { type: string, description: "Dla refresh_token." }
+        scope: { type: string, description: "Zawężenie zakresu, nigdy rozszerzenie." }
+        resource:
+          type: string
+          enum: [nexus-api, nexus-one-sync, nexus-mail]
+          description: Odbiorca tokenu dostępu (`aud`).
+    OdpowiedzTokenu:
+      type: object
+      additionalProperties: false
+      required: [access_token, token_type, expires_in, scope]
+      properties:
+        access_token:
+          type: string
+          contentMediaType: application/jwt
+          contentSchema: { $ref: "#/components/schemas/TokenDostepu" }
+        token_type: { const: Bearer }
+        expires_in: { type: integer, const: 900 }
+        scope: { type: string }
+        id_token:
+          type: string
+          contentMediaType: application/jwt
+          contentSchema: { $ref: "#/components/schemas/TokenId" }
+          description: Gdy zakres zawiera `openid`.
+        refresh_token: { type: string, description: Gdy zakres zawiera `offline_access`; jednorazowy. }
+    BladOAuth:
+      type: object
+      additionalProperties: false
+      required: [error, error_description]
+      properties:
+        error:
+          type: string
+          enum:
+            - invalid_request
+            - invalid_client
+            - invalid_grant
+            - invalid_scope
+            - invalid_target
+            - unsupported_grant_type
+            - temporarily_unavailable
+        error_description: { type: string }
+    BladZadania:
+      type: object
+      additionalProperties: false
+      required: [detail]
+      properties:
+        detail: { type: string }
+    BladWalidacji:
+      type: object
+      required: [detail]
+      properties:
+        detail:
+          type: [array, string]
+          items: { type: object }
+          description: Lista błędów pól treści albo komunikat po polsku (zły identyfikator konta).
+    StanKredytow:
+      type: object
+      additionalProperties: false
+      required: [saldo, przydzielone, zuzyte]
+      properties:
+        saldo: { type: integer, minimum: 0 }
+        przydzielone: { type: integer, minimum: 0 }
+        zuzyte: { type: integer, minimum: 0 }
+    LimityPlanu:
+      description: |
+        Mapa `limity` w odpowiedziach `/api/dostep/*` i w rozliczeniu (Home: `Limity.mapa()` w `payments/permissions.py`), czytana
+        przez Sync, Nexus i Nexus Mail. To nie jest mapa `limity` z cennika (`GET /api/konto/platnosci/cennik`, katalog planów
+        `payments/plans.py`): cennik ma osobne pole `przestrzen_mb` i w mapie `limity` niesie dodatkowo `poczta_wysylka_dzien`,
+        którego Home nie przekazuje aplikacjom (decyzja o limitach planu w Nexus Mail czeka, PL-019, PL-020).
+      type: object
+      additionalProperties: false
+      required: [zadania_rownolegle, automatyzacje, konta, przestrzen_mb, skrzynki, wersjonowanie, synchronizacja]
+      properties:
+        zadania_rownolegle: { type: integer, description: Zadania naraz (0 — plan bez asystenta). }
+        automatyzacje: { type: integer }
+        konta: { type: integer }
+        przestrzen_mb: { type: integer, description: "Przestrzeń wspólna plików, chmury i skrzynek." }
+        skrzynki: { type: integer, description: "Dawny limit liczby skrzynek; po decyzjach 33 i 37 konto ma jedną skrzynkę osobistą, a poczta nie ma limitów (pole zostaje do czasu zmiany Home)." }
+        wersjonowanie: { type: integer, enum: [0, 1] }
+        synchronizacja: { type: integer, enum: [0, 1] }
+    RejestracjaKonta:
+      description: Treść rejestracji konta (decyzje 33, 34; kod Home). Wymagane są hasło i zgoda oraz adres (`adres`, `nazwa` albo `email`).
+      type: object
+      required: [password, zgoda]
+      anyOf:
+        - required: [adres]
+        - required: [nazwa]
+        - required: [email]
+      properties:
+        adres: { type: string, format: email, pattern: "@nexus\\.mail\\.pl$", description: "Pełny adres `nazwa@nexus.mail.pl`: login, skrzynka i konto Nexus One." }
+        nazwa: { type: string, maxLength: 80, description: "Część przed `@` (formularz Home); zastępuje `adres`." }
+        email: { type: string, maxLength: 320, description: "Dawne pole adresu, przyjmowane obok `adres`; z domeną kont musi być adresem w tej domenie." }
+        password: { type: string, minLength: 1 }
+        name: { type: string, maxLength: 120, description: Opcjonalne imię i nazwisko albo nazwa. }
+        company: { type: string, maxLength: 200 }
+        zgoda: { const: true, description: Zgoda na regulamin i politykę prywatności; bez niej konto nie powstaje (422). }
+        plan:
+          type: string
+          description: "Opcjonalny kod planu z cennika (`free`, `standard`, `premium`, `professional`, `ultra`); pusty to `free`. Plan płatny oznacza przejście do strony planów po rejestracji (`plan_do_zakupu`)."
+        okres: { type: string, enum: [miesiac, rok], description: Okres rozliczeniowy planu płatnego; domyślnie `miesiac`. }
+        email_kontaktowy: { type: string, format: email, description: Opcjonalny adres spoza domeny kont do odzyskania hasła, gdy skrzynka jest niedostępna. }
+        captchaToken: { type: string, maxLength: 4096, description: Token widżetu captcha, gdy Home ma klucz witryny. }
+        captcha: { type: string, maxLength: 4096, description: "Dawna nazwa pola `captchaToken`, przyjmowana obok niego." }
+        next: { type: string, maxLength: 500, description: "Adres powrotu po rejestracji: ścieżka witryny albo adres aplikacji z listy dozwolonych." }
+    ZdarzenieKonta:
+      description: Treść zdarzenia konta wysyłanego do aplikacji (decyzje 35, 36; kod Home).
+      type: object
+      additionalProperties: false
+      required: [id, zdarzenie, sub, czas]
+      properties:
+        id: { type: string, format: uuid }
+        zdarzenie: { type: string, enum: [konto_usuniete, dane_ponad_plan_do_usuniecia] }
+        sub: { type: string, format: uuid }
+        czas: { type: string, format: date-time }
+        plan_docelowy: { $ref: "#/components/schemas/KodPlanu", description: "Tylko przy `dane_ponad_plan_do_usuniecia`: `free`." }
+        limity:
+          type: object
+          description: "Tylko przy `dane_ponad_plan_do_usuniecia`: limity planu bezpłatnego (te same nazwy co w `LimityPlanu`); `przestrzen_mb` i `zadania_rownolegle` są wymagane, pozostałe pola opcjonalne."
+          required: [przestrzen_mb, zadania_rownolegle]
+          properties:
+            przestrzen_mb: { type: integer, minimum: 0 }
+            zadania_rownolegle: { type: integer, minimum: 0 }
+      if:
+        properties:
+          zdarzenie: { const: dane_ponad_plan_do_usuniecia }
+      then:
+        required: [plan_docelowy, limity]
+    KodPlanu:
+      type: string
+      enum: [free, standard, premium, professional, ultra, bez_limitu]
+      description: |
+        Plan konta; `bez_limitu` to plan wewnętrzny (konta właściciela), poza cennikiem. Wewnętrzne plany ręczne
+        (np. `pro_goscinny`) są przekazywane aplikacjom jako `professional` (`KOD_DLA_APLIKACJI` w Home), więc nie mają
+        własnej wartości w tym wyliczeniu.
+    Usluga:
+      type: string
+      enum: [agent]
+      description: "`agent` — asystent Nexus (rozmowy, zlecenia) w aplikacji Nexus."
+    KrotnoscAgenta:
+      type: integer
+      enum: [0, 1, 5, 20]
+      description: Zakres pracy agenta względem Personal Premium; 0 — plan bez asystenta.
+    Rozliczenie:
+      type: object
+      additionalProperties: false
+      required:
+        - sub
+        - plan
+        - nazwa_planu
+        - status
+        - uslugi
+        - krotnosc_agenta
+        - limity
+        - grupa
+        - konto_rozliczeniowe
+        - kredyty
+      properties:
+        sub: { type: string, format: uuid }
+        plan:
+          description: Kod planu, z którego wynikają limity (bez opłaconego planu — `free`).
+          $ref: "#/components/schemas/KodPlanu"
+        nazwa_planu: { type: string }
+        status: { type: string, description: "Stan subskrypcji: aktywna, zalegla, anulowana, niepelna, brak." }
+        uslugi: { type: array, items: { $ref: "#/components/schemas/Usluga" } }
+        krotnosc_agenta: { $ref: "#/components/schemas/KrotnoscAgenta" }
+        limity: { $ref: "#/components/schemas/LimityPlanu" }
+        grupa:
+          description: WYCOFYWANE — grup już nie ma, zawsze `null`.
+          deprecated: true
+          type: "null"
+        konto_rozliczeniowe:
+          type: string
+          format: uuid
+          deprecated: true
+          description: WYCOFYWANE — zawsze równe `sub`.
+        kredyty: { $ref: "#/components/schemas/StanKredytow" }
+    PrzedZleceniem:
+      type: object
+      additionalProperties: false
+      required: [wystarczy, kredyty]
+      properties:
+        wystarczy: { type: boolean }
+        kredyty: { $ref: "#/components/schemas/StanKredytow" }
+    ZadanieObciazenia:
+      type: object
+      additionalProperties: false
+      required: [klucz, kredyty, opis]
+      properties:
+        klucz:
+          type: string
+          minLength: 1
+          maxLength: 120
+          pattern: "^[A-Za-z0-9:._-]+$"
+          description: "Jednorazowy w obrębie aplikacji, np. `przebieg:<run_id>:<ostatnie narzędzie>`."
+        kredyty: { type: integer, minimum: 1, maximum: 1000000 }
+        opis: { type: string, minLength: 1, maxLength: 200, description: Wpis w historii konta. }
+        przebieg: { type: [string, "null"], format: uuid, description: Identyfikator pracy w aplikacji. }
+        szczegoly: { type: object, description: Dane rozliczenia zapisywane w księdze (np. zużycie modelu). }
+    Obciazenie:
+      type: object
+      additionalProperties: false
+      required: [zaksiegowane, powtorzone, konto_rozliczeniowe, kredyty]
+      properties:
+        zaksiegowane: { type: integer, minimum: 0 }
+        powtorzone: { type: boolean }
+        konto_rozliczeniowe:
+          type: string
+          format: uuid
+          deprecated: true
+          description: WYCOFYWANE — zawsze identyfikator obciążonego konta.
+        kredyty: { $ref: "#/components/schemas/StanKredytow" }
+    PolaKonta:
+      description: >-
+        Oświadczenia o koncie wspólne dla `userinfo` i `id_token`: wyłącznie tożsamość konta (decyzja
+        Danaco Official z 15.11.2026). Plan, usługi, limity i dostęp do aplikacji aplikacja czyta z
+        `/api/dostep/ja` albo `/api/dostep/konta/{id}` po `sub`.
+      type: object
+      required: [sub]
+      properties:
+        sub: { type: string, format: uuid, description: Stały identyfikator konta. }
+        email: { type: string, description: Zakres `email`. }
+        email_verified: { type: boolean, description: Zakres `email`. }
+        name: { type: string, description: Zakres `profile`. }
+        locale: { type: string, description: Zakres `profile`; dziś zawsze `pl`. }
+    OswiadczeniaKonta:
+      description: Treść `userinfo` według zakresów tokenu dostępu.
+      allOf:
+        - $ref: "#/components/schemas/PolaKonta"
+      unevaluatedProperties: false
+    TokenDostepu:
+      description: Treść tokenu dostępu (JWT `typ=at+jwt`, ES256, RFC 9068).
+      type: object
+      required: [iss, sub, aud, client_id, scope, sid, jti, iat, exp]
+      properties:
+        iss: { type: string, format: uri }
+        sub: { type: string, format: uuid }
+        aud:
+          oneOf:
+            - { type: string, enum: [nexus-api, nexus-one-sync, nexus-mail] }
+            - { type: array, items: { type: string, enum: [nexus-api, nexus-one-sync, nexus-mail] } }
+        client_id: { $ref: "#/components/schemas/IdentyfikatorKlienta" }
+        scope: { type: string }
+        sid: { type: string, format: uuid, description: Rodzina refresh tokenów (urządzenie). }
+        jti: { type: string }
+        iat: { type: integer }
+        exp: { type: integer }
+    TokenId:
+      description: Treść `id_token` (JWT `typ=JWT`, ES256) — oświadczenia konta plus pola tokenu.
+      allOf:
+        - $ref: "#/components/schemas/PolaKonta"
+        - type: object
+          required: [iss, aud, azp, sid, auth_time, iat, exp]
+          properties:
+            iss: { type: string, format: uri }
+            aud: { $ref: "#/components/schemas/IdentyfikatorKlienta" }
+            azp: { $ref: "#/components/schemas/IdentyfikatorKlienta" }
+            sid: { type: string, format: uuid }
+            auth_time: { type: integer }
+            iat: { type: integer }
+            exp: { type: integer }
+            nonce: { type: string }
+            amr:
+              type: array
+              items: { type: string }
+              description: |
+                Sposoby uwierzytelnienia (RFC 8176): `pwd` (hasło), `pwd`, `otp`, `mfa` (hasło i kod drugiego składnika),
+                `fed` (konto zewnętrzne Google lub Microsoft), `fed`, `otp`, `mfa` (konto zewnętrzne i drugi składnik).
+            acr:
+              type: string
+              enum: ["https://refeds.org/profile/mfa", "https://refeds.org/profile/sfa"]
+              description: Poziom uwierzytelnienia wynikający z `amr`; `mfa`, gdy `amr` zawiera `mfa`, w przeciwnym razie `sfa`.
+      unevaluatedProperties: false
+    TokenWylogowania:
+      description: Treść `logout_token` (JWT `typ=logout+jwt`, ES256) wysyłanego do aplikacji; bez `nonce`.
+      x-stan: zaimplementowane
+      type: object
+      required: [iss, aud, iat, exp, jti, events, sub]
+      properties:
+        iss: { type: string, format: uri }
+        aud: { $ref: "#/components/schemas/IdentyfikatorKlienta" }
+        iat: { type: integer }
+        exp: { type: integer }
+        jti: { type: string }
+        sub: { type: string, format: uuid }
+        sid: { type: string, format: uuid, description: "Obecny tylko, gdy kończy się jedna sesja; bez niego kończą się wszystkie sesje konta." }
+        events:
+          type: object
+          required: ["http://schemas.openid.net/event/backchannel-logout"]
+          properties:
+            "http://schemas.openid.net/event/backchannel-logout": { type: object }
+    Dostep:
+      type: object
+      additionalProperties: false
+      required:
+        - sub
+        - aplikacja
+        - dostep
+        - powod
+        - konto_aktywne
+        - plan
+        - limity
+        - nexus_active
+        - nexus_uslugi
+        - nexus_krotnosc_agenta
+        - aplikacje
+        - grupa
+        - email
+        - email_verified
+        - name
+        - powierzenie
+      properties:
+        sub: { type: string, format: uuid }
+        aplikacja: { $ref: "#/components/schemas/Aplikacja" }
+        dostep: { type: boolean, description: Czy konto ma dostęp do pytanej aplikacji. }
+        powod:
+          type: [string, "null"]
+          enum: [konto_nieznane, konto_nieaktywne, null]
+          description: Powód odmowy; `null`, gdy dostęp jest.
+        konto_aktywne: { type: boolean, description: "`false` dla konta zablokowanego i nieistniejącego." }
+        plan:
+          oneOf:
+            - $ref: "#/components/schemas/KodPlanu"
+            - type: "null"
+          x-stan: zaimplementowane
+          description: |
+            Dla konta aktywnego zawsze obowiązujący kod planu (`free`, `standard`, `premium`, `professional`, `ultra`, `bez_limitu`;
+            bez opłaconego planu `free`), `null` tylko dla konta zablokowanego lub nieznanego. Tokeny (`id_token`, `userinfo`)
+            planu nie niosą; to jedyne źródło planu dla aplikacji.
+        limity:
+          oneOf:
+            - $ref: "#/components/schemas/LimityPlanu"
+            - type: "null"
+          x-stan: zaimplementowane
+          description: |
+            Mapa limitów obowiązującego planu, taka jak w rozliczeniu (`Limity.mapa()`); `null` dla konta zablokowanego lub nieznanego.
+        nexus_active:
+          type: boolean
+          description: Czy plan konta daje asystenta Nexus (usługa `agent`).
+        nexus_uslugi: { type: array, items: { $ref: "#/components/schemas/Usluga" } }
+        nexus_krotnosc_agenta: { $ref: "#/components/schemas/KrotnoscAgenta" }
+        aplikacje:
+          type: array
+          items: { $ref: "#/components/schemas/Aplikacja" }
+        grupa:
+          description: WYCOFYWANE — grup już nie ma, zawsze `null`.
+          deprecated: true
+          type: "null"
+        email: { type: [string, "null"], description: "`null` dla konta nieaktywnego i nieznanego." }
+        email_verified: { type: boolean }
+        name: { type: [string, "null"] }
+        powierzenie:
+          description: |
+            Akceptacja umów powierzenia przetwarzania danych przy zakładaniu konta (rejestr zgód Home): wersje regulaminu i polityki prywatności,
+            które osoba zaakceptowała, i czas akceptacji. `null` dla konta bez takiej akceptacji (konta startowe, konta przeniesione, założone przed
+            wprowadzeniem pola) oraz dla konta nieznanego.
+          oneOf:
+            - type: object
+              additionalProperties: false
+              required: [wersja_regulaminu, wersja_polityki, at]
+              properties:
+                wersja_regulaminu: { type: string }
+                wersja_polityki: { type: string }
+                at: { type: string, format: date-time }
+            - type: "null"
+          x-stan: zaimplementowane
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

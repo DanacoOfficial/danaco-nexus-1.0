@@ -1,4 +1,0 @@
-# Adres bramy API pochodzi z rejestru zmiennych Danaco (DANACO_API_GATEWAY_ADDRESS i DANACO_API_GATEWAY_PORT): plik środowiska
-# /danaco-nexus/danaco-services/danaco-api-gateway/config/api-gateway-client.env renderuje danaco-config-deploy (tryb render) z szablonu nexus/api-gateway/api-gateway-client.env.template.
-[Service]
-EnvironmentFile=/danaco-nexus/danaco-services/danaco-api-gateway/config/api-gateway-client.env

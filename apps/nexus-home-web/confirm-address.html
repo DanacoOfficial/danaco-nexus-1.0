@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           apps/nexus-home-web/confirm-address.html -->
+<!-- Responsibility:   Configures confirm-address.html. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Potwierdzenie adresu — Danaco Nexus</title>
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light">
+<link rel="icon" type="image/svg+xml" href="assets/favicon-32.svg">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="css/page.css">
+<link rel="stylesheet" href="css/account.css">
+<script type="module" src="js/confirm-address.js"></script>
+</head>
+<body>
+<a class="pomin" href="#tresc">Przejdź do treści</a>
+
+<header class="naglowek">
+  <div class="kontener naglowek__wnetrze">
+    <a class="naglowek__logo" href="/" aria-label="Danaco Nexus — strona główna"><img src="assets/logo-horizontal-on-light.svg" alt="Danaco Nexus" width="152" height="24"></a>
+    <div class="naglowek__akcje naglowek__akcje--prawo">
+      <a class="przycisk przycisk--drugi przycisk--maly" href="login">Zaloguj się</a>
+    </div>
+  </div>
+</header>
+
+<main id="tresc" class="wejscie">
+  <div class="wejscie__karta">
+    <p class="stan-strony" role="status" data-ladowanie>Potwierdzam adres…</p>
+    <noscript><p class="komunikat">Do potwierdzenia adresu potrzebny jest włączony JavaScript.</p></noscript>
+    <div class="formularz" data-gotowe hidden>
+      <h1>Adres potwierdzony</h1>
+      <p class="tekst-pomocniczy" data-opis-gotowe></p>
+      <a class="przycisk przycisk--glowny" href="account">Przejdź do konta</a>
+    </div>
+    <div class="formularz" data-blad hidden>
+      <h1>Nie udało się potwierdzić adresu</h1>
+      <p class="komunikat" role="alert" data-komunikat></p>
+      <button class="przycisk przycisk--glowny" type="button" data-ponow hidden>Spróbuj ponownie</button>
+      <a class="przycisk przycisk--drugi" href="account#profil">Wyślij nowy odsyłacz z konta</a>
+    </div>
+  </div>
+</main>
+</body>
+</html>
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

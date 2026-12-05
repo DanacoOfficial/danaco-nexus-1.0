@@ -1,0 +1,47 @@
+{
+  "id": "current",
+  "name": "Obecny znak (ADR-0013)",
+  "status": "odrzucony przez właściciela (Nexus Mail nie miał logotypu; zastąpiony kierunkiem dispatch-depth)",
+  "idea": "Dwa łuki Nexusa złączone w literę m na gradiencie Aurora; decyzja agenta z 29.09.2026, bez zgody właściciela.",
+  "brandColor": "#F2528F",
+  "tile": {
+    "shape": "squircle",
+    "fill": {
+      "type": "gradient",
+      "stops": [
+        [0, "#FF8A5B"],
+        [0.38, "#F2528F"],
+        [0.72, "#7B5CFF"],
+        [1, "#3BA7FF"]
+      ]
+    },
+    "glow": true
+  },
+  "palette": {
+    "ink": {
+      "light": "#FFFFFF",
+      "dark": "#FFFFFF"
+    },
+    "accent": {
+      "light": "#FFFFFF",
+      "dark": "#FFFFFF"
+    }
+  },
+  "glyph": [
+    "<path fill=\"{ink}\" d=\"M13 63V40A14.5 14.5 0 0 1 42 40A14.5 14.5 0 0 1 71 40V63A5 5 0 0 1 61 63V40A4.5 4.5 0 0 0 52 40V63A5 5 0 0 1 42 63A5 5 0 0 1 32 63V40A4.5 4.5 0 0 0 23 40V63A5 5 0 0 1 13 63Z\"/>"
+  ],
+  "appIcon": {
+    "background": {
+      "type": "gradient",
+      "stops": [
+        [0, "#FF8A5B"],
+        [0.38, "#F2528F"],
+        [0.72, "#7B5CFF"],
+        [1, "#3BA7FF"]
+      ]
+    },
+    "glow": true,
+    "ink": "#FFFFFF",
+    "accent": "#FFFFFF"
+  }
+}

@@ -1,0 +1,42 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/nexus-mail-stack/compose/compose.dev.yaml
+# Responsibility:   Configures compose.dev.yaml.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
+# Development override: no public ports, everything on 127.0.0.1 with the port table of CLAUDE.md.
+# docker compose -f compose.yaml -f compose.dev.yaml up -d
+services:
+  stalwart:
+    ports: !override
+      - 127.0.0.1:12525:25
+      - 127.0.0.1:12465:465
+      - 127.0.0.1:12587:587
+      - 127.0.0.1:12993:993
+      - 127.0.0.1:12995:995
+      - 127.0.0.1:14190:4190
+      - 127.0.0.1:12080:8080
+  postgres:
+    ports: [127.0.0.1:15432:5432]
+  valkey:
+    ports: [127.0.0.1:16379:6379]
+  control-plane:
+    ports: [127.0.0.1:13002:13002]
+  admin-api:
+    ports: [127.0.0.1:13004:13004]
+  web:
+    ports: [127.0.0.1:13100:13100]
+  account-center:
+    ports: [127.0.0.1:13101:13101]
+  admin:
+    ports: [127.0.0.1:13102:13102]
+  caddy:
+    profiles: [edge]
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

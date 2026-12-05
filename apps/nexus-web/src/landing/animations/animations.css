@@ -1,0 +1,232 @@
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* https://github.com/DanacoOfficial | support@danaco-group.pl */
+/* */
+/* Module:           apps/nexus-web/src/landing/animations/animations.css */
+/* Responsibility:   Configures animations.css. */
+/* Dependencies:     none */
+/* Author:           Danaco Official */
+/* Version:          1.0.0, 2026-12-05 */
+/* License:          see the LICENSE file or https://www.danaco-group.pl */
+/* Animacje strony produktu. Zasada: styl bazowy to kadr końcowy, ruch dokłada
+   dopiero `data-gra="true"` (element w kadrze, bez ograniczonego ruchu) – prerender, brak skryptu
+   i ograniczony ruch pokazują stan końcowy. Czasy i krzywe z tokenów ruchu. */
+
+.anim-karta {
+  overflow: hidden;
+  padding: 1.5rem;
+  min-height: 15rem;
+}
+
+/* — Hero: trzy hasła pierwszego ekranu — */
+.hero-ruch {
+  position: absolute;
+  inset: -14rem -8vw -10rem;
+  z-index: -1;
+  width: calc(100% + 16vw);
+  height: calc(100% + 24rem);
+  pointer-events: none;
+  opacity: 0.45;
+}
+.hero-ruch * { transform-box: fill-box; transform-origin: center; }
+#top[data-widoczny="false"] .hero-ruch *,
+.hero-ruch[data-wstrzymany="true"] * { animation-play-state: paused !important; }
+
+.hr-a1-okno { fill: none; stroke: var(--line-strong); stroke-width: 2; stroke-dasharray: 100; filter: drop-shadow(0 0 18px color-mix(in srgb, var(--color-brand-iris) 45%, transparent)); }
+.hr-a1-kafel rect { fill: color-mix(in srgb, var(--raised) 60%, transparent); stroke: var(--line); }
+.hr-a1-kafel circle { fill: var(--color-brand-iris); opacity: 0.7; }
+.hero-ruch .hr-a1-kafel { animation: hr-kafel 4800ms var(--easing-standard) both; animation-delay: calc(var(--i) * 120ms); }
+.hero-ruch .hr-a1-okno { animation: hr-rysuj 1200ms var(--easing-standard) 4200ms both, hr-oddech 2400ms var(--easing-standard) 5400ms infinite alternate; }
+@keyframes hr-kafel {
+  0% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.6); }
+  50% { opacity: 1; transform: translate(calc(var(--dx) * 0.4), calc(var(--dy) * 0.1 - 60px)) scale(0.9); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes hr-rysuj { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+@keyframes hr-oddech { from { opacity: 0.6; } to { opacity: 1; } }
+
+.hr-a2-luk { fill: none; stroke: color-mix(in srgb, var(--color-brand-rose) 70%, transparent); stroke-width: 10; stroke-linecap: round; }
+.hr-a2-punkt { fill: var(--color-brand-sky); filter: drop-shadow(0 0 16px var(--color-brand-iris)); }
+.hero-ruch .hr-a2-horyzont { transform-origin: bottom; animation: hr-wschod 3000ms var(--easing-standard) both; }
+.hero-ruch .hr-a2-punkt { animation: hr-unies 2000ms var(--easing-emphasized) 3000ms both; }
+.hero-ruch .hr-a2-lampa { animation: hr-lampa 1000ms var(--easing-enter) 5000ms both; }
+@keyframes hr-wschod { from { transform: scaleY(0); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes hr-unies { from { transform: translateY(80px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes hr-lampa { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
+
+.hr-a3-tarcza { fill: none; stroke: var(--line-strong); stroke-width: 2; stroke-dasharray: 100; opacity: 0; }
+.hr-a3-wskazowka { stroke: var(--color-brand-iris); stroke-width: 3; stroke-linecap: round; opacity: 0; }
+.hr-a3-srodek { fill: var(--color-brand-sky); }
+.hr-a3-iskra { fill: var(--color-brand-apricot); opacity: 0; }
+.hr-a3-blysk { opacity: 0.8; }
+.hero-ruch .hr-a3-tarcza { animation: hr-tarcza 4500ms var(--easing-standard) both; }
+.hero-ruch .hr-a3-wskazowka { transform-origin: 50% 100%; animation: hr-wskazowka 4500ms var(--easing-exit) both; }
+.hero-ruch .hr-a3-iskra { animation: hr-iskra 1800ms var(--easing-standard) both; animation-delay: calc(3500ms + var(--i) * 20ms); }
+.hero-ruch .hr-a3-blysk { animation: hr-blysk 1400ms var(--easing-enter) 5600ms both; }
+@keyframes hr-tarcza { 0% { stroke-dashoffset: 100; opacity: 1; } 22% { stroke-dashoffset: 0; } 78% { opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes hr-wskazowka { 0%, 20% { opacity: 1; transform: rotate(0); } 78% { opacity: 1; transform: rotate(1080deg); } 100% { opacity: 0; transform: rotate(1080deg); } }
+@keyframes hr-iskra { 0% { opacity: 0; transform: none; } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.4); } }
+@keyframes hr-blysk { 0% { opacity: 0; } 40% { opacity: 1; } 100% { opacity: 0.8; } }
+
+/* — Logo w pasku – przysiad, podskok, lądowanie po najechaniu — */
+.logo-w-ruchu:hover > *,
+.logo-w-ruchu:focus-visible > * {
+  animation: logo-sukces calc(var(--duration-ambient) * 0.375) var(--easing-emphasized);
+  transform-origin: 50% 100%;
+}
+@keyframes logo-sukces {
+  0% { transform: none; }
+  18% { transform: scale(1.03, 0.89); }
+  50% { transform: translateY(-4px) scale(0.98, 1.04); }
+  78% { transform: scale(1.04, 0.74); }
+  100% { transform: none; }
+}
+
+/* — Logo w akcji — */
+.logo-w-akcji { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.25rem; }
+.logo-w-akcji__kroki { display: grid; gap: 0.5rem; font-size: 0.95rem; }
+.logo-w-akcji__kroki li { display: flex; align-items: center; gap: 0.6rem; }
+.logo-w-akcji__haczyk, .czat-nexus__haczyk, .rutyna__haczyk {
+  width: 1rem; height: 1rem; border-radius: 999px; flex: none;
+  background: var(--color-brand-iris);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3 3 7-7' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 80% no-repeat, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+.logo-w-akcji[data-gra="true"] .logo-w-akcji__kroki li { animation: wejdz 420ms var(--easing-enter) both; animation-delay: calc(1200ms + var(--i) * 1400ms); }
+
+@keyframes wejdz { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+/* — Znak z hasłem w wezwaniu końcowym — */
+.znak-haslo { display: flex; align-items: center; justify-content: center; gap: 0.75rem; margin-bottom: 1.5rem; }
+.znak-haslo__wordmark { font-size: clamp(2.5rem, 7vw, 4.5rem); font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
+.znak-haslo__wordmark > span { display: inline-block; }
+.znak-haslo[data-faza="intro"] .znak-ruch { transform: translateX(3.2em); }
+.znak-haslo[data-faza="intro"] .znak-haslo__wordmark > span { opacity: 0; }
+.znak-haslo[data-faza="haslo"] .znak-ruch { animation: znak-w-lewo 400ms var(--easing-standard) both; }
+.znak-haslo[data-faza="haslo"] .znak-haslo__wordmark > span { animation: litera 600ms var(--easing-enter) both; animation-delay: calc(300ms + var(--i) * 60ms); }
+.znak-haslo[data-faza="intro"] ~ * { opacity: 0; }
+.znak-haslo[data-faza="haslo"] ~ * { animation: wejdz 640ms var(--easing-enter) both; animation-delay: 900ms; }
+.znak-haslo[data-faza="haslo"] ~ * + * { animation-delay: 1000ms; }
+.znak-haslo[data-faza="haslo"] ~ * + * + * { animation-delay: 1100ms; }
+@keyframes znak-w-lewo { from { transform: translateX(3.2em); } to { transform: none; } }
+@keyframes litera { from { opacity: 0; clip-path: inset(0 100% 0 0); transform: translateY(16px); } to { opacity: 1; clip-path: inset(0); transform: none; } }
+
+/* — Dzień z Nexusem (zmienna --p z przewinięcia) — */
+.dzien { --p: 0.5; display: grid; gap: 1rem; }
+.dzien__luk { width: 100%; max-height: 14rem; overflow: visible; }
+.dzien__luk path { fill: none; stroke-width: 6; stroke-linecap: round; opacity: 0.85; }
+.dzien__obrot { transform-origin: 300px 280px; transform: rotate(calc(min(1, max(0, (var(--p) - 0.15) / 0.7)) * 180deg)); }
+.dzien__slonce { fill: var(--color-brand-apricot); filter: drop-shadow(0 0 14px var(--color-brand-rose)); }
+.dzien__pory { display: grid; gap: 0.75rem; }
+@media (min-width: 768px) { .dzien__pory { grid-template-columns: repeat(3, 1fr); } }
+.dzien__pory li { --z: clamp(0, calc((var(--p) - 0.2 - var(--i) * 0.22) * 6), 1); display: grid; gap: 0.25rem; padding-left: 0.75rem; border-left: 3px solid color-mix(in srgb, var(--color-brand-rose) calc(var(--z) * 100%), var(--line)); }
+.dzien__pora { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.dzien__tekst { font-size: 0.95rem; color: var(--muted); }
+.dzien[data-ograniczony="true"] { --p: 0.5; }
+.dzien[data-ograniczony="true"] .dzien__pory li { --z: 1; }
+
+/* — Od pomysłu do dzieła — */
+.dzielo__zdanie { font-size: 0.95rem; color: var(--accent); }
+.dzielo__zdanie span { display: inline-block; overflow: hidden; white-space: nowrap; vertical-align: bottom; max-width: 100%; }
+.dzielo__dziela { width: 100%; max-height: 15rem; margin-top: 1rem; }
+.dzielo__dzielo rect, .dzielo__dzielo path { fill: color-mix(in srgb, var(--color-brand-iris) 10%, transparent); stroke: var(--color-brand-iris); stroke-width: 3; stroke-linejoin: round; stroke-dasharray: 100; }
+.dzielo__dzielo text { fill: currentColor; font-size: 15px; text-anchor: middle; font-weight: 600; }
+.dzielo[data-gra="true"] .dzielo__zdanie span { animation: pisz 9s steps(34) infinite; }
+.dzielo[data-gra="true"] .dzielo__dzielo rect,
+.dzielo[data-gra="true"] .dzielo__dzielo path { animation: obrys 9s var(--easing-standard) infinite; animation-delay: calc(var(--i) * 500ms); }
+.dzielo[data-gra="true"] .dzielo__dzielo text { animation: podpis 9s var(--easing-enter) infinite; animation-delay: calc(var(--i) * 500ms); }
+@keyframes pisz { 0% { max-width: 0; } 28%, 100% { max-width: 100%; } }
+@keyframes obrys { 0%, 28% { stroke-dashoffset: 100; fill-opacity: 0; } 55% { stroke-dashoffset: 0; fill-opacity: 0; } 70%, 100% { stroke-dashoffset: 0; fill-opacity: 1; } }
+@keyframes podpis { 0%, 55% { opacity: 0; } 70%, 100% { opacity: 1; } }
+
+/* — Zespół — */
+.zespol { display: grid; justify-items: center; gap: 1rem; }
+.zespol__orbita { position: relative; width: min(100%, 30rem); aspect-ratio: 1.25; display: grid; place-items: center; }
+.zespol__znak { position: relative; z-index: 1; }
+.zespol__pierscien { position: absolute; inset: 0; }
+.zespol__rola {
+  position: absolute; left: 50%; top: 50%;
+  --kat: calc(var(--i) / var(--n) * 360deg);
+  transform: translate(-50%, -50%) rotate(var(--kat)) translateX(min(9rem, 24vw)) rotate(calc(-1 * var(--kat))) scaleY(1);
+}
+.zespol__rola > span { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 999px; border: 1px solid var(--line); background: color-mix(in srgb, var(--raised) 80%, transparent); font-size: 0.8rem; white-space: nowrap; }
+.zespol__zdanie { font-weight: 600; text-align: center; }
+@media (max-width: 639px) { .zespol__rola > span { font-size: 0.68rem; padding: 0.15rem 0.45rem; } }
+.zespol[data-gra="true"] .zespol__pierscien { animation: orbita 8s linear infinite; }
+.zespol[data-gra="true"] .zespol__rola > span { animation: orbita 8s linear infinite reverse, rola 8s var(--easing-standard) infinite; animation-delay: 0s, calc(var(--i) * 1100ms); }
+.zespol[data-gra="true"] .zespol__zdanie { animation: zdanie 8s var(--easing-enter) infinite; }
+@keyframes orbita { to { transform: rotate(360deg); } }
+@keyframes rola { 0%, 10% { border-color: var(--line); } 4% { border-color: var(--color-brand-iris); box-shadow: var(--shadow-glow-ai); } }
+@keyframes zdanie { 0%, 85% { opacity: 0; } 92%, 100% { opacity: 1; } }
+
+/* — Rutyna oddaje czas — */
+.rutyna { display: grid; grid-template-columns: 1fr auto; gap: 1.25rem; align-items: center; }
+.rutyna__stos { position: relative; display: grid; gap: 0.5rem; }
+.rutyna__karta, .rutyna__zrobione { display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.75rem; border-radius: var(--radius-md, 0.5rem); border: 1px solid var(--line); background: color-mix(in srgb, var(--raised) 80%, transparent); font-size: 0.9rem; }
+.rutyna__zrobione { justify-content: center; font-weight: 700; border-color: var(--color-brand-iris); }
+.rutyna__pierscien { width: clamp(6rem, 22vw, 9rem); transform: rotate(-90deg); }
+.rutyna__tor, .rutyna__czas { fill: none; stroke-width: 10; }
+.rutyna__tor { stroke: var(--line); }
+.rutyna__czas { stroke: var(--color-brand-iris); stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 0; }
+.rutyna__punkt { fill: var(--color-brand-sky); }
+.rutyna[data-gra="true"] .rutyna__karta { animation: karta 10s var(--easing-standard) infinite; animation-delay: calc(var(--i) * 250ms); }
+.rutyna[data-gra="true"] .rutyna__haczyk { animation: haczyk 10s var(--easing-standard) infinite; animation-delay: calc(var(--i) * 250ms); }
+.rutyna[data-gra="true"] .rutyna__zrobione { animation: zrobione 10s var(--easing-enter) infinite; }
+.rutyna[data-gra="true"] .rutyna__czas { animation: pierscien 10s var(--easing-standard) infinite; }
+@keyframes karta { 0% { opacity: 0; transform: translateY(-24px) rotate(-3deg); } 8%, 55% { opacity: 1; transform: none; } 68%, 100% { opacity: 0.35; transform: scale(0.97); } }
+@keyframes haczyk { 0%, 30% { opacity: 0; } 40%, 100% { opacity: 1; } }
+@keyframes zrobione { 0%, 60% { opacity: 0; transform: scale(0.9); } 70%, 100% { opacity: 1; transform: none; } }
+@keyframes pierscien { 0%, 25% { stroke-dashoffset: 100; } 70%, 100% { stroke-dashoffset: 0; } }
+
+/* — Czat i Nexus — */
+.czat-nexus__polecenie { display: inline-block; padding: 0.4rem 0.9rem; border-radius: 999px; border: 1px solid var(--line-strong); font-weight: 600; }
+.czat-nexus__okna { display: grid; gap: 1rem; margin-top: 1rem; }
+@media (min-width: 640px) { .czat-nexus__okna { grid-template-columns: 1fr 1fr; } }
+.czat-nexus__okno { padding: 1rem; border-radius: var(--radius-lg, 0.75rem); border: 1px solid var(--line); min-height: 11rem; }
+.czat-nexus__okno--nexus { border-color: color-mix(in srgb, var(--color-brand-iris) 55%, var(--line)); }
+.czat-nexus__etykieta { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.czat-nexus__strumien { display: grid; gap: 0.45rem; margin-top: 0.75rem; }
+.czat-nexus__strumien i { display: block; height: 0.5rem; border-radius: 999px; background: var(--line-strong); width: calc(100% - var(--i) * 9%); opacity: 0.7; }
+.czat-nexus__okno ol { display: grid; gap: 0.45rem; margin-top: 0.75rem; font-size: 0.9rem; }
+.czat-nexus__okno li { display: flex; gap: 0.5rem; align-items: center; }
+.czat-nexus__wynik { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin-top: 0.9rem; font-size: 0.85rem; }
+.czat-nexus__pobierz { padding: 0.25rem 0.75rem; border-radius: 999px; background: color-mix(in srgb, var(--color-brand-iris) 65%, var(--color-neutral-950)); color: var(--on-accent); font-weight: 600; }
+.czat-nexus[data-gra="true"] .czat-nexus__strumien i { animation: strumien 11s linear infinite; animation-delay: calc(var(--i) * 0.9s); }
+.czat-nexus[data-gra="true"] .czat-nexus__okno li { animation: krok 11s var(--easing-enter) infinite; animation-delay: calc(var(--i) * 1.4s); }
+.czat-nexus[data-gra="true"] .czat-nexus__wynik { animation: wynik 11s var(--easing-enter) infinite; }
+@keyframes strumien { 0% { transform: scaleX(0); transform-origin: left; } 8%, 100% { transform: none; transform-origin: left; } }
+@keyframes krok { 0%, 8% { opacity: 0; } 14%, 100% { opacity: 1; } }
+@keyframes wynik { 0%, 54% { opacity: 0; transform: translateY(8px); } 62%, 100% { opacity: 1; transform: none; } }
+
+/* — Zegar kroków (zmienna --p z przewinięcia) — */
+.zegar { --p: 1; display: grid; justify-items: center; gap: 1rem; }
+.zegar__tarcza { width: clamp(9rem, 40vw, 13rem); }
+.zegar__obwod, .zegar__postep { fill: none; stroke-width: 4; }
+.zegar__obwod { stroke: var(--line); }
+.zegar__postep { --q: min(1, max(0, (var(--p) - 0.2) / 0.55)); stroke: var(--color-brand-iris); stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: calc(100 - var(--q) * 100); transform: rotate(-90deg); transform-origin: 100px 100px; }
+.zegar__wskazowka { --q: min(1, max(0, (var(--p) - 0.2) / 0.55)); stroke: var(--fg, currentColor); stroke-width: 4; stroke-linecap: round; transform-origin: 100px 100px; transform: rotate(calc(var(--q) * 360deg)); }
+.zegar__kreska { fill: var(--line-strong); }
+.zegar__punkt { fill: var(--color-brand-sky); filter: drop-shadow(0 0 10px var(--color-brand-iris)); }
+.zegar__kroki { display: grid; gap: 0.35rem; font-size: 0.85rem; text-align: center; }
+.zegar__kroki li { --z: clamp(0, calc((var(--p) - 0.25 - var(--i) * 0.13) * 8), 1); text-decoration: underline 2px color-mix(in srgb, var(--color-brand-iris) calc(var(--z) * 100%), transparent); text-underline-offset: 4px; }
+.zegar[data-ograniczony="true"] { --p: 1; }
+
+/* Ograniczony ruch (system albo przełącznik strony): każdy materiał stoi w kadrze końcowym. */
+:root[data-ruch="ograniczony"] :is(.hero-ruch, .anim-karta, .znak-haslo, .logo-w-ruchu) *,
+:root[data-ruch="ograniczony"] .znak-haslo ~ * {
+  animation: none !important;
+}
+:root[data-ruch="ograniczony"] .znak-haslo .znak-haslo__wordmark > span,
+:root[data-ruch="ograniczony"] .znak-haslo ~ * { opacity: 1 !important; }
+:root[data-ruch="ograniczony"] .znak-haslo .znak-ruch { transform: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  :is(.hero-ruch, .anim-karta, .znak-haslo, .logo-w-ruchu) *,
+  .znak-haslo ~ * { animation: none !important; }
+  .znak-haslo .znak-haslo__wordmark > span,
+  .znak-haslo ~ * { opacity: 1 !important; }
+  .znak-haslo .znak-ruch { transform: none !important; }
+}
+
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* Support: support@danaco-group.pl */

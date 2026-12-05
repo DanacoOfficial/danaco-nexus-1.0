@@ -1,0 +1,44 @@
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* https://github.com/DanacoOfficial | support@danaco-group.pl */
+/* */
+/* Module:           packages/nexus-mail-design-system/src/web/field.css */
+/* Responsibility:   Configures field.css. */
+/* Dependencies:     none */
+/* Author:           Danaco Official */
+/* Version:          1.0.0, 2026-12-05 */
+/* License:          see the LICENSE file or https://www.danaco-group.pl */
+.nm-field {
+  display: grid;
+  gap: var(--nm-space-1);
+  min-width: 0;
+}
+
+.nm-field-label {
+  color: var(--nm-theme-text-primary);
+  font-size: var(--nm-font-size-sm);
+  font-weight: var(--nm-font-weight-semibold);
+}
+
+.nm-field-required {
+  color: var(--nm-theme-text-danger);
+}
+
+.nm-field-hint,
+.nm-field-error {
+  margin: 0;
+  font-size: var(--nm-font-size-sm);
+}
+
+.nm-field-hint {
+  color: var(--nm-theme-text-secondary);
+}
+
+.nm-field-error {
+  color: var(--nm-theme-text-danger);
+  font-weight: var(--nm-font-weight-medium);
+}
+
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* Support: support@danaco-group.pl */

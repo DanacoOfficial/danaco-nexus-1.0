@@ -1,0 +1,196 @@
+{
+  "wspolne": {
+    "zasoby": {
+      "opis": "adres katalogu obrazów i krojów wiadomości",
+      "przyklad": "https://danaco-nexus.pl/brand/e-mail/v1"
+    },
+    "adres_portalu": {
+      "opis": "adres strony produktu",
+      "przyklad": "https://nexus.danaco-nexus.pl"
+    },
+    "link_aplikacji": {
+      "opis": "adres aplikacji (okno Nexusa)",
+      "przyklad": "https://app.danaco-nexus.pl/"
+    },
+    "link_konta": {
+      "opis": "strona konta w portalu (logowanie, „Odzyskaj hasło”)",
+      "przyklad": "https://app.danaco-nexus.pl/portal/konto"
+    },
+    "link_planu": {
+      "opis": "moduł „Twój plan” w aplikacji",
+      "przyklad": "https://app.danaco-nexus.pl/m/platnosci"
+    },
+    "link_ustawien": {
+      "opis": "moduł „Ustawienia” w aplikacji (hasło, sesje)",
+      "przyklad": "https://app.danaco-nexus.pl/m/ustawienia"
+    },
+    "link_regulaminu": {
+      "opis": "regulamin",
+      "przyklad": "https://danaco-nexus.pl/terms"
+    },
+    "link_prywatnosci": {
+      "opis": "polityka prywatności",
+      "przyklad": "https://danaco-nexus.pl/privacy"
+    },
+    "email_pomocy": {
+      "opis": "adres pomocy — adres z NEXUS_PORTAL_MAIL_REPLY_TO",
+      "przyklad": "support@danaco-nexus.pl"
+    },
+    "firma_nazwa": {
+      "opis": "firma usługodawcy (NEXUS_PORTAL_FIRMA_NAZWA)",
+      "przyklad": "Danaco Holding Group Sp. z o.o."
+    },
+    "firma_adres": {
+      "opis": "siedziba i adres (art. 206 KSH, NEXUS_PORTAL_FIRMA_ADRES); pusty = bez adresu",
+      "przyklad": "ul. Gen. J. Hallera 81, 43-400 Cieszyn"
+    },
+    "firma_rejestr": {
+      "opis": "sąd rejestrowy, KRS, NIP, kapitał zakładowy (art. 206 KSH, NEXUS_PORTAL_FIRMA_REJESTR); pusty = bez wiersza",
+      "przyklad": "KRS 0000882447, NIP 5482734802, REGON 388115432"
+    },
+    "regulamin_wersja": {
+      "opis": "wersja regulaminu platformy w Nexus Home",
+      "przyklad": "1.3"
+    },
+    "regulamin_data": {
+      "opis": "data obowiązywania regulaminu",
+      "przyklad": "28 września 2026"
+    }
+  },
+  "wiadomosci": [
+    {
+      "kod": "strony-wycofanie",
+      "kategoria": "Strony",
+      "nazwa": "Zapowiedź wycofania publikacji stron ponad limit planu",
+      "temat": "Wycofanie publikacji stron {{ kiedy }}",
+      "preheader": "Do tego dnia strony działają bez zmian. Jak zachować publikację — w środku wiadomości.",
+      "zmienne": {
+        "email": {
+          "opis": "adres konta właściciela stron",
+          "przyklad": "anna.kowalska@example.com"
+        },
+        "imie": {
+          "opis": "imię z profilu (puste = bez imienia)",
+          "przyklad": "Anna"
+        },
+        "kiedy": {
+          "opis": "termin wycofania: chwila zapowiedzi + NEXUS_STRONY_KARENCJA_DNI (data, czas polski)",
+          "przyklad": "13 października 2026"
+        },
+        "limit": {
+          "opis": "ile stron plan pozwala mieć opublikowanych naraz (NEXUS_STRONY_LIMITY); 0 = zakres bez publikacji",
+          "przyklad": 1
+        },
+        "link_stron": {
+          "opis": "moduł Strony w aplikacji: {adres_aplikacji}/m/strony",
+          "przyklad": "https://app.danaco-nexus.pl/m/strony"
+        },
+        "plan": {
+          "opis": "Limity.nazwa_planu; konto bez opłaconego planu dostaje nazwę planu domyślnego — tekst używa jej tylko przy limicie większym od zera",
+          "przyklad": "Osobisty"
+        },
+        "strony": {
+          "opis": "adresy stron z terminem wycofania ustawionym w tym kroku, po przecinku: /s/{adres}/",
+          "przyklad": "/s/oferta-lato/, /s/zapisy-na-kurs/"
+        }
+      },
+      "zmienne_wspolne": [
+        "adres_portalu",
+        "email_pomocy",
+        "firma_adres",
+        "firma_nazwa",
+        "firma_rejestr",
+        "link_planu",
+        "link_prywatnosci",
+        "link_regulaminu",
+        "zasoby"
+      ]
+    },
+    {
+      "kod": "kontakt-zespol",
+      "kategoria": "Kontakt",
+      "nazwa": "Zgłoszenie z formularza kontaktowego — powiadomienie zespołu",
+      "temat": "{% if temat_zgloszenia %}Zgłoszenie: {{ temat_zgloszenia }}{% else %}Zgłoszenie z formularza kontaktowego{% endif %}",
+      "preheader": "{{ nadawca_imie }}, {{ kiedy }}. Odpowiedź na tę wiadomość trafi wprost do nadawcy.",
+      "zmienne": {
+        "email": {
+          "opis": "adres zespołu (odbiorca): NEXUS_PORTAL_KONTAKT_ZESPOL albo adres pomocy",
+          "przyklad": "support@danaco-nexus.pl"
+        },
+        "imie": {
+          "opis": "zawsze puste: wiadomość idzie do zespołu, nie do osoby z profilu",
+          "przyklad": ""
+        },
+        "kiedy": {
+          "opis": "data i godzina zgłoszenia (czas polski)",
+          "przyklad": "29 września 2026, 10:15"
+        },
+        "link_panelu": {
+          "opis": "panel administratora: {adres_aplikacji}/portal/admin",
+          "przyklad": "https://app.danaco-nexus.pl/portal/admin"
+        },
+        "nadawca_email": {
+          "opis": "adres zwrotny z formularza (poprawny zapis, niepotwierdzony); także Reply-To wiadomości",
+          "przyklad": "anna.kowalska@example.com"
+        },
+        "nadawca_imie": {
+          "opis": "imię i nazwisko z formularza (2–120 znaków, wpisane przez nadawcę)",
+          "przyklad": "Anna Kowalska"
+        },
+        "temat_zgloszenia": {
+          "opis": "temat z formularza (opcjonalny, do 200 znaków; pusty = bez wiersza, temat wiadomości ogólny)",
+          "przyklad": "Plan dla biura rachunkowego"
+        },
+        "tresc_zgloszenia": {
+          "opis": "treść zapytania (10–5000 znaków) z podziałem na wiersze jak w formularzu",
+          "przyklad": "Dzień dobry,\n\nprowadzę biuro rachunkowe z pięcioma osobami. Czy plan Grupa wystarczy do przepisywania skanów faktur i wyciągów, około 300 stron miesięcznie?\n\nPozdrawiam\nAnna Kowalska"
+        }
+      },
+      "zmienne_wspolne": [
+        "adres_portalu",
+        "email_pomocy",
+        "firma_adres",
+        "firma_nazwa",
+        "firma_rejestr",
+        "link_prywatnosci",
+        "link_regulaminu",
+        "zasoby"
+      ]
+    },
+    {
+      "kod": "kontakt-potwierdzenie",
+      "kategoria": "Kontakt",
+      "nazwa": "Potwierdzenie przyjęcia wiadomości z formularza kontaktowego",
+      "temat": "Wiadomość do Danaco Nexus przyjęta",
+      "preheader": "Odpowiedź przyjdzie na ten adres w dni robocze.{% if czas_odpowiedzi %} Czas odpowiedzi: {{ czas_odpowiedzi }}.{% endif %}",
+      "zmienne": {
+        "czas_odpowiedzi": {
+          "opis": "NEXUS_PORTAL_KONTAKT_CZAS_ODPOWIEDZI — fraza w mianowniku, np. „1 dzień roboczy”; pusty = bez wiersza i bez obietnicy terminu",
+          "przyklad": ""
+        },
+        "email": {
+          "opis": "adres z formularza (odbiorca)",
+          "przyklad": "anna.kowalska@example.com"
+        },
+        "imie": {
+          "opis": "zawsze puste: potwierdzenie nie powtarza niczego, co wpisał nadawca",
+          "przyklad": ""
+        },
+        "kiedy": {
+          "opis": "data i godzina zgłoszenia (czas polski)",
+          "przyklad": "29 września 2026, 10:15"
+        }
+      },
+      "zmienne_wspolne": [
+        "adres_portalu",
+        "email_pomocy",
+        "firma_adres",
+        "firma_nazwa",
+        "firma_rejestr",
+        "link_prywatnosci",
+        "link_regulaminu",
+        "zasoby"
+      ]
+    }
+  ]
+}

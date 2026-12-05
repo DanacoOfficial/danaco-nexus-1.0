@@ -1,0 +1,22 @@
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           services/nexus-home/nexus_accounts/mail/templates/access-ends.html -->
+<!-- Responsibility:   Configures access-ends.html. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
+{% extends "_layout.html" %}
+{% from "_macros.html" import powitanie, akapit, mocno, przycisk, drobne %}
+{% block temat %}Dostęp do asystenta Nexus dobiega końca{% endblock %}
+{% block podglad %}Wykorzystano już 85% dostępu w tym okresie.{% endblock %}
+{% block kategoria %}PLAN I PŁATNOŚCI{% endblock %}
+{% block tytul %}Dostęp dobiega końca{% endblock %}
+{% block tresc %}{{ powitanie(imie) }}{% call akapit() %}W planie {{ mocno(nazwa_planu) }} wykorzystano już 85% dostępu do asystenta Nexus w tym okresie rozliczeniowym. Wszystko działa normalnie, ale przy dalszej pracy zakres może się wyczerpać{% if do_kiedy %} przed {{ do_kiedy }}{% endif %}.{% endcall %}{% call akapit() %}Jeśli planujesz więcej zadań, dokup dostęp albo przejdź na wyższy plan na stronie Plan i płatności. Bez zakupu zakres wraca przy kolejnym odnowieniu planu.{% endcall %}{{ przycisk(link_planow, "Plan i płatności") }}{% call drobne() %}Wiadomość wysyłamy raz w okresie rozliczeniowym.{% endcall %}{% endblock %}
+{% block powod %}Ta wiadomość trafiła na adres {{ email }}, bo w koncie Danaco Nexus przypisanym do tego adresu zbliża się koniec dostępu do asystenta. To wiadomość o Twoim koncie, nie reklama — przychodzi niezależnie od zgód marketingowych.{% endblock %}
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

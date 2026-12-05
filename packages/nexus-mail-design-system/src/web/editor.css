@@ -1,0 +1,96 @@
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* https://github.com/DanacoOfficial | support@danaco-group.pl */
+/* */
+/* Module:           packages/nexus-mail-design-system/src/web/editor.css */
+/* Responsibility:   Configures editor.css. */
+/* Dependencies:     none */
+/* Author:           Danaco Official */
+/* Version:          1.0.0, 2026-12-05 */
+/* License:          see the LICENSE file or https://www.danaco-group.pl */
+.nm-editor {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  background: var(--nm-theme-bg-surface);
+  color: var(--nm-theme-text-primary);
+}
+
+.nm-editor-fields {
+  display: grid;
+  border-bottom: 1px solid var(--nm-theme-border-default);
+}
+
+.nm-editor-row {
+  display: grid;
+  grid-template-columns: 5rem 1fr;
+  gap: var(--nm-space-2);
+  align-items: center;
+  min-height: var(--nm-size-control-lg);
+  padding: 0 var(--nm-space-4);
+  border-bottom: 1px solid var(--nm-theme-border-default);
+}
+
+.nm-editor-row:last-child {
+  border-bottom: 0;
+}
+
+.nm-editor-row-label {
+  color: var(--nm-theme-text-secondary);
+  font-size: var(--nm-font-size-sm);
+  font-weight: var(--nm-font-weight-semibold);
+}
+
+.nm-editor-row-control {
+  min-width: 0;
+}
+
+.nm-editor-toolbar {
+  padding: var(--nm-space-2) var(--nm-space-4);
+  border-bottom: 1px solid var(--nm-theme-border-default);
+  background: var(--nm-theme-bg-subtle);
+}
+
+.nm-editor-surface {
+  flex: 1;
+  min-height: 12rem;
+  overflow-y: auto;
+  padding: var(--nm-space-4);
+  line-height: 1.6;
+}
+
+.nm-editor-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nm-space-3);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--nm-space-3) var(--nm-space-4);
+  border-top: 1px solid var(--nm-theme-border-default);
+}
+
+.nm-editor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nm-space-2);
+}
+
+.nm-editor-status {
+  min-height: 1em;
+  margin: 0;
+  color: var(--nm-theme-text-secondary);
+  font-size: var(--nm-font-size-sm);
+}
+
+@media (max-width: 40rem) {
+  .nm-editor-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+    padding-top: var(--nm-space-2);
+  }
+}
+
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* Support: support@danaco-group.pl */

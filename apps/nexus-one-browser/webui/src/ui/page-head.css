@@ -1,0 +1,63 @@
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* https://github.com/DanacoOfficial | support@danaco-group.pl */
+/* */
+/* Module:           apps/nexus-one-browser/webui/src/ui/page-head.css */
+/* Responsibility:   Configures page-head.css. */
+/* Dependencies:     none */
+/* Author:           Danaco Official */
+/* Version:          1.0.0, 2026-12-05 */
+/* License:          see the LICENSE file or https://www.danaco-group.pl */
+/* Head of a full-tab page: the mark with the wordmark, then the title and a line of text. */
+.page-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.page-head__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.page-head__brand .brand-mark {
+  width: 40px;
+  height: 40px;
+  filter: drop-shadow(0 6px 14px rgb(60 80 200 / 28%));
+}
+
+.page-head__wordmark {
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.page-head__wordmark span {
+  font-weight: var(--nx-font-weight-medium);
+  color: var(--nx-color-fg-muted);
+}
+
+.page-head__wordmark strong {
+  font-weight: var(--nx-font-weight-bold);
+}
+
+.page-head__title {
+  margin: 0;
+  font-size: var(--nx-font-size-headline);
+  font-weight: var(--nx-font-weight-bold);
+  line-height: var(--nx-font-line-height-headline);
+  letter-spacing: -0.025em;
+}
+
+.page-head__lead {
+  margin: 0;
+  max-width: 40rem;
+  color: var(--nx-color-fg-muted);
+}
+
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* Support: support@danaco-group.pl */

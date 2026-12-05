@@ -1,0 +1,636 @@
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* https://github.com/DanacoOfficial | support@danaco-group.pl */
+/* */
+/* Module:           apps/nexus-one-browser/webui/src/pages/newtab/newtab.css */
+/* Responsibility:   Configures newtab.css. */
+/* Dependencies:     none */
+/* Author:           Danaco Official */
+/* Version:          1.0.0, 2026-12-05 */
+/* License:          see the LICENSE file or https://www.danaco-group.pl */
+/* New tab page (ADR-0042): centred mark, conversation field, shortcuts and cards over the shared
+   ambient background (page.css). Colours come from Design System tokens. */
+
+nexus-newtab-app {
+  position: relative;
+  display: block;
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+.home {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 24px 32px 40px;
+  animation: home-rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes home-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+.home__top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  align-self: stretch;
+  justify-content: space-between;
+}
+
+.home__status {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--nx-color-fg-muted);
+}
+
+.home__date {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--nx-color-fg-muted);
+}
+
+.home__brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.home__wordmark {
+  margin: 0;
+  font-size: 1.875rem;
+  line-height: 1;
+  letter-spacing: -0.025em;
+}
+
+.home__wordmark span {
+  font-weight: 500;
+  color: var(--nx-color-fg-muted);
+}
+
+.home__wordmark strong {
+  font-weight: 700;
+}
+
+.home__greeting {
+  margin: 0;
+  color: var(--nx-color-fg-muted);
+}
+
+.composer {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--nexus-glass-edge);
+  border-radius: 24px;
+  background: var(--nexus-glass);
+  box-shadow: 0 10px 40px rgb(30 40 90 / 12%);
+  backdrop-filter: blur(18px) saturate(1.4);
+}
+
+.composer__modes {
+  display: flex;
+  gap: 4px;
+}
+
+.composer__mode,
+.chip {
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--nx-color-fg-muted);
+  font: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+.composer__mode {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.composer__mode-icon {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+
+.composer__mode[aria-pressed='true'] {
+  background: var(--nx-color-bg-surface);
+  color: var(--nx-color-fg-default);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 8%);
+}
+
+.composer__row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 8px 8px 8px 14px;
+  border: 1px solid var(--nx-color-border-default);
+  border-radius: 18px;
+  background: var(--nx-color-bg-surface);
+}
+
+.composer__row:focus-within {
+  border-color: var(--nx-color-border-focus);
+}
+
+.composer__input {
+  flex: 1;
+  min-height: 26px;
+  max-height: 160px;
+  padding: 3px 0;
+  border: 0;
+  outline: 0;
+  resize: none;
+  background: none;
+  color: var(--nx-color-fg-default);
+  font: inherit;
+  font-size: 1rem;
+  field-sizing: content;
+}
+
+.composer__send {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--nx-color-accent-default);
+  color: var(--nx-color-fg-on-accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.composer__send:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.composer__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 2px 4px 4px;
+}
+
+.chip {
+  border: 1px solid var(--nx-color-border-default);
+  background: var(--nx-color-bg-surface);
+  color: var(--nx-color-fg-default);
+}
+
+.chip:hover,
+.composer__mode:hover {
+  color: var(--nx-color-fg-default);
+}
+
+.files {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 40vh;
+  margin: 0;
+  padding: 0 4px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.files__row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--nx-radius-md);
+  background: none;
+  color: var(--nx-color-fg-default);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.files__row:hover {
+  background: var(--nx-color-bg-surface-sunken);
+}
+
+.files__row small {
+  grid-column: 2;
+  color: var(--nx-color-fg-muted);
+  overflow-wrap: anywhere;
+}
+
+.composer__empty {
+  margin: 0;
+  padding: 4px 10px;
+  color: var(--nx-color-fg-muted);
+}
+
+:is(
+  .composer__mode,
+  .chip,
+  .composer__send,
+  .shortcut,
+  .card__row--action,
+  .files__row
+):focus-visible {
+  outline: 2px solid var(--nx-color-border-focus);
+  outline-offset: 2px;
+}
+
+.thread {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 40vh;
+  margin: 0;
+  padding: 0 8px;
+  overflow: auto;
+  list-style: none;
+}
+
+.bubble {
+  max-width: 85%;
+  padding: 10px 14px;
+  border-radius: 16px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.bubble--user {
+  align-self: flex-end;
+  border-bottom-right-radius: 6px;
+  background: var(--nx-color-accent-default);
+  color: var(--nx-color-fg-on-accent);
+  white-space: pre-wrap;
+}
+
+.bubble--assistant {
+  align-self: flex-start;
+  border: 1px solid var(--nx-color-border-default);
+  border-bottom-left-radius: 6px;
+  background: var(--nx-color-bg-surface);
+}
+
+.bubble__author {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--nx-color-accent-default);
+}
+
+.bubble__meta {
+  font-size: 0.75rem;
+  color: var(--nx-color-fg-muted);
+}
+
+.bubble .markdown > :first-child {
+  margin-top: 0;
+}
+
+.bubble .markdown > :last-child {
+  margin-bottom: 0;
+}
+
+.shortcuts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+
+.shortcut {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px 4px;
+  border: 0;
+  border-radius: 16px;
+  background: none;
+  color: var(--nx-color-fg-default);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition:
+    transform 0.2s,
+    background 0.2s;
+}
+
+.shortcut:hover {
+  background: var(--nexus-glass);
+  transform: translateY(-2px);
+}
+
+.shortcut__icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  color: #fff;
+  font-size: 1.125rem;
+  font-weight: 700;
+  box-shadow: 0 6px 16px rgb(0 0 0 / 12%);
+}
+
+.shortcut__title {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+  width: 100%;
+}
+
+/* Four cards (with the calendar) make two rows of two instead of three and one. */
+@media (min-width: 560px) {
+  .cards:has(> :nth-child(4):last-child) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-content: start;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--nexus-glass-edge);
+  border-radius: 18px;
+  background: var(--nexus-glass);
+  backdrop-filter: blur(14px);
+}
+
+/* Rows span the card; the title shares the first line with its link. */
+.card > * {
+  grid-column: 1 / -1;
+}
+
+.card > .card__title {
+  grid-column: 1;
+}
+
+.card > .card__link {
+  grid-column: 2;
+}
+
+.card__link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--nx-color-accent-default);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.card__link:hover {
+  text-decoration: underline;
+}
+
+.card__title {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.card__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--nx-color-fg-default);
+  font: inherit;
+  font-size: 0.8125rem;
+  text-align: start;
+}
+
+.card__row--action {
+  cursor: pointer;
+}
+
+.card__row small {
+  display: block;
+  font-size: 0.71875rem;
+  color: var(--nx-color-fg-muted);
+}
+
+.card__badge {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--nexus-laguna-gradient);
+  color: #fff;
+  font-size: 0.6875rem;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home {
+    animation: none;
+  }
+}
+
+.thread__bar {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 0 8px;
+}
+
+/* Incognito sits apart from the modes: it changes how the conversation is kept, not what the field does. */
+.composer__incognito {
+  margin-inline-start: auto;
+}
+
+.composer__incognito:disabled {
+  cursor: default;
+}
+
+/* Paperclip of the conversation field: Cloud files (or files from the computer, put in the
+   Cloud first) go with the next question. */
+.composer__attach {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--nx-color-fg-muted);
+  cursor: pointer;
+}
+
+.composer__attach[aria-expanded='true'],
+.composer__attach:hover {
+  color: var(--nx-color-fg-default);
+}
+
+.composer__attach svg {
+  width: 18px;
+  height: 18px;
+}
+
+.attachments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0 8px;
+  list-style: none;
+}
+
+.attachments__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--nx-color-bg-surface);
+}
+
+.attachments__remove {
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  color: var(--nx-color-fg-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.attach {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+}
+
+.attach__search {
+  flex: 1 1 200px;
+  padding: 6px 10px;
+  border: 1px solid color-mix(in srgb, var(--nx-color-fg-muted) 40%, transparent);
+  border-radius: 10px;
+  background: var(--nx-color-bg-surface);
+  color: var(--nx-color-fg-default);
+  font: inherit;
+}
+
+.attach .files {
+  flex-basis: 100%;
+}
+
+.attach__computer {
+  cursor: pointer;
+}
+
+/* Shortcuts the user added can be removed; the "Add" tile opens a small form. */
+.shortcut-tile {
+  position: relative;
+  display: grid;
+}
+
+.shortcut__remove {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 4px;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--nx-color-bg-surface);
+  color: var(--nx-color-fg-muted);
+  font-size: 0.875rem;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+}
+
+.shortcut-tile:hover .shortcut__remove,
+.shortcut__remove:focus-visible {
+  opacity: 1;
+}
+
+.shortcut--add .shortcut__icon {
+  border: 1px dashed var(--nx-color-fg-muted);
+  background: transparent;
+  color: var(--nx-color-fg-default);
+}
+
+.shortcut-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px;
+  font-size: 0.8125rem;
+}
+
+.shortcut-form label {
+  display: grid;
+  gap: 4px;
+}
+
+.shortcut-form input {
+  padding: 6px 10px;
+  border: 1px solid color-mix(in srgb, var(--nx-color-fg-muted) 40%, transparent);
+  border-radius: 10px;
+  background: var(--nx-color-bg-surface);
+  color: var(--nx-color-fg-default);
+  font: inherit;
+}
+
+.shortcut-form__error {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--nx-color-status-danger-fg);
+}
+
+/* Recent files: the file type on a solid colour (no gradient), as in the mock-up. */
+.card__badge--file {
+  font-size: 0.5625rem;
+  letter-spacing: 0.02em;
+}
+
+/* Calendar card: the start time in the badge, the rest of the day under the events. */
+.card__badge--time {
+  min-width: 3.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.card__more {
+  color: var(--nx-color-fg-muted);
+}
+
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* Support: support@danaco-group.pl */

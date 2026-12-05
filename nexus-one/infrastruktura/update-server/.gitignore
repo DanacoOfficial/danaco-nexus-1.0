@@ -1,5 +1,0 @@
-node_modules/
-dist/
-coverage/
-# Development CUP keys (scripts/dev-cup-key.sh); production keys live in the secret store.
-dev-keys/

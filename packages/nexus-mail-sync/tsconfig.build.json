@@ -1,0 +1,1 @@
+{ "extends": "../nexus-mail-mail-connectors/tsconfig.json", "exclude": ["src/**/*.test.ts"] }

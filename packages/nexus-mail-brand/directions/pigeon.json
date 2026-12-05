@@ -1,0 +1,55 @@
+{
+  "id": "pigeon",
+  "name": "Gołąb powrotny",
+  "status": "odrzucony przez właściciela (historia wyboru; zatwierdzono dispatch-depth)",
+  "idea": "Gołąb pocztowy zawsze wraca do domu: poczta, która wraca na Twój własny serwer. Skrzydło jest klapką koperty.",
+  "brandColor": "#F2528F",
+  "bimiGlyph": [
+    "<g transform=\"translate(0 2)\"><path fill=\"{ink}\" d=\"M6 66C22 62 40 50 52 40C57 36 59 33 60 29C61 24 66 22 70 25L79 29L70 33C70 44 62 56 48 62C34 68 18 70 6 66Z\"/>",
+    "<path fill=\"{accent}\" stroke=\"{accent}\" stroke-width=\"4\" stroke-linejoin=\"round\" d=\"M30 47L34 12L58 38Z\"/>",
+    "<circle cx=\"65\" cy=\"29\" r=\"2.1\" fill=\"#FFFFFF\"/></g>"
+  ],
+  "rodzina": "Niezależny od gradientu, kafla i łuku Nexusa",
+  "uzasadnienie": "Gołąb pocztowy to najstarsza poczta i jedyna, która zawsze wraca do domu; Nexus Mail wraca na Twój własny serwer. Skrzydło ma kształt klapki koperty, więc ptak niesie skojarzenie z pocztą bez rysowania koperty. Dwa kolory: tusz i róż z palety rodziny, bez gradientu.",
+  "zalety": [
+    "Jedyny kierunek ze zwierzęciem: ciepły i rozpoznawalny po sylwetce",
+    "Niezależny od gradientu, łuku i kafla",
+    "Dobra sylwetka w jednym kolorze dzięki przerwie między skrzydłem a ciałem"
+  ],
+  "ryzyka": [
+    "Ptak jest też symbolem komunikatorów; trzeba sprawdzić odrębność względem znanych znaków z ptakiem",
+    "Poza rodziną formalną: brak kafla, linii 12 i punktu (oko jest jedynym punktem)",
+    "W 16 px skrzydło jest plamką, ptak czyta się po sylwetce"
+  ],
+  "ocena": {
+    "Czytelność 16 px": "czytelny (arkusz: SSIM 0,75), sylwetka",
+    "Ikona mobilna": "dobra",
+    "Jeden kolor": "dobra",
+    "Spójność z Nexusem": "niska (celowo)",
+    "Odrębność": "wysoka",
+    "Znak bez nazwy": "czyta się jako ptak z klapką"
+  },
+  "tile": { "shape": "none" },
+  "palette": {
+    "ink": { "light": "#1D1B22", "dark": "#F9FAFE" },
+    "accent": { "light": "#F2528F", "dark": "#FF7AA8" }
+  },
+  "glyph": [
+    "<g transform=\"translate(0 2)\"><mask id=\"{uid}-e\" maskUnits=\"userSpaceOnUse\" x=\"0\" y=\"0\" width=\"90\" height=\"90\"><rect width=\"90\" height=\"90\" fill=\"#FFFFFF\"/><circle cx=\"65\" cy=\"29\" r=\"2.1\" fill=\"#000000\"/></mask>",
+    "<path mask=\"url(#{uid}-e)\" fill=\"{ink}\" d=\"M6 66C22 62 40 50 52 40C57 36 59 33 60 29C61 24 66 22 70 25L79 29L70 33C70 44 62 56 48 62C34 68 18 70 6 66Z\"/>",
+    "<path fill=\"{accent}\" stroke=\"{accent}\" stroke-width=\"4\" stroke-linejoin=\"round\" d=\"M30 47L34 12L58 38Z\"/></g>"
+  ],
+  "monoGlyph": [
+    "<g transform=\"translate(0 2)\"><mask id=\"{uid}-w\" maskUnits=\"userSpaceOnUse\" x=\"0\" y=\"0\" width=\"90\" height=\"90\"><rect width=\"90\" height=\"90\" fill=\"#FFFFFF\"/><path d=\"M30 47L34 12L58 38Z\" fill=\"#000000\" stroke=\"#000000\" stroke-width=\"9\" stroke-linejoin=\"round\"/><circle cx=\"65\" cy=\"29\" r=\"2.1\" fill=\"#000000\"/></mask>",
+    "<path mask=\"url(#{uid}-w)\" fill=\"{ink}\" d=\"M6 66C22 62 40 50 52 40C57 36 59 33 60 29C61 24 66 22 70 25L79 29L70 33C70 44 62 56 48 62C34 68 18 70 6 66Z\"/>",
+    "<path fill=\"{accent}\" stroke=\"{accent}\" stroke-width=\"4\" stroke-linejoin=\"round\" d=\"M30 47L34 12L58 38Z\"/></g>"
+  ],
+  "appIcon": {
+    "background": { "type": "flat", "color": "#F9FAFE" },
+    "glow": false,
+    "mode": "mark",
+    "scale": 0.74,
+    "ink": "#1D1B22",
+    "accent": "#F2528F"
+  }
+}

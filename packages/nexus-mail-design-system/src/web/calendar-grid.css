@@ -1,0 +1,165 @@
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* https://github.com/DanacoOfficial | support@danaco-group.pl */
+/* */
+/* Module:           packages/nexus-mail-design-system/src/web/calendar-grid.css */
+/* Responsibility:   Configures calendar-grid.css. */
+/* Dependencies:     none */
+/* Author:           Danaco Official */
+/* Version:          1.0.0, 2026-12-05 */
+/* License:          see the LICENSE file or https://www.danaco-group.pl */
+.nm-calendar {
+  display: grid;
+  border: 1px solid var(--nm-theme-border-default);
+  border-radius: var(--nm-radius-lg);
+  background: var(--nm-theme-bg-surface);
+  color: var(--nm-theme-text-primary);
+  overflow: hidden;
+}
+
+.nm-calendar-row {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.nm-calendar-weekday {
+  padding: var(--nm-space-2);
+  border-bottom: 1px solid var(--nm-theme-border-default);
+  background: var(--nm-theme-bg-subtle);
+  color: var(--nm-theme-text-secondary);
+  font-size: var(--nm-font-size-xs);
+  font-weight: var(--nm-font-weight-semibold);
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.nm-calendar-cell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nm-space-1);
+  min-width: 0;
+  min-height: 6.5rem;
+  padding: var(--nm-space-1);
+  border-right: 1px solid var(--nm-theme-border-default);
+  border-bottom: 1px solid var(--nm-theme-border-default);
+}
+
+.nm-calendar-cell:nth-child(7n) {
+  border-right: 0;
+}
+
+.nm-calendar-week .nm-calendar-cell {
+  min-height: 16rem;
+}
+
+.nm-calendar-cell[aria-selected='true'] {
+  background: var(--nm-theme-bg-selected);
+}
+
+.nm-calendar-cell[data-outside] .nm-calendar-day {
+  color: var(--nm-theme-text-tertiary);
+}
+
+.nm-calendar-day {
+  align-self: flex-start;
+  min-width: var(--nm-size-control-sm);
+  min-height: var(--nm-size-control-sm);
+  padding: 0;
+  border: 0;
+  border-radius: var(--nm-radius-full);
+  background: transparent;
+  color: var(--nm-theme-text-primary);
+  font: inherit;
+  font-size: var(--nm-font-size-sm);
+  font-weight: var(--nm-font-weight-semibold);
+  cursor: pointer;
+}
+
+.nm-calendar-day:hover {
+  background: var(--nm-theme-bg-hover);
+}
+
+.nm-calendar-cell[data-today] .nm-calendar-day {
+  background: var(--nm-theme-accent-fill);
+  color: var(--nm-theme-accent-on-fill);
+}
+
+.nm-calendar-day:focus-visible,
+.nm-calendar-event:focus-visible {
+  outline: 2px solid var(--nm-theme-border-focus);
+  outline-offset: 1px;
+}
+
+.nm-calendar-events {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nm-calendar-event {
+  display: flex;
+  gap: var(--nm-space-1);
+  align-items: baseline;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--nm-size-control-xs);
+  padding: 2px var(--nm-space-1);
+  border: 0;
+  border-left: 3px solid var(--nm-theme-accent-fill);
+  border-radius: var(--nm-radius-sm);
+  background: var(--nm-theme-bg-selected);
+  color: var(--nm-theme-text-primary);
+  font: inherit;
+  font-size: var(--nm-font-size-xs);
+  text-align: left;
+  cursor: pointer;
+}
+
+.nm-calendar-event-success {
+  border-left-color: var(--nm-theme-text-success);
+  background: var(--nm-theme-bg-success-subtle);
+}
+
+.nm-calendar-event-warning {
+  border-left-color: var(--nm-theme-text-warning);
+  background: var(--nm-theme-bg-warning-subtle);
+}
+
+.nm-calendar-event-danger {
+  border-left-color: var(--nm-theme-text-danger);
+  background: var(--nm-theme-bg-danger-subtle);
+}
+
+.nm-calendar-event-time {
+  flex: none;
+  color: var(--nm-theme-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.nm-calendar-event-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nm-calendar-more {
+  padding: 0 var(--nm-space-1);
+  color: var(--nm-theme-text-secondary);
+  font-size: var(--nm-font-size-xs);
+}
+
+@media (max-width: 40rem) {
+  .nm-calendar-cell {
+    min-height: 4.5rem;
+  }
+
+  .nm-calendar-event-time {
+    display: none;
+  }
+}
+
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* Support: support@danaco-group.pl */

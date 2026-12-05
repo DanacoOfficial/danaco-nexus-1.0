@@ -1,0 +1,114 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/pyproject.toml
+# Responsibility:   Configures pyproject.toml.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "danaco-nexus"
+version = "1.0.0"
+description = "Danaco Nexus - Personal AI Workspace for Documents, Images and Automation"
+requires-python = ">=3.12"
+dependencies = [
+    "mcp>=2.2,<3",
+    "faster-whisper>=1.2,<2",
+    "piper-tts>=1.3,<2",
+    "redis>=5.2,<8",
+    "fastapi>=0.141,<1",
+    "uvicorn[standard]>=0.53,<1",
+    "sqlalchemy[asyncio]>=2.0.54,<2.1",
+    "asyncpg>=0.31,<1",
+    "pydantic>=2.13,<3",
+    "pydantic-settings>=2.12,<3",
+    "argon2-cffi>=25.1,<26",
+    "python-multipart>=0.0.20",
+    "httpx>=0.28,<1",
+    "pymupdf>=1.28,<1.29",
+    "pikepdf>=10.13,<11",
+    "reportlab>=5.0,<6",
+    "python-docx>=1.2,<2",
+    "python-pptx>=1.0,<2",
+    "pillow>=13,<14",
+    "opencv-python-headless>=4.12,<5",
+    "numpy>=2.3,<3",
+    "qdrant-client>=1.19,<2",
+    "fastembed>=0.8,<1",
+    "pywebpush>=2.0,<3",
+    "icalendar>=6.3,<8",
+    "segno>=1.6,<2",
+    # Szablony korespondencji stałej (nexus/portal/correspondence.py): autoescape i StrictUndefined.
+    "jinja2>=3.1,<4",
+    # Rozbiór XML z sieci (WebDAV, CalDAV, arXiv) bez encji i odwołań zewnętrznych.
+    "defusedxml>=0.7,<1",
+    # Tokeny dostawcy OIDC (nexus/oidc): podpis i weryfikacja ES256.
+    "pyjwt[crypto]>=2.10,<3",
+    # Klient WebSocket podglądu piaskownicy studia (nexus/api/modules/studio_preview.py).
+    "websockets>=17,<18",
+    # Migracje schematu bazy (nexus/migrations): krok wdrożenia, nie start procesów.
+    "alembic>=1.20,<2",
+    # Punkt /metrics na porcie wewnętrznym (nexus/metrics.py).
+    "prometheus-client>=0.26,<1",
+    # Ślady API → worker → MCP po run_id (nexus/slady.py); eksport OTLP/HTTP tylko po ustawieniu adresu.
+    "opentelemetry-api>=1.45,<2",
+    "opentelemetry-sdk>=1.45,<2",
+    "opentelemetry-exporter-otlp-proto-http>=1.45,<2",
+    # Magazyn plików w usłudze zgodnej z S3 (nexus/storage_s3.py); domyślny magazyn dyskowy go nie ładuje.
+    "boto3>=1.43,<2",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=9", "pytest-asyncio>=1.4", "pytest-xdist>=3.8", "pytest-testmon>=2.2", "aiosqlite>=0.21", "ruff>=0.15"]
+
+[tool.setuptools.packages.find]
+include = ["nexus*"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+# S314: rozbiór XML biblioteką standardową — w kodzie tylko przez defusedxml.
+select = ["E", "F", "W", "I", "B", "UP", "S314"]
+# B008: Depends/File/Form w wartościach domyślnych to idiom FastAPI.
+# UP042: enum dziedziczący po str zachowuje zgodność serializacji JSON.
+ignore = ["B008", "UP042"]
+
+[tool.ruff.lint.per-file-ignores]
+# Testy czytają pliki XML z repozytorium, nie odpowiedzi z sieci.
+"tests/**" = ["S314"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Katalogi tmp_path znikają po teście i po sesji: przebieg nie zostawia śladów w katalogu tymczasowym.
+tmp_path_retention_policy = "none"
+tmp_path_retention_count = 0
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = [
+    "tools: test wymaga programów narzędziowych (LibreOffice, FFmpeg, unpaper, ImageMagick)",
+    "serwer: test czyta żywy katalog programów serwera (NEXUS_PROGRAMS_DIR); bez niego się pomija",
+]
+
+# --- moduł agenci ---
+# Instrukcje trybów rozmów (nexus/agent/modes/<tryb>.md) w instalacji nieedytowalnej.
+[tool.setuptools.package-data]
+# Stan przeglądu programów serwera (nexus/programs_server.py).
+"nexus" = ["programy_przejrzane.json"]
+"nexus.agent" = ["tryby/*.md"]
+# Szablon rewizji Alembic (nexus/migrations); same rewizje to pakiet nexus.migracje.wersje.
+"nexus.migracje" = ["script.py.mako"]
+# Szablony wiadomości e-mail — wynik generatora narzedzia/mail/build.py.
+"nexus.portal" = ["szablony_poczty/*"]
+"nexus.demo" = ["przyklady/*", "examples/recordings/*.json", "examples/recordings/files/**/*"]
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,0 +1,122 @@
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* https://github.com/DanacoOfficial | support@danaco-group.pl */
+/* */
+/* Module:           packages/nexus-mail-design-system/src/web/toast.css */
+/* Responsibility:   Configures toast.css. */
+/* Dependencies:     none */
+/* Author:           Danaco Official */
+/* Version:          1.0.0, 2026-12-05 */
+/* License:          see the LICENSE file or https://www.danaco-group.pl */
+.nm-toast-region {
+  position: fixed;
+  right: var(--nm-space-4);
+  bottom: var(--nm-space-4);
+  z-index: var(--nm-layer-toast);
+  display: grid;
+  gap: var(--nm-space-2);
+  width: min(26rem, calc(100vw - 2 * var(--nm-space-4)));
+  pointer-events: none;
+}
+
+.nm-toast {
+  display: flex;
+  gap: var(--nm-space-3);
+  align-items: flex-start;
+  box-sizing: border-box;
+  padding: var(--nm-space-3) var(--nm-space-3) var(--nm-space-3) var(--nm-space-4);
+  border: 1px solid var(--nm-theme-border-default);
+  border-left-width: 4px;
+  border-radius: var(--nm-radius-md);
+  background: var(--nm-theme-bg-raised);
+  color: var(--nm-theme-text-primary);
+  pointer-events: auto;
+  animation: nm-toast-enter var(--nm-motion-duration-normal) var(--nm-motion-easing-emphasized) both;
+}
+
+.nm-toast-info {
+  border-left-color: var(--nm-theme-accent-fill);
+}
+
+.nm-toast-success {
+  border-color: var(--nm-theme-text-success);
+  background: var(--nm-theme-bg-success-subtle);
+}
+
+.nm-toast-warning {
+  border-color: var(--nm-theme-text-warning);
+  background: var(--nm-theme-bg-warning-subtle);
+}
+
+.nm-toast-danger {
+  border-color: var(--nm-theme-text-danger);
+  background: var(--nm-theme-bg-danger-subtle);
+}
+
+.nm-toast-text {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.nm-toast-title,
+.nm-toast-description {
+  margin: 0;
+}
+
+.nm-toast-title {
+  font-size: var(--nm-font-size-md);
+  font-weight: var(--nm-font-weight-semibold);
+}
+
+.nm-toast-description {
+  font-size: var(--nm-font-size-sm);
+}
+
+.nm-toast-action,
+.nm-toast-dismiss {
+  flex: none;
+  min-height: var(--nm-size-control-sm);
+  border: 0;
+  border-radius: var(--nm-radius-sm);
+  background: transparent;
+  color: var(--nm-theme-text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.nm-toast-action {
+  padding: 0 var(--nm-space-2);
+  font-size: var(--nm-font-size-sm);
+  font-weight: var(--nm-font-weight-bold);
+  text-decoration: underline;
+}
+
+.nm-toast-dismiss {
+  width: var(--nm-size-control-sm);
+  font-size: var(--nm-font-size-xl);
+  line-height: 1;
+}
+
+.nm-toast-action:hover,
+.nm-toast-dismiss:hover {
+  background: var(--nm-theme-bg-hover);
+}
+
+.nm-toast-action:focus-visible,
+.nm-toast-dismiss:focus-visible {
+  outline: 2px solid var(--nm-theme-border-focus);
+  outline-offset: 1px;
+}
+
+@keyframes nm-toast-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* Support: support@danaco-group.pl */

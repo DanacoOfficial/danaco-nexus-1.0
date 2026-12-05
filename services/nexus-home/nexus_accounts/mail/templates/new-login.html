@@ -1,0 +1,22 @@
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           services/nexus-home/nexus_accounts/mail/templates/new-login.html -->
+<!-- Responsibility:   Configures new-login.html. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
+{% extends "_layout.html" %}
+{% from "_macros.html" import powitanie, akapit, mocno, pola, ramka, pomoc, odsylacz %}
+{% block temat %}Nowe logowanie na Twoje konto{% endblock %}
+{% block podglad %}Logowanie z {{ czas }}. Jeśli to nie Ty, zmień hasło od razu.{% endblock %}
+{% block kategoria %}BEZPIECZEŃSTWO KONTA{% endblock %}
+{% block tytul %}Nowe logowanie{% endblock %}
+{% block tresc %}{{ powitanie(imie) }}{% call akapit() %}Na konto {{ mocno(email) }} zalogowano się z przeglądarki albo sieci, z której dawno tu nie logowano.{% endcall %}{% call pola([("Kiedy", czas), ("Urządzenie", urzadzenie), ("Adres IP", adres_ip)]) %}Szczegóły logowania{% endcall %}{% call akapit() %}Jeśli to Ty&nbsp;— nic więcej nie musisz robić.{% endcall %}{% call ramka("To nie Ty?", true) %}Ktoś może znać Twoje dane logowania. Zmień hasło: {{ odsylacz(link_odzyskiwania, "Odzyskaj hasło") }}. Potem napisz na {{ pomoc(email_pomocy) }}.{% endcall %}{% endblock %}
+{% block powod %}Ta wiadomość trafiła na adres {{ email }}, bo na konto w Danaco Nexus przypisane do tego adresu zalogowano się z nowego urządzenia. To wiadomość o Twoim koncie, nie reklama — przychodzi niezależnie od zgód marketingowych.{% endblock %}
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

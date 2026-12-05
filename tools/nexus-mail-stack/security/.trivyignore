@@ -1,0 +1,15 @@
+# Wyjątki trivy kontroli wydań (S3, 11.10.2026): @xmldom/xmldom 0.7.13 jest zależnością apps/nexus-mail-mobile (Expo, czas budowy),
+# poza webem i serwerem; naprawa w strumieniu poprawki-natywne. Po terminie podatność wraca do raportu.
+CVE-2026-34601 exp:2026-11-15
+CVE-2026-41672 exp:2026-11-15
+CVE-2026-41673 exp:2026-11-15
+CVE-2026-41674 exp:2026-11-15
+CVE-2026-41675 exp:2026-11-15
+CVE-2026-83605 exp:2026-11-15
+CVE-2026-83607 exp:2026-11-15
+CVE-2026-83608 exp:2026-11-15
+CVE-2026-83613 exp:2026-11-15
+CVE-2026-83614 exp:2026-11-15
+CVE-2026-83615 exp:2026-11-15
+CVE-2026-83616 exp:2026-11-15
+CVE-2026-83619 exp:2026-11-15

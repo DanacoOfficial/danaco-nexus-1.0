@@ -1,0 +1,145 @@
+<!doctype html>
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           apps/nexus-web/index.html -->
+<!-- Responsibility:   Configures index.html. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
+<html lang="pl" dir="ltr" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+    />
+    <title>Danaco Nexus – osobisty asystent AI w chmurze</title>
+    <meta
+      name="description"
+      content="Osobisty asystent AI: stare zdjęcia jak nowe, plany, notatki z nagrań, rozmowa głosowa po polsku i porządek w dokumentach. Ty mówisz, Nexus robi resztę."
+    />
+    <!-- Znaczniki poniżej opisują witrynę, nie pojedynczą stronę; przy zmianie ekranu podmienia je
+         src/seo.ts, a w portalu src/portal/seo.ts. -->
+    <!-- Kanonicznego ani „og:url” nie ma tu celowo: robot społecznościowy nie wykonuje skryptów,
+         więc statyczny wpis dawałby kartę strony głównej pod każdym adresem. Bez „og:url” serwis
+         bierze adres, spod którego pobrał stronę. -->
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Danaco Nexus" />
+    <meta property="og:locale" content="pl_PL" />
+    <meta property="og:title" content="Danaco Nexus – Ty mówisz, Nexus robi resztę" />
+    <meta property="og:description" content="Twój osobisty agent AI do pracy i do życia. Własna przestrzeń w chmurze i jedno konto Nexus Home do wszystkich aplikacji." />
+    <meta property="og:image" content="https://nexus.danaco-nexus.pl/og.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Znak Danaco Nexus i napis „Your Personal AI Workspace”" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Danaco Nexus – Ty mówisz, Nexus robi resztę" />
+    <meta name="twitter:description" content="Twój osobisty agent AI do pracy i do życia. Własna przestrzeń w chmurze i jedno konto Nexus Home do wszystkich aplikacji." />
+    <meta name="twitter:image" content="https://nexus.danaco-nexus.pl/og.png" />
+    <meta name="twitter:image:alt" content="Znak Danaco Nexus i napis „Your Personal AI Workspace”" />
+    <!-- Barwa paska systemowego; po starcie ustawia ją wybrany motyw (src/theme.ts). -->
+    <meta name="theme-color" content="#0D0F17" />
+    <meta name="color-scheme" content="dark light" />
+    <!-- Instalacja na iPhonie/iPadzie („Do ekranu początkowego”). -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Nexus" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <!-- Znak w przypiętej karcie Safari. Barwa to token marki brand.iris (design-tokens/colors.json);
+         atrybut „color” przyjmuje wyłącznie wartość literalną, więc zmiennej CSS użyć tu nie można. -->
+    <link rel="mask-icon" href="/icons/safari-pinned-tab.svg" color="#7B5CFF" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+    <link rel="alternate" type="application/atom+xml" title="Blog Danaco Nexus" href="/portal/atom.xml" />
+    <!-- Kroje marki: bez nich pierwszy rysunek trafia na krój zastępczy (Figtree → nagłówki, Inter → treść).
+         Kroje i ekran ładowania pochodzą z pakietów marki; do frontend/public kopiuje je
+         frontend/scripts/assets.py (wiersze 23–24 i 47–48). Tutaj jest wyłącznie ich wpięcie. -->
+    <link rel="preload" href="/typefaces/inter.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/typefaces/figtree.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/loading/ladowanie.css" />
+    <!-- Trzy węzły niżej to byty całej witryny (organizacja, witryna, aplikacja), nie opis bieżącej
+         strony: ich „@id” i „url” wskazują korzeń z definicji i są poprawne pod każdym adresem.
+         To jedyna definicja „Organization” — dane strony odwołują się do niej przez „@id”.
+         Ofert i kwot tu nie ma celowo: aplikacja dostaje je z cennika serwera po wczytaniu
+         (src/portal/seo.ts, aplikacjaZCennika), żeby nie rozjeżdżały się z ceną.
+         Bez „aggregateRating”, dopóki nie ma prawdziwych opinii.
+         Dane strukturalne konkretnej strony dopisują moduły seo.ts pod atrybutami data-seo-*. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://nexus.danaco-nexus.pl/#organizacja",
+            "name": "Danaco Holding Group Sp. z o.o.",
+            "url": "https://danaco-nexus.pl/",
+            "logo": "https://nexus.danaco-nexus.pl/icons/icon-512.png",
+            "email": "support@danaco-nexus.pl"
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://nexus.danaco-nexus.pl/#witryna",
+            "name": "Danaco Nexus",
+            "url": "https://nexus.danaco-nexus.pl/",
+            "inLanguage": "pl-PL",
+            "publisher": { "@id": "https://nexus.danaco-nexus.pl/#organizacja" }
+          },
+          {
+            "@type": "WebApplication",
+            "@id": "https://nexus.danaco-nexus.pl/#aplikacja",
+            "name": "Danaco Nexus",
+            "url": "https://nexus.danaco-nexus.pl/",
+            "applicationCategory": "LifestyleApplication",
+            "operatingSystem": "Android, iOS, Windows",
+            "browserRequirements": "Przeglądarka z obsługą JavaScript",
+            "inLanguage": "pl-PL",
+            "screenshot": "https://nexus.danaco-nexus.pl/screenshots/wide.png",
+            "publisher": { "@id": "https://nexus.danaco-nexus.pl/#organizacja" },
+            "isPartOf": { "@id": "https://nexus.danaco-nexus.pl/#witryna" }
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <!-- Ekran ładowania z pakietu marki: pokazuje się tylko wtedy, gdy start trwa dłużej niż 150 ms.
+         „defer” zdejmuje blokadę rysowania (22 kB skryptu przed #root), a kolejność wykonania
+         zostaje: skrypty odroczone i moduły idą w kolejności zapisu, więc ekran nadal startuje
+         przed main.tsx. -->
+    <!-- Ustawienia ekranu ładowania (m.in. „graj zawsze przy pierwszym wejściu w sesji”)
+         idą osobnym plikiem, a nie skryptem w treści strony: nagłówek Content-Security-Policy
+         ma „script-src 'self'” bez „'unsafe-inline'”, więc kod wpisany tutaj wprost nie
+         wykonałby się na produkcji ani razu. -->
+    <script src="/loading/options.js" defer></script>
+    <script src="/loading/ladowanie.js" data-raz="sesja" defer></script>
+    <!-- Pomiar czasu na stronie bez ciasteczek i zapisu w przeglądarce (app/pomiar/o.js programu diagnostycznego,
+         podawany przez serwer Caddy pod /_o.js). Skrypt sam pomija host aplikacji (app.), więc tu go tylko wpinamy. -->
+    <script src="/_o.js" defer></script>
+    <!-- Bez JavaScriptu zostaje pusta strona: ani powłoka aplikacji, ani portal nie mają
+         wersji serwerowej. Jedno zdanie jest uczciwsze niż biała kartka; styl jest tutaj
+         wprost, bo arkusz też wchodzi dopiero z modułem. -->
+    <noscript>
+      <div style="max-width:34rem;margin:12vh auto;padding:0 1.5rem;font-family:system-ui,sans-serif;line-height:1.6;color:#e8eaf0">
+        <h1 style="font-size:1.25rem;margin:0 0 .75rem">Danaco Nexus potrzebuje JavaScriptu</h1>
+        <p style="margin:0;color:#a8adbd">
+          To okno pracy, nie zwykła strona: rozmowa z agentem, pliki i moduły działają w przeglądarce.
+          Włącz JavaScript dla tej witryny albo napisz do nas na support@danaco-nexus.pl.
+        </p>
+      </div>
+    </noscript>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

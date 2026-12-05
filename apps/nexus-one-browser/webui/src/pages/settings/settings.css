@@ -1,0 +1,132 @@
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* https://github.com/DanacoOfficial | support@danaco-group.pl */
+/* */
+/* Module:           apps/nexus-one-browser/webui/src/pages/settings/settings.css */
+/* Responsibility:   Configures settings.css. */
+/* Dependencies:     none */
+/* Author:           Danaco Official */
+/* Version:          1.0.0, 2026-12-05 */
+/* License:          see the LICENSE file or https://www.danaco-group.pl */
+/* Nexus settings page: head, a list of sections on the left, glass cards on the right. */
+nexus-settings-app {
+  position: relative;
+  display: block;
+  min-height: 100vh;
+}
+
+.settings {
+  position: relative;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 14.5rem minmax(0, 1fr);
+  gap: 0 40px;
+  max-width: 62rem;
+  margin: 0 auto;
+  padding: 40px 28px 72px;
+  animation: settings-rise 0.6s var(--nexus-ease-rise) both;
+}
+
+@keyframes settings-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+.settings > .page-head {
+  grid-column: 1 / -1;
+  margin-bottom: 28px;
+}
+
+.settings-nav {
+  position: sticky;
+  inset-block-start: 24px;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.settings-nav__link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  color: var(--nx-color-fg-muted);
+  font-size: var(--nx-font-size-body);
+  text-decoration: none;
+}
+
+.settings-nav__link svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+.settings-nav__link:hover {
+  background: var(--nexus-glass);
+  color: var(--nx-color-fg-default);
+}
+
+.settings-nav__link:focus-visible {
+  outline: var(--nx-size-focus-ring) solid var(--nx-color-border-focus);
+  outline-offset: var(--nx-size-focus-offset);
+}
+
+.settings-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.settings-sections > nexus-plan-section,
+.settings-sections > nexus-sync-section,
+.settings-sections > nexus-assistant-section,
+.settings-sections > nexus-layout-section,
+.settings-sections > nexus-appearance-section,
+.settings-sections > nexus-protection-section,
+.settings-sections > nexus-default-browser-section,
+.settings-sections > nexus-language-section,
+.settings-sections > nexus-version-section {
+  display: block;
+}
+
+.settings-sections .surface {
+  scroll-margin-block-start: 24px;
+}
+
+.settings-more {
+  display: flex;
+  justify-content: flex-start;
+}
+
+@media (max-width: 52rem) {
+  .settings {
+    grid-template-columns: minmax(0, 1fr);
+    padding-inline: 16px;
+  }
+
+  .settings-nav {
+    position: static;
+    flex-direction: row;
+    margin-bottom: 20px;
+    overflow-x: auto;
+  }
+
+  .settings-nav__link {
+    flex: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings {
+    animation: none;
+  }
+}
+
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* Support: support@danaco-group.pl */

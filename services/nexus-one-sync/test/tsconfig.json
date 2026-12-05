@@ -1,0 +1,10 @@
+{
+  "extends": "../../../tools/workspace-config/nexus-one-sync/tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "../../..",
+    "noEmit": true,
+    "module": "ESNext",
+    "moduleResolution": "Bundler"
+  },
+  "include": [".", "../src"]
+}

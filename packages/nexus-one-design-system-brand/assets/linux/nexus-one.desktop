@@ -1,0 +1,27 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Nexus One
+GenericName=Web Browser
+GenericName[pl]=Przeglądarka internetowa
+Comment=Browse the web with Nexus One
+Comment[pl]=Przeglądaj internet w Nexus One
+Exec=/usr/bin/nexus-one %U
+StartupNotify=true
+StartupWMClass=nexus-one
+Terminal=false
+Icon=nexus-one
+Categories=Network;WebBrowser;
+MimeType=application/pdf;application/xhtml+xml;text/html;text/xml;image/svg+xml;x-scheme-handler/http;x-scheme-handler/https;
+Keywords=browser;internet;web;www;
+Actions=new-window;new-private-window;
+
+[Desktop Action new-window]
+Name=New Window
+Name[pl]=Nowe okno
+Exec=/usr/bin/nexus-one
+
+[Desktop Action new-private-window]
+Name=New Private Window
+Name[pl]=Nowe okno prywatne
+Exec=/usr/bin/nexus-one --incognito

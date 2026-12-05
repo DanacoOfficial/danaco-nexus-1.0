@@ -1,0 +1,57 @@
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* https://github.com/DanacoOfficial | support@danaco-group.pl */
+/* */
+/* Module:           packages/nexus-mail-design-system/src/web/sign-in-failure.css */
+/* Responsibility:   Configures sign-in-failure.css. */
+/* Dependencies:     none */
+/* Author:           Danaco Official */
+/* Version:          1.0.0, 2026-12-05 */
+/* License:          see the LICENSE file or https://www.danaco-group.pl */
+.nm-sign-in-failure {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: var(--nm-space-8);
+  box-sizing: border-box;
+}
+
+.nm-sign-in-failure-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nm-space-4);
+  align-items: center;
+  box-sizing: border-box;
+  max-width: 28rem;
+  padding: var(--nm-space-8);
+  border: 1px solid var(--nm-theme-border-default);
+  border-radius: var(--nm-radius-xl);
+  background: var(--nm-theme-bg-surface);
+  text-align: center;
+}
+
+.nm-sign-in-failure-title {
+  margin: 0;
+  font-size: var(--nm-font-size-xl);
+  font-weight: var(--nm-font-weight-semibold);
+}
+
+.nm-sign-in-failure-message {
+  margin: 0;
+  color: var(--nm-theme-text-secondary);
+}
+
+.nm-sign-in-failure-link {
+  color: var(--nm-theme-text-accent);
+  font-weight: var(--nm-font-weight-semibold);
+  text-decoration: underline;
+}
+
+.nm-sign-in-failure-link:focus-visible {
+  outline: 2px solid var(--nm-theme-border-focus);
+  outline-offset: 2px;
+}
+
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* Support: support@danaco-group.pl */

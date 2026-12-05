@@ -1,0 +1,332 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           contracts/schemas/sync.openapi.yaml
+# Responsibility:   Configures sync.openapi.yaml.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
+openapi: 3.1.0
+info:
+  title: Umowa usuwania danych Sync Nexus One
+  version: 1.0.0
+  summary: Jak Nexus Home prosi serwer Sync Nexus One o usunięcie danych usuniętego konta.
+  description: |
+    Konta istnieją wyłącznie w Nexus Home. Usunięcie konta w Home musi usunąć dane synchronizacji
+    tego konta w serwerze Sync Nexus One (wymóg RODO; karta 64 audytu z 03.10.2026). Home wywołuje
+    trasę wewnętrzną serwera Sync przez pętlę zwrotną; publiczny serwer Caddy odpowiada 404 na
+    `/nexus-one2/sync/wewnetrzne/*`, więc trasy nie da się wywołać z internetu.
+
+    Ta sama trasa wewnętrzna i ten sam sekret służą panelowi konta Home: `GET` i `DELETE /wewnetrzne/konta/{sub}/sync`
+    pokazują osobie, co przechowuje Sync, i czyszczą te dane (SY-04, ADR-0059 Nexus One). Home woła je wyłącznie w imieniu
+    konta z własnej sesji.
+
+    ## Stan wdrożenia
+    Każda operacja ma pole `x-stan`: `zaimplementowane` (działa po obu stronach i jest sprawdzane
+    testami zgodności z tym plikiem) albo `zaproponowane`.
+
+    ## Adresy i sekret
+    | Etap | Serwer Sync (pętla zwrotna) | Plik sekretu serwera Sync | Plik sekretu Home |
+    |---|---|---|---|
+    | produkcja | `http://127.0.0.1:8991` | `${NEXUS_SECRETS_DIR:?ustaw NEXUS_SECRETS_DIR}/nexus-one/sync-secret` | `${NEXUS_SECRETS_DIR:?ustaw NEXUS_SECRETS_DIR}/nexus-home/production/secrets/nexus-one-sync-secret` |
+    | przedsionek | `http://127.0.0.1:8981` | `${NEXUS_SECRETS_DIR:?ustaw NEXUS_SECRETS_DIR}/nexus-one/sync-secret-test` | `${NEXUS_SECRETS_DIR:?ustaw NEXUS_SECRETS_DIR}/nexus-home/staging/secrets/nexus-one-sync-secret` |
+
+    ## Wylogowanie jednokrotne
+    Odbiorca back-channel logout Nexus Home po stronie Nexus One to konto (Account API, `POST /oauth2/backchannel-logout`,
+    ADR-0063 Nexus One), a nie trasy wewnętrzne Sync: opis w umowie `konta` (webhook `wylogowanieZaplecza`). Sync
+    odrzuca tokeny Home po zapisie wylogowania (401 `token_revoked`).
+
+    ## Tokeny usuniętego konta
+    Od przyjęcia `usunDaneKonta` (albo zdarzenia `konto_usuniete`) Sync odrzuca tokeny Home tego `sub` wydane do tej
+    chwili kodem 401 `token_revoked`, także gdy konto nigdy nie logowało się do Nexus One (wcześniej 403
+    `account_not_linked`). Bez tego wywołania token, który Home odrzuca (`GET /api/dostep/ja` 401), dostaje 401 po około
+    minucie (czas życia wpisu planu na `sub`, potem jedno odświeżenie w tle).
+
+    Obie strony używają tych samych bajtów sekretu (jedna linia znaków URL-safe, co najmniej 32);
+    białe znaki na końcu pliku nie należą do sekretu. Serwer Sync czyta sekret przy starcie
+    (`SYNC_SEKRET_PLIK`, w kontenerze `NEXUS_ONE_SYNC_SEKRET_FILE`), Home — przy każdej wysyłce
+    (`NEXUS_HOME_SYNC_SEKRET_PLIK`). Serwer Sync bez sekretu odrzuca każde wywołanie (403).
+
+    ## Zasady klienta (Nexus Home)
+    Pola `x-potwierdzenia` (statusy potwierdzające usunięcie) i `x-limit-czasu-s` (limit czasu
+    wywołania) przy operacji `usunDaneKonta` są wiążące dla klienta i sprawdzane testami.
+
+    - Wywołanie następuje po usunięciu konta; `sub` to identyfikator konta w Home (roszczenie `sub`
+      tokenów, umowa `umowy/konta`).
+    - Usunięcie potwierdzają wyłącznie statusy 200, 202 i 204 — serwer Sync odpowiada 204, a 200 i 202
+      klient przyjmuje na wypadek zmiany serwera bez zmiany umowy.
+    - Każda inna odpowiedź i każdy błąd połączenia znaczą „ponów później”: 403 (sekret niezgodny,
+      np. po rotacji przed restartem serwera Sync), 404 (pod adresem działa inna usługa), 5xx,
+      przekroczenie czasu (10 s). Klient nie porzuca wpisu po żadnej liczbie prób.
+    - Klient może wysłać to samo usunięcie wiele razy, także równolegle z kilku procesów.
+
+    ## Idempotencja (serwer Sync)
+    Powtórzenie wywołania dla tego samego `sub` daje 204 i niczego nie zmienia. Nieznany `sub`
+    i konto bez danych Sync też dają 204. Wielkość liter w `sub` nie ma znaczenia.
+  license:
+    name: Własność Danaco Group
+    identifier: LicenseRef-Danaco
+servers:
+  - url: http://127.0.0.1:8991
+    description: Serwer Sync Nexus One, produkcja (w przedsionku http://127.0.0.1:8981)
+tags:
+  - name: usuwanie
+    description: Usunięcie danych synchronizacji usuniętego konta.
+  - name: panel
+    description: Widok i czyszczenie danych Sync konta z panelu Nexus Home (po zalogowaniu osoby w Home).
+  - name: zdrowie
+    description: Czy pod adresem działa serwer Sync.
+paths:
+  /wewnetrzne/konta/{sub}/usun:
+    post:
+      operationId: usunDaneKonta
+      summary: Usunięcie danych synchronizacji konta usuniętego w Nexus Home
+      description: |
+        Usuwa konto Nexus One powiązane z `sub` i wszystkie jego dane: magazyn synchronizacji, wpisy,
+        urządzenia oraz dziennik audytowy konta (decyzja 35, usunięcie natychmiastowe, bez okresu
+        karencji). Nie zapisuje zdarzenia o samym usunięciu. Powtórzenie wywołania też daje 204.
+        Od tej chwili tokeny Home konta dostają 401 `token_revoked` (rozdział „Tokeny usuniętego konta”).
+        Bez treści żądania.
+
+        Zdarzenia konta Home (w tym `dane_ponad_plan_do_usuniecia`, które nic nie usuwa, bo dane Sync
+        zostają na planie bezpłatnym, ADR-0071) przyjmuje `POST /wewnetrzne/zdarzenia-konta`.
+      x-stan: zaimplementowane
+      x-potwierdzenia: [200, 202, 204]
+      x-limit-czasu-s: 10
+      tags: [usuwanie]
+      security:
+        - sekretWewnetrzny: []
+      parameters:
+        - name: sub
+          in: path
+          required: true
+          description: Identyfikator konta Nexus Home (UUID; wielkość liter bez znaczenia).
+          schema: { type: string, format: uuid }
+      responses:
+        "204":
+          description: Dane konta usunięte albo nie było czego usuwać (idempotentne). Bez treści.
+        "400":
+          description: "`sub` nie jest identyfikatorem UUID (sprawdzane przed sekretem). Klient ponawia, ale to błąd po jego stronie."
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "403":
+          description: Brak nagłówka sekretu, sekret niezgodny albo serwer Sync bez sekretu.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "500":
+          description: Błąd serwera Sync; klient ponawia.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /wewnetrzne/konta/{sub}/sync:
+    parameters:
+      - name: sub
+        in: path
+        required: true
+        description: Identyfikator konta Nexus Home (UUID; wielkość liter bez znaczenia).
+        schema: { type: string, format: uuid }
+    get:
+      operationId: pobierzDaneSyncKonta
+      summary: Dane synchronizacji konta i zarejestrowane przeglądarki
+      description: |
+        Dla panelu konta Nexus Home: liczba elementów według typu danych (pola `dataType` — numer pola EntitySpecifics, `items`)
+        i przeglądarki zarejestrowane w Sync (bez odwołanych). Nieznany `sub` i konto bez danych dają puste listy.
+      x-stan: zaimplementowane
+      tags: [panel]
+      security:
+        - sekretWewnetrzny: []
+      responses:
+        "200":
+          description: Stan danych Sync konta.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DaneSync"
+        "400":
+          description: "`sub` nie jest identyfikatorem UUID."
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "403":
+          description: Brak nagłówka sekretu, sekret niezgodny albo serwer Sync bez sekretu.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+    delete:
+      operationId: wyczyscDaneSyncKonta
+      summary: Wyczyszczenie danych synchronizacji konta na prośbę osoby
+      description: |
+        Usuwa wpisy synchronizacji i zaczyna nową epokę magazynu (przeglądarki wyślą dane od nowa); urządzenia konta zostają.
+        Zapisuje zdarzenie audytu `sync_data_cleared` z powodem `home_panel`. Idempotentne: nieznany `sub` też daje 204.
+        Home wymaga od osoby hasła, zanim wywoła tę operację.
+      x-stan: zaimplementowane
+      tags: [panel]
+      security:
+        - sekretWewnetrzny: []
+      responses:
+        "204":
+          description: Dane wyczyszczone albo nie było czego czyścić. Bez treści.
+        "400":
+          description: "`sub` nie jest identyfikatorem UUID."
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "403":
+          description: Brak nagłówka sekretu, sekret niezgodny albo serwer Sync bez sekretu.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /wewnetrzne/zdarzenia-konta:
+    post:
+      operationId: przyjmijZdarzenieKontaSync
+      summary: Zdarzenie konta Nexus Home (odbiornik Sync webhooka `zdarzeniaKonta` z umowy `konta`)
+      description: |
+        Odbiornik Sync zdarzeń konta Home (decyzje 35, 36; ADR-0071 Nexus One). Home wysyła `POST` z nagłówkiem `X-Nexus-Sekret` (własny sekret zdarzeń
+        konta Sync, `ZDARZENIA_KONTA_SEKRET`, w pliku Home `sekrety/zdarzenia-sync`; inny niż `X-Nexus-One-Sekret`) i treścią `ZdarzenieKonta`
+        z umowy `konta`; pole `zdarzenie` wybiera zachowanie. Dziś Home wysyła do Sync tylko `dane_ponad_plan_do_usuniecia`: usunięcie konta woła
+        trasa `usunDaneKonta`, a obsługa `konto_usuniete` zostaje w Sync dla zgodności z umową `konta`. Sekret jest sprawdzany przed
+        treścią, więc żądanie bez sekretu daje 401 niezależnie od kształtu treści (nic o niej nie zdradza).
+
+        - `konto_usuniete`: Sync usuwa konto i wszystkie jego dane, także dziennik audytowy, natychmiast (jak `usunDaneKonta`). Odpowiedź 204,
+          także przy powtórzeniu i dla nieznanego `sub`.
+        - `dane_ponad_plan_do_usuniecia`: bez skutku, bo żadne dane Sync nie wymagają płatnego planu (ADR-0071). Odpowiedź 200 `{"wykonano": false}`,
+          czyli zdarzenie dostarczone (Home nie ponawia). Treść musi nieść `plan_docelowy` i `limity` (`przestrzen_mb`, `zadania_rownolegle`), inaczej 422.
+
+        Home uznaje za dostarczenie 200, 202 i 204; każda inna odpowiedź to ponowienie. Publiczny serwer Caddy nie wystawia tej trasy
+        (`/nexus-one2/sync/wewnetrzne/*` to 404) i usuwa nagłówek `X-Nexus-Sekret` z żądań z zewnątrz.
+      x-stan: zaimplementowane
+      tags: [usuwanie]
+      security:
+        - sekretZdarzenKonta: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id, zdarzenie, sub, czas]
+              properties:
+                id: { type: string, format: uuid }
+                zdarzenie: { type: string, enum: [konto_usuniete, dane_ponad_plan_do_usuniecia] }
+                sub: { type: string, format: uuid }
+                czas: { type: string, format: date-time }
+                plan_docelowy: { type: string, enum: [free, standard, premium, professional, ultra, bez_limitu] }
+                limity:
+                  type: object
+                  required: [przestrzen_mb, zadania_rownolegle]
+                  properties:
+                    przestrzen_mb: { type: integer, minimum: 0 }
+                    zadania_rownolegle: { type: integer, minimum: 0 }
+      responses:
+        "200":
+          description: "`dane_ponad_plan_do_usuniecia` dostarczone; Sync nie ma czego usuwać."
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [wykonano]
+                properties:
+                  wykonano: { type: boolean, const: false }
+        "204":
+          description: "`konto_usuniete` wykonane albo nie było czego usuwać (idempotentne). Bez treści."
+        "401":
+          description: Brak nagłówka sekretu, sekret niezgodny albo serwer Sync bez sekretu (sprawdzane przed treścią).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "422":
+          description: Nieznane zdarzenie, zły `sub` albo `dane_ponad_plan_do_usuniecia` bez `plan_docelowy` i `limity`.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /health/live:
+    get:
+      operationId: sprawdzSerwerSync
+      summary: Czy pod adresem działa serwer Sync
+      description: Kontrola Home (`nexus-home-cli usuwanie-sync kontrola`) odróżnia nim serwer Sync od innej usługi na porcie.
+      x-stan: zaimplementowane
+      tags: [zdrowie]
+      security: []
+      responses:
+        "200":
+          description: Proces działa.
+          headers:
+            Cache-Control:
+              required: true
+              schema: { type: string, const: no-store }
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Zdrowie"
+components:
+  securitySchemes:
+    sekretWewnetrzny:
+      type: apiKey
+      in: header
+      name: X-Nexus-One-Sekret
+      description: Sekret współdzielony Home i serwera Sync; porównanie w stałym czasie (skróty SHA-256).
+    sekretZdarzenKonta:
+      type: apiKey
+      in: header
+      name: X-Nexus-Sekret
+      description: Osobny sekret zdarzeń konta Sync (nie ten sam co `X-Nexus-One-Sekret`), nagłówek z umowy `konta` (webhook `zdarzeniaKonta`); porównanie w stałym czasie.
+  schemas:
+    Problem:
+      type: object
+      description: Błąd w postaci RFC 9457.
+      required: [type, title, status, code]
+      properties:
+        type: { type: string, format: uri }
+        title: { type: string }
+        status: { type: integer, minimum: 400, maximum: 599 }
+        code:
+          type: string
+          description: Stały kod błędu, np. `bad_request`, `forbidden`, `internal_error`.
+        detail: { type: string }
+        instance: { type: string }
+        traceId: { type: string }
+    DaneSync:
+      type: object
+      required: [types, devices]
+      properties:
+        types:
+          type: array
+          items:
+            type: object
+            required: [dataType, items]
+            properties:
+              dataType: { type: integer, description: Numer pola EntitySpecifics typu danych. }
+              items: { type: integer, minimum: 0 }
+        devices:
+          type: array
+          items:
+            type: object
+            required: [id, name, platform, clientVersion, lastSeenAt]
+            properties:
+              id: { type: string, format: uuid }
+              name: { type: string }
+              platform: { type: string }
+              clientVersion: { type: [string, "null"] }
+              lastSeenAt: { type: string, format: date-time }
+    Zdrowie:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string, const: ok }
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

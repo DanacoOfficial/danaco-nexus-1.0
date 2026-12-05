@@ -1,0 +1,38 @@
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* https://github.com/DanacoOfficial | support@danaco-group.pl */
+/* */
+/* Module:           apps/nexus-home-web/components/panel-organization/panel-organization.css */
+/* Responsibility:   Configures panel-organization.css. */
+/* Dependencies:     none */
+/* Author:           Danaco Official */
+/* Version:          1.0.0, 2026-12-05 */
+/* License:          see the LICENSE file or https://www.danaco-group.pl */
+/* Panel konta: sekcja „Organizacja”. Wszystkie klasy z przedrostkiem panel-organizacja-. */
+
+.panel-organizacja-komunikat:empty { display: none; }
+.panel-organizacja-zawartosc { display: grid; gap: 20px; margin-top: 16px; }
+.panel-organizacja-blok { display: grid; gap: 12px; padding-top: 20px; border-top: 1px solid var(--linia); }
+.panel-organizacja-formularz, .panel-organizacja-nazwa { max-width: 440px; }
+.panel-organizacja-akcje { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.panel-organizacja-edytor { display: grid; gap: 20px; max-width: none; }
+.panel-organizacja-grupa { margin: 0; padding: 0; border: 0; display: grid; gap: 16px; }
+.panel-organizacja-grupa legend { padding: 0; margin-bottom: 8px; font: 600 16px/1.3 var(--krój-naglowki); }
+.panel-organizacja-zasada { display: grid; gap: 8px; padding: 14px 16px; border: 1px solid var(--linia); border-radius: 16px; background: var(--karta); }
+.panel-organizacja-zasada-nazwa { font-weight: 600; }
+.panel-organizacja-zasada select, .panel-organizacja-zasada input[type="url"], .panel-organizacja-zasada textarea,
+.panel-organizacja-pole-wyboru select, .panel-organizacja-akcje select { min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--tekst-2); background: var(--karta); color: var(--tekst); font: 400 16px var(--krój-tekst); }
+.panel-organizacja-zasada select, .panel-organizacja-zasada input[type="url"], .panel-organizacja-zasada textarea { width: 100%; max-width: 560px; }
+.panel-organizacja-zasada textarea { padding: 10px 12px; line-height: 1.5; resize: vertical; }
+.panel-organizacja-zasada :disabled { background: var(--tlo-2); color: var(--tekst-2); }
+.panel-organizacja-pole-wyboru select { width: min(100%, 280px); }
+.panel-organizacja-kod { display: grid; gap: 8px; }
+.panel-organizacja-kod:empty { display: none; }
+.panel-organizacja-kod-wartosc { justify-self: start; padding: 10px 16px; border-radius: 12px; border: 1px solid var(--linia); background: var(--tlo-2); font: 700 28px/1.2 var(--krój-naglowki); letter-spacing: .14em; user-select: all; overflow-wrap: anywhere; }
+@media (max-width: 480px) {
+  .panel-organizacja-kod-wartosc { font-size: 22px; letter-spacing: .08em; }
+}
+
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* Support: support@danaco-group.pl */

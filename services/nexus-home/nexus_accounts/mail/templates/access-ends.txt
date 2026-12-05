@@ -1,0 +1,13 @@
+{% from "_macros.txt" import stopka with context %}Dostęp dobiega końca
+
+Dzień dobry{% if imie %}, {{ imie }}{% endif %}.
+
+W planie {{ nazwa_planu }} wykorzystano już 85% dostępu do asystenta Nexus w tym okresie rozliczeniowym. Wszystko działa normalnie, ale przy dalszej pracy zakres może się wyczerpać{% if do_kiedy %} przed {{ do_kiedy }}{% endif %}.
+
+Jeśli planujesz więcej zadań, dokup dostęp albo przejdź na wyższy plan na stronie Plan i płatności. Bez zakupu zakres wraca przy kolejnym odnowieniu planu.
+
+Plan i płatności: {{ link_planow }}
+
+Wiadomość wysyłamy raz w okresie rozliczeniowym.
+
+{{ stopka("Ta wiadomość trafiła na adres " ~ email ~ ", bo w koncie Danaco Nexus przypisanym do tego adresu zbliża się koniec dostępu do asystenta. To wiadomość o Twoim koncie, nie reklama — przychodzi niezależnie od zgód marketingowych.") }}

@@ -1,0 +1,40 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           apps/nexus-mail-mobile/.maestro/settings.yaml
+# Responsibility:   Configures settings.yaml.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
+appId: pl.danacocore.nexusmail
+name: Ustawienia zmieniają motyw, a stan przełączników jest podany tekstem
+tags: [konto]
+---
+- runFlow:
+    file: subflows/login.yaml
+- tapOn: 'Ustawienia'
+- assertVisible: 'Wygląd'
+- tapOn: 'Motyw, .*'
+- tapOn: 'Ciemny'
+- takeScreenshot: motyw-ciemny
+- tapOn: 'Motyw, .*'
+- tapOn: 'AMOLED'
+- takeScreenshot: motyw-amoled
+- tapOn: 'Motyw, .*'
+- tapOn: 'Północ'
+- takeScreenshot: motyw-polnoc
+- tapOn: 'Motyw, .*'
+- tapOn: 'Jasny'
+- scrollUntilVisible:
+    element: 'Blokada biometryczna'
+- assertVisible: 'Wyłączone'
+- scrollUntilVisible:
+    element: 'Wyloguj'
+- tapOn: 'Wyloguj'
+- assertVisible: 'Zaloguj się kontem Nexus'
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

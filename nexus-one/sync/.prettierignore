@@ -1,9 +1,0 @@
-dist
-coverage
-pnpm-lock.yaml
-apps/api/drizzle/meta
-# Generated contract, compared byte for byte by the contract test.
-apps/api/openapi.json
-# Generated from the pinned Chromium protocol (scripts/sync-proto.sh); kept byte-identical.
-apps/api/proto
-apps/api/src/proto/generated

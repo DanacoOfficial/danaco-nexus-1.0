@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           apps/nexus-android/android/app/src/main/res/drawable/ic_launcher_monochrome.xml -->
+<!-- Responsibility:   Configures ic_launcher_monochrome.xml. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Znak Nexusa w jednej barwie — ikona motywowana Androida 13 (logo/pwa/android/adaptive-monochrome.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M31.5,72.9V53.1A22.5,22.5 0 0 1 76.5,53.1V72.9A5.4,5.4 0 0 1 65.7,72.9V53.1A11.7,11.7 0 0 0 42.3,53.1V72.9A5.4,5.4 0 0 1 31.5,72.9ZM48.15,53.1A5.85,5.85 0 1 0 59.85,53.1A5.85,5.85 0 1 0 48.15,53.1Z" />
+</vector>
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

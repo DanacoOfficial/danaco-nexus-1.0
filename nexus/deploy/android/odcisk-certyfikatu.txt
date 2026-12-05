@@ -1,7 +1,0 @@
-# Odcisk SHA-256 certyfikatu podpisu aplikacji Android Nexus — wartość publiczna, nie sekret.
-# Źródło: `apksigner verify --print-certs` opublikowanego https://danaco-nexus.pl/pobierz/nexus-android.apk
-# (odczyt 29.09.2026; plik APK sha256 1a93d8c7485ad36ecd4f8037fe2b0dc55f2d9dfaa0b15daa1a78cce6742da4e3,
-# schemat podpisu v2, CN=Danaco Nexus, O=Danaco Group, C=PL).
-# deploy/android/buduj-apk.sh porównuje z nim każde zbudowane APK, a porownaj-odcisk.sh — klucz
-# w magazynie. Inny klucz = zainstalowane aplikacje nie przyjmą aktualizacji (trzeba odinstalować).
-38ad31049d2670c0f85e93378d374a674736c68e14e5c7b37797df9fd990ca0a

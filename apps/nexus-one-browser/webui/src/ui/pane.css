@@ -1,0 +1,290 @@
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* https://github.com/DanacoOfficial | support@danaco-group.pl */
+/* */
+/* Module:           apps/nexus-one-browser/webui/src/ui/pane.css */
+/* Responsibility:   Configures pane.css. */
+/* Dependencies:     none */
+/* Author:           Danaco Official */
+/* Version:          1.0.0, 2026-12-05 */
+/* License:          see the LICENSE file or https://www.danaco-group.pl */
+/* Frame and lists of the side panels (History, Collections, Notes, Workspaces): the Laguna wash
+   behind the head, rows that light up on hover, glass cards for groups. */
+.pane {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 14px 24px;
+  background:
+    radial-gradient(
+      90% 38% at 0% 0%,
+      color-mix(in srgb, var(--nexus-laguna-teal) 16%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      80% 34% at 100% 0%,
+      color-mix(in srgb, var(--nexus-laguna-violet) 15%, transparent),
+      transparent 70%
+    );
+}
+
+.pane--tail {
+  padding-top: 0;
+  background: none;
+}
+
+.pane-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pane-head .brand-mark {
+  width: 26px;
+  height: 26px;
+  filter: none;
+}
+
+.pane-title {
+  margin: 0;
+  font-size: var(--nx-font-size-title);
+  font-weight: var(--nx-font-weight-bold);
+  line-height: var(--nx-font-line-height-title);
+  letter-spacing: -0.015em;
+}
+
+.pane-count {
+  margin-inline-start: auto;
+  font-size: var(--nx-font-size-caption);
+  color: var(--nx-color-fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.pane-group {
+  margin: 8px 4px 0;
+  font-size: var(--nx-font-size-caption);
+  font-weight: var(--nx-font-weight-semibold);
+  line-height: var(--nx-font-line-height-caption);
+  color: var(--nx-color-fg-muted);
+}
+
+.pane-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pane-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  transition: background var(--nx-motion-duration-fast) var(--nx-motion-easing-standard);
+}
+
+.pane-item:hover,
+.pane-item:focus-within {
+  border-color: var(--nexus-glass-edge);
+  background: var(--nexus-glass);
+}
+
+.pane-item__tile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--pane-tile) 24%, var(--nx-color-bg-surface));
+  color: color-mix(in srgb, var(--pane-tile) 55%, var(--nx-color-fg-default));
+  font-size: var(--nx-font-size-body-sm);
+  font-weight: var(--nx-font-weight-bold);
+}
+
+.pane-item__main {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.pane-item__title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--nx-font-size-body);
+  line-height: var(--nx-font-line-height-body);
+}
+
+.pane-item__meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--nx-font-size-caption);
+  line-height: var(--nx-font-line-height-caption);
+  color: var(--nx-color-fg-muted);
+}
+
+.pane-item__actions {
+  display: flex;
+  flex: none;
+  gap: 4px;
+}
+
+.pane-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid var(--nexus-glass-edge);
+  border-radius: var(--nexus-radius-card);
+  background: var(--nexus-glass);
+  box-shadow: var(--nx-shadow-1);
+  backdrop-filter: var(--nexus-glass-blur);
+}
+
+.pane-card__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pane-card__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--nx-color-accent-subtle);
+  color: var(--nx-color-accent-on-subtle);
+}
+
+.pane-card__icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.pane-card__heading {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.pane-card__title {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--nx-font-size-body);
+  font-weight: var(--nx-font-weight-semibold);
+  line-height: var(--nx-font-line-height-body);
+}
+
+.pane-card__meta {
+  font-size: var(--nx-font-size-caption);
+  color: var(--nx-color-fg-muted);
+}
+
+.pane-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pane-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pane-note {
+  margin: 0;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  font-size: var(--nx-font-size-body);
+  line-height: var(--nx-font-line-height-body);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.pane-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--nx-color-fg-default);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.pane-link:hover {
+  color: var(--nx-color-accent-fg);
+}
+
+.pane-link:focus-visible {
+  outline: var(--nx-size-focus-ring) solid var(--nx-color-border-focus);
+  outline-offset: var(--nx-size-focus-offset);
+  border-radius: 4px;
+}
+
+.pane-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pane-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin: 32px 12px;
+  text-align: center;
+  color: var(--nx-color-fg-muted);
+}
+
+.pane-empty__icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  background: var(--nx-color-accent-subtle);
+  color: var(--nx-color-accent-on-subtle);
+}
+
+.pane-empty__icon svg {
+  width: 28px;
+  height: 28px;
+}
+
+.pane-empty p {
+  margin: 0;
+  max-width: 18rem;
+}
+
+.pane-item__tile svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* Support: support@danaco-group.pl */

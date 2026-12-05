@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
+# Budowa elementu nexus: klient webowy (apps/nexus-web) i usługa API (services/nexus-api) w jednym wydaniu.
+# Wywołanie: build-nexus ŹRÓDŁO WYJŚCIE (ścieżki bezwzględne; skrypt działa wyłącznie na plikach źródła).
+set -euo pipefail
+
+zrodlo="${1:?brak katalogu źródła}"
+wyjscie="${2:?brak katalogu wyjścia}"
+
+cd "$zrodlo/apps/nexus-web"
+npm ci --no-audit --no-fund --loglevel=error
+npm run build
+[ -f dist/index.html ] || {
+  echo "build-nexus: brak dist/index.html" >&2
+  exit 1
+}
+
+mkdir -p "$wyjscie/apps/nexus-web" "$wyjscie/services"
+cp -a "$zrodlo/services/nexus-api" "$wyjscie/services/nexus-api"
+cp -a "$zrodlo/contracts" "$wyjscie/contracts"
+cp -a dist "$wyjscie/apps/nexus-web/dist"
+mkdir -p "$wyjscie/deploy/steps"
+cp -a "$zrodlo/deploy/steps/activate-nexus" "$wyjscie/deploy/steps/activate-nexus"
+
+# Środowisko Pythona usługi w wydaniu: zależności z uv.lock, bez pakietów deweloperskich.
+cd "$wyjscie/services/nexus-api"
+uv sync --frozen --no-dev

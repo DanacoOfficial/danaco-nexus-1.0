@@ -1,0 +1,59 @@
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* https://github.com/DanacoOfficial | support@danaco-group.pl */
+/* */
+/* Module:           apps/nexus-web/src/motion/inputs.css */
+/* Responsibility:   Configures inputs.css. */
+/* Dependencies:     none */
+/* Author:           Danaco Official */
+/* Version:          1.0.0, 2026-12-05 */
+/* License:          see the LICENSE file or https://www.danaco-group.pl */
+/* Przejścia widoków i zatrzymanie pętli ozdobnych strony produktu i portalu.
+   Kaskadę wejścia prowadzi jedna klasa `.ui-ujawnij` z `ui/motion.css` — tutaj jej nie ma.
+   Wytyczne: motion/motion-guidelines.md, rozdz. 5 (choreografia), 13 (przejścia widoków). */
+
+/* ── Przejście między widokami ───────────────────────────────────── */
+
+/* Przejście obejmuje wyłącznie podmieniany obszar. Korzeń traci nazwę na czas przebiegu,
+   więc nie powstaje grupa `root` i reszta strony — w tym odtwarzane nagranie — nie jest
+   przenikana. Nazwę `ruch-widok` nadaje elementowi skrypt `transition-view.tsx`. */
+.ruch-przejscie {
+  view-transition-name: none;
+}
+
+/* Migawki obszaru dostają te same tokeny co wejście zastępcze `.ui-widok`. */
+::view-transition-old(ruch-widok) {
+  animation-duration: var(--duration-fast);
+  animation-timing-function: var(--easing-exit);
+}
+::view-transition-new(ruch-widok) {
+  animation-duration: var(--duration-slow);
+  animation-timing-function: var(--easing-enter);
+}
+
+/* Dopóki trwa przejście, wejście zastępcze milczy — dwa ruchy na jednej zmianie czytają się
+   jak usterka, nie jak choreografia. */
+.ruch-widok[data-przejscie="true"] > .ui-widok {
+  animation: none;
+}
+
+/* To samo dotyczy kaskady w środku widoku. Treść modułu bywa na miejscu od razu — lista
+   plików z pamięci podręcznej albo szybka odpowiedź serwera — i wtedy kaskada startuje
+   równocześnie z przejściem. Zmierzone na zbudowanym interfejsie 21.09.2026: przez
+   pierwsze 480 ms osiem pozycji animowało się w czasie `data-przejscie="true"`.
+   Zdjęcie animacji na czas przejścia odkłada kaskadę: po zdjęciu znacznika reguła wraca
+   i animacja rusza od początku — najpierw przejście, potem kaskada. */
+.ruch-widok[data-przejscie="true"] .ui-wejscie {
+  animation: none;
+}
+
+/* ── Mikrointerakcje ─────────────────────────────────────────────── */
+
+/* Pętle ozdobne stoją poza polem widzenia (WCAG 2.2.2). */
+[data-widoczny="false"] .punkt-opada {
+  animation-play-state: paused;
+}
+
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* Support: support@danaco-group.pl */

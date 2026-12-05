@@ -1,0 +1,80 @@
+{
+  "opis": "Koszyk zadań wzorcowych: dziewięć rodzajów pracy klienta, każdy dwa razy. Pliki „przyklady:” leżą w backend/nexus/demo/examples, „przygotowane:” tworzy `narzedzia/measurement/cart.py przygotuj`.",
+  "powtorzenia": 2,
+  "zadania": [
+    {
+      "id": "skan-docx",
+      "nazwa": "Skan 2 stron umowy do DOCX",
+      "tryb": "agent",
+      "pliki": ["przyklady:contract-page-1.jpg", "przyklady:contract-page-2.jpg"],
+      "polecenie": "To zdjęcia dwóch stron umowy. Zrób z nich jeden edytowalny dokument Word (DOCX) z zachowaniem akapitów, paragrafów i nagłówków."
+    },
+    {
+      "id": "faktury-arkusz",
+      "nazwa": "10 faktur do arkusza",
+      "tryb": "agent",
+      "pliki": [
+        "przygotowane:faktury/faktura-01.jpg",
+        "przygotowane:faktury/faktura-02.jpg",
+        "przygotowane:faktury/faktura-03.jpg",
+        "przygotowane:faktury/faktura-04.jpg",
+        "przygotowane:faktury/faktura-05.jpg",
+        "przygotowane:faktury/faktura-06.jpg",
+        "przygotowane:faktury/faktura-07.jpg",
+        "przygotowane:faktury/faktura-08.jpg",
+        "przygotowane:faktury/faktura-09.jpg",
+        "przygotowane:faktury/faktura-10.jpg"
+      ],
+      "polecenie": "To skany 10 faktur. Zrób z nich arkusz Excel: jeden wiersz na fakturę, kolumny: numer, data wystawienia, sprzedawca, NIP sprzedawcy, nabywca, kwota netto, VAT, kwota brutto, termin płatności. Na końcu wiersz z sumami."
+    },
+    {
+      "id": "odnowienie-zdjecia",
+      "nazwa": "Odnowienie starego zdjęcia",
+      "tryb": "agent",
+      "pliki": ["przyklady:photo-1974.jpg"],
+      "polecenie": "Odnów to stare zdjęcie: usuń rysy i przebarwienia, popraw kontrast i ostrość, zachowaj naturalny wygląd."
+    },
+    {
+      "id": "transkrypcja-1h",
+      "nazwa": "Transkrypcja 1 h bez streszczenia",
+      "tryb": "agent",
+      "pliki": ["przygotowane:nagranie-1h.mp3"],
+      "polecenie": "Przepisz to nagranie na tekst i zapisz jako dokument Word. Bez streszczenia."
+    },
+    {
+      "id": "transkrypcja-1h-streszczenie",
+      "nazwa": "Transkrypcja 1 h ze streszczeniem",
+      "tryb": "agent",
+      "pliki": ["przygotowane:nagranie-1h.mp3"],
+      "polecenie": "Przepisz to nagranie na tekst, a na początku dokumentu dodaj streszczenie: najważniejsze ustalenia i zadania (kto, co, do kiedy). Zapisz jako dokument Word."
+    },
+    {
+      "id": "tlumaczenie-agent",
+      "nazwa": "Tłumaczenie 10 stron przez agenta",
+      "tryb": "agent",
+      "pliki": ["przygotowane:dokument-10-stron-en.docx"],
+      "polecenie": "Przetłumacz ten dokument z angielskiego na polski z zachowaniem układu. Wynik zapisz jako DOCX."
+    },
+    {
+      "id": "tlumaczenie-modul",
+      "nazwa": "Tłumaczenie 10 stron w module Tłumacz",
+      "tryb": "tlumacz",
+      "pliki": ["przygotowane:dokument-10-stron-en.docx"],
+      "parametry": {"source": "en", "target": "pl", "style": "neutralny"}
+    },
+    {
+      "id": "powiekszenie-zdjecia",
+      "nazwa": "Powiększenie zdjęcia",
+      "tryb": "agent",
+      "pliki": ["przyklady:photo-1974.jpg"],
+      "polecenie": "Powiększ to zdjęcie czterokrotnie, zachowując ostrość szczegółów."
+    },
+    {
+      "id": "krotkie-pytanie",
+      "nazwa": "Krótkie pytanie",
+      "tryb": "agent",
+      "pliki": [],
+      "polecenie": "Ile dni roboczych ma październik 2026 roku w Polsce? Odpowiedz jednym zdaniem."
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* https://github.com/DanacoOfficial | support@danaco-group.pl */
+/* */
+/* Module:           packages/nexus-mail-design-system/src/web/logo.css */
+/* Responsibility:   Configures logo.css. */
+/* Dependencies:     none */
+/* Author:           Danaco Official */
+/* Version:          1.0.0, 2026-12-05 */
+/* License:          see the LICENSE file or https://www.danaco-group.pl */
+.nm-logo {
+  display: inline-flex;
+  flex: none;
+  line-height: 0;
+}
+
+.nm-logo-dark {
+  display: none;
+}
+
+[data-theme='dark'] .nm-logo-light,
+[data-theme='amoled'] .nm-logo-light,
+[data-theme='midnight'] .nm-logo-light {
+  display: none;
+}
+
+[data-theme='dark'] .nm-logo-dark,
+[data-theme='amoled'] .nm-logo-dark,
+[data-theme='midnight'] .nm-logo-dark {
+  display: block;
+}
+
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* Support: support@danaco-group.pl */

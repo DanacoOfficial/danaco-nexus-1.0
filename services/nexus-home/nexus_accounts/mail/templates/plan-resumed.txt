@@ -1,0 +1,11 @@
+{% from "_macros.txt" import stopka with context %}Plan wznowiony
+
+Dzień dobry{% if imie %}, {{ imie }}{% endif %}.
+
+Wznowiliśmy plan {{ nazwa_planu }}. Rezygnacja przestała obowiązywać, a plan odnowi się{% if do_kiedy %} po {{ do_kiedy }}{% else %} po końcu bieżącego okresu{% endif %} na dotychczasowych zasadach.
+
+Plan i płatności: {{ link_planow }}
+
+Jeśli to pomyłka albo wznowienie nie pochodzi od Ciebie, napisz na {{ email_pomocy }}.
+
+{{ stopka("Ta wiadomość trafiła na adres " ~ email ~ ", bo na koncie w Danaco Nexus przypisanym do tego adresu wznowiono plan po rezygnacji. To wiadomość o Twoim koncie, nie reklama — przychodzi niezależnie od zgód marketingowych.") }}

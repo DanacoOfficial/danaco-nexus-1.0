@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           apps/nexus-home-web/nexus-one.html -->
+<!-- Responsibility:   Configures nexus-one.html. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nexus One — przeglądarka z kontem Danaco Nexus</title>
+<meta name="description" content="Nexus One to przeglądarka na silniku Chromium z synchronizacją zakładek i haseł, asystentem Nexus w panelu bocznym i plikami z Twojego konta. Pobierz dla Windows lub Linuksa, sprawdź wymagania i historię wersji.">
+<link rel="canonical" href="https://danaco-nexus.pl/nexus-one">
+<link rel="icon" type="image/svg+xml" href="assets/favicon-32.svg">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pl_PL">
+<meta property="og:site_name" content="Danaco Nexus">
+<meta property="og:title" content="Nexus One — przeglądarka z kontem Danaco Nexus">
+<meta property="og:description" content="Przeglądarka na silniku Chromium z synchronizacją, asystentem Nexus i plikami z Twojego konta.">
+<meta property="og:url" content="https://danaco-nexus.pl/nexus-one">
+<meta property="og:image" content="https://danaco-nexus.pl/assets/og-1200x630.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Znak Danaco Nexus na tle zorzy">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light">
+<link rel="stylesheet" href="css/page.css">
+<link rel="stylesheet" href="css/nexus-one.css">
+<script type="module" src="js/nexus-one.js"></script>
+</head>
+<body class="nexus-one-strona">
+<svg width="0" height="0" class="ukryte" aria-hidden="true" focusable="false">
+  <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></g></symbol>
+</svg>
+
+<a class="pomin" href="#tresc">Przejdź do treści</a>
+
+<header class="naglowek">
+  <div class="kontener naglowek__wnetrze">
+    <a class="naglowek__logo" href="/" aria-label="Danaco Nexus — strona główna"><img src="assets/logo-horizontal-on-light.svg" alt="Danaco Nexus" width="152" height="24"></a>
+    <button class="menu-przycisk" type="button" aria-expanded="false" aria-controls="nawigacja" data-menu>
+      <svg class="ik" aria-hidden="true"><use href="#i-menu"/></svg><span class="ukryte">Menu</span>
+    </button>
+    <nav class="nawigacja" id="nawigacja" aria-label="Nexus One">
+      <ul>
+        <li><a href="#pobierz">Pobierz</a></li>
+        <li><a href="#mozliwosci">Możliwości</a></li>
+        <li><a href="#wymagania">Wymagania</a></li>
+        <li><a href="#wersje">Wersje</a></li>
+        <li><a href="#pytania">Pytania</a></li>
+        <li class="nawigacja__logowanie" data-gosc><a href="login">Zaloguj się</a></li>
+        <li class="nawigacja__logowanie" data-zalogowany hidden><a href="account">Twoje konto</a></li>
+      </ul>
+    </nav>
+    <div class="naglowek__akcje">
+      <a class="przycisk-tekst nexus-one-wejscie" href="login" data-gosc>Zaloguj się</a>
+      <a class="przycisk przycisk--glowny przycisk--maly" href="create-account" data-gosc>Załóż konto</a>
+      <a class="przycisk przycisk--glowny przycisk--maly" href="account" data-zalogowany hidden>Twoje konto</a>
+    </div>
+  </div>
+</header>
+
+<main id="tresc">
+  <section class="nexus-one-poczatek" aria-labelledby="poczatek-tytul">
+    <div class="kontener nexus-one-poczatek__siatka">
+      <div class="nexus-one-poczatek__tekst">
+        <p class="nadtytul">Nexus One · przeglądarka</p>
+        <h1 id="poczatek-tytul">Przeglądarka, która pamięta za Ciebie.</h1>
+        <p class="nexus-one-poczatek__opis">Nexus One działa na silniku Chromium. Gdy zalogujesz się kontem Danaco Nexus, zakładki i hasła przenoszą się między Twoimi komputerami, a asystent czeka w panelu bocznym, obok otwartej strony.</p>
+        <div class="nexus-one-poczatek__akcje">
+          <a class="przycisk przycisk--glowny" href="#pobierz" data-pobierz-glowny hidden>
+            <svg class="ik" aria-hidden="true"><use href="#i-download"/></svg><span data-pobierz-glowny-tekst>Pobierz</span>
+          </a>
+          <a class="przycisk przycisk--drugi" href="#pobierz">Instrukcja instalacji</a>
+        </div>
+        <p class="nexus-one-poczatek__stan" role="status" data-stan-glowny>Pobieranie jeszcze niedostępne. Wydanie jest w przygotowaniu; plik do pobrania pojawi się na tej stronie, gdy zostanie ogłoszone.</p>
+      </div>
+      <div class="nexus-one-znak" aria-hidden="true">
+        <div class="nexus-one-znak__poswiata"></div>
+        <div class="nexus-one-kafel nexus-one-kafel--hero">
+          <svg viewBox="0 0 84 84" focusable="false">
+            <path class="nexus-one-znak__luk" d="M60.99 41.34A19 19 0 1 1 39.36 23.19"/>
+            <circle cx="42" cy="42" r="6.5" fill="currentColor"/>
+            <g class="nexus-one-znak__orbita"><circle cx="54.21" cy="27.45" r="6" fill="currentColor"/></g>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sekcja sekcja--linia" id="pobierz" aria-labelledby="pobierz-tytul">
+    <div class="kontener">
+      <p class="nadtytul">Pobieranie i instalacja</p>
+      <h2 id="pobierz-tytul">Wybierz swój system.</h2>
+      <p class="wstep">Do instalacji nie potrzebujesz konta. Konto Danaco Nexus włączasz dopiero w przeglądarce, żeby korzystać z synchronizacji i asystenta.</p>
+
+      <div class="nexus-one-pobranie">
+        <div class="nexus-one-karty" role="tablist" aria-label="System operacyjny">
+          <button class="nexus-one-karta" type="button" role="tab" id="karta-windows" aria-controls="panel-windows" aria-selected="true" data-system="windows">Windows</button>
+          <button class="nexus-one-karta" type="button" role="tab" id="karta-android" aria-controls="panel-android" aria-selected="false" tabindex="-1" data-system="android">Android</button>
+        </div>
+
+        <div class="nexus-one-panel" role="tabpanel" id="panel-windows" aria-labelledby="karta-windows" data-panel="windows" data-wymaga="metainstalator">
+          <div class="nexus-one-panel__plik">
+            <h3>Nexus One dla Windows</h3>
+            <p class="nexus-one-panel__opis">64-bitowy Windows. Instalacja dla bieżącego użytkownika, bez uprawnień administratora.</p>
+            <p class="nexus-one-niedostepne" data-gdy-niedostepny>Pobieranie dla Windows jest jeszcze niedostępne. Wydanie jest w przygotowaniu.</p>
+            <div data-gdy-dostepny hidden>
+              <a class="przycisk przycisk--glowny" href="#pobierz" data-pobierz="metainstalator"><svg class="ik" aria-hidden="true"><use href="#i-download"/></svg>Pobierz instalator</a>
+              <dl class="nexus-one-dane">
+                <div><dt>Wersja</dt><dd data-wersja></dd></div>
+                <div><dt>Rozmiar</dt><dd data-rozmiar></dd></div>
+                <div class="nexus-one-dane__suma"><dt>SHA-256</dt><dd><code data-suma></code></dd></div>
+              </dl>
+              <p class="nexus-one-panel__alternatywa" data-alternatywa hidden>Pełny instalator bez aktualizatora: <a href="#pobierz" data-pobierz="instalator">pobierz</a>, SHA-256: <code data-suma-alternatywy></code>.</p>
+            </div>
+          </div>
+          <div class="nexus-one-panel__kroki" data-gdy-dostepny hidden>
+            <h3>Jak zainstalować</h3>
+            <ol class="nexus-one-kroki">
+              <li>Uruchom pobrany plik <code>NexusOneSetup.exe</code>. Instalator zainstaluje aktualizator Nexus One i pobierze przeglądarkę.</li>
+              <li>Instalator nie jest podpisany cyfrowo, więc Windows pokaże ostrzeżenie SmartScreen. Porównaj sumę SHA-256 pobranego pliku z podaną obok (w PowerShellu: <code>Get-FileHash .\NexusOneSetup.exe</code>), a potem wybierz „Więcej informacji” i „Uruchom mimo to”.</li>
+              <li>Po instalacji znajdziesz Nexus One w menu Start. Przy pierwszym uruchomieniu zalogujesz się kontem Danaco Nexus albo pominiesz logowanie.</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="nexus-one-panel" role="tabpanel" id="panel-android" aria-labelledby="karta-android" data-panel="android" data-wymaga="apk" hidden>
+          <div class="nexus-one-panel__plik">
+            <h3>Nexus One na Androida</h3>
+            <p class="nexus-one-panel__opis">Telefon albo tablet z Androidem. Aplikację instalujesz ze sklepu Google Play albo, gdy sklep jej jeszcze nie udostępnia, z pliku APK.</p>
+            <p class="nexus-one-niedostepne" data-gdy-niedostepny>Pobieranie dla Androida jest jeszcze niedostępne. Wydanie jest w przygotowaniu.</p>
+            <div data-gdy-dostepny hidden>
+              <p data-sklep hidden><a class="przycisk przycisk--glowny" href="#pobierz" data-pobierz="sklep" rel="noopener">Otwórz w Google Play</a></p>
+              <p data-apk><a class="przycisk przycisk--glowny" href="#pobierz" data-pobierz="apk"><svg class="ik" aria-hidden="true"><use href="#i-download"/></svg>Pobierz plik APK</a></p>
+              <dl class="nexus-one-dane">
+                <div><dt>Wersja</dt><dd data-wersja></dd></div>
+                <div><dt>Rozmiar</dt><dd data-rozmiar></dd></div>
+                <div class="nexus-one-dane__suma"><dt>SHA-256</dt><dd><code data-suma></code></dd></div>
+              </dl>
+            </div>
+          </div>
+          <div class="nexus-one-panel__kroki" data-gdy-dostepny hidden>
+            <h3>Jak zainstalować</h3>
+            <ol class="nexus-one-kroki">
+              <li>Ze sklepu Google Play: otwórz stronę aplikacji i wybierz „Zainstaluj”.</li>
+              <li>Z pliku APK: pobierz plik na telefon, porównaj jego sumę SHA-256 z podaną obok i otwórz go. Android poprosi o zezwolenie na instalację z tego źródła tylko dla przeglądarki, z której otwierasz plik.</li>
+              <li>Przy pierwszym uruchomieniu zalogujesz się kontem Danaco Nexus albo pominiesz logowanie.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="nexus-one-wkrotce__tytul">Kolejne systemy</h3>
+      <ul class="nexus-one-inne-systemy">
+        <li><strong>Linux (Debian, Ubuntu, Fedora, RHEL i pozostałe dystrybucje)</strong><span>Wkrótce</span></li>
+        <li><strong>macOS</strong><span>Wkrótce</span></li>
+        <li><strong>Windows ARM64 i Linux ARM64</strong><span>Wkrótce</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sekcja sekcja--linia" id="mozliwosci" aria-labelledby="mozliwosci-tytul">
+    <div class="kontener">
+      <p class="nadtytul">Co dostajesz</p>
+      <h2 id="mozliwosci-tytul">Przeglądarka z jednym kontem.</h2>
+      <ul class="nexus-one-mozliwosci">
+        <li>
+          <h3>Synchronizacja między komputerami</h3>
+          <p>Zakładki, historia, hasła, kolekcje i przestrzenie robocze są takie same na każdym komputerze, na którym zalogujesz się swoim kontem. Hasła szyfruje na urządzeniu klucz z hasła synchronizacji, więc na serwerze leżą tylko w postaci zaszyfrowanej.</p>
+        </li>
+        <li>
+          <h3>Asystent Nexus obok strony</h3>
+          <p>Panel boczny i nowa karta rozmawiają z tym samym asystentem co aplikacja Nexus, z tą samą historią rozmów. Wpisz w pasku adresu <code>@nexus</code> i pytanie, a otworzy się rozmowa. Rozmowy incognito asystent nie zapisuje w historii.</p>
+        </li>
+        <li>
+          <h3>Pliki z Twojego konta</h3>
+          <p>Panel Cloud pokazuje pliki z Twojego konta Danaco Nexus: możesz je przeglądać, wysyłać, edytować pliki tekstowe i udostępniać linkiem. Pobrany plik zapiszesz na koncie jednym kliknięciem.</p>
+        </li>
+        <li>
+          <h3>Ochrona przed groźnymi stronami</h3>
+          <p>Przeglądarka blokuje strony z otwartych list zagrożeń. Listę pobiera raz na dobę z serwera Danaco, bez wysyłania adresów odwiedzanych stron.</p>
+        </li>
+        <li>
+          <h3>Bez usług Google</h3>
+          <p>Nexus One nie wysyła danych do usług Google. Rozszerzenia w standardzie Manifest V3 instalujesz ze sklepu Chrome Web Store.</p>
+        </li>
+        <li>
+          <h3>Nowa karta z jednym polem</h3>
+          <p>Jedno pole do pytań, szukania w sieci i w plikach, najczęściej odwiedzane strony, kalendarz na dziś oraz Twoje kolekcje i przestrzenie robocze.</p>
+        </li>
+      </ul>
+      <p class="nexus-one-konto">Synchronizacja i asystent korzystają z konta Danaco Nexus, a zakres asystenta zależy od planu. <a href="/#plany">Porównaj plany</a>.</p>
+    </div>
+  </section>
+
+  <section class="sekcja sekcja--linia" id="wymagania" aria-labelledby="wymagania-tytul">
+    <div class="kontener nexus-one-wymagania">
+      <div>
+        <p class="nadtytul">Wymagania</p>
+        <h2 id="wymagania-tytul">Co musisz mieć.</h2>
+      </div>
+      <dl class="nexus-one-wymagania__lista">
+        <div><dt>Windows</dt><dd>Windows 10 lub nowszy, wersja 64-bitowa (x64).</dd></div>
+        <div><dt>Android</dt><dd>Telefon albo tablet z Androidem; aplikacja ze sklepu Google Play albo z pliku APK.</dd></div>
+        <div><dt>Połączenie z internetem</dt><dd>Przy instalacji (pobranie pakietów) oraz do synchronizacji, asystenta i plików. Przeglądanie stron działa tak jak w każdej przeglądarce.</dd></div>
+        <div><dt>Konto Danaco Nexus</dt><dd>Opcjonalne. Bez konta Nexus One jest zwykłą przeglądarką; konto włącza synchronizację, asystenta i pliki. <a href="create-account">Załóż konto</a>.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="sekcja sekcja--linia" id="wersje" aria-labelledby="wersje-tytul">
+    <div class="kontener">
+      <p class="nadtytul">Historia wersji</p>
+      <h2 id="wersje-tytul">Co się zmieniało.</h2>
+      <p class="nexus-one-pusto" data-gdy-brak-wersji>Nie ma jeszcze opublikowanych wersji. Gdy pierwsze wydanie zostanie ogłoszone, znajdziesz tu jego datę i opis zmian.</p>
+      <ol class="nexus-one-wersje" data-lista-wersji></ol>
+    </div>
+  </section>
+
+  <section class="sekcja sekcja--linia" id="pytania" aria-labelledby="pytania-tytul">
+    <div class="kontener">
+      <p class="nadtytul">Pytania</p>
+      <h2 id="pytania-tytul">Najczęstsze pytania o Nexus One.</h2>
+      <div class="pytania">
+        <details>
+          <summary>Jak sprawdzić, że pobrany plik jest prawdziwy?</summary>
+          <p>Przy każdym pliku podajemy sumę SHA-256. W PowerShellu policzysz ją poleceniem <code>Get-FileHash plik</code>, w Linuksie <code>sha256sum plik</code>. Suma musi być identyczna z podaną na tej stronie. Aplikacja ze sklepu Google Play jest sprawdzana przez sklep.</p>
+        </details>
+        <details>
+          <summary>Jak Nexus One się aktualizuje?</summary>
+          <p>W Windows przez Aktualizator Nexus One, który instaluje się razem z przeglądarką. Na Androidzie przez sklep Google Play; aplikację z pliku APK aktualizujesz, instalując nowszy plik.</p>
+        </details>
+        <details>
+          <summary>Czy mogę używać Nexus One bez konta?</summary>
+          <p>Tak. Przy pierwszym uruchomieniu możesz pominąć logowanie. Synchronizacja, asystent i pliki wymagają konta Danaco Nexus.</p>
+        </details>
+        <details>
+          <summary>Czy Nexus One odtwarza filmy w formacie MP4?</summary>
+          <p>Nie wszystkie. Przeglądarka nie zawiera kodeków H.264 i AAC, więc część filmów MP4 się nie odtworzy. Filmy w otwartych formatach (WebM, VP9, AV1, Opus) działają.</p>
+        </details>
+        <details>
+          <summary>Gdzie są moje dane z synchronizacji?</summary>
+          <p>Na serwerze w Polsce, w przestrzeni Twojego konta. Zasady przetwarzania opisuje <a href="privacy">polityka prywatności</a>. Dane synchronizacji znikają po usunięciu konta.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="stopka">
+  <div class="kontener">
+    <div class="stopka__siatka">
+      <div class="stopka__marka">
+        <img src="assets/logo-horizontal-on-dark.svg" alt="Danaco Nexus" width="152" height="24">
+        <p>Rodzina produktów AI od Danaco. Jedno konto, prywatna przestrzeń, serwery w Polsce.</p>
+      </div>
+      <nav aria-labelledby="st-produkty"><h2 id="st-produkty">Produkty</h2><ul>
+        <li><a href="/#nexus">Nexus</a></li>
+        <li><a href="nexus-one">Nexus One</a></li>
+        <li><a href="nexus-mail">Nexus Mail</a></li>
+      </ul></nav>
+      <nav aria-labelledby="st-konto"><h2 id="st-konto">Konto</h2><ul>
+        <li><a href="create-account">Załóż konto</a></li>
+        <li><a href="login">Zaloguj się</a></li>
+        <li><a href="/#plany">Plany</a></li>
+        <li><a href="/#pytania">Pytania</a></li>
+      </ul></nav>
+      <nav aria-labelledby="st-spolka"><h2 id="st-spolka">Danaco</h2><ul>
+        <li><a href="https://danaco-group.pl">Danaco Group</a></li>
+        <li><a href="mailto:support@danaco-nexus.pl">support@danaco-nexus.pl</a></li>
+        <li><a href="https://danaco-nexus.pl/terms">Regulamin</a></li>
+        <li><a href="https://danaco-nexus.pl/privacy">Polityka prywatności</a></li>
+        <li><a href="https://danaco-nexus.pl/cookies">Pliki cookie</a></li>
+      </ul></nav>
+    </div>
+    <div class="stopka__dol">
+      <p>© 2026 Danaco Holding Group Sp. z o.o. — producent i operator usług Danaco Nexus.</p>
+    </div>
+  </div>
+</footer>
+<script src="/_o.js" defer></script>
+</body>
+</html>
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

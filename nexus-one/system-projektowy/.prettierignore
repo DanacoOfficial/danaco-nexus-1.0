@@ -1,6 +1,0 @@
-dist
-coverage
-storybook-static
-packages/brand/assets
-tests/visual/__snapshots__
-pnpm-lock.yaml

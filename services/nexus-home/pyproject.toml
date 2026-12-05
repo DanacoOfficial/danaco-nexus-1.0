@@ -1,0 +1,74 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/pyproject.toml
+# Responsibility:   Configures pyproject.toml.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "danaco-nexus-home"
+version = "1.0.0"
+description = "Danaco Nexus Home - konta, logowanie (OIDC), plany i płatności aplikacji Nexus"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.141,<1",
+    "uvicorn[standard]>=0.53,<1",
+    "sqlalchemy[asyncio]>=2.0.54,<2.1",
+    "asyncpg>=0.31,<1",
+    "pydantic>=2.13,<3",
+    "pydantic-settings>=2.12,<3",
+    "argon2-cffi>=25.1,<26",
+    "python-multipart>=0.0.20",
+    # Tokeny dostawcy OIDC (nexus_accounts/oidc): podpis i weryfikacja ES256.
+    "pyjwt[crypto]>=2.10,<3",
+    # Publiczne API REST Stripe (nexus_home/payments/client.py) bez biblioteki stripe.
+    "httpx>=0.28,<1",
+    # Szablony wiadomości systemowych (nexus_accounts/mail/templates): autoescape i StrictUndefined.
+    "jinja2>=3.1,<4",
+    "alembic>=1.20,<2",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=9", "pytest-asyncio>=1.4", "pytest-xdist>=3.8", "aiosqlite>=0.21", "ruff>=0.15", "aiosmtpd>=1.4"]
+
+[project.scripts]
+nexus-home-cli = "nexus_home.cli:main"
+nexus-accounts-cli = "nexus_accounts.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["nexus_home*", "nexus_accounts*"]
+
+[tool.setuptools.package-data]
+nexus_home = ["documents_versions.json"]
+# Szablon rewizji Alembic (nexus_home/migrations); rewizje to pakiet nexus_home.migrations.versions.
+"nexus_home.migrations" = ["script.py.mako"]
+"nexus_accounts.migrations" = ["script.py.mako"]
+"nexus_accounts.mail" = ["templates/*.html", "templates/*.txt", "templates/*.json"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+# B008: Depends/File/Form w wartościach domyślnych to idiom FastAPI.
+ignore = ["B008"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Katalogi tmp_path znikają po teście i po sesji: przebieg nie zostawia śladów w katalogu tymczasowym.
+tmp_path_retention_policy = "none"
+tmp_path_retention_count = 0
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

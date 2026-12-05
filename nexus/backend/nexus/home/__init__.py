@@ -1,8 +1,0 @@
-# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
-# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
-# https://github.com/DanacoOfficial | support@danaco-group.pl
-"""Konta Nexus Home: logowanie OIDC, sesje Nexusa na tożsamości z Home, rozliczenie pracy przez API Home.
-
-Umowa: ``repozytorium/umowy/konta/openapi.yaml``. Nexus nie ma własnych kont — przechowuje tylko
-identyfikator konta (``sub``) przy danych i krótką pamięć tego, co o koncie powiedział Home.
-"""

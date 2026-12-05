@@ -1,0 +1,54 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/nexus-mail-stack/compose/observability/alerts.yml
+# Responsibility:   Configures alerts.yml.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
+groups:
+  - name: nexus-mail
+    rules:
+      - alert: ServiceDown
+        expr: probe_success{job="health"} == 0
+        for: 2m
+        labels: { severity: critical }
+        annotations:
+          summary: '{{ $labels.instance }} nie odpowiada zdrowiem od 2 minut'
+      - alert: MailPortDown
+        expr: probe_success{job="mail-ports"} == 0
+        for: 2m
+        labels: { severity: critical }
+        annotations:
+          summary: 'SMTP {{ $labels.instance }} nie wysyła powitania 220'
+      - alert: CertificateExpiresSoon
+        expr: (probe_ssl_earliest_cert_expiry{job="tls-expiry"} - time()) / 86400 < 14
+        for: 1h
+        labels: { severity: warning }
+        annotations:
+          summary: 'Certyfikat {{ $labels.instance }} wygasa za mniej niż 14 dni'
+      - alert: ScrapeFailing
+        expr: up{job=~"stalwart|caddy"} == 0
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: 'Metryki {{ $labels.job }} niedostępne od 5 minut'
+      - alert: SlowHealth
+        expr: probe_duration_seconds{job="health"} > 2
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: '{{ $labels.instance }} odpowiada wolniej niż 2 s'
+      # Decyzja D19: przy niedostępnym antywirusie poczta przechodzi bez skanowania (fail-open), więc alarm.
+      - alert: AntivirusDown
+        expr: probe_success{job=~"antivirus|antivirus-milter"} == 0
+        for: 5m
+        labels: { severity: critical }
+        annotations:
+          summary: 'Antywirus poczty {{ $labels.instance }} nie odpowiada od 5 minut: poczta przechodzi bez skanowania'
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

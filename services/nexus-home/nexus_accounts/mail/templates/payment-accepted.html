@@ -1,0 +1,22 @@
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           services/nexus-home/nexus_accounts/mail/templates/payment-accepted.html -->
+<!-- Responsibility:   Configures payment-accepted.html. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
+{% extends "_layout.html" %}
+{% from "_macros.html" import powitanie, akapit, mocno, pola, przycisk, drobne %}
+{% block temat %}Płatność przyjęta: {{ opis }}{% endblock %}
+{% block podglad %}Dziękujemy. Faktura jest na stronie Plan i płatności.{% endblock %}
+{% block kategoria %}PLAN I PŁATNOŚCI{% endblock %}
+{% block tytul %}Płatność przyjęta{% endblock %}
+{% block tresc %}{{ powitanie(imie) }}{% call akapit() %}Dziękujemy. Przyjęliśmy płatność: {{ mocno(opis) }}.{% endcall %}{% call pola([("Za co", opis), ("Kwota", kwota), ("Faktura", numer_faktury), ("Opłacony do", do_kiedy)]) %}Szczegóły płatności{% endcall %}{{ przycisk(link_planow, "Plan i faktury") }}{% call drobne() %}Fakturę w PDF pobierzesz na stronie Plan i płatności.{% endcall %}{% endblock %}
+{% block powod %}Ta wiadomość trafiła na adres {{ email }}, bo na koncie w Danaco Nexus przypisanym do tego adresu zaksięgowano płatność. To wiadomość o Twoim koncie, nie reklama — przychodzi niezależnie od zgód marketingowych.{% endblock %}
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

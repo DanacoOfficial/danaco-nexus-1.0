@@ -1,0 +1,78 @@
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* https://github.com/DanacoOfficial | support@danaco-group.pl */
+/* */
+/* Module:           packages/nexus-mail-design-system/src/web/toolbar.css */
+/* Responsibility:   Configures toolbar.css. */
+/* Dependencies:     none */
+/* Author:           Danaco Official */
+/* Version:          1.0.0, 2026-12-05 */
+/* License:          see the LICENSE file or https://www.danaco-group.pl */
+.nm-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nm-space-1);
+  align-items: center;
+  padding: var(--nm-space-1);
+  border: 1px solid var(--nm-theme-border-default);
+  border-radius: var(--nm-radius-md);
+  background: var(--nm-theme-bg-surface);
+}
+
+.nm-toolbar-vertical {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.nm-toolbar-button {
+  display: inline-flex;
+  gap: var(--nm-space-2);
+  align-items: center;
+  justify-content: center;
+  min-width: var(--nm-size-control-sm);
+  min-height: var(--nm-size-control-sm);
+  padding: 0 var(--nm-space-2);
+  border: 0;
+  border-radius: var(--nm-radius-sm);
+  background: transparent;
+  color: var(--nm-theme-text-primary);
+  font: inherit;
+  font-size: var(--nm-font-size-sm);
+  font-weight: var(--nm-font-weight-medium);
+  cursor: pointer;
+}
+
+.nm-toolbar-button:hover:not(:disabled) {
+  background: var(--nm-theme-bg-hover);
+}
+
+.nm-toolbar-button[aria-pressed='true'] {
+  background: var(--nm-theme-bg-selected);
+  color: var(--nm-theme-text-accent);
+}
+
+.nm-toolbar-button:focus-visible {
+  outline: 2px solid var(--nm-theme-border-focus);
+  outline-offset: 1px;
+}
+
+.nm-toolbar-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.nm-toolbar-separator {
+  align-self: stretch;
+  width: 1px;
+  margin: var(--nm-space-1);
+  background: var(--nm-theme-border-default);
+}
+
+.nm-toolbar-vertical .nm-toolbar-separator {
+  width: auto;
+  height: 1px;
+}
+
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* Support: support@danaco-group.pl */

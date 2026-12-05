@@ -1,0 +1,100 @@
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* https://github.com/DanacoOfficial | support@danaco-group.pl */
+/* */
+/* Module:           apps/nexus-mail-desktop/src/components/folder-list/folder-list.css */
+/* Responsibility:   Configures folder-list.css. */
+/* Dependencies:     none */
+/* Author:           Danaco Official */
+/* Version:          1.0.0, 2026-12-05 */
+/* License:          see the LICENSE file or https://www.danaco-group.pl */
+.folder-list {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  border-inline-end: 1px solid var(--nm-theme-border-default);
+  background: var(--nm-theme-bg-subtle);
+}
+
+.folder-list-compose {
+  padding: var(--nm-space-4);
+}
+
+.folder-list-compose > * {
+  width: 100%;
+}
+
+.folder-list-items {
+  flex: 1;
+  margin: 0;
+  padding: 0 var(--nm-space-2);
+  overflow-y: auto;
+  list-style: none;
+}
+
+.folder-list-item {
+  display: flex;
+  padding-inline-start: calc(var(--nm-space-3) * (var(--folder-depth, 0) + 1));
+  align-items: center;
+  border-radius: var(--nm-radius-md);
+}
+
+.folder-list-item:hover {
+  background: var(--nm-theme-bg-hover);
+}
+
+.folder-list-button {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nm-space-2);
+  min-height: var(--nm-size-control-lg);
+  padding: 0 var(--nm-space-3) 0 0;
+  border: 0;
+  background: transparent;
+  color: var(--nm-theme-text-primary);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.folder-list-button[aria-current='page'] {
+  color: var(--nm-theme-text-accent);
+  font-weight: var(--nm-font-weight-semibold);
+}
+
+.folder-list-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.folder-list-tools {
+  display: none;
+  gap: var(--nm-space-1);
+}
+
+.folder-list-item:hover .folder-list-tools,
+.folder-list-item:focus-within .folder-list-tools {
+  display: flex;
+}
+
+.folder-list-tool {
+  border: 0;
+  background: transparent;
+  color: var(--nm-theme-text-secondary);
+  font: inherit;
+  font-size: var(--nm-font-size-xs);
+  cursor: pointer;
+}
+
+.folder-list-footer {
+  padding: var(--nm-space-3);
+  border-top: 1px solid var(--nm-theme-border-default);
+}
+
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* Support: support@danaco-group.pl */

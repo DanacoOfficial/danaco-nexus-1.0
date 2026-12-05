@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           design/mockups/danaco-group-nexus-subpage/index.html -->
+<!-- Responsibility:   Configures index.html. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
+
+<html lang="pl" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Danaco Nexus — osobisty asystent AI, który oddaje gotowy plik | Danaco Group</title>
+<meta name="description" content="Danaco Nexus — osobisty asystent AI po polsku od Danaco Group: skan w arkusz, nagranie w notatkę, tłumaczenie z zachowaniem układu, odnawianie zdjęć. Dane w Unii Europejskiej.">
+<meta name="theme-color" content="#0B1322">
+<link rel="icon" href="assets/img/favicon.png" type="image/png">
+<link rel="canonical" href="https://www.danaco-group.pl/danaco-nexus.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;700;800&amp;family=Plus+Jakarta+Sans:wght@300;400;500;600;700&amp;family=Manrope:wght@300;400;500;600;700;800&amp;family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&amp;display=swap" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f%5B%5D=general-sans@200,300,400,500,600,700&amp;display=swap" rel="stylesheet">
+<!-- WERSJA PRÓBNA: przy wdrożeniu zmienić na "index,follow,max-image-preview:large" jak na pozostałych podstronach -->
+<meta name="robots" content="noindex,nofollow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Danaco Group">
+<meta property="og:title" content="Danaco Nexus — osobisty asystent AI, który oddaje gotowy plik | Danaco Group">
+<meta property="og:description" content="Danaco Nexus — osobisty asystent AI po polsku od Danaco Group: skan w arkusz, nagranie w notatkę, tłumaczenie z zachowaniem układu, odnawianie zdjęć. Dane w Unii Europejskiej.">
+<meta property="og:locale" content="pl_PL">
+<meta property="og:url" content="https://www.danaco-group.pl/danaco-nexus.html">
+<meta property="og:image" content="images/og-danaco-nexus.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="stylesheet" href="assets/css/styles.css?v=20260602f">
+<style>
+/* Danaco Nexus — style podstrony. Tylko klasy nx-* na tokenach serwisu grupy;
+   komponenty wspólne (page-head, section, area, flow, btn) pochodzą z styles.css. */
+.dc-akcent em{font-family:var(--ff-editorial);font-style:italic;font-weight:400;color:var(--gold)}
+.nx-na-ciemnym{color:#fff}
+.section--ink .dc-akcent em{color:var(--brand-yellow)}
+.nx-secno-jasne,.nx-secno-jasne b{color:var(--brand-yellow)}
+.nx-proba{margin:var(--space-md) 0 0;max-width:60ch;font-size:.9rem;color:var(--text-body)}
+.nx-em{font-family:var(--ff-editorial);font-style:italic;font-weight:400;color:var(--gold)}
+img{max-width:100%;height:auto}
+
+/* Ramki obrazów: zrzut okna i telefon */
+.nx-ekran{display:block;width:100%;border-radius:var(--radius-lg,16px);border:1px solid var(--line);box-shadow:0 2px 4px rgba(11,19,34,.05),0 28px 60px -32px rgba(11,19,34,.45);background:var(--blue-950)}
+.nx-telefon{display:block;width:100%;max-width:300px;margin-inline:auto;border-radius:28px;box-shadow:0 2px 4px rgba(11,19,34,.06),0 30px 60px -30px rgba(11,19,34,.5);background:var(--blue-950)}
+.nx-figura{margin:0}
+.nx-podpis{margin-top:12px;font-family:var(--ff-ui);font-size:.86rem;line-height:1.45;color:var(--text-muted)}
+.nx-podpis--jasny{color:var(--text-on-dark-muted)}
+
+/* Pokaz: komputer + telefon */
+.nx-pokaz{padding-top:clamp(24px,4vw,56px)}
+.nx-duet{position:relative;margin:0;padding-right:clamp(0px,9vw,140px)}
+.nx-duet__telefon{position:absolute;right:0;bottom:48px;width:clamp(120px,21vw,290px);max-width:none;border:6px solid var(--blue-950)}
+@media (max-width:600px){.nx-duet{padding-right:0}.nx-duet__telefon{position:static;width:62%;margin:24px auto 0}}
+
+/* Sekcje zadań: tekst + obraz */
+.nx-zadanie{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(28px,5vw,80px);align-items:center;margin-top:clamp(56px,7vw,110px)}
+.nx-zadanie--odwr .nx-zadanie__tekst{order:2}
+.nx-zadanie__tekst h3{font-family:var(--ff-display);font-size:clamp(1.6rem,2.6vw,2.3rem);line-height:1.12;margin:12px 0 14px;color:var(--ink)}
+.nx-zadanie__tekst p{color:var(--ink-soft,var(--text-body));font-size:1.04rem;line-height:1.65}
+.nx-zadanie__media--telefon .nx-telefon{max-width:320px}
+@media (max-width:900px){.nx-zadanie{grid-template-columns:1fr}.nx-zadanie--odwr .nx-zadanie__tekst{order:0}}
+.nx-lista{list-style:none;margin:18px 0 0;padding:0}
+.nx-lista li{position:relative;padding:8px 0 8px 26px;border-top:1px solid var(--line);color:var(--text-body);font-size:.98rem}
+.nx-lista li::before{content:"»";position:absolute;left:4px;top:7px;color:var(--gold);font-weight:700}
+
+/* Przed / po */
+.nx-przedpo{display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,1.6vw,20px)}
+.nx-przedpo figure{margin:0;position:relative}
+.nx-przedpo img{display:block;width:100%;border-radius:12px;border:1px solid var(--line)}
+.nx-przedpo figcaption{position:absolute;left:10px;top:10px;padding:3px 10px;border-radius:999px;background:var(--blue-950);color:#fff;font-family:var(--ff-ui);font-size:.74rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+
+/* Para: szeroki zrzut + telefon */
+.nx-para{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:end;margin-top:clamp(32px,4vw,56px)}
+@media (max-width:760px){.nx-para{grid-template-columns:1fr}}
+
+/* Galerie */
+.nx-galeria{display:grid;gap:clamp(20px,2.6vw,36px);margin-top:clamp(32px,4vw,56px)}
+.nx-galeria--2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.nx-galeria--3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.nx-galeria--telefony{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:900px){.nx-galeria--2,.nx-galeria--3{grid-template-columns:1fr}}
+@media (max-width:600px){.nx-galeria--telefony{grid-template-columns:1fr 1fr}.nx-galeria--telefony .nx-karta:last-child{grid-column:1/-1;max-width:50%;justify-self:center}}
+.nx-karta{margin:0;display:flex;flex-direction:column;gap:14px}
+.nx-karta figcaption{font-size:.95rem;line-height:1.5;color:var(--text-body);text-align:center}
+.nx-karta figcaption b{display:block;font-family:var(--ff-headings);color:var(--ink);margin-bottom:2px}
+.nx-krotkie .area h3{font-size:1.25rem;line-height:1.25}
+
+/* Schemat */
+.nx-flow .flow__step .n{letter-spacing:.14em}
+
+/* Bezpieczeństwo */
+.nx-bezp{gap:clamp(16px,2vw,28px)}
+.nx-bezp__el{border-top:1px solid rgba(255,255,255,.22);padding-top:18px}
+.nx-bezp__el h3{font-size:1.2rem;color:#fff;margin-bottom:8px}
+.nx-bezp__el p{color:var(--text-on-dark-muted)}
+
+/* Wejścia */
+.nx-wejscia .area img{margin-bottom:6px}
+.nx-wejscia__telefon{max-width:200px}
+.nx-rozszerzenie{display:grid;grid-template-columns:1fr 38%;aspect-ratio:16/10;border-radius:var(--radius-lg,16px);overflow:hidden;border:1px solid var(--line);background:var(--neutral-50);margin-bottom:6px}
+.nx-rozszerzenie__strona{padding:10%;display:flex;flex-direction:column;gap:10px}
+.nx-rozszerzenie__strona span{height:10px;border-radius:6px;background:var(--neutral-200)}
+.nx-rozszerzenie__strona span:first-child{height:22px;width:70%;background:var(--neutral-300)}
+.nx-rozszerzenie__panel{background:var(--blue-950);padding:12% 10%;display:flex;flex-direction:column;gap:10px}
+.nx-rozszerzenie__panel img{width:100%;height:auto}
+.nx-rozszerzenie__panel span{height:9px;border-radius:6px;background:rgba(255,255,255,.18)}
+.nx-rozszerzenie__panel span:last-child{height:26px;margin-top:auto;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25)}
+
+/* Portal */
+.nx-portal{display:flex;flex-direction:column;gap:12px;text-decoration:none;color:var(--text-link);font-family:var(--ff-ui);font-weight:600}
+.nx-portal:hover span{color:var(--gold)}
+
+/* Plany */
+.nx-plany{gap:clamp(16px,2vw,28px);align-items:stretch}
+.nx-plan{position:relative;display:flex;flex-direction:column;gap:10px;padding:clamp(22px,2.4vw,34px);border:1px solid var(--line);border-radius:var(--radius-lg,16px);background:var(--paper)}
+.nx-plan--wyr{border-color:var(--gold-line);box-shadow:0 18px 44px -30px rgba(11,19,34,.35)}
+.nx-plan h3{font-family:var(--ff-display);font-size:1.5rem}
+.nx-plan__cena{font-family:var(--ff-ui);color:var(--text-muted)}
+.nx-plan__cena b{font-family:var(--ff-display);font-size:2.2rem;font-weight:600;color:var(--ink)}
+.nx-plan__cena span{display:block;font-size:.95rem;color:var(--text-body)}
+.nx-plan__znacznik{align-self:flex-start;padding:3px 12px;border-radius:999px;background:var(--brand-yellow);color:var(--brand-navy);font-family:var(--ff-ui);font-size:.74rem;font-weight:700;letter-spacing:.06em}
+.nx-uwaga{margin-top:var(--space-lg);color:var(--text-body)}
+.nx-uwaga a,.nx-faq a,.nx-wydawca a{color:var(--text-link)}
+
+/* Pytania */
+.nx-faq details{border-top:1px solid var(--line);padding:4px 0}
+.nx-faq details:last-child{border-bottom:1px solid var(--line)}
+.nx-faq summary{cursor:pointer;list-style:none;padding:18px 36px 18px 0;position:relative;font-family:var(--ff-headings);font-weight:600;font-size:1.08rem;color:var(--ink)}
+.nx-faq summary::-webkit-details-marker{display:none}
+.nx-faq summary::after{content:"+";position:absolute;right:6px;top:14px;font-size:1.4rem;color:var(--gold)}
+.nx-faq details[open] summary::after{content:"−"}
+.nx-faq details p{padding:0 0 18px;max-width:68ch;color:var(--text-body);line-height:1.65}
+
+/* CTA i wydawca */
+.nx-cta__siatka{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(32px,5vw,80px);align-items:center}
+@media (max-width:900px){.nx-cta__siatka{grid-template-columns:1fr}}
+.nx-cta__logo{width:220px;margin-bottom:24px}
+.nx-cta p{margin-top:16px;max-width:46ch}
+.nx-logo{display:block;width:260px;margin:24px 0 16px}
+main .prose p+p{margin-top:1em}
+.nx-uwaga a,.nx-faq a,.nx-wydawca a{text-decoration:underline;text-underline-offset:2px}
+@media (min-width:900px){main .page-head .container{padding-top:clamp(140px,18vh,184px)}}
+</style>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://www.danaco-group.pl/#organization",
+   "name": "Danaco Group",
+   "legalName": "Danaco Holding Group Sp. z o.o.",
+   "url": "https://www.danaco-group.pl/",
+   "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "ul. Gen. J. Hallera 81",
+    "postalCode": "43-400",
+    "addressLocality": "Cieszyn",
+    "addressCountry": "PL"
+   },
+   "vatID": "PL5482734802",
+   "taxID": "5482734802"
+  },
+  {
+   "@type": "Brand",
+   "@id": "https://danaco-nexus.pl/#marka",
+   "name": "Danaco Nexus",
+   "url": "https://danaco-nexus.pl/"
+  },
+  {
+   "@type": "SoftwareApplication",
+   "@id": "https://www.danaco-group.pl/danaco-nexus.html#aplikacja",
+   "name": "Danaco Nexus",
+   "description": "Osobisty asystent AI po polsku, który oddaje gotowy plik: skan w arkusz, nagranie w notatkę, tłumaczenie PDF i DOCX z zachowaniem układu, odnawianie zdjęć, strony WWW, poczta i kalendarz, chmura osobista.",
+   "applicationCategory": "ProductivityApplication",
+   "operatingSystem": "Web, Windows, Android",
+   "inLanguage": "pl",
+   "url": "https://danaco-nexus.pl/",
+   "image": "https://www.danaco-group.pl/images/nexus-window-computer.webp",
+   "brand": {
+    "@id": "https://danaco-nexus.pl/#marka"
+   },
+   "publisher": {
+    "@id": "https://www.danaco-group.pl/#organization"
+   },
+   "creator": {
+    "@type": "Person",
+    "name": "Dariusz Naharnowicz"
+   },
+   "offers": [
+    {
+     "@type": "Offer",
+     "name": "Plan Osobisty",
+     "price": "89",
+     "priceCurrency": "PLN",
+     "url": "https://danaco-nexus.pl/portal/cennik",
+     "availability": "https://schema.org/InStock",
+     "priceSpecification": {
+      "@type": "UnitPriceSpecification",
+      "price": "89",
+      "priceCurrency": "PLN",
+      "unitText": "miesiąc",
+      "referenceQuantity": {
+       "@type": "QuantitativeValue",
+       "value": 1,
+       "unitCode": "MON"
+      }
+     },
+     "description": "Dla jednej osoby. 7 dni próbnych, 4 zadania naraz."
+    },
+    {
+     "@type": "Offer",
+     "name": "Plan Pro",
+     "price": "249",
+     "priceCurrency": "PLN",
+     "url": "https://danaco-nexus.pl/portal/cennik",
+     "availability": "https://schema.org/InStock",
+     "priceSpecification": {
+      "@type": "UnitPriceSpecification",
+      "price": "249",
+      "priceCurrency": "PLN",
+      "unitText": "miesiąc",
+      "referenceQuantity": {
+       "@type": "QuantitativeValue",
+       "value": 1,
+       "unitCode": "MON"
+      }
+     },
+     "description": "Wersje plików, synchronizacja z komputerem i telefonem; 8 zadań naraz."
+    },
+    {
+     "@type": "Offer",
+     "name": "Plan Grupa",
+     "price": "249",
+     "priceCurrency": "PLN",
+     "url": "https://danaco-nexus.pl/portal/cennik",
+     "availability": "https://schema.org/InStock",
+     "priceSpecification": {
+      "@type": "UnitPriceSpecification",
+      "price": "249",
+      "priceCurrency": "PLN",
+      "unitText": "miesiąc",
+      "referenceQuantity": {
+       "@type": "QuantitativeValue",
+       "value": 1,
+       "unitCode": "MON"
+      }
+     },
+     "description": "Opłata za plan i 49 zł miesięcznie za każdego użytkownika, co najmniej 2 użytkowników; 8 zadań naraz."
+    }
+   ]
+  }
+ ]
+}
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Przejdź do treści</a>
+
+<header class="site-header">
+  <div class="container nav">
+    <a class="nav__brand" href="index.html" aria-label="Danaco Group — strona główna">
+      <img class="logo-light" src="assets/img/logo/logo_h_white.png" alt="Danaco Group">
+      <img class="logo-dark" src="assets/img/logo/horizontal.png" alt="Danaco Group">
+    </a>
+    <nav class="nav__menu" id="nav-menu" aria-label="Menu główne">
+      <div class="nav__item">
+        <a class="nav__link" href="o-nas.html" aria-haspopup="true" aria-expanded="false">O nas <svg class="nav__caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></a>
+        <div class="nav__dd" role="menu">
+          <div class="nav__dd-inner">
+            <div class="nav__dd-intro">
+              <h3>Polsko-estońska <em>grupa kapitałowa.</em></h3>
+              <p>Łączymy hotelarstwo premium, legal-tech, nieruchomości i media w jeden, świadomy kierunek wzrostu.</p>
+              <a class="tlink" href="o-nas.html">Poznaj grupę →</a>
+            </div>
+            <div class="nav__dd-list">
+                            <a class="nav__dd-link" href="o-nas.html#kim-jestesmy" role="menuitem">Kim jesteśmy</a>
+              <a class="nav__dd-link" href="o-nas.html#misja" role="menuitem">Misja i wartości społeczne</a>
+              <a class="nav__dd-link" href="o-nas.html#co-robimy" role="menuitem">Co robimy</a>
+              <a class="nav__dd-link" href="zrownowazony-rozwoj.html" role="menuitem">Cele i zrównoważony rozwój</a>
+              <a class="nav__dd-link" href="o-nas.html#jak-dzialamy" role="menuitem">Jak działamy</a>
+              <a class="nav__dd-link" href="o-nas.html#etyka" role="menuitem">Etyka i filozofia biznesu</a>
+              <a class="nav__dd-link" href="historia.html" role="menuitem">Nasza historia i obecność</a>
+              <a class="nav__dd-link" href="o-nas.html#portfolio" role="menuitem">Nasze portfolio doświadczeń</a>
+              <a class="nav__dd-link" href="zespol.html" role="menuitem">Zespół i zarząd</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="nav__item">
+        <a class="nav__link" href="struktura.html" aria-haspopup="true" aria-expanded="false">Działalność <svg class="nav__caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></a>
+        <div class="nav__dd" role="menu">
+          <div class="nav__dd-inner">
+            <div class="nav__dd-intro">
+              <h3>Jak działa <em>Danaco Group.</em></h3>
+              <p>Architektura branded house — apex inwestycyjny w Tallinie, holding operacyjny w Polsce, marki pod jednym znakiem.</p>
+              <a class="tlink" href="struktura.html">Architektura grupy →</a>
+            </div>
+            <div class="nav__dd-list">
+                            <a class="nav__dd-link" href="struktura.html#przywodztwo" role="menuitem">Przywództwo i zarządzanie</a>
+              <a class="nav__dd-link" href="struktura.html#powiazania" role="menuitem">Powiązania i zależności</a>
+              <a class="nav__dd-link" href="struktura.html" role="menuitem">Struktura i obszary</a>
+              <a class="nav__dd-link" href="inwestycje.html" role="menuitem">Inwestycje i kierunek rozwoju</a>
+              <a class="nav__dd-link" href="struktura.html#dyscyplina" role="menuitem">Dyscyplina korporacyjna</a>
+              <a class="nav__dd-link" href="obszary.html#technologia" role="menuitem">Innowacyjność i koncepcja wzrostu</a>
+              <a class="nav__dd-link" href="struktura.html#lad" role="menuitem">Ład korporacyjny i finanse</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="nav__item">
+        <a class="nav__link" href="obszary.html" aria-haspopup="true" aria-expanded="false">Portfolio <svg class="nav__caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></a>
+        <div class="nav__dd" role="menu">
+          <div class="nav__dd-inner">
+            <div class="nav__dd-intro">
+              <h3>Pięć branż, <em>jeden system jakości.</em></h3>
+              <p>Hotelarstwo premium, legal-tech, nieruchomości, media i inwestycje — kompetencje krążą między filarami.</p>
+              <a class="tlink" href="obszary.html">Wszystkie obszary →</a>
+            </div>
+            <div class="nav__dd-list">
+                            <a class="nav__dd-link" href="obszary.html" role="menuitem">Co rozwijamy</a>
+              <a class="nav__dd-link" href="danaco-console.html" role="menuitem">Danaco Console</a>
+              <a class="nav__dd-link" href="danaco-nexus.html" role="menuitem" aria-current="page">Danaco Nexus</a>
+              <a class="nav__dd-link" href="obszary.html#hotelarstwo" role="menuitem">Nasze marki hotelowe</a>
+              <a class="nav__dd-link" href="obszary.html#technologia" role="menuitem">Nasze flagowe produkty</a>
+              <a class="nav__dd-link" href="contact.html" role="menuitem">Rozwiązania współpracy</a>
+              <a class="nav__dd-link" href="obszary.html" role="menuitem">Danaco Solutions — rozwiązania operacyjne</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="nav__item">
+        <a class="nav__link" href="aktualnosci.html" aria-haspopup="true" aria-expanded="false">Danaco Share <svg class="nav__caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></a>
+        <div class="nav__dd" role="menu">
+          <div class="nav__dd-inner">
+            <div class="nav__dd-intro">
+              <h3>Komunikacja <em>i wartości grupy.</em></h3>
+              <p>Marka, treści, kontakt z mediami, klub partnerów oraz polityki obowiązujące w grupie.</p>
+              <a class="tlink" href="aktualnosci.html">Newsroom →</a>
+            </div>
+            <div class="nav__dd-list">
+                            <a class="nav__dd-link" href="obszary.html#danaco-brand" role="menuitem">Danaco Brand</a>
+              <a class="nav__dd-link" href="obszary.html#danaco-direct" role="menuitem">Danaco Direct</a>
+              <a class="nav__dd-link" href="obszary.html#danaco-explore" role="menuitem">Danaco Explore</a>
+              <a class="nav__dd-link" href="obszary.html#danaco-club" role="menuitem">Danaco Club</a>
+              <a class="nav__dd-link" href="aktualnosci.html" role="menuitem">Danaco Newsroom</a>
+              <a class="nav__dd-link" href="danaco-console.html#platforma" role="menuitem">Danaco Console</a>
+              <a class="nav__dd-link" href="danaco-nexus.html" role="menuitem">Danaco Nexus</a>
+              <a class="nav__dd-link" href="dokumenty.html" role="menuitem">Repozytorium dokumentów</a>
+              <div class="nav__dd-sublist">
+                <span class="nav__dd-subhead">Danaco Policy</span>
+                <a class="nav__dd-link" href="dokumenty/terms.html" role="menuitem">Polityka prawna</a>
+                <a class="nav__dd-link" href="dokumenty/polityka-prywatnosci.html" role="menuitem">Polityka prywatności</a>
+                <a class="nav__dd-link" href="dokumenty/polityka-prywatnosci.html#rodo" role="menuitem">RODO</a>
+                <a class="nav__dd-link" href="dokumenty/polityka-cookies.html" role="menuitem">Cookies</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a class="nav__link" href="https://pobierz.danaco-group.pl/" rel="noopener">Pobierz</a>
+      <a class="nav__link" href="contact.html">Kontakt</a>
+    </nav>
+    <div class="nav__utils">
+      <div class="lang" role="group" aria-label="Wybór języka">
+        <a class="lang__opt is-active" href="index.html" aria-current="true">PL</a>
+        <span class="lang__sep" aria-hidden="true">/</span>
+        <a class="lang__opt" href="#" title="English version — coming soon" aria-label="English version — coming soon">EN</a>
+      </div>
+      <a class="nav__social" href="https://www.linkedin.com/company/danaco-group" target="_blank" rel="noopener" aria-label="Danaco Group na LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 11-.01-4.13 2.06 2.06 0 01.01 4.13zM7.12 20.45H3.55V9h3.57v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.72V1.72C24 .77 23.2 0 22.22 0z"/></svg></a>
+      <a class="nav__login" href="logowanie.html" title="Logowanie" aria-label="Logowanie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg></a>
+      <a class="nav__logout" href="#" title="Wyloguj się" aria-label="Wyloguj się"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg></a>
+      <button class="nav__toggle" aria-label="Otwórz menu" aria-expanded="false" aria-controls="nav-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="page-head">
+    <div class="container">
+      <span class="kicker">Portfolio rozwoju · technologia</span>
+      <h1 class="dc-akcent">Danaco <em>Nexus.</em></h1>
+      <p class="lead">Osobisty asystent AI po polsku, który kończy pracę gotowym plikiem. Mówisz albo piszesz jednym zdaniem, co ma powstać — ze skanu powstaje arkusz, z nagrania notatka, ze starej odbitki zdjęcie do druku.</p>
+      <div class="hero__actions">
+        <a class="btn btn--primary" href="https://danaco-nexus.pl/wyprobuj" rel="noopener">Wypróbuj bez rejestracji <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn btn--outline" href="https://danaco-nexus.pl/" rel="noopener">Przejdź do danaco-nexus.pl</a>
+      </div>
+      <p class="demo-banner nx-proba" role="note">Wersja próbna do akceptacji właściciela — strona nie jest opublikowana w serwisie danaco-group.pl.</p>
+
+      <div class="page-head__aside reveal">
+        <div class="ttl">Metryka</div>
+        <div class="row"><span class="k">Wydawca</span><span class="v">Danaco Holding Group</span></div>
+        <div class="row"><span class="k">Twórca</span><span class="v">Dariusz Naharnowicz</span></div>
+        <div class="row"><span class="k">Plany</span><span class="v">od 89 zł / mies.</span></div>
+        <div class="row"><span class="k">Dane</span><span class="v">w Unii Europejskiej</span></div>
+        <div class="row"><span class="k">Adres</span><span class="v">danaco-nexus.pl</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--paper nx-pokaz" id="pokaz" aria-label="Nexus na komputerze i telefonie">
+    <div class="container">
+      <figure class="nx-duet reveal">
+        <picture>
+          <source type="image/avif" srcset="images/nexus-window-computer.avif">
+          <img class="nx-ekran" src="images/nexus-window-computer.webp" width="1600" height="1000" alt="Okno aplikacji Danaco Nexus na komputerze: rozmowa „Kartka na 80. urodziny babci” z listą wykonanych kroków i zdjęciem przed i po odnowieniu.">
+        </picture>
+        <img class="nx-telefon nx-duet__telefon" src="images/nexus-phone-welcome.webp" width="640" height="1387" alt="Nexus na telefonie: ekran powitalny z propozycjami — odśwież stare zdjęcie, przeczytaj bajkę na głos, ułóż plan na sobotę, odczytaj fakturę.">
+        <figcaption class="nx-podpis">Ta sama przestrzeń na komputerze i w telefonie — rozmowy, pliki i wyniki pod jednym logowaniem.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section section--paper" id="co-robi">
+    <div class="container">
+      <div class="section-head reveal">
+        <div class="secno"><b>Co robi Nexus</b></div>
+        <h2 class="dc-akcent" style="margin-top:var(--space-lg);">Opisujesz wynik. <em>Dostajesz plik.</em></h2>
+      </div>
+      <div class="prose reveal" style="max-width:64ch;">
+        <p>Rozmowa z czatem kończy się tekstem na ekranie. Praca w Nexusie kończy się plikiem, który wydrukujesz, wyślesz albo wrzucisz do księgowości: PDF, DOCX, XLSX, archiwum ZIP albo poprawione zdjęcie. Nexus sam dobiera narzędzia, wykonuje pracę i odkłada wynik do Twojej przestrzeni w chmurze.</p>
+      </div>
+
+      <article class="nx-zadanie reveal" id="skan">
+        <div class="nx-zadanie__tekst">
+          <span class="tag">Dokumenty i skany</span>
+          <h3>Skan → arkusz.</h3>
+          <p>Krzywe zdjęcie faktury zamienia się w czysty PDF. Nexus prostuje skan, rozpoznaje tekst po polsku i wypisuje kwotę z terminem płatności. Ze stosu skanów składa jedną tabelę w arkuszu.</p>
+          <ul class="nx-lista">
+            <li>OCR skanów z językiem polskim</li>
+            <li>kwoty, terminy i kontrahenci wypisani do XLSX</li>
+            <li>poprawiony skan zapisany obok oryginału</li>
+          </ul>
+        </div>
+        <div class="nx-zadanie__media">
+          <div class="nx-przedpo">
+            <figure><img src="images/scan-before.webp" width="640" height="904" loading="lazy" alt="Przed: krzywe, ciemne zdjęcie papierowej faktury zrobione telefonem."><figcaption>Przed</figcaption></figure>
+            <figure><img src="images/scan-after.webp" width="640" height="904" loading="lazy" alt="Po: wyprostowana, czysta faktura z czytelną tabelą pozycji."><figcaption>Po</figcaption></figure>
+          </div>
+        </div>
+      </article>
+      <div class="nx-para reveal">
+        <figure class="nx-figura nx-para__szeroka"><img class="nx-ekran" src="images/invoice-window-computer.webp" width="1600" height="1000" loading="lazy" alt="Okno Nexusa na komputerze: rozmowa „Faktura za sierpień” — odczytana kwota do zapłaty 3 038,10 zł, termin płatności i gotowy plik PDF."><figcaption class="nx-podpis">Faktura odczytana na komputerze: kwota, termin i przeszukiwalny PDF.</figcaption></figure>
+        <figure class="nx-figura nx-para__waska"><img class="nx-telefon" src="images/invoice-phone.webp" width="640" height="1387" loading="lazy" alt="Ten sam wynik na telefonie: zdjęcie faktury, kwota do zapłaty, termin i plik PDF w odpowiedzi Nexusa."><figcaption class="nx-podpis">To samo z telefonu.</figcaption></figure>
+      </div>
+
+      <article class="nx-zadanie nx-zadanie--odwr reveal" id="nagranie">
+        <div class="nx-zadanie__tekst">
+          <span class="tag">Nagrania i głos</span>
+          <h3>Nagranie → notatka.</h3>
+          <p>Godzina nagrania ze spotkania zamienia się w jedną stronę notatek: transkrypcja, streszczenie i lista zadań. Możesz też mówić zamiast pisać — Nexus słucha po polsku i czyta odpowiedź na głos, także bajkę na dobranoc.</p>
+          <ul class="nx-lista">
+            <li>transkrypcja i streszczenie spotkania</li>
+            <li>lista zadań z każdej rozmowy</li>
+            <li>rozmowa głosowa po polsku</li>
+          </ul>
+        </div>
+        <div class="nx-zadanie__media nx-zadanie__media--telefon">
+          <img class="nx-telefon" src="images/conversation-voice-phone.webp" width="640" height="1387" loading="lazy" alt="Rozmowa głosowa na telefonie: Nexus czyta na głos bajkę „O smoku, który bał się ciemności”, widoczne przyciski pauzy i zatrzymania.">
+        </div>
+      </article>
+
+      <article class="nx-zadanie reveal" id="tlumaczenie">
+        <div class="nx-zadanie__tekst">
+          <span class="tag">Tłumaczenie</span>
+          <h3>Instrukcja po niemiecku. <em class="nx-em">Czytasz po polsku.</em></h3>
+          <p>Tłumaczenie plików DOCX, PPTX i PDF z zachowaniem układu — tabele, podpisy i numeracja zostają na swoim miejscu. Dokument wrzucasz do rozmowy, a wracasz z przetłumaczonym plikiem w tym samym formacie.</p>
+        </div>
+        <div class="nx-zadanie__media">
+          <figure class="nx-figura"><img class="nx-ekran" src="images/drop-files.webp" width="1600" height="1000" loading="lazy" alt="Makieta okna Nexusa: pliki upuszczane do rozmowy, okno wyboru — do bieżącej rozmowy albo do bazy wiedzy."><figcaption class="nx-podpis">Pliki trafiają do rozmowy przeciągnięciem — do bieżącego zadania albo do bazy wiedzy.</figcaption></figure>
+        </div>
+      </article>
+
+      <article class="nx-zadanie nx-zadanie--odwr reveal" id="zdjecia">
+        <div class="nx-zadanie__tekst">
+          <span class="tag">Zdjęcia</span>
+          <h3>Stara odbitka. <em class="nx-em">Nowe kolory.</em></h3>
+          <p>Wyblakłe zdjęcie odzyskuje kolory, kontrast i ostrość, a powiększenie AI odtwarza szczegóły, więc wychodzi ostro nawet na dużym wydruku. Z odnowionego zdjęcia Nexus składa kartkę do druku — bez programu graficznego po Twojej stronie.</p>
+          <ul class="nx-lista">
+            <li>korekta kolorów, kontrastu i ostrości</li>
+            <li>powiększenie z odtworzeniem szczegółów</li>
+            <li>wycięcie tła i usunięcie obiektów z kadru</li>
+          </ul>
+        </div>
+        <div class="nx-zadanie__media">
+          <div class="nx-przedpo">
+            <figure><img src="images/photo-before.webp" width="800" height="800" loading="lazy" alt="Przed: wyblakła, żółtawa odbitka portretu starszej kobiety w ogrodzie."><figcaption>Przed</figcaption></figure>
+            <figure><img src="images/photo-after.webp" width="800" height="800" loading="lazy" alt="Po: to samo zdjęcie z przywróconymi kolorami kwiatów i ostrymi rysami twarzy."><figcaption>Po</figcaption></figure>
+          </div>
+        </div>
+      </article>
+
+      <div class="grid nx-galeria nx-galeria--3 reveal" role="group" aria-label="Więcej zadań">
+        <figure class="nx-karta">
+          <img class="nx-telefon" src="images/card-phone.webp" width="640" height="1387" loading="lazy" alt="Telefon: prośba o kartkę na 80. urodziny babci i gotowy plik PDF A5 ze zdjęciem przed i po.">
+          <figcaption><b>Kartka do druku</b> Odnowione zdjęcie trafia na kartkę A5 z życzeniami, gotową do wydruku.</figcaption>
+        </figure>
+        <figure class="nx-karta">
+          <img class="nx-telefon" src="images/every-step-phone.webp" width="640" height="1387" loading="lazy" alt="Telefon: zadanie „Wakacje 2026 — 312 zdjęć” z listą kroków — korekta zdjęć, zmniejszenie do wysyłki, archiwum ZIP, zapis w chmurze — i przyciskiem „Wstrzymaj”.">
+          <figcaption><b>Porządki hurtem</b> Setki zdjęć z wakacji poprawione, zmniejszone do wysyłki i spakowane jednym poleceniem.</figcaption>
+        </figure>
+        <figure class="nx-karta">
+          <img class="nx-telefon" src="images/phone-attachments.webp" width="560" height="1212" loading="lazy" alt="Makieta telefonu: arkusz dodawania do wiadomości — aparat, skanuj dokument, zdjęcia, pliki, chmura, dysk.">
+          <figcaption><b>Z aparatu prosto do zadania</b> Zdjęcie, skan dokumentu albo plik z chmury dołączasz jednym ruchem.</figcaption>
+        </figure>
+      </div>
+
+      <div class="grid grid-3 nx-krotkie" style="margin-top:var(--space-xl);">
+        <article class="area reveal">
+          <span class="tag">Strony WWW</span>
+          <h3>Strona dla klubu. Adres jeszcze tego dnia.</h3>
+          <p>Opisujesz, co ma być na stronie, i oglądasz ją na żywo. Publikujesz sam, a strona staje pod adresem Nexusa.</p>
+        </article>
+        <article class="area reveal">
+          <span class="tag">Poczta i kalendarz</span>
+          <h3>Skrzynka odpisana. Termin w kalendarzu.</h3>
+          <p>Nexus czyta pocztę, szuka w niej konkretnej sprawy i pisze odpowiedź. Wysyła dopiero wtedy, gdy ją przeczytasz i klikniesz „Wyślij”.</p>
+        </article>
+        <article class="area reveal">
+          <span class="tag">Grafika i druk</span>
+          <h3>Logo, ulotka i plakat.</h3>
+          <p>Opisujesz, co ma powstać. Odbierasz projekt w trzech postaciach: PNG do sieci, SVG do edycji, PDF do druku.</p>
+        </article>
+      </div>
+
+      <article class="nx-zadanie reveal" id="chmura" style="margin-top:var(--space-2xl);">
+        <div class="nx-zadanie__tekst">
+          <span class="tag">Chmura osobista i wiedza</span>
+          <h3>Pliki pod jednym dachem. <em class="nx-em">Pytasz własnymi słowami.</em></h3>
+          <p>Chmura osobista pod adresem Nexusa: pliki i wyniki w jednym miejscu, pod jednym logowaniem. Dokumenty, nagrania i notatki są przeszukiwane po znaczeniu — dostajesz fragment i źródło, zamiast wklejać tę samą umowę po raz trzeci. Synchronizacja z komputerem i telefonem — od planu Pro.</p>
+        </div>
+        <div class="nx-zadanie__media">
+          <figure class="nx-figura"><img class="nx-ekran" src="images/module-files.webp" width="1600" height="1000" loading="lazy" alt="Makieta modułu Pliki: lista dokumentów z typem, rozmiarem i datą, podgląd faktury po prawej."><figcaption class="nx-podpis">Moduł Pliki — makieta interfejsu.</figcaption></figure>
+        </div>
+      </article>
+      <figure class="nx-figura reveal" style="margin-top:var(--space-lg);"><img class="nx-ekran" src="images/module-knowledge.webp" width="1600" height="1000" loading="lazy" alt="Makieta modułu Wiedza: pytanie o wypowiedzenie umowy najmu, odpowiedź z zaznaczonymi fragmentami dokumentów i podglądem źródła."><figcaption class="nx-podpis">Moduł Wiedza: odpowiedź z fragmentem i wskazaniem źródła — makieta interfejsu.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="section section--paper" id="jak-dziala">
+    <div class="container">
+      <div class="section-head reveal">
+        <div class="secno"><b>Jak to działa</b></div>
+        <h2 class="dc-akcent" style="margin-top:var(--space-lg);">Serwer, agent, model — <em>i Ty przy sterze.</em></h2>
+      </div>
+      <div class="flow nx-flow reveal">
+        <div class="flow__step"><span class="n">01</span><div class="t">Polecenie</div><div class="d">Piszesz albo mówisz, co ma powstać; dołączasz pliki.</div></div>
+        <div class="flow__step"><span class="n">02</span><div class="t">Serwer Nexusa</div><div class="d">Twoja przestrzeń, pliki i narzędzia — w UE.</div></div>
+        <div class="flow__step"><span class="n">03</span><div class="t">Agent</div><div class="d">Planuje kroki i uruchamia programy w piaskownicy.</div></div>
+        <div class="flow__step"><span class="n">04</span><div class="t">Model językowy</div><div class="d">Rozumowanie i plan; dostaje tylko to, czego wymaga zadanie.</div></div>
+        <div class="flow__step"><span class="n">05</span><div class="t">Gotowy plik</div><div class="d">PDF, DOCX, XLSX albo zdjęcie w Twojej chmurze.</div></div>
+      </div>
+      <div class="split" style="margin-top:var(--space-xl);">
+        <div class="prose reveal">
+          <p><strong>Serwer</strong> trzyma Twoją przestrzeń: pliki, historię rozmów, bazę wiedzy i wyniki pracy. Tam działają narzędzia — rozpoznawanie tekstu, poprawa zdjęć, transkrypcja, wyszukiwanie po znaczeniu.</p>
+          <p><strong>Agent</strong> rozkłada polecenie na kroki i uruchamia programy serwera w odizolowanej piaskownicy. Sięga wyłącznie po narzędzia Nexusa; do cudzych kont nie ma wstępu.</p>
+          <p><strong>Model językowy</strong> odpowiada za rozumowanie i plan. Dostaje treść polecenia i te fragmenty plików, których wymaga bieżące zadanie — nie całą przestrzeń.</p>
+          <p>Karta pracy pokazuje nazwę narzędzia i czas każdego kroku. Zadanie zatrzymasz w każdej chwili — na komputerze klawiszem Esc.</p>
+        </div>
+        <figure class="nx-figura reveal"><img class="nx-ekran" src="images/conversation-in-progress.webp" width="1600" height="1000" loading="lazy" alt="Makieta rozmowy w toku: Nexus odczytał fakturę do tabeli, a karta pracy pokazuje kolejne kroki — poprawę skanów, OCR i zapis w chmurze — z przyciskami Wstrzymaj i Zatrzymaj."><figcaption class="nx-podpis">Karta pracy: każdy krok widoczny, zadanie do wstrzymania — makieta interfejsu.</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--ink" id="bezpieczenstwo">
+    <div class="container">
+      <div class="section-head reveal">
+        <div class="secno nx-secno-jasne"><b>Bezpieczeństwo i dane</b></div>
+        <h2 class="dc-akcent nx-na-ciemnym" style="margin-top:var(--space-lg);">Twoja przestrzeń. <em>W Unii Europejskiej.</em></h2>
+      </div>
+      <div class="grid grid-2 nx-bezp">
+        <article class="nx-bezp__el reveal"><h3>Dane i serwer w UE</h3><p>Pliki, historia rozmów i wyniki pracy są przechowywane i przetwarzane na serwerze w Unii Europejskiej.</p></article>
+        <article class="nx-bezp__el reveal"><h3>Tylko Twoje</h3><p>Każde konto ma własną przestrzeń; konta nie zaglądają do siebie nawzajem. Pliki usuniesz w dowolnej chwili — pojedynczo albo razem z kontem.</p></article>
+        <article class="nx-bezp__el reveal"><h3>Zamknięty zestaw uprawnień</h3><p>Agent pracuje w odizolowanej piaskownicy. Do sieci wychodzi wtedy, gdy poprosisz o zbadanie tematu, a na komputerze polecenie, które coś zmienia, czeka na Twoją zgodę.</p></article>
+        <article class="nx-bezp__el reveal"><h3>Bezpieczne logowanie</h3><p>Hasło chronione algorytmem Argon2, sesja w bezpiecznym ciasteczku, połączenie wyłącznie przez HTTPS.</p></article>
+      </div>
+      <figure class="nx-figura reveal" style="margin-top:var(--space-xl);"><img class="nx-ekran" src="images/settings-autonomy.webp" width="1600" height="1000" loading="lazy" alt="Makieta ustawień: sekcja Autonomia — dla plików, chmury, automatyzacji i poczty wybierasz, czy Nexus ma pytać, czy działać sam; poniżej lista „Co Nexus o Tobie wie” z możliwością usunięcia."><figcaption class="nx-podpis nx-podpis--jasny">Ustawienia autonomii: decydujesz, kiedy Nexus pyta o zgodę — makieta interfejsu.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="section section--paper" id="wejscia">
+    <div class="container">
+      <div class="section-head reveal">
+        <div class="secno"><b>Wejścia</b></div>
+        <h2 class="dc-akcent" style="margin-top:var(--space-lg);">Jedna przestrzeń, <em>cztery drzwi.</em></h2>
+      </div>
+      <div class="grid grid-2 nx-wejscia">
+        <article class="area reveal">
+          <img class="nx-ekran" src="images/website-home-computer.webp" width="1440" height="900" loading="lazy" alt="Strona główna danaco-nexus.pl w przeglądarce z hasłem „Powiedz, co zrobić. Odbierz gotowe.”">
+          <span class="tag">Przeglądarka</span>
+          <h3>danaco-nexus.pl</h3>
+          <p>Pełny Nexus w przeglądarce, bez instalacji. Z przeglądarki zainstalujesz też okno z ikoną na pulpicie i ekranie głównym — bez sklepu z aplikacjami.</p>
+        </article>
+        <article class="area reveal">
+          <img class="nx-ekran" src="images/plan-window-computer.webp" width="1600" height="1000" loading="lazy" alt="Nexus we własnym oknie na komputerze: rozmowa „Sobota w Kazimierzu” z planem dnia godzina po godzinie i plikiem PDF.">
+          <span class="tag">Windows</span>
+          <h3>Nexus we własnym oknie</h3>
+          <p>Aplikacja z ikoną w zasobniku i wysuwanym panelem przy krawędzi ekranu. Na życzenie sięga do komputera: znajdzie plik na dysku albo zrobi zrzut okna — połączenie włączasz sam.</p>
+        </article>
+        <article class="area reveal">
+          <img class="nx-telefon nx-wejscia__telefon" src="images/phone-list-conversations.webp" width="560" height="1212" loading="lazy" alt="Makieta Nexusa na telefonie: lista rozmów z wyszukiwarką i przyciskiem „Nowa rozmowa”.">
+          <span class="tag">Android</span>
+          <h3>Nexus w telefonie</h3>
+          <p>Ta sama aplikacja co w przeglądarce, z dodatkami telefonu: rozmowa głosowa w tle, Nexus jako asystent systemowy i powiadomienia.</p>
+        </article>
+        <article class="area reveal">
+          <div class="nx-rozszerzenie" aria-hidden="true">
+            <div class="nx-rozszerzenie__strona"><span></span><span></span><span></span><span></span></div>
+            <div class="nx-rozszerzenie__panel"><img src="images/nexus-logo-dark-background.svg" width="160" height="25" alt=""><span></span><span></span><span></span></div>
+          </div>
+          <span class="tag">Rozszerzenie przeglądarki</span>
+          <h3>Panel Nexusa na każdej stronie</h3>
+          <p>Rozszerzenie dla Chrome i Edge dodaje wysuwany panel: streszczenie strony, odpowiedź na wiadomość, poprawienie i tłumaczenie tekstu oraz wstawienie odpowiedzi w pole na stronie.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--paper" id="ekrany">
+    <div class="container">
+      <div class="section-head reveal">
+        <div class="secno"><b>Ekrany aplikacji</b></div>
+        <h2 class="dc-akcent" style="margin-top:var(--space-lg);">Jasno albo ciemno, <em>na każdym ekranie.</em></h2>
+      </div>
+      <div class="grid nx-galeria nx-galeria--2 reveal">
+        <figure class="nx-figura"><img class="nx-ekran" src="images/theme-light.webp" width="1600" height="1000" loading="lazy" alt="Makieta rozmowy w motywie jasnym: faktura odczytana do tabeli i podgląd skanu obok."><figcaption class="nx-podpis">Motyw jasny.</figcaption></figure>
+        <figure class="nx-figura"><img class="nx-ekran" src="images/palette-commands.webp" width="1600" height="1000" loading="lazy" alt="Makieta palety poleceń: pole wyszukiwania i lista akcji, rozmów i plików do wyboru z klawiatury."><figcaption class="nx-podpis">Paleta poleceń — wszystko z klawiatury.</figcaption></figure>
+        <figure class="nx-figura"><img class="nx-ekran" src="images/module-automations.webp" width="1600" height="1000" loading="lazy" alt="Makieta modułu Automatyzacje: przepływ „Skany z telefonu” — od zdjęcia do raportu — z listą ostatnich przebiegów."><figcaption class="nx-podpis">Automatyzacje — powtarzalna praca w tle.</figcaption></figure>
+        <figure class="nx-figura"><img class="nx-ekran" src="images/conversation-tablet.webp" width="1200" height="900" loading="lazy" alt="Makieta Nexusa na tablecie: rozmowa z tabelą pozycji faktury i kartą pracy agenta."><figcaption class="nx-podpis">Tablet.</figcaption></figure>
+      </div>
+      <div class="grid nx-galeria nx-galeria--telefony reveal">
+        <figure class="nx-karta"><img class="nx-telefon" src="images/phone-menu.webp" width="560" height="1212" loading="lazy" alt="Makieta menu bocznego na telefonie: rozmowy, pliki, wiedza, automatyzacje, chmura i projekty."><figcaption>Menu na telefonie</figcaption></figure>
+        <figure class="nx-karta"><img class="nx-telefon" src="images/website-home-phone.webp" width="560" height="1212" loading="lazy" alt="Strona danaco-nexus.pl na telefonie w motywie jasnym z przyciskiem „Zainstaluj aplikację”."><figcaption>danaco-nexus.pl na telefonie</figcaption></figure>
+        <figure class="nx-karta"><img class="nx-telefon" src="images/portal-pricing-phone.webp" width="560" height="1212" loading="lazy" alt="Cennik Danaco Nexus na telefonie: karta planu Osobisty, 89 zł miesięcznie."><figcaption>Cennik na telefonie</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--paper" id="portal">
+    <div class="container">
+      <div class="section-head reveal">
+        <div class="secno"><b>Portal produktu</b></div>
+        <h2 class="dc-akcent" style="margin-top:var(--space-lg);">Narzędzia, wiedza, <em>dokumentacja.</em></h2>
+      </div>
+      <div class="grid nx-galeria nx-galeria--3 reveal">
+        <a class="nx-portal" href="https://danaco-nexus.pl/portal/narzedzia" rel="noopener"><img class="nx-ekran" src="images/portal-tools.webp" width="1440" height="900" loading="lazy" alt="Katalog narzędzi Nexusa w portalu: wyszukiwarka i karty narzędzi, na przykład projektowanie grafiki."><span>Katalog narzędzi →</span></a>
+        <a class="nx-portal" href="https://danaco-nexus.pl/portal/wiedza" rel="noopener"><img class="nx-ekran" src="images/portal-knowledge.webp" width="1440" height="900" loading="lazy" alt="Centrum wiedzy w portalu: filtry tematów i karty poradników, na przykład „Jak formułować polecenia”."><span>Centrum wiedzy →</span></a>
+        <a class="nx-portal" href="https://danaco-nexus.pl/portal/dokumentacja" rel="noopener"><img class="nx-ekran" src="images/portal-documentation.webp" width="1440" height="900" loading="lazy" alt="Dokumentacja w portalu: spis treści i rozdział „Uruchom Nexusa i podłącz swoje konta”."><span>Dokumentacja →</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--paper" id="plany">
+    <div class="container">
+      <div class="section-head reveal">
+        <div class="secno"><b>Plany i ceny</b></div>
+        <h2 class="dc-akcent" style="margin-top:var(--space-lg);">Trzy plany, <em>miesięcznie.</em></h2>
+      </div>
+      <div class="grid grid-3 nx-plany">
+        <article class="nx-plan nx-plan--wyr reveal">
+          <span class="nx-plan__znacznik">7 dni próbnych</span>
+          <h3>Osobisty</h3>
+          <p class="nx-plan__cena"><b>89 zł</b> / mies.</p>
+          <p>Dla jednej osoby — do pracy i do domu.</p>
+          <ul class="nx-lista">
+            <li>rozmowa z Nexusem, także głosowa</li>
+            <li>dokumenty, zdjęcia i nagrania — wynikiem jest plik</li>
+            <li>OCR skanów z językiem polskim</li>
+            <li>4 zadania naraz</li>
+          </ul>
+        </article>
+        <article class="nx-plan reveal">
+          <h3>Pro</h3>
+          <p class="nx-plan__cena"><b>249 zł</b> / mies.</p>
+          <p>Dla osób, które pracują w Nexusie codziennie.</p>
+          <ul class="nx-lista">
+            <li>wszystko z planu Osobistego</li>
+            <li>wersje plików — powrót do wczorajszej wersji dokumentu</li>
+            <li>synchronizacja z komputerem i telefonem</li>
+            <li>8 zadań naraz</li>
+          </ul>
+        </article>
+        <article class="nx-plan reveal">
+          <h3>Grupa</h3>
+          <p class="nx-plan__cena"><b>249 zł</b> / mies. <span>+ 49 zł za użytkownika</span></p>
+          <p>Dla rodziny albo małego zespołu; co najmniej 2 użytkowników.</p>
+          <ul class="nx-lista">
+            <li>wszystko z planu Pro</li>
+            <li>własne konto dla każdej osoby w grupie</li>
+            <li>8 zadań naraz, więc kilka osób pracuje jednocześnie</li>
+          </ul>
+        </article>
+      </div>
+      <p class="nx-uwaga reveal">Aktualne ceny i pełny zakres planów: <a href="https://danaco-nexus.pl/portal/cennik" rel="noopener">danaco-nexus.pl/portal/cennik</a>.</p>
+    </div>
+  </section>
+
+  <section class="section section--paper" id="pytania">
+    <div class="container">
+      <div class="section-head reveal">
+        <div class="secno"><b>Pytania</b></div>
+        <h2 class="dc-akcent" style="margin-top:var(--space-lg);">Najczęstsze <em>pytania.</em></h2>
+      </div>
+      <div class="nx-faq reveal">
+        <details><summary>Czym Nexus różni się od zwykłego czatu?</summary><p>Czat kończy się tekstem na ekranie. Nexus kończy pracę plikiem — PDF, DOCX, XLSX, archiwum ZIP albo poprawionym zdjęciem — i odkłada go do Twojej przestrzeni w chmurze.</p></details>
+        <details><summary>Gdzie są przechowywane moje dane?</summary><p>W Unii Europejskiej. Każde konto ma własną przestrzeń, do której nie zaglądają inne konta. Pliki usuniesz w dowolnej chwili, pojedynczo albo razem z kontem.</p></details>
+        <details><summary>Czy mogę wypróbować Nexusa bez zakładania konta?</summary><p>Tak — wejście bez rejestracji: <a href="https://danaco-nexus.pl/wyprobuj" rel="noopener">danaco-nexus.pl/wyprobuj</a>. Plan Osobisty ma też 7 dni próbnych.</p></details>
+        <details><summary>Ile kosztuje Nexus?</summary><p>Osobisty 89 zł miesięcznie, Pro 249 zł miesięcznie, Grupa 249 zł miesięcznie i 49 zł za każdego użytkownika (co najmniej dwóch). Aktualny cennik: <a href="https://danaco-nexus.pl/portal/cennik" rel="noopener">danaco-nexus.pl/portal/cennik</a>.</p></details>
+        <details><summary>Na jakich urządzeniach działa?</summary><p>W przeglądarce pod adresem danaco-nexus.pl, we własnym oknie na Windows, w aplikacji na Androida oraz jako rozszerzenie przeglądarki Chrome i Edge.</p></details>
+        <details><summary>Czy Nexus wyśle wiadomość bez mojej wiedzy?</summary><p>Nie. Odpowiedź na pocztę Nexus przygotowuje, ale wysyła ją dopiero wtedy, gdy ją przeczytasz i klikniesz „Wyślij”.</p></details>
+        <details><summary>Czy mogę przerwać zadanie w trakcie?</summary><p>Tak. Karta pracy pokazuje każdy krok, a zadanie zatrzymasz w dowolnej chwili — na komputerze klawiszem Esc.</p></details>
+        <details><summary>Kto wydaje Danaco Nexus?</summary><p>Danaco Holding Group Sp. z o.o. z siedzibą w Cieszynie. Twórcą produktu jest Dariusz Naharnowicz.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--ink nx-cta" id="zacznij">
+    <div class="container nx-cta__siatka">
+      <div class="reveal">
+        <img class="nx-cta__logo" src="images/nexus-logo-dark-background.svg" width="265" height="42" alt="Danaco Nexus">
+        <h2 class="dc-akcent nx-na-ciemnym">Powiedz, co zrobić. <em>Odbierz gotowe.</em></h2>
+        <p>Pierwsze zadanie zlecisz bez rejestracji. Konto, plany i aplikacje czekają pod adresem danaco-nexus.pl.</p>
+        <div class="hero__actions">
+          <a class="btn btn--gold" href="https://danaco-nexus.pl/wyprobuj" rel="noopener">Wypróbuj bez rejestracji</a>
+          <a class="btn btn--on-dark" href="https://danaco-nexus.pl/" rel="noopener">Przejdź do danaco-nexus.pl</a>
+        </div>
+      </div>
+      <figure class="nx-figura reveal"><img class="nx-ekran" src="images/film-one-day.webp" width="1280" height="720" loading="lazy" alt="Kadr z filmu „Jeden dzień z Nexusem”: odnowione zdjęcie z podpisem „Sto lat, Babciu” na tle łuku w barwach marki."><figcaption class="nx-podpis nx-podpis--jasny">Kadr z filmu „Jeden dzień z Nexusem”.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="section section--paper" id="wydawca">
+    <div class="container">
+      <div class="split">
+        <div class="reveal">
+          <div class="secno"><b>Wydawca</b></div>
+          <h2 class="dc-akcent" style="margin-top:var(--space-lg);">Produkt grupy <em>Danaco.</em></h2>
+          <img class="nx-logo" src="images/nexus-logo.svg" width="318" height="50" alt="Danaco Nexus">
+          <p class="prose" style="max-width:48ch;">Danaco Nexus jest produktem grupy Danaco, rozwijanym w obszarze technologii obok platformy Danaco Console.</p>
+        </div>
+        <div class="page-head__aside nx-wydawca reveal">
+          <div class="ttl">Dane wydawcy</div>
+          <div class="row"><span class="k">Wydawca</span><span class="v">Danaco Holding Group Sp. z o.o.</span></div>
+          <div class="row"><span class="k">Adres</span><span class="v">ul. Gen. J. Hallera 81, 43-400 Cieszyn</span></div>
+          <div class="row"><span class="k">NIP</span><span class="v">5482734802</span></div>
+          <div class="row"><span class="k">Twórca</span><span class="v">Dariusz Naharnowicz</span></div>
+          <div class="row"><span class="k">Produkt</span><span class="v"><a href="https://danaco-nexus.pl/" rel="noopener">danaco-nexus.pl</a></span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <img class="foot-logo" src="assets/img/logo/logo_h_white.png" alt="Danaco Group">
+        <p style="max-width:36ch;">Polsko-estońska grupa kapitałowa. Budujemy trwałą wartość, łącząc spółki, kapitał i kompetencje w spójny organizm.</p>
+        <div class="footer-reg">
+          <ul>
+            <li>Danaco Holding Group sp. z o.o.</li>
+            <li>ul. J. Hallera 81, 43-400 Cieszyn, Poland</li>
+            <li>wpisana do rejestru spółek handlowych Krajowego Rejestru Sądowego Sądu Rejonowego w Bielsku-Białej, VII Wydział Gospodarczy</li>
+            <li>KRS 0000882447, NIP 548 273 48 02,</li>
+            <li>REGON 388115432</li>
+            <li>Kapitał zakładowy 555 000,00 zł</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-links">
+      <div><h5>O grupie</h5><ul>
+        <li><a href="o-nas.html">O grupie</a></li>
+        <li><a href="o-nas.html#kim-jestesmy">Kim jesteśmy</a></li>
+        <li><a href="o-nas.html#misja">Misja i wartości</a></li>
+        <li><a href="historia.html">Historia i obecność</a></li>
+        <li><a href="o-nas.html#etyka">Etyka biznesu</a></li>
+        <li><a href="zrownowazony-rozwoj.html">Zrównoważony rozwój</a></li>
+      </ul></div>
+      <div><h5>Działalność</h5><ul>
+        <li><a href="obszary.html">Obszary działalności</a></li>
+        <li><a href="obszary.html#hotelarstwo">Imperis Hotels</a></li>
+        <li><a href="obszary.html#technologia">Danaco Core</a></li>
+        <li><a href="danaco-nexus.html">Danaco Nexus</a></li>
+        <li><a href="obszary.html#nieruchomosci">Real Estates</a></li>
+        <li><a href="inwestycje.html">Inwestycje</a></li>
+        <li><a href="aktualnosci.html">Aktualności</a></li>
+      </ul></div>
+      <div><h5>Struktura</h5><ul>
+        <li><a href="struktura.html">Struktura grupy</a></li>
+        <li><a href="struktura.html#przywodztwo">Przywództwo i zarządzanie</a></li>
+        <li><a href="struktura.html#powiazania">Powiązania i zależności</a></li>
+        <li><a href="struktura.html#lad">Ład korporacyjny</a></li>
+        <li><a href="struktura.html#dyscyplina">Dyscyplina korporacyjna</a></li>
+      </ul></div>
+      <div><h5>Informacje</h5><ul>
+        <li><a href="kariera.html">Rekrutacja</a></li>
+        <li><a href="kariera.html#rozwoj">Kariera i rozwój</a></li>
+        <li><a href="dokumenty/terms.html">Polityka prawna</a></li>
+        <li><a href="dokumenty/polityka-prywatnosci.html">Polityka prywatności</a></li>
+        <li><a href="dokumenty/polityka-cookies.html">Cookies</a></li>
+        <li><a href="aktualnosci.html#subskrypcja">Subskrybuj</a></li>
+        <li><a href="contact.html">Kontakt</a></li>
+      </ul></div>
+      </div><!-- /.footer-links -->
+    </div>
+    <div class="footer-legal">
+      <span>© <span data-year>2026</span> Danaco Holding Group sp. z o.o. · Znak słowno-graficzny zastrzeżony ®</span>
+      <span>www.danaco-group.pl</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/main.js?v=20260602f" defer></script>
+</body>
+</html>
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->
