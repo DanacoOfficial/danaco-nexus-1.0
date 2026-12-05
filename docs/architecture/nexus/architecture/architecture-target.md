@@ -76,7 +76,7 @@
 1. **Model wdrożenia**: tylko serwer Danaco, klient jest cienką instalacją. Nie ma
    wariantu samodzielnego hostowania u odbiorcy.
 2. **Agent działa przez Claude Code CLI na subskrypcji**, nie przez API Anthropic
-   (`backend/nexus/agent/runner.py`, `runner.py`). To oznacza, że
+   (`services/nexus-api/nexus/agent/runner.py`, `runner.py`). To oznacza, że
    wykonanie zadania jest **procesem systemowym**, a nie wywołaniem HTTP — każdy projekt
    skalowania musi to uwzględnić.
 3. **Sesja CLI trzyma kontekst rozmowy w pliku** w profilu
@@ -115,7 +115,7 @@ Reguły granic:
 
 | Reguła | Uzasadnienie |
 |---|---|
-| Warstwa aplikacji nie wykonuje pracy długiej ani obliczeń modeli | jedna pętla zdarzeń obsługuje strumienie; obliczenia je zatrzymują (dziś: `backend/nexus/api/app.py`) |
+| Warstwa aplikacji nie wykonuje pracy długiej ani obliczeń modeli | jedna pętla zdarzeń obsługuje strumienie; obliczenia je zatrzymują (dziś: `services/nexus-api/nexus/api/app.py`) |
 | Warstwa aplikacji nie trzyma stanu, który przeżywa żądanie | inaczej repliki się rozjeżdżają (dziś: `auth.py`, `creative/tasks.py`, `modules/desktop.py`) |
 | Warstwa wykonania nie jest wywoływana z warstwy aplikacji synchronicznie | jedynym kontraktem jest kolejka i zdarzenia |
 | Warstwa danych jest jedynym miejscem trwałego stanu | plik na dysku repliki nie jest stanem trwałym |
@@ -185,7 +185,7 @@ drugi, bez zmiany zachowania systemu.
 |---|---|---|
 | `LoginThrottle` (`auth.py`) | Valkey | licznik z oknem przesuwnym na klucz `nexus:limit:login:<ip>` |
 | dawny rejestr zadań w pamięci procesu API (`creative/tasks.py`, usunięty) | PostgreSQL + proces `media` | nowa tabela zadań modułowych, ten sam kontrakt REST dla interfejsu |
-| `_connections` (`modules/desktop.py`, usunięty) | Valkey | w kodzie: dzierżawa `nexus:pc:socket:<urządzenie>` z identyfikatorem połączenia i kanał ogłoszeń `nexus:pc:<urządzenie>:takeover` (`backend/nexus/desktop.py`) |
+| `_connections` (`modules/desktop.py`, usunięty) | Valkey | w kodzie: dzierżawa `nexus:pc:socket:<urządzenie>` z identyfikatorem połączenia i kanał ogłoszeń `nexus:pc:<urządzenie>:takeover` (`services/nexus-api/nexus/desktop.py`) |
 | `_digests` (`modules/download.py`) | Valkey albo plik obok instalatora | suma liczona przy publikacji, nie przy żądaniu |
 | `push_public_key`, `push_sender` (`modules/push.py`) | proces `notifier` | API tylko wystawia klucz publiczny i przyjmuje subskrypcje |
 
@@ -195,7 +195,7 @@ drugi, bez zmiany zachowania systemu.
 
 - **mowa** — osobna usługa lokalna z własnym limitem współbieżności; API przekazuje
   nagranie i odbiera tekst. Modele pozostają na serwerze (treść nie wychodzi na zewnątrz),
-  zgodnie z dzisiejszą zasadą (`backend/nexus/knowledge.py`);
+  zgodnie z dzisiejszą zasadą (`services/nexus-api/nexus/knowledge.py`);
 - **osadzenia** — proces `indexer` obsługujący indeksowanie i wyszukiwanie; API i narzędzia
   rozmawiają z nim przez kolejkę albo lokalny punkt końcowy, zamiast ładować model
   w każdym procesie (dziś model jest w słowniku klasy — `knowledge.py`).
@@ -422,7 +422,7 @@ To dobry wybór i nie wymaga zmiany. Zmieniają się trzy rzeczy.
    (`nexus:pc:lease:<device>` z identyfikatorem repliki i terminem) zastępuje słownik
    w pamięci (`modules/desktop.py`). Nowe połączenie unieważnia dzierżawę, a replika
    trzymająca stare gniazdo zamyka je po otrzymaniu sygnału. Kanały żądań i odpowiedzi
-   już są rozproszone (`backend/nexus/desktop.py`), więc zmiana dotyczy wyłącznie
+   już są rozproszone (`services/nexus-api/nexus/desktop.py`), więc zmiana dotyczy wyłącznie
    rejestru.
 3. **Wsteczne ciśnienie.** Strumień pobiera do 500 zdarzeń naraz (`runs.py`). Docelowo
    dochodzi ograniczenie liczby równoległych strumieni na sesję oraz zwięzła forma
@@ -531,7 +531,7 @@ rozmowy zapisują się do wiedzy i pamięci konta jak rozmowy aplikacji Nexus (d
 bez incognito dla poczty). Nexus nie wymusza incognito dla żadnego źródła: `incognito` ustawia tylko klient w
 `POST /api/conversations` (domyślnie `false`), a `zrodlo` służy wyłącznie do oznaczenia rozmowy. Osobnej pamięci modelu per klient nie ma (automatyczna pamięć CLI
 jest wyłączona celowo); ewentualna trwała pamięć asystenta byłaby dodana per `owner_id`, nie per klient. Testy:
-`backend/tests/test_common_space_assistant.py`. Umowę `/v1/assistant/*` (Nexus Mail, Nexus One) opisuje
+`services/nexus-api/tests/test_common_space_assistant.py`. Umowę `/v1/assistant/*` (Nexus Mail, Nexus One) opisuje
 [`nexus-one.md`](../integrations/nexus-one.md).
 
 ---
@@ -544,7 +544,7 @@ dochodzą trzy warstwy; stan każdej opisuje ostatnia kolumna.
 | Warstwa | Środek | Ograniczenie, które usuwa | Stan w kodzie |
 |---|---|---|---|
 | Zasoby | każdy program zewnętrzny z `ToolContext.run_command` idzie przez `prlimit`: czas procesora (wielokrotność limitu czasu wywołania), największy zapisywany plik, liczba otwartych plików, opcjonalnie pamięć wirtualna; liczbę zadań ogranicza `TasksMax` jednostki | jedno wywołanie ImageMagick albo Real-ESRGAN mogło zająć cały procesor | limity na wywołanie włączone (`DANACO_NEXUS_1_TOOLS_*`); limit pamięci wirtualnej domyślnie wyłączony (modele ładowane przez `mmap` potrzebują dużej przestrzeni adresowej), pamięć całej jednostki ogranicza `MemoryMax` szablonu jednostki procesu roboczego |
-| System plików | program widzi w `bwrap` łańcuch narzędzi i `/usr` tylko do odczytu, katalog roboczy przebiegu do zapisu oraz istniejące pliki z argumentów tylko do odczytu | narzędzia dziedziczą uprawnienia procesu serwera MCP | w kodzie, domyślnie włączona (`DANACO_NEXUS_1_TOOLS_ISOLATION`); bez działającego `bwrap` narzędzie nie uruchamia programu i zgłasza czytelny błąd (nie wyłącza izolacji po cichu), a kontrola `izolacja narzędzi` w `nexus-cli doctor` pokazuje ten stan; potwierdzenie działania na stagingu przed production opisuje [Eksploatacja: izolacja narzędzi](../operations/isolation-tools.md) |
+| System plików | program widzi w `bwrap` łańcuch narzędzi i `/usr` tylko do odczytu, katalog roboczy przebiegu do zapisu oraz istniejące pliki z argumentów tylko do odczytu | narzędzia dziedziczą uprawnienia procesu serwera MCP | w kodzie, domyślnie włączona (`DANACO_NEXUS_1_TOOLS_ISOLATION`); bez działającego `bwrap` narzędzie nie uruchamia programu i zgłasza czytelny błąd (nie wyłącza izolacji po cichu), a kontrola `izolacja narzędzi` w `nexus-cli doctor` pokazuje ten stan; potwierdzenie działania na stagingu przed production opisuje [Eksploatacja: izolacja narzędzi](../../../runbooks/nexus/isolation-tools.md) |
 | Sieć | w tej piaskownicy domyślnie pusta przestrzeń sieciowa (`DANACO_NEXUS_1_TOOLS_NETWORK=1` wpuszcza do sieci hosta); narzędzia sieciowe z listą docelowych hostów — nie zrobione | ochrona jest w warstwie adresów (`research/web.py`), nie w warstwie procesu | tylko wspólny przełącznik dla wszystkich narzędzi |
 
 Izolacja plikowa dotyczy programów uruchamianych przez `run_command`; sam kod Pythona narzędzi (na przykład odczyt
@@ -601,7 +601,7 @@ Zestaw minimalny:
 | czas przebiegu, liczba tur, tokeny | `runs.usage` (`runner.py`) |
 | wywołania narzędzi: liczba, czas, błędy | `tool_calls` (`db.py`) |
 | otwarte strumienie SSE, rozłączenia | `api/runs.py` |
-| stan przekaźnika komputera | hasz `nexus:pc:online` (`backend/nexus/desktop.py`) |
+| stan przekaźnika komputera | hasz `nexus:pc:online` (`services/nexus-api/nexus/desktop.py`) |
 | wykorzystanie limitów konta Claude | `Setting("claude.limity")` (`runner.py`) |
 | dostępność usług pomocniczych | kontrole `doctor` (`doctor.py`) |
 
@@ -647,8 +647,8 @@ commit ──► kontrole jakości ──► budowa artefaktów ──► wydani
             testy rozszerzenia  paczka rozszerzenia
 ```
 
-Kontrole istnieją w repozytorium jako polecenia (`backend/pyproject.toml`,
-`frontend/package.json`, `extension/e2e/run.sh`) i są spięte w jeden bieg przez
+Kontrole istnieją w repozytorium jako polecenia (`services/nexus-api/pyproject.toml`,
+`apps/nexus-web/package.json`, `extension/e2e/run.sh`) i są spięte w jeden bieg przez
 `deploy/server-release/build.sh`, który bez kompletu zielonych nie tworzy wydania. Automatycznego
 wyzwalania tego biegu nie będzie (decyzja właściciela: testy najwyżej raz w całym procesie, bez
 automatycznego uruchamiania) — kontrolę wywołuje człowiek przy wydaniu. Bieg może działać na tym samym serwerze — nie wymaga usługi
@@ -661,7 +661,7 @@ zewnętrznej.
 | Migracja bazy | osobny krok przed wdrożeniem, zgodna wstecz |
 | API | wdrożenie kroczące replika po replice, z kontrolą gotowości |
 | Proces roboczy | `SIGTERM`, dokończenie bieżących przebiegów, start nowej wersji — mechanizm już jest (`worker.py`) |
-| Interfejs | zasoby z sumą w nazwie są niezmienne (`app.py`, `app.py`); powiadomienie o nowej wersji obsługuje klient (`frontend/src/pwa.ts`) |
+| Interfejs | zasoby z sumą w nazwie są niezmienne (`app.py`, `app.py`); powiadomienie o nowej wersji obsługuje klient (`apps/nexus-web/src/pwa.ts`) |
 | Klienci | wersja minimalna sprawdzana po stronie serwera — wzorzec istnieje dla rozszerzenia (`config.py`, `modules/extension.py`); do rozszerzenia na Desktop i Android |
 | Wycofanie | poprzednia wersja pozostaje na dysku; wycofanie to przełączenie dowiązania i restart |
 

@@ -24,7 +24,7 @@
 
 ## Cel
 
-Warianty (jasny, ciemny, jednobarwny) pięciu kierunków znaku rozważanych przy wyborze: „Pojedynczy łuk”, „Otwarta orbita”, „Okno”, „Pierścień” i „Satelita” (wybrany). Opis znaku: [Marka](../../../../../docs/architecture/nexus-one/design-system/brand.md).
+Warianty (jasny, ciemny, jednobarwny) pięciu kierunków znaku rozważanych przy wyborze: „Pojedynczy łuk”, „Otwarta orbita”, „Okno”, „Pierścień” i „Satelita” (wybrany). Opis znaku: [Marka](../../../../../design/brand/nexus-one/design-system/brand.md).
 
 ## Kto korzysta
 

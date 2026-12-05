@@ -24,7 +24,7 @@
 
 ## Cel
 
-Tokeny semantyczne czterech motywów. Wszystkie motywy definiują dokładnie ten sam zbiór tokenów (test równości zbiorów) i spełniają te same pary kontrastu ([Kolor](../../../../docs/architecture/nexus-one/design-system/color.md)).
+Tokeny semantyczne czterech motywów. Wszystkie motywy definiują dokładnie ten sam zbiór tokenów (test równości zbiorów) i spełniają te same pary kontrastu ([Kolor](../../../../design/brand/nexus-one/design-system/color.md)).
 
 ## Kto korzysta
 

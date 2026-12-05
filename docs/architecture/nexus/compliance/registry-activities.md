@@ -32,7 +32,7 @@
 | **Zakres** | Portal produktowy, aplikacja Nexus, rozmowa głosowa, poczta, kalendarz i chmura osobista, rozliczenie kredytów, powiadomienia, strony publikowane przez użytkowników |
 | **Poza zakresem** | Przetwarzanie prowadzone przez użytkownika na własnych materiałach — tam administratorem pozostaje użytkownik |
 | **Dokument nadrzędny** | [Zgodność prawna produktu](README.md) |
-| **Źródła normatywne** | `backend/nexus/models/**` · `backend/nexus/db.py` · `backend/nexus/home/**` · `backend/nexus/payments/credits.py` |
+| **Źródła normatywne** | `services/nexus-api/nexus/models/**` · `services/nexus-api/nexus/db.py` · `services/nexus-api/nexus/home/**` · `services/nexus-api/nexus/payments/credits.py` |
 | **Zasada nadrzędna** | Rejestr wymienia wyłącznie czynności prowadzone przez kod, który istnieje w repozytorium. Czynność planowana trafia do rejestru dopiero razem ze swoim kodem. |
 
 **Stan po przeniesieniu kont do Nexus Home (11.10.2026).** Czynności „prowadzenie konta”, „utrzymanie sesji”, „odzyskiwanie hasła”, „formularz kontaktu”, „sprzedaż planów” i „konto próbne” (konto klienta, sesje portalu,
@@ -70,7 +70,7 @@ klucze urządzeń, głos, poczta i chmura, kredyty i dalsze.
 | Podstawa prawna | art. 6 ust. 1 lit. b RODO |
 | Kategorie osób | klienci i osoby rejestrujące konto |
 | Kategorie danych | adres poczty, skrót hasła (Argon2), imię lub nazwa, nazwa firmy, kod planu, daty założenia, zmiany i ostatniego logowania |
-| Miejsce w kodzie | konto prowadzi Nexus Home; w Nexusie pamięć odpowiedzi Home o koncie — tabela `konta_home` (`backend/nexus/models/accounts_home.py`) |
+| Miejsce w kodzie | konto prowadzi Nexus Home; w Nexusie pamięć odpowiedzi Home o koncie — tabela `konta_home` (`services/nexus-api/nexus/models/accounts_home.py`) |
 | Odbiorcy | brak |
 | Przekazanie poza EOG | nie |
 | Termin usunięcia | natychmiast po usunięciu konta w Nexus Home: zdarzenie Home uruchamia `usuwanie_konta.usun_dane_konta` (rozmowy, pliki, baza wiedzy, strony, projekty, poczta, kalendarze, chmura, sesje aplikacji, wpisy audytu); dokumenty rozliczeniowe zostają w Nexus Home |
@@ -83,7 +83,7 @@ klucze urządzeń, głos, poczta i chmura, kredyty i dalsze.
 | Podstawa prawna | art. 6 ust. 1 lit. b oraz art. 6 ust. 1 lit. f RODO |
 | Kategorie osób | klienci portalu, użytkownik aplikacji |
 | Kategorie danych | skrót tokenu sesji, adres IP (do 64 znaków), nagłówek User-Agent (do 300 znaków), daty założenia, ostatniej aktywności i wygaśnięcia |
-| Miejsce w kodzie | tabela `sessions` — `backend/nexus/db.py`; sesje portalu prowadzi Nexus Home |
+| Miejsce w kodzie | tabela `sessions` — `services/nexus-api/nexus/db.py`; sesje portalu prowadzi Nexus Home |
 | Odbiorcy | brak |
 | Przekazanie poza EOG | nie |
 | Termin usunięcia | do wygaśnięcia sesji aplikacji (30 dni); wygasłe sesje kasuje `usuwanie_konta.sprzataj_przeterminowane`; sesje portalu i ich wygaszanie prowadzi Nexus Home |
@@ -109,7 +109,7 @@ klucze urządzeń, głos, poczta i chmura, kredyty i dalsze.
 | Podstawa prawna | art. 6 ust. 1 lit. f RODO — obsługa zapytania nadawcy |
 | Kategorie osób | osoby piszące przez formularz |
 | Kategorie danych | imię lub nazwa, adres poczty, temat, treść wiadomości, data, stan obsługi |
-| Miejsce w kodzie | tabela `portal_messages` — `backend/nexus/models/portal.py` |
+| Miejsce w kodzie | tabela `portal_messages` — `services/nexus-api/nexus/models/portal.py` |
 | Odbiorcy | brak |
 | Przekazanie poza EOG | nie |
 | Termin usunięcia | do załatwienia sprawy, następnie przez okres przedawnienia roszczeń |
@@ -123,7 +123,7 @@ klucze urządzeń, głos, poczta i chmura, kredyty i dalsze.
 | Kategorie osób | użytkownik oraz osoby, których dane znajdują się w przekazanych materiałach |
 | Kategorie danych | rozmowy i wiadomości, pliki wraz z treścią, metadane plików (nazwa, typ, rozmiar, SHA-256), wywołania narzędzi z danymi wejściowymi, przebiegi zadań i zużycie tokenów, fragmenty dokumentów i ich osadzenia w bazie wektorowej, materiały modułu badawczego |
 | Rozdzielenie kont | rozmowy, pliki, sesje, klucze urządzeń, subskrypcje push, działania oczekujące i kolekcje modułu badawczego mają kolumnę `owner_id` (`db.py:45-52`, `models/research.py:28`); zapytania ograniczają się do konta z sesji (`auth.wlasciciel`). Przestrzeń jednego konta wyznacza jego plan z Nexus Home: 0 MB w planie bezpłatnym, 100 MB, 1 GB albo 2 GB w planach płatnych (limity z Nexus Home: `payments/permissions.py:limity_uzytkownika`, sprawdzenie `api/files.py`). Wyjątki opisuje rozdz. 5 |
-| Miejsce w kodzie | tabele `conversations`, `messages`, `files`, `runs`, `run_events`, `tool_calls` — `backend/nexus/db.py`; `research_*` — `backend/nexus/models/research.py`; kolekcja `nexus_documents` w bazie wektorowej |
+| Miejsce w kodzie | tabele `conversations`, `messages`, `files`, `runs`, `run_events`, `tool_calls` — `services/nexus-api/nexus/db.py`; `research_*` — `services/nexus-api/nexus/models/research.py`; kolekcja `nexus_documents` w bazie wektorowej |
 | Odbiorcy | Anthropic — w zakresie treści bieżącego zadania |
 | Przekazanie poza EOG | tak, w zakresie „przekazanie treści do modelu” |
 | Termin usunięcia | do usunięcia przez użytkownika |
@@ -137,7 +137,7 @@ klucze urządzeń, głos, poczta i chmura, kredyty i dalsze.
 | Kategorie osób | użytkownik oraz osoby, których dane znajdują się w przekazanych materiałach |
 | Kategorie danych | treść wiadomości do agenta, fragmenty i podglądy czytanych plików, wyniki narzędzi, historia bieżącej rozmowy, stałe polecenie systemowe; przy pracy z siecią także zapytanie wyszukiwania, adres strony oraz — przy pracy w przeglądarce (`browser_*`) — tekst i wykaz elementów odwiedzanej strony, a gdy użytkownik o to poprosi, treść wpisywana w jej pola |
 | Czego nie obejmuje | pełna treść plików niepotrzebnych do zadania, baza wiedzy i indeks znaczeniowy, hasła i skróty haseł, tokeny sesji, klucze urządzeń, dane kont i rozliczeń |
-| Miejsce w kodzie | `backend/nexus/agent/runner.py`, `backend/nexus/agent/prompt.py`; praca w przeglądarce — `backend/nexus/tools/browser.py`, `backend/nexus/creative/browser.py`; model domyślny i zapasowy — `backend/nexus/config.py` |
+| Miejsce w kodzie | `services/nexus-api/nexus/agent/runner.py`, `services/nexus-api/nexus/agent/prompt.py`; praca w przeglądarce — `services/nexus-api/nexus/tools/browser.py`, `services/nexus-api/nexus/creative/browser.py`; model domyślny i zapasowy — `services/nexus-api/nexus/config.py` |
 | Odbiorcy | Anthropic |
 | Przekazanie poza EOG | tak — instrument zależy od umowy dla silnika, której rodzaj ocenia radca prawny ([DPA.md](dpa.md), sekcja „Silnik: rodzaj konta rozstrzyga o umowie”); pole wyboru w Home jej nie obejmuje |
 | Termin usunięcia | po stronie Anthropic według warunków konta, na które zalogowany jest Claude Code CLI |
@@ -150,7 +150,7 @@ klucze urządzeń, głos, poczta i chmura, kredyty i dalsze.
 | Podstawa prawna | art. 6 ust. 1 lit. b RODO oraz art. 6 ust. 1 lit. c RODO |
 | Kategorie osób | klienci kupujący plan płatny |
 | Kategorie danych | identyfikator użytkownika, kod planu, okres, stan subskrypcji, identyfikatory klienta i subskrypcji w Stripe, numer, kwota i stan faktury, adresy dokumentu, kod rabatowy, treść zdarzeń rozliczeniowych |
-| Miejsce w kodzie | plany, subskrypcje, faktury i zdarzenia Stripe prowadzi Nexus Home; w Nexusie tylko `backend/nexus/payments/credits.py` i `backend/nexus/home/settlement.py` |
+| Miejsce w kodzie | plany, subskrypcje, faktury i zdarzenia Stripe prowadzi Nexus Home; w Nexusie tylko `services/nexus-api/nexus/payments/credits.py` i `services/nexus-api/nexus/home/settlement.py` |
 | Odbiorcy | Stripe |
 | Przekazanie poza EOG | tak — instrument ze standardowej umowy powierzenia dostawcy, którą użytkownik przyjmuje przy zakładaniu konta w Nexus Home; wpisywany po wdrożeniu pola wyboru ([DPA.md](dpa.md)) |
 | Termin usunięcia | faktury i dane rozliczeniowe przez okres wymagany przepisami podatkowymi i o rachunkowości |
@@ -166,7 +166,7 @@ klient podaje bezpośrednio w kasie Stripe.
 | Podstawa prawna | art. 6 ust. 1 lit. a RODO — zgoda udzielona w przeglądarce |
 | Kategorie osób | użytkownicy, którzy włączyli powiadomienia |
 | Kategorie danych | adres punktu odbioru, klucze `p256dh` i `auth`, nazwa urządzenia, nagłówek User-Agent, data ostatniej wysyłki, liczba błędów |
-| Miejsce w kodzie | tabela `push_subscriptions` — `backend/nexus/models/push.py`; wysyłka — `backend/nexus/push_service.py` |
+| Miejsce w kodzie | tabela `push_subscriptions` — `services/nexus-api/nexus/models/push.py`; wysyłka — `services/nexus-api/nexus/push_service.py` |
 | Odbiorcy | dostawca usługi powiadomień przeglądarki |
 | Przekazanie poza EOG | tak, zależnie od przeglądarki |
 | Termin usunięcia | do wycofania zgody albo do trwałego błędu doręczenia |
@@ -179,7 +179,7 @@ klient podaje bezpośrednio w kasie Stripe.
 | Podstawa prawna | art. 6 ust. 1 lit. b RODO |
 | Kategorie osób | użytkownik aplikacji |
 | Kategorie danych | nazwa i rodzaj urządzenia, skrót klucza, data utworzenia i ostatniego użycia, znacznik odwołania |
-| Miejsce w kodzie | tabela `device_tokens` — `backend/nexus/db.py` |
+| Miejsce w kodzie | tabela `device_tokens` — `services/nexus-api/nexus/db.py` |
 | Odbiorcy | brak |
 | Przekazanie poza EOG | nie |
 | Termin usunięcia | do odwołania klucza |
@@ -196,7 +196,7 @@ w Nexusie są więc te same co dla zwykłego konta (prowadzenie konta, sesje, od
 | Podstawa prawna | art. 6 ust. 1 lit. f RODO — prezentacja produktu i ochrona zasobów |
 | Kategorie osób | odwiedzający, który wszedł pod `/wyprobuj` |
 | Kategorie danych | w Nexusie: sesja aplikacji, techniczny adres konta (z Home); dalej jak dla konta klienta — rozmowy, pliki, przebiegi. Adres IP i limit kont z jednego adresu obsługuje Nexus Home |
-| Miejsce w kodzie | konto próbne zakłada i wygasza Nexus Home; w Nexusie `backend/nexus/home/accounts.py` (pamięć odpowiedzi Home o koncie) i `backend/nexus/deletion_accounts.py` |
+| Miejsce w kodzie | konto próbne zakłada i wygasza Nexus Home; w Nexusie `services/nexus-api/nexus/home/accounts.py` (pamięć odpowiedzi Home o koncie) i `services/nexus-api/nexus/deletion_accounts.py` |
 | Odbiorcy | Anthropic — w zakresie „przekazanie treści do modelu” |
 | Przekazanie poza EOG | tak, w zakresie „przekazanie treści do modelu” |
 | Termin usunięcia | konto próbne wygasa po stronie Nexus Home; dane w Nexusie znikają natychmiast po zdarzeniu Home o usuniętym koncie |
@@ -209,7 +209,7 @@ w Nexusie są więc te same co dla zwykłego konta (prowadzenie konta, sesje, od
 | Podstawa prawna | art. 6 ust. 1 lit. b RODO — element usługi uruchamianej przez użytkownika |
 | Kategorie osób | użytkownik aplikacji oraz osoby, których dane padną w wypowiedzi |
 | Kategorie danych | nagranie wypowiedzi z mikrofonu (po przekodowaniu na 16 kHz mono PCM), kod języka, rozpoznany tekst, tekst odpowiedzi czytanej na głos |
-| Miejsce w kodzie | `backend/nexus/api/voice.py`, `backend/nexus/voice.py` (`transcribe`, `speak`), `backend/nexus/voice_google.py` |
+| Miejsce w kodzie | `services/nexus-api/nexus/api/voice.py`, `services/nexus-api/nexus/voice.py` (`transcribe`, `speak`), `services/nexus-api/nexus/voice_google.py` |
 | Odbiorcy | Google — Cloud Speech-to-Text (`https://speech.googleapis.com/v1/speech:recognize`) i Cloud Text-to-Speech (`https://texttospeech.googleapis.com/v1`) |
 | Warunek przekazania | obecność klucza API w pliku `voice_google_key_file` (`GoogleSpeech.available()`, `voice_google.py:61-62`). Klucz na tym serwerze istnieje — `dane/app/google-api-key`, 40 B, prawa 600; `.env.example` ustawia go domyślnie. Przy kluczu Google rozpoznaje mowę **jako pierwszy** (`voice.py:97-99`), a model lokalny Whisper jest zapasem; synteza idzie do Google dla głosów z przedrostkiem `google:` (`voice.py:179-181`) |
 | Przekazanie poza EOG | tak — instrument ze standardowej umowy powierzenia dostawcy, którą użytkownik przyjmuje przy zakładaniu konta w Nexus Home; wpisywany po wdrożeniu pola wyboru ([DPA.md](dpa.md)) |
@@ -223,7 +223,7 @@ w Nexusie są więc te same co dla zwykłego konta (prowadzenie konta, sesje, od
 | Podstawa prawna | art. 6 ust. 1 lit. b RODO; wobec danych osób trzecich w korespondencji i wydarzeniach administratorem pozostaje użytkownik |
 | Kategorie osób | użytkownik, jego korespondenci, uczestnicy wydarzeń oraz osoby, których dane są w plikach chmury |
 | Kategorie danych | dane konta poczty (adres, serwery, login, hasło) w pliku konfiguracji; nagłówki, treść i załączniki wiadomości; wydarzenia wraz z terminem, opisem, miejscem i uczestnikami; nazwy, ścieżki i treść plików chmury; działanie przygotowane do zatwierdzenia wraz z jego treścią; dla skrzynek `@nexus.mail.pl` założonych wcześniej przez Nexusa — adres, stan, zajętość i identyfikatory haseł aplikacji (tabele `poczta_skrzynki*`; nowych skrzynek Nexus nie zakłada, a poczta nie ma limitów) |
-| Miejsce w kodzie | `backend/nexus/mail.py` (imaplib, smtplib; `mail.config_path` — plik `mail/<konto>.json` osobny dla każdego konta użytkownika, konto administratora zostaje przy pliku sprzed podziału), `backend/nexus/calendar.py` (CalDAV), `backend/nexus/cloud_service.py` (WebDAV), tabela `biuro_oczekujace` — `backend/nexus/models/office.py` |
+| Miejsce w kodzie | `services/nexus-api/nexus/mail.py` (imaplib, smtplib; `mail.config_path` — plik `mail/<konto>.json` osobny dla każdego konta użytkownika, konto administratora zostaje przy pliku sprzed podziału), `services/nexus-api/nexus/calendar.py` (CalDAV), `services/nexus-api/nexus/cloud_service.py` (WebDAV), tabela `biuro_oczekujace` — `services/nexus-api/nexus/models/office.py` |
 | Odbiorcy | serwer poczty wskazany w konfiguracji konta (IMAP i SMTP). Chmura i kalendarz to Nextcloud pod `settings.chmura_url`, domyślnie `http://127.0.0.1:8940`, czyli ten sam serwer — bez odbiorcy zewnętrznego, dopóki adres nie zostanie zmieniony |
 | Przekazanie poza EOG | zależne od wybranego serwera poczty; chmura i kalendarz — nie, przy adresie domyślnym |
 | Termin usunięcia | wiadomości i wydarzenia — po stronie odpowiednio serwera poczty i chmury, do usunięcia przez użytkownika; działanie oczekujące — do zatwierdzenia albo odrzucenia, potem 30 dni historii (`usuwanie_konta.sprzataj_przeterminowane`) |
@@ -236,14 +236,14 @@ w Nexusie są więc te same co dla zwykłego konta (prowadzenie konta, sesje, od
 | Podstawa prawna | art. 6 ust. 1 lit. b RODO — rozliczenie usługi zamówionej przez klienta |
 | Kategorie osób | klienci korzystający z agenta |
 | Kategorie danych | identyfikator konta, saldo, suma przydzielonych i zużytych kredytów; w księdze — zmiana salda, saldo po operacji, powód, opis, identyfikator przebiegu i data |
-| Miejsce w kodzie | księgę kredytów prowadzi Nexus Home; w Nexusie tabela `obciazenia_home` (`backend/nexus/models/accounts_home.py`) z obciążeniami czekającymi na zaksięgowanie, `backend/nexus/payments/credits.py`, `backend/nexus/home/settlement.py`; punkt końcowy `GET /api/payments/credits` (dane z Home) |
+| Miejsce w kodzie | księgę kredytów prowadzi Nexus Home; w Nexusie tabela `obciazenia_home` (`services/nexus-api/nexus/models/accounts_home.py`) z obciążeniami czekającymi na zaksięgowanie, `services/nexus-api/nexus/payments/credits.py`, `services/nexus-api/nexus/home/settlement.py`; punkt końcowy `GET /api/payments/credits` (dane z Home) |
 | Odbiorcy | Stripe — wyłącznie w zakresie zapłaty za plan albo przedłużenie dostępu; sama księga kredytów nie wychodzi na zewnątrz |
 | Przekazanie poza EOG | nie |
 | Termin usunięcia | przez czas prowadzenia konta, a następnie przez okres rozliczenia subskrypcji i przedawnienia roszczeń — księga jest dowodem naliczenia |
 
-Przelicznik kredytów jest wewnętrzną ceną Danaco (`dokumentacja/payments/credits.md`). Warunki i limity
+Przelicznik kredytów jest wewnętrzną ceną Danaco (`docs/architecture/nexus/payments/credits.md`). Warunki i limity
 po stronie dostawcy modelu nie trafiają ani do interfejsu, ani do komunikatów błędu; pilnuje tego
-`backend/tests/test_credits.py`.
+`services/nexus-api/tests/test_credits.py`.
 
 ## 3. Role administratora i podmiotu przetwarzającego
 
@@ -260,24 +260,24 @@ po stronie dostawcy modelu nie trafiają ani do interfejsu, ani do komunikatów 
 
 | Środek | Gdzie |
 |---|---|
-| Nexus nie przechowuje haseł kont; logowanie przez OIDC w Nexus Home (skrót Argon2, minimum 12 znaków) | `backend/nexus/home/login.py`; hasła kont — dokumentacja Nexus Home |
+| Nexus nie przechowuje haseł kont; logowanie przez OIDC w Nexus Home (skrót Argon2, minimum 12 znaków) | `services/nexus-api/nexus/home/login.py`; hasła kont — dokumentacja Nexus Home |
 | Hasła do usług podłączanych przez użytkownika **nie są** skrótem — muszą dać się odczytać, bo serwer loguje się nimi w jego imieniu | skrzynka pocztowa: plik `mail/<konto>.json`, prawa 600, zapis atomowy — `mail.save_accounts`; chmura i kalendarz: `settings.chmura_token_file`. Polityka mówi o tym w rozdz. 10 |
-| W bazie skrót tokenu, nigdy sam token — sesje, odzyskiwanie hasła, klucze urządzeń, punkty odbioru powiadomień | `backend/nexus/db.py`, `models/push.py` |
-| Ciasteczka `HttpOnly`, `SameSite=Lax`, `Secure` | `backend/nexus/api/auth.py` (`set_cookie` dla sesji i początku logowania w Home) |
+| W bazie skrót tokenu, nigdy sam token — sesje, odzyskiwanie hasła, klucze urządzeń, punkty odbioru powiadomień | `services/nexus-api/nexus/db.py`, `models/push.py` |
+| Ciasteczka `HttpOnly`, `SameSite=Lax`, `Secure` | `services/nexus-api/nexus/api/auth.py` (`set_cookie` dla sesji i początku logowania w Home) |
 | Nagłówek żądania aplikacji jako ochrona przed CSRF | `auth.require_session` |
 | Rozdzielenie kont: rozmowy, pliki, sesje, klucze urządzeń i kolekcje modułu badawczego mają `owner_id`, a skrzynka pocztowa własny plik konfiguracji | `db.py:45-52`, `models/research.py:28`, `auth.wlasciciel`, `mail.config_path`. Zakres rozdzielenia i jego luki — „praca agenta na materiałach” oraz sekcja „Braki rejestru” |
-| Przestrzeń jednego konta na pliki według planu z Nexus Home (0 MB / 100 MB / 1 GB / 2 GB), sprawdzana przed przyjęciem pliku | `payments/permissions.py` (`limity_uzytkownika`), `api/files.py`; test `backend/tests/test_isolation_accounts.py::test_limit_przestrzeni_konta` |
-| Kredyty jako zawór na zużycie: przebieg zawsze kosztuje, saldo nie schodzi poniżej zera, puste konto nie przyjmuje zlecenia | `payments/credits.py`, test `backend/tests/test_credits.py` |
-| Ograniczenie tempa prób w formularzu kontaktowym (licznik w Valkey); logowanie i odzyskiwanie hasła — Nexus Home | `backend/nexus/counter_attempts.py` |
-| Narzędzia agenta — rozpoznawanie tekstu, obróbka obrazu, konwersje, transkrypcja wgranych nagrań (Whisper) i osadzenia (fastembed) — liczą się na serwerze, bez usług zewnętrznych; wyjątkiem są narzędzia sieciowe oraz poczta, kalendarz i chmura | `backend/nexus/tools/**`, `backend/nexus/knowledge.py` |
-| Rozmowa głosowa **nie** działa wyłącznie lokalnie: przy kluczu Google Cloud nagranie i tekst idą do Google, a model lokalny jest zapasem — patrz „rozmowa głosowa” | `backend/nexus/voice.py`, `backend/nexus/voice_google.py` |
-| Działanie na komputerze użytkownika dopiero po potwierdzeniu | `backend/nexus/models/office.py`, `desktop/src/agent/powershell-policy.js` |
-| Środowisko procesu modelu budowane od zera — adres bazy, ścieżki do plików z kluczami i adresy usług wewnętrznych nie wchodzą do piaskownicy | `backend/nexus/agent/sandbox.py` (`--clearenv`, `ZMIENNE_DOZWOLONE`, `srodowisko`); test `test_srodowisko_serwera_nie_wchodzi_do_piaskownicy` |
-| Proces modelu w zamkniętej przestrzeni montowań: widzi katalog projektu użytkownika, profil sesji, katalog zadania i łańcuch narzędzi serwera do odczytu — nie widzi kodu produktu, pozostałych projektów na dysku, katalogu producenta ani kluczy | `backend/nexus/agent/sandbox.py` (`bwrap`), wpięcie w `agent/runner.py`; test `backend/tests/test_sandbox.py` |
-| Serwer narzędzi poza piaskownicą, dostępny dla modelu wyłącznie przez gniazdo — kodu produktu i poświadczeń bazy nie da się z wnętrza przeczytać | `backend/nexus/agent/most_mcp.py` |
-| Kod pisany przez model (na przykład scena animacji) uruchamiany przez `run_program` w piaskownicy bez wyjścia do sieci hosta (internet tylko przez proxy) | `backend/nexus/agent/sandbox.py` (`bwrap`, `--unshare-all`), `backend/nexus/agent/proxy_network.py` |
-| Adresy podawane narzędziom sieciowym i przeglądarce sprawdzane przed połączeniem: sieć wewnętrzna serwera i adresy prywatne odrzucane | `backend/nexus/research/web.py` (`check_url`); test `backend/tests/test_browser_agent.py` |
-| Idempotencja zdarzeń rozliczeniowych i weryfikacja podpisu webhooka | `backend/nexus/payments/**` |
+| Przestrzeń jednego konta na pliki według planu z Nexus Home (0 MB / 100 MB / 1 GB / 2 GB), sprawdzana przed przyjęciem pliku | `payments/permissions.py` (`limity_uzytkownika`), `api/files.py`; test `services/nexus-api/tests/test_isolation_accounts.py::test_limit_przestrzeni_konta` |
+| Kredyty jako zawór na zużycie: przebieg zawsze kosztuje, saldo nie schodzi poniżej zera, puste konto nie przyjmuje zlecenia | `payments/credits.py`, test `services/nexus-api/tests/test_credits.py` |
+| Ograniczenie tempa prób w formularzu kontaktowym (licznik w Valkey); logowanie i odzyskiwanie hasła — Nexus Home | `services/nexus-api/nexus/counter_attempts.py` |
+| Narzędzia agenta — rozpoznawanie tekstu, obróbka obrazu, konwersje, transkrypcja wgranych nagrań (Whisper) i osadzenia (fastembed) — liczą się na serwerze, bez usług zewnętrznych; wyjątkiem są narzędzia sieciowe oraz poczta, kalendarz i chmura | `services/nexus-api/nexus/tools/**`, `services/nexus-api/nexus/knowledge.py` |
+| Rozmowa głosowa **nie** działa wyłącznie lokalnie: przy kluczu Google Cloud nagranie i tekst idą do Google, a model lokalny jest zapasem — patrz „rozmowa głosowa” | `services/nexus-api/nexus/voice.py`, `services/nexus-api/nexus/voice_google.py` |
+| Działanie na komputerze użytkownika dopiero po potwierdzeniu | `services/nexus-api/nexus/models/office.py`, `desktop/src/agent/powershell-policy.js` |
+| Środowisko procesu modelu budowane od zera — adres bazy, ścieżki do plików z kluczami i adresy usług wewnętrznych nie wchodzą do piaskownicy | `services/nexus-api/nexus/agent/sandbox.py` (`--clearenv`, `ZMIENNE_DOZWOLONE`, `srodowisko`); test `test_srodowisko_serwera_nie_wchodzi_do_piaskownicy` |
+| Proces modelu w zamkniętej przestrzeni montowań: widzi katalog projektu użytkownika, profil sesji, katalog zadania i łańcuch narzędzi serwera do odczytu — nie widzi kodu produktu, pozostałych projektów na dysku, katalogu producenta ani kluczy | `services/nexus-api/nexus/agent/sandbox.py` (`bwrap`), wpięcie w `agent/runner.py`; test `services/nexus-api/tests/test_sandbox.py` |
+| Serwer narzędzi poza piaskownicą, dostępny dla modelu wyłącznie przez gniazdo — kodu produktu i poświadczeń bazy nie da się z wnętrza przeczytać | `services/nexus-api/nexus/agent/most_mcp.py` |
+| Kod pisany przez model (na przykład scena animacji) uruchamiany przez `run_program` w piaskownicy bez wyjścia do sieci hosta (internet tylko przez proxy) | `services/nexus-api/nexus/agent/sandbox.py` (`bwrap`, `--unshare-all`), `services/nexus-api/nexus/agent/proxy_network.py` |
+| Adresy podawane narzędziom sieciowym i przeglądarce sprawdzane przed połączeniem: sieć wewnętrzna serwera i adresy prywatne odrzucane | `services/nexus-api/nexus/research/web.py` (`check_url`); test `services/nexus-api/tests/test_browser_agent.py` |
+| Idempotencja zdarzeń rozliczeniowych i weryfikacja podpisu webhooka | `services/nexus-api/nexus/payments/**` |
 
 ### Wizerunek na zdjęciach i nagraniach użytkownika
 
@@ -288,7 +288,7 @@ po stronie dostawcy modelu nie trafiają ani do interfejsu, ani do komunikatów 
 | Podstawa z art. 9 RODO | **Rozstrzygnięte (12.10.2026):** przetwarzanie wizerunku jest dostępne klientom po **wyraźnej zgodzie użytkownika przy pierwszym użyciu** (art. 9 ust. 2 lit. a RODO). Okno zgody pojawia się przed pierwszym użyciem programów do twarzy; bez zgody `run_program` odmawia. Zgoda trafia do rejestru zgód (tabela `zgody`: konto, rodzaj `wizerunek`, wersja treści, czas udzielenia, czas wycofania, źródło) i do dziennika audytowego (`zgoda_wizerunek_udzielona`). Zmiana treści zgody (`WERSJA_TRESCI`) wymaga zgody od nowa. **Wycofanie** w Ustawieniach (sekcja „Wizerunek i programy do twarzy”) blokuje narzędzia i usuwa dane biometryczne konta: pliki wynikowe programów do twarzy, w tym wzorce twarzy (dysk albo S3, indeks plików; wpis `zgoda_wizerunek_wycofana`). Rejestr zgód znika z kontem (usunięcie konta). Zgoda dotyczy użytkownika; za osoby widoczne na zdjęciach odpowiada nadal użytkownik jako administrator (wiersz wyżej). Techniczną blokadę modeli o licencjach niekomercyjnych dla kont klientów właściciel wykreślił z planu napraw 28.09.2026 |
 | Kategorie osób | użytkownik oraz każda osoba widoczna na przekazanych przez niego zdjęciach i nagraniach |
 | Kategorie danych | twarz na obrazie i w nagraniu; w części programów liczbowe cechy twarzy potrzebne do wskazania, której twarzy dotyczy zadanie (dane biometryczne, art. 4 pkt 14 RODO); wynik jako plik |
-| Miejsce w kodzie | `backend/nexus/likeness.py` (rozpoznanie programów do twarzy, rejestr zgód, wycofanie), `backend/nexus/api/modules/likeness.py` (`/api/likeness`), kontrola w `backend/nexus/tools/programs.py`, `backend/nexus/programs_server.py` (dziedziny i wykazy programów agenta), programy `danaco-twarze`, `python-twarze`, `python-awatar-facefusion`, `python-awatar-fasterlp`, `python-awatar-latentsync`, `python-awatar-musetalk` w `$DANACO_NEXUS_1_PROGRAMS_DIR/bin` |
+| Miejsce w kodzie | `services/nexus-api/nexus/likeness.py` (rozpoznanie programów do twarzy, rejestr zgód, wycofanie), `services/nexus-api/nexus/api/modules/likeness.py` (`/api/likeness`), kontrola w `services/nexus-api/nexus/tools/programs.py`, `services/nexus-api/nexus/programs_server.py` (dziedziny i wykazy programów agenta), programy `danaco-twarze`, `python-twarze`, `python-awatar-facefusion`, `python-awatar-fasterlp`, `python-awatar-latentsync`, `python-awatar-musetalk` w `$DANACO_NEXUS_1_PROGRAMS_DIR/bin` |
 | Odbiorcy | brak — model liczy na tym serwerze, nic nie wychodzi na zewnątrz |
 | Przekazanie poza EOG | nie |
 | Termin usunięcia | wynik jest plikiem rozmowy i trwa tak jak ona |
@@ -302,7 +302,7 @@ po stronie dostawcy modelu nie trafiają ani do interfejsu, ani do komunikatów 
 | Podstawa prawna | art. 6 ust. 1 lit. b RODO — wykonanie umowy z użytkownikiem. Wobec **odwiedzających** stronę administratorem jest użytkownik, nie Danaco; Danaco jest podmiotem przetwarzającym (hosting) |
 | Kategorie osób | odwiedzający opublikowaną stronę |
 | Kategorie danych | adres IP i nagłówki żądania w dzienniku serwera; dane, które sam użytkownik umieści na stronie |
-| Miejsce w kodzie | `backend/nexus/api/modules/pages.py` (`_serve`, `published_file`), magazyn `nexus/creative/pages.py` |
+| Miejsce w kodzie | `services/nexus-api/nexus/api/modules/pages.py` (`_serve`, `published_file`), magazyn `nexus/creative/pages.py` |
 | Odbiorcy | **zależy od treści strony.** Gotowe szablony wczytują zasoby z cudzych serwerów — przegląd kolekcji z 20 września 2026: 48 z 81 zbudowanych szablonów sięga po sieć, najczęściej po kroje Google (`fonts.googleapis.com`, `fonts.gstatic.com`), dalej `cdn.jsdelivr.net` i `images.unsplash.com`. Każde takie odwołanie wysyła adres IP odwiedzającego do właściciela tego serwera |
 | Przekazanie poza EOG | tak, gdy na stronie zostaną odwołania do zasobów z sieci (Google, CDN-y) |
 | Ograniczenie ryzyka | `site_from_template` i `site_from_kit` wypisują w wyniku, z jakich serwerów strona korzysta. Kroje przenosi na serwer Danaco `site_fonts_local` (repozytorium 2050 rodzin, podzbiór z polskimi znakami), resztę — skrypty, arkusze, zdjęcia — ściąga `site_vendor_assets`. Sprawdzone na szablonie `accessible-astro-dashboard`: 38 odwołań do cudzych serwerów przed, 8 po (zostają same adresy kanoniczne autora, które niczego nie pobierają); żądań do Google po operacji: 0 |
@@ -355,10 +355,10 @@ Nexus trzyma wyłącznie przynależność konta (`sub`) do rodziny albo organiza
 | Podstawa prawna | wobec **użytkownika** — art. 6 ust. 1 lit. b RODO (wykonanie umowy). Wobec **dziecka i członka organizacji**: administratorem zasad jest rodzic albo administrator organizacji, Danaco jest podmiotem przetwarzającym (rola jak w sekcji „Role administratora i podmiotu przetwarzającego”); tej podstawy nie rozstrzyga ten rejestr |
 | Kategorie osób | rodzic, dziecko pod nadzorem, administrator i członek organizacji, osoba zaproszona kodem |
 | Kategorie danych | identyfikator konta Home, adres e-mail i nazwa (przy zaproszeniu), rola, zasady (listy adresów stron, ustawienia), skrót SHA-256 kodu zaproszenia, dziennik zmian ustawień (`nadzor_zdarzenia`) |
-| Miejsce w kodzie | `backend/nexus/models/families_organizations.py`, `backend/nexus/families_organizations/`, punkty wewnętrzne `backend/nexus/api/modules/families_organizations_internal.py`, odczyt przez przeglądarkę `GET /api/nexus-one/rules-profile` |
+| Miejsce w kodzie | `services/nexus-api/nexus/models/families_organizations.py`, `services/nexus-api/nexus/families_organizations/`, punkty wewnętrzne `services/nexus-api/nexus/api/modules/families_organizations_internal.py`, odczyt przez przeglądarkę `GET /api/nexus-one/rules-profile` |
 | Odbiorcy | Nexus Home (panel konta woła punkty wewnętrzne z sekretem współdzielonym), przeglądarka Nexus One (zasady profilu); model Claude nie dostaje tych danych |
 | Przekazanie poza EOG | nie |
-| Termin usunięcia | usunięcie konta w Home usuwa członkostwa i wpisy dziennika (`backend/nexus/deletion_accounts.py`); po odejściu ostatniego rodzica znika rodzina, a organizacja bez członków znika razem z zasadami; kody zaproszeń wygasają po 15 minutach (rodzina) i 7 dniach (organizacja) |
+| Termin usunięcia | usunięcie konta w Home usuwa członkostwa i wpisy dziennika (`services/nexus-api/nexus/deletion_accounts.py`); po odejściu ostatniego rodzica znika rodzina, a organizacja bez członków znika razem z zasadami; kody zaproszeń wygasają po 15 minutach (rodzina) i 7 dniach (organizacja) |
 | Uwaga | kontrola czasu u dziecka (okno godzin dostępu w filtrze nawigacji) jest przechowywana w ustawieniach dziecka (`godziny_dostepu`, rewizja `0010`) i podawana przeglądarce Nexus One jako `access_windows`; dziennik zmian ustawień nie jest dziennikiem audytowym Nexusa — wpisy `audit_log` znikają z usunięciem konta („dziennik audytowy”) |
 
 ### Dziennik audytowy działań zmieniających stan (`audit_log`)
@@ -371,12 +371,12 @@ Dopisane 11.10.2026 razem z rewizją Alembic `0005`.
 | Podstawa prawna | uzasadniony interes administratora w bezpieczeństwie systemu (art. 6 ust. 1 lit. f RODO) wobec użytkownika; ocena równowagi interesów — **do decyzji właściciela**; okres przechowywania wpisów konta kończy się z usunięciem konta |
 | Kategorie osób | użytkownik (konto), osoby korzystające z kluczy urządzeń |
 | Kategorie danych | identyfikator konta, rodzaj i identyfikator podmiotu (sesja, urządzenie, aplikacja, agent), działanie, przedmiot, wynik, adres klienta (IP), `run_id`, krótkie szczegóły; treść poleceń PowerShell nie jest zapisywana |
-| Miejsce w kodzie | `backend/nexus/audit.py`, `backend/nexus/models/audit.py`, wywołania w modułach API i narzędziach; ostrzeżenia trybu ostrzegawczego kluczy (`klucz_ostrzezenie`) |
+| Miejsce w kodzie | `services/nexus-api/nexus/audit.py`, `services/nexus-api/nexus/models/audit.py`, wywołania w modułach API i narzędziach; ostrzeżenia trybu ostrzegawczego kluczy (`klucz_ostrzezenie`) |
 | Odbiorcy | administrator serwera; dziennik nie wychodzi na zewnątrz |
 | Przekazanie poza EOG | nie |
 | Termin usunięcia | **natychmiast** (decyzja właściciela z 12.10.2026): zdarzenie Nexus Home „konto usunięte” usuwa wszystkie dane konta w Nexusie razem z jego wpisami `audit_log`. Wyzwalacz PostgreSQL nadal odrzuca każdy `UPDATE` i każde `DELETE`, z jednym wyjątkiem: `DELETE` wierszy konta ustawionego w transakcji usuwania (rewizja `0008`, `audyt.usun_wpisy_konta`). Poza usunięciem konta wpisy nie mają okresu przechowywania; osobnej retencji czasowej nie wprowadzono. Po usunięciu zostaje jeden wpis systemowy bez konta i danych osobowych (same liczby) |
 | Dane po braku opłaty | zdarzenie „dane ponad plan do usunięcia” nie usuwa wpisów audytu: konto zostaje; dopisuje wpis `dane_platne_usuniete` o usunięciu danych funkcji płatnych (rozmowy asystenta, zadania, baza wiedzy, pliki ponad przydział planu bezpłatnego) |
-| Opis rozstrzygnięcia | `dokumentacja/integrations/nexus-home-events-accounts.md`, `dokumentacja/architecture/architecture-target.md`, sekcja „Audyt” |
+| Opis rozstrzygnięcia | `docs/architecture/nexus/integrations/nexus-home-events-accounts.md`, `docs/architecture/nexus/architecture/architecture-target.md`, sekcja „Audyt” |
 
 ## 5. Braki rejestru
 

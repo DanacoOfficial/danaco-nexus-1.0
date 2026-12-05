@@ -46,9 +46,9 @@ konto w usłudze zewnętrznej. Poniższa tabela wskazuje każde takie miejsce.
 
 Każde nowe narzędzie agenta, tabela i punkt API, które dotykają danych, dostają konto
 w tym samym kroku, w którym powstają: `ctx.owner_id` w narzędziu, `owner_id` w modelu
-(z rewizją Alembic w `backend/nexus/migrations/versions`), `require_session(...).owner_id` w API. Test
+(z rewizją Alembic w `services/nexus-api/nexus/migrations/versions`), `require_session(...).owner_id` w API. Test
 izolacji zakłada dwa konta i sprawdza, że drugie nie widzi niczego z pierwszego —
-wzór w `backend/tests/test_isolation_accounts.py`, `test_cloud.py`, `test_research.py`.
+wzór w `services/nexus-api/tests/test_isolation_accounts.py`, `test_cloud.py`, `test_research.py`.
 
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->

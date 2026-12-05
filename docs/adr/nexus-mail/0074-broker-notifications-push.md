@@ -55,7 +55,7 @@ Wybrany wariant (`PushSubscription` z adresem brokera): mechanizm JMAP push serw
    Poświadczenia to ścieżki plików sekretów (`PUSH_FCM_SERVICE_ACCOUNT_PATH`, `PUSH_APNS_KEY_PATH` z `PUSH_APNS_KEY_ID`, `PUSH_APNS_TEAM_ID`, `PUSH_APNS_TOPIC`),
    czytane przy starcie; wartości nie trafiają do logów ani do repozytorium. Token odrzucony przez platformę (FCM `UNREGISTERED`, APNs 410 lub `BadDeviceToken`) usuwa urządzenie.
 6. **Brak poświadczeń.** Proces startuje, wysyłka do tej platformy jest wyłączona, a dziennik zawiera wpis `push-disabled platform=… reason=…` (przy starcie),
-   `push-registration-refused` (przy rejestracji) i `push-skipped` (raz na proces przy pominiętej dostawie). Zapisano to w `dokumentacja/blokady.md`.
+   `push-registration-refused` (przy rejestracji) i `push-skipped` (raz na proces przy pominiętej dostawie). Zapisano to w `docs/architecture/nexus/blokady.md`.
 7. **Wylogowanie z Home.** Urządzenia sesji, która się zakończyła (`sid` w logout tokenie), są usuwane razem z unieważnieniem tokenów poczty tej sesji;
    urządzenia konta wylogowanego wszędzie (logout token z samym `sub`, urządzenia zarejestrowane przed wylogowaniem) są usuwane z unieważnieniem tokenów całego konta (ADR-0040).
 8. **Trasy serwera Caddy.** `/v1/me/push-devices*` i `/v1/push/receive/*` kierują do płaszczyzny sterowania zarówno `Caddyfile` Compose (`infrastruktura/compose/caddy/Caddyfile`), jak i fragment `(danaco-nexus-mail)` serwera Caddy platformy (razem z `/v1/auth/backchannel-logout`); asystent natywnych klientów (`/v1/assistant/*`) ma trasę w obu.
@@ -68,7 +68,7 @@ w odpowiedziach; klient traktuje 404 weryfikacji jako „jeszcze nie ma”, a 40
 
 ## Konsekwencje
 
-- Serwer poczty musi móc połączyć się z publicznym adresem hosta poczty (JMAP push wymaga HTTPS); sprawdzenie na żywym Stalwarcie nie było możliwe, jest w `dokumentacja/blokady.md`.
+- Serwer poczty musi móc połączyć się z publicznym adresem hosta poczty (JMAP push wymaga HTTPS); sprawdzenie na żywym Stalwarcie nie było możliwe, jest w `docs/architecture/nexus/blokady.md`.
 - Poświadczenia FCM (projekt Firebase) i APNs (klucz `.p8`, identyfikator zespołu) dostarcza właściciel; do tego czasu rejestracja urządzenia zwraca 503.
 - Powiadomienie ujawnia platformie tylko fakt i porę zmiany oraz jej rodzaj, nie dane poczty.
 - Tabela `push_devices` rośnie o jeden wiersz na urządzenie; wiersze znikają przy wyrejestrowaniu, odrzuceniu tokenu i wylogowaniu.

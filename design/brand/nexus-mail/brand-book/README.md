@@ -31,9 +31,9 @@
 | **Odbiorcy** | projektant, deweloper aplikacji, osoba przygotowująca materiały z logo |
 | **Przeznaczenie** | Wymienia plansze księgi znaku i wskazuje rozdział tekstu księgi, który każda z nich rysuje. |
 | **Zakres** | osiem plansz PNG i plik PDF z kompletem plansz |
-| **Poza zakresem** | tekst i wartości księgi ([Księga znaku](../../../../docs/architecture/nexus-mail/design-system/brand-book.md)), makiety użycia ([Portfolio](../portfolio/README.md)) |
+| **Poza zakresem** | tekst i wartości księgi ([Księga znaku](../../../../design/brand/nexus-mail/design-system/brand-book.md)), makiety użycia ([Portfolio](../portfolio/README.md)) |
 | **Dokument nadrzędny** | [Marka: księga znaku i portfolio](../README.md) |
-| **Dokumenty powiązane** | [Księga znaku](../../../../docs/architecture/nexus-mail/design-system/brand-book.md) · [Portfolio](../portfolio/README.md) · [Pakiet brand](../../../../packages/nexus-mail-brand/README.md) |
+| **Dokumenty powiązane** | [Księga znaku](../../../../design/brand/nexus-mail/design-system/brand-book.md) · [Portfolio](../portfolio/README.md) · [Pakiet brand](../../../../packages/nexus-mail-brand/README.md) |
 | **Źródła normatywne** | `aplikacja/packages/brand/scripts/build-book.py` · `aplikacja/packages/brand/directions/dispatch-depth.json` |
 | **Zasada nadrzędna** | Wartości liczbowe na planszach pochodzą z tekstu księgi znaku; gdy się różnią, obowiązuje tekst. |
 
@@ -81,7 +81,7 @@ Zespół Nexus Mail (programiści, projektanci i agenci) oraz osoby przygotowuj�
 ## 4. Odtworzenie
 
 ```bash
-python3 aplikacja/packages/brand/scripts/build-book.py dokumentacja/marka/ksiega-znaku
+python3 aplikacja/packages/brand/scripts/build-book.py docs/architecture/nexus/marka/ksiega-znaku
 ```
 
 Polecenie wymaga `rsvg-convert` i `pdfunite` i tworzy katalog roboczy `.robocze/`, którego nie dodaje się do repozytorium.
@@ -99,8 +99,8 @@ więc ręcznie ich nie poprawia się. Plików roboczych i kopii tu się nie zost
 
 | Warunek | Sposób sprawdzenia |
 |---|---|
-| Wykaz zawiera osiem plansz PNG i plik PDF | `ls dokumentacja/marka/ksiega-znaku` |
-| Plik PDF ma osiem stron | `pdfinfo dokumentacja/marka/brand-book/brand-book.pdf` |
+| Wykaz zawiera osiem plansz PNG i plik PDF | `ls docs/architecture/nexus/marka/ksiega-znaku` |
+| Plik PDF ma osiem stron | `pdfinfo docs/architecture/nexus/marka/brand-book/brand-book.pdf` |
 | Wymiary na planszy 03 zgadzają się z tabelą w rozdziale „Konstrukcja i siatka” księgi | porównanie planszy z tekstem |
 
 ---

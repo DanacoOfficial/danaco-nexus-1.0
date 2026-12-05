@@ -37,7 +37,7 @@ cosign ani ochrony gałęzi jako kodu.
 ## Konsekwencje
 
 - Pominięcie testów integracyjnych lub dymu Compose jest świadomą decyzją operatora, widoczną w wywołaniu.
-- Skanowanie bezpieczeństwa (Semgrep, Trivy, osv-scanner) nie jest częścią kontroli; wymaga osobnego uruchomienia (`dokumentacja/security/README.md`).
+- Skanowanie bezpieczeństwa (Semgrep, Trivy, osv-scanner) nie jest częścią kontroli; wymaga osobnego uruchomienia (`docs/architecture/nexus/security/README.md`).
 - Zmiana na CI zdalne wymaga zdalnego repozytorium i osobnej decyzji.
 
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->

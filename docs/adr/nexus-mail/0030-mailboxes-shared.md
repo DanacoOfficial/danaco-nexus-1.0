@@ -69,7 +69,7 @@ w `admin-api`), bo operacje na skrzynce wyznaczają organizację z właściciela
 ## Konsekwencje
 
 - Folder utworzony w skrzynce współdzielonej po nadaniu nie ma praw członków z dostępem `read`; ponowne
-  nadanie (ten sam `PUT`) je uzupełnia. Trzeba to opisać administratorom (dokumentacja/operations.md).
+  nadanie (ten sam `PUT`) je uzupełnia. Trzeba to opisać administratorom (docs/architecture/nexus/operations.md).
 - `read-send` daje pełny dostęp do skrzynki (zakładanie i usuwanie folderów), szerszy niż prawa ACL z punktu
   „Prawa” (przyjęte); administrator organizacji nadaje go tylko osobom, które mogą zarządzać całą skrzynką;
   tożsamość nadawcy jest w koncie członka (`Identity/get` własnego konta), nie w koncie grupowym.

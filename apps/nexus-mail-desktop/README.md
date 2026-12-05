@@ -134,7 +134,7 @@ wydań (ADR-0038, decyzja właściciela 47: bez GitHub Actions); plik przepływu
 `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`; klucz publiczny jest w konfiguracji, a aktualizacje czytają
 `https://poczta.danaco-nexus.pl/desktop-releases/{{target}}-{{arch}}/{{current_version}}` (`src-tauri/tauri.conf.json:83-85`,
 trasa po stronie serwera: ADR-0079). Dopóki trasa nie jest wdrożona na produkcji (404), a klucz podpisu nie jest przygotowany
-(wpis w `dokumentacja/blokady.md`), `UpdateService`
+(wpis w `docs/architecture/nexus/blokady.md`), `UpdateService`
 wyłącza sprawdzanie po pierwszej odpowiedzi 404 albo błędzie klucza i ustawienia pokazują, że aktualizacje nie są włączone;
 nową wersję pobiera się ze strony produktu. Stare pakiety `deb` w `src-tauri/target/` zawierają poprzedni znak i
 przy następnej budowie należy je usunąć (polecenie `rm` przenosi je do kosza).

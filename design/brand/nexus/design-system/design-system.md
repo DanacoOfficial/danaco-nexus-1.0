@@ -37,7 +37,7 @@ Odsyłacze do plansz, podglądów, zrzutów i plików źródłowych prowadzą do
 | **Dokument nadrzędny** | brief etapu 1 (decyzje wiążące: koncepcja marki „Przestrzeń” (Personal AI OS, zespół C, wybrana w zerowym etapie prac projektowych), dark first, Iris jako jedyny akcent) |
 | **Dokumenty powiązane** | Tokeny projektowe · [Biblioteka komponentów](../ui-kit/component-library.md) · Wytyczne ikon · [Wytyczne ruchu](../motion/motion-guidelines.md) |
 | **Prototypy odniesienia** | plansza systemu · makiety w `ui-kit/podglad/` (sekcja „Pliki systemu i makiety”) |
-| **Źródła normatywne** | `design-tokens/*.json` · `design-tokens/dist/tokens.css` · `frontend/src/styles.css` (nazwy ról) · WCAG 2.2 |
+| **Źródła normatywne** | `packages/nexus-design-tokens/*.json` · `packages/nexus-design-tokens/dist/tokens.css` · `apps/nexus-web/src/styles.css` (nazwy ról) · WCAG 2.2 |
 | **Zasada nadrzędna** | Gdy reguła tego dokumentu i wygląd makiety się rozchodzą, rozstrzyga token i reguła; makietę poprawia się. |
 
 !Plansza systemu projektowego
@@ -86,7 +86,7 @@ praca agenta pokazana jawnie.
              └───────────────────────────┬──────────────────────────┘
                                          ▼
 ┌──────────────────┐   ┌──────────────────────────────┐   ┌─────────────────────────┐
-│ design-tokens/   │──▶│ design-system/design-system  │──▶│ ui-kit/component-library │──▶ ekrany
+│ packages/nexus-design-tokens/   │──▶│ design-system/design-system  │──▶│ ui-kit/component-library │──▶ ekrany
 │ wartości (JSON)  │   │ reguły, role, kontrast       │   │ komponenty, stany, API   │   (Produkt i UX)
 └──────────────────┘   └──────────────────────────────┘   └─────────────────────────┘
 ```
@@ -268,7 +268,7 @@ gaśnie w czasie `--duration-slow`.
 
 ### 4.3 Role semantyczne
 
-Nazwy ról są zgodne z `frontend/src/styles.css`; kolumna „Ciemny” to motyw domyślny.
+Nazwy ról są zgodne z `apps/nexus-web/src/styles.css`; kolumna „Ciemny” to motyw domyślny.
 
 | Rola | Zmienna | Ciemny (domyślny) | Jasny | Przeznaczenie |
 |---|---|---|---|---|
@@ -393,7 +393,7 @@ Wynik: **zero par niezgodnych**. Pary świadomie niedozwolone (nie wchodzą do i
 Polecenie kontrolne (skrypt zespołu w katalogu roboczym; wynik wklejony powyżej):
 
 ```bash
-python3 kontrast.py        # czyta design-tokens/colors.json, drukuje pary i listę niezgodnych
+python3 kontrast.py        # czyta packages/nexus-design-tokens/colors.json, drukuje pary i listę niezgodnych
 # niezgodne: []
 ```
 
@@ -746,17 +746,17 @@ bezosobowo w etykietach.
 
 | Plik | Zawartość |
 |---|---|
-| `design-tokens/colors.json` | skale, marka, role obu motywów |
-| `design-tokens/typography.json` | kroje, skala, style tekstu |
-| `design-tokens/spacing.json` | odstępy i role odstępów |
-| `design-tokens/radius.json` | promienie |
-| `design-tokens/shadows.json` | cienie obu motywów |
-| `design-tokens/animation.json` | czasy, krzywe, dystanse, sprężyna, opóźnienia |
-| `design-tokens/icons.json` | rozmiary i obrys ikon |
-| `design-tokens/layout.json` | progi, szerokości, kontrolki, warstwy |
-| `design-tokens/effects.json` | krycie, rozmycie, obrysy |
-| `design-tokens/dist/tokens.css` | wynik generatora |
-| `design-tokens/README.md` | architektura, budowanie, Tailwind 4 |
+| `packages/nexus-design-tokens/colors.json` | skale, marka, role obu motywów |
+| `packages/nexus-design-tokens/typography.json` | kroje, skala, style tekstu |
+| `packages/nexus-design-tokens/spacing.json` | odstępy i role odstępów |
+| `packages/nexus-design-tokens/radius.json` | promienie |
+| `packages/nexus-design-tokens/shadows.json` | cienie obu motywów |
+| `packages/nexus-design-tokens/animation.json` | czasy, krzywe, dystanse, sprężyna, opóźnienia |
+| `packages/nexus-design-tokens/icons.json` | rozmiary i obrys ikon |
+| `packages/nexus-design-tokens/layout.json` | progi, szerokości, kontrolki, warstwy |
+| `packages/nexus-design-tokens/effects.json` | krycie, rozmycie, obrysy |
+| `packages/nexus-design-tokens/dist/tokens.css` | wynik generatora |
+| `packages/nexus-design-tokens/README.md` | architektura, budowanie, Tailwind 4 |
 | [`ui-kit/component-library.md`](../ui-kit/component-library.md) | biblioteka komponentów |
 | `plansza-design-system.png` · `podglad/plansza.html` | plansza 1920 × 1080 |
 

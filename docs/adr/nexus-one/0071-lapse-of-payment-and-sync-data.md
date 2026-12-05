@@ -35,7 +35,7 @@
 | **Poza zakresem** | usunięcie konta — [Natychmiastowe usunięcie konta Nexus One](0070-immediate-account-erasure.md); dane w plikach Nexusa — po stronie Nexusa |
 | **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
 | **Dokumenty powiązane** | [Dostęp do Sync a plan płatny](0062-access-plan-and-leftover-account-tables.md) · [Natychmiastowe usunięcie konta Nexus One](0070-immediate-account-erasure.md) · [Konta wyłącznie w Nexus Home](0051-accounts-only-in-nexus-home.md) · [Nexus Sync](../../architecture/nexus-one/sync.md) |
-| **Źródła normatywne** | `sync/apps/api/src/sync/internal.controller.ts` · `sync/apps/api/src/sync/account-events.ts` · `sync/packages/service-kit/src/plans.ts` · katalog planów Home (`backend/nexus_home/payments/plans.py`) · umowa kont (`ZdarzenieKonta`) |
+| **Źródła normatywne** | `sync/apps/api/src/sync/internal.controller.ts` · `sync/apps/api/src/sync/account-events.ts` · `sync/packages/service-kit/src/plans.ts` · katalog planów Home (`services/nexus-api/nexus_home/payments/plans.py`) · umowa kont (`ZdarzenieKonta`) |
 | **Zasada nadrzędna** | Żadne dane Sync nie wymagają planu płatnego, więc zdarzenie „dane ponad plan bezpłatny do usunięcia” niczego w Nexus One nie usuwa. |
 
 ---

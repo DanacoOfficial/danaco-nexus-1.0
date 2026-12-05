@@ -12,7 +12,7 @@
 
 - Status: przyjęta
 - Data: 2026-10-12
-- Dotyczy: `serwer/packages/stalwart-plan`, `serwer/packages/stalwart-client`, `serwer/stalwart/environments/host-production.json`, `dokumentacja/blokady.md`
+- Dotyczy: `serwer/packages/stalwart-plan`, `serwer/packages/stalwart-client`, `serwer/stalwart/environments/host-production.json`, `docs/architecture/nexus/blokady.md`
 - Uzupełnia: ADR-0033, ADR-0081, ADR-0082, ADR-0083, ADR-0093 (nazwy pól, które do tej pory czekały na potwierdzenie)
 
 ## Kontekst

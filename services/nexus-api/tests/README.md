@@ -153,7 +153,7 @@ Zespół Nexusa (programiści i agenci) oraz kontrola wydań `tools/nexus/releas
 | `test_extension.py` | Testy modułu API rozszerzenia przeglądarki | zespół (git) | tak |
 | `test_motion_backup.py` | Kopia kodu referencyjnego pakietu ruchu w interfejsie nie rozjeżdża się z pakietem | zespół (git) | tak |
 | `test_runner_node_bin.py` | Wybór binarki Node dla proxy MCP: brak dostępu do katalogu wersji Code CLI nie przerywa przebiegu (zapas z PATH) | zespół (git) | tak |
-| `test_scene_hero.py` | Scena hero strony produktu: wycinek filmu budowany przy zasobach (frontend/scripts/scene-hero.py) | zespół (git) | tak |
+| `test_scene_hero.py` | Scena hero strony produktu: wycinek filmu budowany przy zasobach (apps/nexus-web/scripts/scene-hero.py) | zespół (git) | tak |
 | `test_sciezki_instalacji.py` | Ścieżki instalacji w ustawieniach: domyślnie układ serwera serwer, nadpisywane zmiennymi | zespół (git) | tak |
 | `test_paths_programs.py` | Ścieżki programów serwera: $DANACO_NEXUS_1_PROGRAMS_DIR według dziedzin, usługi samego Nexusa w $DANACO_NEXUS_1_SERVICES_DIR | zespół (git) | tak |
 | `test_server_tools_errors.py` | Serwer narzędzi MCP: nieoczekiwany błąd narzędzia nie przekazuje modelowi i klientowi wnętrza serwera | zespół (git) | tak |
@@ -181,7 +181,7 @@ Zespół Nexusa (programiści i agenci) oraz kontrola wydań `tools/nexus/releas
 | `test_owner_required.py` | Pominięte konto w usłudze plików, bazie wiedzy i kontekście narzędzia to błąd wywołania | zespół (git) | tak |
 | `test_own_agents.py` | Agenci zdefiniowani przez użytkownika: tworzenie, uruchamianie, rozdział kont | zespół (git) | tak |
 | `test_releases.py` | Haki wydań Nexusa (tools/nexus/release-checks/aplikacja.sh) uruchamiane wspólnymi skryptami wydań | zespół (git) | tak |
-| `test_dispatch_sample.py` | Próba korespondencji stałej (narzedzia/mail/dispatch_sample.py): kontrola treści, wysyłka lokalna | zespół (git) | tak |
+| `test_dispatch_sample.py` | Próba korespondencji stałej (tools/nexus/mail/dispatch_sample.py): kontrola treści, wysyłka lokalna | zespół (git) | tak |
 | `test_resume_without_session.py` | Wznowienie przebiegu, którego zapis sesji CLI nie przetrwał, przekazuje modelowi treść zadania | zespół (git) | tak |
 | `test_resume_settlement.py` | Wznowiony przebieg nie obciąża drugi raz za wywołania narzędzi rozliczone przed wznowieniem | zespół (git) | tak |
 | `test_xml_safe.py` | XML z sieci (WebDAV, CalDAV, arXiv) rozbierany przez defusedxml — bez encji i odwołań zewnętrznych | zespół (git) | tak |

@@ -35,7 +35,7 @@
 | **Poza zakresem** | pozostałe cechy asystenta — [Nexus One jako część pakietu połączonych aplikacji Nexus](0043-connected-nexus-suite.md) |
 | **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
 | **Dokumenty powiązane** | [Nexus One jako część pakietu połączonych aplikacji Nexus](0043-connected-nexus-suite.md) · [Wzorzec wizualny stron WebUI](0053-webui-visual-pattern.md) · [Wymagania produktu](../../architecture/nexus-one/architecture/prd.md) · [Doświadczenie użytkownika](../../architecture/nexus-one/architecture/ux.md) |
-| **Źródła normatywne** | `przegladarka/browser/ui/webui/nexus_bridge_handler.cc` · `przegladarka/webui/src/entitlements.ts` · `przegladarka/webui/src/pages/assistant/` · API rozmów w repozytorium Nexus (`backend/nexus/api/conversations.py`) |
+| **Źródła normatywne** | `przegladarka/browser/ui/webui/nexus_bridge_handler.cc` · `przegladarka/webui/src/entitlements.ts` · `przegladarka/webui/src/pages/assistant/` · API rozmów w repozytorium Nexus (`services/nexus-api/nexus/api/conversations.py`) |
 | **Zasada nadrzędna** | Wszędzie ten sam Nexus z pełnym kontekstem, a pamięć jest izolowana dla użytkownika: modele wybiera Nexus, a przeglądarka przekazuje tekst, pliki i kontekst strony oraz tożsamość konta, plan czyta z uprawnień. |
 
 ---
@@ -50,7 +50,7 @@
 
 - Opis doświadczenia użytkownika obiecywał „wybór modelu”, a decyzja [Nexus One jako część pakietu połączonych aplikacji Nexus](0043-connected-nexus-suite.md)
   mówi „te same modele z Nexusa”. Sprawdzono API Nexusa: `POST /api/conversations/{id}/messages` przyjmuje `text`, `file_ids`, `voice`
-  i `kontekst_strony` (`backend/nexus/api/conversations.py`, `SendMessage`); wyboru modelu, dostawcy ani klucza nie ma.
+  i `kontekst_strony` (`services/nexus-api/nexus/api/conversations.py`, `SendMessage`); wyboru modelu, dostawcy ani klucza nie ma.
 - Wbudowany podgląd PDF Chromium nie oddaje tekstu stronie, a przeglądarka czytała tylko `document.body.innerText`.
 - Konto bez planu płatnego dowiadywało się o tym z odpowiedzi 402 przy rozmowie.
 

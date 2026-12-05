@@ -22,8 +22,8 @@ wyniki wpisze krok „zbierz” w sekcję na końcu dokumentu.
 ## Koszyk
 
 Dziewięć rodzajów pracy, każdy dwa razy — 18 przebiegów. Definicja maszynowa:
-`narzedzia/measurement/cart.json`; pliki wejściowe to pliki pokazu (`backend/nexus/demo/examples`)
-i pliki składane z nich przez `narzedzia/measurement/cart.py przygotuj`.
+`tools/nexus/measurement/cart.json`; pliki wejściowe to pliki pokazu (`services/nexus-api/nexus/demo/examples`)
+i pliki składane z nich przez `tools/nexus/measurement/cart.py przygotuj`.
 
 | Zadanie | Tryb | Wejście |
 |---|---|---|
@@ -80,7 +80,7 @@ model). Czas: kilka godzin, głównie transkrypcje.
 
    ```bash
    PY=$DANACO_NEXUS_1_PROJECT_DIR/environments/staging/nexus/current/.venv/bin/python
-   $PY narzedzia/measurement/cart.py przygotuj --katalog "$TMPDIR/pomiar-koszyka"
+   $PY tools/nexus/measurement/cart.py przygotuj --katalog "$TMPDIR/pomiar-koszyka"
    ```
 
 3. Przebiegi przez API stagingu (bez serwera Caddy, więc bez hasła stagingu); klucz urządzenia
@@ -88,7 +88,7 @@ model). Czas: kilka godzin, głównie transkrypcje.
    poleceniem — przebiegi zakończone `done` są pomijane:
 
    ```bash
-   $PY narzedzia/measurement/cart.py uruchom \
+   $PY tools/nexus/measurement/cart.py uruchom \
      --katalog "$TMPDIR/pomiar-koszyka" --wyniki "$TMPDIR/pomiar-koszyka/wyniki.json"
    ```
 
@@ -101,7 +101,7 @@ model). Czas: kilka godzin, głównie transkrypcje.
 
    ```bash
    K=$DANACO_NEXUS_1_SECRETS_DIR/nexus/staging
-   sudo -u <konto-usług> $PY narzedzia/measurement/cart.py zbierz --wyniki "$TMPDIR/pomiar-koszyka/wyniki.json" \
+   sudo -u <konto-usług> $PY tools/nexus/measurement/cart.py zbierz --wyniki "$TMPDIR/pomiar-koszyka/wyniki.json" \
      --konfiguracja "$K/nexus.env:$K/przedsionek.env" --kurs-usd <kurs NBP z dnia pomiaru> > wyniki.md
    ```
 

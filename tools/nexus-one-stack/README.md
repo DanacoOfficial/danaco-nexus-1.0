@@ -27,7 +27,7 @@ Wszystko, co uruchamia i wydaje usługi przeglądarki Nexus One na serwerze prod
 są usługami Danaco Nexus ([Nexus One jako część pakietu połączonych aplikacji Nexus](../../docs/adr/nexus-one/0043-connected-nexus-suite.md)); tutaj leży tylko to, co dotyczy przeglądarki.
 
 ## Kto korzysta
-Właściciel i administrator usług (wydania, cofanie, monitoring), autor wydań przeglądarki i autorzy testów na żywo. Wejście: [Wdrożenie usług](docs/deployment.md) i [Runbook usług](docs/runbook.md).
+Właściciel i administrator usług (wydania, cofanie, monitoring), autor wydań przeglądarki i autorzy testów na żywo. Wejście: [Wdrożenie usług](../../docs/runbooks/nexus-one/deployment.md) i [Runbook usług](../../docs/runbooks/nexus-one/runbook.md).
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

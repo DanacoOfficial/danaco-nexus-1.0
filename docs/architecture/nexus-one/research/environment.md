@@ -31,9 +31,9 @@
 | **Odbiorcy** | deweloper · wydawca przeglądarki · administrator serwera budującego |
 | **Przeznaczenie** | Zapisuje stan serwera produkcyjnego jako środowiska budowy Chromium (sprzęt, narzędzia) z dnia weryfikacji oraz wersję, na której powstała nakładka. |
 | **Zakres** | sprzęt i system, narzędzia i ich wersje, przypięta wersja 154.0.8037.57 użyta w badaniach, wniosek o wymaganiach budowy |
-| **Poza zakresem** | bieżąca przypięta wersja 157 — [Raport konfliktów Chromium 157.0.8103.78](../releases/chromium-157.0.8103.78-conflicts.md); procedura przejścia — [Procedura przejścia na nową wersję Chromium](../../../adr/nexus-one/0058-chromium-update-procedure.md) |
+| **Poza zakresem** | bieżąca przypięta wersja 157 — [Raport konfliktów Chromium 157.0.8103.78](../../../runbooks/nexus-one/chromium-releases/chromium-157.0.8103.78-conflicts.md); procedura przejścia — [Procedura przejścia na nową wersję Chromium](../../../adr/nexus-one/0058-chromium-update-procedure.md) |
 | **Dokument nadrzędny** | [Badania kodu Chromium](README.md) |
-| **Dokumenty powiązane** | [Raport konfliktów Chromium 157.0.8103.78](../releases/chromium-157.0.8103.78-conflicts.md) · [Przejście na Chromium 156](../../../adr/nexus-one/0073-chromium-156.md) · [System budowy](build-system.md) · Blokady |
+| **Dokumenty powiązane** | [Raport konfliktów Chromium 157.0.8103.78](../../../runbooks/nexus-one/chromium-releases/chromium-157.0.8103.78-conflicts.md) · [Przejście na Chromium 156](../../../adr/nexus-one/0073-chromium-156.md) · [System budowy](build-system.md) · Blokady |
 | **Źródła normatywne** | `przegladarka/CHROMIUM_VERSION` · `przegladarka/CHROMIUM_REVISION` · `przegladarka/scripts/env.sh` |
 | **Zasada nadrzędna** | Dane tego dokumentu pochodzą z weryfikacji 2026-09-29; przypięta wersja Chromium jest od 2026-11-15 inna (157.0.8103.78). |
 
@@ -104,7 +104,7 @@ Kompilacja Nexus One jest uruchamiana z `nice` i `ionice`, a czasy kompilacji w 
 
 Wersja przypięta w `przegladarka/CHROMIUM_VERSION`, a commit w `przegladarka/CHROMIUM_REVISION` (tag może zostać przesunięty, skrót commitu nie; `scripts/sync.sh`
 porównuje oba po pobraniu). Od 2026-10-12 pin wskazywał 156.0.8078.25 ([Przejście na Chromium 156](../../../adr/nexus-one/0073-chromium-156.md)), od 2026-11-15 wskazuje 157.0.8103.78
-([Raport konfliktów Chromium 157.0.8103.78](../releases/chromium-157.0.8103.78-conflicts.md)); drzewo 157 do budowy leży w
+([Raport konfliktów Chromium 157.0.8103.78](../../../runbooks/nexus-one/chromium-releases/chromium-157.0.8103.78-conflicts.md)); drzewo 157 do budowy leży w
 `$DANACO_NEXUS_1_PROJECT_DIR/build/nexus-one/chromium/src` (commit `4b3d0dabb8250b6f152d2d85d79e7706e309d087`) i od 2026-11-15
 jest domyślnym źródłem ścieżek sprawdzanych przez `./tools/check-chromium-paths.py` (133 ze 133). Czyste drzewo 154
 (`$DANACO_NEXUS_1_PROGRAMS_DIR/code/chromium/154.0.8037.57/src`) zostaje na serwerze jako źródło opisu mechanizmów z badań

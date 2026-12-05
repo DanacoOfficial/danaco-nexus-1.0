@@ -16,7 +16,6 @@ Poprzedni zestaw (cztery konstrukcje litery m z paletami, usunięty z repozytori
 
 Ten zestaw zaczyna się od rozbioru geometrii obu znaków rodziny. Rozdział 2 zapisuje ją jako reguły twarde; wszystkie cztery pomysły są narysowane wyłącznie tymi regułami.
 
-![Przegląd](przeglad.png)
 
 ## 1. Źródła rozbioru
 

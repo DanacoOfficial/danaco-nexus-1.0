@@ -12,11 +12,11 @@
 
 ## Cel
 
-Drugi składnik logowania programu kont: aplikacja uwierzytelniająca (TOTP, RFC 6238) z kodami zapasowymi oraz klucze dostępu (WebAuthn) z własnym dekoderem CBOR. Opis działania i ograniczeń: `dokumentacja/drugi-skladnik.md`. Pakiet przeniesiony z `nexus_home/dwuetapowe/` (P1 krok 4c).
+Drugi składnik logowania programu kont: aplikacja uwierzytelniająca (TOTP, RFC 6238) z kodami zapasowymi oraz klucze dostępu (WebAuthn) z własnym dekoderem CBOR. Opis działania i ograniczeń: `docs/architecture/nexus/drugi-skladnik.md`. Pakiet przeniesiony z `nexus_home/dwuetapowe/` (P1 krok 4c).
 
 ## Kto korzysta
 
-`nexus_accounts/api/two_factor.py` (trasy drugiego składnika), `nexus_accounts/api/account.py` i `nexus_accounts/api/sso.py` (wyzwanie po haśle i po koncie zewnętrznym), `nexus_accounts/accounts.py` (usunięcie danych konta), `nexus_accounts/admin.py` (zdjęcie drugiego składnika), `nexus_accounts/data_export.py` (eksport konta), `nexus_home/cli.py` (klucz szyfrujący), testy `backend/tests/test_two_step.py`.
+`nexus_accounts/api/two_factor.py` (trasy drugiego składnika), `nexus_accounts/api/account.py` i `nexus_accounts/api/sso.py` (wyzwanie po haśle i po koncie zewnętrznym), `nexus_accounts/accounts.py` (usunięcie danych konta), `nexus_accounts/admin.py` (zdjęcie drugiego składnika), `nexus_accounts/data_export.py` (eksport konta), `nexus_home/cli.py` (klucz szyfrujący), testy `services/nexus-api/tests/test_two_step.py`.
 
 ## Wykaz
 

@@ -24,7 +24,7 @@ Skrypty uruchamiane przy budowie warstwy klienckiej: prerender, porównanie ze w
 |---|---|---|---|
 | `README.md` | ten opis | zespół (git) | tak |
 | `install-axe.mjs` | Kopiuje axe-core do katalogu publicznego jako zasób statyczny podawany ramce podglądu WWW | zespół (git) | tak |
-| `tools.py` | Wypisuje katalog narzędzi agenta do `frontend/src/data/tools.ts` | zespół (git) | tak |
+| `tools.py` | Wypisuje katalog narzędzi agenta do `apps/nexus-web/src/data/tools.ts` | zespół (git) | tak |
 | `prerender-lib.ts` | Czyste funkcje prerenderu (bez odwołań do systemu plików i sieci): składanie dokumentu, | zespół (git) | tak |
 | `prerender.ts` | Prerender stron witryny i portalu | zespół (git) | tak |
 | `scene-hero.py` | Wycina scenę hero strony produktu z filmu „Nexus w pracy” | zespół (git) | tak |

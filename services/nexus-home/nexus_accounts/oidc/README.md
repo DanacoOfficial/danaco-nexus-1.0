@@ -12,7 +12,7 @@
 
 ## Cel
 
-Dostawca OpenID Connect programu kont Nexus Home (pakiet `nexus_accounts`, dawniej `nexus_home/oidc`): logowanie aplikacji platformy kontem Home (kod autoryzacji z PKCE, tokeny ES256, odświeżanie z rotacją, wylogowanie jednokrotne). Opis protokołu i klientów: `dokumentacja/oidc.md`, ADR-0003.
+Dostawca OpenID Connect programu kont Nexus Home (pakiet `nexus_accounts`, dawniej `nexus_home/oidc`): logowanie aplikacji platformy kontem Home (kod autoryzacji z PKCE, tokeny ES256, odświeżanie z rotacją, wylogowanie jednokrotne). Opis protokołu i klientów: `docs/architecture/nexus/oidc.md`, ADR-0003.
 
 ## Kto korzysta
 

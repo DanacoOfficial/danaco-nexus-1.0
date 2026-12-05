@@ -65,7 +65,7 @@ Claude Code CLI 2.1.270 (sprawdzone na serwerze):
   postęp przychodzi w `system/task_progress`, wynik w `system/task_notification`,
   a CLI rozpoczyna kolejną turę (nowy `init` i drugi `result`).
 
-Tłumaczenie strumienia (`backend/nexus/agent/runner.py`) na zdarzenia interfejsu – bez
+Tłumaczenie strumienia (`services/nexus-api/nexus/agent/runner.py`) na zdarzenia interfejsu – bez
 nowych typów zdarzeń SSE, więc starsi klienci wyświetlają podagentów jak zwykłe narzędzia:
 
 | Strumień CLI | Zdarzenie Nexusa |
@@ -80,7 +80,7 @@ Historia rozmowy zawiera tylko wpisy agenta głównego; podagent zostaje w niej 
 narzędzie `podagent` z podsumowaniem i plikami. Wywołania narzędzi podagentów są
 w tabeli `tool_calls`. Zużycie przebiegu to suma wszystkich tur CLI.
 
-Interfejs (`frontend/src/run-state.ts`, `frontend/src/components/turns.tsx`): podagent to
+Interfejs (`apps/nexus-web/src/run-state.ts`, `apps/nexus-web/src/components/turns.tsx`): podagent to
 element narzędzia z polem `agent` (`AgentItem`, zagnieżdżone `agent.items`); w czacie
 zwijany blok „Podagent: <opis>” ze stanem, liczbą narzędzi, postępem, plikami i po
 rozwinięciu – własnym tekstem, narzędziami i ewentualnymi kolejnymi podagentami.
@@ -94,7 +94,7 @@ jak dotąd – do ostatniego trwającego wywołania o tej nazwie).
 
 | Tryb | Zmiana w poleceniu CLI |
 |---|---|
-| każdy | `--append-system-prompt` z pliku `backend/nexus/agent/modes/<tryb>.md`, jeśli istnieje |
+| każdy | `--append-system-prompt` z pliku `services/nexus-api/nexus/agent/modes/<tryb>.md`, jeśli istnieje |
 | `research` | limit czasu `run_timeout_research_minutes` (360 min) zamiast `run_timeout_minutes` |
 | `code` | narzędzia Read, Write, Edit, Glob, Grep, Bash; katalog roboczy = projekt; `--add-dir <projekt>`, `--permission-mode acceptEdits`; autor commitów z `kod_git_*` |
 
@@ -113,7 +113,7 @@ Projekty leżą w `<data_dir>/kod/<nazwa>` (produkcyjnie `dane/app/kod/`). Nazwa
 cyfry, `._-`, do 64 znaków. Rozmowa programistyczna to zwykła rozmowa z
 `meta = {"mode": "code", "workspace": "<nazwa>"}` – w czacie widać ją jak każdą inną.
 
-API (`backend/nexus/api/modules/code.py`, wymaga sesji):
+API (`services/nexus-api/nexus/api/modules/code.py`, wymaga sesji):
 
 | Metoda i adres | Działanie |
 |---|---|
@@ -130,7 +130,7 @@ API (`backend/nexus/api/modules/code.py`, wymaga sesji):
 Ścieżki są sprawdzane (`nexus/agent/spaces.py`): bez ścieżek bezwzględnych,
 liter dysków, `..` i dowiązań prowadzących poza projekt.
 
-Interfejs (`frontend/src/modules/code/`): lista projektów (tworzenie, klonowanie), drzewo
+Interfejs (`apps/nexus-web/src/modules/code/`): lista projektów (tworzenie, klonowanie), drzewo
 plików, podgląd z numeracją wierszy i podświetlaniem składni (highlight.js – rdzeń z 23
 językami), zakładki „Zmiany” i „Historia” z kolorowanymi różnicami, pobranie ZIP; po
 prawej (na telefonie – zakładka) sesja Claude Code: wybór rozmowy projektu, polecenia,
@@ -139,7 +139,7 @@ zadania drzewo i zmiany odświeżają się.
 
 ## Moduł Agenci
 
-API (`backend/nexus/api/modules/agents.py`):
+API (`services/nexus-api/nexus/api/modules/agents.py`):
 
 | Metoda i adres | Działanie |
 |---|---|
@@ -148,14 +148,14 @@ API (`backend/nexus/api/modules/agents.py`):
 
 Anulowanie – istniejące `POST /api/runs/{id}/cancel`.
 
-Interfejs (`frontend/src/modules/agents/`): odświeżany co 2,5 s widok zadań w toku
+Interfejs (`apps/nexus-web/src/modules/agents/`): odświeżany co 2,5 s widok zadań w toku
 i zakończonych z drzewem podagentów, przyciski „Anuluj” i przejście do rozmowy, formularz
 „Nowe zadanie w tle” (tryb, projekt dla trybu Kod), paski limitów 5-godzinnego
 i tygodniowego.
 
 ## Ustawienia
 
-Blok `# --- moduł agenci ---` w `backend/nexus/config.py` i `.env.example`:
+Blok `# --- moduł agenci ---` w `services/nexus-api/nexus/config.py` i `.env.example`:
 
 | Zmienna | Domyślnie | Znaczenie |
 |---|---|---|
@@ -186,7 +186,7 @@ Tryb `code` daje agentowi Bash. Ograniczenia:
    poleceń sieciowych i czytania sekretów.
 
 **To już nie jest ograniczenie „w dobrej wierze”.** Od 20 września 2026 proces CLI startuje
-w osobnej przestrzeni montowań (`bwrap`, `backend/nexus/agent/sandbox.py`): widzi katalog
+w osobnej przestrzeni montowań (`bwrap`, `services/nexus-api/nexus/agent/sandbox.py`): widzi katalog
 projektu, profil sesji, katalog roboczy zadania i łańcuch narzędzi `$DANACO_NEXUS_1_PROGRAMS_DIR`
 do odczytu — i nic poza tym. Kodu Nexusa, pozostałych projektów, katalogu producenta i kluczy
 w tej przestrzeni po prostu nie ma, więc `Read` i `Bash` nie mają skąd ich wziąć. Serwer
@@ -195,7 +195,7 @@ gniazdo w katalogu zadania (`agent/most_mcp.py`). Środowisko procesu powstaje o
 (`--clearenv` plus wykaz dodający): wchodzą `PATH`, `HOME`, język, katalog tymczasowy
 i własne zmienne CLI (`CLAUDE_*`, `MCP_*`, `GIT_*`) — żadnej zmiennej `NEXUS_*`, więc
 adres bazy i ścieżki do plików z kluczami zostają po stronie serwera.
-Testy: `backend/tests/test_sandbox.py`.
+Testy: `services/nexus-api/tests/test_sandbox.py`.
 
 **Ryzyko rezydualne:** sieć zostaje włączona (bez niej nie ma połączenia z silnikiem modelu),
 więc program uruchomiony w projekcie może wyjść do internetu; reguły `--disallowed-tools`
@@ -213,10 +213,10 @@ podagenta).
 
 | Plik | Zakres |
 |---|---|
-| `backend/tests/test_agent.py` | pełna ścieżka z atrapą CLI: scenariusz `agents` (podagent na pierwszym planie z narzędziem MCP, podagent w tle, `task_progress`, `task_notification`, dwie tury, ostrzeżenie o limicie), tryb `code` w katalogu projektu, 4 sesje równolegle w procesie roboczym (SQLite), przerwanie przy zatrzymaniu |
-| `backend/tests/test_agents.py` | flagi CLI trybów, zapis powiadomienia `nexus:run-finished`, kolejka na SQLite, bezpieczne ścieżki, adresy klonowania, `git status`, API modułów Kod (cykl życia projektu z git) i Agenci |
-| `frontend/src/__tests__/subagents.test.ts` | zagnieżdżanie zdarzeń podagentów w `runState` |
-| `frontend/src/__tests__/modules-agents-code.test.tsx` | drzewo podagentów, czas trwania, podświetlanie (kodowanie HTML), blok podagenta w czacie |
+| `services/nexus-api/tests/test_agent.py` | pełna ścieżka z atrapą CLI: scenariusz `agents` (podagent na pierwszym planie z narzędziem MCP, podagent w tle, `task_progress`, `task_notification`, dwie tury, ostrzeżenie o limicie), tryb `code` w katalogu projektu, 4 sesje równolegle w procesie roboczym (SQLite), przerwanie przy zatrzymaniu |
+| `services/nexus-api/tests/test_agents.py` | flagi CLI trybów, zapis powiadomienia `nexus:run-finished`, kolejka na SQLite, bezpieczne ścieżki, adresy klonowania, `git status`, API modułów Kod (cykl życia projektu z git) i Agenci |
+| `apps/nexus-web/src/__tests__/subagents.test.ts` | zagnieżdżanie zdarzeń podagentów w `runState` |
+| `apps/nexus-web/src/__tests__/modules-agents-code.test.tsx` | drzewo podagentów, czas trwania, podświetlanie (kodowanie HTML), blok podagenta w czacie |
 
 Próba na prawdziwym CLI (serwer, katalog `.tmp/agenci`, model `claude-sonnet-5`): tryb
 `code` z podagentem – podagent w tle utworzył `hello.py` (Write) i uruchomił go (Bash),

@@ -36,7 +36,7 @@ Odsyłacz kampanii prowadzi na stronę produktu albo wprost na `/wyprobuj`, na p
 - **Przenoszenie parametrów.** Aplikacja zapamiętuje adres wejścia w pamięci karty (nie
   w ciasteczku ani `localStorage`) i dopisuje `utm_*` oraz `z` do klikanych odsyłaczy na
   `/wyprobuj` i do rejestracji (`/portal/konto`) — także przy przejściu, które przeładowuje
-  stronę (`frontend/src/funnel/input.ts`). Odsyłacze witryny (osobne repozytorium) muszą
+  stronę (`apps/nexus-web/src/funnel/input.ts`). Odsyłacze witryny (osobne repozytorium) muszą
   nieść parametry same.
 - **Zapis źródła wejścia.** Po założeniu konta próbnego i po rejestracji interfejs wysyła
   `POST /api/funnel/source`. Serwer zapisuje pierwsze wejście konta (`lejek_zrodla_wejscia`):
@@ -48,7 +48,7 @@ Odsyłacz kampanii prowadzi na stronę produktu albo wprost na `/wyprobuj`, na p
 
 ## Zdarzenia lejka
 
-Szesnaście zdarzeń (`backend/nexus/funnel/events.py`), bez treści pracy i bez adresów:
+Szesnaście zdarzeń (`services/nexus-api/nexus/funnel/events.py`), bez treści pracy i bez adresów:
 
 | Zdarzenie | Skąd |
 |---|---|

@@ -40,7 +40,7 @@ Monorepo klientów Nexus Mail (pnpm workspaces, TypeScript w trybie ścisłym): 
 | `apps/desktop` | aplikacja desktopowa (Tauri 2) | zespół (git) | tak |
 | `apps/mobile` | aplikacja mobilna (Expo) | zespół (git) | tak |
 | `tests/` | Playwright: E2E na żywym stosie, pomiary wydajności; test integracyjny; opis w [tests/README.md](../../../tests/nexus-mail-client/README.md) | zespół (git) | tak |
-| `dokumentacja/` | odsyłacze do dokumentacji; opis w dokumentacja/README.md | zespół (git) | tak |
+| `docs/architecture/nexus/` | odsyłacze do dokumentacji; opis w docs/architecture/nexus/README.md | zespół (git) | tak |
 | `package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml` | polecenia i zależności monorepo | zespół (git) | tak |
 | `tsconfig.base.json`, `tsconfig.json` | ustawienia TypeScript | zespół (git) | tak |
 | `eslint.config.mjs`, `.prettierrc.json`, `.prettierignore`, `.editorconfig` | reguły kodu i formatowania | zespół (git) | tak |
@@ -82,7 +82,7 @@ E2E logowania kontem Nexus Home bez serwera poczty (lokalny Home z checkoutu `ne
 DANACO_NEXUS_1_HOME_CODE=<katalog nexus-home> tests/e2e/login-home/run.sh
 ```
 
-Obrazy kontenerów aplikacji web: `docker build --build-arg APP=web|account-center|admin .` (opis wdrożenia: `dokumentacja/deployment.md` w repozytorium koordynacji). Wydania przechodzą przez lokalną kontrolę skryptów wydań (ADR-0038); nie ma GitHub Actions.
+Obrazy kontenerów aplikacji web: `docker build --build-arg APP=web|account-center|admin .` (opis wdrożenia: `docs/architecture/nexus/deployment.md` w repozytorium koordynacji). Wydania przechodzą przez lokalną kontrolę skryptów wydań (ADR-0038); nie ma GitHub Actions.
 
 ## Sprzątanie
 

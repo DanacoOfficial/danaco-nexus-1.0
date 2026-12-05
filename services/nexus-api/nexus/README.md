@@ -85,7 +85,7 @@ Usługi `danaco-nexus-api` i `danaco-nexus-worker`, zespół Nexusa.
 | `voice.py` | Rozmowa głosowa: rozpoznawanie mowy (faster-whisper) i synteza mowy (Piper) | zespół (git) | tak |
 | `voice_google.py` | Mowa przez Google Cloud: synteza (Text-to-Speech, głosy Chirp 3 HD) i rozpoznawanie (Speech-to-Text) | zespół (git) | tak |
 | `worker.py` | Proces roboczy: pobiera zadania z kolejki PostgreSQL i wykonuje przebiegi agenta | zespół (git) | tak |
-| `events_sse.py` | Typy zdarzeń strumienia zadania (wygenerowane ze schematu `narzedzia/zdarzenia-sse`) | zespół (git) | tak |
+| `events_sse.py` | Typy zdarzeń strumienia zadania (wygenerowane ze schematu `tools/nexus/zdarzenia-sse`) | zespół (git) | tak |
 | `selection.py` | Zaznaczenie obiektu myszką przez człowieka: prośba agenta i odpowiedź z okna rozmowy | zespół (git) | tak |
 | `alerts.py` | alarmy progowe: reguły nad stanem systemu i kod wyjścia dla `OnFailure=` | zespół (git) | tak |
 | `audyt.py` | zapis do dziennika audytowego (`audit_log`) i kontrolowane usunięcie wpisów konta | zespół (git) | tak |

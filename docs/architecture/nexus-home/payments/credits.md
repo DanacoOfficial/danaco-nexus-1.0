@@ -34,7 +34,7 @@
 | **Poza zakresem** | język produktu (kredyt jest jednostką wewnętrzną i nie wchodzi do cennika ani komunikatów), cennik pracy agenta w aplikacjach |
 | **Dokument nadrzędny** | [Plany i płatności — katalog](README.md) |
 | **Dokumenty powiązane** | [Plany i płatności](plans-and-payments.md) · [Integracja aplikacji](../integration-app.md) |
-| **Źródła normatywne** | `backend/nexus_home/payments/credits.py`, `backend/nexus_home/payments/plans.py`, `backend/nexus_home/plans_manual.py`, `backend/nexus_home/apps.py` |
+| **Źródła normatywne** | `services/nexus-api/nexus_home/payments/credits.py`, `services/nexus-api/nexus_home/payments/plans.py`, `services/nexus-api/nexus_home/plans_manual.py`, `services/nexus-api/nexus_home/apps.py` |
 | **Zasada nadrzędna** | Kredyt jest jednostką wewnętrzną i nie wychodzi do użytkownika: użytkownik kupuje dostęp, a w interfejsie widzi pasek wykorzystania bez liczb. |
 
 ## Spis treści
@@ -111,9 +111,9 @@ Praca zawsze schodzi z salda tego samego konta.
 
 | Warunek | Sposób sprawdzenia |
 |---|---|
-| Saldo nie schodzi poniżej zera, a obciążenie z tym samym kluczem nie powtarza się | `backend/tests/test_credits.py` |
-| Drugi przydział z tego samego obiektu Stripe niczego nie dopisuje | `backend/tests/test_payments.py` |
-| Przydział planu gościnnego jest jeden na konto i miesiąc | `backend/tests/test_accounts_starter.py` |
+| Saldo nie schodzi poniżej zera, a obciążenie z tym samym kluczem nie powtarza się | `services/nexus-api/tests/test_credits.py` |
+| Drugi przydział z tego samego obiektu Stripe niczego nie dopisuje | `services/nexus-api/tests/test_payments.py` |
+| Przydział planu gościnnego jest jeden na konto i miesiąc | `services/nexus-api/tests/test_accounts_starter.py` |
 
 ---
 

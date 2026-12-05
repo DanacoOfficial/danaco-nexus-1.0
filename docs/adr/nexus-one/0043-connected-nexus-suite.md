@@ -35,7 +35,7 @@
 | **Poza zakresem** | konta w Nexus Home — [Konta wyłącznie w Nexus Home](0051-accounts-only-in-nexus-home.md); szczegóły asystenta w przeglądarce — [Asystent w przeglądarce](0054-assistant-models-documents-plan.md) |
 | **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
 | **Dokumenty powiązane** | [Jedno konto z Danaco Nexus i usługi w domenie danaco-nexus.pl](0041-single-account-with-danaco-nexus.md) · [Logowanie przeglądarki kontem Nexus (OIDC)](0045-nexus-oidc-in-the-browser.md) · [Konta wyłącznie w Nexus Home](0051-accounts-only-in-nexus-home.md) · [Asystent w przeglądarce](0054-assistant-models-documents-plan.md) · [Przenikanie aplikacji Nexus](../../architecture/nexus-one/integration/crossfade-app.md) |
-| **Źródła normatywne** | kontrakt integracji w repozytorium Nexus (`dokumentacja/integrations/nexus-one.md`) · `przegladarka/webui/src/pages/assistant/` · `przegladarka/webui/src/pages/newtab/` |
+| **Źródła normatywne** | kontrakt integracji w repozytorium Nexus (`docs/architecture/nexus/integrations/nexus-one.md`) · `przegladarka/webui/src/pages/assistant/` · `przegladarka/webui/src/pages/newtab/` |
 | **Zasada nadrzędna** | Asystent, pliki i konto są usługami Nexusa; Nexus One zachowuje tylko Sync, punkty OAuth dla Chromium i serwer aktualizacji. |
 
 ---

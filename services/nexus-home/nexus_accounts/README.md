@@ -21,7 +21,7 @@ Pakiet nie importuje planów ani płatności (`nexus_home.platnosci`, `lejek`, `
 - usługa programu kont: `uvicorn --factory nexus_accounts.app:create_app` (szablony jednostek `danaco-nexus-accounts*.service` — P1 krok 5),
 - polecenie `nexus-accounts-cli` (`cli.py`): `konto pokaz|blokuj|odblokuj|mfa-wylacz <adres> [--powod …]`, `schemat --stan|--migruj|--sql`, `przenies-dane`; kody wyjścia 0 (powodzenie), 1 (odmowa czynności albo nieaktualny schemat), 2 (błąd użycia),
 - aplikacja Nexus Home `nexus_home.api.app` (włącza trasy kont do czasu uruchomienia osobnej usługi),
-- testy `backend/tests/test_nexus_accounts.py`, `backend/tests/test_accounts_database.py` i `backend/tests/test_account_boundary.py`.
+- testy `services/nexus-api/tests/test_nexus_accounts.py`, `services/nexus-api/tests/test_accounts_database.py` i `services/nexus-api/tests/test_account_boundary.py`.
 
 ## Stan przeniesienia (porcje kroku 4)
 

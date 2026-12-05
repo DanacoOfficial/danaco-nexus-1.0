@@ -11,15 +11,15 @@
 # Moduł biuro: Cloud, Poczta, Kalendarz
 
 Trzy moduły aplikacji wykrywane automatycznie przez wspólny szkielet
-(`frontend/src/modules/<id>/`, `backend/nexus/api/modules/<id>.py`, `backend/nexus/tools/<nazwa>.py`).
+(`apps/nexus-web/src/modules/<id>/`, `services/nexus-api/nexus/api/modules/<id>.py`, `services/nexus-api/nexus/tools/<nazwa>.py`).
 
 | Moduł | Interfejs | API | Narzędzia agenta |
 |---|---|---|---|
-| Cloud | `frontend/src/modules/cloud/` | `/api/cloud/*` (`nexus/api/modules/cloud.py`) | istniejące `cloud_browse`, `cloud_import`, `cloud_save` |
-| Poczta | `frontend/src/modules/mail/` | `/api/mail/*` (`nexus/api/modules/mail.py`) | `mail_list`, `mail_search`, `mail_read`, `mail_draft`, `mail_send` |
-| Kalendarz | `frontend/src/modules/calendar/` | `/api/calendar/*` (`nexus/api/modules/calendar.py`) | `calendar_list`, `calendar_create`, `calendar_update`, `calendar_delete` |
+| Cloud | `apps/nexus-web/src/modules/cloud/` | `/api/cloud/*` (`nexus/api/modules/cloud.py`) | istniejące `cloud_browse`, `cloud_import`, `cloud_save` |
+| Poczta | `apps/nexus-web/src/modules/mail/` | `/api/mail/*` (`nexus/api/modules/mail.py`) | `mail_list`, `mail_search`, `mail_read`, `mail_draft`, `mail_send` |
+| Kalendarz | `apps/nexus-web/src/modules/calendar/` | `/api/calendar/*` (`nexus/api/modules/calendar.py`) | `calendar_list`, `calendar_create`, `calendar_update`, `calendar_delete` |
 
-Wspólne elementy interfejsu trzech modułów leżą w `frontend/src/modules/_office/` (katalog bez
+Wspólne elementy interfejsu trzech modułów leżą w `apps/nexus-web/src/modules/_office/` (katalog bez
 `index.tsx`, więc rejestr go pomija): klient HTTP z nagłówkiem CSRF, ikony, okna, potwierdzenia.
 
 ## Zasada zatwierdzania

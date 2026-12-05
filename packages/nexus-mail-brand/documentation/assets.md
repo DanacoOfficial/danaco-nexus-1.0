@@ -31,9 +31,9 @@
 | **Odbiorcy** | deweloper zasobów znaku, deweloper aplikacji web, desktop i mobile |
 | **Przeznaczenie** | Wykazuje zasoby tworzone przez generator znaku i miejsca, do których trafiają po decyzji właściciela, a deweloper na tej podstawie przenosi je do aplikacji. |
 | **Zakres** | grupy zasobów w `dist/<id>/`, ich cele w repozytorium, pobieranie zasobów przez aplikacje web, zasady generowania |
-| **Poza zakresem** | wybór znaku ([Kierunki znaku](../../../docs/architecture/nexus-mail/design-system/mark-directions.md)), reguły użycia znaku ([Księga znaku](../../../docs/architecture/nexus-mail/design-system/brand-book.md)), polecenia generatora ([Pakiet brand](../README.md)) |
+| **Poza zakresem** | wybór znaku ([Kierunki znaku](../../../design/brand/nexus-mail/design-system/mark-directions.md)), reguły użycia znaku ([Księga znaku](../../../design/brand/nexus-mail/design-system/brand-book.md)), polecenia generatora ([Pakiet brand](../README.md)) |
 | **Dokument nadrzędny** | [Pakiet brand](../README.md) |
-| **Dokumenty powiązane** | [Pakiet brand](../README.md) · [Pięć kierunków do wyboru](kierunki-2026-10/README.md) · [Ikonografia](../../../docs/architecture/nexus-mail/design-system/iconography.md) · [Zasoby znaku w aplikacjach web](../../../docs/adr/nexus-mail/0091-assets-mark-in-apps-web.md) |
+| **Dokumenty powiązane** | [Pakiet brand](../README.md) · [Pięć kierunków do wyboru](../../../design/brand/nexus-mail/directions/round-1/README.md) · [Ikonografia](../../../design/brand/nexus-mail/design-system/iconography.md) · [Zasoby znaku w aplikacjach web](../../../docs/adr/nexus-mail/0091-assets-mark-in-apps-web.md) |
 | **Źródła normatywne** | `aplikacja/packages/nexus-mail-brand/scripts/build-assets.py` · `aplikacja/packages/nexus-mail-brand/scripts/sync-web.mjs` |
 | **Zasada nadrzędna** | Gdy wykaz i wyjście generatora różnią się, obowiązuje `dist/<id>/index.json`. |
 

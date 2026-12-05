@@ -12,14 +12,14 @@
 
 | | |
 |---|---|
-| **Dotyczy** | 3 wiadomości z `backend/nexus/portal/mail_templates` (`strony-wycofanie`, `kontakt-zespol`, `kontakt-potwierdzenie`); źródło: `tools/nexus/mail/content.py`, `system.py` |
+| **Dotyczy** | 3 wiadomości z `services/nexus-api/nexus/portal/mail_templates` (`strony-wycofanie`, `kontakt-zespol`, `kontakt-potwierdzenie`); źródło: `tools/nexus/mail/content.py`, `system.py` |
 | **Poza zakresem** | Wiadomości kont, płatności, grup i dokumentów prowadzi Nexus Home. W `content.py` mają `wdrozona=False`; ich lista kontrolna należy do dokumentacji Home |
 | **Narzędzie** | `tools/nexus/mail/dispatch_sample.py` — kontrola treści i wysyłka próbna z przykładowymi zmiennymi |
-| **Kiedy powtarzać** | po każdej zmianie w `narzedzia/poczta/`, po zmianie `DANACO_NEXUS_1_PORTAL_COMPANY_*` albo nadawcy poczty |
+| **Kiedy powtarzać** | po każdej zmianie w `tools/nexus/poczta/`, po zmianie `DANACO_NEXUS_1_PORTAL_COMPANY_*` albo nadawcy poczty |
 | **Ostatnia próba** | kontrola treści i render w lokalnym mailpit z 29.09.2026 (wiadomości 25–27 dawnej listy: wynik OK); doręczenie do skrzynek zewnętrznych — do wykonania |
 
 Polecenia uruchamia się interpreterem środowiska warstwy serwerowej (`$PY` — to samo, w którym działają testy,
-na przykład `backend/.venv/bin/python` po `uv sync`), bo narzędzie składa wiadomości kodem aplikacji.
+na przykład `services/nexus-api/.venv/bin/python` po `uv sync`), bo narzędzie składa wiadomości kodem aplikacji.
 
 ## 1. Kontrola treści (bez wysyłki)
 
@@ -31,7 +31,7 @@ python3 tools/nexus/mail/build.py --sprawdz
 Pierwsze polecenie składa każdą wiadomość tym samym kodem co production (`korespondencja.zbuduj`) z przykładami
 z `wiadomosci.json` i dla każdej sprawdza: brak resztek składni szablonu, odsyłacze wyłącznie `https://`
 albo `mailto:`, dane firmy w stopce wersji tekstowej i HTML, brak zdań wycofanych. Kod 1, gdy którakolwiek
-wiadomość ma usterkę. Drugie — że pakiet szablonów zgadza się ze źródłem. Test `backend/tests/test_dispatch_sample.py`
+wiadomość ma usterkę. Drugie — że pakiet szablonów zgadza się ze źródłem. Test `services/nexus-api/tests/test_dispatch_sample.py`
 robi to samo w kontroli wydań.
 
 ## 2. Render w lokalnym serwerze testowym (mailpit)

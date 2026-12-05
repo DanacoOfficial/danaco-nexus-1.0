@@ -34,7 +34,7 @@
 | **Poza zakresem** | skrzynki użytkowników (prowadzi je Nexus Mail), konfiguracja konta SMTP ([Runbook](runbook.md), rozdz. „Poczta systemowa”) |
 | **Dokument nadrzędny** | [Dokumentacja Nexus Home](README.md) |
 | **Dokumenty powiązane** | [Konta i sesje](accounts-and-sessions.md) · [Plany i płatności](payments/plans-and-payments.md) · [Runbook](runbook.md) |
-| **Źródła normatywne** | `backend/nexus_accounts/mail/` (szablony w `templates/`, opisy i zmienne w `templates/messages.json`), `backend/nexus_home/payments/notifications.py`, `backend/nexus_home/payments/events.py`, `backend/nexus_home/apps.py`, `backend/nexus_accounts/admin.py`; lista kontrolna Nexusa `nexus/dokumentacja/mail/list-control.md` (27 wierszy, 14 dotyczy kont, planów i płatności) |
+| **Źródła normatywne** | `services/nexus-api/nexus_accounts/mail/` (szablony w `templates/`, opisy i zmienne w `templates/messages.json`), `services/nexus-api/nexus_home/payments/notifications.py`, `services/nexus-api/nexus_home/payments/events.py`, `services/nexus-api/nexus_home/apps.py`, `services/nexus-api/nexus_accounts/admin.py`; lista kontrolna Nexusa `nexus/dokumentacja/mail/list-control.md` (27 wierszy, 14 dotyczy kont, planów i płatności) |
 | **Zasada nadrzędna** | Wiadomość o koncie wychodzi niezależnie od zgód marketingowych; błąd kolejkowania nie cofa operacji, której dotyczy. |
 
 ## Spis treści
@@ -69,7 +69,7 @@ marketingowych.
 | `zabezpieczenia-zmienione` | zmiana drugiego składnika albo kluczy dostępu | kolejka bez klucza |
 | `zmiana-adresu-potwierdz`, `zmiana-adresu-prosba`, `zmiana-adresu-wykonana` | zmiana adresu konta spoza domeny kont | kolejka bez klucza |
 | `konto-usuniete` | usunięcie konta; tylko gdy konto ma adres kontaktowy albo adres spoza domeny kont | kolejka bez klucza |
-| `konto-zablokowane`, `konto-odblokowane` | blokada i odblokowanie konta; wychodzą zawsze, bez powodu czynności ([ADR-0014](adr/0014-messages-about-lock-default-enabled.md)) | kolejka bez klucza |
+| `konto-zablokowane`, `konto-odblokowane` | blokada i odblokowanie konta; wychodzą zawsze, bez powodu czynności ([ADR-0014](../../adr/nexus-home/0014-messages-about-lock-default-enabled.md)) | kolejka bez klucza |
 | `zmiana-dokumentow` | `nexus-home-cli zmiana-dokumentow --wyslij`: informacja o nowej wersji regulaminu lub polityki prywatności, bez wymaganego wyprzedzenia | jeden raz na konto i zmianę |
 | `wiadomosc-z-formularza` | formularz kontaktowy (do pomocy) | kolejka bez klucza |
 | `plan-aktywny` | `invoice.paid`: zakup albo zmiana planu | `plan-aktywny:{faktura}` |
@@ -155,11 +155,11 @@ nagłówki `@marka_email`), wtedy pliki podaje Home.
 
 | Warunek | Sposób sprawdzenia |
 |---|---|
-| Każdy kod z rozdz. „Wiadomości wysyłane przez Home” ma szablon HTML, tekstowy i wpis w `wiadomosci.json` | `backend/tests/test_mail.py` |
+| Każdy kod z rozdz. „Wiadomości wysyłane przez Home” ma szablon HTML, tekstowy i wpis w `wiadomosci.json` | `services/nexus-api/tests/test_mail.py` |
 | Każdy plik użyty w szablonach istnieje w `strona/brand/e-mail/v1/` | test `test_obrazy_wiadomosci_leza_w_stronie_home` |
-| Ponowione zdarzenie Stripe nie wysyła drugiej wiadomości | `backend/tests/test_mail.py`, `backend/tests/test_payments.py` |
-| Wiadomości o blokadzie wychodzą bez przełącznika | `backend/tests/test_log.py` |
-| Wiadomość o zmianie dokumentów nie wymaga wyprzedzenia | `backend/tests/test_mail.py` |
+| Ponowione zdarzenie Stripe nie wysyła drugiej wiadomości | `services/nexus-api/tests/test_mail.py`, `services/nexus-api/tests/test_payments.py` |
+| Wiadomości o blokadzie wychodzą bez przełącznika | `services/nexus-api/tests/test_log.py` |
+| Wiadomość o zmianie dokumentów nie wymaga wyprzedzenia | `services/nexus-api/tests/test_mail.py` |
 
 ---
 

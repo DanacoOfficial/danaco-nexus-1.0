@@ -16,14 +16,14 @@ Generator szablonów wiadomości e-mail portalu i wysyłka próbna.
 
 ## Kto korzysta
 
-Zespół Nexusa; wynik trafia do `backend/nexus/portal/mail_templates`.
+Zespół Nexusa; wynik trafia do `services/nexus-api/nexus/portal/mail_templates`.
 
 ## Wykaz
 
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | ten opis | zespół (git) | tak |
-| `build.py` | Buduje szablony korespondencji stałej do pakietu ``backend/nexus/portal/mail_templates`` | zespół (git) | tak |
+| `build.py` | Buduje szablony korespondencji stałej do pakietu ``services/nexus-api/nexus/portal/mail_templates`` | zespół (git) | tak |
 | `system.py` | System oprawy e-mail Danaco Nexus: tokeny barw, typografia, komponenty i szkielet wiadomości | zespół (git) | tak |
 | `content.py` | Treści korespondencji stałej Danaco Nexus: każda wiadomość z metadanymi, blokami i danymi przykładowymi | zespół (git) | tak |
 | `dispatch_sample.py` | Próba korespondencji stałej: każda wiadomość z przykładowymi zmiennymi — kontrola treści i wysyłka testowa | zespół (git) | tak |

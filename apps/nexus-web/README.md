@@ -8,7 +8,7 @@
 <!-- Author:           Danaco Official -->
 <!-- Version:          1.0.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
-# Warstwa kliencka Nexusa (`frontend/`)
+# Warstwa kliencka Nexusa (`apps/nexus-web/`)
 
 ## Cel
 

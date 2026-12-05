@@ -24,7 +24,7 @@
 
 ## Cel
 
-Części interfejsu używane przez więcej niż jedną stronę, zgodne z wzorcem [Wzorzec wizualny: nowa karta](../../../../../docs/architecture/nexus-one/design/pattern-new-card.md).
+Części interfejsu używane przez więcej niż jedną stronę, zgodne z wzorcem [Wzorzec wizualny: nowa karta](../../../../../design/brand/nexus-one/patterns/pattern-new-card.md).
 
 ## Kto korzysta
 

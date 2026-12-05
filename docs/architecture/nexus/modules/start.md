@@ -23,7 +23,7 @@ moduł „Urządzenia” i publiczne pobieranie instalatorów.
 | `/zaloguj?next=/ścieżka` | logowanie | powrót pod `next` (tylko ścieżki tej witryny) albo `/` |
 | `/?next=cloud` | logowanie | powrót do chmury (jak dotąd) |
 | `/c/<uuid>` | logowanie, potem rozmowa | rozmowa |
-| `/m/<id>` | logowanie, potem moduł | moduł z `frontend/src/modules/<id>` albo moduł, który ma `<id>` w polu `aliasy` |
+| `/m/<id>` | logowanie, potem moduł | moduł z `apps/nexus-web/src/modules/<id>` albo moduł, który ma `<id>` w polu `aliasy` |
 | `/?widok=panel` | panel osadzony (sam obsługuje logowanie) | panel osadzony |
 
 Cztery moduły mają w pasku nawigacji inną nazwę niż identyfikator w adresie, więc przyjmują
@@ -72,7 +72,7 @@ Tekst do wstawienia/kopiowania to odpowiedź bez formatowania Markdown.
 - Panel przyjmuje komunikaty wyłącznie od `window.parent` (albo z `source === null`, gdy jest
   oknem głównym WebView). Bez klucza przez 1,2 s próbuje sesji z ciasteczka; bez obu pokazuje
   instrukcję połączenia urządzenia.
-- Nagłówki: `GET /?widok=panel` (`backend/nexus/api/modules/embedding.py`) zwraca CSP z
+- Nagłówki: `GET /?widok=panel` (`services/nexus-api/nexus/api/modules/embedding.py`) zwraca CSP z
   `frame-ancestors` z ustawienia `DANACO_NEXUS_1_PANEL_FRAME_ANCESTORS` (domyślnie
   `* chrome-extension: moz-extension: safari-web-extension: file:`); pozostałe adresy mają
   nadal `frame-ancestors 'none'` i `X-Frame-Options: DENY`. Service worker nie obsługuje
@@ -142,9 +142,9 @@ Brakujący plik strona startowa pokazuje jako „Wkrótce do pobrania”.
 
 ## Testy
 
-- `backend/tests/test_start.py` – pobieranie (biała lista, publiczność), klucz VAPID,
+- `services/nexus-api/tests/test_start.py` – pobieranie (biała lista, publiczność), klucz VAPID,
   subskrypcje i wysyłka (atrapa usługi push), zadania trwający, nagłówki panelu.
-- `frontend/src/__tests__/{route,sse,embed,shell,panel}.test.*` – trasy, parser SSE i
+- `apps/nexus-web/src/__tests__/{route,sse,embed,shell,panel}.test.*` – trasy, parser SSE i
   strumień fetch, protokół postMessage, tryb klucza w `api.ts`, pełny przebieg panelu.
 
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->

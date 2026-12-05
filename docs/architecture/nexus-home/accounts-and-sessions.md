@@ -34,7 +34,7 @@
 | **Poza zakresem** | dostawca OIDC ([OIDC](oidc.md)), drugi składnik ([Drugi składnik](second-factor.md)), plany i płatności ([Plany i płatności](payments/README.md)), wiadomości ([Poczta systemowa](mail-system.md)) |
 | **Dokument nadrzędny** | [Dokumentacja Nexus Home](README.md) |
 | **Dokumenty powiązane** | [OIDC](oidc.md) · [Drugi składnik](second-factor.md) · [Integracja aplikacji](integration-app.md) · [Poczta systemowa](mail-system.md) · [Runbook](runbook.md) · [Rodzina i organizacja](family-company.md) |
-| **Źródła normatywne** | `backend/nexus_home/{konta,skrzynki_kont,konta_startowe,zachowanie_danych,administracja_kont,zgody,eksport_danych,dziennik_bezpieczenstwa}.py`, `backend/nexus_home/api/{konto,sesje,sso,saml}.py`, `backend/nexus_home/models/{konta,zgody,rezerwacje_nazw}.py`, ADR-0004, ADR-0010, ADR-0012, ADR-0013, ADR-0014, ADR-0015 |
+| **Źródła normatywne** | `services/nexus-api/nexus_home/{konta,skrzynki_kont,konta_startowe,zachowanie_danych,administracja_kont,zgody,eksport_danych,dziennik_bezpieczenstwa}.py`, `services/nexus-api/nexus_home/api/{konto,sesje,sso,saml}.py`, `services/nexus-api/nexus_home/models/{konta,zgody,rezerwacje_nazw}.py`, ADR-0004, ADR-0010, ADR-0012, ADR-0013, ADR-0014, ADR-0015 |
 | **Zasada nadrzędna** | Gdy dokument i kod różnią się, obowiązuje kod; dokument poprawia się w tym samym commicie. |
 
 ## Spis treści
@@ -164,7 +164,7 @@ Dotyczy kont z adresem spoza domeny kont. Adres w domenie kont jest skrzynką i 
 Tabela `portal_zgody` zapisuje rodzaj zgody (`rejestracja`, `powierzenie`, `kasa`, `natychmiastowe-wykonanie`,
 `kwota-brutto`), wersję
 regulaminu i polityki prywatności z chwili zgody, brzmienie zgody i czas. Wersje pochodzą z
-`deploy/documents/content.json` przez `backend/nexus_home/documents_versions.json`, który zapisuje generator
+`deploy/documents/content.json` przez `services/nexus-api/nexus_home/documents_versions.json`, który zapisuje generator
 `deploy/documents/generate.py`; test pilnuje zgodności stron z danymi. Wpisów się nie zmienia, a powtórzenie
 identycznej zgody w ciągu godziny nie dodaje wiersza. Rejestracja bez `zgoda: true` kończy się kodem 422.
 Jedno pole akceptacji przy zakładaniu konta oznacza akceptację warunków świadczenia usługi: regulaminu,
@@ -195,7 +195,7 @@ samych aplikacjach (rozmowy i pliki Nexusa, dane synchronizacji Nexus One, skrzy
 eksportuje aplikacja.
 
 Usunięcie konta (`DELETE /api/account`) wymaga hasła i słowa `USUWAM` i jest natychmiastowe, bez okresu
-karencji ([ADR-0012](adr/0012-immediate-deletion-accounts.md)).
+karencji ([ADR-0012](../../adr/nexus-home/0012-immediate-deletion-accounts.md)).
 
 | Krok | Skutek |
 |---|---|
@@ -214,7 +214,7 @@ przez 365 dni w rejestrze Nexus Mail.
 ## 9. Rejestracja z adresem w domenie kont
 
 Przy ustawionym `DANACO_NEXUS_1_HOME_MAIL_DOMAIN_ACCOUNTS` rejestracja zakłada konto `<nazwa>@nexus.mail.pl`
-([ADR-0010](adr/0010-address-accounts-is-mailbox-nexus-mail.md)). Bez tej zmiennej
+([ADR-0010](../../adr/nexus-home/0010-address-accounts-is-mailbox-nexus-mail.md)). Bez tej zmiennej
 rejestracja przyjmuje dowolny adres e-mail (etapy bez Nexus Mail).
 
 ```
@@ -248,7 +248,7 @@ nie traci konta.
 
 ## 10. Brak opłaty i zachowanie danych
 
-Opisuje [ADR-0013](adr/0013-missing-fees-30-days-behavior-data.md).
+Opisuje [ADR-0013](../../adr/nexus-home/0013-missing-fees-30-days-behavior-data.md).
 
 | Chwila | Zdarzenie |
 |---|---|
@@ -264,7 +264,7 @@ wchodzą w to odliczanie.
 
 ## 11. Konta startowe i hasło początkowe
 
-Opisuje [ADR-0015](adr/0015-accounts-starter-and-plan-pro-guest.md).
+Opisuje [ADR-0015](../../adr/nexus-home/0015-accounts-starter-and-plan-pro-guest.md).
 
 `nexus-home-cli konta-startowe` czyta listę etapu (adres i plan, bez haseł; wzór
 `deploy/konta-startowe.json.wzor`) i zakłada konta tą samą funkcją co rejestracja. Jest idempotentne.
@@ -280,7 +280,7 @@ na `/konto#bezpieczenstwo`. Zmiana albo odzyskanie hasła zdejmuje znacznik.
 
 `nexus-home-cli konto pokaz|blokuj|odblokuj|plan|mfa-wylacz ADRES` (opis w [Runbook](runbook.md)).
 Blokada ustawia `active=false`, kasuje sesje i unieważnia rodziny refresh tokenów, a właściciel dostaje
-wiadomość o blokadzie i odblokowaniu (zawsze, bez powodu czynności; [ADR-0014](adr/0014-messages-about-lock-default-enabled.md)).
+wiadomość o blokadzie i odblokowaniu (zawsze, bez powodu czynności; [ADR-0014](../../adr/nexus-home/0014-messages-about-lock-default-enabled.md)).
 Zablokowane konto dostaje 403 z komunikatem w panelu i odmowę w `/api/access/*`, a kodów OIDC nie wydaje
 się mu wcale. Access token wydany przed blokadą działa do końca swojego 15-minutowego życia, chyba że
 aplikacja pyta Home o dostęp przy każdym użyciu (zalecane, [Integracja aplikacji](integration-app.md)).
@@ -299,9 +299,9 @@ Każda czynność ma wpis w `administracja_czynnosci`.
   konto zablokowane) jest tylko w dzienniku; użytkownik dostaje wspólny komunikat.
 - **Konta zewnętrzne.** Google i Microsoft przez OpenID Connect z PKCE; powiązanie po parze (dostawca,
   `sub`). Konto z drugim składnikiem dostaje po powrocie wyzwanie (`/zaloguj#mfa=…`). Dostawca bez
-  konfiguracji jest wyłączony ([ADR-0005](adr/0005-login-account-external.md)).
+  konfiguracji jest wyłączony ([ADR-0005](../../adr/nexus-home/0005-login-account-external.md)).
 - **SAML.** Administrator organizacji zapisuje dostawcę tożsamości i domeny; odbiór odpowiedzi jest wyłączony
-  [BRAK] ([ADR-0006](adr/0006-saml-organization-configuration-without-acceptance.md)).
+  [BRAK] ([ADR-0006](../../adr/nexus-home/0006-saml-organization-configuration-without-acceptance.md)).
 - **Wiadomości.** Wiadomości o blokadzie wychodzą zawsze; „plan wznowiony” i „nowe logowanie” wychodzą domyślnie, a przełącznik `DANACO_NEXUS_1_HOME_MAIL_MESSAGES_ADDITIONAL=false` wyłącza wyłącznie te dwie.
 
 ---
@@ -321,11 +321,11 @@ Każda czynność ma wpis w `administracja_czynnosci`.
 
 | Warunek | Sposób sprawdzenia |
 |---|---|
-| Rejestracja w domenie kont nie zostawia konta bez skrzynki ani skrzynki bez konta | `backend/tests/test_account_nexus_mail.py` |
-| Usunięcie konta jest natychmiastowe i kończy subskrypcję w Stripe | `backend/tests/test_account_nexus_mail.py`, `backend/tests/test_mail.py` |
-| Po 30 dniach braku opłaty idzie zdarzenie, przed nimi nie | `backend/tests/test_account_nexus_mail.py` |
-| Konto startowe nie pracuje, dopóki nie ustawi własnego hasła | `backend/tests/test_accounts_starter.py` |
-| Wiadomości o blokadzie wychodzą bez przełącznika | `backend/tests/test_log.py` |
+| Rejestracja w domenie kont nie zostawia konta bez skrzynki ani skrzynki bez konta | `services/nexus-api/tests/test_account_nexus_mail.py` |
+| Usunięcie konta jest natychmiastowe i kończy subskrypcję w Stripe | `services/nexus-api/tests/test_account_nexus_mail.py`, `services/nexus-api/tests/test_mail.py` |
+| Po 30 dniach braku opłaty idzie zdarzenie, przed nimi nie | `services/nexus-api/tests/test_account_nexus_mail.py` |
+| Konto startowe nie pracuje, dopóki nie ustawi własnego hasła | `services/nexus-api/tests/test_accounts_starter.py` |
+| Wiadomości o blokadzie wychodzą bez przełącznika | `services/nexus-api/tests/test_log.py` |
 
 ---
 

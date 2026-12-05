@@ -16,7 +16,7 @@ Zasoby marki udostępniane pod adresem witryny innym systemom. Dziś: obrazy i k
 
 ## Kto korzysta
 
-Wiadomości poczty systemowej (`backend/nexus_accounts/mail/`), które wskazują obrazy adresem `{adres witryny}/marka/e-mail/v1/…`.
+Wiadomości poczty systemowej (`services/nexus-api/nexus_accounts/mail/`), które wskazują obrazy adresem `{adres witryny}/marka/e-mail/v1/…`.
 
 ## Wykaz
 

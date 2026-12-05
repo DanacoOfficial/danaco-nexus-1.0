@@ -12,11 +12,11 @@
 
 ## Cel
 
-Trasy HTTP usługi Nexus Home zgrupowane według dziedzin oraz fabryka aplikacji FastAPI. Trasy tylko przyjmują żądanie, sprawdzają dane wejściowe i wołają logikę z pakietu `nexus_home`; opis tras: `dokumentacja/konta-i-sesje.md`, `dokumentacja/oidc.md`, `dokumentacja/platnosci/`.
+Trasy HTTP usługi Nexus Home zgrupowane według dziedzin oraz fabryka aplikacji FastAPI. Trasy tylko przyjmują żądanie, sprawdzają dane wejściowe i wołają logikę z pakietu `nexus_home`; opis tras: `docs/architecture/nexus/konta-i-sesje.md`, `docs/architecture/nexus/oidc.md`, `docs/architecture/nexus/platnosci/`.
 
 ## Kto korzysta
 
-Usługa `danaco-nexus-home` (`app.create_app`), testy z `backend/tests/` (klient `TestClient`), strona z `strona/` oraz serwery aplikacji platformy (trasy `dostep` i `oidc`).
+Usługa `danaco-nexus-home` (`app.create_app`), testy z `services/nexus-api/tests/` (klient `TestClient`), strona z `strona/` oraz serwery aplikacji platformy (trasy `dostep` i `oidc`).
 
 ## Wykaz
 

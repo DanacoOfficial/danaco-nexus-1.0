@@ -25,8 +25,8 @@ Zespół Nexusa i administrator serwera; kontrole uruchamia się ręcznie, agreg
 Aplikacja jest jednostronicowa, więc robot bez JavaScriptu widział pustą powłokę. Każdy adres
 z mapy witryny ma teraz plik `<static>/prerender/<ścieżka>/index.html` (dla „/” – `prerender/index.html`)
 z wypełnionym `#root`, znacznikami głowy i danymi początkowymi; przeglądarka hydratuje go
-(`hydrateRoot` w `frontend/src/main.tsx`), a serwer podaje go zamiast `index.html`
-(`_strona_spa` w `backend/nexus/api/app.py`). Znaczniki z bazy (`znaczniki.zastosuj`) zastępują
+(`hydrateRoot` w `apps/nexus-web/src/main.tsx`), a serwer podaje go zamiast `index.html`
+(`_strona_spa` w `services/nexus-api/nexus/api/app.py`). Znaczniki z bazy (`znaczniki.zastosuj`) zastępują
 w nim te z prerenderu, więc dokument ma po jednym `<title>`, adresie kanonicznym i opisie oraz
 jeden węzeł `Organization`. Powłoka zostaje przy adresie z parametrem `widok`, `source`, `share`,
 `tekst` lub `next`, na hoście `app.` i wszędzie tam, gdzie pliku prerenderu nie ma (bez błędu 500).
@@ -34,11 +34,11 @@ jeden węzeł `Organization`. Powłoka zostaje przy adresie z parametrem `widok`
 Prerender powstaje w dwóch miejscach:
 
 1. **Budowa wydania** (`deploy/server-release/build.sh`, krok `prerender`): `vite build --ssr` i
-   `npm run prerender` zapisują `frontend/dist/prerender`, które wydanie zabiera razem z `dist`.
+   `npm run prerender` zapisują `apps/nexus-web/dist/prerender`, które wydanie zabiera razem z `dist`.
    Dane (cennik, treści portalu, mapę witryny) skrypt czyta z działającej instancji:
    `PRERENDER_BAZA`, domyślnie production na `http://127.0.0.1:8930`. Kontrola staje, gdy plików jest
    inaczej niż adresów mapy albo są błędy. Zaraz po nim krok `język witryny (LanguageTool)`
-   sprawdza teksty z `frontend/dist/prerender` (`languagetool_sites.py`, usługa
+   sprawdza teksty z `apps/nexus-web/dist/prerender` (`languagetool_sites.py`, usługa
    `danaco-nexus-languagetool` na 127.0.0.1:8010): błędy przerywają, niedostępna usługa to
    ostrzeżenie na ekranie (`DANACO_NEXUS_1_RELEASE_LANGUAGETOOL=wymagany` zmienia je w przerwanie).
    `DANACO_NEXUS_1_RELEASE_PRERENDER=0` pomija oba kroki.
@@ -48,7 +48,7 @@ Prerender powstaje w dwóch miejscach:
    `DANACO_NEXUS_1_RELEASE_PRERENDER=0`, z `--bez-kontroli` albo sprzed zapisu wyniku; na staging tylko
    ostrzega. Obejście na wyraźne polecenie właściciela: `DANACO_NEXUS_1_PUSH_WITHOUT_LANGUAGE=1` (zapis w
    dzienniku promocji). Szczegóły: `tools/nexus/release-checks/README.md`, „Prerender i język witryny”.
-2. **Publikacja materiału** (`backend/nexus/portal/prerender.py`): publikacja i zapis opublikowanej
+2. **Publikacja materiału** (`services/nexus-api/nexus/portal/prerender.py`): publikacja i zapis opublikowanej
    pozycji w panelu redaktora uruchamiają w tle prerender tego adresu, a
    `nexus-cli materialy-portalu … --opublikuj` odświeża całą mapę witryny. Wynik trafia do
    `<DANACO_NEXUS_1_DATA_DIR>/prerender` (katalog wydania jest tylko do odczytu, a usługa ma zapis w danych);
@@ -90,8 +90,8 @@ Worker nie przechwytuje nawigacji do adresów, które serwer podaje z prerenderu
 z sieci, więc powracający gość dostaje stronę z treścią w HTML, a nie pustą powłokę. Robotów worker nie
 dotyczy (nie mają go).
 
-Wykaz jest w jednym miejscu, `frontend/src/pwa-routes.ts` (`NAWIGACJA_POZA_POWLOKA`), i trafia do
-`navigateFallbackDenylist` w `frontend/vite.config.ts` (`dist/sw.js`). Worker dopasowuje `pathname + search`
+Wykaz jest w jednym miejscu, `apps/nexus-web/src/pwa-routes.ts` (`NAWIGACJA_POZA_POWLOKA`), i trafia do
+`navigateFallbackDenylist` w `apps/nexus-web/vite.config.ts` (`dist/sw.js`). Worker dopasowuje `pathname + search`
 nawigacji.
 
 | Wyrażenie | Adresy |
@@ -107,8 +107,8 @@ nawigacji.
 
 Zostają w powłoce, czyli działają bez sieci: `/czat`, `/c/<uuid>`, `/m/<id>`, `/start`, `/wyprobuj`, `/zaloguj`,
 `/?source=pwa` i pozostałe wejścia pod `/` z parametrem `source`, `share`, `tekst` albo `next`. Te same parametry
-serwer traktuje jak powłokę zamiast prerenderu (`PARAMETRY_POWLOKI` w `backend/nexus/api/markers.py`);
-test `frontend/src/__tests__/pwa-routes.test.ts` pilnuje zgodności obu list i trasowania `parseRoute`.
+serwer traktuje jak powłokę zamiast prerenderu (`PARAMETRY_POWLOKI` w `services/nexus-api/nexus/api/markers.py`);
+test `apps/nexus-web/src/__tests__/pwa-routes.test.ts` pilnuje zgodności obu list i trasowania `parseRoute`.
 `/start` nie ma prerenderu (nie należy do mapy witryny), więc nie jest wykluczony.
 
 `workbox.directoryIndex` ma wartość `null`: bez tego worker mapuje nawigację do „/” na wstępnie zapisany
@@ -117,7 +117,7 @@ test `frontend/src/__tests__/pwa-routes.test.ts` pilnuje zgodności obu list i t
 Powłoka we wstępnym buforze workera to surowy `index.html` (ok. 8 kB), nie strona produktu z prerenderu.
 Serwer odpowiada na `/index.html` przekierowaniem 301 na `/` dla nawigacji i robotów (jeden adres w indeksie),
 a żądaniu workera – z parametrem `__WB_REVISION__` albo z nagłówkiem `Sec-Fetch-Mode` innym niż `navigate` –
-oddaje surowy plik z kodem 200 (`spa` w `backend/nexus/api/app.py`, test `backend/tests/test_markers.py`).
+oddaje surowy plik z kodem 200 (`spa` w `services/nexus-api/nexus/api/app.py`, test `services/nexus-api/tests/test_markers.py`).
 
 Skutki, o których wiedzieć:
 

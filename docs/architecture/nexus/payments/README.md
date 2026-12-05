@@ -13,9 +13,9 @@
 | | |
 |---|---|
 | **Przeniesienie** | Plany, subskrypcje Stripe, faktury, kupony, grupy i księga kredytów prowadzi Nexus Home: kod `nexus-home/backend/nexus_home/payments/`, opis `nexus-home/dokumentacja/payments/README.md`. Treść wiążąca cennika (nazwy, zakresy, przydziały kredytów, limity) jest w `KATALOG` w `plans.py` Home. |
-| **Zakres tego dokumentu** | To, co zostało w Nexusie: cennik pracy i obciążenie (`backend/nexus/payments/credits.py`), pułapy przebiegu (`pulapy.py`), egzekwowanie limitów podanych przez Home (`uprawnienia.py`), limit opublikowanych stron (`publishing.py`) oraz trasy `backend/nexus/api/modules/payments.py`. |
+| **Zakres tego dokumentu** | To, co zostało w Nexusie: cennik pracy i obciążenie (`services/nexus-api/nexus/payments/credits.py`), pułapy przebiegu (`pulapy.py`), egzekwowanie limitów podanych przez Home (`uprawnienia.py`), limit opublikowanych stron (`publishing.py`) oraz trasy `services/nexus-api/nexus/api/modules/payments.py`. |
 | **Kredyty** | [`KREDYTY.md`](credits.md) — przelicznik pracy na kredyty i zasady naliczania. |
-| **Testy** | `backend/tests/test_credits.py`, `backend/tests/test_pricing_credits.py` |
+| **Testy** | `services/nexus-api/tests/test_credits.py`, `services/nexus-api/tests/test_pricing_credits.py` |
 | **Data** | 2026-10-11 |
 
 ## Cel
@@ -62,36 +62,36 @@ Najważniejszym limitem jest przydział kredytów — rozstrzyga, ile pracy kont
 
 | Gdzie | Co się dzieje |
 |---|---|
-| `POST /api/conversations/{id}/messages` (`backend/nexus/api/conversations.py`) | `sprawdz_przed_zleceniem` zatrzymuje zlecenie przed rozpoczęciem pracy; puste konto dostaje `402` z powodem |
-| zakończony przebieg (`backend/nexus/agent/runner.py`) | `obciaz` zgłasza koszt policzony ze zużycia modelu i dopłat za ciężkie narzędzia |
+| `POST /api/conversations/{id}/messages` (`services/nexus-api/nexus/api/conversations.py`) | `sprawdz_przed_zleceniem` zatrzymuje zlecenie przed rozpoczęciem pracy; puste konto dostaje `402` z powodem |
+| zakończony przebieg (`services/nexus-api/nexus/agent/runner.py`) | `obciaz` zgłasza koszt policzony ze zużycia modelu i dopłat za ciężkie narzędzia |
 | `GET /api/payments/credits` | saldo dla widoku kredytów w interfejsie |
 
-Pozostałe limity rozstrzyga `limity_uzytkownika()` (`backend/nexus/payments/permissions.py`) na podstawie
+Pozostałe limity rozstrzyga `limity_uzytkownika()` (`services/nexus-api/nexus/payments/permissions.py`) na podstawie
 planu z Home:
 
 | Limit | Gdzie egzekwowany |
 |---|---|
-| `zadania_rownolegle` | przyjęcie wiadomości w rozmowie (`backend/nexus/api/conversations.py`) — ponad limit odpowiedź `409` z nazwą planu |
-| `przestrzen_mb` | przyjęcie pliku (`backend/nexus/api/files.py`) i import z chmury do rozmowy (`backend/nexus/api/modules/cloud.py`) — brak miejsca kończy się `413`; zajętość liczy `zajete_miejsce()` |
+| `zadania_rownolegle` | przyjęcie wiadomości w rozmowie (`services/nexus-api/nexus/api/conversations.py`) — ponad limit odpowiedź `409` z nazwą planu |
+| `przestrzen_mb` | przyjęcie pliku (`services/nexus-api/nexus/api/files.py`) i import z chmury do rozmowy (`services/nexus-api/nexus/api/modules/cloud.py`) — brak miejsca kończy się `413`; zajętość liczy `zajete_miejsce()` |
 | `strony` | publikacja strony (sekcja „Limit opublikowanych stron”) |
 | `automatyzacje`, `konta` | nigdzie — Nexus nie ma modułu automatyzacji ani kont zespołowych, więc katalog ich nie sprzedaje |
 
 Dla limitów bez wpięcia zostaje `sprawdz_limit(database, rodzaj, wartosc, uzytkownik="")`, która zgłasza
 `LimitPrzekroczony` (`status = 402`). Żadna odpowiedź ani komunikat błędu nie zdradza silnika ani kont
-usługodawcy; pilnuje tego `backend/tests/test_credits.py`.
+usługodawcy; pilnuje tego `services/nexus-api/tests/test_credits.py`.
 
 ## 4. Pułapy przebiegu
 
 `DANACO_NEXUS_1_CEILING_RUN` (`klucz=wartość` po przecinku: `osobisty`, `probny`, `bez_limitu`, `*`) ogranicza
 liczbę kredytów, które może zużyć jedno zadanie, niezależnie od salda. Podstawą jest zakres planu Osobisty,
 mnożony przez krotność pracy agenta z planu w Home (`nexus_krotnosc_agenta`). Bez wpisu pułapu nie ma.
-Kod: `backend/nexus/payments/pitfalls.py`.
+Kod: `services/nexus-api/nexus/payments/pitfalls.py`.
 
 ## 5. Limit opublikowanych stron
 
 Kontrolę włącza `DANACO_NEXUS_1_PAGES_LIMITS`; bez wpisu publikacja działa bez limitu. Konto bez opłaconego planu nie
 publikuje (klucz `probny`, domyślnie 0) — strona zostaje szkicem z podglądem. Sprawdzenie jest w jednym
-miejscu (`sprawdz_publikacje`, `backend/nexus/payments/publishing.py`); woła je trasa publikacji
+miejscu (`sprawdz_publikacje`, `services/nexus-api/nexus/payments/publishing.py`); woła je trasa publikacji
 (odmowa `402`) i narzędzie `site_publish`. Publikacje ponad limit po wygaśnięciu albo zmianie planu wycofuje
 pętla procesu roboczego tylko na production (`DANACO_NEXUS_1_LOOPS_PRODUCTION`), po karencji
 `DANACO_NEXUS_1_PAGES_GRACE_DAYS`; zostają strony najstarsze.
@@ -106,7 +106,7 @@ pętla procesu roboczego tylko na production (`DANACO_NEXUS_1_LOOPS_PRODUCTION`)
 
 ## Sprzątanie
 
-Dokument poprawia się razem ze zmianą kodu w `backend/nexus/payments/`; opis zakupu i planów należy do dokumentacji Nexus Home.
+Dokument poprawia się razem ze zmianą kodu w `services/nexus-api/nexus/payments/`; opis zakupu i planów należy do dokumentacji Nexus Home.
 
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->

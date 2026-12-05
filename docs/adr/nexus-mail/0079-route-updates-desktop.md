@@ -17,7 +17,7 @@
 ## Kontekst
 
 Aplikacja desktop pyta o aktualizację adres `https://mail.danaco-nexus.pl/desktop-releases/{{target}}-{{arch}}/{{current_version}}`; serwer Caddy
-odpowiadała 404 i aplikacja wyłączała sprawdzanie (`dokumentacja/blokady.md`). Aktualizacje podpisuje klucz właściciela (`updater-klucz`).
+odpowiadała 404 i aplikacja wyłączała sprawdzanie (`docs/architecture/nexus/blokady.md`). Aktualizacje podpisuje klucz właściciela (`updater-klucz`).
 
 ## Rozważone warianty
 

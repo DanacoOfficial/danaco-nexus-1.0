@@ -31,9 +31,9 @@
 | **Odbiorcy** | Operator · deweloper |
 | **Przeznaczenie** | Opisuje wdrożenie Nexus Mail na jednym hoście: polecenia, kolejność startu, zadania okresowe, nakładki Compose, pliki do przygotowania i monitoring. |
 | **Zakres** | wykaz katalogu, polecenia, kolejność startu usług, zadania okresowe, pliki do przygotowania, nakładki Compose, stos deweloperski, monitoring, obrazy przypięte do skrótu |
-| **Poza zakresem** | kolejność kroków na serwerze produkcyjnym — [Stos etapu](deploy/stos/README.md); wdrożenie samodzielnego hosta — [Wdrożenie](../../docs/architecture/nexus-mail/deployment.md) |
+| **Poza zakresem** | kolejność kroków na serwerze produkcyjnym — [Stos etapu](README.md); wdrożenie samodzielnego hosta — [Wdrożenie](../../docs/architecture/nexus-mail/deployment.md) |
 | **Dokument nadrzędny** | [Spis dokumentacji](../../docs/architecture/nexus-mail/README.md) |
-| **Dokumenty powiązane** | [Stos etapu](deploy/stos/README.md) · [Wdrożenie](../../docs/architecture/nexus-mail/deployment.md) · [Runbook operacyjny](../../docs/architecture/nexus-mail/operations.md) · [Serwer](../../docs/architecture/nexus-mail/server-overview.md) |
+| **Dokumenty powiązane** | [Stos etapu](README.md) · [Wdrożenie](../../docs/architecture/nexus-mail/deployment.md) · [Runbook operacyjny](../../docs/architecture/nexus-mail/operations.md) · [Serwer](../../docs/architecture/nexus-mail/server-overview.md) |
 | **Źródła normatywne** | `Makefile` · `compose/` · `deploy/` · `scripts/maintenance.sh` |
 | **Zasada nadrzędna** | Gdy opis i pliki Compose lub skrypty różnią się, rozstrzygają pliki Compose i skrypty. |
 
@@ -75,7 +75,7 @@ GitHub Actions ani CI zdalnego; wydania i kontrole wykonuje lokalna kontrola wyd
 | `deploy/` | stos etapów na serwerze produkcyjnym i haki wydań | zespół (git) | tak |
 | `scripts/` | konserwacja, klucze deweloperskie, test dymny | zespół (git) | tak |
 | `perf/` | generatory obciążenia i procedura pomiarów | zespół (git) | tak |
-| `dokumentacja/` | opis katalogu dokumentacji infrastruktury | zespół (git) | tak |
+| `docs/architecture/nexus/` | opis katalogu dokumentacji infrastruktury | zespół (git) | tak |
 | `CHANGELOG.md`, `LICENSE` | historia zmian i licencja | zespół (git) | tak |
 | `.github/CODEOWNERS`, `.gitignore` | właściciele kodu i wzorce ignorowanych plików | zespół (git) | tak |
 
@@ -91,7 +91,7 @@ GitHub Actions ani CI zdalnego; wydania i kontrole wykonuje lokalna kontrola wyd
 | Uruchomienie produkcyjne | `cp compose/.env.example compose/.env`, uzupełnić, `docker compose -f compose/compose.yaml up -d` |
 | Uruchomienie deweloperskie (porty 127.0.0.1 z tabeli w `CLAUDE.md`, bez Caddy) | `docker compose -f compose/compose.yaml -f compose/compose.dev.yaml up -d` |
 | Test dymny: start stosu do zdrowia na izolowanym projekcie | `scripts/smoke.sh` |
-| Etap na serwerze produkcyjnym (production, staging) | [stos etapu](deploy/stos/README.md) |
+| Etap na serwerze produkcyjnym (production, staging) | [stos etapu](README.md) |
 
 ---
 
@@ -189,7 +189,7 @@ Zmiany wyłącznie commitem w tym repozytorium; zbędny plik usuwa się z wpisem
 ---
 *Nexus Mail — poczta platformy Nexus 1.0 · status Deweloperski*
 *© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.*
-*Warunki korzystania: [Licencja produktu](LICENSE). Kontakt: support@danaco-group.pl*
+*Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*
 
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->

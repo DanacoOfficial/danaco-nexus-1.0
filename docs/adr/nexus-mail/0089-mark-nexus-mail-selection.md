@@ -12,7 +12,7 @@
 
 - Status: **przyjęta** — znak Nexus Mail: „Wysyłka” w palecie „Głębia” (decyzja właściciela z 12.10.2026)
 - Data: 2026-10-11 (przyjęta 2026-10-12)
-- Dotyczy: `aplikacja/packages/brand`, `aplikacja/packages/design-system`, `dokumentacja/design-system/brand-book.md`, `dokumentacja/design-system/mark-directions.md`
+- Dotyczy: `aplikacja/packages/brand`, `aplikacja/packages/design-system`, `docs/architecture/nexus/design-system/brand-book.md`, `docs/architecture/nexus/design-system/mark-directions.md`
 - Zastępuje: ADR-0013
 
 ## Kontekst
@@ -34,7 +34,7 @@ odrębność. Do czasu decyzji w aplikacjach był w użyciu kierunek tymczasowy 
 
 **Przyjęty znak: „Wysyłka” w palecie „Głębia”.** Małe m z dwóch łuków o osi R 10 na trzech nogach; prawa noga kończy się wcześniej, a punkt r 6,5 stoi na miejscu jej stopy.
 Linia 12 j., zakończenia półkoliste r 6, kafel superelipsa n = 4,6, gradient liniowy 135° Głębia (`#0F8F8A`, `#0C7A7E`, `#0A6070`, `#08475C`), pole ochronne 1/4 boku kafla.
-Definicja: `aplikacja/packages/brand/directions/dispatch-depth.json` (status „zatwierdzony”, aktywny w `active.txt`). Zasady użycia: [Księga znaku](../../architecture/nexus-mail/design-system/brand-book.md).
+Definicja: `aplikacja/packages/brand/directions/dispatch-depth.json` (status „zatwierdzony”, aktywny w `active.txt`). Zasady użycia: [Księga znaku](../../../design/brand/nexus-mail/design-system/brand-book.md).
 
 Akcent interfejsu wynika z gradientu (skala `teal` w tokenach `design-system`); paleta tymczasowa (fiolet) została zastąpiona, a kontrast ról tekstu w czterech motywach policzono według WCAG 2.2 AA.
 

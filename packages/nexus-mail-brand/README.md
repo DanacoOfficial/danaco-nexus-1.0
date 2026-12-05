@@ -31,9 +31,9 @@
 | **Odbiorcy** | deweloper zasobów znaku, projektant marki, deweloper aplikacji pobierających zasoby znaku |
 | **Przeznaczenie** | Opisuje zawartość pakietu znaku i generatora zasobów oraz polecenia, aby deweloper zbudował zasoby wskazanego kierunku i dodał nowy kierunek. |
 | **Zakres** | stan wyboru znaku, wykaz plików pakietu, polecenia generatora, pobieranie zasobów przez aplikacje, dodanie lub zmiana kierunku, sprzątanie |
-| **Poza zakresem** | reguły użycia znaku ([Księga znaku](../../docs/architecture/nexus-mail/design-system/brand-book.md)), ocena kierunków ([Kierunki znaku](../../docs/architecture/nexus-mail/design-system/mark-directions.md)), komponent `Logo` ([Pakiet design-system](../nexus-mail-design-system/README.md)) |
+| **Poza zakresem** | reguły użycia znaku ([Księga znaku](../../design/brand/nexus-mail/design-system/brand-book.md)), ocena kierunków ([Kierunki znaku](../../design/brand/nexus-mail/design-system/mark-directions.md)), komponent `Logo` ([Pakiet design-system](../nexus-mail-design-system/README.md)) |
 | **Dokument nadrzędny** | Pakiety klienckie |
-| **Dokumenty powiązane** | [Wykaz zasobów marki](documentation/assets.md) · [Pięć kierunków do wyboru](documentation/kierunki-2026-10/README.md) · [Cztery pomysły w gramatyce rodziny](documentation/kierunki-2026-10-m3/README.md) · [Kierunki znaku](../../docs/architecture/nexus-mail/design-system/mark-directions.md) · [Księga znaku](../../docs/architecture/nexus-mail/design-system/brand-book.md) · [Pakiet design-system](../nexus-mail-design-system/README.md) |
+| **Dokumenty powiązane** | [Wykaz zasobów marki](documentation/assets.md) · [Pięć kierunków do wyboru](../../design/brand/nexus-mail/directions/round-1/README.md) · [Cztery pomysły w gramatyce rodziny](../../design/brand/nexus-mail/directions/round-2/README.md) · [Kierunki znaku](../../design/brand/nexus-mail/design-system/mark-directions.md) · [Księga znaku](../../design/brand/nexus-mail/design-system/brand-book.md) · [Pakiet design-system](../nexus-mail-design-system/README.md) |
 | **Źródła normatywne** | `aplikacja/packages/nexus-mail-brand/directions/` · `aplikacja/packages/nexus-mail-brand/scripts/` · [Logotyp Nexus Mail](../../docs/adr/nexus-mail/0013-logo.md) · [Wybór znaku Nexus Mail](../../docs/adr/nexus-mail/0089-mark-nexus-mail-selection.md) |
 | **Zasada nadrzędna** | Znak wybrał właściciel (12.10.2026); w użyciu jest wyłącznie kierunek `dispatch-depth`, a zmiana znaku wymaga nowej decyzji właściciela. |
 
@@ -56,8 +56,8 @@ Znak Nexus Mail i generator zasobów. **Znak jest zatwierdzony**: właściciel w
 `directions/active.txt`; decyzja: [Wybór znaku Nexus Mail](../../docs/adr/nexus-mail/0089-mark-nexus-mail-selection.md)).
 Poprzedni znak (dwa łuki jako m na gradiencie Aurora,
 [decyzja o logotypie](../../docs/adr/nexus-mail/0013-logo.md)) powstał decyzją agenta bez zgody
-właściciela i jest zastąpiony. Zasady użycia: [Księga znaku](../../docs/architecture/nexus-mail/design-system/brand-book.md);
-plansze księgi i portfolio: `dokumentacja/marka/` w korzeniu repozytorium.
+właściciela i jest zastąpiony. Zasady użycia: [Księga znaku](../../design/brand/nexus-mail/design-system/brand-book.md);
+plansze księgi i portfolio: `docs/architecture/nexus/marka/` w korzeniu repozytorium.
 
 Kierunki z wcześniejszych rund zostają jako historia wyboru (status „odrzucony przez właściciela”):
 `directions/{adres,odebrane,golab,znaczek,two-tiles,obecny}.json`, `documentation/kierunki-2026-10/` i zestaw litery m z zatwierdzonym kierunkiem:
@@ -89,12 +89,12 @@ web, desktop i mobile.
 | `scripts/build-logos.py` | sam zestaw SVG (`build-assets.py --only svg`) | zespół (git) | tak |
 | `scripts/build-directions.py` | plansze kierunków do wyboru | zespół (git) | tak |
 | `scripts/sync-web.mjs` | kopiuje do aplikacji web (Account Center, panel administratora) ikony karty i znak aktywnego kierunku | zespół (git) | tak |
-| `documentation/kierunki-2026-10/` | plansze, SVG kierunków i opis wyboru ([opis](documentation/kierunki-2026-10/README.md)) | `build:directions` | tak |
-| `documentation/kierunki-2026-10-m3/` | cztery pomysły w gramatyce rodziny: `przeglad.png`, `rodzina.png`, plansze, SVG, generator w `zrodla/` i opis z regułami gramatyki ([opis](documentation/kierunki-2026-10-m3/README.md)) | `sources/generate.py` | tak |
+| `documentation/kierunki-2026-10/` | plansze, SVG kierunków i opis wyboru ([opis](../../design/brand/nexus-mail/directions/round-1/README.md)) | `build:directions` | tak |
+| `documentation/kierunki-2026-10-m3/` | cztery pomysły w gramatyce rodziny: `przeglad.png`, `rodzina.png`, plansze, SVG, generator w `zrodla/` i opis z regułami gramatyki ([opis](../../design/brand/nexus-mail/directions/round-2/README.md)) | `sources/generate.py` | tak |
 | `documentation/assets.md` | wykaz zasobów i docelowe ścieżki w aplikacjach ([opis](documentation/assets.md)) | zespół (git) | tak |
 | `dist/<id>/` | zbudowane zasoby kierunku | `pnpm build` | nie (poza git) |
 | `assets/dispatch-depth/` | komplet zasobów zatwierdzonego znaku (svg, web, desktop, ios, android, expo, splash, store, email, bimi, `index.json`) do kopiowania przez zespoły aplikacji | `scripts/build-assets.py` | tak |
-| `scripts/build-book.py`, `scripts/build-portfolio.py` | plansze księgi znaku (PNG i PDF) i portfolio (`dokumentacja/marka/`) | zespół (git) | tak |
+| `scripts/build-book.py`, `scripts/build-portfolio.py` | plansze księgi znaku (PNG i PDF) i portfolio (`docs/architecture/nexus/marka/`) | zespół (git) | tak |
 
 ---
 

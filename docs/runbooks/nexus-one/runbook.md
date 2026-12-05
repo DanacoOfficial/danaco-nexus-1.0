@@ -31,9 +31,9 @@
 | **Odbiorcy** | administrator usług · dyżurny |
 | **Przeznaczenie** | Zbiera polecenia operacyjne, kontrolę zdrowia, typowe zdarzenia, zasady kopii zapasowych i rotacji kluczy usług Nexus One na serwerze produkcyjnym. |
 | **Zakres** | polecenia wydań i stanu stosów, kontrola zdrowia, typowe zdarzenia, brak kopii zapasowych, rotacja kluczy, serwer brzegowy Caddy |
-| **Poza zakresem** | układ stosu — [Stos etapu i wydania](../deploy/stos/README.md); testy na żywo — [E2E Nexus One](../../../tests/e2e/nexus-one/README.md) |
+| **Poza zakresem** | układ stosu — [Stos etapu i wydania](../../../tools/nexus-one-stack/README.md); testy na żywo — [E2E Nexus One](../../../tests/e2e/nexus-one/README.md) |
 | **Dokument nadrzędny** | [Infrastruktura Nexus One](../../../tools/nexus-one-stack/README.md) |
-| **Dokumenty powiązane** | [Stos etapu i wydania](../deploy/stos/README.md) · [Wdrożenie usług](deployment.md) · [E2E Nexus One](../../../tests/e2e/nexus-one/README.md) · [Natychmiastowe usunięcie konta Nexus One](../../adr/nexus-one/0070-immediate-account-erasure.md) |
+| **Dokumenty powiązane** | [Stos etapu i wydania](../../../tools/nexus-one-stack/README.md) · [Wdrożenie usług](deployment.md) · [E2E Nexus One](../../../tests/e2e/nexus-one/README.md) · [Natychmiastowe usunięcie konta Nexus One](../../adr/nexus-one/0070-immediate-account-erasure.md) |
 | **Źródła normatywne** | `infrastruktura/deploy/stos/` · `infrastruktura/deploy/publish-packages.sh` · `infrastruktura/e2e/nexus-staging-smoke.py` |
 | **Zasada nadrzędna** | Nexus One nie wprowadza własnych kopii zapasowych ani celów odtwarzania; kopia profilu użytkownika jest funkcją produktu, a nie kopią operacyjną. |
 
@@ -52,7 +52,7 @@
 
 ## 1. Polecenia (od 2026-10-01)
 
-Wydania jak w całym Nexus 1.0 (`repozytorium/wydania`, konfiguracja `nexus-one.conf`); opis wersji i etapów: [Stos etapu i wydania](../deploy/stos/README.md).
+Wydania jak w całym Nexus 1.0 (`repozytorium/wydania`, konfiguracja `nexus-one.conf`); opis wersji i etapów: [Stos etapu i wydania](../../../tools/nexus-one-stack/README.md).
 
 | Zadanie | Polecenie |
 |---|---|

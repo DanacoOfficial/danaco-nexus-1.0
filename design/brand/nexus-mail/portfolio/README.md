@@ -31,9 +31,9 @@
 | **Odbiorcy** | projektant, deweloper aplikacji, osoba przygotowująca materiały z logo, właściciel produktu |
 | **Przeznaczenie** | Opisuje plansze portfolio: gdzie i jak znak Nexus Mail występuje na ekranach, w sklepach i na materiałach firmowych. |
 | **Zakres** | siedem plansz PNG z makietami użycia znaku |
-| **Poza zakresem** | zasady użycia znaku ([Księga znaku](../../../../docs/architecture/nexus-mail/design-system/brand-book.md)), zrzuty prawdziwych ekranów aplikacji |
+| **Poza zakresem** | zasady użycia znaku ([Księga znaku](../../../../design/brand/nexus-mail/design-system/brand-book.md)), zrzuty prawdziwych ekranów aplikacji |
 | **Dokument nadrzędny** | [Marka: księga znaku i portfolio](../README.md) |
-| **Dokumenty powiązane** | [Księga znaku](../../../../docs/architecture/nexus-mail/design-system/brand-book.md) · [Plansze księgi znaku](../brand-book/README.md) · [Pakiet brand](../../../../packages/nexus-mail-brand/README.md) |
+| **Dokumenty powiązane** | [Księga znaku](../../../../design/brand/nexus-mail/design-system/brand-book.md) · [Plansze księgi znaku](../brand-book/README.md) · [Pakiet brand](../../../../packages/nexus-mail-brand/README.md) |
 | **Źródła normatywne** | `aplikacja/packages/brand/scripts/build-portfolio.py` · `aplikacja/packages/brand/assets/dispatch-depth/` |
 | **Zasada nadrzędna** | Plansze są rysunkami z treścią przykładową, a nie zrzutami aplikacji; o wyglądzie ekranów rozstrzyga kod aplikacji. |
 
@@ -98,7 +98,7 @@ to `#0B7378` (skala `teal` tokenów interfejsu).
 ## 5. Odtworzenie
 
 ```bash
-python3 aplikacja/packages/brand/scripts/build-portfolio.py dokumentacja/marka/portfolio
+python3 aplikacja/packages/brand/scripts/build-portfolio.py docs/architecture/nexus/marka/portfolio
 ```
 
 Polecenie wymaga `rsvg-convert` i tworzy katalog roboczy `.robocze/`, którego nie dodaje się do repozytorium.
@@ -116,7 +116,7 @@ więc ręcznie ich nie poprawia się. Plików roboczych i kopii tu się nie zost
 
 | Warunek | Sposób sprawdzenia |
 |---|---|
-| Wykaz zawiera siedem plansz PNG | `ls dokumentacja/marka/portfolio` |
+| Wykaz zawiera siedem plansz PNG | `ls docs/architecture/nexus/marka/portfolio` |
 | Każda plansza używa znaku aktywnego kierunku | obejrzenie plansz i porównanie z `aplikacja/packages/brand/directions/active.txt` |
 | Opisy w rozdziale „Opisy plansz” odpowiadają planszom | obejrzenie plansz |
 

@@ -34,7 +34,8 @@
 |---|---|---|
 | `design/mockups/brand-applications/` | obrazy PNG i JPEG makiet zastosowań znaku | render poleceniem `tools/brand-mockups/mockup` |
 | `design/mockups/danaco-group-nexus-subpage/` | statyczna strona HTML podstrony Danaco Nexus serwisu www.danaco-group.pl | plik `index.html` z katalogami zasobów podglądu i obrazów |
-| `design/mockups/nexus-home-page-reference/` | zrzuty wzorcowe strony głównej produktu Nexus | polecenie `zrob` skryptu `apps/nexus-web/scripts/pattern-pages.mjs` |
+| `design/mockups/nexus-home-page-reference/` | zrzuty wzorcowe strony głównej produktu Nexus |
+| `design/mockups/nexus-one-screens/` | zrzuty ekranów przeglądarki Nexus One | polecenie `zrob` skryptu `apps/nexus-web/scripts/pattern-pages.mjs` |
 
 ## 2. Makiety zastosowań znaku
 

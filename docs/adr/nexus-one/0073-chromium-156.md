@@ -28,13 +28,13 @@
 |---|---|
 | **Tytuł** | Przejście na Chromium 156.0.8078.25 |
 | **Klasa dokumentu** | Specyfikacja docelowa |
-| **Status decyzji** | Zastąpiona 2026-11-15 przejściem na Chromium 157.0.8103.78 (pin w `przegladarka/CHROMIUM_VERSION`, [Raport konfliktów Chromium 157.0.8103.78](../../architecture/nexus-one/releases/chromium-157.0.8103.78-conflicts.md)); dokument opisuje stan z 2026-10-12 |
+| **Status decyzji** | Zastąpiona 2026-11-15 przejściem na Chromium 157.0.8103.78 (pin w `przegladarka/CHROMIUM_VERSION`, [Raport konfliktów Chromium 157.0.8103.78](../../runbooks/nexus-one/chromium-releases/chromium-157.0.8103.78-conflicts.md)); dokument opisuje stan z 2026-10-12 |
 | **Odbiorcy** | wydawca przeglądarki · deweloper · administrator serwera budującego |
 | **Przeznaczenie** | Ustala przypięcie Chromium 156.0.8078.25, wykaz łatek przeniesionych i sprawdzonych oraz listę tego, czego bez budowy nie sprawdzono. |
 | **Zakres** | wybór wersji, pin, zmiana polecenia `bump`, łatki przeniesione, łatki sprawdzone czytaniem kontekstu, poprawki interfejsu, elementy niesprawdzone |
 | **Poza zakresem** | procedura ogólna — [Procedura przejścia na nową wersję Chromium](0058-chromium-update-procedure.md) |
 | **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
-| **Dokumenty powiązane** | [Model nakładki na Chromium](0001-chromium-overlay-model.md) · [Procedura przejścia na nową wersję Chromium](0058-chromium-update-procedure.md) · [Stan weryfikacji](../../architecture/nexus-one/validation/gates.md) · [Raport konfliktów Chromium 156.0.8078.25](../../architecture/nexus-one/releases/chromium-156.0.8078.25-conflicts.md) |
+| **Dokumenty powiązane** | [Model nakładki na Chromium](0001-chromium-overlay-model.md) · [Procedura przejścia na nową wersję Chromium](0058-chromium-update-procedure.md) · [Stan weryfikacji](../../architecture/nexus-one/validation/gates.md) · [Raport konfliktów Chromium 156.0.8078.25](../../runbooks/nexus-one/chromium-releases/chromium-156.0.8078.25-conflicts.md) |
 | **Źródła normatywne** | `przegladarka/CHROMIUM_VERSION` · `przegladarka/CHROMIUM_REVISION` · `przegladarka/overrides/chrome/VERSION` · `przegladarka/patches/series` · `przegladarka/scripts/update-chromium.py` |
 | **Zasada nadrzędna** | Dokument historyczny: bieżący pin to 157.0.8103.78. Pin 156.0.8078.25 nie został potwierdzony budową. |
 

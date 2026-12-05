@@ -16,7 +16,7 @@ Pomiar kosztu koszyka zadań wzorcowych na stagingu.
 
 ## Kto korzysta
 
-Zespół Nexusa, opis w `dokumentacja/payments/measurement-cart.md`.
+Zespół Nexusa, opis w `docs/architecture/nexus/payments/measurement-cart.md`.
 
 ## Wykaz
 

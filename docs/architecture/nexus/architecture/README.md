@@ -31,7 +31,7 @@
 | **Odbiorcy** | każdy, kto sięga po dokumentację architektury Danaco Nexus |
 | **Przeznaczenie** | Wskazuje, który dokument odpowiada na które pytanie, i ustala zasady utrzymania pakietu w zgodzie z kodem. |
 | **Zakres** | Trzy dokumenty pakietu, ich role, granice i wzajemne zależności |
-| **Poza zakresem** | Treść merytoryczna — w dokumentach składowych; opisy funkcjonalne modułów — [`dokumentacja/moduly/`](../modules/) |
+| **Poza zakresem** | Treść merytoryczna — w dokumentach składowych; opisy funkcjonalne modułów — [`docs/architecture/nexus/moduly/`](../modules/) |
 | **Dokument nadrzędny** | brak |
 | **Dokumenty powiązane** | [`README.md`](../overview.md) repozytorium · [System projektowy](../../../../design/brand/nexus/design-system/design-system.md) |
 | **Źródła normatywne** | kod repozytorium `nexus` |
@@ -82,7 +82,7 @@ Dokument aktualizuje się razem ze zmianą w katalogu; nieaktualny fragment popr
 | ROADMAPA.md | plan wdrożenia | W jakiej kolejności przejść z pierwszego do drugiego i kiedy etap jest zamknięty? |
 | BACKLOG.md | rejestr zadań | Co konkretnie trzeba zrobić, w jakich plikach i jakim nakładem? |
 
-Pakiet nie opisuje funkcji produktu. Te opisują [`dokumentacja/moduly/`](../modules/) i
+Pakiet nie opisuje funkcji produktu. Te opisują [`docs/architecture/nexus/moduly/`](../modules/) i
 [`README.md`](../overview.md) repozytorium.
 
 ---
@@ -157,19 +157,19 @@ Skrót dla osoby, która ma pięć minut.
 
 - Wykonanie zadań jest rozdzielone od API i oparte o kolejkę transakcyjną w PostgreSQL
   z `FOR UPDATE SKIP LOCKED` — wiele procesów roboczych zadziała bez zmian w kodzie
-  (`backend/nexus/worker.py`).
+  (`services/nexus-api/nexus/worker.py`).
 - Strumień zdarzeń ma trwałe źródło prawdy i wznowienie po identyfikatorze, więc
-  zerwane połączenie nie gubi treści (`backend/nexus/api/runs.py`).
+  zerwane połączenie nie gubi treści (`services/nexus-api/nexus/api/runs.py`).
 - Rozszerzanie jest tanie: moduł API, moduł interfejsu, narzędzie agenta i tabela modułu
-  są wykrywane automatycznie (`backend/nexus/api/modules/__init__.py`,
-  `backend/nexus/tools/__init__.py`, `frontend/src/modules/registry.ts`,
-  `backend/nexus/models/__init__.py`).
+  są wykrywane automatycznie (`services/nexus-api/nexus/api/modules/__init__.py`,
+  `services/nexus-api/nexus/tools/__init__.py`, `apps/nexus-web/src/modules/registry.ts`,
+  `services/nexus-api/nexus/models/__init__.py`).
 - Działania nieodwracalne wymagają zatwierdzenia przez człowieka — wysyłka poczty,
   usunięcie wydarzenia, polecenie zmieniające system na komputerze
-  (`backend/nexus/tools/mail.py`, `backend/nexus/pending.py`,
-  `backend/nexus/tools/pc.py`).
+  (`services/nexus-api/nexus/tools/mail.py`, `services/nexus-api/nexus/pending.py`,
+  `services/nexus-api/nexus/tools/pc.py`).
 - Granica narzędzi jest wyraźna: pliki wyłącznie po identyfikatorach, programy bez
-  powłoki, limit czasu i anulowanie (`backend/nexus/tools/base.py`,
+  powłoki, limit czasu i anulowanie (`services/nexus-api/nexus/tools/base.py`,
   `tools/base.py`).
 
 **Co jest najpilniejsze.**
@@ -177,17 +177,17 @@ Skrót dla osoby, która ma pięć minut.
 Stan z kodu:
 
 1. **Migracje schematu — w kodzie.** Schemat zakładają i zmieniają rewizje Alembic
-   (`backend/nexus/migrations`); procesy sprawdzają rewizję i schematu nie dotykają.
+   (`services/nexus-api/nexus/migrations`); procesy sprawdzają rewizję i schematu nie dotykają.
 2. **Stan w pamięci procesu API — częściowo usunięty.** Zadania modułów twórczych są w tabeli
-   `module_jobs` (`backend/nexus/creative/tasks.py`), a nasłuch powiadomień ma osobny proces
-   (`backend/nexus/process_notifications.py`). Zostają rejestr gniazd komputerów
-   (`backend/nexus/api/modules/desktop.py`) i licznik prób w formularzu kontaktowym.
+   `module_jobs` (`services/nexus-api/nexus/creative/tasks.py`), a nasłuch powiadomień ma osobny proces
+   (`services/nexus-api/nexus/process_notifications.py`). Zostają rejestr gniazd komputerów
+   (`services/nexus-api/nexus/api/modules/desktop.py`) i licznik prób w formularzu kontaktowym.
 3. **Cicha degradacja kontekstu — widoczna.** Gdy proces roboczy nie widzi pliku sesji CLI,
-   rozmowa dostaje streszczenie ostatnich wiadomości (`backend/nexus/agent/runner.py`);
+   rozmowa dostaje streszczenie ostatnich wiadomości (`services/nexus-api/nexus/agent/runner.py`);
    przebieg jest teraz oznaczany (`runs.utrata_sesji`), liczony w metryce i objęty alarmem.
 4. **Obserwowalność — w kodzie.** Dzienniki JSON z kontekstem zadania
-   (`backend/nexus/logging_setup.py`), metryki (`backend/nexus/metrics.py`), ślady po `run_id`
-   (`backend/nexus/slady.py`) i alarmy progowe (`backend/nexus/alerts.py`).
+   (`services/nexus-api/nexus/logging_setup.py`), metryki (`services/nexus-api/nexus/metrics.py`), ślady po `run_id`
+   (`services/nexus-api/nexus/slady.py`) i alarmy progowe (`services/nexus-api/nexus/alerts.py`).
 5. **Brak potoku kontroli.** `ruff`, `pytest`, `tsc` i `vitest` istnieją jako polecenia, ale nic ich
    nie uruchamia automatycznie — wyzwalacz wstrzymany decyzją właściciela o zakazie
    automatycznego uruchamiania testów.
@@ -195,7 +195,7 @@ Stan z kodu:
 
 **Ograniczenie, którego nie da się obejść kodem.** Przepustowość systemu wyznacza limit
 subskrypcji konta Claude, nie liczba rdzeni. System już go odczytuje i pokazuje
-(`backend/nexus/agent/runner.py`), więc planowanie zdolności musi zaczynać się
+(`services/nexus-api/nexus/agent/runner.py`), więc planowanie zdolności musi zaczynać się
 od tej wielkości.
 
 ---

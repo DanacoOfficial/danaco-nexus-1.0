@@ -32,9 +32,9 @@
 | **Odbiorcy** | deweloper · projektant |
 | **Przeznaczenie** | Ustala wzorzec wizualny stron WebUI wyprowadzony z nowej karty, dostarczanie odmian ciemnych na strony i stronę ostrzeżenia ochrony jako stronę WebUI. |
 | **Zakres** | wzorzec wizualny, odmiany ciemne na stronach, wspólne części, kolory akcji, strona ostrzeżenia ochrony, dostęp strony ustawień do sieci, podgląd bez budowy Chromium |
-| **Poza zakresem** | opis wzorca — [Wzorzec wizualny stron Nexus One: nowa karta](../../architecture/nexus-one/design/pattern-new-card.md); ochrona z list — [Ochrona przed niebezpiecznymi stronami z otwartych list zagrożeń](0044-protection-open-threat-lists.md) |
+| **Poza zakresem** | opis wzorca — [Wzorzec wizualny stron Nexus One: nowa karta](../../../design/brand/nexus-one/patterns/pattern-new-card.md); ochrona z list — [Ochrona przed niebezpiecznymi stronami z otwartych list zagrożeń](0044-protection-open-threat-lists.md) |
 | **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
-| **Dokumenty powiązane** | [Strona startowa z rozmową z Nexus i pasek narzędzi Nexus](0042-start-page-and-toolbar-design.md) · [Dostęp paneli WebUI Nexus do sieci](0035-webui-network-access.md) · [Ochrona przed niebezpiecznymi stronami z otwartych list zagrożeń](0044-protection-open-threat-lists.md) · [Wzorzec wizualny stron Nexus One: nowa karta](../../architecture/nexus-one/design/pattern-new-card.md) |
+| **Dokumenty powiązane** | [Strona startowa z rozmową z Nexus i pasek narzędzi Nexus](0042-start-page-and-toolbar-design.md) · [Dostęp paneli WebUI Nexus do sieci](0035-webui-network-access.md) · [Ochrona przed niebezpiecznymi stronami z otwartych list zagrożeń](0044-protection-open-threat-lists.md) · [Wzorzec wizualny stron Nexus One: nowa karta](../../../design/brand/nexus-one/patterns/pattern-new-card.md) |
 | **Źródła normatywne** | `przegladarka/webui/src/ui/` · `przegladarka/webui/src/theme.ts` · `przegladarka/webui/src/brand.css` · `przegladarka/browser/ui/webui/nexus_panel_ui.cc` · `przegladarka/webui/preview/` |
 | **Zasada nadrzędna** | Wzorcem wizualnym jest nowa karta; kolory pochodzą z tokenów, a stałe są tylko kolory marki. |
 
@@ -62,7 +62,7 @@ wbudowanym kodem HTML z gradientem wpisanym na stałe.
 
 | Numer | Obszar | Rozstrzygnięcie |
 |---|---|---|
-| 1 | Wzorzec | nowa karta; reguły opisuje [Wzorzec wizualny stron Nexus One: nowa karta](../../architecture/nexus-one/design/pattern-new-card.md); strony `settings` i `welcome` są kartami na tle „Laguna”; `history`, `notes`, `collections`, `assistant` i `cloud` to panele boczne z nagłówkiem ze znakiem i wierszami w szkle; paleta „Laguna” i znak „Satelita” nie zmieniają się |
+| 1 | Wzorzec | nowa karta; reguły opisuje [Wzorzec wizualny stron Nexus One: nowa karta](../../../design/brand/nexus-one/patterns/pattern-new-card.md); strony `settings` i `welcome` są kartami na tle „Laguna”; `history`, `notes`, `collections`, `assistant` i `cloud` to panele boczne z nagłówkiem ze znakiem i wierszami w szkle; paleta „Laguna” i znak „Satelita” nie zmieniają się |
 | 2 | Odmiana ciemna | `theme.ts` ustawia `data-nx-theme` z preferencji odmiany ciemnej, gdy schemat systemu jest ciemny; wybór w ustawieniach przemalowuje stronę od razu |
 | 3 | Wspólne części | w `webui/src/ui/`: karta (`surface`), wybór jednej wartości (`segmented`), kapsuła stanu (`pill`), rama i wiersze panelu (`pane`), nagłówek strony, ikony liniowe, plakietki plików; kolory wyłącznie z tokenów, stałe tylko kolory marki w `brand.css` |
 | 4 | Akcje | tekst akcji w kolorze akcentu systemu projektowego, nie na gradiencie (biały tekst na jasnoniebieskim końcu gradientu nie spełnia kontrastu 4,5:1); dotyczy przycisku wysyłania w asystencie i na nowej karcie |

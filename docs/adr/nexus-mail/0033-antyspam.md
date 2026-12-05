@@ -47,7 +47,7 @@ dochodzić bez opóźnienia, a ochronę przed spamem dają uwierzytelnianie nada
 
 - **Klasyfikator spamu i DNSBL** działają na ustawieniach domyślnych Stalwarta. Plan nie ustawia ich jawnie. Schemat wydania 0.16.24 potwierdza, że klasyfikator jest włączony
   (model FTRL z haszowaniem cech), uczy się z książki adresowej, odpowiedzi i pułapek i trenuje co 12 godzin po zebraniu co najmniej 100 próbek każdego rodzaju (ADR-0111).
-  Odpytywanie list DNSBL zależy od zestawu serwerów z reguł `spam-filter` v3.0.2 i jest do potwierdzenia na żywym serwerze (`dokumentacja/blokady.md`); repozytorium nie ma testu,
+  Odpytywanie list DNSBL zależy od zestawu serwerów z reguł `spam-filter` v3.0.2 i jest do potwierdzenia na żywym serwerze (`docs/architecture/nexus/blokady.md`); repozytorium nie ma testu,
   który to sprawdza.
 - **Greylisting wyłączony** to decyzja właściciela z 12.10.2026, uzasadniona powyżej, mimo że zlecenie (faza serwera poczty) go wymienia. Przy zmianie decyzji wystarczy
   `SPAM_GREYLIST_MINUTES` (pole `greylistFor` w `SP/plan.ts`).

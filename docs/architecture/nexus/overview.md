@@ -20,10 +20,10 @@ pobrania. Wygląd i zachowanie interfejsu rozstrzyga
 
 ## Cel
 
-Repozytorium aplikacji Danaco Nexus: serwer (`backend/`), interfejs WWW i aplikacja instalowana (`frontend/`), klient
+Repozytorium aplikacji Danaco Nexus: serwer (`services/nexus-api/`), interfejs WWW i aplikacja instalowana (`apps/nexus-web/`), klient
 na komputer (`desktop/`), aplikacja na Androida (`android/`), rozszerzenie przeglądarki (`extension/`), skrypty
-wdrożenia i wydań (`deploy/`), źródła marki i tokeny projektowe (`brand/`, `design-tokens/`) oraz dokumentacja
-(`dokumentacja/`). Ten plik opisuje stan wdrożenia aplikacji na `main`; kierunek rozwoju opisuje
+wdrożenia i wydań (`deploy/`), źródła marki i tokeny projektowe (`brand/`, `packages/nexus-design-tokens/`) oraz dokumentacja
+(`docs/architecture/nexus/`). Ten plik opisuje stan wdrożenia aplikacji na `main`; kierunek rozwoju opisuje
 [Architektura docelowa](architecture/README.md).
 
 ## Kto korzysta
@@ -70,7 +70,7 @@ Agent nie korzysta z API Anthropic. Każde zadanie uruchamia Claude Code CLI
 (`claude -p --output-format stream-json`) na subskrypcjach kont Claude. Tokeny OAuth kont leżą w profilu projektu, po jednym
 w pliku `claude-profil/oauth-tokeny/<konto>` (`account-1`, `account-2`, …); przebieg bierze
 pierwsze konto bez przerwy, a po limicie użycia albo odrzuceniu tokenu przechodzi na następne
-i wznawia tę samą sesję CLI (`backend/nexus/agent/accounts.py`). Profil bez katalogu kont pracuje
+i wznawia tę samą sesję CLI (`services/nexus-api/nexus/agent/accounts.py`). Profil bez katalogu kont pracuje
 na jednym tokenie `claude-profil/oauth-token`. **Production i staging mają rozłączne pule kont**
 (2.10.2026: production `konto-1`…`konto-3`, staging `konto-4`): wspólne konto to wspólny limit
 użycia. Tokenów nie kopiuje się między środowiskami; `deploy/server-release/promote.sh` odmawia wydania,
@@ -85,17 +85,17 @@ wyłączone poza trybem Kod. Kontekst rozmowy utrzymuje sesja CLI – pierwsze z
 
 | Składnik | Rola |
 |---|---|
-| `frontend/` | Aplikacja PWA (React, TypeScript, Vite, Tailwind CSS): rozmowa z asystentem, załączniki (przycisk, przeciąganie, wklejanie), podgląd i pobieranie wyników, strumieniowanie odpowiedzi; instalowana na Androidzie, iPhonie i Windows. |
-| `backend/nexus/api` | API: logowanie administratora, rozmowy, pliki, zadania i strumień zdarzeń SSE. |
-| `backend/nexus/worker.py` | Proces roboczy: pobiera zadania z kolejki (`FOR UPDATE SKIP LOCKED`) i uruchamia dla nich agenta. |
-| `backend/nexus/agent` | Przebieg agenta przez Claude Code CLI: `claude-opus-5-5` (zapasowy `claude-sonnet-5`), strumień `stream-json` tłumaczony na zdarzenia interfejsu, historię i rejestr wywołań narzędzi; anulowanie kończy całą grupę procesów. |
-| `backend/nexus/process_media.py` | Proces `media`: wykonuje zadania modułów twórczych (obrazy, tłumaczenie dokumentów, wycinanie) z tabeli `module_jobs`; API tylko je zleca i podaje stan. |
-| `backend/nexus/process_notifications.py` | Proces powiadomień: słucha kanału `nexus:run-finished` i wysyła Web Push; spośród kilku instancji pracuje ta, która ma dzierżawę (`backend/nexus/lease.py`, blokada doradcza PostgreSQL). |
-| `backend/nexus/migrations` | Migracje schematu bazy (Alembic): rewizje i kontrola aktualności; procesy schematu nie zmieniają. |
-| `backend/nexus/events.py` | Powiadomienia o zdarzeniach zadań przez Redis (Valkey) – strumień SSE bez odpytywania bazy. |
-| `backend/nexus/mcp_server.py` | Serwer MCP (stdio) z narzędziami Nexusa; pliki wynikowe zapisuje w magazynie, postęp w zdarzeniach zadania. |
-| `backend/nexus/tools` | Narzędzia wywoływane przez Claude (tabela niżej). |
-| `backend/nexus/ocr` | Rdzeń OCR: przygotowanie obrazu, Tesseract, niewidoczna warstwa tekstowa PDF, eksport TXT/DOCX. |
+| `apps/nexus-web/` | Aplikacja PWA (React, TypeScript, Vite, Tailwind CSS): rozmowa z asystentem, załączniki (przycisk, przeciąganie, wklejanie), podgląd i pobieranie wyników, strumieniowanie odpowiedzi; instalowana na Androidzie, iPhonie i Windows. |
+| `services/nexus-api/nexus/api` | API: logowanie administratora, rozmowy, pliki, zadania i strumień zdarzeń SSE. |
+| `services/nexus-api/nexus/worker.py` | Proces roboczy: pobiera zadania z kolejki (`FOR UPDATE SKIP LOCKED`) i uruchamia dla nich agenta. |
+| `services/nexus-api/nexus/agent` | Przebieg agenta przez Claude Code CLI: `claude-opus-5-5` (zapasowy `claude-sonnet-5`), strumień `stream-json` tłumaczony na zdarzenia interfejsu, historię i rejestr wywołań narzędzi; anulowanie kończy całą grupę procesów. |
+| `services/nexus-api/nexus/process_media.py` | Proces `media`: wykonuje zadania modułów twórczych (obrazy, tłumaczenie dokumentów, wycinanie) z tabeli `module_jobs`; API tylko je zleca i podaje stan. |
+| `services/nexus-api/nexus/process_notifications.py` | Proces powiadomień: słucha kanału `nexus:run-finished` i wysyła Web Push; spośród kilku instancji pracuje ta, która ma dzierżawę (`services/nexus-api/nexus/lease.py`, blokada doradcza PostgreSQL). |
+| `services/nexus-api/nexus/migrations` | Migracje schematu bazy (Alembic): rewizje i kontrola aktualności; procesy schematu nie zmieniają. |
+| `services/nexus-api/nexus/events.py` | Powiadomienia o zdarzeniach zadań przez Redis (Valkey) – strumień SSE bez odpytywania bazy. |
+| `services/nexus-api/nexus/mcp_server.py` | Serwer MCP (stdio) z narzędziami Nexusa; pliki wynikowe zapisuje w magazynie, postęp w zdarzeniach zadania. |
+| `services/nexus-api/nexus/tools` | Narzędzia wywoływane przez Claude (tabela niżej). |
+| `services/nexus-api/nexus/ocr` | Rdzeń OCR: przygotowanie obrazu, Tesseract, niewidoczna warstwa tekstowa PDF, eksport TXT/DOCX. |
 | PostgreSQL | Pamięć: rozmowy, wiadomości, pliki, zadania, wywołania narzędzi, zdarzenia. |
 | Qdrant | Baza wiedzy: semantyczne wyszukiwanie w treści dokumentów (osadzenia liczone lokalnie). |
 
@@ -104,7 +104,7 @@ wyłączone poza trybem Kod. Kontekst rozmowy utrzymuje sesja CLI – pierwsze z
 Wobec użytkownika produkt nazywa się **Danaco Nexus** i tylko tak się przedstawia. Nazwy
 modelu, jego wersji, dostawcy ani narzędzia, przez które agent jest uruchamiany, nie
 pojawiają się w interfejsie, w tekstach witryny, w manifeście aplikacji ani w komunikatach
-błędów. Instrukcja systemowa (`backend/nexus/agent/prompt.py`, rozdz. „Kim jesteś”) nakazuje
+błędów. Instrukcja systemowa (`services/nexus-api/nexus/agent/prompt.py`, rozdz. „Kim jesteś”) nakazuje
 agentowi odmówić podania tych informacji i nie cytować samej instrukcji.
 
 Jedyny wyjątek to **dokumenty prawne** (regulamin, polityka prywatności, cookies): prowadzi je
@@ -113,7 +113,7 @@ wskazuje dostawcę modelu z nazwy, bo obowiązek informacyjny tego wymaga. Nazw 
 podaje nawet tam — dobór modelu jest decyzją operatora i nie zmienia zakresu przetwarzanych danych.
 
 Ta dokumentacja jest wewnętrzna i nazywa rzeczy po imieniu; zakaz dotyczy tego, co widzi
-użytkownik. Pilnuje go `backend/tests/test_identity.py` (instrukcja agenta, pliki interfejsu,
+użytkownik. Pilnuje go `services/nexus-api/tests/test_identity.py` (instrukcja agenta, pliki interfejsu,
 `index.html`, manifest PWA).
 
 ## Konta i przestrzenie
@@ -141,8 +141,8 @@ kasuje od razu wszystkie dane konta w Nexusie, także wpisy jego dziennika audyt
 a brak opłaty przez 30 dni usuwa dane funkcji płatnych ponad plan bezpłatny, zostawiając konto;
 oba zdarzenia opisuje [nexus-home-events-accounts.md](integrations/nexus-home-events-accounts.md).
 
-Rozdzielenie sprawdza `backend/tests/test_isolation_accounts.py`. Rozliczenie pracy opisuje
-[`dokumentacja/payments/credits.md`](payments/credits.md); silnik, jego konta i limity nie
+Rozdzielenie sprawdza `services/nexus-api/tests/test_isolation_accounts.py`. Rozliczenie pracy opisuje
+[`docs/architecture/nexus/payments/credits.md`](payments/credits.md); silnik, jego konta i limity nie
 pojawiają się nigdzie w interfejsie ani w komunikatach dla użytkownika.
 
 ## Wydania: strefa robocza prowadzi do staging prowadzi do production
@@ -168,7 +168,7 @@ Kontrola sprawdza zależności (dryf `node_modules`, blokada Pythona i jej podat
 komentarze z historią i programy narzędzi, potem buduje interfejs i porównuje odcisk źródeł.
 Pełna lista kroków (haki `tools/nexus/release-checks/aplikacja.sh`), z tym, co każdy robi przy błędzie i przy
 `--bez-kontroli`, jest w tabeli „Kroki budowy” w [`tools/nexus/release-checks/README.md`](../../../tools/nexus/release-checks/README.md)
-(zgodność tabeli ze skryptem sprawdza `backend/tests/test_releases.py`). Odcisk źródeł porównuje
+(zgodność tabeli ze skryptem sprawdza `services/nexus-api/tests/test_releases.py`). Odcisk źródeł porównuje
 sumę kontrolną plików źródłowych ze stanem sprzed biegu: kontrola liczy kilkanaście minut i czyta
 drzewo robocze w kilku momentach, więc bez tego wydanie potrafiło powstać z kodu, którego testy
 nie widziały. Każde wydanie niesie też katalog `zrodla/` — źródła klientów, z których powstało.
@@ -182,30 +182,30 @@ Szczegóły, w tym cofanie i hasło do stagingu: [`tools/nexus/release-checks/RE
 ## Narzędzia agenta
 
 Agent pracuje **programami serwera**, a nie gotowcami (decyzja właściciela z 28.09.2026). Pełny
-wykaz programów (ponad 1200 — tak mówią teksty stron, `frontend/src/data/tools.ts`; liczbę podaje kontrola „programy serwera” w
+wykaz programów (ponad 1200 — tak mówią teksty stron, `apps/nexus-web/src/data/tools.ts`; liczbę podaje kontrola „programy serwera” w
 `deploy/nexus-cli.sh doctor`) z opisem i przykładem wywołania ma w instrukcji, budowanej przy każdym
 zadaniu z katalogu `$DANACO_NEXUS_1_PROGRAMS_DIR/catalog/registry`. Każdy program uruchamia przez `run_program`:
 w piaskownicy bwrap, na kopiach plików z rozmowy, z internetem przez proxy (bez dostępu do
 usług serwera).
 
-Rejestr `backend/nexus/tools/` ma 71 narzędzi, z czego agent widzi 57. Są to integracje i stan
+Rejestr `services/nexus-api/nexus/tools/` ma 71 narzędzi, z czego agent widzi 57. Są to integracje i stan
 (poczta, kalendarz, chmura, baza wiedzy, sieć i przeglądarka, strony z wersjami, komputer
 użytkownika), „oczy” modelu (`inspect_files`, `view_pages`, `extract_text`), katalogi zasobów
 oraz `server_programs`, `program_instrukcja` i `run_program`. Kilka narzędzi zostało w kodzie ukrytych przed agentem
 (`nexus.tools.UKRYTE_PRZED_AGENTEM`), bo wołają je wprost moduł „Obrazy”, moduł „Tłumacz”
 i moduł „Wycinanie”.
 
-Wykaz nie jest przepisywany ręcznie w trzech miejscach. `frontend/scripts/tools.py` czyta
+Wykaz nie jest przepisywany ręcznie w trzech miejscach. `apps/nexus-web/scripts/tools.py` czyta
 rejestr (narzędzia widoczne dla agenta) i dopisuje możliwości, które agent wykonuje programami,
 na przykład „Wytnij z tła”, „Spisz nagranie” — bez nazw programów. Wynik trafia do
-`frontend/src/data/tools.ts` (dziesięć dziedzin, polska nazwa, zdanie opisu i przykładowe
+`apps/nexus-web/src/data/tools.ts` (dziesięć dziedzin, polska nazwa, zdanie opisu i przykładowe
 polecenie). Korzystają z niego strona produktu, `/portal/narzedzia` i moduł „Narzędzia”
 w aplikacji. Nowe narzędzie bez dziedziny i polskiej nazwy zatrzymuje budowę.
 
 Tabele niżej wymieniają narzędzia rdzenia i integracji. Pozostałe — między innymi `srodowisko` (strefy
 środowisk), narzędzia przeglądarki agenta (`browser_*`), ikon, zestawów interfejsu i stron — opisują
-moduły w `dokumentacja/moduly/`; kompletny wykaz agenta daje
-`registry.agent_names()` (`backend/nexus/tools`).
+moduły w `docs/architecture/nexus/moduly/`; kompletny wykaz agenta daje
+`registry.agent_names()` (`services/nexus-api/nexus/tools`).
 
 ### Rdzeń: pliki, programy, chmura, wiedza
 
@@ -258,7 +258,7 @@ Wydanie elementu `nexus` powstaje z commita tego repozytorium programem `danaco-
 
 ### Schemat bazy i migracje
 
-Schemat PostgreSQL zakładają i zmieniają wyłącznie migracje Alembic (`backend/nexus/migrations`). Procesy
+Schemat PostgreSQL zakładają i zmieniają wyłącznie migracje Alembic (`services/nexus-api/nexus/migrations`). Procesy
 usług — API, proces roboczy, `media`, powiadomienia, CLI i `doctor` — schematu nie dotykają:
 sprawdzają, czy baza jest na rewizji kodu, a na starszej kończą start błędem z poleceniem migracji
 (baza w rewizji nowszej od kodu, na przykład po cofnięciu wydania, jest przyjmowana, bo rewizje tylko dodają).
@@ -273,10 +273,10 @@ deploy/nexus-cli.sh schemat --indeksy  # brakujące indeksy istniejących tabel 
 Wdrożenie wykonuje `--migruj` samo, kodem nowej wersji, zanim ta przejmie ruch
 (`DANACO_NEXUS_1_RELEASE_MIGRATION=0` pomija krok świadomie). Rewizja początkowa
 (`0001`) przyjmuje pustą bazę i bazę założoną dawnym `create_all` (dopisuje tylko brakujące tabele
-i kolumny). Nowy model albo zmiana modelu wymaga nowej rewizji w `backend/nexus/migrations/versions`;
+i kolumny). Nowy model albo zmiana modelu wymaga nowej rewizji w `services/nexus-api/nexus/migrations/versions`;
 rewizje po początkowej wyłącznie dodają (nowa tabela, kolumna z wartością domyślną), żeby wersja,
 do której cofa się wydanie, działała na nowszym schemacie — pilnuje tego
-`backend/tests/test_migrations_dodajace.py`.
+`services/nexus-api/tests/test_migrations_dodajace.py`.
 
 
 Aplikacja nie robi kopii zapasowych (decyzja właściciela z 11.10.2026); kontrola „kopia zapasowa”
@@ -309,7 +309,7 @@ przeglądarki.
 | Windows (Edge, Chrome) | przycisk „Zainstaluj aplikację” albo ikona instalacji w pasku adresu; okno bez paska tytułu (Window Controls Overlay) |
 
 Elementy PWA: manifest (`display: standalone`, skrót „Nowa rozmowa”), pełny zestaw
-ikon z pakietu marki (`marka/logo/pwa/` — zwykłe, maskowalne, jednobarwna dla ikon
+ikon z pakietu marki (`design/brand/nexus/logo/pwa/` — zwykłe, maskowalne, jednobarwna dla ikon
 motywowanych Androida), ikona iOS, service worker (Workbox) z powłoką aplikacji
 dostępną offline i komunikatem o nowej wersji. API, pliki, strumień zadań, tła
 strony produktu i materiały wideo nigdy nie są buforowane. Interfejs: Tailwind
@@ -338,7 +338,7 @@ z `/api/voice/config`, a wybór zapamiętuje się w ustawieniach.
 | Rozpoznawanie mowy — zapas | Whisper large-v3-turbo (faster-whisper, CTranslate2, int8, CPU) | `programy/models/whisper-large-v3-turbo` |
 | Synteza mowy — pierwsza | Google Chirp3-HD, 30 głosów polskich | klucz `google-api-key` (katalog sekretów etapu) |
 | Synteza mowy — zapas | Piper, polskie głosy gosia, mc_speech, darkman (Gosia, Magda, Marek) | `programy/models/piper` |
-| API | `/api/voice/config`, `/api/voice/transcribe`, `/api/voice/speak` | proces `mowa` (`backend/nexus/process_speech.py`, gniazdo `DANACO_NEXUS_1_SPEECH_SOCKET`; bez ustawionego gniazda modele ładuje proces API) |
+| API | `/api/voice/config`, `/api/voice/transcribe`, `/api/voice/speak` | proces `mowa` (`services/nexus-api/nexus/process_speech.py`, gniazdo `DANACO_NEXUS_1_SPEECH_SOCKET`; bez ustawionego gniazda modele ładuje proces API) |
 
 Wypowiedzi z rozmowy głosowej trafiają do tej samej rozmowy co tekst; Claude
 dostaje wtedy wskazówkę, by odpowiadać zwięźle i bez formatowania, oraz niższy
@@ -435,14 +435,14 @@ są w `.env.example` oraz w dokumentacji modułu: `DANACO_NEXUS_1_PORTAL_*`
 Obserwowalność i procesy dodatkowe: `DANACO_NEXUS_1_LOG_JSON`, `DANACO_NEXUS_1_METRYKI_ADDRESS`, `DANACO_NEXUS_1_METRYKI_PORT`,
 `DANACO_NEXUS_1_TRACES_ENABLED`, `DANACO_NEXUS_1_TRACES_OTLP_ADDRESS`, `DANACO_NEXUS_1_TRACES_SAMPLE`, `DANACO_NEXUS_1_MEDIA_CONCURRENCY` oraz progi
 alarmów `DANACO_NEXUS_1_ALARM_QUEUE_DEPTH`, `DANACO_NEXUS_1_ALARM_QUEUE_AGE_S`, `DANACO_NEXUS_1_ALARM_SHARE_ERRORS`,
-`DANACO_NEXUS_1_ALARM_LIMIT_ACCOUNTS` (domyślne wartości: `backend/nexus/config.py`). Skalowanie, magazyn S3, kolejka i
+`DANACO_NEXUS_1_ALARM_LIMIT_ACCOUNTS` (domyślne wartości: `services/nexus-api/nexus/config.py`). Skalowanie, magazyn S3, kolejka i
 procesy wydzielone (`DANACO_NEXUS_1_STORAGE_BACKEND`, `DANACO_NEXUS_1_S3_*`, `DANACO_NEXUS_1_POOL_WORKING`, `DANACO_NEXUS_1_SNAPSHOTS_SESSION`,
 `DANACO_NEXUS_1_QUEUE_*`, `DANACO_NEXUS_1_RETRIES_*`, `DANACO_NEXUS_1_STREAMS_*`, `DANACO_NEXUS_1_DATABASE_*`, `DANACO_NEXUS_1_SPEECH_SOCKET`,
 `DANACO_NEXUS_1_INDEXER_SOCKET`, `DANACO_NEXUS_1_CLEANUP_*`, `NEXUS_*_WERSJA_MINIMALNA`) opisuje
 `services/nexus-api/.env.example`. Modułu „Piaskownica” (pokazu
 bez konta) w Nexusie nie ma; `/wyprobuj` zakłada konto próbne w Nexus Home.
 
-Zabezpieczenia (domyślne wartości: `backend/nexus/config.py`, opis: `dokumentacja/architecture/architecture-target.md`,
+Zabezpieczenia (domyślne wartości: `services/nexus-api/nexus/config.py`, opis: `docs/architecture/nexus/architecture/architecture-target.md`,
 rozdziały 10 i 11): `DANACO_NEXUS_1_KEY_DEVICES_VALIDITY_DAYS` (ważność nowego klucza urządzenia, `180`, `0` = bez terminu),
 `DANACO_NEXUS_1_KEYS_WARN` (klucze istniejące przed terminem i zakresem: `1` = przekroczenie tylko w audycie jako
 `klucz_ostrzezenie`, `0` = egzekwowanie), `DANACO_NEXUS_1_LIMIT_TASKS_SESSION_MIN` i `DANACO_NEXUS_1_LIMIT_TASKS_ADDRESS_MIN` (limit żądań API na minutę dla poświadczenia i dla
@@ -450,19 +450,19 @@ adresu klienta, `600` i `3000`, `0` = bez limitu), `DANACO_NEXUS_1_TOOLS_LIMIT_M
 `DANACO_NEXUS_1_TOOLS_LIMIT_FILES`, `DANACO_NEXUS_1_TOOLS_CPU_MULTIPLIER` (limity `prlimit` programów zewnętrznych narzędzi),
 `DANACO_NEXUS_1_TOOLS_ISOLATION` (domyślnie `wlaczona`: programy narzędzi pracują w `bwrap`, a bez
 działającego `bwrap` narzędzie odmawia uruchomienia; opis i lista do potwierdzenia na stagingu:
-[Izolacja narzędzi](operations/isolation-tools.md)) i `DANACO_NEXUS_1_TOOLS_NETWORK`. Szyfrowania dysku
+[Izolacja narzędzi](../../runbooks/nexus/isolation-tools.md)) i `DANACO_NEXUS_1_TOOLS_NETWORK`. Szyfrowania dysku
 serwera nie ma.
 
 ## Obserwowalność
 
 | Co | Jak | Gdzie |
 |---|---|---|
-| Dzienniki | wiersze JSON: `czas`, `poziom`, `proces`, `modul`, `komunikat`, `run_id`, `conversation_id`, `device_id`, `request_id`, `trace_id`, `wyjatek`; adresy e-mail i poświadczenia w adresach są maskowane; `DANACO_NEXUS_1_LOG_JSON=0` wraca do tekstu | `backend/nexus/logging_setup.py` |
-| Identyfikator żądania | nagłówek `X-Request-ID` (przyjęty od serwera Caddy, gdy ma bezpieczną postać, inaczej nadany) wraca w odpowiedzi i trafia do dziennika | `backend/nexus/api/observability.py` |
-| Metryki | Prometheus na porcie wewnętrznym każdego procesu (`DANACO_NEXUS_1_METRYKI_ADDRESS`, `DANACO_NEXUS_1_METRYKI_PORT`; port 0 wyłącza): przebiegi według statusu i trybu, czas, tokeny, narzędzia (liczba, czas, pliki), strumienie SSE, żądania HTTP według wzorca trasy, kolejka, zadania modułów, limit konta Claude, usługi pomocnicze, **utrata sesji CLI** | `backend/nexus/metrics.py` |
-| Ślady | OpenTelemetry; identyfikator śladu to `run_id`, więc API, proces roboczy, `media` i serwer MCP składają się w jeden ślad; eksport OTLP/HTTP po ustawieniu `DANACO_NEXUS_1_TRACES_OTLP_ADDRESS` (kolektora kod nie stawia) | `backend/nexus/slady.py` |
-| Gotowość | `GET /api/ready` — PostgreSQL i Valkey (503, gdy nie odpowiadają); `GET /api/health` bez zależności | `backend/nexus/api/app.py` |
-| Alarmy | reguły progowe nad stanem systemu; kod 1 przy alarmie | `backend/nexus/alerts.py` |
+| Dzienniki | wiersze JSON: `czas`, `poziom`, `proces`, `modul`, `komunikat`, `run_id`, `conversation_id`, `device_id`, `request_id`, `trace_id`, `wyjatek`; adresy e-mail i poświadczenia w adresach są maskowane; `DANACO_NEXUS_1_LOG_JSON=0` wraca do tekstu | `services/nexus-api/nexus/logging_setup.py` |
+| Identyfikator żądania | nagłówek `X-Request-ID` (przyjęty od serwera Caddy, gdy ma bezpieczną postać, inaczej nadany) wraca w odpowiedzi i trafia do dziennika | `services/nexus-api/nexus/api/observability.py` |
+| Metryki | Prometheus na porcie wewnętrznym każdego procesu (`DANACO_NEXUS_1_METRYKI_ADDRESS`, `DANACO_NEXUS_1_METRYKI_PORT`; port 0 wyłącza): przebiegi według statusu i trybu, czas, tokeny, narzędzia (liczba, czas, pliki), strumienie SSE, żądania HTTP według wzorca trasy, kolejka, zadania modułów, limit konta Claude, usługi pomocnicze, **utrata sesji CLI** | `services/nexus-api/nexus/metrics.py` |
+| Ślady | OpenTelemetry; identyfikator śladu to `run_id`, więc API, proces roboczy, `media` i serwer MCP składają się w jeden ślad; eksport OTLP/HTTP po ustawieniu `DANACO_NEXUS_1_TRACES_OTLP_ADDRESS` (kolektora kod nie stawia) | `services/nexus-api/nexus/slady.py` |
+| Gotowość | `GET /api/ready` — PostgreSQL i Valkey (503, gdy nie odpowiadają); `GET /api/health` bez zależności | `services/nexus-api/nexus/api/app.py` |
+| Alarmy | reguły progowe nad stanem systemu; kod 1 przy alarmie | `services/nexus-api/nexus/alerts.py` |
 
 Utrata sesji CLI (przebieg dostał streszczenie rozmowy zamiast wznowionej sesji) jest zapisana
 w `runs.utrata_sesji`, liczona w `nexus_utrata_sesji_cli_total` i objęta alarmem — wcześniej przechodziła bez śladu.
@@ -490,17 +490,17 @@ są pomijane, gdy programu brak; testy PostgreSQL wymagają zmiennej
 ## System projektowy
 
 Wszystkie wartości wizualne aplikacji — barwy, kroje, odstępy, promienie, cienie,
-czasy i krzywe ruchu — pochodzą z tokenów w `design-tokens/`. Komponenty odwołują
+czasy i krzywe ruchu — pochodzą z tokenów w `packages/nexus-design-tokens/`. Komponenty odwołują
 się wyłącznie do ról semantycznych (`bg-app`, `text-muted`, `border-line`,
 `bg-accent-fill`), nigdy do wartości wpisanej wprost.
 
 ```bash
-python3 design-tokens/build.py     # *.json → design-tokens/dist/tokens.css
+python3 packages/nexus-design-tokens/build.py     # *.json → packages/nexus-design-tokens/dist/tokens.css
 cd frontend && npm run zasoby      # tokeny, kroje, znak, tła, nagrania i film do public/
 ```
 
 `npm run zasoby` uruchamia się samo przed `npm run dev` i `npm run build`. Wyniki
-(`frontend/src/tokens.css`, `frontend/public/{kroje,icons,znak,tla,ruch,film,ladowanie}`)
+(`apps/nexus-web/src/tokens.css`, `apps/nexus-web/public/{kroje,icons,znak,tla,ruch,film,ladowanie}`)
 są pomijane w repozytorium — źródłem prawdy pozostają pakiety marki.
 
 | Dokument | Zakres |
@@ -510,8 +510,8 @@ są pomijane w repozytorium — źródłem prawdy pozostają pakiety marki.
 | [Tokeny projektowe](../../../packages/nexus-design-tokens/README.md) | architektura tokenów i generator |
 | [Biblioteka komponentów](../../../design/brand/nexus/ui-kit/component-library.md) | specyfikacja komponentów |
 | [Wytyczne ruchu](../../../design/brand/nexus/motion/motion-guidelines.md) | czasy, krzywe, choreografia |
-| Znak i logotyp (`marka/logo/LOGO_CONCEPTS.md`) · wytyczne ikon (`marka/logo/ICON_GUIDELINES.md`) | marka i ikony (pliki tylko w drzewie głównym na serwerze, poza gitem — wykaz w `brand/README.md`) |
-| Strona produktu (`marka/landing/LANDING_PAGE_SPEC.md`) | treść i zachowanie strony produktu (plik tylko w drzewie głównym na serwerze) |
+| Znak i logotyp (`design/brand/nexus/logo/LOGO_CONCEPTS.md`) · wytyczne ikon (`design/brand/nexus/logo/ICON_GUIDELINES.md`) | marka i ikony (pliki tylko w drzewie głównym na serwerze, poza gitem — wykaz w `brand/README.md`) |
+| Strona produktu (`design/brand/nexus/landing/LANDING_PAGE_SPEC.md`) | treść i zachowanie strony produktu (plik tylko w drzewie głównym na serwerze) |
 
 Dokumentacja techniczna poza warstwą projektową:
 
@@ -521,8 +521,8 @@ Dokumentacja techniczna poza warstwą projektową:
 | Moduły | opisy poszczególnych modułów aplikacji i klientów |
 | Portal produktowy | witryna `/portal`: treść, konta, kanały dla wyszukiwarek |
 | [Płatności](payments/README.md) | co zostało w Nexusie po przeniesieniu płatności do Nexus Home: kredyty, uprawnienia planu, publikacja stron |
-| Kampania promocyjna (`marka/promocja/kampania/README.md`) | filmy i animacje kampanii, odtworzenie renderu (plik tylko w drzewie głównym na serwerze) |
-| [Izolacja narzędzi](operations/isolation-tools.md) | izolacja programów narzędzi, kontrola i lista do potwierdzenia na stagingu |
+| Kampania promocyjna (`design/brand/nexus/promocja/kampania/README.md`) | filmy i animacje kampanii, odtworzenie renderu (plik tylko w drzewie głównym na serwerze) |
+| [Izolacja narzędzi](../../runbooks/nexus/isolation-tools.md) | izolacja programów narzędzi, kontrola i lista do potwierdzenia na stagingu |
 | [Zdarzenia Nexus Home o koncie](integrations/nexus-home-events-accounts.md) | usunięcie konta, dane ponad plan, odesłanie do skrzynki konta |
 
 ## Bezpieczeństwo
@@ -559,16 +559,16 @@ Dokumentacja techniczna poza warstwą projektową:
 | `LICENSE` | prawa do kodu: © 2025–2026 Danaco Holding Group Sp. z o.o., wszelkie prawa zastrzeżone | zespół (git) | tak |
 | `.env.example` | wzór zmiennych środowiskowych z opisami | zespół (git) | tak |
 | `.gitattributes`, `.gitignore`, `.gitleaks.toml` | ustawienia gita i skanera sekretów | zespół (git) | tak |
-| `backend/` | serwer: API, proces roboczy, agent, narzędzia, migracje i testy | zespół (git) | tak |
-| `frontend/` | interfejs WWW i aplikacja instalowana (PWA) | zespół (git) | tak |
+| `services/nexus-api/` | serwer: API, proces roboczy, agent, narzędzia, migracje i testy | zespół (git) | tak |
+| `apps/nexus-web/` | interfejs WWW i aplikacja instalowana (PWA) | zespół (git) | tak |
 | `desktop/` | klient na komputer (Nexus Desktop) | zespół (git) | tak |
 | `android/` | aplikacja na Androida | zespół (git) | tak |
 | `extension/` | rozszerzenie przeglądarki | zespół (git) | tak |
 | `deploy/` | instalacja, wydania, usługi pomocnicze, poczta hosta i skrypty eksploatacji | zespół (git) | tak |
-| `design-tokens/` | tokeny projektowe i generator `tokens.css` | zespół (git) | tak |
+| `packages/nexus-design-tokens/` | tokeny projektowe i generator `tokens.css` | zespół (git) | tak |
 | `brand/` | źródła marki: logo, system projektowy, ruch, zestaw UI | zespół (git) | tak |
-| `narzedzia/` | kontrole wydań, generator poczty, pulpit lejka, schemat zdarzeń SSE | zespół (git) | tak |
-| `dokumentacja/` | architektura, moduły, zgodność, płatności, poczta, lejek, eksploatacja, portal | zespół (git) | tak |
+| `tools/nexus/` | kontrole wydań, generator poczty, pulpit lejka, schemat zdarzeń SSE | zespół (git) | tak |
+| `docs/architecture/nexus/` | architektura, moduły, zgodność, płatności, poczta, lejek, eksploatacja, portal | zespół (git) | tak |
 
 ## Sprzątanie
 

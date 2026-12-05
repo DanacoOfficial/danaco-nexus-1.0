@@ -49,7 +49,7 @@ EWS dotyczy więc wyłącznie Exchange Server on-premises.
 
 ## Konsekwencje
 
-Testy kontraktowe Graph i Gmail na nagranych odpowiedziach; testy na żywych kontach prowadzi do `dokumentacja/blokady.md`.
+Testy kontraktowe Graph i Gmail na nagranych odpowiedziach; testy na żywych kontach prowadzi do `docs/architecture/nexus/blokady.md`.
 
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->

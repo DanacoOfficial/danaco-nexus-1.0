@@ -63,7 +63,7 @@ Wszystkie odpowiedzi pochodzą wyłącznie z asystenta Nexusa. Użytkownicy tego
 | `README.md` | ten opis | zespół (git) | tak |
 | `apps/assistant` | usługa HTTP (NestJS, 127.0.0.1:13003): weryfikacja tokenu Home, limity, budowa promptów z materiałem osób trzecich jako danymi, klient asystenta Nexusa, schemat proponowanych akcji | zespół (git) | tak |
 | `apps/assistant/fixtures` | korpusy prób prompt injection (`injection/corpus.json`, `injection/corpus-extended.json`) używane przez testy ochrony po stronie Nexus Mail | zespół (git) | tak |
-| `dokumentacja/` | opis ochrony treści i połączenia z asystentem Nexusa | zespół (git) | tak |
+| `docs/architecture/nexus/` | opis ochrony treści i połączenia z asystentem Nexusa | zespół (git) | tak |
 | `CHANGELOG.md`, `LICENSE` | historia zmian i licencja | zespół (git) | tak |
 | `.github/CODEOWNERS`, `.dockerignore`, `.editorconfig`, `.gitignore`, `.prettierignore`, `.prettierrc.json`, `.release-please-manifest.json` | właściciele kodu, wzorce ignorowanych plików, styl i manifest wersji | zespół (git) | tak |
 | `Dockerfile`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `eslint.config.mjs`, `tsconfig.base.json`, `tsconfig.json`, `vitest.config.ts`, `release-please-config.json` | obraz, zależności i konfiguracja narzędzi | zespół (git) i pnpm | tak |

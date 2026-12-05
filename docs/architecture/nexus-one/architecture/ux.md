@@ -31,9 +31,9 @@
 | **Odbiorcy** | projektant · deweloper · tester |
 | **Przeznaczenie** | Opisuje doświadczenie użytkownika w zaimplementowanym stanie: zasady, pierwsze uruchomienie, okno przeglądarki, strony Nexus, konto, pliki i asystenta oraz sposób weryfikacji. |
 | **Zakres** | zasady interfejsu, przebieg pierwszego uruchomienia, nowa karta, panel boczny, menu, strony ostrzeżenia i godzin dostępu, profil rodzinny, weryfikacja |
-| **Poza zakresem** | wymagania produktu — [Wymagania produktu](prd.md); wygląd — [Wzorzec wizualny stron Nexus One: nowa karta](../design/pattern-new-card.md); widoki WebUI — [Widoki WebUI](pages-webui.md) |
+| **Poza zakresem** | wymagania produktu — [Wymagania produktu](prd.md); wygląd — [Wzorzec wizualny stron Nexus One: nowa karta](../../../../design/brand/nexus-one/patterns/pattern-new-card.md); widoki WebUI — [Widoki WebUI](pages-webui.md) |
 | **Dokument nadrzędny** | [Dokumentacja Nexus One](../README.md) |
-| **Dokumenty powiązane** | [Wymagania produktu](prd.md) · [Widoki WebUI](pages-webui.md) · [Wzorzec wizualny stron Nexus One: nowa karta](../design/pattern-new-card.md) · [Panel boczny](../../../../apps/nexus-one-browser/docs/sidebar.md) |
+| **Dokumenty powiązane** | [Wymagania produktu](prd.md) · [Widoki WebUI](pages-webui.md) · [Wzorzec wizualny stron Nexus One: nowa karta](../../../../design/brand/nexus-one/patterns/pattern-new-card.md) · [Panel boczny](../../../../apps/nexus-one-browser/docs/sidebar.md) |
 | **Źródła normatywne** | `przegladarka/webui/src/pages/` · `przegladarka/browser/ui/` · `przegladarka/patches/040-side-panel.patch` · `przegladarka/docs/sidebar.md` |
 | **Zasada nadrzędna** | Tam, gdzie Chromium ma dojrzałą stronę, zostaje ona z motywem i tekstami Nexus; własne strony powstają tylko dla funkcji Nexus. |
 
@@ -92,7 +92,7 @@
 - Strona godzin dostępu `nexus://access-blocked`: pokazuje się zamiast adresu, gdy profil dziecka jest poza godzinami dostępu ustawionymi przez rodzica; podaje dzień i godzinę najbliższego otwarcia
   ([Kontrola czasu u dziecka](../../../adr/nexus-one/0060-child-screen-time-control.md)).
 - Profil rodzinny: strona z listy filtra rodzica kończy się błędem `ERR_BLOCKED_BY_ADMINISTRATOR` (strona błędu Chromium).
-- Wygląd stron: [Wzorzec wizualny stron Nexus One: nowa karta](../design/pattern-new-card.md), zrzuty w `screenshots/`.
+- Wygląd stron: [Wzorzec wizualny stron Nexus One: nowa karta](../../../../design/brand/nexus-one/patterns/pattern-new-card.md), zrzuty w `screenshots/`.
 
 ---
 

@@ -24,7 +24,7 @@
 
 ## Cel
 
-Źródła znaku w SVG: ikona aplikacji, favicon, glif jednobarwny, logotyp poziomy i krzywe napisu oraz warianty kierunków. Pliki są wynikiem generatora (`draw.ts`) i nie są edytowane ręcznie ([Marka](../../../../docs/architecture/nexus-one/design-system/brand.md)).
+Źródła znaku w SVG: ikona aplikacji, favicon, glif jednobarwny, logotyp poziomy i krzywe napisu oraz warianty kierunków. Pliki są wynikiem generatora (`draw.ts`) i nie są edytowane ręcznie ([Marka](../../../../design/brand/nexus-one/design-system/brand.md)).
 
 ## Kto korzysta
 

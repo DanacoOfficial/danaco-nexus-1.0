@@ -14,7 +14,7 @@
 Testy przeglądarkowe ścieżek konta Nexus Home (rejestracja, logowanie, panel, strona planu, wylogowanie, logowanie z adresem powrotu `/oauth/authorize`, założenie konta z powrotem do aplikacji) na prawdziwym zapleczu i stronach statycznych.
 
 ## Kto korzysta
-Autorzy zmian w `strona/` i `backend/nexus_home/api`; uruchamiane ręcznie przed scaleniem.
+Autorzy zmian w `strona/` i `services/nexus-api/nexus_home/api`; uruchamiane ręcznie przed scaleniem.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

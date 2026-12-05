@@ -9,13 +9,13 @@
 <!-- Version:          1.0.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
-# Biblioteka komponentów — `frontend/src/ui`
+# Biblioteka komponentów — `apps/nexus-web/src/ui`
 
 | | |
 |---|---|
 | **Produkt** | Danaco Nexus |
 | **Rodzaj** | Warstwa kliencka — biblioteka komponentów React |
-| **Opis** | Komponenty i warstwa ruchu zbudowane wprost ze specyfikacji `marka/ui-kit/component-library.md`, tokenów `design-tokens/dist/tokens.css` i wytycznych `marka/motion/motion-guidelines.md`. |
+| **Opis** | Komponenty i warstwa ruchu zbudowane wprost ze specyfikacji `design/brand/nexus/ui-kit/component-library.md`, tokenów `packages/nexus-design-tokens/dist/tokens.css` i wytycznych `design/brand/nexus/motion/motion-guidelines.md`. |
 | **Producent** | Danaco Holding Group Sp. z o.o. |
 | **Twórca** | Danaco Holding Group Sp. z o.o. (Dariusz Naharnowicz) |
 | **Wersja** | 1.0 |
@@ -29,11 +29,11 @@
 | **Tytuł** | Biblioteka komponentów Danaco Nexus — wykaz, API, przykłady, podłączenie |
 | **Klasa dokumentu** | Dokumentacja modułu |
 | **Odbiorcy** | deweloper warstwy klienckiej · projektant |
-| **Zakres** | Komponenty w `frontend/src/ui`, warstwa ruchu, arkusz `motion.css` |
+| **Zakres** | Komponenty w `apps/nexus-web/src/ui`, warstwa ruchu, arkusz `motion.css` |
 | **Poza zakresem** | Wartości wizualne (tokeny), reguły ogólne (system projektowy), ekrany aplikacji |
 | **Dokumenty nadrzędne** | [Biblioteka komponentów](../../../../design/brand/nexus/ui-kit/component-library.md) · [System projektowy](../../../../design/brand/nexus/design-system/design-system.md) |
 | **Dokumenty powiązane** | [Tokeny projektowe](../../../../packages/nexus-design-tokens/README.md) · [Wytyczne ruchu](../../../../design/brand/nexus/motion/motion-guidelines.md) |
-| **Zasada nadrzędna** | Żadnej wartości wizualnej wpisanej wprost — kolor, odstęp, promień, czas i krzywa pochodzą z tokenu albo z klasy Tailwinda zdefiniowanej w `frontend/src/styles.css`. |
+| **Zasada nadrzędna** | Żadnej wartości wizualnej wpisanej wprost — kolor, odstęp, promień, czas i krzywa pochodzą z tokenu albo z klasy Tailwinda zdefiniowanej w `apps/nexus-web/src/styles.css`. |
 
 ## Spis treści
 
@@ -82,9 +82,9 @@ Dokument aktualizuje się razem ze zmianą w katalogu; nieaktualny fragment popr
 ## 1. Co trzeba podłączyć
 
 Trzy rzeczy po stronie aplikacji — biblioteka sama ich nie wprowadza, bo leżą poza
-katalogiem `frontend/src/ui`:
+katalogiem `apps/nexus-web/src/ui`:
 
-1. **Arkusz ruchu.** W `frontend/src/styles.css`, po `@import "./tokens.css";`, dopisz:
+1. **Arkusz ruchu.** W `apps/nexus-web/src/styles.css`, po `@import "./tokens.css";`, dopisz:
 
    ```css
    @import "./ui/motion.css";
@@ -380,7 +380,7 @@ szkieletu, pasek nieokreślony) są wyłączone, a `useReveal` pokazuje treść 
 | `Dialog`, `Sheet` i `CommandPalette` bez Radix UI | wymaganie zlecenia; zachowanie modalne daje natywny `<dialog>` |
 | `Table` jest ogólna (`columns`, `rows`), nie `FileTable` | `FileTable` z sekcji „FileTable” biblioteki komponentów powstaje jako złożenie `Table` z `Badge` i `Menu` po stronie widoku plików |
 | `Sheet` nie ma jeszcze gestu przeciągnięcia palcem (motion, sekcja „Telefon: szuflada z gestem i sprężyną”) | wymaga sprężyny i obsługi wskaźnika; do etapu z widokiem telefonu |
-| Brak `Composer`, `FileCard`, `ConversationCard`, `ProjectCard`, `NotificationCenter`, `RadioGroup`, `SegmentedControl`, `Avatar`, `DropZone`, `ToolResult` | poza minimum zlecenia; `Composer` i karty istnieją już w `frontend/src/components` i `modules` |
+| Brak `Composer`, `FileCard`, `ConversationCard`, `ProjectCard`, `NotificationCenter`, `RadioGroup`, `SegmentedControl`, `Avatar`, `DropZone`, `ToolResult` | poza minimum zlecenia; `Composer` i karty istnieją już w `apps/nexus-web/src/components` i `modules` |
 
 ## 12. Kontrole
 

@@ -12,7 +12,7 @@
 
 ## Cel
 
-Plany, subskrypcje, faktury, kupony, kredyty i obsługa zdarzeń Stripe (bez biblioteki `stripe`, przez REST). Opis tras, zdarzeń i zmiennych: `dokumentacja/platnosci/`.
+Plany, subskrypcje, faktury, kupony, kredyty i obsługa zdarzeń Stripe (bez biblioteki `stripe`, przez REST). Opis tras, zdarzeń i zmiennych: `docs/architecture/nexus/platnosci/`.
 
 ## Kto korzysta
 

@@ -29,7 +29,7 @@
 | **Klasa dokumentu** | Zapis decyzji |
 | **Odbiorcy** | deweloper platformy · koordynator wdrożeń |
 | **Przeznaczenie** | Zbiera zapisy decyzji warstwy wspólnej: bramy Caddy, umów między aplikacjami i wydań |
-| **Katalog** | `dokumentacja/adr` |
+| **Katalog** | `docs/architecture/nexus/adr` |
 | **Poza zakresem** | decyzje Nexusa, Nexus Home, Nexus One i Nexus Mail — prowadzą je własne serie w katalogach tych aplikacji |
 | **Zasada nadrzędna** | Zapis decyzji nie zmienia decyzji Danaco Official: opisuje, jak została wykonana |
 
@@ -77,8 +77,8 @@ inną decyzję). Zapisy przeniesiono 15.11.2026 z gałęzi `realizacja-caddy` (�
 
 | Warunek | Sprawdzenie |
 |---|---|
-| Każdy plik `NNNN-*.md` ma wiersz w wykazie | `for f in dokumentacja/adr/[0-9]*.md; do grep -q "$(basename "$f")" dokumentacja/adr/README.md \|\| echo "$f"; done` prowadzi do brak wyjścia |
-| Numery nie powtarzają się | `ls dokumentacja/adr \| grep -oE '^[0-9]{4}' \| sort \| uniq -d` prowadzi do brak wyjścia |
+| Każdy plik `NNNN-*.md` ma wiersz w wykazie | `for f in docs/architecture/nexus/adr/[0-9]*.md; do grep -q "$(basename "$f")" docs/architecture/nexus/adr/README.md \|\| echo "$f"; done` prowadzi do brak wyjścia |
+| Numery nie powtarzają się | `ls docs/architecture/nexus/adr \| grep -oE '^[0-9]{4}' \| sort \| uniq -d` prowadzi do brak wyjścia |
 
 ---
 
