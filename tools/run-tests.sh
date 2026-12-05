@@ -19,6 +19,8 @@ set -uo pipefail
 
 KORZEN="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$KORZEN" || exit 2
+# Zmienne repozytorium z haka git (pre-push) nie mogą zmieniać korzenia ustalanego przez kontrole.
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_PREFIX
 BLEDY=()
 
 krok() {
