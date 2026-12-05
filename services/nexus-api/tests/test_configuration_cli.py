@@ -49,12 +49,12 @@ def _opcja(polecenie: list[str], nazwa: str) -> str:
     return polecenie[polecenie.index(nazwa) + 1]
 
 
-# --- flagi i plik --settings ---------------------------------------------------------------
+# Sekcja sprawdza flagi polecenia CLI i plik --settings.
 
 
 @pytest.mark.parametrize("tryb", ["chat", "research", "strona", "code"])
 def test_polecenie_cli_ma_wszystkie_flagi_ustalen(tmp_path: Path, tryb: str) -> None:
-    """G1, G2, G4, G13, G14, G15: każdy tryb dostaje te same wiążące flagi i pliki."""
+    """Każdy tryb dostaje te same wiążące flagi i pliki."""
     opcje = RunOptions(mode=tryb, workspace=tmp_path / "projekt" if tryb == "code" else None)
     # Zasady serwera z pliku próbnego: bez nich (runner CI) nie powstaje dopisek dla podagentów.
     zasady = tmp_path / "nexus.md"
@@ -124,17 +124,21 @@ def test_ustawienia_i_zmienne_z_wydania_sa_kompletne() -> None:
 
 
 def test_srodowisko_cli_bez_wbudowanych_agentow_i_z_limitami(tmp_path: Path) -> None:
-    """G15: wbudowani agenci wyłączeni, twardy limit równoległych podagentów, bez zlecania dalej."""
+    """Środowisko CLI wyłącza wbudowanych agentów, ogranicza liczbę równoległych podagentów
+    i zabrania im zlecania dalej.
+    """
     env = cli_environment(Settings(agenci_max_podagentow=7, claude_profile_dir=tmp_path), tmp_path)
     assert env["CLAUDE_AGENT_SDK_DISABLE_BUILTIN_AGENTS"] == "1"
     assert env["CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS"] == "7"
     assert env["CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH"] == "1"
     assert env["CLAUDE_CODE_DISABLE_AUTO_MEMORY"] == "1" and env["DISABLE_AUTOUPDATER"] == "1"
-    assert "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB" not in env  # G17: odrzucone (próba P2)
+    assert "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB" not in env  # Zmienna czyszczenia środowiska nie jest ustawiana.
 
 
 def test_effort_jawny_wedlug_trybu() -> None:
-    """G4: effort ustawiony jawnie; DANACO_NEXUS_1_CLAUDE_EFFORT wygrywa, głos ma swój."""
+    """Effort jest ustawiony jawnie, DANACO_NEXUS_1_CLAUDE_EFFORT ma pierwszeństwo, a tryb głosowy
+    ma własną wartość.
+    """
     assert effort_przebiegu(Settings(), RunOptions(mode="research")) == "xhigh"
     assert effort_przebiegu(Settings(), RunOptions(mode="chat", voice=True)) == "low"
     assert effort_przebiegu(Settings(claude_effort="medium"), RunOptions(mode="code")) == "medium"
@@ -161,11 +165,13 @@ def test_hook_zgody_bash_odmawia_zakazanych_polecen() -> None:
         assert decyzja(zakazane) == "deny", zakazane
 
 
-# --- instrukcja: granica cache, zasady serwera ---------------------------------------------
+# Sekcja sprawdza instrukcję przebiegu: granicę cache i zasady serwera.
 
 
 def test_instrukcja_z_zasadami_nad_granica_i_przegladarka_pod(tmp_path: Path) -> None:
-    """Zasady serwera (z instrukcją właściciela) i katalog nad znacznikiem, sekcja przeglądarki pod nim."""
+    """Zasady serwera z instrukcją właściciela i katalog leżą nad znacznikiem, a sekcja
+    przeglądarki pod nim.
+    """
     zasady = tmp_path / "nexus.md"
     zasady.write_text("<!-- UKRYTY-KOMENTARZ-9 -->\n## Zasady serwera\n- ZASADA-PROBNA-7\n", encoding="utf-8")
     settings = Settings(claude_zasady_serwera=zasady)
@@ -183,7 +189,7 @@ def test_brak_pliku_zasad_nie_zatrzymuje_pracy(tmp_path: Path) -> None:
 
 
 async def test_wznowiona_rozmowa_dostaje_nowe_zasady(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """G1: zmiana pliku zasad trafia do trwającej rozmowy przy następnej turze (snapshot off)."""
+    """Zmiana pliku zasad trafia do trwającej rozmowy przy następnej turze (snapshot off)."""
     # Scenariusz „limit” bez list tokenów pracuje jak „text”, ale zapisuje sesję jak prawdziwe CLI.
     settings, database, conversation_id, run_id, _file_id, log = await prepare(tmp_path, monkeypatch, "limit")
     zasady = tmp_path / "nexus.md"
@@ -199,9 +205,9 @@ async def test_wznowiona_rozmowa_dostaje_nowe_zasady(tmp_path: Path, monkeypatch
     assert "--resume" in drugie["args"] and _opcja(drugie["args"], "--system-prompt-snapshot") == "off"
 
 
-# --- polecenia „/” (G0) ---------------------------------------------------------------------
+# Sekcja sprawdza obsługę poleceń „/”.
 
-#: Polecenia zgłaszane przez CLI 2.1.283–2.1.287 w ``init.slash_commands`` trybu -p (próba 2026-10-02)
+#: Polecenia zgłaszane przez CLI 2.1.283–2.1.287 w ``init.slash_commands`` trybu -p
 #: oraz polecenia interaktywne, które w -p odpowiadają „isn't available”.
 POLECENIA_CLI = (
     "deep-research dataviz update-config verify debug code-review simplify batch fewer-permission-prompts "
@@ -249,7 +255,7 @@ def test_polecenia_dozwolone_i_przepisane() -> None:
     assert polecenia.rozpoznaj("/compact").do_cli == "/compact"
     assert polecenia.rozpoznaj("/goal testy zielone").do_cli == "/goal testy zielone"
     assert polecenia.rozpoznaj("/review", "code").do_cli == "/code-review"
-    assert polecenia.rozpoznaj("/simplify", "chat").do_cli is None  # tylko sesja Kod
+    assert polecenia.rozpoznaj("/simplify", "chat").do_cli is None  # Polecenie działa tylko w sesji Kod.
     assert polecenia.rozpoznaj("/btw sprawdź też stopkę").do_cli == "sprawdź też stopkę"
     assert "Nie wykonuj" in (polecenia.rozpoznaj("/plan nowa strona").do_cli or "")
     assert polecenia.rozpoznaj("/usage").lokalne and polecenia.rozpoznaj("/context").lokalne
@@ -271,7 +277,7 @@ def test_menu_polecen_bez_zablokowanych() -> None:
 async def test_polecenie_konfiguracji_od_klienta_nie_uruchamia_cli(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """G0: „/config model=haiku” od klienta niczego nie zmienia — CLI w ogóle nie startuje."""
+    """Polecenie „/config model=haiku” od klienta niczego nie zmienia, a CLI nie startuje."""
     settings, database, conversation_id, _run_id, _file_id, log = await prepare(tmp_path, monkeypatch, "text")
     run_id = await add_run(database, conversation_id, "/config model=haiku")
     await AgentRunner(settings, database).execute(run_id)
@@ -305,7 +311,7 @@ async def test_polecenie_pomocy_i_zuzycia_liczy_nexus(
             e.data.get("text", "") for e in await events(database, kolejny) if e.type == "text.delta"
         )
         assert oczekiwane in tresc, (tekst, tresc)
-    assert len(calls(log)) == 1  # tylko pierwsze, zwykłe zadanie poszło do CLI
+    assert len(calls(log)) == 1  # Do CLI trafia tylko pierwsze, zwykłe zadanie.
 
 
 async def test_polecenie_rename_zmienia_tytul(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -329,13 +335,13 @@ async def test_polecenie_dozwolone_idzie_do_cli(tmp_path: Path, monkeypatch: pyt
         assert calls(log)[-1]["prompt"] == do_cli
 
 
-# --- izolacja kont, migracja sesji, konto rozmowy, przerwanie -------------------------------
+# Sekcja sprawdza izolację kont, migrację sesji, konto rozmowy i przerwanie tury.
 
 
 async def test_zapis_sesji_ze_starego_ukladu_przechodzi_do_katalogu_konta(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """G16: rozmowa sprzed rozdzielenia kont wznawia się z pełnym kontekstem (P12)."""
+    """Rozmowa zapisana przed rozdzieleniem kont wznawia się z pełnym kontekstem."""
     settings, database, conversation_id, run_id, _file_id, log = await prepare(tmp_path, monkeypatch, "text")
     sesja = str(uuid.uuid4())
     stary = settings.claude_profile_dir / "projects" / "-dane-agent"
@@ -355,7 +361,7 @@ async def test_zapis_sesji_ze_starego_ukladu_przechodzi_do_katalogu_konta(
 async def test_rozmowa_zostaje_na_swoim_koncie_claude(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """G19: kolejna tura wraca na konto rozmowy, dopóki ono nie odpoczywa."""
+    """Kolejna tura wraca na konto rozmowy, dopóki ono nie odpoczywa."""
     settings, database, conversation_id, run_id, _file_id, log = await prepare(tmp_path, monkeypatch, "text")
     katalog = settings.claude_profile_dir / konta.KATALOG_KONT
     katalog.mkdir()
@@ -394,14 +400,14 @@ async def _anuluj_w_trakcie(settings: Settings, database, run_id: uuid.UUID) -> 
 async def test_anulowanie_przerywa_ture_zadaniem_interrupt(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """G18: anulowanie wysyła ``interrupt`` — tura kończy się wynikiem (zapisana), potem proces."""
+    """Anulowanie wysyła ``interrupt``: tura kończy się zapisanym wynikiem, a potem kończy się proces."""
     settings, database, _conversation_id, run_id, _file_id, log = await prepare(tmp_path, monkeypatch, "hang")
     await _anuluj_w_trakcie(settings, database, run_id)
     async with database.session() as session:
         run = await session.get(Run, run_id)
     assert run is not None and run.status == "cancelled"
     assert "przerwanie" in Path(f"{log}.przerwania").read_text(encoding="utf-8")
-    assert run.usage.get("input_tokens") == 10  # zużycie przerwanej tury jest policzone
+    assert run.usage.get("input_tokens") == 10  # Zużycie przerwanej tury jest policzone.
 
 
 async def test_anulowanie_bez_odpowiedzi_na_interrupt_konczy_proces(
@@ -432,7 +438,7 @@ def test_kopia_hookow_z_wydania_tylko_do_odczytu_daje_sie_usunac(tmp_path: Path)
         run_dir = tmp_path / "work" / "cli-1"
         run_dir.mkdir(parents=True)
         pierwsza = runner.kopiuj_hooki(settings, run_dir)
-        druga = runner.kopiuj_hooki(settings, run_dir)  # kolejna próba w tym samym przebiegu
+        druga = runner.kopiuj_hooki(settings, run_dir)  # Kolejna próba działa w tym samym przebiegu.
         assert pierwsza == druga and (druga / "consent_bash.py").is_file()
         runner._remove_tree(druga)
         assert not druga.exists()
@@ -444,7 +450,7 @@ def test_kopia_hookow_z_wydania_tylko_do_odczytu_daje_sie_usunac(tmp_path: Path)
 
 def test_cli_z_dowiazania_startuje_w_piaskownicy_spod_sciezki_docelowej(tmp_path: Path) -> None:
     """DANACO_NEXUS_1_CLAUDE_BIN jako dowiązanie (instalacja usługowa ``bin/claude-uslugi``): do piaskownicy
-    wchodzi katalog wersji, więc polecenie musi wskazywać binarkę pod ścieżką docelową (G6)."""
+    wchodzi katalog wersji, więc polecenie musi wskazywać binarkę pod ścieżką docelową."""
     from nexus.agent import sandbox as piaskownica
 
     if not piaskownica.dostepna():
@@ -477,6 +483,7 @@ def test_cli_z_dowiazania_startuje_w_piaskownicy_spod_sciezki_docelowej(tmp_path
 
     wynik = subprocess.run(polecenie, env=srodowisko, capture_output=True, text=True, timeout=60, check=False)
     assert wynik.stdout.strip() == "CLI-Z-WERSJI", wynik.stderr
+
 
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
