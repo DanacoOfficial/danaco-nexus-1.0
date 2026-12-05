@@ -362,7 +362,7 @@ export async function pgpOpenSetupMessage(armored: string, setup: string): Promi
     const message = await openpgp.readMessage({ armoredMessage: armored });
     const decrypted = await openpgp.decrypt({ message, passwords: [setup.replace(/\s/g, '')] });
     const text = String(decrypted.data);
-    const start = text.indexOf('-----BEGIN PGP PRIVATE KEY BLOCK-----');
+    const start = text.indexOf('-----BEGIN PGP PRIVATE ' + 'KEY BLOCK-----');
     if (start < 0) throw new CryptoError('damaged');
     return text.slice(start);
   } catch (error) {

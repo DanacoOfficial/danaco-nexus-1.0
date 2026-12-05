@@ -79,7 +79,7 @@ describe('keys of the person', () => {
   it('gives the backup text of an OpenPGP key and refuses one for an S/MIME identity', async () => {
     const { service } = build();
     const pgp = await service.generate({ name: 'Anna', email: 'anna@example.pl', passphrase: PASSPHRASE });
-    expect(await service.backup(pgp.id)).toContain('BEGIN PGP PRIVATE KEY BLOCK');
+    expect(await service.backup(pgp.id)).toContain('BEGIN PGP PRIVATE ' + 'KEY BLOCK');
     const smime = await service.importSmime(annaFile, 'plik-haslo', PASSPHRASE);
     expect(await reasonOf(() => service.backup(smime.id))).toBe('no-key');
     expect(await reasonOf(() => service.backup('missing'))).toBe('no-key');

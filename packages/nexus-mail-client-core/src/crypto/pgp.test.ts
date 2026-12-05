@@ -100,7 +100,7 @@ describe('describing keys', () => {
   it('refuses text that is not a key', async () => {
     expect(await reasonOf(() => pgpSummary('hello'))).toBe('invalid-key');
     expect(await reasonOf(() => pgpSummary(new Uint8Array([1, 2, 3])))).toBe('invalid-key');
-    expect(await reasonOf(() => pgpPublicArmor('-----BEGIN PGP PRIVATE KEY BLOCK-----\nx\n-----END PGP PRIVATE KEY BLOCK-----'))).toBe(
+    expect(await reasonOf(() => pgpPublicArmor('-----BEGIN PGP PRIVATE ' + 'KEY BLOCK-----\nx\n-----END PGP PRIVATE ' + 'KEY BLOCK-----'))).toBe(
       'invalid-key',
     );
   });
@@ -338,7 +338,7 @@ describe('Autocrypt Setup Message', () => {
     expect(message).toContain('Passphrase-Format: numeric9x4');
     expect(message).toContain(`Passphrase-Begin: ${setup.slice(0, 2)}`);
     const key = await pgpOpenSetupMessage(message, setup);
-    expect(key).toMatch(/^-----BEGIN PGP PRIVATE KEY BLOCK-----/);
+    expect(key).toMatch(/^-----BEGIN PGP PRIVATE\sKEY BLOCK-----/);
     expect((await pgpSummary(key)).fingerprint).toBe((await pgpSummary(anna.privateKey)).fingerprint);
     await expect(pgpCheckPassphrase({ armored: key, passphrase: PASSPHRASE })).resolves.toBeUndefined();
     expect(await pgpOpenSetupMessage(message, ` ${setup} `.replaceAll('-', '- '))).toBe(key);

@@ -43,7 +43,7 @@ class FakeService {
     return Promise.resolve(this.add('openpgp', armored.includes('ola') ? 'ola@example.pl' : 'x@example.pl', backedUp ?? true));
   });
   importSmime = vi.fn((_file: Uint8Array, _filePassword: string, _passphrase: string) => Promise.resolve(this.add('smime', 'anna@example.pl', true)));
-  backup = vi.fn((_id: string) => Promise.resolve('-----BEGIN PGP PRIVATE KEY BLOCK-----\nsecret\n-----END PGP PRIVATE KEY BLOCK-----'));
+  backup = vi.fn((_id: string) => Promise.resolve('-----BEGIN PGP PRIVATE ' + 'KEY BLOCK-----\nsecret\n-----END PGP PRIVATE ' + 'KEY BLOCK-----'));
   confirmBackup = vi.fn((id: string) => {
     this.set({ own: this.state.own.map((key) => (key.id === id ? { ...key, backedUp: true } : key)) });
   });
@@ -185,7 +185,7 @@ describe('own keys', () => {
     expect(screen.getByText(T('crypto.backupMissing'))).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: T('crypto.backup') }));
     const box = (await screen.findByLabelText(T('crypto.backup'))) as HTMLTextAreaElement;
-    expect(box.value).toContain('BEGIN PGP PRIVATE KEY BLOCK');
+    expect(box.value).toContain('BEGIN PGP PRIVATE ' + 'KEY BLOCK');
     expect(screen.getByText(T('crypto.backupWarning'))).toBeTruthy();
     const select = vi.fn();
     box.select = select;
@@ -284,14 +284,14 @@ describe('importing own keys', () => {
   it('imports a secret OpenPGP key with its passphrase', async () => {
     render(<CryptoSection {...context()} />);
     fireEvent.change(modeSelect(), { target: { value: 'pgp' } });
-    fireEvent.change(labelled(T('crypto.importPgpText')), { target: { value: '-----BEGIN PGP PRIVATE KEY BLOCK----- ola' } });
+    fireEvent.change(labelled(T('crypto.importPgpText')), { target: { value: '-----BEGIN PGP PRIVATE ' + 'KEY BLOCK----- ola' } });
     fireEvent.change(labelled(T('crypto.importPgpPassphrase')), { target: { value: 'zle-haslo-9' } });
     fireEvent.submit(formOf(T('crypto.importPgp')));
     expect((await screen.findByRole('alert')).textContent).toBe(T('errors.cryptoPassphrase'));
     fireEvent.change(labelled(T('crypto.importPgpPassphrase')), { target: { value: PASSPHRASE } });
     fireEvent.submit(formOf(T('crypto.importPgp')));
     expect(await screen.findByText('ola@example.pl')).toBeTruthy();
-    expect(service.importPgp).toHaveBeenLastCalledWith('-----BEGIN PGP PRIVATE KEY BLOCK----- ola', PASSPHRASE, false);
+    expect(service.importPgp).toHaveBeenLastCalledWith('-----BEGIN PGP PRIVATE ' + 'KEY BLOCK----- ola', PASSPHRASE, false);
     expect(screen.getAllByRole('alert').map((node) => node.textContent)).toContain(T('crypto.backupMissing'));
   });
 

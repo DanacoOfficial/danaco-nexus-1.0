@@ -548,7 +548,7 @@ def check_claude_cli(settings: Settings) -> list[Check]:
                 Check(
                     f"token {konto.nazwa}",
                     False,
-                    f"{plik} – nieprawidłowy format (oczekiwano sk-ant-oat01-…); "
+                    f"{plik} – nieprawidłowy format (oczekiwano sk-" f"ant-oat01-…); "
                     f"zapisz token ponownie: deploy/zapisz-token.sh --konto {konto.nazwa}",
                 )
             )

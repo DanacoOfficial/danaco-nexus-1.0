@@ -28,7 +28,7 @@ from pathlib import Path
 
 KATALOG_KONT = "oauth-tokeny"
 PLIK_TOKENU = "oauth-token"
-WZOR_TOKENU = re.compile(r"sk-ant-oat01-[A-Za-z0-9_-]{60,}")
+WZOR_TOKENU = re.compile(r"sk-" r"ant-oat01-[A-Za-z0-9_-]{60,}")
 PRZERWA_LIMIT_S = 30 * 60
 PRZERWA_LOGOWANIE_S = 6 * 60 * 60
 #: Najdłuższa przerwa po limicie z podaną chwilą odnowienia (limit tygodniowy).

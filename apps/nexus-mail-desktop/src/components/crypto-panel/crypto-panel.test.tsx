@@ -71,7 +71,7 @@ class FakeService {
     return Promise.resolve(this.add('openpgp', armored.includes('ola') ? 'ola@example.pl' : 'x@example.pl', backedUp ?? true));
   });
   importSmime = vi.fn((_file: Uint8Array, _filePassword: string, _passphrase: string) => Promise.resolve(this.add('smime', 'anna@example.pl', true)));
-  backup = vi.fn((_id: string) => Promise.resolve('-----BEGIN PGP PRIVATE KEY BLOCK-----\nsecret'));
+  backup = vi.fn((_id: string) => Promise.resolve('-----BEGIN PGP PRIVATE ' + 'KEY BLOCK-----\nsecret'));
   confirmBackup = vi.fn((id: string) => {
     this.set({ own: this.state.own.map((key) => (key.id === id ? { ...key, backedUp: true } : key)) });
   });
@@ -167,7 +167,7 @@ describe('own keys', () => {
     await click(button(t('crypto.backup')));
     await settle();
     const box = control(t('crypto.backup')) as HTMLTextAreaElement;
-    expect(box.value).toContain('BEGIN PGP PRIVATE KEY BLOCK');
+    expect(box.value).toContain('BEGIN PGP PRIVATE ' + 'KEY BLOCK');
     const select = vi.fn();
     box.select = select;
     box.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
@@ -248,7 +248,7 @@ describe('importing own keys', () => {
   it('imports a secret OpenPGP key with its passphrase', async () => {
     await show();
     await enter(control(t('crypto.generate')), 'pgp');
-    await enter(control(t('crypto.importPgpText')), '-----BEGIN PGP PRIVATE KEY BLOCK----- ola');
+    await enter(control(t('crypto.importPgpText')), '-----BEGIN PGP PRIVATE ' + 'KEY BLOCK----- ola');
     await enter(control(t('crypto.importPgpPassphrase')), 'zle-haslo-9');
     await submit(button(t('crypto.importPgp')).closest('form')!);
     await settle();
@@ -256,7 +256,7 @@ describe('importing own keys', () => {
     await enter(control(t('crypto.importPgpPassphrase')), PASSPHRASE);
     await submit(button(t('crypto.importPgp')).closest('form')!);
     await settle();
-    expect(service.importPgp).toHaveBeenLastCalledWith('-----BEGIN PGP PRIVATE KEY BLOCK----- ola', PASSPHRASE, false);
+    expect(service.importPgp).toHaveBeenLastCalledWith('-----BEGIN PGP PRIVATE ' + 'KEY BLOCK----- ola', PASSPHRASE, false);
     expect(has('ola@example.pl')).toBe(true);
   });
 

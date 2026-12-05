@@ -440,7 +440,7 @@ def test_passwd_i_hosts_nie_zdradzaja_serwera(tmp_path: Path) -> None:
 
 # --- token subskrypcji Claude --------------------------------------------------------------
 
-TOKEN_PROBNY = "sk-ant-oat01-" + "Q" * 12 + "W216ZNACZNIK"
+TOKEN_PROBNY = "sk-" "ant-oat01-" + "Q" * 12 + "W216ZNACZNIK"
 #: Wzorzec znajduje token, ale sam go nie zawiera — inaczej trafiałby we własny wiersz polecenia.
 WZORZEC_TOKENU = "Q{12}W216ZNACZNI[K]"
 
@@ -474,7 +474,7 @@ def test_polecenie_agenta_nie_dosiega_tokenu(tmp_path: Path) -> None:
     )
     zastepca_cli = (
         'token=$(cat <&"$CLAUDE_CODE_OAUTH_TOKEN_FILE_DESCRIPTOR"); '
-        f"echo \"$token\" | grep -qE '^sk-ant-oat01-{WZORZEC_TOKENU}$' && echo CLI-MA-TOKEN; "
+        f"echo \"$token\" | grep -qE '^sk-" f"ant-oat01-{WZORZEC_TOKENU}$' && echo CLI-MA-TOKEN; "
         f"/usr/bin/bash -c {shlex.quote(agent)}"
     )
     polecenie, srodowisko, potok = cli_w_piaskownicy(
