@@ -10,7 +10,7 @@
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Wewnętrzne API programu kont dla Nexus Home (``nexus_home.account_directory`` w osobnych programach).
 
-Trasy ``/wewnetrzne/program-kont/…`` wymagają podpisu kluczem usługi (``nexus_home.service_auth``).
+Trasy ``/internal/accounts-program/…`` wymagają podpisu kluczem usługi (``nexus_home.service_auth``).
 """
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ from nexus_accounts import directory, home_link
 from nexus_accounts.oidc.tokens import sprawdz_token_dostepu
 from nexus_home.service_auth import require_signature
 
-router = APIRouter(prefix="/wewnetrzne/program-kont", dependencies=[Depends(require_signature)])
+router = APIRouter(prefix="/internal/accounts-program", dependencies=[Depends(require_signature)])
 
 
 class ZmianaPlanu(BaseModel):
@@ -69,44 +69,44 @@ def _account_json(konto: directory.KontoKlienta | None) -> dict[str, Any]:
     return konto.to_json()
 
 
-@router.get("/konta/{konto_id}")
+@router.get("/accounts/{konto_id}")
 async def account(request: Request, konto_id: uuid.UUID) -> dict[str, Any]:
     async with _database(request).session() as session:
         return _account_json(await directory.account(session, konto_id))
 
 
-@router.get("/konto")
+@router.get("/account")
 async def account_by_email(request: Request, email: str) -> dict[str, Any]:
     async with _database(request).session() as session:
         return _account_json(await directory.account_by_email(session, email))
 
 
-@router.get("/domena")
+@router.get("/domain")
 async def ids_in_domain(request: Request, domena: str) -> dict[str, list[str]]:
     async with _database(request).session() as session:
         return {"identyfikatory": sorted(await directory.ids_in_domain(session, domena))}
 
 
-@router.get("/liczba")
+@router.get("/count")
 async def count_accounts(request: Request, tylko_aktywowane: bool = False) -> dict[str, int]:
     async with _database(request).session() as session:
         return {"liczba": await directory.count_accounts(session, tylko_aktywowane=tylko_aktywowane)}
 
 
-@router.post("/dawny-plan")
+@router.post("/legacy-plan")
 async def change_legacy_plan(request: Request, dane: ZmianaPlanu) -> dict[str, int]:
     async with _database(request).session() as session:
         return {"liczba": await directory.change_legacy_plan(session, dane.dawny, dane.nowy)}
 
 
-@router.get("/dawny-plan")
+@router.get("/legacy-plan")
 async def accounts_with_legacy_plan(request: Request, plan: str, domena: str) -> dict[str, list[str]]:
     async with _database(request).session() as session:
         konta = await directory.accounts_with_legacy_plan(session, plan, domena)
     return {"identyfikatory": [str(konto) for konto in konta]}
 
 
-@router.delete("/konta/{konto_id}")
+@router.delete("/accounts/{konto_id}")
 async def delete_account(request: Request, konto_id: uuid.UUID, bez_home: bool = False) -> dict[str, bool]:
     """``bez_home=1``: usunięcie zlecił Home, który już usunął własne dane konta — bez wywołania zwrotnego."""
     with home_link.without_home_callback(bez_home):
@@ -114,7 +114,7 @@ async def delete_account(request: Request, konto_id: uuid.UUID, bez_home: bool =
             return {"usuniete": await directory.delete_account(session, konto_id)}
 
 
-@router.post("/konta/{konto_id}/wiadomosc")
+@router.post("/accounts/{konto_id}/message")
 async def send_once(request: Request, konto_id: uuid.UUID, dane: Wiadomosc) -> dict[str, bool]:
     wynik = await directory.send_once(_database(request), dane.klucz, dane.kod, konto_id, dane.zmienne)
     budzik = getattr(request.app.state, "poczta_budzik", None)
@@ -123,34 +123,34 @@ async def send_once(request: Request, konto_id: uuid.UUID, dane: Wiadomosc) -> d
     return {"zakolejkowana": wynik}
 
 
-@router.post("/sesja")
+@router.post("/session")
 async def session_account(request: Request, dane: Sesja) -> dict[str, Any]:
     """Konto sesji przeglądarki po tokenie z ciasteczka Home; 401 albo 403 jak trasy kont."""
     sesja = await directory.session_account(_database(request), dane.token)
     return {"konto": sesja.konto.to_json(), "haslo_do_zmiany": sesja.haslo_do_zmiany}
 
 
-@router.get("/token-dostepu")
+@router.get("/token-access")
 async def access_token(request: Request) -> dict[str, str]:
     """Access token z nagłówka ``Authorization`` przekazanego przez Home (każdy odbiorca Nexusa)."""
     token = await sprawdz_token_dostepu(request, None, odbiorca=None)
     return {"sub": str(token.owner_id), "client_id": token.klient}
 
 
-@router.get("/konta/{konto_id}/powierzenie")
+@router.get("/accounts/{konto_id}/entrustment")
 async def entrustment(request: Request, konto_id: uuid.UUID) -> dict[str, Any]:
     async with _database(request).session() as session:
         konto = _account_json(await directory.account(session, konto_id))
         return {"konto": konto, "powierzenie": await directory.entrustment(session, konto_id)}
 
 
-@router.post("/konta/{konto_id}/zgody-zakupu")
+@router.post("/accounts/{konto_id}/consents-purchase")
 async def purchase_consents(request: Request, konto_id: uuid.UUID, dane: ZgodyZakupu) -> dict[str, bool]:
     await directory.record_purchase_consents(_database(request), konto_id, dane.kwota_brutto_gr)
     return {"zapisane": True}
 
 
-@router.post("/konta/{konto_id}/haslo")
+@router.post("/accounts/{konto_id}/password")
 async def check_password(request: Request, konto_id: uuid.UUID, dane: Haslo) -> dict[str, bool]:
     prob = request.app.state.settings.login_attempts_per_15_min
     zgodne = await directory.check_password(
@@ -159,7 +159,7 @@ async def check_password(request: Request, konto_id: uuid.UUID, dane: Haslo) -> 
     return {"zgodne": zgodne}
 
 
-@router.post("/konta/{konto_id}/zdarzenie")
+@router.post("/accounts/{konto_id}/event")
 async def notify_apps(request: Request, konto_id: uuid.UUID, dane: Zdarzenie) -> dict[str, int]:
     async with _database(request).session() as session:
         return {"liczba": await directory.notify_apps(session, dane.typ, konto_id, dane.tresc, dane.okres)}

@@ -305,7 +305,7 @@ def test_requires_login_and_configuration(biuro_settings: Settings, tmp_path: Pa
     from nexus.api.app import create_app
 
     with TestClient(create_app(biuro_settings)) as anonymous:
-        assert anonymous.get("/api/cloud/lista").status_code == 401
+        assert anonymous.get("/api/cloud/list").status_code == 401
     biuro_settings.chmura_token_file = tmp_path / "brak"
     with pytest.raises(CloudError, match="nie jest skonfigurowana"):
         CloudService(biuro_settings)
@@ -317,62 +317,62 @@ def test_browse_folders_and_files(api: TestClient, cloud: FakeNextcloud) -> None
     assert created.status_code == 201 and created.json()["type"] == "folder"
     assert api.post("/api/cloud/folder", json={"path": "/Dokumenty"}, headers=HEADERS).status_code == 409
     upload = api.put(
-        "/api/cloud/plik", params={"path": "/Dokumenty/Notatka żółta.txt"}, content=b"Tekst", headers=HEADERS
+        "/api/cloud/file", params={"path": "/Dokumenty/Notatka żółta.txt"}, content=b"Tekst", headers=HEADERS
     )
     assert upload.status_code == 200, upload.text
     assert upload.json()["size"] == 5
-    listing = api.get("/api/cloud/lista", params={"path": "/Dokumenty"}).json()
+    listing = api.get("/api/cloud/list", params={"path": "/Dokumenty"}).json()
     assert listing["path"] == "/Dokumenty"
     assert [(e["name"], e["type"]) for e in listing["entries"]] == [("Notatka żółta.txt", "file")]
-    root = api.get("/api/cloud/lista").json()
+    root = api.get("/api/cloud/list").json()
     assert [e["name"] for e in root["entries"]] == ["Dokumenty"]
-    assert api.get("/api/cloud/lista", params={"path": "/../etc"}).status_code == 400
-    assert api.get("/api/cloud/lista", params={"path": "/Brak"}).status_code == 404
+    assert api.get("/api/cloud/list", params={"path": "/../etc"}).status_code == 400
+    assert api.get("/api/cloud/list", params={"path": "/Brak"}).status_code == 404
 
-    download = api.get("/api/cloud/pobierz", params={"path": "/Dokumenty/Notatka żółta.txt"})
+    download = api.get("/api/cloud/download", params={"path": "/Dokumenty/Notatka żółta.txt"})
     assert download.content == b"Tekst"
     assert download.headers["content-type"] == "application/octet-stream"
     assert "filename*=UTF-8''Notatka%20%C5%BC%C3%B3%C5%82ta.txt" in download.headers["content-disposition"]
-    inline = api.get("/api/cloud/pobierz", params={"path": "/Dokumenty/Notatka żółta.txt", "inline": 1})
+    inline = api.get("/api/cloud/download", params={"path": "/Dokumenty/Notatka żółta.txt", "inline": 1})
     assert inline.headers["content-type"].startswith("text/plain")
     assert inline.headers["x-frame-options"] == "SAMEORIGIN"
     assert download.headers["x-frame-options"] == "DENY"
 
     renamed = api.post(
-        "/api/cloud/zmien-nazwe",
+        "/api/cloud/rename",
         json={"path": "/Dokumenty/Notatka żółta.txt", "name": "Notatka.txt"},
         headers=HEADERS,
     )
     assert renamed.json()["path"] == "/Dokumenty/Notatka.txt"
     assert (
         api.post(
-            "/api/cloud/zmien-nazwe", json={"path": "/Dokumenty/Notatka.txt", "name": "a/b"}, headers=HEADERS
+            "/api/cloud/rename", json={"path": "/Dokumenty/Notatka.txt", "name": "a/b"}, headers=HEADERS
         ).status_code
         == 400
     )
     api.post("/api/cloud/folder", json={"path": "/Archiwum"}, headers=HEADERS)
     moved = api.post(
-        "/api/cloud/przenies",
+        "/api/cloud/move",
         json={"paths": ["/Dokumenty/Notatka.txt"], "destination": "/Archiwum"},
         headers=HEADERS,
     )
     assert moved.json()["paths"] == ["/Archiwum/Notatka.txt"]
     copied = api.post(
-        "/api/cloud/przenies",
+        "/api/cloud/move",
         json={"paths": ["/Archiwum/Notatka.txt"], "destination": "/Dokumenty", "copy": True},
         headers=HEADERS,
     )
     assert copied.status_code == 200 and konto("/Dokumenty/Notatka.txt") in cloud.files
     into_itself = api.post(
-        "/api/cloud/przenies", json={"paths": ["/Archiwum"], "destination": "/Archiwum"}, headers=HEADERS
+        "/api/cloud/move", json={"paths": ["/Archiwum"], "destination": "/Archiwum"}, headers=HEADERS
     )
     assert into_itself.status_code == 400
-    favorite = api.post("/api/cloud/ulubione", json={"path": "/Archiwum", "favorite": True}, headers=HEADERS)
+    favorite = api.post("/api/cloud/favorites", json={"path": "/Archiwum", "favorite": True}, headers=HEADERS)
     assert favorite.status_code == 200
-    assert [e["path"] for e in api.get("/api/cloud/ulubione").json()] == ["/Archiwum"]
-    deleted = api.post("/api/cloud/usun", json={"paths": ["/Archiwum/Notatka.txt"]}, headers=HEADERS)
+    assert [e["path"] for e in api.get("/api/cloud/favorites").json()] == ["/Archiwum"]
+    deleted = api.post("/api/cloud/delete", json={"paths": ["/Archiwum/Notatka.txt"]}, headers=HEADERS)
     assert deleted.json()["deleted"] == 1 and konto("/Archiwum/Notatka.txt") not in cloud.files
-    assert api.post("/api/cloud/usun", json={"paths": ["/"]}, headers=HEADERS).status_code == 400
+    assert api.post("/api/cloud/delete", json={"paths": ["/"]}, headers=HEADERS).status_code == 400
     notatka = konto("/Dokumenty/Notatka.txt")
     thumb = api.get(
         "/api/cloud/miniatura",
@@ -387,32 +387,32 @@ def test_browse_folders_and_files(api: TestClient, cloud: FakeNextcloud) -> None
 
 
 def test_chunked_upload(api: TestClient, cloud: FakeNextcloud) -> None:  # noqa: F811
-    started = api.post("/api/cloud/przesylanie", json={"path": "/Film.mp4"}, headers=HEADERS)
+    started = api.post("/api/cloud/uploads", json={"path": "/Film.mp4"}, headers=HEADERS)
     assert started.status_code == 201
     upload_id = started.json()["upload_id"]
     parts = [b"a" * 1000, b"b" * 1000, b"c" * 10]
     for number, part in enumerate(parts, 1):
         response = api.put(
-            f"/api/cloud/przesylanie/{upload_id}/{number}",
+            f"/api/cloud/uploads/{upload_id}/{number}",
             params={"path": "/Film.mp4"},
             content=part,
             headers=HEADERS,
         )
         assert response.status_code == 200, response.text
     finished = api.post(
-        f"/api/cloud/przesylanie/{upload_id}/zakoncz",
+        f"/api/cloud/uploads/{upload_id}/finish",
         json={"path": "/Film.mp4", "size": 2010},
         headers=HEADERS,
     )
     assert finished.status_code == 200, finished.text
     assert cloud.files[konto("/Film.mp4")] == b"".join(parts)
     assert finished.json()["size"] == 2010
-    bad = api.put("/api/cloud/przesylanie/zly-id/1", params={"path": "/x"}, content=b"x", headers=HEADERS)
+    bad = api.put("/api/cloud/uploads/zly-id/1", params={"path": "/x"}, content=b"x", headers=HEADERS)
     assert bad.status_code == 400
-    other = api.post("/api/cloud/przesylanie", json={"path": "/Anulowany.bin"}, headers=HEADERS).json()[
+    other = api.post("/api/cloud/uploads", json={"path": "/Anulowany.bin"}, headers=HEADERS).json()[
         "upload_id"
     ]
-    assert api.delete(f"/api/cloud/przesylanie/{other}", headers=HEADERS).json() == {"ok": True}
+    assert api.delete(f"/api/cloud/uploads/{other}", headers=HEADERS).json() == {"ok": True}
     assert other not in cloud.uploads
 
 
@@ -421,7 +421,7 @@ def test_shares(api: TestClient, cloud: FakeNextcloud) -> None:  # noqa: F811
     cloud.files[konto("/Umowa.pdf")] = b"%PDF"
     expires = (date.today() + timedelta(days=7)).isoformat()
     created = api.post(
-        "/api/cloud/udostepnienia",
+        "/api/cloud/shares",
         json={"path": "/Umowa.pdf", "password": "Haslo-do-linku-1", "expires": expires},
         headers=HEADERS,
     )
@@ -430,27 +430,27 @@ def test_shares(api: TestClient, cloud: FakeNextcloud) -> None:  # noqa: F811
     assert share["url"] == "https://cloud.example.pl/s/tok1", "adres publiczny zamiast wewnętrznego"
     assert share["has_password"] is True and share["expires"] == expires
     past = api.post(
-        "/api/cloud/udostepnienia", json={"path": "/Umowa.pdf", "expires": "2020-01-01"}, headers=HEADERS
+        "/api/cloud/shares", json={"path": "/Umowa.pdf", "expires": "2020-01-01"}, headers=HEADERS
     )
     assert past.status_code == 422
-    assert [s["id"] for s in api.get("/api/cloud/udostepnienia", params={"path": "/Umowa.pdf"}).json()] == [
+    assert [s["id"] for s in api.get("/api/cloud/shares", params={"path": "/Umowa.pdf"}).json()] == [
         "1"
     ]
     updated = api.patch(
-        "/api/cloud/udostepnienia/1", json={"password": "", "clear_expiration": True}, headers=HEADERS
+        "/api/cloud/shares/1", json={"password": "", "clear_expiration": True}, headers=HEADERS
     ).json()
     assert updated["has_password"] is False and updated["expires"] is None
     # Udostępnienie z przestrzeni innego konta wygląda jak nieistniejące.
     cloud.shares[2] = {**cloud.shares[1], "id": 2, "token": "obcy", "path": "/Konta/inne-konto/Tajne.pdf"}
-    assert api.patch("/api/cloud/udostepnienia/2", json={}, headers=HEADERS).status_code == 404
+    assert api.patch("/api/cloud/shares/2", json={}, headers=HEADERS).status_code == 404
     assert api.patch(
-        "/api/cloud/udostepnienia/2", json={"password": "", "allow_edit": True}, headers=HEADERS
+        "/api/cloud/shares/2", json={"password": "", "allow_edit": True}, headers=HEADERS
     ).status_code == 404
-    assert api.delete("/api/cloud/udostepnienia/2", headers=HEADERS).status_code == 404
+    assert api.delete("/api/cloud/shares/2", headers=HEADERS).status_code == 404
     assert cloud.shares[2]["token"] == "obcy" and 2 in cloud.shares
-    assert api.delete("/api/cloud/udostepnienia/1", headers=HEADERS).json() == {"ok": True}
-    assert api.delete("/api/cloud/udostepnienia/abc", headers=HEADERS).status_code == 400
-    missing = api.post("/api/cloud/udostepnienia", json={"path": "/Brak.pdf"}, headers=HEADERS)
+    assert api.delete("/api/cloud/shares/1", headers=HEADERS).json() == {"ok": True}
+    assert api.delete("/api/cloud/shares/abc", headers=HEADERS).status_code == 400
+    missing = api.post("/api/cloud/shares", json={"path": "/Brak.pdf"}, headers=HEADERS)
     assert missing.status_code == 404 and "Wrong path" in missing.json()["detail"]
 
 
@@ -458,7 +458,7 @@ def test_link_tylko_podglad_i_link_z_edycja(api: TestClient, cloud: FakeNextclou
     cloud.folders.update({"/Konta", konto(""), konto("/Projekt")})
     cloud.files[konto("/Oferta.txt")] = b"wersja 1"
 
-    podglad = api.post("/api/cloud/udostepnienia", json={"path": "/Oferta.txt"}, headers=HEADERS).json()
+    podglad = api.post("/api/cloud/shares", json={"path": "/Oferta.txt"}, headers=HEADERS).json()
     assert (podglad["edycja"], podglad["rodzaj"], podglad["webdav_url"], podglad["permissions"]) == (
         False,
         "plik",
@@ -466,14 +466,14 @@ def test_link_tylko_podglad_i_link_z_edycja(api: TestClient, cloud: FakeNextclou
         17,
     )
     edycja = api.post(
-        "/api/cloud/udostepnienia", json={"path": "/Oferta.txt", "allow_edit": True}, headers=HEADERS
+        "/api/cloud/shares", json={"path": "/Oferta.txt", "allow_edit": True}, headers=HEADERS
     ).json()
     folder = api.post(
-        "/api/cloud/udostepnienia", json={"path": "/Projekt", "allow_edit": True}, headers=HEADERS
+        "/api/cloud/shares", json={"path": "/Projekt", "allow_edit": True}, headers=HEADERS
     ).json()
     # Dawna nazwa dla pliku daje to samo co edycja, a nie uprawnienia folderu.
     dawna = api.post(
-        "/api/cloud/udostepnienia", json={"path": "/Oferta.txt", "allow_upload": True}, headers=HEADERS
+        "/api/cloud/shares", json={"path": "/Oferta.txt", "allow_upload": True}, headers=HEADERS
     ).json()
     assert cloud.sent_permissions == [1, 3, 15, 3]
     assert edycja["edycja"] is True and edycja["rodzaj"] == "plik" and edycja["permissions"] == 19
@@ -487,16 +487,16 @@ def test_link_tylko_podglad_i_link_z_edycja(api: TestClient, cloud: FakeNextclou
         odmowa = anonim.put(f"/public.php/dav/files/{podglad['token']}", content=b"zakazana")
     assert (zapis.status_code, odmowa.status_code) == (204, 403)
     assert cloud.files[konto("/Oferta.txt")] == b"wersja druga"
-    wersje = api.get("/api/cloud/wersje", params={"path": "/Oferta.txt"}).json()
+    wersje = api.get("/api/cloud/versions", params={"path": "/Oferta.txt"}).json()
     assert [wersja["size"] for wersja in wersje] == [len(b"wersja 1")]
 
     # Przełączenie istniejącego linku: edycja → podgląd → edycja.
     zmieniony = api.patch(
-        f"/api/cloud/udostepnienia/{edycja['id']}", json={"allow_edit": False}, headers=HEADERS
+        f"/api/cloud/shares/{edycja['id']}", json={"allow_edit": False}, headers=HEADERS
     ).json()
     assert zmieniony["edycja"] is False and zmieniony["webdav_url"] == ""
     przywrocony = api.patch(
-        f"/api/cloud/udostepnienia/{edycja['id']}", json={"allow_edit": True}, headers=HEADERS
+        f"/api/cloud/shares/{edycja['id']}", json={"allow_edit": True}, headers=HEADERS
     ).json()
     assert przywrocony["edycja"] is True and cloud.sent_permissions[-2:] == [1, 3]
 
@@ -504,7 +504,7 @@ def test_link_tylko_podglad_i_link_z_edycja(api: TestClient, cloud: FakeNextclou
 def test_link_z_edycja_do_brakujacego_pliku(api: TestClient, cloud: FakeNextcloud) -> None:  # noqa: F811
     cloud.folders.update({"/Konta", konto("")})
     brak = api.post(
-        "/api/cloud/udostepnienia", json={"path": "/Brak.txt", "allow_edit": True}, headers=HEADERS
+        "/api/cloud/shares", json={"path": "/Brak.txt", "allow_edit": True}, headers=HEADERS
     )
     assert brak.status_code == 404 and cloud.sent_permissions == []
 
@@ -514,7 +514,7 @@ def test_send_to_conversation(api: TestClient, cloud: FakeNextcloud) -> None:  #
     cloud.files[konto("/Faktury/FV 1.txt")] = b"Faktura 1"
     cloud.files[konto("/Faktury/FV 2.txt")] = b"Faktura 2"
     response = api.post(
-        "/api/cloud/do-rozmowy",
+        "/api/cloud/to-conversation",
         json={"paths": ["/Faktury/FV 1.txt", "/Faktury/FV 2.txt"], "text": "Zsumuj kwoty"},
         headers=HEADERS,
     )
@@ -528,16 +528,16 @@ def test_send_to_conversation(api: TestClient, cloud: FakeNextcloud) -> None:  #
     assert [f["name"] for f in turn["files"]] == ["FV 1.txt", "FV 2.txt"]
     file_id = turn["files"][0]["id"]
     assert api.get(f"/api/files/{file_id}/download").content == b"Faktura 1"
-    folder = api.post("/api/cloud/do-rozmowy", json={"paths": ["/Faktury"]}, headers=HEADERS)
+    folder = api.post("/api/cloud/to-conversation", json={"paths": ["/Faktury"]}, headers=HEADERS)
     assert folder.status_code == 400 and "folderem" in folder.json()["detail"]
     unknown = api.post(
-        "/api/cloud/do-rozmowy",
+        "/api/cloud/to-conversation",
         json={"paths": ["/Faktury/FV 1.txt"], "conversation_id": str(uuid.uuid4())},
         headers=HEADERS,
     )
     assert unknown.status_code == 404
     attach_only = api.post(
-        "/api/cloud/do-rozmowy",
+        "/api/cloud/to-conversation",
         json={"paths": ["/Faktury/FV 2.txt"], "conversation_id": result["conversation_id"], "send": False},
         headers=HEADERS,
     ).json()
@@ -550,7 +550,7 @@ def test_tylko_pliki_bez_rozmowy_nie_zaklada_rozmowy(api: TestClient, cloud: Fak
     cloud.files[konto("/Faktury/FV 1.txt")] = b"Faktura 1"
     przed = api.get("/api/conversations").json()
     odpowiedz = api.post(
-        "/api/cloud/do-rozmowy",
+        "/api/cloud/to-conversation",
         json={"paths": ["/Faktury/FV 1.txt"], "send": False, "tylko_pliki": True},
         headers=HEADERS,
     )
@@ -559,7 +559,7 @@ def test_tylko_pliki_bez_rozmowy_nie_zaklada_rozmowy(api: TestClient, cloud: Fak
     assert wynik["conversation_id"] is None and wynik["run_id"] is None
     assert [f["name"] for f in wynik["files"]] == ["FV 1.txt"]
     assert api.get("/api/conversations").json() == przed, "rozmowa nie powinna powstać"
-    assert [p["id"] for p in api.get("/api/pliki").json()["pliki"]] == [wynik["files"][0]["id"]]
+    assert [p["id"] for p in api.get("/api/storage").json()["pliki"]] == [wynik["files"][0]["id"]]
     rozmowa = api.post("/api/conversations", json={}, headers=HEADERS).json()["id"]
     wyslana = api.post(
         f"/api/conversations/{rozmowa}/messages",
@@ -575,15 +575,15 @@ def test_do_rozmowy_bez_rozmowy_zaklada_nowa_jak_dotad(api: TestClient, cloud: F
     cloud.folders.update({"/Konta", konto("")})
     cloud.files[konto("/Notatka.txt")] = b"Tekst"
     bez_wysylki = api.post(
-        "/api/cloud/do-rozmowy", json={"paths": ["/Notatka.txt"], "send": False}, headers=HEADERS
+        "/api/cloud/to-conversation", json={"paths": ["/Notatka.txt"], "send": False}, headers=HEADERS
     ).json()
     assert bez_wysylki["conversation_id"] and bez_wysylki["run_id"] is None
-    wynik = api.post("/api/cloud/do-rozmowy", json={"paths": ["/Notatka.txt"]}, headers=HEADERS).json()
+    wynik = api.post("/api/cloud/to-conversation", json={"paths": ["/Notatka.txt"]}, headers=HEADERS).json()
     assert wynik["conversation_id"] and wynik["run_id"]
 
 
 def test_sync_info(api: TestClient) -> None:  # noqa: F811
-    info = api.get("/api/cloud/synchronizacja").json()
+    info = api.get("/api/cloud/sync").json()
     assert info["server_url"] == "https://cloud.example.pl"
     assert info["qr"].startswith("data:image/svg+xml")
     assert info["webdav_url"] == "https://cloud.example.pl/remote.php/dav/files/admin/"
@@ -733,12 +733,12 @@ def test_chmura_nie_przecieka_miedzy_kontami(api: TestClient, cloud: FakeNextclo
     cloud.folders.update({"/Konta", konto(""), f"{katalog_konta(obcy)}"})
     cloud.files[konto("/Tajne.txt")] = b"tresc administratora"
 
-    wlasne = api.get("/api/cloud/lista").json()
+    wlasne = api.get("/api/cloud/list").json()
     assert [wpis["name"] for wpis in wlasne["entries"]] == ["Tajne.txt"], "właściciel widzi swój plik"
 
     # Ścieżka wyjścia poza własny folder nie może przejść — ani przez „..”, ani wprost.
-    assert api.get("/api/cloud/lista", params={"path": "/../.."}).status_code == 400
-    assert api.get("/api/cloud/pobierz", params={"path": "/../Tajne.txt"}).status_code == 400
+    assert api.get("/api/cloud/list", params={"path": "/../.."}).status_code == 400
+    assert api.get("/api/cloud/download", params={"path": "/../Tajne.txt"}).status_code == 400
 
     # Adresy WebDAV klienta muszą zaczynać się w jego własnym folderze.
     usluga = CloudService(api.app.state.settings, transport=cloud.transport(), owner=obcy)
@@ -801,13 +801,13 @@ def test_tylko_pliki_do_istniejacej_rozmowy_i_obca_rozmowa(api: TestClient, clou
     cloud.files[konto("/Notatka.txt")] = b"Tekst"
     rozmowa = api.post("/api/conversations", json={}, headers=HEADERS).json()["id"]
     wynik = api.post(
-        "/api/cloud/do-rozmowy",
+        "/api/cloud/to-conversation",
         json={"paths": ["/Notatka.txt"], "tylko_pliki": True, "conversation_id": rozmowa},
         headers=HEADERS,
     ).json()
     assert wynik["conversation_id"] == rozmowa and wynik["run_id"] is None
     obca = api.post(
-        "/api/cloud/do-rozmowy",
+        "/api/cloud/to-conversation",
         json={"paths": ["/Notatka.txt"], "tylko_pliki": True, "conversation_id": str(uuid.uuid4())},
         headers=HEADERS,
     )

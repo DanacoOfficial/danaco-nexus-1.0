@@ -38,7 +38,7 @@ const env = Object.fromEntries(
 const issuer = 'https://test.danaco-nexus.pl';
 const switches = [
   `--nexus-issuer=${issuer}`,
-  `--nexus-account-origin=${issuer}/nexus-one2/konto`,
+  `--nexus-account-origin=${issuer}/nexus-one2/account`,
   `--nexus-sync-url=${issuer}/nexus-one2/sync/chrome-sync`,
 ];
 const marker = `Nexus Sync ${Date.now()}`;

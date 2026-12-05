@@ -186,7 +186,7 @@ afterEach(() => {
 describe("terminal: połączenie", () => {
   it("łączy się z adresem projektu i pokazuje stan „Połączono”", async () => {
     await otworzTerminal();
-    expect(gniazdo().url).toBe("ws://localhost:3000/api/terminal/projekty/demo");
+    expect(gniazdo().url).toBe("ws://localhost:3000/api/terminal/projects/demo");
     expect(screen.getByRole("status").textContent).toContain("Połączono");
   });
 
@@ -354,7 +354,7 @@ describe("terminal: wykaz poleceń i skróty", () => {
 
   it("polecenia spoza listy programów z serwera są nieaktywne", async () => {
     await otworzTerminal({ polecenia: ["ls", "pwd"] });
-    await waitFor(() => expect(fetch).toHaveBeenCalledWith("/api/terminal/polecenia", expect.anything()));
+    await waitFor(() => expect(fetch).toHaveBeenCalledWith("/api/terminal/commands", expect.anything()));
     fireEvent.click(screen.getByRole("button", { name: /Polecenia/ }));
     await waitFor(() => expect(screen.getByRole("option", { name: /^top/ }).getAttribute("aria-disabled")).toBe("true"));
     expect(screen.getByRole("option", { name: /^ls/ }).getAttribute("aria-disabled")).toBeNull();

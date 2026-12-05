@@ -41,18 +41,18 @@ function serwer() {
     "fetch",
     vi.fn(async (adres: string, opcje?: RequestInit) => {
       const metoda = opcje?.method ?? "GET";
-      if (adres.includes("/stan")) return json({ configured: true, address: konto.address, accounts: [konto] });
-      if (adres.includes("/foldery")) {
+      if (adres.includes("/state")) return json({ configured: true, address: konto.address, accounts: [konto] });
+      if (adres.includes("/folders")) {
         const nieprzeczytane = stan.odebrane.filter((item) => !item.seen).length;
         return json([{ name: "INBOX", role: "INBOX", label: "Odebrane", messages: stan.odebrane.length, unseen: nieprzeczytane }]);
       }
-      if (adres.includes("/wiadomosci")) {
+      if (adres.includes("/messages")) {
         return json({ folder: "INBOX", total: stan.odebrane.length, messages: stan.odebrane, more: false });
       }
-      if (adres.includes("/oczekujace") && metoda === "POST") {
+      if (adres.includes("/pending") && metoda === "POST") {
         return json({ id: "p1", kind: "mail", status: "pending", payload: {} });
       }
-      if (adres.includes("/wyslij/")) {
+      if (adres.includes("/send/")) {
         // Wiadomość na własny adres: serwer przyjmuje ją od razu, do Odebranych trafia przy dostarczeniu.
         if (stan.doDostarczenia) stan.odebrane = [stan.doDostarczenia, ...stan.odebrane];
         return json({ id: "p1", kind: "mail", status: "done", payload: {} });

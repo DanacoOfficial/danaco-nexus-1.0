@@ -93,12 +93,12 @@ liczbie pozycji warto przejść na `tsvector` z indeksem GIN; interfejs repozyto
 
 | Metoda | Adres | Opis |
 |---|---|---|
-| GET | `/api/portal/tresci?typ=&tag=&q=&strona=&na_stronie=` | Lista opublikowanych treści |
-| GET | `/api/portal/tresci/{rodzaj}/{slug}` | Pozycja treści z metadanymi SEO i pozycjami powiązanymi |
-| GET | `/api/portal/znaczniki?typ=` | Znaczniki z liczbą pozycji |
-| GET | `/api/portal/szukaj?q=&typ=&limit=` | Wyszukiwanie pełnotekstowe |
-| GET | `/api/portal/stan` | `admin` (czy trwa sesja administratora instalacji) i `poczta_dziala` (czy wiadomości portalu naprawdę wychodzą) |
-| POST | `/api/portal/kontakt` | Formularz kontaktowy (nagłówek `X-Nexus-Request`, limit tempa) |
+| GET | `/api/portal/contents?typ=&tag=&q=&strona=&na_stronie=` | Lista opublikowanych treści |
+| GET | `/api/portal/contents/{rodzaj}/{slug}` | Pozycja treści z metadanymi SEO i pozycjami powiązanymi |
+| GET | `/api/portal/tags?typ=` | Znaczniki z liczbą pozycji |
+| GET | `/api/portal/search?q=&typ=&limit=` | Wyszukiwanie pełnotekstowe |
+| GET | `/api/portal/state` | `admin` (czy trwa sesja administratora instalacji) i `poczta_dziala` (czy wiadomości portalu naprawdę wychodzą) |
+| POST | `/api/portal/contact` | Formularz kontaktowy (nagłówek `X-Nexus-Request`, limit tempa) |
 | GET | `/portal/atom.xml`, `/portal/rss.xml` | Kanał Atom 1.0 i RSS z wpisami bloga |
 | GET | `/sitemap.xml`, `/robots.txt`, `/llms.txt` | Mapa witryny i reguły dla robotów |
 
@@ -249,7 +249,7 @@ i panel klienta leżą w Nexus Home.
   treści, więc pobranie danych nie przesuwa układu.
 - Kanały i mapa witryny są serwowane z nagłówkiem `Cache-Control: public, max-age=300`.
 - `robots.txt` zamyka `/api/`, ale otwiera trzy źródła treści stron (`kanaly.OTWARTE_API`:
-  `/api/portal/tresci`, `/api/portal/znaczniki`, `/api/platnosci/cennik`) — renderer wyszukiwarki
+  `/api/portal/contents`, `/api/portal/tags`, `/api/payments/pricing`) — renderer wyszukiwarki
   respektuje `robots.txt` także przy pobieraniu danych skryptem, więc bez nich artykuły renderowały
   się jako „nie znaleziono” z „noindex”, a cennik bez kwot. Odpowiedzi `/api/*` mają
   `X-Robots-Tag: noindex`. Strony artykułów deklarują „noindex” wyłącznie po 404 z serwera

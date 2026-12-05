@@ -53,7 +53,7 @@
 
 Aplikacja bierze z Home tożsamość (`sub` — UUID konta), adres e-mail i nazwę, plan i usługi (`agent`),
 limity planu oraz księgę kredytów. Tożsamość niesie token logowania (`id_token`, `userinfo`); plan,
-usługi, limity i dostęp aplikacja odczytuje wyłącznie z `/api/dostep` po `sub` (rozdz. 3), bo token
+usługi, limity i dostęp aplikacja odczytuje wyłącznie z `/api/access` po `sub` (rozdz. 3), bo token
 ich nie zawiera (decyzja Danaco Official z 15.11.2026). Każde aktywne konto ma dostęp do wszystkich aplikacji platformy w
 każdym planie (umowa planów z 07.10.2026); plan wpływa na usługi i limity, nie na samo wejście. Aplikacje
 nie zakładają skrzynek ani kont: rejestracja z aplikacji prowadzi do formularza Home ([OIDC](oidc.md),
@@ -66,7 +66,7 @@ rozdz. „Uwierzytelnienie: prompt, max_age, acr, amr”).
 1. **Klient OIDC** w `oidc/clients.py` (kod, nie baza) i, dla klienta bez adresów w kodzie, wpis
    `DANACO_NEXUS_1_HOME_OIDC_ADDRESSES_CLIENTS` etapu ([OIDC](oidc.md), rozdz. „Klienci i adresy powrotu”).
 2. **Nazwa aplikacji** w `APLIKACJE` (`nexus`, `nexus-one`, `nexus-mail`): tylko ona wchodzi do
-   pola `aplikacje` i do pytań o dostęp (`/api/dostep`).
+   pola `aplikacje` i do pytań o dostęp (`/api/access`).
 3. **Klucz aplikacji** dla jej serwera: `nexus-home-cli klucz-aplikacji <aplikacja>` drukuje klucz
    `nxa_…` raz; skrót SHA-256 wpisuje się do `DANACO_NEXUS_1_HOME_KEYS_APP` (`{"nexus": "<skrót>"}`), a
    klucz trafia do sekretów serwera aplikacji (plik 0600). Rotacja: nowy klucz, wpis skrótu,
@@ -85,8 +85,8 @@ Dwa sposoby dają tę samą decyzję (`dostep.ocen_dostep`).
 
 | Wywołanie | Uwierzytelnienie | Kiedy |
 |---|---|---|
-| `GET /api/dostep/ja?aplikacja=<kod>` | access token konta (`Authorization: Bearer`) | klient (komputer, telefon) pyta o własne konto |
-| `GET /api/dostep/konta/{sub}` | klucz aplikacji (`Authorization: Bearer nxa_…`) | serwer aplikacji sprawdza konto przy każdym użyciu |
+| `GET /api/access/me?aplikacja=<kod>` | access token konta (`Authorization: Bearer`) | klient (komputer, telefon) pyta o własne konto |
+| `GET /api/access/accounts/{sub}` | klucz aplikacji (`Authorization: Bearer nxa_…`) | serwer aplikacji sprawdza konto przy każdym użyciu |
 
 Odpowiedź niesie `sub`, `aplikacja`, `dostep` (bool), `powod` (`konto_nieznane`, `konto_nieaktywne` albo
 `null`), `konto_aktywne`, `plan`, `nexus_active`, `nexus_uslugi`, `nexus_krotnosc_agenta`, `aplikacje`,
@@ -101,7 +101,7 @@ zablokowanego lub nieznanego; plan z asystentem rozpoznaje się po `nexus_active
 jako `professional` ([ADR-0015](adr/0015-accounts-starter-and-plan-pro-guest.md)), bo umowa `konta` nie zna
 osobnego kodu; aplikacja widzi limity i usługi planu Professional.
 
-**Wyszukanie konta po adresie** dla zaufanej usługi: `GET /api/dostep/wyszukaj?email=<adres>` z kluczem
+**Wyszukanie konta po adresie** dla zaufanej usługi: `GET /api/access/search?email=<adres>` z kluczem
 aplikacji. Odpowiedź 200 to `{"sub": "<UUID>", "konto_aktywne": true|false}`; nieznany adres daje 404,
 brak adresu 422, zły albo brak klucza 401. Trasa nie podaje innych danych konta.
 
@@ -110,7 +110,7 @@ Odnośnik z innych aplikacji do ustawień zabezpieczeń konta: `https://danaco-n
 Serwer aplikacji nie zakłada, że access token (15 minut) wystarcza do uznania konta za aktywne: pyta
 Home kluczem aplikacji (z krótką pamięcią podręczną) przy tworzeniu sesji i przy pracy, która kosztuje.
 
-**Rozliczenie konta:** `GET /api/dostep/konta/{sub}/rozliczenie` (klucz aplikacji) zwraca `plan`,
+**Rozliczenie konta:** `GET /api/access/accounts/{sub}/settlement` (klucz aplikacji) zwraca `plan`,
 `nazwa_planu`, `status`, `uslugi`, `krotnosc_agenta`, `limity` i `kredyty` (`saldo`, `przydzielone`,
 `zuzyte`). Limity planu (`zadania_rownolegle`, `automatyzacje`, `konta`, `skrzynki`, `wersjonowanie`,
 `synchronizacja`, `przestrzen_mb`) egzekwuje aplikacja. Poczta nie ma limitów wysyłania ani odbierania, więc dziennego limitu wysyłki w tej mapie nie ma. Limit `synchronizacja` dotyczy
@@ -123,8 +123,8 @@ Nexus Mail działają w każdym planie niezależnie od niego.
 
 | Wywołanie | Działanie |
 |---|---|
-| `POST /api/dostep/konta/{sub}/kredyty/przed-zleceniem` | zwraca `{"wystarczy": bool, "kredyty": {...}}` |
-| `POST /api/dostep/konta/{sub}/kredyty/obciazenia` | obciążenie po pracy: `klucz` (unikalny w aplikacji, `[A-Za-z0-9:._-]`), `kredyty` (≥ 1), `opis`, opcjonalnie `przebieg` i `szczegoly` |
+| `POST /api/access/accounts/{sub}/credits/before-order` | zwraca `{"wystarczy": bool, "kredyty": {...}}` |
+| `POST /api/access/accounts/{sub}/credits/charges` | obciążenie po pracy: `klucz` (unikalny w aplikacji, `[A-Za-z0-9:._-]`), `kredyty` (≥ 1), `opis`, opcjonalnie `przebieg` i `szczegoly` |
 
 Ten sam `klucz` drugi raz niczego nie zmienia (`powtorzone: true`). Saldo nie schodzi poniżej zera, a
 zablokowane konto nadal płaci za zakończoną pracę. Gdy obciążenie wyczerpuje dostęp, Home wysyła
@@ -136,7 +136,7 @@ aplikacji; komunikaty: [Kredyty](payments/credits.md).
 
 ## 5. Wejście z panelu konta
 
-Panel konta (`/konto#aplikacje`) i `GET /api/konto/aplikacje` pokazują, czy aplikacja jest dostępna i
+Panel konta (`/konto#aplikacje`) i `GET /api/account/apps` pokazują, czy aplikacja jest dostępna i
 pod jakim adresem; to jedyne miejsce, w którym Home zna adres wejścia aplikacji. Zmiana stanu aplikacji
 na „dostępna” to wpis w konfiguracji etapu i przeładowanie, bez zmiany kodu strony.
 
@@ -153,7 +153,7 @@ Home wysyła aplikacjom dwa zdarzenia (umowa `konta`, webhook `zdarzeniaKonta`, 
 
 Wysyłka: `POST <adres wewnętrzny aplikacji><ścieżka>` z nagłówkiem `X-Nexus-Sekret` i treścią
 `{"id", "zdarzenie", "sub", "czas", "plan_docelowy"?, "limity"?}`. Ścieżka to
-`/api/wewnetrzne/zdarzenia-konta` w Nexusie i `/wewnetrzne/zdarzenia-konta` w Sync oraz Nexus Mail;
+`/api/internal/account-events` w Nexusie i `/internal/account-events` w Sync oraz Nexus Mail;
 publiczny serwer Caddy tych tras nie wystawia. Każda aplikacja ma osobny sekret odbioru
 (`DANACO_NEXUS_1_HOME_EVENTS_{NEXUS,SYNC,MAIL}_SEKRET_PLIK`), a `id` zdarzenia jest ten sam przy każdej próbie,
 więc przetwarzanie musi być idempotentne.

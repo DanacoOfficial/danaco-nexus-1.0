@@ -108,7 +108,7 @@ Po przełączeniu katalogu Basic administratora nie działa: plan i testy integr
 
 ## 3. Konta testowe
 
-Konta powstają przez publiczne API rejestracji Nexus Home (`POST /api/konto/rejestracja` z polem `nazwa`, funkcja `createUser` w `accounts.ts`):
+Konta powstają przez publiczne API rejestracji Nexus Home (`POST /api/account/registration` z polem `nazwa`, funkcja `createUser` w `accounts.ts`):
 
 - adres `<nazwa>@$E2E_ACCOUNT_DOMAIN` jest loginem i skrzynką;
 - skrzynkę zakłada Home trasą usługową Mail (`POST /v1/service/accounts/<sub>/mailbox`, token `HOME_SERVICE_TOKENS`), więc każde konto ma skrzynkę, a opcja `withMailbox` w `createUser` nic już nie zmienia ;

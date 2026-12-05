@@ -12,7 +12,7 @@
 
 ## Cel
 
-Moduły ES stron `danaco-nexus.pl`: żądania do `/api/konto/*`, formularze konta, panel konta, plany i płatności, cennik oraz strona Nexus One. Bez zależności zewnętrznych; skrypty komponentów leżą przy komponentach (`../components/`).
+Moduły ES stron `danaco-nexus.pl`: żądania do `/api/account/*`, formularze konta, panel konta, plany i płatności, cennik oraz strona Nexus One. Bez zależności zewnętrznych; skrypty komponentów leżą przy komponentach (`../components/`).
 
 ## Kto korzysta
 
@@ -23,7 +23,7 @@ Strony z `strona/` (HTML ładuje moduły przez `<script type="module">`) i testy
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | ten opis | zespół (git) | tak |
-| `api.js` | żądania do `/api/konto/*` z nagłówkiem `X-Nexus-Request`, komunikaty błędów, bezpieczne przejście na adres powrotu | zespół (git) | tak |
+| `api.js` | żądania do `/api/account/*` z nagłówkiem `X-Nexus-Request`, komunikaty błędów, bezpieczne przejście na adres powrotu | zespół (git) | tak |
 | `pricing.js` | wspólny moduł cennika: karty planów z katalogu serwera, przełącznik okresu, plan obecny i wybrany | zespół (git) | tak |
 | `elements.js` | budowa elementów DOM, odmiana, potwierdzenie dwuklikiem, formaty czasu dla komponentów panelu | zespół (git) | tak |
 | `form.js` | walidacja pól, stan „w toku”, komunikaty formularza, pokazywanie hasła | zespół (git) | tak |

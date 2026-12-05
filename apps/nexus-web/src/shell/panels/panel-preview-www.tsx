@@ -55,7 +55,7 @@ function useAdresPodpisany(projekt: string | null): { korzen: string | null; bla
     if (projekt === null) return;
     const przerwij = new AbortController();
     setWynik(null);
-    void fetch(`/api/kod/projekty/${encodeURIComponent(projekt)}/podglad-adres`, { signal: przerwij.signal, credentials: "same-origin" })
+    void fetch(`/api/kod/projects/${encodeURIComponent(projekt)}/preview-address`, { signal: przerwij.signal, credentials: "same-origin" })
       .then((odpowiedz) => (odpowiedz.ok ? (odpowiedz.json() as Promise<{ adres?: string }>) : null))
       .then((dane) => setWynik(dane?.adres ? { projekt, korzen: dane.adres } : "blad"))
       .catch(() => {

@@ -10,13 +10,13 @@
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Rozszerzenie przeglądarki (Chrome, Edge, Danaco Lynx): konfiguracja i szybkie akcje.
 
-Rozszerzenie wywołuje ``GET /api/rozszerzenie/konfiguracja`` z kluczem urządzenia
+Rozszerzenie wywołuje ``GET /api/extension/configuration`` z kluczem urządzenia
 (``Authorization: Bearer nxd_…``) – sprawdza w ten sposób klucz na ekranie opcji
 i dowiaduje się, pod jakim adresem działa tryb osadzony (``?widok=panel``).
 Strony rozszerzenia mają uprawnienie do hosta Nexusa, więc CORS nie jest potrzebny
 i pozostaje zamknięty.
 
-``POST /api/rozszerzenie/szybka-akcja`` obsługuje przybornik zaznaczenia: użytkownik
+``POST /api/extension/quick-action`` obsługuje przybornik zaznaczenia: użytkownik
 zaznacza tekst na dowolnej stronie, wybiera własny skrót (przetłumacz, skróć, popraw,
 sprawdź błędy w kodzie — cokolwiek sobie ustawi) i dostaje odpowiedź w banerze obok
 kursora. To jedno pytanie bez narzędzi i bez zapisu: nie zakłada rozmowy, nie zostawia
@@ -42,12 +42,12 @@ from nexus.home import assistant as asystent
 from nexus.home.settlement import konto_rozliczeniowe
 from nexus.payments import credits as ksiega
 
-router = APIRouter(prefix="/api/rozszerzenie", tags=["rozszerzenie"], dependencies=[Depends(require_session)])
+router = APIRouter(prefix="/api/extension", tags=["rozszerzenie"], dependencies=[Depends(require_session)])
 
 PANEL_PATH = "/?widok=panel"
 
 
-@router.get("/konfiguracja")
+@router.get("/configuration")
 async def configuration(request: Request) -> dict[str, Any]:
     """Konfiguracja rozszerzenia i opis urządzenia, którego kluczem wysłano żądanie."""
     settings = request.app.state.settings
@@ -125,7 +125,7 @@ def _prompt(akcja: SzybkaAkcja) -> str:
     )
 
 
-@router.post("/szybka-akcja")
+@router.post("/quick-action")
 async def szybka_akcja(
     payload: SzybkaAkcja, request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> dict[str, str]:
@@ -165,7 +165,7 @@ async def _wykonaj(request: Request, payload: SzybkaAkcja, owner: uuid.UUID) -> 
     pytanie = _prompt(payload)
 
     def pracuj() -> tuple[str, dict[str, Any]]:
-        with TemporaryDirectory(prefix="nexus-przybornik-") as katalog:
+        with TemporaryDirectory(prefix="nexus-toolbox-") as katalog:
             return model_krotki.zapytaj_ze_zuzyciem(settings, pytanie, Path(katalog), uruchamiacz)
 
     try:

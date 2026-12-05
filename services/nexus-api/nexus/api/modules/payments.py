@@ -11,7 +11,7 @@
 """Plan i wykorzystanie dostępu w aplikacji: odczyt z Nexus Home, bez sprzedaży.
 
 Plany, zakup, przedłużenie, faktury i grupy obsługuje panel konta Nexus Home
-(``/api/auth/home/konto``). Nexus pokazuje pasek wykorzystania i limity planu, które egzekwuje,
+(``/api/auth/home/account``). Nexus pokazuje pasek wykorzystania i limity planu, które egzekwuje,
 oraz podaje publiczny cennik Home stronie produktu.
 """
 
@@ -29,8 +29,8 @@ from nexus.home import settlement as rozliczenie
 from nexus.payments import credits as kredyty
 from nexus.payments.permissions import limity_uzytkownika
 
-router = APIRouter(prefix="/api/platnosci", tags=["platnosci"])
-PANEL_KONTA = "/api/auth/home/konto"
+router = APIRouter(prefix="/api/payments", tags=["platnosci"])
+PANEL_KONTA = "/api/auth/home/account"
 WAZNOSC_CENNIKA_S = 300.0
 _cennik: dict[str, tuple[float, dict[str, Any]]] = {}
 
@@ -41,7 +41,7 @@ def _stan_slowny(udzial: float, wyczerpane: bool) -> str:
     return "konczy_sie" if udzial >= kredyty.PROG_OSTRZEZENIA else "w_porzadku"
 
 
-@router.get("/kredyty")
+@router.get("/credits")
 async def kredyty_konta(request: Request, sesja: UserSession = Depends(require_session)) -> dict[str, Any]:
     """Stan wykorzystania dostępu — paskiem, bez liczb (saldo w sztukach zostaje dla zgodności okien).
 
@@ -67,7 +67,7 @@ async def kredyty_konta(request: Request, sesja: UserSession = Depends(require_s
     }
 
 
-@router.get("/subskrypcja")
+@router.get("/subscription")
 async def subskrypcja(request: Request, sesja: UserSession = Depends(require_session)) -> dict[str, Any]:
     """Plan konta i limity, które Nexus stosuje (z Nexus Home)."""
     limity = await limity_uzytkownika(request.app.state.settings, sesja.owner_id)
@@ -89,7 +89,7 @@ def _dopisz_limit_pliku(dane: dict[str, Any], plik_mb: int) -> None:
             plan["limity"]["plik_mb"] = plik_mb
 
 
-@router.get("/cennik")
+@router.get("/pricing")
 async def cennik(request: Request) -> dict[str, Any]:
     """Publiczny cennik Nexus Home dla strony produktu (pamiętany ``WAZNOSC_CENNIKA_S`` sekund)."""
     settings = request.app.state.settings

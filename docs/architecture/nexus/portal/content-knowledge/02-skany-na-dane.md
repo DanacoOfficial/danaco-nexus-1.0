@@ -68,7 +68,7 @@ z którego pochodzi.
 
 ## Od czego zacząć
 
-[Załóż konto Nexus Home](/api/auth/home/zaloz-konto), dołącz dziesięć skanów i poproś o arkusz z datami
+[Załóż konto Nexus Home](/api/auth/home/create-account), dołącz dziesięć skanów i poproś o arkusz z datami
 i kwotami. Plik
 dostaniesz w tej samej rozmowie i znajdziesz go później w module Pliki.
 

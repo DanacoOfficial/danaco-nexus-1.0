@@ -150,14 +150,14 @@ def client(settings: Settings) -> Iterator[TestClient]:
 
 def test_api_odpowiedzi_na_prosbe(client: TestClient, settings: Settings) -> None:
     prosba = _prosba(settings.data_dir)
-    zla = client.post(f"/api/zaznaczenia/{prosba['id']}", json={"punkty": [[500, 5]]}, headers=HEADERS)
+    zla = client.post(f"/api/selections/{prosba['id']}", json={"punkty": [[500, 5]]}, headers=HEADERS)
     assert zla.status_code == 422
     obca = _prosba(settings.data_dir, uuid.uuid4())
     assert (
-        client.post(f"/api/zaznaczenia/{obca['id']}", json={"punkty": [[5, 5]]}, headers=HEADERS).status_code
+        client.post(f"/api/selections/{obca['id']}", json={"punkty": [[5, 5]]}, headers=HEADERS).status_code
         == 422
     )
-    dobra = client.post(f"/api/zaznaczenia/{prosba['id']}", json={"ramka": [10, 10, 90, 60]}, headers=HEADERS)
+    dobra = client.post(f"/api/selections/{prosba['id']}", json={"ramka": [10, 10, 90, 60]}, headers=HEADERS)
     assert dobra.status_code == 200, dobra.text
     assert dobra.json()["ramka"] == [10, 10, 90, 60]
 
@@ -170,22 +170,22 @@ def test_api_maski_sklada_polecenie_sam3(client: TestClient, monkeypatch: pytest
         return {"id": "z1", "status": "running"}
 
     monkeypatch.setattr(wycinanie_api, "start_tool_job", atrapa)
-    pusta = client.post("/api/wycinanie/maska", json={"file_id": "x", "nazwa": "a.png"}, headers=HEADERS)
+    pusta = client.post("/api/cutting/mask", json={"file_id": "x", "nazwa": "a.png"}, headers=HEADERS)
     assert pusta.status_code == 422
     # Punkt o złym kształcie albo nieskończona współrzędna to błąd danych (422), nie awaria (500).
     for punkty in ([[1]], [[1, 2, 3]]):
         zly = {"file_id": "x", "nazwa": "a.png", "punkty": punkty}
-        assert client.post("/api/wycinanie/maska", json=zly, headers=HEADERS).status_code == 422
+        assert client.post("/api/cutting/mask", json=zly, headers=HEADERS).status_code == 422
     nieskonczony = '{"file_id": "x", "nazwa": "a.png", "punkty": [[1e400, 2]]}'
     odpowiedz = client.post(
-        "/api/wycinanie/maska",
+        "/api/cutting/mask",
         content=nieskonczony,
         headers={**HEADERS, "content-type": "application/json"},
     )
     assert odpowiedz.status_code == 422
 
     zdjecie = {"file_id": "x", "nazwa": "../zdj.png", "punkty": [[10, 20]], "pominiete": [[1, 2]]}
-    assert client.post("/api/wycinanie/maska", json=zdjecie, headers=HEADERS).status_code == 202
+    assert client.post("/api/cutting/mask", json=zdjecie, headers=HEADERS).status_code == 202
     nazwa, argumenty = zlecone[-1]
     assert nazwa == "run_program" and argumenty["polecenie"] == "bash"
     polecenie = argumenty["argumenty"][3:]
@@ -194,7 +194,7 @@ def test_api_maski_sklada_polecenie_sam3(client: TestClient, monkeypatch: pytest
     assert argumenty["zwroc"] == ["podglad.png", "maska.png"]
 
     film = {"file_id": "x", "nazwa": "f.mp4", "film": True, "ramka": [0, 0, 50, 40], "klatki": 12}
-    assert client.post("/api/wycinanie/maska", json=film, headers=HEADERS).status_code == 202
+    assert client.post("/api/cutting/mask", json=film, headers=HEADERS).status_code == 202
     _, argumenty = zlecone[-1]
     assert "--video" in argumenty["argumenty"] and "0,0,50,40" in argumenty["argumenty"]
     assert argumenty["argumenty"][-2:] == ["--frames", "12"]

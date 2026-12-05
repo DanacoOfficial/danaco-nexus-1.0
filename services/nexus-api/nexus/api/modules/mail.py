@@ -12,7 +12,7 @@
 
 Każda wysyłka przechodzi przez „oczekującą wiadomość”: przygotowuje ją agent
 (narzędzie ``mail_send``) albo formularz w interfejsie, a wysyła wyłącznie
-użytkownik przyciskiem (``POST /api/poczta/wyslij/<id>`` z nagłówkiem CSRF).
+użytkownik przyciskiem (``POST /api/mail/send/<id>`` z nagłówkiem CSRF).
 """
 
 from __future__ import annotations
@@ -64,7 +64,7 @@ from nexus.mail import (
 from nexus.research import web
 from nexus.storage import FileStorage
 
-router = APIRouter(prefix="/api/poczta", tags=["poczta"], dependencies=[Depends(require_session)])
+router = APIRouter(prefix="/api/mail", tags=["poczta"], dependencies=[Depends(require_session)])
 
 IMAGE_LIMIT = 5 * 1024 * 1024
 IMAGE_REDIRECTS = 3
@@ -189,7 +189,7 @@ def _summary(data: dict[str, Any]) -> str:
 # --- skrzynka ---
 
 
-@router.get("/stan")
+@router.get("/state")
 async def mail_state(request: Request, owner: uuid.UUID = Depends(wlasciciel)) -> dict[str, Any]:
     """Czy poczta konta jest podłączona (bez łączenia z serwerem) i lista skrzynek."""
     settings = _settings(request)
@@ -290,7 +290,7 @@ def _biezace(settings: Settings, owner: uuid.UUID) -> list[MailConfig]:
         return []
 
 
-@router.post("/konta/sprawdz")
+@router.post("/accounts/check")
 async def check_mail_account(payload: KontoBody, request: Request) -> dict[str, Any]:
     """Sprawdza logowanie do skrzynki bez zapisywania czegokolwiek."""
     config = await asyncio.to_thread(_konto, payload)
@@ -301,7 +301,7 @@ async def check_mail_account(payload: KontoBody, request: Request) -> dict[str, 
     return {"ok": True, **wynik}
 
 
-@router.post("/konta")
+@router.post("/accounts")
 async def save_mail_account(
     payload: KontoBody, request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> dict[str, Any]:
@@ -325,7 +325,7 @@ async def save_mail_account(
     return {"ok": True, "id": config.id, "konta": len(konta)}
 
 
-@router.delete("/konta/{identyfikator}")
+@router.delete("/accounts/{identyfikator}")
 async def delete_mail_account(
     identyfikator: str, request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> dict[str, Any]:
@@ -343,7 +343,7 @@ async def delete_mail_account(
     return {"ok": True, "konta": len(zostaja)}
 
 
-@router.get("/podpis")
+@router.get("/signature")
 async def signature(
     request: Request, konto: str = ACCOUNT, owner: uuid.UUID = Depends(wlasciciel)
 ) -> Response:
@@ -358,13 +358,13 @@ async def signature(
     return Response(config.signature_html, media_type="text/plain; charset=utf-8")
 
 
-@router.get("/foldery")
+@router.get("/folders")
 async def folders(request: Request, konto: str = ACCOUNT) -> list[dict[str, Any]]:
     """Foldery z liczbą wiadomości i nieprzeczytanych."""
     return await _mail(request, lambda client: client.folders(with_counts=True), konto)
 
 
-@router.get("/wiadomosci")
+@router.get("/messages")
 async def messages(
     request: Request,
     folder: str = "INBOX",
@@ -377,7 +377,7 @@ async def messages(
     return await _mail(request, lambda client: client.list_messages(folder, limit, before_uid, unread), konto)
 
 
-@router.get("/szukaj")
+@router.get("/search")
 async def search(
     request: Request,
     folder: str = "INBOX",
@@ -394,7 +394,7 @@ async def search(
     )
 
 
-@router.get("/wiadomosc")
+@router.get("/message")
 async def read_message(
     request: Request, folder: str, uid: int = Query(ge=1), mark_seen: bool = True, konto: str = ACCOUNT
 ) -> dict[str, Any]:
@@ -402,7 +402,7 @@ async def read_message(
     return await _mail(request, lambda client: client.read(folder, uid, mark_seen), konto)
 
 
-@router.get("/zalacznik")
+@router.get("/attachment")
 async def attachment(
     request: Request,
     folder: str,
@@ -427,7 +427,7 @@ async def attachment(
     )
 
 
-@router.post("/flaga")
+@router.post("/flag")
 async def set_flag(payload: FlagBody, request: Request) -> dict[str, bool]:
     """Oznacza wiadomość jako przeczytaną/nieprzeczytaną albo ważną."""
     flag = "\\Seen" if payload.flag == "seen" else "\\Flagged"
@@ -458,7 +458,7 @@ def _allowed_url(url: str) -> bool:
     return port in (80, 443) and _public_host(parts.hostname, port)
 
 
-@router.get("/obraz")
+@router.get("/image")
 async def remote_image(request: Request, url: str = Query(max_length=4000)) -> Response:
     """Pobiera zdalny obraz z treści e-maila (tylko publiczne adresy, porty 80/443, do 5 MB)."""
     transport = getattr(request.app.state, "mail_image_transport", None)
@@ -535,7 +535,7 @@ def _nie_wyszla(error: MailError) -> bool:
     return przyczyna is None or isinstance(przyczyna, BLEDY_PRZED_DATA)
 
 
-@router.get("/oczekujace")
+@router.get("/pending")
 async def pending_list(request: Request, all: bool = False) -> list[dict[str, Any]]:  # noqa: A002
     """Wiadomości czekające na wysłanie (``all=1`` – także wysłane i odrzucone).
 
@@ -558,7 +558,7 @@ async def pending_list(request: Request, all: bool = False) -> list[dict[str, An
     ]
 
 
-@router.post("/oczekujace", status_code=status.HTTP_201_CREATED)
+@router.post("/pending", status_code=status.HTTP_201_CREATED)
 async def pending_create(payload: Draft, request: Request) -> dict[str, Any]:
     """Nowa wiadomość z formularza (wysyłana osobnym kliknięciem „Wyślij”)."""
     data = _validate(payload.model_dump(mode="json"))
@@ -568,7 +568,7 @@ async def pending_create(payload: Draft, request: Request) -> dict[str, Any]:
     return oczekujace.payload(record)
 
 
-@router.patch("/oczekujace/{action_id}")
+@router.patch("/pending/{action_id}")
 async def pending_update(action_id: uuid.UUID, payload: DraftUpdate, request: Request) -> dict[str, Any]:
     """Poprawia oczekującą wiadomość przed wysłaniem."""
     record = await _pending(request, action_id)
@@ -585,7 +585,7 @@ async def pending_update(action_id: uuid.UUID, payload: DraftUpdate, request: Re
     return oczekujace.payload(updated)
 
 
-@router.delete("/oczekujace/{action_id}")
+@router.delete("/pending/{action_id}")
 async def pending_cancel(action_id: uuid.UUID, request: Request) -> dict[str, Any]:
     """Odrzuca oczekującą wiadomość (nie zostanie wysłana)."""
     record = await _pending(request, action_id)
@@ -638,7 +638,7 @@ def _message(
     )
 
 
-@router.post("/oczekujace/{action_id}/szkic")
+@router.post("/pending/{action_id}/draft")
 async def pending_to_drafts(
     action_id: uuid.UUID, request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> dict[str, Any]:
@@ -656,7 +656,7 @@ async def pending_to_drafts(
     return {"ok": True, "folder": folder}
 
 
-@router.post("/wyslij/{action_id}")
+@router.post("/send/{action_id}")
 async def send(
     action_id: uuid.UUID,
     request: Request,
@@ -758,7 +758,7 @@ async def send(
 # --- odpowiedź przygotowana przez Nexusa ---
 
 
-@router.post("/odpowiedz-z-nexusem")
+@router.post("/reply-z-nexusem")
 async def reply_with_nexus(payload: NexusReply, request: Request) -> dict[str, Any]:
     """Zleca asystentowi szkic odpowiedzi (trafia do „Oczekujących” do sprawdzenia i wysłania)."""
     header = await _mail(request, lambda client: client.read(payload.folder, payload.uid), payload.konto)

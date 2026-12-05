@@ -44,7 +44,7 @@ async function json(response, what) {
 async function register(home, domain) {
   const name = `n${randomBytes(5).toString('hex')}`;
   const password = `Nx-${randomBytes(12).toString('base64url')}`;
-  const response = await fetch(`${home}/api/konto/rejestracja`, {
+  const response = await fetch(`${home}/api/account/registration`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-nexus-request': '1' },
     body: JSON.stringify({ nazwa: name, password, name: 'Ewa Testowa', zgoda: true }),

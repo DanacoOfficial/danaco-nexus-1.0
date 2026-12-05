@@ -73,7 +73,7 @@ ZAKRESY_NEXUS_ONE = frozenset(
 )
 
 
-@router.get("/uprawnienia")
+@router.get("/permissions")
 async def uprawnienia(request: Request) -> dict[str, Any]:
     """Stan usługi Nexus konta dla przeglądarki; odpowiada także kontom bez aktywnego planu."""
     token = await sprawdz_token_dostepu(request, None, None)
@@ -100,7 +100,7 @@ def _odmowa(kod_http: int, kod: str, komunikat: str) -> JSONResponse:
     return JSONResponse({"kod": kod, "komunikat": komunikat}, status_code=kod_http, headers=BEZ_PAMIECI)
 
 
-@router.post("/chmura/dostep", response_model=None)
+@router.post("/cloud/access", response_model=None)
 async def chmura_dostep(request: Request) -> JSONResponse:
     """WebDAV własnego konta Nextcloud: login i nowe hasło aplikacji dla urządzenia tokenu.
 
@@ -136,14 +136,14 @@ async def chmura_dostep(request: Request) -> JSONResponse:
     )
 
 
-@router.get("/zasady-profilu")
+@router.get("/rules-profile")
 async def zasady(request: Request) -> dict[str, Any]:
     """Rodzaj profilu i zasady Chromium konta — kształt ``GET /v1/browser/profile-policy``."""
     token = await sprawdz_token_dostepu(request, "nexus.browser_policy")
     return await zasady_profilu(request.app.state.database, token.sub)
 
 
-@router.get("/katalog-zasad")
+@router.get("/directory-rules")
 async def katalog_zasad() -> JSONResponse:
     """Zasady Chromium ustawiane przez organizację; źródło szablonów dla administratorów IT."""
     return JSONResponse(katalog_json(), headers={"Cache-Control": "public, max-age=3600"})
@@ -183,7 +183,7 @@ def nastepne_wydarzenia(klient: CalendarClient, teraz: datetime) -> dict[str, An
     }
 
 
-@router.get("/kalendarz/nastepne")
+@router.get("/calendar/next")
 async def kalendarz_nastepne(request: Request) -> JSONResponse:
     """Do trzech najbliższych wydarzeń dnia z kalendarza Nexusa (karta „Następne”)."""
     token = await sprawdz_token_dostepu(request, "nexus.calendar")
@@ -235,7 +235,7 @@ def _wydarzenie_nieprawidlowe(komunikat: str) -> JSONResponse:
     )
 
 
-@router.post("/kalendarz/wydarzenia", status_code=status.HTTP_201_CREATED, response_model=None)
+@router.post("/calendar/events", status_code=status.HTTP_201_CREATED, response_model=None)
 async def kalendarz_nowe_wydarzenie(
     dane: NoweWydarzenie, request: Request, token: TokenDostepu = Depends(_token_kalendarza)
 ) -> JSONResponse:

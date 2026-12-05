@@ -10,7 +10,7 @@
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Punkty drugiego składnika: aplikacja uwierzytelniająca z kodami zapasowymi i klucze dostępu (WebAuthn).
 
-Krok po haśle (``POST /api/konto/logowanie`` zwraca ``mfa: true``) kończą ``/logowanie/mfa`` i
+Krok po haśle (``POST /api/account/login`` zwraca ``mfa: true``) kończą ``/logowanie/mfa`` i
 ``/logowanie/mfa/klucz``; logowanie samym kluczem dostępu to ``/logowanie/klucz``. Sesja powstaje dopiero po
 spełnieniu drugiego składnika, a jej ``amr`` trafia do ``id_token``.
 """
@@ -38,7 +38,7 @@ from nexus_home.db import utcnow
 from nexus_home.models.accounts import PortalUser
 from nexus_home.models.login_two_step import PortalKluczDostepu, PortalWyzwanieLogowania
 
-router = APIRouter(prefix="/api/konto", tags=["dwuetapowe"])
+router = APIRouter(prefix="/api/account", tags=["dwuetapowe"])
 
 NAZWA_STRONY = "Danaco Nexus"
 BLAD_KODU = "Kod jest nieprawidłowy. Wpisz kod z aplikacji albo jeden z kodów zapasowych."
@@ -159,7 +159,7 @@ async def zacznij_totp(
             raise _niedostepne(blad) from blad
 
 
-@router.post("/mfa/totp/potwierdz")
+@router.post("/mfa/totp/confirm")
 async def potwierdz_totp(
     payload: Kod, request: Request, user: PortalUser = Depends(konta.wymagaj_konta)
 ) -> dict[str, Any]:
@@ -188,7 +188,7 @@ async def potwierdz_totp(
     return {"ok": True, "kody_zapasowe": kody}
 
 
-@router.post("/mfa/wylacz")
+@router.post("/mfa/disable")
 async def wylacz_totp(
     payload: HasloIKod, request: Request, user: PortalUser = Depends(konta.wymagaj_konta)
 ) -> dict[str, bool]:
@@ -205,7 +205,7 @@ async def wylacz_totp(
     return {"ok": True}
 
 
-@router.post("/mfa/kody-zapasowe")
+@router.post("/mfa/codes-backup")
 async def nowe_kody_zapasowe(
     payload: HasloIKod, request: Request, user: PortalUser = Depends(konta.wymagaj_konta)
 ) -> dict[str, Any]:
@@ -235,7 +235,7 @@ def _opis_klucza(klucz: PortalKluczDostepu) -> dict[str, Any]:
     }
 
 
-@router.get("/klucze-dostepu")
+@router.get("/keys-access")
 async def lista_kluczy(
     request: Request, user: PortalUser = Depends(konta.wymagaj_konta)
 ) -> list[dict[str, Any]]:
@@ -243,7 +243,7 @@ async def lista_kluczy(
         return [_opis_klucza(klucz) for klucz in await uslugi.klucze_dostepu(session, user.id)]
 
 
-@router.post("/klucze-dostepu/opcje")
+@router.post("/keys-access/options")
 async def opcje_rejestracji_klucza(
     payload: Haslo, request: Request, user: PortalUser = Depends(konta.wymagaj_konta)
 ) -> dict[str, Any]:
@@ -291,7 +291,7 @@ async def opcje_rejestracji_klucza(
     }
 
 
-@router.post("/klucze-dostepu", status_code=status.HTTP_201_CREATED)
+@router.post("/keys-access", status_code=status.HTTP_201_CREATED)
 async def dodaj_klucz(
     payload: NowyKlucz, request: Request, user: PortalUser = Depends(konta.wymagaj_konta)
 ) -> dict[str, Any]:
@@ -347,7 +347,7 @@ async def dodaj_klucz(
     return opis
 
 
-@router.delete("/klucze-dostepu/{klucz_id}")
+@router.delete("/keys-access/{klucz_id}")
 async def usun_klucz(
     klucz_id: uuid.UUID, payload: Haslo, request: Request, user: PortalUser = Depends(konta.wymagaj_konta)
 ) -> dict[str, bool]:
@@ -387,7 +387,7 @@ async def _koniec_logowania(
     return dane
 
 
-@router.post("/logowanie/mfa")
+@router.post("/login/mfa")
 async def logowanie_drugi_skladnik(
     payload: DrugiSkladnik, request: Request, response: Response
 ) -> dict[str, Any]:
@@ -493,7 +493,7 @@ async def _nowe_wyzwanie_asercji(
     }
 
 
-@router.post("/logowanie/mfa/klucz/opcje")
+@router.post("/login/mfa/key/options")
 async def opcje_klucza_po_hasle(payload: WyzwanieDrugiegoSkladnika, request: Request) -> dict[str, Any]:
     """Opcje ``navigator.credentials.get`` dla klucza dostępu użytego jako drugi składnik po haśle."""
     konta.sprawdz_naglowek(request)
@@ -510,7 +510,7 @@ async def opcje_klucza_po_hasle(payload: WyzwanieDrugiegoSkladnika, request: Req
     return await _nowe_wyzwanie_asercji(request, user_id, dalej, zrodlo)
 
 
-@router.post("/logowanie/klucz/opcje")
+@router.post("/login/key/options")
 async def opcje_klucza_bez_hasla(payload: PoczatekLogowaniaKluczem, request: Request) -> dict[str, Any]:
     """Opcje ``navigator.credentials.get`` dla logowania samym kluczem dostępu (bez hasła)."""
     konta.sprawdz_naglowek(request)
@@ -526,7 +526,7 @@ async def opcje_klucza_bez_hasla(payload: PoczatekLogowaniaKluczem, request: Req
     return await _nowe_wyzwanie_asercji(request, None, payload.next)
 
 
-@router.post("/logowanie/klucz")
+@router.post("/login/key")
 async def logowanie_kluczem(
     payload: LogowanieKluczem, request: Request, response: Response
 ) -> dict[str, Any]:

@@ -36,7 +36,7 @@ Moduły `oauth` i `sync`; dewelopersi usług konta.
 | Plik/katalog               | Rola                                                                     | Kto tworzy | Trwały |
 | -------------------------- | ------------------------------------------------------------------------ | ---------- | ------ |
 | `README.md`                | ten wykaz                                                                | człowiek   | tak    |
-| `home.client.ts`           | klient interfejsu Home (`/api/dostep/*`): dostęp i plan                  | człowiek   | tak    |
+| `home.client.ts`           | klient interfejsu Home (`/api/access/*`): dostęp i plan                  | człowiek   | tak    |
 | `home-identity.service.ts` | odwzorowanie konta Home na lokalne konto właściciela danych przeglądarki | człowiek   | tak    |
 | `home-links.ts`            | powiązania `external_identities` z dostawcą Home                         | człowiek   | tak    |
 | `home-logout.ts`           | zapisy w Valkey dla wylogowania kanałem zwrotnym (`sid`, `sub`)          | człowiek   | tak    |

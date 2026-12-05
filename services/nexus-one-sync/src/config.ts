@@ -38,9 +38,9 @@ export const accountEnvSchema = z.object({
   DANACO_NEXUS_1_HOME_ISSUER: z.url().optional(),
   /** Home key set; defaults to <DANACO_NEXUS_1_HOME_ISSUER>/.well-known/jwks.json. */
   DANACO_NEXUS_1_HOME_JWKS_URL: z.url().optional(),
-  /** Base of Home's `/api/dostep` endpoints; defaults to the issuer (set it to reach Home over loopback). */
+  /** Base of Home's `/api/access` endpoints; defaults to the issuer (set it to reach Home over loopback). */
   DANACO_NEXUS_1_HOME_API_URL: z.url().optional(),
-  /** Application key of Nexus One (`nxa_...`) for `/api/dostep/konta/{id}`. */
+  /** Application key of Nexus One (`nxa_...`) for `/api/access/accounts/{id}`. */
   DANACO_NEXUS_1_HOME_APP_KEY: optionalSecret,
   /** File holding DANACO_NEXUS_1_HOME_APP_KEY (a mounted secret); read at start when the variable is unset. */
   DANACO_NEXUS_1_HOME_APP_KEY_FILE: z.string().min(1).optional(),
@@ -62,7 +62,7 @@ export const accountEnvSchema = z.object({
   /** File holding DANACO_NEXUS_1_ONE_SYNC_SECRET (a mounted secret); read at start when the variable is unset. */
   DANACO_NEXUS_1_ONE_SYNC_SECRET_FILE: z.string().min(1).optional(),
   /**
-   * Secret Nexus Home sends in X-Nexus-Sekret with the account events (`POST /wewnetrzne/zdarzenia-konta`):
+   * Secret Nexus Home sends in X-Nexus-Sekret with the account events (`POST /internal/account-events`):
    * a separate secret of this application, not the one of the other internal calls. Without it the
    * endpoint rejects every call.
    */

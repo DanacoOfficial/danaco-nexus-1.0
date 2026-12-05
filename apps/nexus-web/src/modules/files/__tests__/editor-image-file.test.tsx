@@ -31,7 +31,7 @@ describe("zapis i odczyt obrazu z przestrzeni plików", () => {
     const blob = new Blob(["dane"], { type: "image/png" });
     const wynik = await zapiszObraz("p1", blob, '"stary"');
     const [url, init] = zapytanie.mock.calls[0];
-    expect(url).toBe("/api/files/p1/tresc");
+    expect(url).toBe("/api/files/p1/content");
     expect(init.method).toBe("PUT");
     expect(init.body).toBe(blob);
     const naglowki = new Headers(init.headers);
@@ -56,17 +56,17 @@ describe("zapis i odczyt obrazu z przestrzeni plików", () => {
       "fetch",
       vi.fn(async (url: string, init?: RequestInit) => {
         wywolania.push({ url: String(url), cialo: init?.body ? JSON.parse(String(init.body)) : undefined });
-        const stan = String(url).endsWith("/gumka") ? "running" : "done";
+        const stan = String(url).endsWith("/eraser") ? "running" : "done";
         return odpowiedz(
           JSON.stringify({ id: "z1", kind: "erase", status: stan, progress: "", error: "", result: stan === "done" ? { summary: "", files: [{ id: "n1", name: "x_gumka.png" }] } : null }),
-          { status: String(url).endsWith("/gumka") ? 202 : 200 },
+          { status: String(url).endsWith("/eraser") ? 202 : 200 },
         );
       }),
     );
     const maska = "data:image/png;base64,AAAA";
     const wynik = await popraw("p1", maska);
-    expect(wywolania[0]).toEqual({ url: "/api/obrazy/gumka", cialo: { file_id: "p1", mask: maska } });
-    expect(wywolania[1].url).toBe("/api/obrazy/zadania/z1");
+    expect(wywolania[0]).toEqual({ url: "/api/images/eraser", cialo: { file_id: "p1", mask: maska } });
+    expect(wywolania[1].url).toBe("/api/images/tasks/z1");
     expect(wynik.status).toBe("done");
     expect(wynik.result?.files[0].name).toBe("x_gumka.png");
   });

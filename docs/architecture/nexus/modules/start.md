@@ -76,7 +76,7 @@ Tekst do wstawienia/kopiowania to odpowiedź bez formatowania Markdown.
   `frame-ancestors` z ustawienia `DANACO_NEXUS_1_PANEL_FRAME_ANCESTORS` (domyślnie
   `* chrome-extension: moz-extension: safari-web-extension: file:`); pozostałe adresy mają
   nadal `frame-ancestors 'none'` i `X-Frame-Options: DENY`. Service worker nie obsługuje
-  nawigacji `?widok=panel` ani `/pobierz/…` (zawsze z sieci).
+  nawigacji `?widok=panel` ani `/download/…` (zawsze z sieci).
 - W ramce na obcej stronie przeglądarka nie wysyła ciasteczka sesji (`SameSite=Lax`) –
   panel działa tam tylko z kluczem urządzenia.
 - `api.ts` eksportuje `apiFetch`/`apiRequest`/`authHeaders` – moduły powinny ich używać,
@@ -84,7 +84,7 @@ Tekst do wstawienia/kopiowania to odpowiedź bez formatowania Markdown.
 
 ## Zadania trwający (wiele sesji)
 
-- `GET /api/w-toku` – wszystkie zadania `queued`/`running` z tytułem rozmowy, trybem
+- `GET /api/w-progress` – wszystkie zadania `queued`/`running` z tytułem rozmowy, trybem
   (`Conversation.meta.mode`) i ostatnio użytym narzędziem.
 - Interfejs odpytuje listę co 3 s (gdy coś trwa) lub 15 s; panel pozwala przejść do rozmowy
   i anulować zadanie. Zadanie zakończone w innej rozmowie daje powiadomienie w aplikacji.
@@ -97,8 +97,8 @@ Tekst do wstawienia/kopiowania to odpowiedź bez formatowania Markdown.
 - Klucz VAPID (P-256, PEM) powstaje przy pierwszym starcie API w `dane/app/vapid`
   (prawa 600; ścieżka: `DANACO_NEXUS_1_PUSH_VAPID_FILE`). Wyłączenie: `DANACO_NEXUS_1_PUSH_ENABLED=false`.
   Kontakt w VAPID: `DANACO_NEXUS_1_PUSH_CONTACT` (domyślnie `DANACO_NEXUS_1_PUBLIC_URL`).
-- API: `GET /api/push/klucz`, `POST /api/push/subskrypcje` (`PushSubscription.toJSON()` + `name`),
-  `POST /api/push/wypisz` (`{endpoint}`), `POST /api/push/test`. Tabela `push_subscriptions`.
+- API: `GET /api/push/key`, `POST /api/push/subscriptions` (`PushSubscription.toJSON()` + `name`),
+  `POST /api/push/unsubscribe` (`{endpoint}`), `POST /api/push/test`. Tabela `push_subscriptions`.
 - Proces powiadomień (`nexus.proces_powiadomien`, poza API) nasłuchuje kanału Redis `nexus:run-finished` (JSON `{run_id, conversation_id, status, title}`,
   publikuje strumień „agenci”) i wysyła powiadomienie o statusie `done`/`failed`
   (`cancelled` – bez powiadomienia). Subskrypcje z odpowiedzią 404/410 są usuwane, po 5
@@ -111,7 +111,7 @@ Tekst do wstawienia/kopiowania to odpowiedź bez formatowania Markdown.
 
 ## Urządzenia
 
-Moduł `modules/devices`: tworzenie klucza (`POST /api/urzadzenia`), jednorazowe pokazanie
+Moduł `modules/devices`: tworzenie klucza (`POST /api/devices`), jednorazowe pokazanie
 klucza z kodem QR, lista i cofanie kluczy, powiadomienia push, instalatory do pobrania.
 Kod QR zawiera adres parowania:
 

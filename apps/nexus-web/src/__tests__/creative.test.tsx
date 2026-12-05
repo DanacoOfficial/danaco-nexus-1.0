@@ -99,19 +99,19 @@ describe("zadania modułów", () => {
     const fetchMock = vi.fn().mockImplementation(async () => new Response(JSON.stringify(states.shift())));
     vi.stubGlobal("fetch", fetchMock);
     const progress: string[] = [];
-    const promise = waitForJob("/api/obrazy", { ...states[0], progress: "" }, (state) => progress.push(state.status));
+    const promise = waitForJob("/api/images", { ...states[0], progress: "" }, (state) => progress.push(state.status));
     await vi.runAllTimersAsync();
     const final = await promise;
     expect(final.status).toBe("done");
     expect(progress).toEqual(["running", "done"]);
-    expect(fetchMock.mock.calls[0][0]).toBe("/api/obrazy/zadania/j1");
+    expect(fetchMock.mock.calls[0][0]).toBe("/api/images/tasks/j1");
     vi.useRealTimers();
     vi.unstubAllGlobals();
   });
 
   it("przekazuje komunikat błędu serwera", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ detail: "Strona już istnieje." }), { status: 409 })));
-    await expect(requestJson("POST", "/api/strony", {})).rejects.toThrow("Strona już istnieje.");
+    await expect(requestJson("POST", "/api/pages", {})).rejects.toThrow("Strona już istnieje.");
     vi.unstubAllGlobals();
   });
 });
@@ -146,7 +146,7 @@ describe("odmowa z braku środków w module", () => {
       "fetch",
       vi.fn(async () => new Response(JSON.stringify({ detail: komunikat }), { status: 402, headers: naglowki })),
     );
-    const blad = await requestJson("POST", "/api/tlumacz/zadania", {}).catch((wyjatek: Error) => wyjatek);
+    const blad = await requestJson("POST", "/api/translator/tasks", {}).catch((wyjatek: Error) => wyjatek);
     return (blad as Error).message;
   }
 
@@ -157,8 +157,8 @@ describe("odmowa z braku środków w module", () => {
     });
     render(<ErrorBanner text={tekst} onClose={vi.fn()} />);
     expect(screen.getByRole("alert").textContent).toMatch(/nie wystarczą na to zadanie/);
-    expect(screen.getByRole("link", { name: "Dokup dostęp" }).getAttribute("href")).toBe("/api/auth/home/konto#plan");
-    expect(screen.getByRole("link", { name: "Zmień plan" }).getAttribute("href")).toBe("/api/auth/home/konto#plan");
+    expect(screen.getByRole("link", { name: "Dokup dostęp" }).getAttribute("href")).toBe("/api/auth/home/account#plan");
+    expect(screen.getByRole("link", { name: "Zmień plan" }).getAttribute("href")).toBe("/api/auth/home/account#plan");
   });
 
   it("odmowa 402 z limitu planu zostaje zwykłym błędem", async () => {

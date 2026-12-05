@@ -117,9 +117,9 @@ API (`backend/nexus/api/modules/code.py`, wymaga sesji):
 
 | Metoda i adres | Działanie |
 |---|---|
-| `GET /api/kod/projekty` | lista projektów (gałąź, data zmiany) |
-| `POST /api/kod/projekty` `{name, repo_url}` | `git init` z pierwszym commitem albo `git clone` (tylko `https://`, bez danych logowania, parametrów i adresów lokalnych; bez podmodułów) |
-| `DELETE /api/kod/projekty/{nazwa}` | usuwa katalog (409, gdy w projekcie trwa zadanie) |
+| `GET /api/kod/projects` | lista projektów (gałąź, data zmiany) |
+| `POST /api/kod/projects` `{name, repo_url}` | `git init` z pierwszym commitem albo `git clone` (tylko `https://`, bez danych logowania, parametrów i adresów lokalnych; bez podmodułów) |
+| `DELETE /api/kod/projects/{nazwa}` | usuwa katalog (409, gdy w projekcie trwa zadanie) |
 | `GET …/{nazwa}/drzewo?sciezka=` | zawartość katalogu (bez `.git`) |
 | `GET …/{nazwa}/plik?sciezka=` | treść pliku do podglądu (do `kod_file_preview_kb`, pliki binarne bez treści) |
 | `GET …/{nazwa}/pobierz?sciezka=` | pobranie pliku |
@@ -143,8 +143,8 @@ API (`backend/nexus/api/modules/agents.py`):
 
 | Metoda i adres | Działanie |
 |---|---|
-| `GET /api/agenci/zadania?zakonczone=20` | zadania w toku i zakończone w ostatnich 24 h: tryb, czas, liczba narzędzi, ostatnia czynność, drzewo podagentów (stan, postęp, podsumowanie); konfiguracja (miejsca, kolejka) i limity konta |
-| `POST /api/agenci/zadania` `{text, mode, workspace}` | nowe zadanie w tle: osobna rozmowa w wybranym trybie i wiadomość w kolejce |
+| `GET /api/agents/tasks?zakonczone=20` | zadania w toku i zakończone w ostatnich 24 h: tryb, czas, liczba narzędzi, ostatnia czynność, drzewo podagentów (stan, postęp, podsumowanie); konfiguracja (miejsca, kolejka) i limity konta |
+| `POST /api/agents/tasks` `{text, mode, workspace}` | nowe zadanie w tle: osobna rozmowa w wybranym trybie i wiadomość w kolejce |
 
 Anulowanie – istniejące `POST /api/runs/{id}/cancel`.
 

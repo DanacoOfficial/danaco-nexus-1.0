@@ -26,7 +26,7 @@ from nexus import likeness as wizerunek
 from nexus.api.auth import require_session
 from nexus.db import UserSession
 
-router = APIRouter(prefix="/api/wizerunek", tags=["wizerunek"], dependencies=[Depends(require_session)])
+router = APIRouter(prefix="/api/likeness", tags=["wizerunek"], dependencies=[Depends(require_session)])
 
 
 class ZgodaWejscie(BaseModel):
@@ -50,7 +50,7 @@ async def stan_zgody(request: Request, sesja: UserSession = Depends(require_sess
     return await _stan(request, sesja)
 
 
-@router.post("/zgoda")
+@router.post("/consent")
 async def udziel_zgody(
     request: Request, dane: ZgodaWejscie, sesja: UserSession = Depends(require_session)
 ) -> dict[str, Any]:
@@ -62,7 +62,7 @@ async def udziel_zgody(
     return await _stan(request, sesja)
 
 
-@router.delete("/zgoda")
+@router.delete("/consent")
 async def wycofaj_zgode(request: Request, sesja: UserSession = Depends(require_session)) -> dict[str, Any]:
     """Wycofuje zgodę, blokuje programy do twarzy i usuwa dane biometryczne konta."""
     usuniete = await wizerunek.wycofaj(request.app.state.settings, request.app.state.database, sesja.owner_id)

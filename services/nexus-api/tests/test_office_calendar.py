@@ -191,30 +191,30 @@ def test_calendar_tools_without_token(harness: ToolHarness, tmp_path: Path) -> N
 
 def test_calendar_api(api: TestClient, caldav: FakeCalDAV, harness: ToolHarness, monkeypatch) -> None:  # noqa: F811
     api.app.state.calendar_transport = caldav.transport()
-    assert [c["id"] for c in api.get("/api/kalendarz/kalendarze").json()] == [OSOBISTY, URODZINY]
+    assert [c["id"] for c in api.get("/api/calendar/calendars").json()] == [OSOBISTY, URODZINY]
     body = {
         "summary": "Dentysta",
         "start": "2026-09-22T15:00",
         "end": "2026-09-22T15:45",
         "reminder_minutes": 60,
     }
-    assert api.post("/api/kalendarz/wydarzenia", json=body).status_code == 403, "CSRF"
-    created = api.post("/api/kalendarz/wydarzenia", json=body, headers=HEADERS)
+    assert api.post("/api/calendar/events", json=body).status_code == 403, "CSRF"
+    created = api.post("/api/calendar/events", json=body, headers=HEADERS)
     assert created.status_code == 201, created.text
     event = created.json()
-    listing = api.get("/api/kalendarz/wydarzenia", params={"od": "2026-09-21", "do": "2026-09-28"}).json()
+    listing = api.get("/api/calendar/events", params={"od": "2026-09-21", "do": "2026-09-28"}).json()
     assert [(e["summary"], e["start"], e["end"]) for e in listing] == [
         ("Dentysta", "2026-09-22T15:00+02:00", "2026-09-22T15:45+02:00")
     ]
     calendar_id, name = event["id"].split("/")
     changed = api.patch(
-        f"/api/kalendarz/wydarzenia/{calendar_id}/{name}",
+        f"/api/calendar/events/{calendar_id}/{name}",
         json={"summary": "Dentysta – kontrola"},
         headers=HEADERS,
     )
     assert changed.json()["summary"] == "Dentysta – kontrola"
     conflict = api.patch(
-        f"/api/kalendarz/wydarzenia/{calendar_id}/{name}",
+        f"/api/calendar/events/{calendar_id}/{name}",
         json={"summary": "X", "etag": '"stary"'},
         headers=HEADERS,
     )
@@ -228,26 +228,26 @@ def test_calendar_api(api: TestClient, caldav: FakeCalDAV, harness: ToolHarness,
         lambda settings, owner=None: CalendarClient(settings, transport=caldav.transport(), owner=owner),
     )
     pending_id = call(harness, "calendar_delete", event_id=event["id"]).data["pending_id"]
-    queue = api.get("/api/kalendarz/oczekujace").json()
+    queue = api.get("/api/calendar/pending").json()
     assert [item["id"] for item in queue] == [pending_id]
     assert queue[0]["payload"]["summary"] == "Dentysta – kontrola"
-    assert api.post(f"/api/kalendarz/oczekujace/{pending_id}/zatwierdz").status_code == 403
-    approved = api.post(f"/api/kalendarz/oczekujace/{pending_id}/zatwierdz", headers=HEADERS)
+    assert api.post(f"/api/calendar/pending/{pending_id}/approve").status_code == 403
+    approved = api.post(f"/api/calendar/pending/{pending_id}/approve", headers=HEADERS)
     assert approved.json()["status"] == "done"
     assert caldav.objects[OSOBISTY] == {}
-    assert api.post(f"/api/kalendarz/oczekujace/{pending_id}/odrzuc", headers=HEADERS).status_code == 409
+    assert api.post(f"/api/calendar/pending/{pending_id}/reject", headers=HEADERS).status_code == 409
 
-    second = api.post("/api/kalendarz/wydarzenia", json=body, headers=HEADERS).json()
+    second = api.post("/api/calendar/events", json=body, headers=HEADERS).json()
     rejected_id = call(harness, "calendar_delete", event_id=second["id"]).data["pending_id"]
-    assert api.post(f"/api/kalendarz/oczekujace/{rejected_id}/odrzuc", headers=HEADERS).json()["status"] == (
+    assert api.post(f"/api/calendar/pending/{rejected_id}/reject", headers=HEADERS).json()["status"] == (
         "cancelled"
     )
     assert len(caldav.objects[OSOBISTY]) == 1
     calendar_id, name = second["id"].split("/")
-    assert api.delete(f"/api/kalendarz/wydarzenia/{calendar_id}/{name}", headers=HEADERS).json() == {
+    assert api.delete(f"/api/calendar/events/{calendar_id}/{name}", headers=HEADERS).json() == {
         "ok": True
     }
-    assert api.get("/api/kalendarz/synchronizacja").json() == {
+    assert api.get("/api/calendar/sync").json() == {
         "caldav_url": "https://cloud.example.pl/remote.php/dav",
         "user": "admin",
     }
@@ -262,7 +262,7 @@ def _prosba_o_usuniecie(
     """Wydarzenie i prośba agenta o jego usunięcie; zwraca identyfikator prośby."""
     api.app.state.calendar_transport = caldav.transport()
     body = {"summary": "Dentysta", "start": "2026-09-22T15:00", "end": "2026-09-22T15:45"}
-    event = api.post("/api/kalendarz/wydarzenia", json=body, headers=HEADERS).json()
+    event = api.post("/api/calendar/events", json=body, headers=HEADERS).json()
     harness.settings = api.app.state.settings
     monkeypatch.setattr(
         kalendarz_tools,
@@ -287,12 +287,12 @@ def test_zatwierdzenie_po_bledzie_transportu_przywraca_prosbe(
     with monkeypatch.context() as lokalnie:
         lokalnie.setattr(modul_kalendarz, "_calendar", awaria)
         with pytest.raises(httpx.ConnectTimeout):
-            api.post(f"/api/kalendarz/oczekujace/{pending_id}/zatwierdz", headers=HEADERS)
+            api.post(f"/api/calendar/pending/{pending_id}/approve", headers=HEADERS)
 
-    kolejka = api.get("/api/kalendarz/oczekujace").json()
+    kolejka = api.get("/api/calendar/pending").json()
     assert [(item["id"], item["status"]) for item in kolejka] == [(pending_id, "pending")]
     # Prośba da się odrzucić (wcześniej utkwiłaby w „running”).
-    assert api.post(f"/api/kalendarz/oczekujace/{pending_id}/odrzuc", headers=HEADERS).status_code == 200
+    assert api.post(f"/api/calendar/pending/{pending_id}/reject", headers=HEADERS).status_code == 200
 
 
 def test_blad_transportu_chmury_to_502_i_prosba_zostaje_oczekujaca(
@@ -307,14 +307,14 @@ def test_blad_transportu_chmury_to_502_i_prosba_zostaje_oczekujaca(
         raise httpx.ConnectTimeout("przekroczony czas", request=request)
 
     api.app.state.calendar_transport = httpx.MockTransport(zerwane)
-    odpowiedz = api.post(f"/api/kalendarz/oczekujace/{pending_id}/zatwierdz", headers=HEADERS)
+    odpowiedz = api.post(f"/api/calendar/pending/{pending_id}/approve", headers=HEADERS)
     assert odpowiedz.status_code == 502, odpowiedz.text
-    assert [item["id"] for item in api.get("/api/kalendarz/oczekujace").json()] == [pending_id]
+    assert [item["id"] for item in api.get("/api/calendar/pending").json()] == [pending_id]
 
 
 def test_plan_with_nexus(api: TestClient) -> None:  # noqa: F811
     response = api.post(
-        "/api/kalendarz/zaplanuj", json={"text": "trzy treningi w tym tygodniu"}, headers=HEADERS
+        "/api/calendar/schedule", json={"text": "trzy treningi w tym tygodniu"}, headers=HEADERS
     )
     assert response.status_code == 200, response.text
     conversation = api.get(f"/api/conversations/{response.json()['conversation_id']}").json()

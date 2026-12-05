@@ -41,14 +41,14 @@ describe("PasekPlanu", () => {
     render(<PasekPlanu />);
     expect(await screen.findByText(/Zadania ruszą po wyborze planu/)).toBeTruthy();
     expect(screen.queryByText(/wyczerpał/)).toBeNull();
-    expect(screen.getByRole("link", { name: "Wybierz plan" }).getAttribute("href")).toBe("/api/auth/home/konto#plan");
+    expect(screen.getByRole("link", { name: "Wybierz plan" }).getAttribute("href")).toBe("/api/auth/home/account#plan");
   });
 
   it("przy wyczerpanym dostępie prowadzi do planu w panelu konta Home", async () => {
     kredyty.mockResolvedValue({ stan: "wyczerpany", zuzycie: 1 });
     render(<PasekPlanu />);
     const odsylacz = await screen.findByRole("link", { name: "Zmień plan" });
-    expect(odsylacz.getAttribute("href")).toBe("/api/auth/home/konto#plan");
+    expect(odsylacz.getAttribute("href")).toBe("/api/auth/home/account#plan");
     expect(odsylacz.getAttribute("target")).toBe("_blank");
     expect(screen.getByText(/Dostęp w tym okresie się wyczerpał\. Wykorzystano 100%\./)).toBeTruthy();
   });

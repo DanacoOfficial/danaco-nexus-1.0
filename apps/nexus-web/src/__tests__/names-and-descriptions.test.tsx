@@ -22,9 +22,9 @@ vi.mock("../api", async (oryginal) => {
     ...rzeczywisty,
     apiRequest: vi.fn(async (metoda: string, adres: string) => {
       wywolania.push({ metoda, adres });
-      if (adres === "/api/konto") return { email: "ala@example.pl", name: "Ala", company: "", gosc: false, wlasne_konto: true, adres_potwierdzony: true, plan: "osobisty" };
-      if (adres === "/api/konto/sesje") return [];
-      if (adres === "/api/nowosci") return { pozycje: [], wszystkich: 0, wydanie: "" };
+      if (adres === "/api/account") return { email: "ala@example.pl", name: "Ala", company: "", gosc: false, wlasne_konto: true, adres_potwierdzony: true, plan: "osobisty" };
+      if (adres === "/api/account/sessions") return [];
+      if (adres === "/api/news") return { pozycje: [], wszystkich: 0, wydanie: "" };
       return {};
     }),
     api: {
@@ -116,7 +116,7 @@ describe("jeden opis kolejki", () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async (url: string) => {
-        const dane = url.includes("/zadania")
+        const dane = url.includes("/tasks")
           ? { active: [zadanie("1", "running"), zadanie("2", "queued"), zadanie("3", "queued")], finished: [], config: { concurrency: 4, queued: 17, subagents: true, max_subagents: 8, web_tools: true } }
           : [];
         return new Response(JSON.stringify(dane), { status: 200 });

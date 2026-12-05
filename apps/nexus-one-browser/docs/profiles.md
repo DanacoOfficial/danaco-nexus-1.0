@@ -58,7 +58,7 @@ Kod: `browser/profiles/` ([Rodzaje profili](../../../docs/adr/nexus-one/0028-pro
 | Biznesowy | `business` | polityki Chromium (platformowe, chmurowe), logowanie SSO przez Nexus Account |
 | Rodzinny | `family` | filtr treści z zasad Chromium dostarczanych przez Nexusa |
 
-Pref rodzaju nie synchronizuje się przez Sync: rodzaj profilu i zasady przychodzą na każde urządzenie z Nexusa (`GET /api/nexus-one/zasady-profilu`).
+Pref rodzaju nie synchronizuje się przez Sync: rodzaj profilu i zasady przychodzą na każde urządzenie z Nexusa (`GET /api/nexus-one/rules-profile`).
 
 ---
 
@@ -88,7 +88,7 @@ Godziny dostępu dziecka (`access_windows`, [Kontrola czasu u dziecka](../../../
 
 ## 4. Zasady z konta Nexus
 
-Zalogowany członek organizacji albo dziecko w rodzinie dostaje z `GET /api/nexus-one/zasady-profilu` rodzaj profilu (`business`, `family`) i zasady Chromium, które `ProfilePolicyProvider` stosuje jako zasady obowiązkowe
+Zalogowany członek organizacji albo dziecko w rodzinie dostaje z `GET /api/nexus-one/rules-profile` rodzaj profilu (`business`, `family`) i zasady Chromium, które `ProfilePolicyProvider` stosuje jako zasady obowiązkowe
 użytkownika ([Zasady profilu z konta Nexus jako zasady Chromium](../../../docs/adr/nexus-one/0048-nexus-profile-policies.md)). Dla dziecka filtr stron to `URLBlocklist` i `URLAllowlist` Chromium (jedyna ścieżka). Zasady odświeżają się
 przy starcie, po logowaniu i co 3 godziny.
 

@@ -225,20 +225,20 @@ def test_baza_wiedzy_nie_przecieka_miedzy_kontami(
 
     zaloguj(client, "autor@example.com")
     utworzona = client.post(
-        "/api/research/kolekcje", json={"name": "Umowy", "description": ""}, headers=HEADERS
+        "/api/research/collections", json={"name": "Umowy", "description": ""}, headers=HEADERS
     )
     assert utworzona.status_code == 201, utworzona.text
     kolekcja = utworzona.json()["id"]
-    assert [pozycja["name"] for pozycja in client.get("/api/research/kolekcje").json()] == ["Umowy"]
+    assert [pozycja["name"] for pozycja in client.get("/api/research/collections").json()] == ["Umowy"]
 
     client.post("/api/auth/logout", headers=HEADERS)
     zaloguj(client, "ciekawski@example.com")
-    assert client.get("/api/research/kolekcje").json() == []
-    assert client.get(f"/api/research/kolekcje/{kolekcja}/zrodla").status_code == 404
-    assert client.get(f"/api/research/kolekcje/{kolekcja}/notatki").status_code == 404
-    zmiana = client.patch(f"/api/research/kolekcje/{kolekcja}", json={"name": "Przejęte"}, headers=HEADERS)
+    assert client.get("/api/research/collections").json() == []
+    assert client.get(f"/api/research/collections/{kolekcja}/sources").status_code == 404
+    assert client.get(f"/api/research/collections/{kolekcja}/notes").status_code == 404
+    zmiana = client.patch(f"/api/research/collections/{kolekcja}", json={"name": "Przejęte"}, headers=HEADERS)
     assert zmiana.status_code == 404
-    assert client.delete(f"/api/research/kolekcje/{kolekcja}", headers=HEADERS).status_code == 404
+    assert client.delete(f"/api/research/collections/{kolekcja}", headers=HEADERS).status_code == 404
 
 
 def test_research_nie_przecieka_miedzy_kontami(
@@ -260,16 +260,16 @@ def test_research_nie_przecieka_miedzy_kontami(
     client.app.state.knowledge = FakeKnowledge()  # type: ignore[attr-defined]
 
     zaloguj(client, "badacz@example.com")
-    kolekcja = client.post("/api/research/kolekcje", json={"name": "Najem"}, headers=HEADERS).json()["id"]
+    kolekcja = client.post("/api/research/collections", json={"name": "Najem"}, headers=HEADERS).json()["id"]
     dodane = client.post(
-        f"/api/research/kolekcje/{kolekcja}/zrodla",
+        f"/api/research/collections/{kolekcja}/sources",
         json={"title": "Umowa najmu", "content": "Czynsz 4 200 zł miesięcznie."},
         headers=HEADERS,
     )
     assert dodane.status_code == 201, dodane.text
     zrodlo = dodane.json()["id"]
     dopisana = client.post(
-        f"/api/research/kolekcje/{kolekcja}/notatki", json={"content": "Negocjować czynsz."}, headers=HEADERS
+        f"/api/research/collections/{kolekcja}/notes", json={"content": "Negocjować czynsz."}, headers=HEADERS
     )
     assert dopisana.status_code == 201, dopisana.text
     notatka = dopisana.json()["id"]
@@ -282,7 +282,7 @@ def test_research_nie_przecieka_miedzy_kontami(
     plik = wyslany.json()["id"]
     # Badanie na końcu: zostawia zadanie w kolejce, a plan wejściowy pozwala na jedno naraz.
     rozpoczete = client.post(
-        "/api/research/badania",
+        "/api/research/research",
         json={"question": "Jak negocjować czynsz najmu?", "depth": "quick", "save_sources": False},
         headers=HEADERS,
     )
@@ -291,37 +291,39 @@ def test_research_nie_przecieka_miedzy_kontami(
 
     client.post("/api/auth/logout", headers=HEADERS)
     zaloguj(client, "podgladacz@example.com")
-    wlasna = client.post("/api/research/kolekcje", json={"name": "Moje"}, headers=HEADERS).json()["id"]
+    wlasna = client.post("/api/research/collections", json={"name": "Moje"}, headers=HEADERS).json()["id"]
     wlasne_zrodlo = client.post(
-        f"/api/research/kolekcje/{wlasna}/zrodla",
+        f"/api/research/collections/{wlasna}/sources",
         json={"title": "Ustalenia", "content": "Własne ustalenia."},
         headers=HEADERS,
     ).json()["id"]
 
-    assert client.get(f"/api/research/zrodla/{zrodlo}").status_code == 404
+    assert client.get(f"/api/research/sources/{zrodlo}").status_code == 404
     # Samo sprawdzenie kolekcji docelowej pozwalało przenieść cudze źródło do własnej kolekcji.
     for zmiana in ({"title": "Przejęte"}, {"collection_id": wlasna}):
-        odpowiedz = client.patch(f"/api/research/zrodla/{zrodlo}", json=zmiana, headers=HEADERS)
+        odpowiedz = client.patch(f"/api/research/sources/{zrodlo}", json=zmiana, headers=HEADERS)
         assert odpowiedz.status_code == 404, zmiana
-    assert client.post(f"/api/research/zrodla/{zrodlo}/indeksuj", headers=HEADERS).status_code == 404
-    assert client.delete(f"/api/research/zrodla/{zrodlo}", headers=HEADERS).status_code == 404
-    edycja = client.patch(f"/api/research/notatki/{notatka}", json={"content": "Przejęte"}, headers=HEADERS)
+    assert client.post(f"/api/research/sources/{zrodlo}/indeksuj", headers=HEADERS).status_code == 404
+    assert client.delete(f"/api/research/sources/{zrodlo}", headers=HEADERS).status_code == 404
+    edycja = client.patch(f"/api/research/notes/{notatka}", json={"content": "Przejęte"}, headers=HEADERS)
     assert edycja.status_code == 404
-    assert client.delete(f"/api/research/notatki/{notatka}", headers=HEADERS).status_code == 404
+    assert client.delete(f"/api/research/notes/{notatka}", headers=HEADERS).status_code == 404
     # Cudzy plik ani cudze źródło nie wchodzą do własnej kolekcji po samym identyfikatorze.
-    z_pliku = client.post(f"/api/research/kolekcje/{wlasna}/zrodla", json={"file_id": plik}, headers=HEADERS)
+    z_pliku = client.post(
+        f"/api/research/collections/{wlasna}/sources", json={"file_id": plik}, headers=HEADERS
+    )
     assert z_pliku.status_code == 404
     dopisek = client.post(
-        f"/api/research/kolekcje/{wlasna}/notatki",
+        f"/api/research/collections/{wlasna}/notes",
         json={"content": "Dopisek", "source_id": zrodlo},
         headers=HEADERS,
     )
     assert dopisek.status_code == 404
-    zawartosc = client.get(f"/api/research/kolekcje/{wlasna}/zrodla").json()
+    zawartosc = client.get(f"/api/research/collections/{wlasna}/sources").json()
     assert [pozycja["id"] for pozycja in zawartosc] == [wlasne_zrodlo]
 
-    assert client.get(f"/api/research/badania/{badanie}").status_code == 404
-    assert client.delete(f"/api/research/badania/{badanie}", headers=HEADERS).status_code == 404
+    assert client.get(f"/api/research/research/{badanie}").status_code == 404
+    assert client.delete(f"/api/research/research/{badanie}", headers=HEADERS).status_code == 404
     for wybor in (
         {"source_ids": [zrodlo]},
         {"note_ids": [notatka]},
@@ -329,26 +331,26 @@ def test_research_nie_przecieka_miedzy_kontami(
         # Nazwa cudzej kolekcji trafiała do tytułu rozmowy.
         {"source_ids": [wlasne_zrodlo], "collection_id": kolekcja},
     ):
-        rozmowa = client.post("/api/research/rozmowa", json=wybor, headers=HEADERS)
+        rozmowa = client.post("/api/research/conversation", json=wybor, headers=HEADERS)
         assert rozmowa.status_code == 404, (wybor, rozmowa.text)
     wlasne_badanie = client.post(
-        "/api/research/badania",
+        "/api/research/research",
         json={"question": "Ile kosztuje wynajem biura?", "depth": "quick", "save_sources": False},
         headers=HEADERS,
     )
     assert wlasne_badanie.status_code == 201, wlasne_badanie.text
-    wykaz = [pozycja["id"] for pozycja in client.get("/api/research/badania").json()]
+    wykaz = [pozycja["id"] for pozycja in client.get("/api/research/research").json()]
     assert wykaz == [wlasne_badanie.json()["id"]], "wykaz badań nie może pokazywać cudzych raportów"
 
     client.post("/api/auth/logout", headers=HEADERS)
     zaloguj(client, "badacz@example.com")
-    zachowane = client.get(f"/api/research/zrodla/{zrodlo}")
+    zachowane = client.get(f"/api/research/sources/{zrodlo}")
     assert zachowane.status_code == 200, "właściciel dalej ma dostęp"
     assert zachowane.json()["title"] == "Umowa najmu" and zachowane.json()["collection_id"] == kolekcja
-    notatki = client.get(f"/api/research/kolekcje/{kolekcja}/notatki").json()
+    notatki = client.get(f"/api/research/collections/{kolekcja}/notes").json()
     assert [pozycja["content"] for pozycja in notatki] == ["Negocjować czynsz."]
-    assert [pozycja["id"] for pozycja in client.get("/api/research/badania").json()] == [badanie]
-    assert client.get(f"/api/research/badania/{badanie}").status_code == 200
+    assert [pozycja["id"] for pozycja in client.get("/api/research/research").json()] == [badanie]
+    assert client.get(f"/api/research/research/{badanie}").status_code == 200
 
 
 def test_wyszukiwanie_wektorowe_ma_warunek_na_konto() -> None:
@@ -395,15 +397,15 @@ def test_klucze_urzadzen_nie_przeciekaja_miedzy_kontami(
     zaloz_konto(settings, "obcy-telefon@example.com")
 
     zaloguj(client, "wlasciciel-telefonu@example.com")
-    utworzone = client.post("/api/urzadzenia", json={"name": "Telefon", "kind": "android"}, headers=HEADERS)
+    utworzone = client.post("/api/devices", json={"name": "Telefon", "kind": "android"}, headers=HEADERS)
     assert utworzone.status_code == 201, utworzone.text
     urzadzenie = utworzone.json()["id"]
-    assert [pozycja["name"] for pozycja in client.get("/api/urzadzenia").json()] == ["Telefon"]
+    assert [pozycja["name"] for pozycja in client.get("/api/devices").json()] == ["Telefon"]
 
     client.post("/api/auth/logout", headers=HEADERS)
     zaloguj(client, "obcy-telefon@example.com")
-    assert client.get("/api/urzadzenia").json() == [], "drugie konto nie może widzieć cudzych kluczy"
-    assert client.delete(f"/api/urzadzenia/{urzadzenie}", headers=HEADERS).status_code == 404
+    assert client.get("/api/devices").json() == [], "drugie konto nie może widzieć cudzych kluczy"
+    assert client.delete(f"/api/devices/{urzadzenie}", headers=HEADERS).status_code == 404
 
 
 def test_klient_nie_dostaje_chmury_wlasciciela(tmp_path: Path) -> None:
@@ -425,15 +427,15 @@ def test_klient_nie_dostaje_chmury_wlasciciela(tmp_path: Path) -> None:
     with TestClient(create_app(ustawienia)) as klient:
         zaloguj(klient, "admin")
         assert klient.get("/api/auth/me").json()["cloud_url"] == "https://cloud.example.pl"
-        assert klient.get("/api/cloud/synchronizacja").json()["user"] == ustawienia.chmura_user
+        assert klient.get("/api/cloud/sync").json()["user"] == ustawienia.chmura_user
 
         klient.post("/api/auth/logout", headers=HEADERS)
         zaloguj(klient, "klient@example.com")
         assert klient.get("/api/auth/me").json()["cloud_url"] == ""
-        odmowa = klient.get("/api/cloud/synchronizacja")
+        odmowa = klient.get("/api/cloud/sync")
         assert odmowa.status_code == 403
         assert ustawienia.chmura_user not in odmowa.text
-        kalendarz = klient.get("/api/kalendarz/synchronizacja")
+        kalendarz = klient.get("/api/calendar/sync")
         assert kalendarz.status_code == 403
         assert ustawienia.chmura_user not in kalendarz.text
 
@@ -466,7 +468,7 @@ def test_klient_z_wlasnym_kontem_chmury_wchodzi_na_nie_przez_sso(tmp_path: Path)
         assert klient.get("/api/auth/sso").headers.get("x-nexus-user") == uid_konta(owner)
         assert klient.get("/api/auth/me").json()["cloud_url"] == "https://cloud.example.pl"
         # Kalendarz z telefonu łączy się z tym samym kontem Nextcloud, nie z kontem technicznym.
-        kalendarz = klient.get("/api/kalendarz/synchronizacja")
+        kalendarz = klient.get("/api/calendar/sync")
         assert kalendarz.status_code == 200 and kalendarz.json()["user"] == uid_konta(owner)
 
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.

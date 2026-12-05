@@ -47,8 +47,8 @@ function create({ packaged = true, autoUpdate = true, env = {}, updater = fakeUp
     loadUpdater: () => updater,
     env,
     readUpdateConfig: () => {
-      if (!publisher) return 'provider: generic\nurl: https://app.danaco-nexus.pl/aktualizacje/desktop\n';
-      return 'provider: generic\nurl: https://app.danaco-nexus.pl/aktualizacje/desktop\npublisherName:\n  - Danaco Holding Group\n';
+      if (!publisher) return 'provider: generic\nurl: https://app.danaco-nexus.pl/updates/desktop\n';
+      return 'provider: generic\nurl: https://app.danaco-nexus.pl/updates/desktop\npublisherName:\n  - Danaco Holding Group\n';
     },
     setTimer: (callback, ms) => timers.push({ callback, ms, kind: 'interval' }) && timers[timers.length - 1],
     setDelay: (callback, ms) => timers.push({ callback, ms, kind: 'delay' }) && timers[timers.length - 1],
@@ -84,7 +84,7 @@ test('użytkownik i zmienna środowiska mogą wyłączyć aktualizacje', () => {
 test('kanał aktualizacji wskazuje serwer Nexusa', () => {
   const { instance, updater } = create();
   assert.equal(instance.start(), true);
-  assert.deepEqual(updater.feed, { provider: 'generic', url: 'https://app.danaco-nexus.pl/aktualizacje/desktop' });
+  assert.deepEqual(updater.feed, { provider: 'generic', url: 'https://app.danaco-nexus.pl/updates/desktop' });
   assert.equal(updater.autoDownload, true);
   assert.equal(updater.allowPrerelease, false);
 });
@@ -118,7 +118,7 @@ test('błąd sprawdzenia nie przerywa aplikacji', async () => {
 
 test('wersja minimalna: odpowiedź serwera albo null', async () => {
   const odpowiedz = (status, tresc) => ({ ok: status === 200, json: async () => tresc });
-  const dane = { wymagana_aktualizacja: true, komunikat: 'Zaktualizuj', wersja_minimalna: '1.2.0', adres_pobierania: '/pobierz/x' };
+  const dane = { wymagana_aktualizacja: true, komunikat: 'Zaktualizuj', wersja_minimalna: '1.2.0', adres_pobierania: '/download/x' };
   const adresy = [];
   const wynik = await sprawdzWersje({
     serverUrl: 'https://app.danaco-nexus.pl',
@@ -129,7 +129,7 @@ test('wersja minimalna: odpowiedź serwera albo null', async () => {
     },
   });
   assert.deepEqual(wynik, dane);
-  assert.equal(adresy[0], 'https://app.danaco-nexus.pl/api/klienci/wersja-minimalna?klient=desktop&wersja=1.0.0');
+  assert.equal(adresy[0], 'https://app.danaco-nexus.pl/api/clients/minimum-version?klient=desktop&wersja=1.0.0');
   assert.equal(await sprawdzWersje({ serverUrl: 'https://x.pl', version: '1.0.0', fetchImpl: async () => odpowiedz(404, {}) }), null);
   assert.equal(await sprawdzWersje({ serverUrl: 'https://x.pl', version: '1.0.0', fetchImpl: async () => odpowiedz(200, { inne: 1 }) }), null);
   assert.equal(

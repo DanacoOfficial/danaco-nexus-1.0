@@ -78,7 +78,7 @@ Wybrano opcję „Okno godzin przez filtr nawigacji”.
 
 | Obszar | Rozstrzygnięcie |
 |---|---|
-| Pole zasady | odpowiedź `GET /api/nexus-one/zasady-profilu` ma opcjonalne pole najwyższego poziomu `access_windows` (nie zasada Chromium, więc poza `policies`): `[{"days": [1,2,3,4,5], "from": "15:00", "to": "20:30"}]`; dni ISO od 1 (poniedziałek) do 7 (niedziela); godziny `HH:MM` czasu urządzenia, `to` do `24:00` (okno przez północ to dwa okna); najwyżej 28 okien |
+| Pole zasady | odpowiedź `GET /api/nexus-one/rules-profile` ma opcjonalne pole najwyższego poziomu `access_windows` (nie zasada Chromium, więc poza `policies`): `[{"days": [1,2,3,4,5], "from": "15:00", "to": "20:30"}]`; dni ISO od 1 (poniedziałek) do 7 (niedziela); godziny `HH:MM` czasu urządzenia, `to` do `24:00` (okno przez północ to dwa okna); najwyżej 28 okien |
 | Brak pola | brak pola albo `null` oznacza brak limitu; puste lub uszkodzone pole odrzuca całą odpowiedź, więc zostają poprzednie godziny, a uszkodzenie nie zdejmuje ograniczenia |
 | Przechowywanie | `ProfilePolicyProvider` zapisuje godziny w pliku profilu razem z zasadami, więc działają od pierwszej nawigacji po starcie, także bez sieci |
 | Filtr | `NexusAccessWindowThrottle` (łatka `090-profiles.patch`, hak `CreateThrottlesForNavigation`) poza oknem anuluje nawigację głównej ramki i pokazuje `chrome://access-blocked/?next=<ms>` (`nexus://access-blocked`) z godziną najbliższego otwarcia; ramki wewnątrz strony są blokowane kodem `ERR_BLOCKED_BY_CLIENT` |

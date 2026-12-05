@@ -241,7 +241,7 @@ def zaplanowane(monkeypatch: pytest.MonkeyPatch) -> list[list[str]]:
 
 def _utworz(klient: TestClient, **pola: Any) -> dict[str, Any]:
     dane = {"kind": "blog", "title": "Wpis o pompach", "body": "Treść wpisu."} | pola
-    odpowiedz = klient.post("/api/portal/admin/tresci", json=dane, headers=HEADERS)
+    odpowiedz = klient.post("/api/portal/admin/contents", json=dane, headers=HEADERS)
     assert odpowiedz.status_code == 201, odpowiedz.text
     return odpowiedz.json()
 
@@ -253,7 +253,9 @@ def test_publikacja_z_panelu_uruchamia_prerender_adresu(
     assert zaplanowane == []  # szkic nie ma czego prerenderować
 
     odpowiedz = klient.post(
-        f"/api/portal/admin/tresci/{wpis['id']}/publikacja", json={"status": "opublikowany"}, headers=HEADERS
+        f"/api/portal/admin/contents/{wpis['id']}/publication",
+        json={"status": "opublikowany"},
+        headers=HEADERS,
     )
 
     assert odpowiedz.status_code == 200
@@ -268,18 +270,20 @@ def test_wycofanie_i_usuniecie_odswiezaja_tylko_listy(
     wpis = _utworz(klient, status="opublikowany")
     zaplanowane.clear()
     klient.post(
-        f"/api/portal/admin/tresci/{wpis['id']}/publikacja", json={"status": "szkic"}, headers=HEADERS
+        f"/api/portal/admin/contents/{wpis['id']}/publication", json={"status": "szkic"}, headers=HEADERS
     )
     assert zaplanowane == [["http://127.0.0.1:8930", "/portal", "/portal/blog"]]
 
     zaplanowane.clear()
-    klient.patch(f"/api/portal/admin/tresci/{wpis['id']}", json={"body": "Szkic."}, headers=HEADERS)
-    assert klient.delete(f"/api/portal/admin/tresci/{wpis['id']}", headers=HEADERS).status_code == 200
+    klient.patch(f"/api/portal/admin/contents/{wpis['id']}", json={"body": "Szkic."}, headers=HEADERS)
+    assert klient.delete(f"/api/portal/admin/contents/{wpis['id']}", headers=HEADERS).status_code == 200
     assert zaplanowane == []  # zmiana i usunięcie szkicu nie dotykają stron publicznych
 
     opublikowany = _utworz(klient, kind="wiedza", status="opublikowany")
     zaplanowane.clear()
-    assert klient.delete(f"/api/portal/admin/tresci/{opublikowany['id']}", headers=HEADERS).status_code == 200
+    assert (
+        klient.delete(f"/api/portal/admin/contents/{opublikowany['id']}", headers=HEADERS).status_code == 200
+    )
     assert zaplanowane == [["http://127.0.0.1:8930", "/portal/wiedza"]]
 
 
@@ -290,7 +294,7 @@ def test_utworzenie_i_zmiana_opublikowanej_pozycji_odswiezaja_prerender(
     assert zaplanowane == [["http://127.0.0.1:8930", f"/portal/wiedza/{wpis['slug']}", "/portal/wiedza"]]
     zaplanowane.clear()
     odpowiedz = klient.patch(
-        f"/api/portal/admin/tresci/{wpis['id']}", json={"body": "Nowa treść."}, headers=HEADERS
+        f"/api/portal/admin/contents/{wpis['id']}", json={"body": "Nowa treść."}, headers=HEADERS
     )
     assert odpowiedz.status_code == 200
     assert zaplanowane == [["http://127.0.0.1:8930", f"/portal/wiedza/{wpis['slug']}", "/portal/wiedza"]]
@@ -302,7 +306,9 @@ def test_publikacja_bez_adresu_instancji_nie_psuje_odpowiedzi(
     monkeypatch.delenv(prerender.ZMIENNA_BAZY, raising=False)
     wpis = _utworz(klient)
     odpowiedz = klient.post(
-        f"/api/portal/admin/tresci/{wpis['id']}/publikacja", json={"status": "opublikowany"}, headers=HEADERS
+        f"/api/portal/admin/contents/{wpis['id']}/publication",
+        json={"status": "opublikowany"},
+        headers=HEADERS,
     )
     assert odpowiedz.status_code == 200 and odpowiedz.json()["status"] == "opublikowany"
 

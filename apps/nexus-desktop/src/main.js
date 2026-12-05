@@ -324,7 +324,7 @@ async function connectFromSession() {
   const name = `Nexus Desktop (${os.hostname()})`.slice(0, 100);
   let response;
   try {
-    response = await requestJson('POST', `${serverUrl()}/api/urzadzenia`, { name, kind: 'desktop' });
+    response = await requestJson('POST', `${serverUrl()}/api/devices`, { name, kind: 'desktop' });
   } catch (error) {
     return { ok: false, message: `Brak połączenia z Nexusem: ${error.message}` };
   }

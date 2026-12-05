@@ -75,7 +75,7 @@ Odpowiedź jednym zdaniem wystarcza.
 
 ## Od czego zacząć
 
-[Załóż konto Nexus Home](/api/auth/home/zaloz-konto), dołącz własny plik i opisz wynik jednym zdaniem.
+[Załóż konto Nexus Home](/api/auth/home/create-account), dołącz własny plik i opisz wynik jednym zdaniem.
 Więcej gotowych poleceń z wynikiem znajdziesz w [zastosowaniach Nexusa](/portal/zastosowania). Gotowy plik dostaniesz
 w tej samej rozmowie, a później znajdziesz go w module Pliki.
 

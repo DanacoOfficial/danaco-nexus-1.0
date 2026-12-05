@@ -88,23 +88,23 @@ def client(settings: Settings, uslugi: AtrapaUslug) -> Iterator[TestClient]:
 def zaloguj(client: TestClient) -> str:
     """Zakłada konto, zwraca jego identyfikator (``sub``)."""
     odpowiedz = client.post(
-        "/api/konto/rejestracja",
+        "/api/account/registration",
         json={"email": "ania@example.com", "password": HASLO_KLIENTA, "name": "Ania Nowak", "zgoda": True},
         headers=HEADERS,
     )
     assert odpowiedz.status_code == 201, odpowiedz.text
-    return client.get("/api/konto/ja").json()["id"]
+    return client.get("/api/account/me").json()["id"]
 
 
 def test_wszystkie_punkty_wymagaja_sesji(client: TestClient, uslugi: AtrapaUslug) -> None:
     for metoda, adres in (
-        ("get", "/api/konto/rodzina"),
-        ("get", "/api/konto/organizacja"),
-        ("get", "/api/konto/organizacja/katalog-zasad"),
-        ("get", "/api/konto/sync"),
-        ("post", "/api/konto/rodzina/zaproszenia"),
-        ("put", "/api/konto/organizacja/zasady"),
-        ("delete", "/api/konto/sync"),
+        ("get", "/api/account/family"),
+        ("get", "/api/account/organization"),
+        ("get", "/api/account/organization/directory-rules"),
+        ("get", "/api/account/sync"),
+        ("post", "/api/account/family/invitations"),
+        ("put", "/api/account/organization/rules"),
+        ("delete", "/api/account/sync"),
     ):
         assert getattr(client, metoda)(adres, headers=HEADERS).status_code == 401, adres
     assert uslugi.zadania == []
@@ -112,14 +112,14 @@ def test_wszystkie_punkty_wymagaja_sesji(client: TestClient, uslugi: AtrapaUslug
 
 def test_zmiany_wymagaja_naglowka_zadania(client: TestClient, uslugi: AtrapaUslug) -> None:
     zaloguj(client)
-    assert client.post("/api/konto/rodzina/dolacz", json={"kod": "ABCDEFGHJK"}).status_code == 403
+    assert client.post("/api/account/family/join", json={"kod": "ABCDEFGHJK"}).status_code == 403
     assert uslugi.zadania == []
 
 
 def test_odczyt_rodziny_niesie_sub_sekret_i_dane_konta(client: TestClient, uslugi: AtrapaUslug) -> None:
     sub = zaloguj(client)
-    uslugi.ustaw("nexus.test", "GET", f"/api/wewnetrzne/konta/{sub}/rodzina", 200, {"rodzina": None})
-    odpowiedz = client.get("/api/konto/rodzina")
+    uslugi.ustaw("nexus.test", "GET", f"/api/internal/accounts/{sub}/family", 200, {"rodzina": None})
+    odpowiedz = client.get("/api/account/family")
     assert odpowiedz.status_code == 200 and odpowiedz.json() == {"rodzina": None}
     assert odpowiedz.headers["cache-control"] == "no-store"
     (zadanie,) = uslugi.zadania
@@ -131,10 +131,12 @@ def test_zakladanie_rodziny_i_organizacji_przekazuje_nazwe_i_tozsamosc(
     client: TestClient, uslugi: AtrapaUslug
 ) -> None:
     sub = zaloguj(client)
-    uslugi.ustaw("nexus.test", "POST", f"/konta/{sub}/rodzina", 201, {"rodzina": {"id": "r1"}})
-    uslugi.ustaw("nexus.test", "POST", f"/konta/{sub}/organizacja", 201, {"organizacja": {"id": "o1"}})
-    assert client.post("/api/konto/rodzina", json={"nazwa": "Nowakowie"}, headers=HEADERS).status_code == 201
-    assert client.post("/api/konto/organizacja", json={"nazwa": "Firma"}, headers=HEADERS).status_code == 201
+    uslugi.ustaw("nexus.test", "POST", f"/accounts/{sub}/family", 201, {"rodzina": {"id": "r1"}})
+    uslugi.ustaw("nexus.test", "POST", f"/accounts/{sub}/organization", 201, {"organizacja": {"id": "o1"}})
+    assert client.post("/api/account/family", json={"nazwa": "Nowakowie"}, headers=HEADERS).status_code == 201
+    assert (
+        client.post("/api/account/organization", json={"nazwa": "Firma"}, headers=HEADERS).status_code == 201
+    )
     rodzina, organizacja = (json.loads(z.content) for z in uslugi.zadania)
     assert rodzina == {"rodzina": "Nowakowie", "email": "ania@example.com", "nazwa": "Ania Nowak"}
     assert organizacja == {"organizacja": "Firma", "email": "ania@example.com", "nazwa": "Ania Nowak"}
@@ -145,7 +147,7 @@ def test_odmowa_nexusa_wraca_z_komunikatem_kodem_i_polami(client: TestClient, us
     uslugi.ustaw(
         "nexus.test",
         "PUT",
-        f"/konta/{sub}/rodzina/dzieci/00000000-0000-0000-0000-000000000001/zasady",
+        f"/accounts/{sub}/family/children/00000000-0000-0000-0000-000000000001/rules",
         422,
         {
             "kod": "bledne_dane",
@@ -154,7 +156,7 @@ def test_odmowa_nexusa_wraca_z_komunikatem_kodem_i_polami(client: TestClient, us
         },
     )
     odpowiedz = client.put(
-        "/api/konto/rodzina/dzieci/00000000-0000-0000-0000-000000000001/zasady",
+        "/api/account/family/children/00000000-0000-0000-0000-000000000001/rules",
         json={
             "tryb_filtra": "x",
             "bezpieczne_wyszukiwanie": True,
@@ -175,11 +177,11 @@ def test_konflikt_nexusa_nie_gubi_kodu(client: TestClient, uslugi: AtrapaUslug) 
     uslugi.ustaw(
         "nexus.test",
         "POST",
-        f"/konta/{sub}/rodzina/dolacz",
+        f"/accounts/{sub}/family/join",
         409,
         {"kod": "juz_w_rodzinie", "komunikat": "To konto należy już do rodziny."},
     )
-    odpowiedz = client.post("/api/konto/rodzina/dolacz", json={"kod": "ABCDEFGHJK"}, headers=HEADERS)
+    odpowiedz = client.post("/api/account/family/join", json={"kod": "ABCDEFGHJK"}, headers=HEADERS)
     assert odpowiedz.status_code == 409
     assert odpowiedz.json() == {"detail": "To konto należy już do rodziny.", "kod": "juz_w_rodzinie"}
 
@@ -190,9 +192,9 @@ def test_awaria_i_niezgodny_sekret_daja_503_bez_szczegolow(
 ) -> None:
     sub = zaloguj(client)
     uslugi.ustaw(
-        "nexus.test", "GET", f"/konta/{sub}/organizacja", status, {"kod": kod, "komunikat": "wewnętrzne"}
+        "nexus.test", "GET", f"/accounts/{sub}/organization", status, {"kod": kod, "komunikat": "wewnętrzne"}
     )
-    odpowiedz = client.get("/api/konto/organizacja")
+    odpowiedz = client.get("/api/account/organization")
     assert odpowiedz.status_code == 503
     assert odpowiedz.json() == {"detail": rodzina_firma.NIEDOSTEPNE, "kod": "usluga_niedostepna"}
 
@@ -202,11 +204,11 @@ def test_odmowa_roli_403_jest_pokazywana_jako_odmowa(client: TestClient, uslugi:
     uslugi.ustaw(
         "nexus.test",
         "GET",
-        f"/konta/{sub}/organizacja",
+        f"/accounts/{sub}/organization",
         403,
         {"kod": "brak_uprawnien", "komunikat": "Tę operację może wykonać tylko administrator organizacji."},
     )
-    odpowiedz = client.get("/api/konto/organizacja")
+    odpowiedz = client.get("/api/account/organization")
     assert odpowiedz.status_code == 403
     assert odpowiedz.json() == {
         "detail": "Tę operację może wykonać tylko administrator organizacji.",
@@ -219,15 +221,17 @@ def test_dane_sync_inna_odpowiedz_niz_200_daje_503(
     client: TestClient, uslugi: AtrapaUslug, status: int
 ) -> None:
     sub = zaloguj(client)
-    uslugi.ustaw("sync.test", "GET", f"/wewnetrzne/konta/{sub}/sync", status, {"types": [], "devices": []})
-    odpowiedz = client.get("/api/konto/sync")
+    uslugi.ustaw("sync.test", "GET", f"/internal/accounts/{sub}/sync", status, {"types": [], "devices": []})
+    odpowiedz = client.get("/api/account/sync")
     assert odpowiedz.status_code == 503 and odpowiedz.json()["kod"] == "usluga_niedostepna"
 
 
 def test_czyszczenie_sync_bez_204_nie_jest_sukcesem(client: TestClient, uslugi: AtrapaUslug) -> None:
     sub = zaloguj(client)
-    uslugi.ustaw("sync.test", "DELETE", f"/wewnetrzne/konta/{sub}/sync", 404)
-    odpowiedz = client.request("DELETE", "/api/konto/sync", json={"password": HASLO_KLIENTA}, headers=HEADERS)
+    uslugi.ustaw("sync.test", "DELETE", f"/internal/accounts/{sub}/sync", 404)
+    odpowiedz = client.request(
+        "DELETE", "/api/account/sync", json={"password": HASLO_KLIENTA}, headers=HEADERS
+    )
     assert odpowiedz.status_code == 503 and odpowiedz.json()["kod"] == "usluga_niedostepna"
 
 
@@ -246,7 +250,7 @@ def test_widok_sync_znosi_brak_pol() -> None:
 def test_brak_polaczenia_z_nexusem_daje_503(client: TestClient, uslugi: AtrapaUslug) -> None:
     zaloguj(client)
     uslugi.wyjatek = httpx.ConnectError("odmowa")
-    odpowiedz = client.get("/api/konto/rodzina")
+    odpowiedz = client.get("/api/account/family")
     assert odpowiedz.status_code == 503 and odpowiedz.json()["kod"] == "usluga_niedostepna"
 
 
@@ -257,10 +261,10 @@ def test_bez_konfiguracji_sekcje_sa_wylaczone(settings: Settings, uslugi: Atrapa
     ) as klient:
         klient.app.state.nexus_transport = httpx.MockTransport(uslugi)
         zaloguj(klient)
-        odpowiedz = klient.get("/api/konto/rodzina")
+        odpowiedz = klient.get("/api/account/family")
         assert odpowiedz.status_code == 200
         assert odpowiedz.json() == {"wylaczone": True, "komunikat": rodzina_firma.WYLACZONE}
-        assert klient.get("/api/konto/organizacja/katalog-zasad").json()["wylaczone"] is True
+        assert klient.get("/api/account/organization/directory-rules").json()["wylaczone"] is True
     assert uslugi.zadania == []
 
 
@@ -269,15 +273,15 @@ def test_pusty_plik_sekretu_wylacza_sekcje(settings: Settings, uslugi: AtrapaUsl
     with TestClient(create_app(settings, dzienniki=False), base_url="https://test.danaco-nexus.pl") as klient:
         klient.app.state.nexus_transport = httpx.MockTransport(uslugi)
         zaloguj(klient)
-        assert klient.get("/api/konto/organizacja").json()["wylaczone"] is True
+        assert klient.get("/api/account/organization").json()["wylaczone"] is True
     assert uslugi.zadania == []
 
 
 def test_katalog_zasad_jest_pobierany_bez_sekretu(client: TestClient, uslugi: AtrapaUslug) -> None:
     zaloguj(client)
     katalog = {"wersja": 1, "zasady": [{"nazwa": "PrintingEnabled", "typ": "boolean"}]}
-    uslugi.ustaw("nexus.test", "GET", "/api/nexus-one/katalog-zasad", 200, katalog)
-    odpowiedz = client.get("/api/konto/organizacja/katalog-zasad")
+    uslugi.ustaw("nexus.test", "GET", "/api/nexus-one/directory-rules", 200, katalog)
+    odpowiedz = client.get("/api/account/organization/directory-rules")
     assert odpowiedz.status_code == 200 and odpowiedz.json() == katalog
     assert rodzina_firma.NAGLOWEK_NEXUSA not in uslugi.zadania[0].headers
 
@@ -315,19 +319,19 @@ def test_widok_sync_ma_polskie_nazwy_i_scala_typy() -> None:
 
 def test_dane_sync_z_serwera_sync(client: TestClient, uslugi: AtrapaUslug) -> None:
     sub = zaloguj(client)
-    uslugi.ustaw("sync.test", "GET", f"/wewnetrzne/konta/{sub}/sync", 200, {"types": [], "devices": []})
-    odpowiedz = client.get("/api/konto/sync")
+    uslugi.ustaw("sync.test", "GET", f"/internal/accounts/{sub}/sync", 200, {"types": [], "devices": []})
+    odpowiedz = client.get("/api/account/sync")
     assert odpowiedz.status_code == 200 and odpowiedz.json() == {"typy": [], "przegladarki": []}
     assert uslugi.zadania[0].headers[rodzina_firma.NAGLOWEK_SYNC] == SEKRET_SYNC
 
 
 def test_czyszczenie_sync_wymaga_hasla(client: TestClient, uslugi: AtrapaUslug) -> None:
     sub = zaloguj(client)
-    uslugi.ustaw("sync.test", "DELETE", f"/wewnetrzne/konta/{sub}/sync", 204)
-    zle = client.request("DELETE", "/api/konto/sync", json={"password": "zle-haslo-2026"}, headers=HEADERS)
+    uslugi.ustaw("sync.test", "DELETE", f"/internal/accounts/{sub}/sync", 204)
+    zle = client.request("DELETE", "/api/account/sync", json={"password": "zle-haslo-2026"}, headers=HEADERS)
     assert zle.status_code == 401 and zle.json()["kod"] == "haslo_nieprawidlowe"
     assert uslugi.zadania == []
-    dobre = client.request("DELETE", "/api/konto/sync", json={"password": HASLO_KLIENTA}, headers=HEADERS)
+    dobre = client.request("DELETE", "/api/account/sync", json={"password": HASLO_KLIENTA}, headers=HEADERS)
     assert dobre.status_code == 204
     assert [z.method for z in uslugi.zadania] == ["DELETE"]
 
@@ -335,7 +339,9 @@ def test_czyszczenie_sync_wymaga_hasla(client: TestClient, uslugi: AtrapaUslug) 
 def test_awaria_sync_przy_czyszczeniu_daje_503(client: TestClient, uslugi: AtrapaUslug) -> None:
     zaloguj(client)
     uslugi.wyjatek = httpx.ReadTimeout("czas")
-    odpowiedz = client.request("DELETE", "/api/konto/sync", json={"password": HASLO_KLIENTA}, headers=HEADERS)
+    odpowiedz = client.request(
+        "DELETE", "/api/account/sync", json={"password": HASLO_KLIENTA}, headers=HEADERS
+    )
     assert odpowiedz.status_code == 503 and odpowiedz.json()["kod"] == "usluga_niedostepna"
 
 
@@ -343,7 +349,7 @@ def test_czyszczenie_sync_ma_limit_blednych_hasel(client: TestClient, uslugi: At
     zaloguj(client)
     kody = [
         client.request(
-            "DELETE", "/api/konto/sync", json={"password": "zle-haslo-2026"}, headers=HEADERS
+            "DELETE", "/api/account/sync", json={"password": "zle-haslo-2026"}, headers=HEADERS
         ).status_code
         for _ in range(30)
     ]
@@ -361,11 +367,11 @@ def test_godziny_dostepu_dziecka_przechodza_do_nexusa_tylko_gdy_podane(
 ) -> None:
     sub = zaloguj(client)
     dziecko = "00000000-0000-0000-0000-000000000001"
-    sciezka = f"/konta/{sub}/rodzina/dzieci/{dziecko}/zasady"
+    sciezka = f"/accounts/{sub}/family/children/{dziecko}/rules"
     uslugi.ustaw("nexus.test", "PUT", sciezka, 200, {"ustawienia": {}})
     zasady = {"tryb_filtra": "blocklist", "bezpieczne_wyszukiwanie": True, "blokada_incognito": False}
     okna = [{"days": [1, 2, 3, 4, 5], "from": "15:00", "to": "19:30"}]
-    adres = f"/api/konto/rodzina/dzieci/{dziecko}/zasady"
+    adres = f"/api/account/family/children/{dziecko}/rules"
 
     assert client.put(adres, json={**zasady, "godziny_dostepu": okna}, headers=HEADERS).status_code == 200
     assert client.put(adres, json={**zasady, "godziny_dostepu": []}, headers=HEADERS).status_code == 200

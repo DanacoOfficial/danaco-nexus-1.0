@@ -64,12 +64,12 @@ beforeEach(() => {
       const tresc = init.body ? (JSON.parse(String(init.body)) as Record<string, unknown>) : null;
       wywolania.push({ url, metoda, tresc });
       const json = (dane: unknown, status = 200) => new Response(JSON.stringify(dane), { status, headers: { "Content-Type": "application/json" } });
-      if (url.startsWith("/api/cloud/udostepnienia") && metoda === "GET") return json(linki);
-      if (url === "/api/cloud/udostepnienia" && metoda === "POST") {
+      if (url.startsWith("/api/cloud/shares") && metoda === "GET") return json(linki);
+      if (url === "/api/cloud/shares" && metoda === "POST") {
         linki = [link(Boolean(tresc?.allow_edit))];
         return json(linki[0], 201);
       }
-      if (url === "/api/cloud/udostepnienia/7" && metoda === "PATCH") {
+      if (url === "/api/cloud/shares/7" && metoda === "PATCH") {
         linki = [link(Boolean(tresc?.allow_edit))];
         return json(linki[0]);
       }

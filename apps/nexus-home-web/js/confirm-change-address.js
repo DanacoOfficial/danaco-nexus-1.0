@@ -21,7 +21,7 @@ async function potwierdz() {
   blad.hidden = true;
   ladowanie.hidden = false;
   const wynik = token
-    ? await zadanie("POST", "/api/konto/zmiana-adresu/potwierdzenie", { token })
+    ? await zadanie("POST", "/api/account/change-address/confirmation", { token })
     : { ok: false, status: 422, komunikat: "Odsyłacz jest niepełny. Otwórz go z wiadomości jeszcze raz." };
   ladowanie.hidden = true;
   if (wynik.ok) {

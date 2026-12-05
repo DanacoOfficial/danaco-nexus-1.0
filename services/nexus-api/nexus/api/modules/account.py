@@ -14,7 +14,7 @@ Moduł Ustawienia w aplikacji miał do tej pory trzy kafelki motywu i listę gł
 wszystko inne albo nie istniało, albo siedziało w ``localStorage`` jednej przeglądarki.
 Tu są ustawienia, które należą do konta i jadą za nim na każde urządzenie: preferencje pracy,
 sesje zalogowanych przeglądarek i eksport danych. Profil, hasło, plan i płatności zmienia się
-w panelu konta Nexus Home (``/api/auth/home/konto``).
+w panelu konta Nexus Home (``/api/auth/home/account``).
 
 Preferencje są dokumentem JSON w ``ustawienia_konta`` z wykazem dozwolonych kluczy
 (``POLA``). Klucz spoza wykazu jest odrzucany, a nie zapisywany po cichu: dokument ma
@@ -34,7 +34,7 @@ from nexus.home import accounts as konta
 from nexus.home import assistant as asystent
 from nexus.models.settings import UstawieniaKonta
 
-router = APIRouter(prefix="/api/konto", tags=["konto"], dependencies=[Depends(require_session)])
+router = APIRouter(prefix="/api/account", tags=["konto"], dependencies=[Depends(require_session)])
 
 # Dozwolone preferencje: nazwa → (typ, wartość domyślna, dopuszczalne wartości dla tekstu).
 # Wykaz jest jednocześnie dokumentacją tego, co interfejs może ustawić.
@@ -99,11 +99,11 @@ async def profil(request: Request, sesja: UserSession = Depends(require_session)
         "asystent": dostep.asystent,
         "plany": asystent.adres_planow(settings),
         "wlasne_konto": not administrator,
-        "panel_konta": "/api/auth/home/konto",
+        "panel_konta": "/api/auth/home/account",
     }
 
 
-@router.get("/preferencje")
+@router.get("/preferences")
 async def preferencje(request: Request, sesja: UserSession = Depends(require_session)) -> dict[str, Any]:
     """Preferencje konta; brakujące pola wracają z wartościami domyślnymi."""
     async with _baza(request).session() as session:
@@ -112,7 +112,7 @@ async def preferencje(request: Request, sesja: UserSession = Depends(require_ses
     return {**DOMYSLNE, **{k: v for k, v in zapisane.items() if k in POLA}}
 
 
-@router.put("/preferencje")
+@router.put("/preferences")
 async def zapisz_preferencje(
     payload: dict[str, Any], request: Request, sesja: UserSession = Depends(require_session)
 ) -> dict[str, Any]:
@@ -129,7 +129,7 @@ async def zapisz_preferencje(
     return await preferencje(request, sesja)
 
 
-@router.get("/sesje")
+@router.get("/sessions")
 async def sesje(request: Request, sesja: UserSession = Depends(require_session)) -> list[dict[str, Any]]:
     """Zalogowane przeglądarki tego konta — od ostatnio widzianej."""
     biezacy = token_sesji(request)
@@ -156,7 +156,7 @@ async def sesje(request: Request, sesja: UserSession = Depends(require_session))
         ]
 
 
-@router.post("/sesje/zakoncz-pozostale")
+@router.post("/sessions/end-others")
 async def zakoncz_pozostale(
     request: Request, sesja: UserSession = Depends(require_session)
 ) -> dict[str, int]:
@@ -172,7 +172,7 @@ async def zakoncz_pozostale(
     return {"zakonczone": int(wynik.rowcount or 0)}
 
 
-@router.get("/eksport")
+@router.get("/export")
 async def eksport(request: Request, sesja: UserSession = Depends(require_session)) -> dict[str, Any]:
     """Dane konta w jednym dokumencie JSON (RODO, art. 20 — prawo do przenoszenia).
 

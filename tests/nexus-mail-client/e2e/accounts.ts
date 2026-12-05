@@ -36,7 +36,7 @@ export async function createUser(
   const login = `${name}@${setting('E2E_ACCOUNT_DOMAIN')}`;
   const password = `Nx-${randomBytes(12).toString('base64url')}`;
   const displayName = 'Ewa Testowa';
-  const registered = await fetch(`${setting('E2E_HOME_URL')}/api/konto/rejestracja`, {
+  const registered = await fetch(`${setting('E2E_HOME_URL')}/api/account/registration`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-nexus-request': '1' },
     body: JSON.stringify({ nazwa: name, password, name: displayName, zgoda: true }),
@@ -49,7 +49,7 @@ export async function createUser(
 
 /** The Nexus Home sign-in form, which every application sends an unsigned browser to. */
 export async function signInAtHome(page: Page, user: TestUser): Promise<void> {
-  await expect(page).toHaveURL(new RegExp(`^${escape(setting('E2E_HOME_URL'))}/zaloguj`));
+  await expect(page).toHaveURL(new RegExp(`^${escape(setting('E2E_HOME_URL'))}/login`));
   await page.getByLabel('Adres e-mail').fill(user.login);
   await page.getByLabel('Hasło').fill(user.password);
   await page.getByRole('button', { name: 'Zaloguj się' }).click();

@@ -131,7 +131,7 @@ describe("menu konta", () => {
     fireEvent.click(screen.getByRole("menuitemradio", { name: "Jasny" }));
     expect(document.documentElement.classList.contains("dark")).toBe(false);
     // Zapis na koncie: ta sama zmiana idzie do preferencji, a nie tylko do localStorage.
-    expect(zapisy).toContainEqual({ metoda: "PUT", adres: "/api/konto/preferencje", cialo: { motyw: "light" } });
+    expect(zapisy).toContainEqual({ metoda: "PUT", adres: "/api/account/preferences", cialo: { motyw: "light" } });
     expect(preferencje().motyw).toBe("light");
     pierwszy.unmount();
 

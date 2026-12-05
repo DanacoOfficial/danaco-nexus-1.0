@@ -12,7 +12,7 @@
 
 W jednym procesie obsługi ``nexus_home.account_events`` rejestrują płatności. Program kont uruchomiony
 osobno (``home_url`` i klucz wewnętrznego API) rejestruje tu odpowiedniki, które wołają
-``/wewnetrzne/home/…`` (``nexus_home.api.internal``). Zdarzenia lejka (rejestracja, aktywacja) idą w tle;
+``/internal/home/…`` (``nexus_home.api.internal``). Zdarzenia lejka (rejestracja, aktywacja) idą w tle;
 pozostałe czekają na odpowiedź Home.
 """
 
@@ -32,7 +32,7 @@ from nexus_home import account_events
 from nexus_home.db import Database
 from nexus_home.service_auth import InternalClient, ServiceError
 
-PREFIX = "/wewnetrzne/home"
+PREFIX = "/internal/home"
 log = logging.getLogger(__name__)
 
 _client: InternalClient | None = None
@@ -65,7 +65,7 @@ def _detail(response: Any, default: str) -> str:
 
 async def before_delete(zadanie: Any, konto_id: uuid.UUID) -> None:
     try:
-        response = await _require_client().request("POST", f"{PREFIX}/konta/{konto_id}/przed-usunieciem")
+        response = await _require_client().request("POST", f"{PREFIX}/accounts/{konto_id}/before-deletion")
     except ServiceError as error:
         raise account_events.UsuniecieWstrzymane(str(error)) from error
     if not response.is_success:
@@ -76,12 +76,12 @@ async def on_delete(session: AsyncSession, konto_id: uuid.UUID) -> None:
     """W transakcji usunięcia konta: błąd Home cofa usunięcie (konto nie znika bez rozliczeń)."""
     if _without_home.get():
         return
-    await _require_client().call("POST", f"{PREFIX}/konta/{konto_id}/usuniete")
+    await _require_client().call("POST", f"{PREFIX}/accounts/{konto_id}/deleted")
 
 
 async def profile_fields(database: Database, konto_id: uuid.UUID) -> dict[str, Any]:
     try:
-        return dict(await _require_client().call("GET", f"{PREFIX}/konta/{konto_id}/profil"))
+        return dict(await _require_client().call("GET", f"{PREFIX}/accounts/{konto_id}/profile"))
     except ServiceError as error:
         log.warning("Profil konta bez pól Home: %s", error)
         return {}
@@ -89,7 +89,7 @@ async def profile_fields(database: Database, konto_id: uuid.UUID) -> dict[str, A
 
 async def summary(database: Database, konto_id: uuid.UUID) -> list[str]:
     try:
-        wynik = await _require_client().call("GET", f"{PREFIX}/konta/{konto_id}/podsumowanie")
+        wynik = await _require_client().call("GET", f"{PREFIX}/accounts/{konto_id}/summary")
     except ServiceError as error:
         return [f"Rozliczenia: Nexus Home nie odpowiada ({error})."]
     return [str(wiersz) for wiersz in wynik["wiersze"]]
@@ -97,7 +97,7 @@ async def summary(database: Database, konto_id: uuid.UUID) -> list[str]:
 
 async def export_sections(database: Database, konto_id: uuid.UUID) -> dict[str, Any]:
     try:
-        return dict(await _require_client().call("GET", f"{PREFIX}/konta/{konto_id}/eksport"))
+        return dict(await _require_client().call("GET", f"{PREFIX}/accounts/{konto_id}/export"))
     except ServiceError as error:
         raise account_events.UslugaNiedostepna(account_events.NIEDOSTEPNE) from error
 
@@ -125,7 +125,7 @@ def on_activate(session: AsyncSession) -> None:
 async def plan_choice(kod: str, okres: str) -> dict[str, str] | None:
     try:
         response = await _require_client().request(
-            "GET", f"{PREFIX}/plan-do-zakupu", params={"kod": kod, "okres": okres}
+            "GET", f"{PREFIX}/plan-do-purchase", params={"kod": kod, "okres": okres}
         )
     except ServiceError as error:
         raise account_events.BladPlanu(account_events.NIEDOSTEPNE) from error
@@ -138,7 +138,7 @@ async def plan_choice(kod: str, okres: str) -> dict[str, str] | None:
 
 async def after_data_change(zadanie: Any, konto_id: uuid.UUID) -> None:
     try:
-        await _require_client().call("POST", f"{PREFIX}/konta/{konto_id}/dane-zmienione")
+        await _require_client().call("POST", f"{PREFIX}/accounts/{konto_id}/data-changed")
     except ServiceError as error:
         log.warning("Synchronizacja nabywcy w Home nie powiodła się: %s", error)
 
@@ -148,7 +148,7 @@ async def organization(
 ) -> dict[str, Any] | None:
     try:
         response = await _require_client().request(
-            "GET", f"{PREFIX}/konta/{konto_id}/organizacja", params={"email": email, "nazwa": nazwa}
+            "GET", f"{PREFIX}/accounts/{konto_id}/organization", params={"email": email, "nazwa": nazwa}
         )
     except ServiceError as error:
         raise account_events.UslugaNiedostepna(account_events.NIEDOSTEPNE) from error

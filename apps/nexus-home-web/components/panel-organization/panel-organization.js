@@ -11,8 +11,8 @@
 import { zadanie } from "../../js/api.js";
 import { el, formatGodziny, nazwaOsoby, odmiana, zablokowany, zPotwierdzeniem } from "../../js/elements.js";
 
-const ADRES = "/api/konto/organizacja";
-const ADRES_RODZINY = "/api/konto/rodzina";
+const ADRES = "/api/account/organization";
+const ADRES_RODZINY = "/api/account/family";
 const ROLE = { administrator: "Administrator", czlonek: "Członek" };
 const OPIS_ODSWIEZANIA =
   "Przeglądarki członków pobierają zasady przy uruchomieniu, po zalogowaniu kontem Nexus i co 3 godziny.";
@@ -59,7 +59,7 @@ export function zamontuj(korzen, kontekst) {
 
   async function wczytajKatalog() {
     if (katalog) return katalog;
-    const wynik = await zadanie("GET", `${ADRES}/katalog-zasad`);
+    const wynik = await zadanie("GET", `${ADRES}/directory-rules`);
     // Błąd albo odpowiedź bez zasad nie jest zapamiętywana, więc kolejne wczytanie spróbuje jeszcze raz.
     if (!wynik.ok || !Array.isArray(wynik.dane?.zasady)) return [];
     katalog = wynik.dane.zasady;
@@ -92,7 +92,7 @@ export function zamontuj(korzen, kontekst) {
       zdarzenie.preventDefault();
       const kod = dolacz.elements.kod.value.trim();
       if (!kod) return pokazKomunikat("Wpisz kod zaproszenia.", true);
-      return zablokowany(dolacz.querySelector("button"), () => wykonaj("POST", `${ADRES}/dolacz`, { kod }, "Dołączono do organizacji."));
+      return zablokowany(dolacz.querySelector("button"), () => wykonaj("POST", `${ADRES}/join`, { kod }, "Dołączono do organizacji."));
     });
     if (dziecko) {
       return [el("p", { class: "tekst-pomocniczy", tekst:
@@ -168,7 +168,7 @@ export function zamontuj(korzen, kontekst) {
         if (wartosc !== undefined) zasady[wpis.nazwa] = wartosc;
       });
       await zablokowany(zapisz, async () => {
-        const wynik = await zadanie("PUT", `${ADRES}/zasady`, { zasady });
+        const wynik = await zadanie("PUT", `${ADRES}/rules`, { zasady });
         if (wynik.status === 401) return kontekst.wylogowano();
         if (!wynik.ok) {
           const pola = wynik.dane?.pola || {};
@@ -197,11 +197,11 @@ export function zamontuj(korzen, kontekst) {
     const ja = czlonek.konto_id === kontekst.kontoId;
     const rola = el("select", { "aria-label": `Rola: ${nazwaOsoby(czlonek)}`, disabled: ja },
       Object.entries(ROLE).map(([wartosc, etykieta]) => el("option", { value: wartosc, tekst: etykieta, selected: czlonek.rola === wartosc })));
-    rola.addEventListener("change", () => wykonaj("PATCH", `${ADRES}/czlonkowie/${czlonek.konto_id}`, { rola: rola.value }, "Zmieniono rolę."));
+    rola.addEventListener("change", () => wykonaj("PATCH", `${ADRES}/members/${czlonek.konto_id}`, { rola: rola.value }, "Zmieniono rolę."));
     const usun = !ja && el("button", { class: "przycisk przycisk--drugi przycisk--maly", type: "button", tekst: "Usuń z organizacji" });
     if (usun) {
       usun.setAttribute("aria-label", `Usuń z organizacji: ${nazwaOsoby(czlonek)}`);
-      zPotwierdzeniem(usun, "Potwierdź usunięcie", () => wykonaj("DELETE", `${ADRES}/czlonkowie/${czlonek.konto_id}`, undefined, "Usunięto członka z organizacji."));
+      zPotwierdzeniem(usun, "Potwierdź usunięcie", () => wykonaj("DELETE", `${ADRES}/members/${czlonek.konto_id}`, undefined, "Usunięto członka z organizacji."));
     }
     return el("li", { class: "wiersz" },
       el("div", { class: "wiersz__opis wiersz__opis--kolumna" },
@@ -223,7 +223,7 @@ export function zamontuj(korzen, kontekst) {
     const utworz = el("button", { class: "przycisk przycisk--glowny przycisk--maly", type: "button", tekst: "Utwórz kod zaproszenia" });
     utworz.addEventListener("click", () => zablokowany(utworz, async () => {
       pokazKomunikat("");
-      const wynik = await zadanie("POST", `${ADRES}/zaproszenia`, { rola: rola.value });
+      const wynik = await zadanie("POST", `${ADRES}/invitations`, { rola: rola.value });
       if (wynik.status === 401) return kontekst.wylogowano();
       if (!wynik.ok) return pokazKomunikat(wynik.komunikat, true);
       // Widok jest odbudowywany (licznik aktywnych zaproszeń), więc kod czeka w zmiennej na nowy blok.
@@ -235,7 +235,7 @@ export function zamontuj(korzen, kontekst) {
     if (odwolaj) {
       odwolaj.addEventListener("click", () => zablokowany(odwolaj, () => {
         ostatniKod = null;
-        return wykonaj("DELETE", `${ADRES}/zaproszenia`, undefined, "Zaproszenia zostały odwołane.");
+        return wykonaj("DELETE", `${ADRES}/invitations`, undefined, "Zaproszenia zostały odwołane.");
       }));
     }
     return el("div", { class: "panel-organizacja-blok" },
@@ -264,7 +264,7 @@ export function zamontuj(korzen, kontekst) {
     const usun = el("button", { class: "przycisk przycisk--drugi przycisk--maly", type: "button", tekst: "Rozwiąż organizację" });
     zPotwierdzeniem(usun, "Potwierdź rozwiązanie organizacji", () => wykonaj("DELETE", ADRES, undefined, "Organizacja została rozwiązana."));
     const opusc = el("button", { class: "przycisk przycisk--drugi przycisk--maly", type: "button", tekst: "Opuść organizację" });
-    zPotwierdzeniem(opusc, "Potwierdź opuszczenie organizacji", () => wykonaj("DELETE", `${ADRES}/czlonkowie/${kontekst.kontoId}`, undefined, "Opuszczono organizację."));
+    zPotwierdzeniem(opusc, "Potwierdź opuszczenie organizacji", () => wykonaj("DELETE", `${ADRES}/members/${kontekst.kontoId}`, undefined, "Opuszczono organizację."));
     return [
       el("p", { class: "tekst-pomocniczy", tekst: "Jesteś administratorem tej organizacji." }),
       formularzNazwy(organizacja),
@@ -286,7 +286,7 @@ export function zamontuj(korzen, kontekst) {
   async function widokCzlonka(organizacja) {
     const definicje = await wczytajKatalog();
     const opusc = el("button", { class: "przycisk przycisk--drugi przycisk--maly", type: "button", tekst: "Opuść organizację" });
-    zPotwierdzeniem(opusc, "Potwierdź opuszczenie organizacji", () => wykonaj("DELETE", `${ADRES}/czlonkowie/${kontekst.kontoId}`, undefined, "Opuszczono organizację."));
+    zPotwierdzeniem(opusc, "Potwierdź opuszczenie organizacji", () => wykonaj("DELETE", `${ADRES}/members/${kontekst.kontoId}`, undefined, "Opuszczono organizację."));
     return [
       el("p", { class: "tekst-pomocniczy", tekst: `Należysz do organizacji: ${organizacja.nazwa}. Przeglądarka Nexus One po zalogowaniu stosuje jej zasady.` }),
       el("div", { class: "panel-organizacja-blok" }, el("h3", { tekst: "Zasady obowiązujące Cię" }), listaZasadDlaCzlonka(organizacja, definicje)),

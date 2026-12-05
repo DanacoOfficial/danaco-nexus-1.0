@@ -334,48 +334,48 @@ def logged(client: TestClient, settings: Settings) -> TestClient:  # noqa: F811
 
 @requires_git
 def test_kod_project_lifecycle(logged: TestClient, settings: Settings) -> None:  # noqa: F811
-    created = logged.post("/api/kod/projekty", json={"name": "sklep"}, headers=HEADERS)
+    created = logged.post("/api/kod/projects", json={"name": "sklep"}, headers=HEADERS)
     assert created.status_code == 201, created.text
     assert created.json()["git"] is True and created.json()["branch"] == "main"
-    assert logged.post("/api/kod/projekty", json={"name": "sklep"}, headers=HEADERS).status_code == 409
-    assert [item["name"] for item in logged.get("/api/kod/projekty").json()] == ["sklep"]
+    assert logged.post("/api/kod/projects", json={"name": "sklep"}, headers=HEADERS).status_code == 409
+    assert [item["name"] for item in logged.get("/api/kod/projects").json()] == ["sklep"]
 
     root = settings.kod_dir / "sklep"
     (root / "src").mkdir()
     (root / "src" / "app.py").write_bytes("print('Zażółć')\n".encode())
     (root / "README.md").write_bytes(b"# sklep\nOpis\n")
-    tree = logged.get("/api/kod/projekty/sklep/drzewo").json()
+    tree = logged.get("/api/kod/projects/sklep/tree").json()
     assert [(e["name"], e["type"]) for e in tree["entries"]] == [("src", "dir"), ("README.md", "file")]
     assert (
-        logged.get("/api/kod/projekty/sklep/drzewo", params={"sciezka": "src"}).json()["entries"][0]["path"]
+        logged.get("/api/kod/projects/sklep/tree", params={"sciezka": "src"}).json()["entries"][0]["path"]
         == "src/app.py"
     )
-    preview = logged.get("/api/kod/projekty/sklep/plik", params={"sciezka": "src/app.py"}).json()
+    preview = logged.get("/api/kod/projects/sklep/file", params={"sciezka": "src/app.py"}).json()
     assert preview["text"] == "print('Zażółć')\n" and not preview["binary"]
-    assert logged.get("/api/kod/projekty/sklep/plik", params={"sciezka": "../x"}).status_code == 400
-    assert logged.get("/api/kod/projekty/sklep/plik", params={"sciezka": "/etc/hosts"}).status_code == 400
+    assert logged.get("/api/kod/projects/sklep/file", params={"sciezka": "../x"}).status_code == 400
+    assert logged.get("/api/kod/projects/sklep/file", params={"sciezka": "/etc/hosts"}).status_code == 400
 
-    status_payload = logged.get("/api/kod/projekty/sklep/git/status").json()
+    status_payload = logged.get("/api/kod/projects/sklep/git/status").json()
     changes = {item["path"]: item["worktree"] for item in status_payload["changes"]}
     assert status_payload["branch"] == "main" and changes == {"README.md": "M", "src/app.py": "?"}
-    diff = logged.get("/api/kod/projekty/sklep/git/diff").json()["diff"]
+    diff = logged.get("/api/kod/projects/sklep/git/diff").json()["diff"]
     assert "+Opis" in diff
-    new_file = logged.get("/api/kod/projekty/sklep/git/diff", params={"sciezka": "src/app.py"}).json()["diff"]
+    new_file = logged.get("/api/kod/projects/sklep/git/diff", params={"sciezka": "src/app.py"}).json()["diff"]
     assert "+print('Zażółć')" in new_file
-    (log_entry,) = logged.get("/api/kod/projekty/sklep/git/log").json()
+    (log_entry,) = logged.get("/api/kod/projects/sklep/git/log").json()
     assert log_entry["subject"] == "Początek projektu" and log_entry["author"] == settings.kod_git_name
-    shown = logged.get(f"/api/kod/projekty/sklep/git/commit/{log_entry['hash']}").json()["diff"]
+    shown = logged.get(f"/api/kod/projects/sklep/git/commit/{log_entry['hash']}").json()["diff"]
     assert "+# sklep" in shown
-    assert logged.get("/api/kod/projekty/sklep/git/commit/HEAD;ls").status_code in (400, 404)
+    assert logged.get("/api/kod/projects/sklep/git/commit/HEAD;ls").status_code in (400, 404)
 
-    archive = logged.get("/api/kod/projekty/sklep/zip")
+    archive = logged.get("/api/kod/projects/sklep/zip")
     assert archive.status_code == 200
     names = zipfile.ZipFile(io.BytesIO(archive.content)).namelist()
     assert "sklep/src/app.py" in names and not any("/.git/" in name for name in names)
 
-    conversation = logged.post("/api/kod/projekty/sklep/rozmowy", json={}, headers=HEADERS)
+    conversation = logged.post("/api/kod/projects/sklep/conversations", json={}, headers=HEADERS)
     assert conversation.status_code == 201 and conversation.json()["title"] == "Kod: sklep"
-    listed = logged.get("/api/kod/projekty/sklep/rozmowy").json()
+    listed = logged.get("/api/kod/projects/sklep/conversations").json()
     assert [item["id"] for item in listed] == [conversation.json()["id"]]
 
     sent = logged.post(
@@ -385,43 +385,43 @@ def test_kod_project_lifecycle(logged: TestClient, settings: Settings) -> None: 
     )
     assert sent.status_code == 202
     # Trwające zadanie w projekcie blokuje usunięcie.
-    assert logged.delete("/api/kod/projekty/sklep", headers=HEADERS).status_code == 409
+    assert logged.delete("/api/kod/projects/sklep", headers=HEADERS).status_code == 409
     logged.post(f"/api/runs/{sent.json()['run_id']}/cancel", headers=HEADERS)
-    assert logged.delete("/api/kod/projekty/sklep", headers=HEADERS).status_code == 200
+    assert logged.delete("/api/kod/projects/sklep", headers=HEADERS).status_code == 200
     assert not root.exists()
 
 
 def test_kod_rejects_bad_input(logged: TestClient) -> None:
     for payload in ({"name": "../x"}, {"name": ""}, {"repo_url": "http://example.com/r.git"}):
-        assert logged.post("/api/kod/projekty", json=payload, headers=HEADERS).status_code == 422
-    assert logged.get("/api/kod/projekty/brak/drzewo").status_code == 404
-    assert logged.get("/api/kod/projekty/..%2F..%2Fetc/drzewo").status_code == 404
+        assert logged.post("/api/kod/projects", json=payload, headers=HEADERS).status_code == 422
+    assert logged.get("/api/kod/projects/brak/tree").status_code == 404
+    assert logged.get("/api/kod/projects/..%2F..%2Fetc/drzewo").status_code == 404
 
 
 def test_kod_requires_login(client: TestClient) -> None:  # noqa: F811
-    assert client.get("/api/kod/projekty").status_code == 401
-    assert client.get("/api/agenci/zadania").status_code == 401
+    assert client.get("/api/kod/projects").status_code == 401
+    assert client.get("/api/agents/tasks").status_code == 401
 
 
 def test_agenci_background_task(logged: TestClient) -> None:
-    empty = logged.get("/api/agenci/zadania").json()
+    empty = logged.get("/api/agents/tasks").json()
     assert empty["active"] == [] and empty["config"]["concurrency"] >= 1
     # Stan limitów kont silnika nie należy do odpowiedzi dla użytkownika.
     assert "limits" not in empty
     created = logged.post(
-        "/api/agenci/zadania",
+        "/api/agents/tasks",
         json={"text": "Zbadaj rynek hoteli w Gdańsku", "mode": "research"},
         headers=HEADERS,
     )
     assert created.status_code == 202, created.text
-    tasks = logged.get("/api/agenci/zadania").json()
+    tasks = logged.get("/api/agents/tasks").json()
     (task,) = tasks["active"]
     assert task["id"] == created.json()["run_id"] and task["mode"] == "research"
     assert task["status"] == "queued" and task["title"] == "Zbadaj rynek hoteli w Gdańsku"
     assert tasks["config"]["queued"] == 1
     conversation = logged.get(f"/api/conversations/{created.json()['conversation_id']}").json()
     assert conversation["active_run"]["id"] == task["id"]
-    code = logged.post("/api/agenci/zadania", json={"text": "x", "mode": "code"}, headers=HEADERS)
+    code = logged.post("/api/agents/tasks", json={"text": "x", "mode": "code"}, headers=HEADERS)
     assert code.status_code == 422
 
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.

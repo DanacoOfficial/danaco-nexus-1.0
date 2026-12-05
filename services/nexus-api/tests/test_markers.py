@@ -345,7 +345,7 @@ TABELA_ADRESOW: list[tuple[str, int, str | None]] = [
     ("/portal/s/nie-ma-takiej-strony", 404, None),
     ("/portal/a/b/c/d", 404, None),
     # wejście bez konta i dokumenty platformy przeniesione do Nexus Home
-    ("/wyprobuj", 301, "/api/auth/home/zaloz-konto"),
+    ("/wyprobuj", 301, "/api/auth/home/create-account"),
     ("/portal/regulamin", 301, "https://danaco-nexus.pl/terms"),
     ("/portal/prywatnosc", 301, "https://danaco-nexus.pl/privacy"),
     ("/portal/cookies", 301, "https://danaco-nexus.pl/cookies"),
@@ -527,7 +527,7 @@ def test_adresy_za_logowaniem_dostaja_naglowek_noindex(klient: TestClient) -> No
 def test_wyprobuj_odsyla_do_zakladania_konta_w_home(klient: TestClient) -> None:
     odpowiedz = klient.get("/wyprobuj?utm_source=x")
     assert odpowiedz.status_code == 301
-    assert odpowiedz.headers["location"] == "/api/auth/home/zaloz-konto?utm_source=x"
+    assert odpowiedz.headers["location"] == "/api/auth/home/create-account?utm_source=x"
 
 
 def test_strona_stala_i_tresc_zachowuja_znaczniki_z_serwera(klient: TestClient) -> None:

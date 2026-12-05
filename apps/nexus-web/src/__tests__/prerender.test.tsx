@@ -58,16 +58,16 @@ const CENNIK = cennikUmowy();
 function odpowiedz(url: string): unknown {
   const adres = new URL(url, "http://lokalnie");
   const sciezka = adres.pathname;
-  if (sciezka === "/api/platnosci/cennik") return CENNIK;
-  if (sciezka === "/api/portal/tresci/blog/plany-nexusa") return WPIS_BLOGA;
-  if (sciezka === "/api/portal/tresci/wiedza/skany-na-dane") return WPIS_WIEDZY;
-  if (sciezka === "/api/portal/tresci") {
+  if (sciezka === "/api/payments/pricing") return CENNIK;
+  if (sciezka === "/api/portal/contents/blog/plany-nexusa") return WPIS_BLOGA;
+  if (sciezka === "/api/portal/contents/wiedza/skany-na-dane") return WPIS_WIEDZY;
+  if (sciezka === "/api/portal/contents") {
     const typ = adres.searchParams.get("typ") as SkrotTresci["kind"];
     const pozycje = typ === "wiedza" ? [skrot("wiedza", "skany-na-dane", WPIS_WIEDZY.title)] : [skrot("blog", "plany-nexusa", WPIS_BLOGA.title)];
     return { items: pozycje, total: pozycje.length, page: 1, pages: 1, per_page: 12 };
   }
-  if (sciezka === "/api/portal/znaczniki") return [{ tag: "plany", count: 1 }];
-  if (sciezka === "/api/portal/stan") return { admin: false };
+  if (sciezka === "/api/portal/tags") return [{ tag: "plany", count: 1 }];
+  if (sciezka === "/api/portal/state") return { admin: false };
   throw new Error(`Nieoczekiwane żądanie ${url}`);
 }
 
@@ -270,7 +270,7 @@ describe("prerender: cennik bez odpowiedzi serwera", () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async (url: string) =>
-        new URL(url, "http://lokalnie").pathname === "/api/platnosci/cennik"
+        new URL(url, "http://lokalnie").pathname === "/api/payments/pricing"
           ? new Response("{}", { status: 503 })
           : new Response(JSON.stringify(odpowiedz(url)), { status: 200, headers: { "content-type": "application/json" } }),
       ),
@@ -294,7 +294,7 @@ describe("prerender: cennik bez odpowiedzi serwera", () => {
 describe("prerender: wpisy i wyjątki hydratacji", () => {
   it("po hydratacji wpis nie pobiera treści drugi raz, a cennik odświeża się", async () => {
     await zHydratacja("/portal/blog/plany-nexusa");
-    const wpisy = liczbaZapytan.filter((url) => url.includes("/api/portal/tresci/blog/plany-nexusa"));
+    const wpisy = liczbaZapytan.filter((url) => url.includes("/api/portal/contents/blog/plany-nexusa"));
     // Jedno pobranie robi sam prerender; hydratacja korzysta z danych początkowych.
     expect(wpisy).toHaveLength(1);
   });

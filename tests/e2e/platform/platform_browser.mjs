@@ -84,7 +84,7 @@ const wyloguj = async (aplikacja) => {
   }
   if (adres) {
     await strona.goto(adres, { waitUntil: "domcontentloaded" });
-    const stan = await strona.goto(`${new URL(adres).origin}/api/konto/sesja`);
+    const stan = await strona.goto(`${new URL(adres).origin}/api/account/session`);
     const konto = stan && stan.ok() ? (await stan.json()).konto : undefined;
     krok(konto === null, "sesja Nexus Home po wylogowaniu zamknięta");
   } else {
@@ -130,7 +130,7 @@ try {
   } else if (polecenie === "linki-aplikacji") {
     const [aplikacja] = argumenty;
     const app = new URL(aplikacja).origin;
-    await strona.goto(`${app}/api/auth/home/zaloguj?next=/`, { waitUntil: "domcontentloaded" });
+    await strona.goto(`${app}/api/auth/home/login?next=/`, { waitUntil: "domcontentloaded" });
     await strona.waitForURL(/\/zaloguj/, { timeout: LIMIT_MS });
     await strona.getByLabel("Adres e-mail").fill(email);
     await strona.getByLabel("Hasło", { exact: true }).fill(haslo);

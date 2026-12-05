@@ -105,12 +105,12 @@ export function polecenieDostepne(polecenie: Polecenie, dostepne: ReadonlySet<st
   return WBUDOWANE_POWLOKI.has(program) || dostepne.has(program);
 }
 
-/** Nazwa programu do porównania z listą z `GET /api/terminal/polecenia` (pierwsze słowo). */
+/** Nazwa programu do porównania z listą z `GET /api/terminal/commands` (pierwsze słowo). */
 export function programPolecenia(polecenie: Polecenie): string {
   return polecenie.polecenie.split(" ")[0] ?? polecenie.polecenie;
 }
 
-/** Wyciąga nazwy programów z odpowiedzi `GET /api/terminal/polecenia` (kształt tolerowany). */
+/** Wyciąga nazwy programów z odpowiedzi `GET /api/terminal/commands` (kształt tolerowany). */
 export function nazwyProgramow(odpowiedz: unknown): Set<string> | null {
   const lista = Array.isArray(odpowiedz)
     ? odpowiedz

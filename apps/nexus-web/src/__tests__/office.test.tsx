@@ -140,8 +140,8 @@ describe("Cloud – wgrywanie kawałkami", () => {
   it("wgrywa duży plik kawałkami, ponawia nieudany kawałek i składa plik", async () => {
     FakeXHR.sent = [];
     const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
-      if (url === "/api/cloud/przesylanie") return new Response(JSON.stringify({ upload_id: "nexus-abc" }), { status: 201 });
-      if (url.endsWith("/zakoncz")) {
+      if (url === "/api/cloud/uploads") return new Response(JSON.stringify({ upload_id: "nexus-abc" }), { status: 201 });
+      if (url.endsWith("/finish")) {
         const body = JSON.parse(String(init?.body));
         return new Response(JSON.stringify({ ...entry("film.mp4", "file", body.size), path: body.path }), { status: 200 });
       }
@@ -150,7 +150,7 @@ describe("Cloud – wgrywanie kawałkami", () => {
     vi.stubGlobal("fetch", fetchMock);
     vi.stubGlobal("XMLHttpRequest", FakeXHR);
     vi.useFakeTimers({ toFake: ["setTimeout"] });
-    FakeXHR.failOnce.add("/api/cloud/przesylanie/nexus-abc/2?path=%2Ffilm.mp4");
+    FakeXHR.failOnce.add("/api/cloud/uploads/nexus-abc/2?path=%2Ffilm.mp4");
     const progress: number[] = [];
     const file = new File([new Uint8Array(25)], "film.mp4");
     const promise = uploadToCloud(file, "/film.mp4", { chunkSize: 10, onProgress: (value) => progress.push(value) });
@@ -159,12 +159,12 @@ describe("Cloud – wgrywanie kawałkami", () => {
     vi.useRealTimers();
     expect(result.size).toBe(25);
     expect(FakeXHR.sent.map((item) => [item.url.split("?")[0], item.size])).toEqual([
-      ["/api/cloud/przesylanie/nexus-abc/1", 10],
-      ["/api/cloud/przesylanie/nexus-abc/2", 10],
-      ["/api/cloud/przesylanie/nexus-abc/3", 5],
+      ["/api/cloud/uploads/nexus-abc/1", 10],
+      ["/api/cloud/uploads/nexus-abc/2", 10],
+      ["/api/cloud/uploads/nexus-abc/3", 5],
     ]);
     expect(progress.at(-1)).toBe(1);
-    const finish = fetchMock.mock.calls.find(([url]) => String(url).endsWith("/zakoncz"));
+    const finish = fetchMock.mock.calls.find(([url]) => String(url).endsWith("/finish"));
     expect(JSON.parse(String(finish?.[1]?.body))).toMatchObject({ path: "/film.mp4", size: 25 });
   });
 
@@ -172,15 +172,15 @@ describe("Cloud – wgrywanie kawałkami", () => {
     FakeXHR.sent = [];
     vi.stubGlobal("XMLHttpRequest", FakeXHR);
     await uploadToCloud(new File(["abc"], "a.txt"), "/Dokumenty/a.txt");
-    expect(FakeXHR.sent).toEqual([{ method: "PUT", url: "/api/cloud/plik?path=%2FDokumenty%2Fa.txt", size: 3 }]);
+    expect(FakeXHR.sent).toEqual([{ method: "PUT", url: "/api/cloud/file?path=%2FDokumenty%2Fa.txt", size: 3 }]);
   });
 });
 
 describe("Poczta – bezpieczny HTML", () => {
   const options = {
     showImages: false,
-    cidUrl: (cid: string) => (cid === "logo@x" ? "/api/poczta/zalacznik?index=2&inline=1" : null),
-    proxyUrl: (url: string) => `/api/poczta/obraz?url=${encodeURIComponent(url)}`,
+    cidUrl: (cid: string) => (cid === "logo@x" ? "/api/mail/attachment?index=2&inline=1" : null),
+    proxyUrl: (url: string) => `/api/mail/image?url=${encodeURIComponent(url)}`,
   };
 
   it("usuwa skrypty, formularze i zdarzenia", () => {
@@ -199,9 +199,9 @@ describe("Poczta – bezpieczny HTML", () => {
     expect(blocked.blockedImages).toBe(3);
     expect(blocked.html).not.toContain("tracker.example.com");
     expect(blocked.html).not.toContain("x.pl");
-    expect(blocked.html).toContain('src="/api/poczta/zalacznik?index=2&amp;inline=1"');
+    expect(blocked.html).toContain('src="/api/mail/attachment?index=2&amp;inline=1"');
     const shown = sanitizeEmailHtml(source, { ...options, showImages: true });
-    expect(shown.html).toContain(`/api/poczta/obraz?url=${encodeURIComponent("https://tracker.example.com/p.gif")}`);
+    expect(shown.html).toContain(`/api/mail/image?url=${encodeURIComponent("https://tracker.example.com/p.gif")}`);
   });
 
   it("linki otwiera w nowej karcie bez przekazywania adresu strony", () => {
@@ -250,7 +250,7 @@ describe("Poczta – odpowiedzi i adresy", () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async (url: string) =>
-        url.includes("/stan")
+        url.includes("/state")
           ? new Response(JSON.stringify({ configured: false, address: "", accounts: [] }))
           : new Response("[]"),
       ),
@@ -269,16 +269,16 @@ describe("Poczta – odpowiedzi i adresy", () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async (url: string) => {
-        if (url.includes("/stan")) {
+        if (url.includes("/state")) {
           const konto = { id: "jan@example.pl", address: "jan@example.pl", name: "", label: "", signature: false };
           return new Response(JSON.stringify({ configured: true, address: konto.address, accounts: [konto] }));
         }
-        if (url.includes("/foldery")) return new Response(JSON.stringify([{ name: "INBOX", role: "INBOX", label: "Odebrane" }]));
-        if (url.includes("/wiadomosci")) {
+        if (url.includes("/folders")) return new Response(JSON.stringify([{ name: "INBOX", role: "INBOX", label: "Odebrane" }]));
+        if (url.includes("/messages")) {
           return new Response(JSON.stringify({ folder: "INBOX", total: 0, messages: [], more: false }));
         }
         // Sekcja „Skrzynka w Nexusie” w ustawieniach czyta stan skrzynek (z odesłaniem do skrzynki konta Home).
-        if (url.includes("/api/poczta/skrzynki")) {
+        if (url.includes("/api/mail/mailboxes")) {
           return new Response(
             JSON.stringify({
               wlaczone: false,

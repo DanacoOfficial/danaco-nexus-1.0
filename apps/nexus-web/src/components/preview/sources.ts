@@ -288,7 +288,7 @@ export interface AdapterZrodla {
   adresBezposredni?(sciezka: string, sygnal?: AbortSignal): Promise<string>;
   /**
    * Adres dokumentu HTML z nagłówkiem CSP po stronie serwera (tylko projekt Kodu). Ramka w piaskownicy
-   * nie niesie ciasteczek sesji, więc adres jest podpisany (`GET …/podglad-adres`); przy błędzie – wyjątek,
+   * nie niesie ciasteczek sesji, więc adres jest podpisany (`GET …/preview-address`); przy błędzie – wyjątek,
    * a podgląd wraca do dokumentu wstawianego przez srcdoc.
    */
   adresHtml?(sciezka: string, sygnal?: AbortSignal): Promise<string>;
@@ -353,7 +353,7 @@ function adapterZAdresow(opcje: {
   };
 }
 
-/** Pliki rozmów: `kontekst` = id pliku. Zapis: `PUT /api/files/{id}/tresc` (surowe bajty pliku, If-Match). */
+/** Pliki rozmów: `kontekst` = id pliku. Zapis: `PUT /api/files/{id}/content` (surowe bajty pliku, If-Match). */
 function adapterPlikowRozmow(id: string): AdapterZrodla {
   const baza = `/api/files/${koduj(id)}`;
   return adapterZAdresow({
@@ -362,7 +362,7 @@ function adapterPlikowRozmow(id: string): AdapterZrodla {
     zapisz: (_sciezka, tresc, sha256, sygnal) => {
       const bajty = kodujTekst(tresc);
       return wyslijZapis(
-        `${baza}/tresc`,
+        `${baza}/content`,
         {
           method: "PUT",
           headers: { "Content-Type": "application/octet-stream", "If-Match": sha256 },
@@ -375,7 +375,7 @@ function adapterPlikowRozmow(id: string): AdapterZrodla {
   });
 }
 
-/** Chmura: ścieżka pliku w chmurze. Zapis: `PUT /api/cloud/plik?path=` (bajty, If-Match). */
+/** Chmura: ścieżka pliku w chmurze. Zapis: `PUT /api/cloud/file?path=` (bajty, If-Match). */
 function adapterChmury(kontekst: string): AdapterZrodla {
   const sciezkaChmury = (sciezka: string) => sciezka || kontekst;
   return adapterZAdresow({
@@ -384,7 +384,7 @@ function adapterChmury(kontekst: string): AdapterZrodla {
     zapisz: (sciezka, tresc, sha256, sygnal) => {
       const bajty = kodujTekst(tresc);
       return wyslijZapis(
-        `/api/cloud/plik?path=${koduj(sciezkaChmury(sciezka))}`,
+        `/api/cloud/file?path=${koduj(sciezkaChmury(sciezka))}`,
         {
           method: "PUT",
           headers: { "Content-Type": "application/octet-stream", "If-Match": sha256 },
@@ -397,14 +397,14 @@ function adapterChmury(kontekst: string): AdapterZrodla {
   });
 }
 
-/** Projekt Kodu: `kontekst` = nazwa projektu. Zapis: `PUT /api/kod/projekty/{name}/plik?sciezka=`. */
+/** Projekt Kodu: `kontekst` = nazwa projektu. Zapis: `PUT /api/kod/projects/{name}/file?sciezka=`. */
 function adapterProjektuKodu(nazwa: string): AdapterZrodla {
-  const baza = `/api/kod/projekty/${koduj(nazwa)}`;
+  const baza = `/api/kod/projects/${koduj(nazwa)}`;
   return adapterZAdresow({
     adres: (sciezka) => adresPobraniaKodu(nazwa, sciezka),
     adresPobrania: (sciezka) => adresPobraniaKodu(nazwa, sciezka),
     adresHtml: async (sciezka, sygnal) => {
-      const odpowiedz = await pobierzOdpowiedz(`${baza}/podglad-adres`, { signal: sygnal });
+      const odpowiedz = await pobierzOdpowiedz(`${baza}/preview-address`, { signal: sygnal });
       const { adres } = (await odpowiedz.json()) as { adres?: string };
       if (!adres) throw new ApiError(0, "Serwer nie podał adresu podglądu.");
       // Adres kończy się kreską (katalog projektu); ścieżki względne w dokumencie działają od niego.
@@ -413,7 +413,7 @@ function adapterProjektuKodu(nazwa: string): AdapterZrodla {
     zapisz: (sciezka, tresc, sha256, sygnal) => {
       const bajty = kodujTekst(tresc);
       return wyslijZapis(
-        `${baza}/plik?sciezka=${koduj(sciezka)}`,
+        `${baza}/file?sciezka=${koduj(sciezka)}`,
         {
           method: "PUT",
           headers: { "Content-Type": "application/json", "If-Match": sha256 },
@@ -428,11 +428,11 @@ function adapterProjektuKodu(nazwa: string): AdapterZrodla {
 
 /**
  * Szkic strony: `kontekst` = id strony. Pliki (tekstowe i binarne) czytane są spod adresu podglądu z tokenem
- * (`preview_url` z `GET /api/strony/{id}`): serwer oddaje je z nagłówkami CSP, a punkt `…/pliki/{ścieżka}`
+ * (`preview_url` z `GET /api/pages/{id}`): serwer oddaje je z nagłówkami CSP, a punkt `…/pliki/{ścieżka}`
  * zwraca wyłącznie JSON z plikami tekstowymi. Wygasły token (403) jest pobierany ponownie jeden raz. Bez zapisu.
  */
 function adapterSzkicuStrony(adres: string): AdapterZrodla {
-  const baza = `/api/strony/${koduj(adres)}`;
+  const baza = `/api/pages/${koduj(adres)}`;
   let zapamietany: string | null = null;
 
   const pobierzAdresPodgladu = async (sygnal?: AbortSignal): Promise<string> => {
@@ -445,7 +445,7 @@ function adapterSzkicuStrony(adres: string): AdapterZrodla {
     !odswiez && zapamietany ? zapamietany : pobierzAdresPodgladu(sygnal);
   /** Adres pliku pod podglądem; do czasu pierwszego odczytu – zapasowy punkt JSON (tylko pliki tekstowe). */
   const adresSynchroniczny = (sciezka: string) =>
-    zapamietany ? zapamietany + zSegmentami(sciezka) : `${baza}/pliki/${zSegmentami(sciezka)}`;
+    zapamietany ? zapamietany + zSegmentami(sciezka) : `${baza}/files/${zSegmentami(sciezka)}`;
 
   const otworz = async (sciezka: string, sygnal?: AbortSignal): Promise<Response> => {
     try {

@@ -47,7 +47,7 @@ ZAKRES = (
     "nexus.browser_policy nexus.calendar"
 )
 ZAKUP = f"{ADRES}/account?z=nexus-one"
-DOSTEP = "/api/nexus-one/chmura/dostep"
+DOSTEP = "/api/nexus-one/cloud/access"
 
 
 class TokenyNextcloud:
@@ -190,7 +190,7 @@ def _klient_z_planem(
     return _tokeny(home, konto.sub, **opcje), konto.sub, konto.sub
 
 
-# --- POST /api/nexus-one/chmura/dostep ---
+# --- POST /api/nexus-one/cloud/access ---
 
 
 def test_dostep_zaklada_konto_i_wydaje_haslo_urzadzenia(
@@ -380,21 +380,21 @@ def test_dostep_odmowy(
     assert occ.tokeny == {}
 
 
-# --- GET /api/nexus-one/zasady-profilu ---
+# --- GET /api/nexus-one/rules-profile ---
 
 
 def test_zasady_profilu_zwyklego(client: TestClient, home: AtrapaHome) -> None:
     wydane, _, _ = _klient_z_planem(home, None)
     # Bez planu też: zasady organizacji i rodziny nie mogą zależeć od płatności.
-    odpowiedz = client.get("/api/nexus-one/zasady-profilu", headers=_bearer(wydane))
+    odpowiedz = client.get("/api/nexus-one/rules-profile", headers=_bearer(wydane))
     assert odpowiedz.status_code == 200
     assert odpowiedz.json() == {"kind": "personal", "organization": None, "policies": {}}
     waski, _, _ = _klient_z_planem(home, "professional", zakres="openid offline_access nexus.cloud")
-    assert client.get("/api/nexus-one/zasady-profilu", headers=_bearer(waski)).status_code == 403
-    assert client.get("/api/nexus-one/zasady-profilu").status_code == 401
+    assert client.get("/api/nexus-one/rules-profile", headers=_bearer(waski)).status_code == 403
+    assert client.get("/api/nexus-one/rules-profile").status_code == 401
 
 
-# --- GET /api/nexus-one/kalendarz/nastepne ---
+# --- GET /api/nexus-one/calendar/next ---
 
 TERAZ = datetime(2026, 10, 1, 9, 30, tzinfo=UTC)  # 11:30 w Warszawie (CEST, +02:00)
 
@@ -458,7 +458,7 @@ def test_kalendarz_nastepne(client: TestClient, monkeypatch: pytest.MonkeyPatch,
     for nazwa, dane in wydarzenia.items():
         caldav.objects[osobisty][f"{nazwa}.ics"] = (dane, f'"{nazwa}"')
 
-    odpowiedz = client.get("/api/nexus-one/kalendarz/nastepne", headers=_bearer(wydane))
+    odpowiedz = client.get("/api/nexus-one/calendar/next", headers=_bearer(wydane))
     assert odpowiedz.status_code == 200, odpowiedz.text
     assert odpowiedz.json() == {
         "wydarzenia": [
@@ -485,32 +485,32 @@ def test_kalendarz_nastepne(client: TestClient, monkeypatch: pytest.MonkeyPatch,
     }
     # Wieczorem: zostało jedno wydarzenie, nic ponad listę.
     monkeypatch.setattr(nexus_one, "utcnow", lambda: datetime(2026, 10, 1, 18, 0, tzinfo=UTC))
-    wieczor = client.get("/api/nexus-one/kalendarz/nastepne", headers=_bearer(wydane)).json()
+    wieczor = client.get("/api/nexus-one/calendar/next", headers=_bearer(wydane)).json()
     assert [w["tytul"] for w in wieczor["wydarzenia"]] == ["Kino"] and wieczor["pozostale_dzis"] == 0
 
 
 def test_kalendarz_odmowy(client: TestClient, home: AtrapaHome) -> None:
     bez_planu, _, _ = _klient_z_planem(home, None)
-    odpowiedz = client.get("/api/nexus-one/kalendarz/nastepne", headers=_bearer(bez_planu))
+    odpowiedz = client.get("/api/nexus-one/calendar/next", headers=_bearer(bez_planu))
     assert odpowiedz.status_code == 402 and odpowiedz.json()["kod"] == "wymagana_usluga_nexus"
     waski, _, _ = _klient_z_planem(home, "professional", zakres="openid offline_access nexus.cloud")
-    odpowiedz = client.get("/api/nexus-one/kalendarz/nastepne", headers=_bearer(waski))
+    odpowiedz = client.get("/api/nexus-one/calendar/next", headers=_bearer(waski))
     assert odpowiedz.status_code == 403 and 'scope="nexus.calendar"' in odpowiedz.headers["www-authenticate"]
     # Uprawnienia przyjmują także token z samym zakresem kalendarza.
     kalendarz, _, _ = _klient_z_planem(home, "professional", zakres="openid offline_access nexus.calendar")
-    assert client.get("/api/nexus-one/uprawnienia", headers=_bearer(kalendarz)).status_code == 200
+    assert client.get("/api/nexus-one/permissions", headers=_bearer(kalendarz)).status_code == 200
 
 
 def test_kalendarz_niedostepny(client: TestClient, home: AtrapaHome) -> None:
     wydane, _, _ = _klient_z_planem(home, "professional")
     client.app.state.calendar_transport = httpx.MockTransport(lambda _r: httpx.Response(500))
-    odpowiedz = client.get("/api/nexus-one/kalendarz/nastepne", headers=_bearer(wydane))
+    odpowiedz = client.get("/api/nexus-one/calendar/next", headers=_bearer(wydane))
     assert odpowiedz.status_code == 502 and odpowiedz.json()["kod"] == "kalendarz_niedostepny"
 
 
-# --- POST /api/nexus-one/kalendarz/wydarzenia ---
+# --- POST /api/nexus-one/calendar/events ---
 
-NOWE = "/api/nexus-one/kalendarz/wydarzenia"
+NOWE = "/api/nexus-one/calendar/events"
 
 
 def test_kalendarz_nowe_wydarzenie(client: TestClient, home: AtrapaHome) -> None:

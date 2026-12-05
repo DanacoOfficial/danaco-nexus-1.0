@@ -11,7 +11,7 @@
 // Bezpieczne wyświetlanie treści HTML e-maili: DOMPurify (osobna instancja), bez zdalnych obrazów domyślnie.
 //
 // Zdalne obrazy (śledzące piksele) są domyślnie blokowane; po zgodzie użytkownika ładuje je
-// Nexus (proxy /api/poczta/obraz), więc nadawca nie poznaje adresu IP ani chwili otwarcia.
+// Nexus (proxy /api/mail/image), więc nadawca nie poznaje adresu IP ani chwili otwarcia.
 // Obrazy osadzone (cid:) wskazują załączniki wiadomości.
 //
 // Dwie warstwy ochrony: ten moduł usuwa każde odwołanie do zasobu zdalnego i liczy je jako

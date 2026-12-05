@@ -116,7 +116,7 @@ class DeviceKeyStore private constructor(
                 instance ?: open(context.applicationContext).also { instance = it }
             }
 
-        /** Format klucza wydawanego przez `POST /api/urzadzenia` (`nxd_` + token_urlsafe). */
+        /** Format klucza wydawanego przez `POST /api/devices` (`nxd_` + token_urlsafe). */
         fun isValidToken(token: String?): Boolean = token != null && TOKEN_PATTERN.matches(token)
 
         private fun open(context: Context): DeviceKeyStore =

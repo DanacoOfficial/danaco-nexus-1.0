@@ -10,7 +10,7 @@
 // License:          see the LICENSE file or https://www.danaco-group.pl
 import { nexusError } from './nexus-chat.js';
 
-/** An event of the Nexus calendar (Nexus contract E2, `GET /api/nexus-one/kalendarz/nastepne`). */
+/** An event of the Nexus calendar (Nexus contract E2, `GET /api/nexus-one/calendar/next`). */
 export interface CalendarEvent {
   tytul: string;
   /** ISO 8601 with seconds and offset (Europe/Warsaw). */
@@ -28,7 +28,7 @@ export interface CalendarToday {
 
 /** Next events of the account's Nexus calendar; `fetchImpl` adds the account's token. */
 export async function nextEvents(fetchImpl: typeof fetch, api: string): Promise<CalendarToday> {
-  const response = await fetchImpl(`${api}/api/nexus-one/kalendarz/nastepne`);
+  const response = await fetchImpl(`${api}/api/nexus-one/calendar/next`);
   if (!response.ok) throw await nexusError(response);
   return (await response.json()) as CalendarToday;
 }

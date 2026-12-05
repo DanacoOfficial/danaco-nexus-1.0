@@ -62,7 +62,7 @@ def zaloguj_administratora(client: Any) -> str:
 
 
 def zaloguj_przez_home(client: Any, home: Any, sub: uuid.UUID | None = None, dalej: str = "/") -> Any:
-    """Pełne logowanie kontem Home przez atrapę: ``/home/zaloguj``, kod od Home, ``/home/powrot``.
+    """Pełne logowanie kontem Home przez atrapę: ``/home/login``, kod od Home, ``/home/return``.
 
     Zwraca odpowiedź powrotu (302 z ciasteczkiem sesji). Bez ``public_url`` w ustawieniach przyjmuje
     adres klienta testowego, bo adres powrotu musi być bezwzględny.
@@ -75,13 +75,13 @@ def zaloguj_przez_home(client: Any, home: Any, sub: uuid.UUID | None = None, dal
     if not settings.public_url:
         settings.public_url = str(client.base_url)
     wpis = home.konto(sub)
-    start = client.get("/api/auth/home/zaloguj", params={"next": dalej}, follow_redirects=False)
+    start = client.get("/api/auth/home/login", params={"next": dalej}, follow_redirects=False)
     assert start.status_code == 302, start.text
     zapytanie = parse_qs(urlsplit(start.headers["location"]).query)
     parametry = {klucz: wartosci[0] for klucz, wartosci in zapytanie.items()}
     kod = home.wydaj_kod(wpis.sub, parametry["nonce"])
     return client.get(
-        "/api/auth/home/powrot",
+        "/api/auth/home/return",
         params={"code": kod, "state": parametry["state"], "iss": ADRES},
         follow_redirects=False,
     )

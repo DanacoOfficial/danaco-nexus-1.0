@@ -10,7 +10,7 @@
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Protokół terminala między klientem a serwerem (kontrakt 3.1 planu naprawy, etap 9).
 //
-// Adres: WS /api/terminal/projekty/{nazwa}[?sesja=<uuid>]. Ramka binarna to bajty wejścia
+// Adres: WS /api/terminal/projects/{nazwa}[?sesja=<uuid>]. Ramka binarna to bajty wejścia
 // (klient → serwer) albo wyjścia powłoki (serwer → klient); ramki tekstowe są JSON-em.
 
 /** Limity przesyłane w pierwszej ramce `gotowe`. */
@@ -73,7 +73,7 @@ export const KOMUNIKATY_KONCA: Readonly<Record<PowodKonca, string>> = {
 export function adresTerminala(projekt: string, sesja?: string, lokalizacja: Pick<Location, "protocol" | "host"> = window.location): string {
   const schemat = lokalizacja.protocol === "https:" ? "wss:" : "ws:";
   const zapytanie = sesja ? `?sesja=${encodeURIComponent(sesja)}` : "";
-  return `${schemat}//${lokalizacja.host}/api/terminal/projekty/${encodeURIComponent(projekt)}${zapytanie}`;
+  return `${schemat}//${lokalizacja.host}/api/terminal/projects/${encodeURIComponent(projekt)}${zapytanie}`;
 }
 
 /** Odczytuje ramkę tekstową; zwraca null dla nieznanej lub uszkodzonej. */

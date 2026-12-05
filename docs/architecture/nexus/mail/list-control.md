@@ -51,7 +51,7 @@ Po próbie zatrzymać mailpit i usunąć bazę.
 
 ## 3. Doręczenie na stagingu — do wykonania przez operatora
 
-Warunek: działająca poczta systemowa (`GET /api/portal/stan` → `poczta_dziala: true`) i `DANACO_NEXUS_1_PORTAL_COMPANY_*`
+Warunek: działająca poczta systemowa (`GET /api/portal/state` → `poczta_dziala: true`) i `DANACO_NEXUS_1_PORTAL_COMPANY_*`
 w konfiguracji stagingu. Wysyłka drogą production — kontem systemowym z konfiguracji środowiska — na skrzynkę
 testową właściciela (zewnętrzną: Gmail albo Outlook):
 
@@ -71,7 +71,7 @@ przez klientów poczty według kontroli mailpit); doręczenie — do wykonania w
 | Nr | Kod | Wiadomość | Zdarzenie wyzwalające | Nadawca | Treść | Render | Doręczenie |
 |---|---|---|---|---|---|---|---|
 | 1 | `strony-wycofanie` | Zapowiedź wycofania publikacji stron ponad limit planu | Pętla produkcyjna (`DANACO_NEXUS_1_LOOPS_PRODUCTION=1`, kontrola `DANACO_NEXUS_1_PAGES_LIMITS`): strony ponad limit planu dostają termin wycofania po karencji `DANACO_NEXUS_1_PAGES_GRACE_DAYS` — raz na termin. | Nexus | OK | OK (89,2%) | do wykonania |
-| 2 | `kontakt-zespol` | Zgłoszenie z formularza kontaktowego — powiadomienie zespołu | Zgłoszenie z formularza kontaktowego (`POST /api/portal/kontakt`); odbiorca `DANACO_NEXUS_1_PORTAL_CONTACT_TEAM` (pusty = adres pomocy), Reply-To nadawcy. | Nexus | OK | OK (90,9%) | do wykonania |
+| 2 | `kontakt-zespol` | Zgłoszenie z formularza kontaktowego — powiadomienie zespołu | Zgłoszenie z formularza kontaktowego (`POST /api/portal/contact`); odbiorca `DANACO_NEXUS_1_PORTAL_CONTACT_TEAM` (pusty = adres pomocy), Reply-To nadawcy. | Nexus | OK | OK (90,9%) | do wykonania |
 | 3 | `kontakt-potwierdzenie` | Potwierdzenie przyjęcia wiadomości z formularza kontaktowego | To samo zgłoszenie; odbiorca — adres z formularza. Termin odpowiedzi tylko z `DANACO_NEXUS_1_PORTAL_CONTACT_TIME_REPLIES`. | Nexus | OK | OK (89,0%) | do wykonania |
 
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->

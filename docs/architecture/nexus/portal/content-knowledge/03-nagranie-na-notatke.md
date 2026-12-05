@@ -64,7 +64,7 @@ dostarczasz.
 
 ## Od czego zacząć
 
-[Załóż konto Nexus Home](/api/auth/home/zaloz-konto), dołącz nagranie z ostatniego spotkania i poproś
+[Załóż konto Nexus Home](/api/auth/home/create-account), dołącz nagranie z ostatniego spotkania i poproś
 o notatkę z listą zadań.
 Gotowe pliki znajdziesz w rozmowie i w module Pliki.
 

@@ -53,7 +53,7 @@ KLIENT_POCZTA = "klient@example.com"
 # --- panel redakcyjny portalu: sesja to za mało, potrzebny właściciel instalacji ---
 
 
-@pytest.mark.parametrize("sciezka", ["/api/portal/admin/wiadomosci", "/api/portal/admin/tresci"])
+@pytest.mark.parametrize("sciezka", ["/api/portal/admin/messages", "/api/portal/admin/contents"])
 def test_panel_portalu_zamkniety_dla_konta_klienta(
     client: TestClient,  # noqa: F811
     settings: Settings,  # noqa: F811
@@ -73,7 +73,7 @@ def test_panel_portalu_otwarty_dla_administratora(
     """Ta sama ścieżka działa dla właściciela instalacji — poprawka niczego mu nie odbiera."""
     przygotuj_baze(settings)
     zaloguj(client, "admin")
-    assert client.get("/api/portal/admin/wiadomosci").status_code == 200
+    assert client.get("/api/portal/admin/messages").status_code == 200
 
 
 # --- import z chmury: plik i rozmowa należą do konta, które go zleciło ---
@@ -129,9 +129,9 @@ def test_plik_z_chmury_nalezy_do_konta_klienta(
 ) -> None:
     """Plik wzięty z chmury zapisuje się na koncie klienta, nie na koncie właściciela."""
     konto = _klient_w_chmurze(api, biuro_settings)
-    api.put("/api/cloud/plik", params={"path": "/Notatka.txt"}, content=b"Tekst", headers=HEADERS_BIURO)
+    api.put("/api/cloud/file", params={"path": "/Notatka.txt"}, content=b"Tekst", headers=HEADERS_BIURO)
     odpowiedz = api.post(
-        "/api/cloud/do-rozmowy", json={"paths": ["/Notatka.txt"], "send": False}, headers=HEADERS_BIURO
+        "/api/cloud/to-conversation", json={"paths": ["/Notatka.txt"], "send": False}, headers=HEADERS_BIURO
     )
     assert odpowiedz.status_code == 200, odpowiedz.text
     assert _pliki_konta(biuro_settings, konto) == ["Notatka.txt"]
@@ -146,9 +146,9 @@ def test_chmura_nie_dolaczy_plikow_do_cudzej_rozmowy(
     """Sam identyfikator cudzej rozmowy nie wystarcza, aby dołożyć do niej pliki."""
     cudza = _rozmowa_admina(biuro_settings)
     _klient_w_chmurze(api, biuro_settings)
-    api.put("/api/cloud/plik", params={"path": "/Notatka.txt"}, content=b"Tekst", headers=HEADERS_BIURO)
+    api.put("/api/cloud/file", params={"path": "/Notatka.txt"}, content=b"Tekst", headers=HEADERS_BIURO)
     odpowiedz = api.post(
-        "/api/cloud/do-rozmowy",
+        "/api/cloud/to-conversation",
         json={"paths": ["/Notatka.txt"], "conversation_id": str(cudza), "send": False},
         headers=HEADERS_BIURO,
     )
@@ -280,15 +280,15 @@ def test_konto_klienta_nie_widzi_komputera_wlasciciela(
     MEMORY_BROKER._online.clear()
     przygotuj_baze(settings)
     zaloguj(client, "admin")
-    klucz = client.post("/api/urzadzenia", json={"name": "Laptop", "kind": "desktop"}, headers=HEADERS)
+    klucz = client.post("/api/devices", json={"name": "Laptop", "kind": "desktop"}, headers=HEADERS)
     assert klucz.status_code == 201, klucz.text
-    with client.websocket_connect("/api/pulpit/ws") as gniazdo:
+    with client.websocket_connect("/api/dashboard/ws") as gniazdo:
         gniazdo.send_json({"type": "auth", "token": klucz.json()["token"], "host": "BIURO-PC"})
         assert gniazdo.receive_json()["type"] == "ready"
-        assert [item["host"] for item in client.get("/api/pulpit/komputery").json()] == ["BIURO-PC"]
+        assert [item["host"] for item in client.get("/api/dashboard/computers").json()] == ["BIURO-PC"]
         zaloz_konto(settings, KLIENT_POCZTA)
         zaloguj(client, KLIENT_POCZTA)
-        widziane = client.get("/api/pulpit/komputery")
+        widziane = client.get("/api/dashboard/computers")
         assert widziane.status_code == 200, widziane.text
         assert widziane.json() == [], "konto klienta sięgało do komputera właściciela instalacji"
 
@@ -356,9 +356,9 @@ def test_import_z_chmury_respektuje_przestrzen_planu(
     assert pierwszy.status_code == 201, pierwszy.text
     zapelnij_przestrzen(biuro_settings, uuid.UUID(pierwszy.json()["id"]), przestrzen_mb * 1024 * 1024)
 
-    api.put("/api/cloud/plik", params={"path": "/Notatka.txt"}, content=b"Tekst", headers=HEADERS_BIURO)
+    api.put("/api/cloud/file", params={"path": "/Notatka.txt"}, content=b"Tekst", headers=HEADERS_BIURO)
     odrzucony = api.post(
-        "/api/cloud/do-rozmowy", json={"paths": ["/Notatka.txt"], "send": False}, headers=HEADERS_BIURO
+        "/api/cloud/to-conversation", json={"paths": ["/Notatka.txt"], "send": False}, headers=HEADERS_BIURO
     )
     assert odrzucony.status_code == 413, odrzucony.text
     detail = odrzucony.json()["detail"]
@@ -403,7 +403,7 @@ def _projekt_wlasciciela(
     """Właściciel instalacji zakłada projekt modułu Kod."""
     przygotuj_baze(ustawienia)
     zaloguj(klient, "admin")
-    utworzony = klient.post("/api/kod/projekty", json={"name": nazwa}, headers=HEADERS)
+    utworzony = klient.post("/api/kod/projects", json={"name": nazwa}, headers=HEADERS)
     assert utworzony.status_code == 201, utworzony.text
 
 
@@ -415,15 +415,15 @@ def test_konto_klienta_nie_siega_do_projektu_wlasciciela(
     _projekt_wlasciciela(client, settings)
     zaloz_konto(settings, KLIENT_POCZTA)
     zaloguj(client, KLIENT_POCZTA)
-    assert client.get("/api/kod/projekty").json() == [], "konto klienta widziało cudzy projekt"
-    assert client.get("/api/kod/projekty/projekt-wlasciciela/drzewo").status_code == 404
+    assert client.get("/api/kod/projects").json() == [], "konto klienta widziało cudzy projekt"
+    assert client.get("/api/kod/projects/project-owner/tree").status_code == 404
     polecenie = client.post(
-        "/api/kod/projekty/projekt-wlasciciela/polecenie",
+        "/api/kod/projects/project-owner/command",
         json={"polecenie": "cat README.md"},
         headers=HEADERS,
     )
     assert polecenie.status_code == 404, polecenie.text
-    assert client.delete("/api/kod/projekty/projekt-wlasciciela", headers=HEADERS).status_code == 404
+    assert client.delete("/api/kod/projects/project-owner", headers=HEADERS).status_code == 404
 
 
 def test_zadanie_w_tle_nie_wchodzi_do_cudzego_projektu(
@@ -435,7 +435,7 @@ def test_zadanie_w_tle_nie_wchodzi_do_cudzego_projektu(
     zaloz_konto(settings, KLIENT_POCZTA)
     zaloguj(client, KLIENT_POCZTA)
     zlecone = client.post(
-        "/api/agenci/zadania",
+        "/api/agents/tasks",
         json={"text": "Zbuduj projekt", "mode": "code", "workspace": "projekt-wlasciciela"},
         headers=HEADERS,
     )
@@ -453,7 +453,7 @@ def test_terminal_projektu_nie_czyta_plikow_serwera(
     """Wykaz programów pilnował, co wolno uruchomić; argumenty wskazywały dowolny plik serwera."""
     _projekt_wlasciciela(client, settings, "projekt-terminal")
     odmowa = client.post(
-        "/api/kod/projekty/projekt-terminal/polecenie", json={"polecenie": polecenie}, headers=HEADERS
+        "/api/kod/projects/projekt-terminal/command", json={"polecenie": polecenie}, headers=HEADERS
     )
     assert odmowa.status_code == 422, f"{polecenie} → {odmowa.status_code}"
     assert "poza projekt" in odmowa.json()["detail"]
@@ -469,22 +469,22 @@ def test_konto_klienta_nie_kasuje_strony_wlasciciela(
     """Konto klienta widziało wszystkie strony instalacji i mógł skasować witrynę właściciela."""
     przygotuj_baze(settings)
     zaloguj(client, "admin")
-    strona = client.post("/api/strony", json={"title": "Strona właściciela"}, headers=HEADERS)
+    strona = client.post("/api/pages", json={"title": "Strona właściciela"}, headers=HEADERS)
     assert strona.status_code == 201, strona.text
     adres = strona.json()["address"]
 
     zaloz_konto(settings, KLIENT_POCZTA)
     zaloguj(client, KLIENT_POCZTA)
-    assert client.get("/api/strony").json() == [], "konto klienta widziało cudzą stronę"
-    assert client.get(f"/api/strony/{adres}").status_code == 404
-    zmiana = client.patch(f"/api/strony/{adres}", json={"title": "Przejęta"}, headers=HEADERS)
+    assert client.get("/api/pages").json() == [], "konto klienta widziało cudzą stronę"
+    assert client.get(f"/api/pages/{adres}").status_code == 404
+    zmiana = client.patch(f"/api/pages/{adres}", json={"title": "Przejęta"}, headers=HEADERS)
     assert zmiana.status_code == 404
-    assert client.post(f"/api/strony/{adres}/publikuj", headers=HEADERS).status_code == 404
-    skasowana = client.delete(f"/api/strony/{adres}", headers=HEADERS)
+    assert client.post(f"/api/pages/{adres}/publish", headers=HEADERS).status_code == 404
+    skasowana = client.delete(f"/api/pages/{adres}", headers=HEADERS)
     assert skasowana.status_code == 404, skasowana.text
 
     zaloguj(client, "admin")
-    assert [item["address"] for item in client.get("/api/strony").json()] == [adres], "strona zniknęła"
+    assert [item["address"] for item in client.get("/api/pages").json()] == [adres], "strona zniknęła"
 
 
 # --- wykazy zadań: tytuły rozmów i postęp to treść konta ---
@@ -504,16 +504,16 @@ def test_wykazy_zadan_nie_pokazuja_cudzych_rozmow(
         headers=HEADERS,
     )
     assert wyslane.status_code == 202, wyslane.text
-    zadania = client.get("/api/agenci/zadania").json()
+    zadania = client.get("/api/agents/tasks").json()
     assert [item["title"] for item in zadania["active"]] == ["Tajne rozliczenie kwartału"]
     assert zadania["config"]["queued"] == 1
 
     zaloz_konto(settings, KLIENT_POCZTA)
     zaloguj(client, KLIENT_POCZTA)
-    klienta = client.get("/api/agenci/zadania").json()
+    klienta = client.get("/api/agents/tasks").json()
     assert klienta["active"] == [] and klienta["finished"] == []
     assert klienta["config"]["queued"] == 0
-    assert client.get("/api/w-toku").json() == [], "konto klienta widziało cudze zadania w toku"
+    assert client.get("/api/w-progress").json() == [], "konto klienta widziało cudze zadania w toku"
 
 
 # --- chmura osobista: podgląd pliku z tą samą normalizacją typu, co pliki rozmowy ---
@@ -537,13 +537,13 @@ def test_podglad_z_chmury_nie_wyswietla_svg_z_wielkich_liter(
     omijało wykaz dokumentów zakazanych i szło do wyświetlenia w domenie aplikacji."""
     api.app.state.cloud_transport = ChmuraZeSvg().transport()
     wgrany = api.put(
-        "/api/cloud/plik",
+        "/api/cloud/file",
         params={"path": "/rysunek.svg"},
         content=b"<svg xmlns='http://www.w3.org/2000/svg'/>",
         headers=HEADERS_BIURO,
     )
     assert wgrany.status_code == 200, wgrany.text
-    podglad = api.get("/api/cloud/pobierz", params={"path": "/rysunek.svg", "inline": 1})
+    podglad = api.get("/api/cloud/download", params={"path": "/rysunek.svg", "inline": 1})
     assert podglad.status_code == 200, podglad.text
     assert podglad.headers["content-type"] == "application/octet-stream"
     assert podglad.headers["content-disposition"].startswith("attachment"), "SVG szedł do wyświetlenia"

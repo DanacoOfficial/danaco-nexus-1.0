@@ -11,7 +11,7 @@
 """Oświadczenia o koncie w ``id_token`` i ``userinfo``: wyłącznie tożsamość konta.
 
 Token uwierzytelnia konto i nie niesie planu, usług ani dostępu do aplikacji. Plan, limity i dostęp
-aplikacja odczytuje z ``/api/dostep`` po identyfikatorze konta (``sub``), decyzja Danaco Official
+aplikacja odczytuje z ``/api/access`` po identyfikatorze konta (``sub``), decyzja Danaco Official
 z 15.11.2026.
 """
 

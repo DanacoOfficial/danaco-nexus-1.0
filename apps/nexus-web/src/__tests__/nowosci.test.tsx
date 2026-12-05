@@ -98,7 +98,7 @@ describe("sekcja „Co nowego” w Ustawieniach", () => {
     });
     render(<CoNowego />);
     expect(await screen.findByText("Ustawienia przewijają się do końca")).toBeTruthy();
-    expect(zapytanie).toHaveBeenCalledWith("GET", "/api/nowosci");
+    expect(zapytanie).toHaveBeenCalledWith("GET", "/api/news");
     await waitFor(() => expect(window.localStorage.getItem("nexus:nowosci-wydanie")).toBe("2026-09-29"));
   });
 

@@ -93,7 +93,7 @@ def client(settings: Settings, nexus: AtrapaNexusa) -> Iterator[TestClient]:
     with TestClient(create_app(settings, dzienniki=False), base_url=ADRES_STRONY) as klient:
         klient.app.state.nexus_transport = httpx.MockTransport(nexus)
         klient.post(
-            "/api/konto/rejestracja",
+            "/api/account/registration",
             json={"email": "admin@firma.example", "password": HASLO, "zgoda": True},
             headers=HEADERS,
         )
@@ -112,16 +112,16 @@ def konfiguracja(**zmiany: Any) -> dict[str, Any]:
 
 
 def zapisz(client: TestClient, **zmiany: Any) -> httpx.Response:
-    return client.put("/api/konto/organizacja/sso-saml", json=konfiguracja(**zmiany), headers=HEADERS)
+    return client.put("/api/account/organization/sso-saml", json=konfiguracja(**zmiany), headers=HEADERS)
 
 
 def test_konfiguracja_wymaga_sesji(settings: Settings) -> None:
     with TestClient(create_app(settings, dzienniki=False)) as bez_sesji:
-        assert bez_sesji.get("/api/konto/organizacja/sso-saml").status_code == 401
+        assert bez_sesji.get("/api/account/organization/sso-saml").status_code == 401
 
 
 def test_pusta_konfiguracja_pokazuje_dane_uslugodawcy(client: TestClient) -> None:
-    dane = client.get("/api/konto/organizacja/sso-saml").json()
+    dane = client.get("/api/account/organization/sso-saml").json()
     assert dane["konfiguracja"] is None
     assert dane["uslugodawca"]["entity_id"] == f"{ADRES_STRONY}/saml/{ORGANIZACJA}"
     assert dane["uslugodawca"]["adres_acs"].endswith("/acs")
@@ -130,19 +130,19 @@ def test_pusta_konfiguracja_pokazuje_dane_uslugodawcy(client: TestClient) -> Non
 def test_administrator_zapisuje_odczytuje_i_usuwa_konfiguracje(client: TestClient) -> None:
     odpowiedz = zapisz(client)
     assert odpowiedz.status_code == 200, odpowiedz.text
-    zapisana = client.get("/api/konto/organizacja/sso-saml").json()["konfiguracja"]
+    zapisana = client.get("/api/account/organization/sso-saml").json()["konfiguracja"]
     assert zapisana["domeny"] == ["firma.example"] and zapisana["wlaczone"] is True
     assert zapisana["idp_sso_url"] == ADRES_SSO and len(zapisana["certyfikaty"]) == 1
 
-    assert client.delete("/api/konto/organizacja/sso-saml", headers=HEADERS).status_code == 200
-    assert client.get("/api/konto/organizacja/sso-saml").json()["konfiguracja"] is None
-    assert client.delete("/api/konto/organizacja/sso-saml", headers=HEADERS).status_code == 404
+    assert client.delete("/api/account/organization/sso-saml", headers=HEADERS).status_code == 200
+    assert client.get("/api/account/organization/sso-saml").json()["konfiguracja"] is None
+    assert client.delete("/api/account/organization/sso-saml", headers=HEADERS).status_code == 404
 
 
 def test_ponowny_zapis_zastepuje_konfiguracje(client: TestClient) -> None:
     zapisz(client)
     zapisz(client, domeny=["inna.example"], wlaczone=False)
-    zapisana = client.get("/api/konto/organizacja/sso-saml").json()["konfiguracja"]
+    zapisana = client.get("/api/account/organization/sso-saml").json()["konfiguracja"]
     assert zapisana["domeny"] == ["inna.example"] and zapisana["wlaczone"] is False
 
 
@@ -151,7 +151,7 @@ def test_czlonek_bez_roli_administratora_i_konto_bez_organizacji_nie_zapisuja(
 ) -> None:
     nexus.organizacja = {"id": ORGANIZACJA, "nazwa": "Firma", "moja_rola": "czlonek"}
     assert zapisz(client).status_code == 403
-    assert client.get("/api/konto/organizacja/sso-saml").status_code == 403
+    assert client.get("/api/account/organization/sso-saml").status_code == 403
     nexus.organizacja = None
     assert zapisz(client).status_code == 404
 
@@ -186,12 +186,12 @@ def test_domena_nalezy_do_jednej_organizacji(
     assert zapisz(client).status_code == 200
     inna = TestClient(client.app, base_url=ADRES_STRONY)
     inna.post(
-        "/api/konto/rejestracja",
+        "/api/account/registration",
         json={"email": "druga@inna.example", "password": HASLO, "zgoda": True},
         headers=HEADERS,
     )
     nexus.organizacja = {"id": str(uuid.uuid4()), "nazwa": "Inna", "moja_rola": "administrator"}
-    odpowiedz = inna.put("/api/konto/organizacja/sso-saml", json=konfiguracja(), headers=HEADERS)
+    odpowiedz = inna.put("/api/account/organization/sso-saml", json=konfiguracja(), headers=HEADERS)
     assert odpowiedz.status_code == 422 and "firma.example" in odpowiedz.json()["detail"]
 
 

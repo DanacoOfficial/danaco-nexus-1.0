@@ -54,7 +54,7 @@ Każda usługa z własnym API ma dokument OpenAPI 3.1 w repozytorium; zgodność
 
 | Usługa | Dokument | Pilnowanie zgodności | Uwierzytelnianie |
 |---|---|---|---|
-| Nexus Home (konta) | umowa kont w repozytorium platformy (`umowy/konta/openapi.yaml`) | testy zgodności umowy | OIDC; `/api/dostep` tokenem konta albo kluczem aplikacji |
+| Nexus Home (konta) | umowa kont w repozytorium platformy (`umowy/konta/openapi.yaml`) | testy zgodności umowy | OIDC; `/api/access` tokenem konta albo kluczem aplikacji |
 | control-plane (13002) | `serwer/apps/control-plane/openapi.json` | `pnpm openapi:check` | token usługi (`SERVICE_TOKENS`) z nagłówkiem `x-nexus-actor` albo token Nexus Home dla `nexus-mail` (`/v1/me`); `/mail-tokens` bez uwierzytelnienia (dokument wykrywania i klucze JWKS) |
 | assistant (13003) | `asystent/apps/assistant/openapi.json` | test `openapi.test.ts` (trasy kontrolerów równe ścieżkom dokumentu) | token Nexus Home dla `nexus-mail` (klienci webmail i mobile) z zakresami `nexus.mail` i `nexus.assistant`; odpowiedzi pochodzą wyłącznie z asystenta Nexusa ([ADR-0073](../../adr/nexus-mail/0073-assistant-only-via-assistant-nexus.md)) |
 | admin-api (13004) | `administracja/apps/admin-api/openapi.json` | test `openapi.test.ts` | token Nexus Home klienta `nexus-mail-admin` |
@@ -77,7 +77,7 @@ Każda usługa z własnym API ma dokument OpenAPI 3.1 w repozytorium; zgodność
 | Klucze OpenPGP | `/v1/me/openpgp-keys`; katalog `/.well-known/openpgpkey/{domena}/hu/{skrót}` na hoście `openpgpkey.<domena>` | [ADR-0078](../../adr/nexus-mail/0078-catalog-keys-openpgp.md) |
 | Aktualizacje aplikacji desktop | `/desktop-releases/{platforma}/{wersja}` | [ADR-0079](../../adr/nexus-mail/0079-route-updates-desktop.md) |
 | Dziennik bezpieczeństwa | `GET /v1/security-events` (token usługi); w portalu `GET /v1/platform/security-events` | [ADR-0093](../../adr/nexus-mail/0093-log-security-server-mail.md) |
-| Portal (admin-api) | wyszukiwanie konta Home po adresie e-mail `GET /v1/organizations/{org}/accounts/lookup?email=` (prawo `mailboxes.write`; `id` konta idzie do `…/users/{id}/mailboxes`; Home: `/api/dostep/wyszukaj`); trasy `/v1/platform/*` (monitoring, audyt, kolejka, administratorzy platformy) | [ADR-0025](../../adr/nexus-mail/0025-panel-admin-rbac.md) |
+| Portal (admin-api) | wyszukiwanie konta Home po adresie e-mail `GET /v1/organizations/{org}/accounts/lookup?email=` (prawo `mailboxes.write`; `id` konta idzie do `…/users/{id}/mailboxes`; Home: `/api/access/search`); trasy `/v1/platform/*` (monitoring, audyt, kolejka, administratorzy platformy) | [ADR-0025](../../adr/nexus-mail/0025-panel-admin-rbac.md) |
 
 Pełny wykaz tras: [README serwera](server-overview.md) i dokumenty OpenAPI.
 
@@ -93,7 +93,7 @@ Trasy służą Nexus Home i są osiągalne tylko po pętli zwrotnej hosta; serwe
 | `POST /v1/service/accounts/{sub}/mailbox` | token z `HOME_SERVICE_TOKENS` | `{ nazwa, nazwa_wyswietlana? }` | 201 albo 200 `{ id, adres, sub }`; 409 `konto_ma_skrzynke`; 409 `adres_zajety`; 422 `nazwa_niezgodna`; 503 `serwer_poczty_niedostepny`; 401; 429 |
 | `GET /v1/service/addresses/{nazwa}` | token z `HOME_SERVICE_TOKENS` | — | 200 `{ dostepny, powod }`; powód to kod reguły: `too-short`, `too-long`, `invalid-characters`, `invalid-dots`, `numeric-only`, `reserved`, `confusable`, `taken` |
 | `DELETE /v1/service/accounts/{sub}` | token z `HOME_SERVICE_TOKENS` | — | 204 (powtórzenie też 204); 409 `legal-hold` (skrzynka pod blokadą zostaje, reszta konta jest usunięta); usuwa skrzynkę i dane konta, gdy Home nie zapisał konta; ten sam kod co zdarzenie `konto_usuniete` |
-| `POST /wewnetrzne/zdarzenia-konta` | nagłówek `X-Nexus-Sekret` z `HOME_EVENT_SECRETS` | `{ id, zdarzenie, sub, czas, plan_docelowy?, limity? }`; `zdarzenie` to `konto_usuniete` albo `dane_ponad_plan_do_usuniecia` | 200 `{ id, wykonano }`; 401; 409 `legal-hold` (skrzynka pod blokadą zostaje, reszta konta jest usunięta, Home ponawia; ADR-0110); 422 |
+| `POST /internal/account-events` | nagłówek `X-Nexus-Sekret` z `HOME_EVENT_SECRETS` | `{ id, zdarzenie, sub, czas, plan_docelowy?, limity? }`; `zdarzenie` to `konto_usuniete` albo `dane_ponad_plan_do_usuniecia` | 200 `{ id, wykonano }`; 401; 409 `legal-hold` (skrzynka pod blokadą zostaje, reszta konta jest usunięta, Home ponawia; ADR-0110); 422 |
 
 Osoba nie zakłada skrzynki osobistej w Nexus Mail: trasy `POST /v1/me/mailboxes`, `GET /v1/me/mailboxes/availability` i `GET /v1/me/captcha` nie istnieją
 ([ADR-0104](../../adr/nexus-mail/0104-withdrawal-captchy-and-samoobslugi-mailboxes.md)).

@@ -38,7 +38,7 @@ def zaloguj(klient: TestClient) -> None:
 def z_projektem(klient: TestClient, ustawienia: Settings) -> None:  # noqa: F811
     przygotuj_baze(ustawienia)
     zaloguj_administratora(klient)
-    utworzony = klient.post("/api/kod/projekty", json={"name": PROJEKT}, headers=HEADERS)
+    utworzony = klient.post("/api/kod/projects", json={"name": PROJEKT}, headers=HEADERS)
     assert utworzony.status_code == 201, utworzony.text
 
 
@@ -48,7 +48,7 @@ def test_polecenie_wykonuje_sie_w_katalogu_projektu(
 ) -> None:
     z_projektem(client, settings)
     wynik = client.post(
-        f"/api/kod/projekty/{PROJEKT}/polecenie", json={"polecenie": "echo gotowe"}, headers=HEADERS
+        f"/api/kod/projects/{PROJEKT}/command", json={"polecenie": "echo gotowe"}, headers=HEADERS
     )
     assert wynik.status_code == 200, wynik.text
     dane = wynik.json()
@@ -63,7 +63,7 @@ def test_kod_wyjscia_niezerowy_nie_jest_bledem_zadania(
     """Nieudane polecenie ma wrócić z wyjściem, a nie jako awaria — to normalny wynik."""
     z_projektem(client, settings)
     wynik = client.post(
-        f"/api/kod/projekty/{PROJEKT}/polecenie",
+        f"/api/kod/projects/{PROJEKT}/command",
         json={"polecenie": "cat nie-ma-takiego-pliku"},
         headers=HEADERS,
     )
@@ -90,7 +90,7 @@ def test_to_nie_jest_powloka(
 ) -> None:
     z_projektem(client, settings)
     odmowa = client.post(
-        f"/api/kod/projekty/{PROJEKT}/polecenie", json={"polecenie": polecenie}, headers=HEADERS
+        f"/api/kod/projects/{PROJEKT}/command", json={"polecenie": polecenie}, headers=HEADERS
     )
     assert odmowa.status_code == 422, f"{polecenie} → {odmowa.status_code}"
 
@@ -102,14 +102,14 @@ def test_polecenie_wymaga_istniejacego_projektu(
     przygotuj_baze(settings)
     zaloguj_administratora(client)
     assert client.post(
-        "/api/kod/projekty/nie-ma/polecenie", json={"polecenie": "echo x"}, headers=HEADERS
+        "/api/kod/projects/nie-ma/command", json={"polecenie": "echo x"}, headers=HEADERS
     ).status_code == 404
 
 
 def test_polecenie_wymaga_logowania(client: TestClient, settings: Settings) -> None:  # noqa: F811
     przygotuj_baze(settings)
     assert client.post(
-        f"/api/kod/projekty/{PROJEKT}/polecenie", json={"polecenie": "echo x"}, headers=HEADERS
+        f"/api/kod/projects/{PROJEKT}/command", json={"polecenie": "echo x"}, headers=HEADERS
     ).status_code == 401
 
 
@@ -125,7 +125,7 @@ def test_program_podaje_sie_nazwa_nie_sciezka(
     z_projektem(client, settings)
     for zapis in ("./git", "/usr/bin/git", "../git"):
         wynik = client.post(
-            f"/api/kod/projekty/{PROJEKT}/polecenie", json={"polecenie": zapis}, headers=HEADERS
+            f"/api/kod/projects/{PROJEKT}/command", json={"polecenie": zapis}, headers=HEADERS
         )
         assert wynik.status_code == 422, f"{zapis}: {wynik.text}"
         assert "nazwą" in wynik.json()["detail"]
@@ -143,7 +143,7 @@ def test_polecenia_maja_ograniczenie_tempa(
     assert OKNO_POLECEN_S > 0
     odpowiedzi = [
         client.post(
-            f"/api/kod/projekty/{PROJEKT}/polecenie", json={"polecenie": "echo x"}, headers=HEADERS
+            f"/api/kod/projects/{PROJEKT}/command", json={"polecenie": "echo x"}, headers=HEADERS
         ).status_code
         for _ in range(POLECEN_NA_OKNO + 1)
     ]
@@ -170,7 +170,7 @@ def test_terminal_nie_siega_uslug_na_petli_zwrotnej_serwera(
     with socket.create_server(("127.0.0.1", 0)) as serwer:
         port = serwer.getsockname()[1]
         wynik = client.post(
-            f"/api/kod/projekty/{PROJEKT}/polecenie",
+            f"/api/kod/projects/{PROJEKT}/command",
             json={"polecenie": f"git ls-remote http://127.0.0.1:{port}/"},
             headers=HEADERS,
         )
@@ -190,7 +190,7 @@ def test_nawiasy_w_cudzyslowie_to_zwykly_argument(
     if shutil.which("python3") is None:
         pytest.skip("brak python3")
     wynik = client.post(
-        f"/api/kod/projekty/{PROJEKT}/polecenie",
+        f"/api/kod/projects/{PROJEKT}/command",
         json={"polecenie": 'python3 -c "print(2+2)"'},
         headers=HEADERS,
     )
@@ -198,7 +198,7 @@ def test_nawiasy_w_cudzyslowie_to_zwykly_argument(
     assert wynik.json()["wyjscie"].strip() == "4"
     if shutil.which("node") is not None:
         wynik = client.post(
-            f"/api/kod/projekty/{PROJEKT}/polecenie",
+            f"/api/kod/projects/{PROJEKT}/command",
             json={"polecenie": "node -e \"console.log(1)\""},
             headers=HEADERS,
         )

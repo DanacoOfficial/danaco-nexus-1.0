@@ -8,7 +8,7 @@
 # Author:           Danaco Official
 # Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
-"""Trasy ``/api/poczta/skrzynki``: odesłanie do skrzynki konta, izolacja kont, moduł wyłączony bez
+"""Trasy ``/api/mail/mailboxes``: odesłanie do skrzynki konta, izolacja kont, moduł wyłączony bez
 Stalwarta."""
 
 # Wspólne fikstury z skrzynki_pomoc są importowane i używane jako parametry testów.
@@ -91,39 +91,39 @@ def wylaczone(settings: Settings) -> Iterator[Srodowisko]:
 
 def test_trasy_wymagaja_logowania(srodowisko: Srodowisko) -> None:
     srodowisko.client.cookies.clear()
-    assert srodowisko.client.get("/api/poczta/skrzynki").status_code == 401
+    assert srodowisko.client.get("/api/mail/mailboxes").status_code == 401
 
 
 def test_stan_odsyla_do_skrzynki_konta_home_a_zakladac_nie_wolno(srodowisko: Srodowisko) -> None:
     """Skrzynkę zakłada rejestracja w Nexus Home; Nexus tylko odsyła i obsługuje starsze
     skrzynki."""
     anna = srodowisko.jako(srodowisko.anna)
-    stan = anna.get("/api/poczta/skrzynki").json()
+    stan = anna.get("/api/mail/mailboxes").json()
     assert stan["domena"] == "nexus.mail.pl" and stan["skrzynki"] == []
     assert stan["skrzynka_konta"]["adres"].endswith("@example.com")
     assert not {"mozna_zalozyc", "propozycja", "limit", "plan"} & set(stan)
 
     # Trasy zakładania skrzynki i sprawdzania nazw nie istnieją.
-    assert anna.post("/api/poczta/skrzynki", json={"nazwa": "anna.kowalska"}).status_code == 405
-    assert anna.get("/api/poczta/skrzynki/sprawdz", params={"nazwa": "anna"}).status_code in (404, 405)
+    assert anna.post("/api/mail/mailboxes", json={"nazwa": "anna.kowalska"}).status_code == 405
+    assert anna.get("/api/mail/mailboxes/check", params={"nazwa": "anna"}).status_code in (404, 405)
 
     _zaloz(srodowisko, srodowisko.anna, "anna.kowalska")
-    stan = anna.get("/api/poczta/skrzynki").json()
+    stan = anna.get("/api/mail/mailboxes").json()
     assert [skrzynka["adres"] for skrzynka in stan["skrzynki"]] == ["anna.kowalska@nexus.mail.pl"]
     bartek = srodowisko.jako(srodowisko.bartek)
-    assert bartek.get("/api/poczta/skrzynki").json()["skrzynki"] == []
-    assert bartek.get("/api/poczta/stan").json()["accounts"] == []
+    assert bartek.get("/api/mail/mailboxes").json()["skrzynki"] == []
+    assert bartek.get("/api/mail/state").json()["accounts"] == []
 
 
 def test_bez_ustawien_stalwarta_trasy_mowia_ze_skrzynek_nie_ma(wylaczone: Srodowisko) -> None:
     anna = wylaczone.jako(wylaczone.anna)
 
-    stan = anna.get("/api/poczta/skrzynki").json()
+    stan = anna.get("/api/mail/mailboxes").json()
 
     assert not stan["wlaczone"] and not stan["dostepne"] and stan["skrzynki"] == []
     assert wylaczone.atrapa.zadania == []
     # Istniejące trasy modułu Poczta działają jak przed modułem skrzynek.
-    assert anna.get("/api/poczta/stan").json() == {"configured": False, "address": "", "accounts": []}
+    assert anna.get("/api/mail/state").json() == {"configured": False, "address": "", "accounts": []}
 
 
 def _zaloz(srodowisko: Srodowisko, owner: uuid.UUID, nazwa: str) -> dict[str, object]:
@@ -147,21 +147,21 @@ def test_haslo_aplikacji_pokazane_raz_i_tylko_wlascicielowi(srodowisko: Srodowis
     skrzynka = _zaloz(srodowisko, srodowisko.anna, "anna")
     anna = srodowisko.jako(srodowisko.anna)
 
-    nowe = anna.post(f"/api/poczta/skrzynki/{skrzynka['id']}/hasla", json={"etykieta": "Thunderbird"})
+    nowe = anna.post(f"/api/mail/mailboxes/{skrzynka['id']}/passwords", json={"etykieta": "Thunderbird"})
     assert nowe.status_code == 201, nowe.text
     dane = nowe.json()
     assert dane["login"] == "anna@nexus.mail.pl" and dane["tajne"]
     assert srodowisko.atrapa.sprawdz_logowanie("anna@nexus.mail.pl", dane["tajne"])
-    assert dane["tajne"] not in anna.get("/api/poczta/skrzynki").text
+    assert dane["tajne"] not in anna.get("/api/mail/mailboxes").text
 
     bartek = srodowisko.jako(srodowisko.bartek)
-    obce = bartek.post(f"/api/poczta/skrzynki/{skrzynka['id']}/hasla", json={"etykieta": "x"})
-    odwolanie = bartek.delete(f"/api/poczta/skrzynki/{skrzynka['id']}/hasla/{dane['haslo']['id']}")
+    obce = bartek.post(f"/api/mail/mailboxes/{skrzynka['id']}/passwords", json={"etykieta": "x"})
+    odwolanie = bartek.delete(f"/api/mail/mailboxes/{skrzynka['id']}/passwords/{dane['haslo']['id']}")
     assert obce.status_code == odwolanie.status_code == 404
     assert srodowisko.atrapa.sprawdz_logowanie("anna@nexus.mail.pl", dane["tajne"])
 
     anna = srodowisko.jako(srodowisko.anna)
-    assert anna.delete(f"/api/poczta/skrzynki/{skrzynka['id']}/hasla/{dane['haslo']['id']}").json() == {
+    assert anna.delete(f"/api/mail/mailboxes/{skrzynka['id']}/passwords/{dane['haslo']['id']}").json() == {
         "ok": True
     }
     assert not srodowisko.atrapa.sprawdz_logowanie("anna@nexus.mail.pl", dane["tajne"])
@@ -171,22 +171,22 @@ def test_usuniecie_skrzynki_tylko_przez_wlasciciela(srodowisko: Srodowisko) -> N
     skrzynka = _zaloz(srodowisko, srodowisko.anna, "anna")
 
     bartek = srodowisko.jako(srodowisko.bartek)
-    obce = bartek.post(f"/api/poczta/skrzynki/{skrzynka['id']}/usun", json={"adres": "anna@nexus.mail.pl"})
+    obce = bartek.post(f"/api/mail/mailboxes/{skrzynka['id']}/delete", json={"adres": "anna@nexus.mail.pl"})
     assert obce.status_code == 404
     assert srodowisko.atrapa.konto_adresu("anna@nexus.mail.pl") is not None
 
     anna = srodowisko.jako(srodowisko.anna)
-    wynik = anna.post(f"/api/poczta/skrzynki/{skrzynka['id']}/usun", json={"adres": "anna@nexus.mail.pl"})
+    wynik = anna.post(f"/api/mail/mailboxes/{skrzynka['id']}/delete", json={"adres": "anna@nexus.mail.pl"})
     assert wynik.json() == {"ok": True, "zakonczone": True}
     assert srodowisko.atrapa.konto_adresu("anna@nexus.mail.pl") is None
-    assert anna.get("/api/poczta/skrzynki").json()["skrzynki"] == []
+    assert anna.get("/api/mail/mailboxes").json()["skrzynki"] == []
 
 
 def test_zlecenie_eksportu_tylko_przez_wlasciciela(srodowisko: Srodowisko) -> None:
     skrzynka = _zaloz(srodowisko, srodowisko.anna, "anna")
 
-    obce = srodowisko.jako(srodowisko.bartek).post(f"/api/poczta/skrzynki/{skrzynka['id']}/eksport")
-    wlasne = srodowisko.jako(srodowisko.anna).post(f"/api/poczta/skrzynki/{skrzynka['id']}/eksport")
+    obce = srodowisko.jako(srodowisko.bartek).post(f"/api/mail/mailboxes/{skrzynka['id']}/export")
+    wlasne = srodowisko.jako(srodowisko.anna).post(f"/api/mail/mailboxes/{skrzynka['id']}/export")
 
     assert obce.status_code == 404
     assert wlasne.status_code == 202 and wlasne.json()["skrzynka"]["eksport_zlecony_at"]
@@ -201,18 +201,18 @@ def test_skrzynki_nexusa_nie_da_sie_odlaczyc_ani_nadpisac(
     _zaloz(srodowisko, srodowisko.anna, "anna")
     anna = srodowisko.jako(srodowisko.anna)
 
-    (konto,) = anna.get("/api/poczta/stan").json()["accounts"]
+    (konto,) = anna.get("/api/mail/state").json()["accounts"]
     assert konto["address"] == "anna@nexus.mail.pl" and konto["zrodlo"] == "nexus"
 
-    odlaczenie = anna.delete("/api/poczta/konta/anna@nexus.mail.pl")
+    odlaczenie = anna.delete("/api/mail/accounts/anna@nexus.mail.pl")
     nadpisanie = anna.post(
-        "/api/poczta/konta",
+        "/api/mail/accounts",
         json={"login": "anna@nexus.mail.pl", "haslo": "cudze", "imap_host": "imap.example.com"},
     )
 
     assert odlaczenie.status_code == nadpisanie.status_code == 409
     assert "Usuń skrzynkę" in odlaczenie.json()["detail"]
-    assert [k["zrodlo"] for k in anna.get("/api/poczta/stan").json()["accounts"]] == ["nexus"]
+    assert [k["zrodlo"] for k in anna.get("/api/mail/state").json()["accounts"]] == ["nexus"]
 
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl

@@ -11,7 +11,7 @@
 """Klucze serwerów aplikacji (``Authorization: Bearer nxa_…``): rozpoznanie aplikacji po kluczu.
 
 Wspólne dla programu kont (``/oauth/token`` bez limitu prób dla serwera aplikacji) i Nexus Home
-(``/api/dostep``, usługi aplikacji). Skróty kluczy są w ``Settings.klucze_aplikacji``.
+(``/api/access``, usługi aplikacji). Skróty kluczy są w ``Settings.klucze_aplikacji``.
 """
 
 from __future__ import annotations

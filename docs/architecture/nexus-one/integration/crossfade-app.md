@@ -66,7 +66,7 @@
 |---|---|---|---|
 | Otwórz w Nexusie (rozmowa) | panel asystenta, pasek akcji rozmowy | `openUrl` na `<issuer>/c/<id>`; widoczna tylko dla zapisanych rozmów | kod gotowy |
 | Wyślij stronę do Nexusa („Zapamiętaj w Nexusie”) | panel asystenta, „Przekaż do Nexusa” | wiadomość „Zapisz tę stronę w mojej bazie wiedzy…” z `kontekst_strony`; dla PDF plik przez pliki Nexusa | kod gotowy; zużywa kredyty jak każda rozmowa |
-| Zapisz w plikach | panel asystenta, „Przekaż do Nexusa” | strona jako Markdown w `/Nexus One/Strony/<tytuł>.md`, PDF jako `/Nexus One/<nazwa>.pdf` (`PUT /api/cloud/plik`) | kod gotowy |
+| Zapisz w plikach | panel asystenta, „Przekaż do Nexusa” | strona jako Markdown w `/Nexus One/Strony/<tytuł>.md`, PDF jako `/Nexus One/<nazwa>.pdf` (`PUT /api/cloud/file`) | kod gotowy |
 | Dodaj do kalendarza | panel asystenta, „Przekaż do Nexusa” | otwiera `<issuer>/m/kalendarz?nowe=1&tytul=<tytuł strony>&opis=<adres>` | przeglądarka gotowa; formularz z danymi czeka na zadanie „Formularz kalendarza” (bez niego otwiera się sam kalendarz) |
 | Zapisz w Cloud (pobrania) | panel Cloud | `readDownload` i wysyłanie ([Zapis pobranych plików do Nexus Cloud](../../../adr/nexus-one/0032-save-downloads-to-cloud.md)) | kod gotowy |
 | Otwórz Nexus Cloud, kalendarz | panel Cloud, nowa karta | `openUrl` na `/m/cloud` i `/m/kalendarz` | kod gotowy |
@@ -92,13 +92,13 @@ Repozytorium Nexusa nie jest edytowane w tym repozytorium.
 |---|---|---|
 | Formularz kalendarza | moduł Kalendarz czyta `?nowe=1&tytul=&opis=` i otwiera formularz nowego wydarzenia z wypełnionym tytułem i opisem (adres strony); parametry przycinać (tytuł do 200 znaków) i nie ufać treści | „Dodaj do kalendarza” prowadzi do gotowego wydarzenia |
 | Akcja w aplikacji Nexus | przy odnośnikach z rozmów, w pliku z adresem i w wynikach badań dodać akcję „Otwórz w Nexus One” z odnośnikiem `nexus://nexus-newtab/?open=<adres>`; pokazywać ją tylko wtedy, gdy konto ma urządzenie Nexus One (moduł Sprzęt) | strona zwrotna przenikania |
-| Punkt wydarzeń kalendarza | opcjonalnie punkt `POST /api/nexus-one/kalendarz/wydarzenia` (zakres `nexus.calendar`, aktywny plan) tworzący wydarzenie bez opuszczania przeglądarki; wymaga dopisania do tabeli kontraktu | alternatywa dla zadania „Formularz kalendarza”, wygodniejsza, ale rozszerza zakres tokenu |
+| Punkt wydarzeń kalendarza | opcjonalnie punkt `POST /api/nexus-one/calendar/events` (zakres `nexus.calendar`, aktywny plan) tworzący wydarzenie bez opuszczania przeglądarki; wymaga dopisania do tabeli kontraktu | alternatywa dla zadania „Formularz kalendarza”, wygodniejsza, ale rozszerza zakres tokenu |
 
 ---
 
 ## 5. Poczta, badania i szybkie akcje rozszerzenia
 
-Decyzja o pakiecie aplikacji wymienia pocztę Nexus Mail, badania i szybkie akcje rozszerzenia (`/api/rozszerzenie`). Kontrakt tokenu dla przeglądarki ich
+Decyzja o pakiecie aplikacji wymienia pocztę Nexus Mail, badania i szybkie akcje rozszerzenia (`/api/extension`). Kontrakt tokenu dla przeglądarki ich
 nie obejmuje, więc żadna z tych funkcji nie jest podłączona. Propozycje czekają na decyzję właściciela **[DO DECYZJI OPERATORA]**: które z akcji dodać
 (mogą wejść do panelu asystenta w „Przekaż do Nexusa”).
 

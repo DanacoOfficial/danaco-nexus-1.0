@@ -10,9 +10,9 @@
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Zaznaczanie obiektu myszką: odpowiedź na prośbę agenta i moduł „Wycinanie”.
 
-* ``POST /api/zaznaczenia/{id}`` — kliknięcia człowieka dla prośby agenta
+* ``POST /api/selections/{id}`` — kliknięcia człowieka dla prośby agenta
   (``ask_user_selection``) z okna rozmowy,
-* ``POST /api/wycinanie/maska`` — maska obiektu dla modułu „Wycinanie”: ``sam3`` przez
+* ``POST /api/cutting/mask`` — maska obiektu dla modułu „Wycinanie”: ``sam3`` przez
   ``run_program`` w piaskownicy, jako zadanie w tle z podglądem.
 
 Maskę liczy program serwera, a nie gotowiec: moduł składa polecenie ``sam3`` z kliknięć
@@ -47,7 +47,7 @@ class OdpowiedzZaznaczenia(BaseModel):
     anuluj: bool = False
 
 
-@router.post("/api/zaznaczenia/{identyfikator}")
+@router.post("/api/selections/{identyfikator}")
 async def odpowiedz_na_prosbe(
     identyfikator: str, payload: OdpowiedzZaznaczenia, request: Request
 ) -> dict[str, Any]:
@@ -81,7 +81,7 @@ def _liczba(wartosc: float) -> str:
     return str(int(round(wartosc)))
 
 
-@router.post("/api/wycinanie/maska", status_code=status.HTTP_202_ACCEPTED)
+@router.post("/api/cutting/mask", status_code=status.HTTP_202_ACCEPTED)
 async def maska(payload: ZadanieMaski, request: Request) -> dict[str, Any]:
     """Maska obiektu z kliknięć: zdjęcie — maska i podgląd PNG; film — podgląd MP4 i maski w ZIP."""
     if not (payload.punkty or payload.ramka):
@@ -120,12 +120,12 @@ async def maska(payload: ZadanieMaski, request: Request) -> dict[str, Any]:
     return await start_tool_job(request, "run_program", arguments, [payload.file_id])
 
 
-@router.get("/api/wycinanie/zadania/{job_id}")
+@router.get("/api/cutting/tasks/{job_id}")
 async def stan_zadania(job_id: str, request: Request) -> dict[str, Any]:
     return await zadania.stan_zadania(request, job_id)
 
 
-@router.delete("/api/wycinanie/zadania/{job_id}")
+@router.delete("/api/cutting/tasks/{job_id}")
 async def anuluj_zadanie(job_id: str, request: Request) -> dict[str, Any]:
     return await zadania.anuluj_zadanie(request, job_id)
 

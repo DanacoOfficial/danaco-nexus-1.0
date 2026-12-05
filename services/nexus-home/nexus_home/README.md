@@ -31,7 +31,7 @@ Usługa `danaco-nexus-home` (uruchamia `api.app`), polecenie `nexus-home-cli` (`
 | `account_events.py` | interfejs zdarzeń konta: obsługi rejestrowane przez płatności (usunięcie, aktywacja, rejestracja, eksport, profil, podsumowanie administratora, plany startowe, organizacja konta) | zespół (git) | tak |
 | `account_tables_removal.py` | usunięcie tabel kont z bazy Home po przeniesieniu do programu kont: kontrola zgodności liczby wierszy z bazą programu kont, osobny łańcuch Alembic `migrations/account_tables` (tabela rewizji `alembic_version_tabele_kont`, poza hakiem wydania), odtworzenie pustych tabel; polecenie `nexus-home-cli schemat --usun-tabele-kont\|--odtworz-tabele-kont` | zespół (git) | tak |
 | `app_keys.py` | klucze serwerów aplikacji (`nxa_…`): rozpoznanie aplikacji po kluczu; wspólne dla programu kont i Nexus Home | zespół (git) | tak |
-| `service_auth.py` | wewnętrzne API Home ↔ program kont: podpis HMAC-SHA256 kluczem usługi (`internal_key_file`), zależność tras `/wewnetrzne/…`, klient z podpisem |
+| `service_auth.py` | wewnętrzne API Home ↔ program kont: podpis HMAC-SHA256 kluczem usługi (`internal_key_file`), zależność tras `/internal/…`, klient z podpisem |
 | `admin_actions.py` | wspólne elementy czynności administratora: wykonawca, wpis w `administracja_czynnosci`, błąd czynności | zespół (git) | tak |
 | `aplikacje.py` | usługi dla serwerów aplikacji (klucz aplikacji): rozliczenie konta, kredyty, wiadomość o wyczerpanym dostępie | zespół (git) | tak |
 | `cli.py` | polecenia `nexus-home-cli` | zespół (git) | tak |

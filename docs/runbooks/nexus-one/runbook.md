@@ -87,7 +87,7 @@ usunięto 2026-10-11; testy na żywo opisuje [E2E Nexus One](../../../tests/e2e/
 | API zwraca 503 na `/health/ready` | `docker logs nexus-one-<staging|production>-<usługa>-1`; stan `postgres` i `valkey` | przywrócić zależność; API wraca samo |
 | Przeglądarki nie synchronizują | logi `account-sync` (błędy `NOT_MY_BIRTHDAY`, 401) | przy 401 sprawdzić klucze podpisu tokenów Home i zegar hosta |
 | Klienci nie dostają aktualizacji | `update-server` `/healthz`, katalog `RELEASES_FILE` | sprawdzić wpis wydania i wersję klucza CUP (`CUP_KEYS`) |
-| Filtr rodzinny nie działa u dziecka | odpowiedź `GET /api/nexus-one/zasady-profilu` dla konta dziecka (Nexus); plik `Nexus Profile Policy.json` w profilu | filtr to zasady Chromium `URLBlocklist` i `URLAllowlist`; stare API `/v1/me/family/*` w Sync odpowiada 410 |
+| Filtr rodzinny nie działa u dziecka | odpowiedź `GET /api/nexus-one/rules-profile` dla konta dziecka (Nexus); plik `Nexus Profile Policy.json` w profilu | filtr to zasady Chromium `URLBlocklist` i `URLAllowlist`; stare API `/v1/me/family/*` w Sync odpowiada 410 |
 
 ---
 

@@ -149,7 +149,7 @@ export interface HasloAplikacji {
 
 export type StanSkrzynki = "zakladana" | "czynna" | "wstrzymana" | "usuwana";
 
-/** Skrzynka w domenie Nexusa (`/api/poczta/skrzynki`). */
+/** Skrzynka w domenie Nexusa (`/api/mail/mailboxes`). */
 export interface SkrzynkaNexusa {
   id: string;
   adres: string;
@@ -201,18 +201,18 @@ export interface NoweHasloAplikacji {
 export const DOMENA_OBCA = "nexus.pl";
 
 export const skrzynkiApi = {
-  stan: (odswiez = false) => call<StanSkrzynek>("GET", `/api/poczta/skrzynki${qs({ odswiez })}`),
+  stan: (odswiez = false) => call<StanSkrzynek>("GET", `/api/mail/mailboxes${qs({ odswiez })}`),
   noweHaslo: (id: string, etykieta: string) =>
-    call<NoweHasloAplikacji>("POST", `/api/poczta/skrzynki/${encodeURIComponent(id)}/hasla`, { etykieta }),
+    call<NoweHasloAplikacji>("POST", `/api/mail/mailboxes/${encodeURIComponent(id)}/passwords`, { etykieta }),
   odwolajHaslo: (id: string, hasloId: string) =>
     call<{ ok: boolean }>(
       "DELETE",
-      `/api/poczta/skrzynki/${encodeURIComponent(id)}/hasla/${encodeURIComponent(hasloId)}`,
+      `/api/mail/mailboxes/${encodeURIComponent(id)}/passwords/${encodeURIComponent(hasloId)}`,
     ),
   eksport: (id: string) =>
-    call<{ skrzynka: SkrzynkaNexusa }>("POST", `/api/poczta/skrzynki/${encodeURIComponent(id)}/eksport`),
+    call<{ skrzynka: SkrzynkaNexusa }>("POST", `/api/mail/mailboxes/${encodeURIComponent(id)}/export`),
   usun: (id: string, adres: string) =>
-    call<{ ok: boolean; zakonczone: boolean }>("POST", `/api/poczta/skrzynki/${encodeURIComponent(id)}/usun`, {
+    call<{ ok: boolean; zakonczone: boolean }>("POST", `/api/mail/mailboxes/${encodeURIComponent(id)}/delete`, {
       adres,
     }),
 };
@@ -226,31 +226,31 @@ export function rozmiar(bajty: number): string {
 }
 
 export const mailApi = {
-  state: () => call<MailState>("GET", "/api/poczta/stan"),
-  sprawdzKonto: (konto: KontoPocztowe) => call<WynikSprawdzenia>("POST", "/api/poczta/konta/sprawdz", konto),
+  state: () => call<MailState>("GET", "/api/mail/state"),
+  sprawdzKonto: (konto: KontoPocztowe) => call<WynikSprawdzenia>("POST", "/api/mail/accounts/check", konto),
   zapiszKonto: (konto: KontoPocztowe) =>
-    call<{ ok: boolean; id: string; konta: number }>("POST", "/api/poczta/konta", konto),
-  usunKonto: (id: string) => call<{ ok: boolean; konta: number }>("DELETE", `/api/poczta/konta/${encodeURIComponent(id)}`),
-  folders: (konto: string) => call<MailFolder[]>("GET", `/api/poczta/foldery${qs({ konto })}`),
+    call<{ ok: boolean; id: string; konta: number }>("POST", "/api/mail/accounts", konto),
+  usunKonto: (id: string) => call<{ ok: boolean; konta: number }>("DELETE", `/api/mail/accounts/${encodeURIComponent(id)}`),
+  folders: (konto: string) => call<MailFolder[]>("GET", `/api/mail/folders${qs({ konto })}`),
   messages: (konto: string, folder: string, beforeUid?: number, unread = false) =>
-    call<MailListing>("GET", `/api/poczta/wiadomosci${qs({ konto, folder, before_uid: beforeUid, unread })}`),
+    call<MailListing>("GET", `/api/mail/messages${qs({ konto, folder, before_uid: beforeUid, unread })}`),
   search: (konto: string, folder: string, q: string) =>
-    call<MailListing>("GET", `/api/poczta/szukaj${qs({ konto, folder, q })}`),
+    call<MailListing>("GET", `/api/mail/search${qs({ konto, folder, q })}`),
   read: async (konto: string, folder: string, uid: number) => ({
-    ...(await call<MailMessage>("GET", `/api/poczta/wiadomosc${qs({ konto, folder, uid })}`)),
+    ...(await call<MailMessage>("GET", `/api/mail/message${qs({ konto, folder, uid })}`)),
     account: konto,
   }),
   flag: (konto: string, folder: string, uid: number, flag: "seen" | "flagged", value: boolean) =>
-    call<{ ok: boolean }>("POST", "/api/poczta/flaga", { konto, folder, uid, flag, value }),
-  pending: (all = false) => call<PendingMail[]>("GET", `/api/poczta/oczekujace${qs({ all })}`),
-  createPending: (draft: DraftPayload) => call<PendingMail>("POST", "/api/poczta/oczekujace", draft),
+    call<{ ok: boolean }>("POST", "/api/mail/flag", { konto, folder, uid, flag, value }),
+  pending: (all = false) => call<PendingMail[]>("GET", `/api/mail/pending${qs({ all })}`),
+  createPending: (draft: DraftPayload) => call<PendingMail>("POST", "/api/mail/pending", draft),
   updatePending: (id: string, draft: Partial<DraftPayload>) =>
-    call<PendingMail>("PATCH", `/api/poczta/oczekujace/${id}`, draft),
-  cancelPending: (id: string) => call<PendingMail>("DELETE", `/api/poczta/oczekujace/${id}`),
-  saveDraft: (id: string) => call<{ folder: string }>("POST", `/api/poczta/oczekujace/${id}/szkic`),
-  send: (id: string) => call<PendingMail>("POST", `/api/poczta/wyslij/${id}`),
+    call<PendingMail>("PATCH", `/api/mail/pending/${id}`, draft),
+  cancelPending: (id: string) => call<PendingMail>("DELETE", `/api/mail/pending/${id}`),
+  saveDraft: (id: string) => call<{ folder: string }>("POST", `/api/mail/pending/${id}/draft`),
+  send: (id: string) => call<PendingMail>("POST", `/api/mail/send/${id}`),
   replyWithNexus: (konto: string, folder: string, uid: number, instruction: string) =>
-    call<{ conversation_id: string; run_id: string }>("POST", "/api/poczta/odpowiedz-z-nexusem", {
+    call<{ conversation_id: string; run_id: string }>("POST", "/api/mail/reply-z-nexusem", {
       konto,
       folder,
       uid,
@@ -259,11 +259,11 @@ export const mailApi = {
 };
 
 export function attachmentUrl(konto: string, folder: string, uid: number, index: number, inline = false): string {
-  return `/api/poczta/zalacznik${qs({ konto, folder, uid, index, inline })}`;
+  return `/api/mail/attachment${qs({ konto, folder, uid, index, inline })}`;
 }
 
 export function imageProxyUrl(url: string): string {
-  return `/api/poczta/obraz${qs({ url })}`;
+  return `/api/mail/image${qs({ url })}`;
 }
 
 export function formatAddress(address: Address): string {

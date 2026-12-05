@@ -42,7 +42,7 @@ let cloudRequests: URL[];
 /** JSON bodies of POST requests to the file API, by path. */
 let cloudPosts: Record<string, unknown>;
 let cloud: (url: URL) => Response;
-/** The Nexus calendar (`/api/nexus-one/kalendarz/nastepne`); refused by default (no scope). */
+/** The Nexus calendar (`/api/nexus-one/calendar/next`); refused by default (no scope). */
 let calendar: () => Response;
 
 function page(
@@ -59,7 +59,7 @@ function page(
       }
       return cloud(new URL(request.url));
     }
-    if (request.url.includes('/api/nexus-one/kalendarz/')) return calendar();
+    if (request.url.includes('/api/nexus-one/calendar/')) return calendar();
     const text = request.method === 'POST' ? await request.clone().text() : '';
     requests.push({
       url: request.url,
@@ -537,7 +537,7 @@ describe('new tab question from the address bar', () => {
 describe('new tab status', () => {
   it('shows Sync and Cloud storage of the account', async () => {
     cloud = (url) =>
-      url.pathname === '/api/cloud/miejsce'
+      url.pathname === '/api/cloud/space'
         ? json({ used: 2048, available: 1024 * 1024 - 2048 })
         : json({ path: '/', folder: null, entries: [] });
     const element = page();
@@ -577,7 +577,7 @@ describe('new tab status', () => {
 describe('new tab files', () => {
   it('shows recent Cloud files and downloads them', async () => {
     cloud = (url) =>
-      url.pathname === '/api/cloud/pobierz'
+      url.pathname === '/api/cloud/download'
         ? new Response('pdf')
         : json({
             path: '/',
@@ -609,13 +609,13 @@ describe('new tab files', () => {
 
   it('searches the account files in "Search files" mode', async () => {
     cloud = (url) =>
-      url.pathname === '/api/cloud/szukaj'
+      url.pathname === '/api/cloud/search'
         ? json(
             url.searchParams.get('q') === 'plan'
               ? [FILE, { ...FILE, path: '/Docs', name: 'Docs', type: 'folder' }]
               : [],
           )
-        : url.pathname === '/api/cloud/pobierz'
+        : url.pathname === '/api/cloud/download'
           ? json({ detail: 'gone' }, 404)
           : json({ path: '/', folder: null, entries: [] });
     const element = page();
@@ -653,14 +653,14 @@ describe('new tab files', () => {
 
 describe('new tab attachments', () => {
   const files = (url: URL) => {
-    if (url.pathname === '/api/cloud/szukaj') {
+    if (url.pathname === '/api/cloud/search') {
       return url.searchParams.get('q') === 'nic'
         ? json([])
         : json([FILE, { ...FILE, path: '/Docs', name: 'Docs', type: 'folder' }]);
     }
     if (url.pathname === '/api/cloud/folder') return json({ detail: 'exists' }, 409);
-    if (url.pathname === '/api/cloud/plik') return json({});
-    if (url.pathname === '/api/cloud/do-rozmowy')
+    if (url.pathname === '/api/cloud/file') return json({});
+    if (url.pathname === '/api/cloud/to-conversation')
       return json({ conversation_id: 'c-1', run_id: 'r-1' });
     return json({ path: '/', folder: null, entries: [] });
   };
@@ -702,7 +702,7 @@ describe('new tab attachments', () => {
     element.draft = 'Podsumuj';
     await element.submit();
     await until(() => textOf(element).includes('Gotowe.'));
-    expect(cloudPosts['/api/cloud/do-rozmowy']).toEqual({
+    expect(cloudPosts['/api/cloud/to-conversation']).toEqual({
       paths: ['/Docs/plan.pdf'],
       text: 'Podsumuj',
       send: true,
@@ -721,7 +721,7 @@ describe('new tab attachments', () => {
     await element.submit();
     await until(() => textOf(element).includes('Tak.'));
     expect(requests[0]!.body).toEqual({ incognito: true });
-    expect(cloudPosts['/api/cloud/do-rozmowy']).toMatchObject({ conversation_id: 'c-1' });
+    expect(cloudPosts['/api/cloud/to-conversation']).toMatchObject({ conversation_id: 'c-1' });
 
     cloud = () => json({ detail: 'down' }, 500);
     element.attaching = true;

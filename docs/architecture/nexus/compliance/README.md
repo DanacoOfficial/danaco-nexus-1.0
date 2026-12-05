@@ -103,7 +103,7 @@ Najważniejsze zależności po stronie Nexusa:
 | Nexus nie przechowuje haseł kont; loguje przez OIDC | `backend/nexus/home/login.py` |
 | Hasło podłączonej skrzynki i hasło do chmury przechowywane czytelnie, bo serwer loguje się nimi w imieniu użytkownika | `backend/nexus/mail.py` (`config_path`, `save_accounts`), `settings.chmura_token_file` |
 | Każde konto ma własną przestrzeń; limit pliku i przestrzeni | `owner_id` w `backend/nexus/db.py` i `models/research.py`, `auth.wlasciciel`, `backend/nexus/api/files.py` |
-| Kredyty konta i księga ich zmian w Home; naliczenia z Nexusa | `backend/nexus/home/settlement.py` (`ObciazenieHome`), `backend/nexus/payments/credits.py`, `GET /api/platnosci/kredyty` |
+| Kredyty konta i księga ich zmian w Home; naliczenia z Nexusa | `backend/nexus/home/settlement.py` (`ObciazenieHome`), `backend/nexus/payments/credits.py`, `GET /api/payments/credits` |
 | Usunięcie konta w Home jest nieodwracalne, a Nexus kasuje natychmiast po zdarzeniu Home dane konta, także jego wpisy dziennika audytowego; dobowe uzgodnienie zostaje zabezpieczeniem | `backend/nexus/api/modules/accounts_internal.py`, `backend/nexus/deletion_accounts.py` (`usun_dane_konta`, `uzgodnij_konta_z_home`) |
 | Po 30 dniach braku opłaty Nexus usuwa dane funkcji płatnych ponad plan bezpłatny (rozmowy asystenta, zadania, baza wiedzy, pliki ponad przydział); konto zostaje | `backend/nexus/api/modules/accounts_internal.py`, `backend/nexus/deletion_accounts.py` (`usun_dane_ponad_plan`) |
 | Klucze pamięci lokalnej i wpis pamięci sesji `dn-ladowanie` | `frontend/src/theme.ts`, `frontend/src/voice/voice-mode.tsx`, `frontend/src/modules/research/index.tsx`, `frontend/public/loading/loading.js` |

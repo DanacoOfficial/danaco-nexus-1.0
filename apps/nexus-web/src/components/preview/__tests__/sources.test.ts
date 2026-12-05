@@ -98,24 +98,24 @@ describe("adapterZrodla – adresy", () => {
 
   it("Chmura", () => {
     const a = adapterZrodla({ rodzaj: "chmura", kontekst: "" });
-    expect(a.adresSurowy("/Dokumenty/a b.png")).toBe("/api/cloud/pobierz?path=%2FDokumenty%2Fa+b.png&inline=1");
-    expect(a.adresPobrania("/a.txt")).toBe("/api/cloud/pobierz?path=%2Fa.txt");
+    expect(a.adresSurowy("/Dokumenty/a b.png")).toBe("/api/cloud/download?path=%2FDokumenty%2Fa+b.png&inline=1");
+    expect(a.adresPobrania("/a.txt")).toBe("/api/cloud/download?path=%2Fa.txt");
     expect(a.adresHtml).toBeUndefined();
   });
 
   it("projekt Kodu: odczyt bajtów z /pobierz", () => {
     const a = adapterZrodla({ rodzaj: "projektKodu", kontekst: "sklep demo" });
-    expect(a.adresSurowy("logo.png")).toBe("/api/kod/projekty/sklep%20demo/pobierz?sciezka=logo.png");
-    expect(a.adresPobrania("a b.txt")).toBe("/api/kod/projekty/sklep%20demo/pobierz?sciezka=a%20b.txt");
+    expect(a.adresSurowy("logo.png")).toBe("/api/kod/projects/sklep%20demo/download?sciezka=logo.png");
+    expect(a.adresPobrania("a b.txt")).toBe("/api/kod/projects/sklep%20demo/download?sciezka=a%20b.txt");
   });
 
   it("projekt Kodu: HTML pod podpisanym adresem z serwera (ramka nie niesie ciasteczek)", async () => {
-    const wywolania = atrapaFetch(() => new Response(JSON.stringify({ adres: "/api/kod/podglad/123.uuid.podpis/sklep%20demo/", wygasa_za_s: 43200 })));
+    const wywolania = atrapaFetch(() => new Response(JSON.stringify({ adres: "/api/kod/preview/123.uuid.podpis/sklep%20demo/", wygasa_za_s: 43200 })));
     const a = adapterZrodla({ rodzaj: "projektKodu", kontekst: "sklep demo" });
     expect(await a.adresHtml!("pages/index strony.html")).toBe(
-      "/api/kod/podglad/123.uuid.podpis/sklep%20demo/pages/index%20strony.html",
+      "/api/kod/preview/123.uuid.podpis/sklep%20demo/pages/index%20strony.html",
     );
-    expect(wywolania[0].url).toBe("/api/kod/projekty/sklep%20demo/podglad-adres");
+    expect(wywolania[0].url).toBe("/api/kod/projects/sklep%20demo/preview-address");
   });
 
   it("projekt Kodu: brak adresu w odpowiedzi to błąd (podgląd wraca do srcdoc)", async () => {
@@ -127,7 +127,7 @@ describe("adapterZrodla – adresy", () => {
 
   it("szkic strony: bez zapisu, przed pierwszym odczytem adres zapasowy", () => {
     const a = adapterZrodla({ rodzaj: "szkicStrony", kontekst: "moja-strona" });
-    expect(a.adresSurowy("css/a.css")).toBe("/api/strony/moja-strona/pliki/css/a.css");
+    expect(a.adresSurowy("css/a.css")).toBe("/api/pages/moja-strona/files/css/a.css");
     expect(a.zapisz).toBeUndefined();
   });
 });
@@ -173,18 +173,18 @@ describe("adapterZrodla – odczyt", () => {
   });
 
   describe("szkic strony – adres podglądu z tokenem", () => {
-    const PODGLAD = "/api/strony/s/podglad/tok1/";
+    const PODGLAD = "/api/pages/s/preview/tok1/";
     const odpowiedzPodgladu = (url: string, token = "tok1") =>
-      url === "/api/strony/s"
-        ? new Response(JSON.stringify({ preview_url: `/api/strony/s/podglad/${token}/` }))
+      url === "/api/pages/s"
+        ? new Response(JSON.stringify({ preview_url: `/api/pages/s/preview/${token}/` }))
         : null;
 
     it.each(["logo.png", "zdjecie.jpg", "umowa.pdf", "strona.html"])("%s czytany spod adresu podglądu, nie z /pliki/", async (plik) => {
       const w = atrapaFetch((url) => odpowiedzPodgladu(url) ?? new Response(new Uint8Array([137, 80, 78, 71])));
       const dane = await adapterZrodla({ rodzaj: "szkicStrony", kontekst: "s" }).pobierz(plik);
       expect(new Uint8Array(dane)).toEqual(new Uint8Array([137, 80, 78, 71]));
-      expect(w.map((x) => x.url)).toEqual(["/api/strony/s", `${PODGLAD}${plik}`]);
-      expect(w.some((x) => x.url.includes("/pliki/"))).toBe(false);
+      expect(w.map((x) => x.url)).toEqual(["/api/pages/s", `${PODGLAD}${plik}`]);
+      expect(w.some((x) => x.url.includes("/files/"))).toBe(false);
     });
 
     it("ścieżki z podkatalogiem i znakami specjalnymi są kodowane segmentami", async () => {
@@ -198,7 +198,7 @@ describe("adapterZrodla – odczyt", () => {
       const a = adapterZrodla({ rodzaj: "szkicStrony", kontekst: "s" });
       await a.pobierz("logo.png");
       await a.pobierz("umowa.pdf");
-      expect(w.filter((x) => x.url === "/api/strony/s")).toHaveLength(1);
+      expect(w.filter((x) => x.url === "/api/pages/s")).toHaveLength(1);
       expect(a.adresPobrania("logo.png")).toBe(`${PODGLAD}logo.png`);
       expect(a.adresSurowy("a b.mp3")).toBe(`${PODGLAD}a%20b.mp3`);
     });
@@ -206,16 +206,16 @@ describe("adapterZrodla – odczyt", () => {
     it("403 (wygasły token): adres pobrany ponownie jeden raz, odczyt powtórzony", async () => {
       let numer = 0;
       const w = atrapaFetch((url) => {
-        if (url === "/api/strony/s") return odpowiedzPodgladu(url, numer++ === 0 ? "stary" : "nowy")!;
+        if (url === "/api/pages/s") return odpowiedzPodgladu(url, numer++ === 0 ? "stary" : "nowy")!;
         return url.includes("/stary/") ? new Response("wygasł", { status: 403 }) : new Response("ok");
       });
       const dane = await adapterZrodla({ rodzaj: "szkicStrony", kontekst: "s" }).pobierz("logo.png");
       expect(dekodujTekst(dane)).toBe("ok");
       expect(w.map((x) => x.url)).toEqual([
-        "/api/strony/s",
-        "/api/strony/s/podglad/stary/logo.png",
-        "/api/strony/s",
-        "/api/strony/s/podglad/nowy/logo.png",
+        "/api/pages/s",
+        "/api/pages/s/preview/stary/logo.png",
+        "/api/pages/s",
+        "/api/pages/s/preview/nowy/logo.png",
       ]);
     });
 
@@ -246,7 +246,7 @@ describe("adapterZrodla – zapis", () => {
     const w = atrapaFetch(() => new Response(JSON.stringify({ sha256: "nowy", rozmiar: 3 })));
     const wynik = await adapterZrodla({ rodzaj: "projektKodu", kontekst: "p" }).zapisz!("src/a.py", "abc", "stary");
     expect(wynik.sha256).toBe("nowy");
-    expect(w[0].url).toBe("/api/kod/projekty/p/plik?sciezka=src%2Fa.py");
+    expect(w[0].url).toBe("/api/kod/projects/p/file?sciezka=src%2Fa.py");
     expect(w[0].init.method).toBe("PUT");
     const naglowki = new Headers(w[0].init.headers);
     expect(naglowki.get("If-Match")).toBe("stary");
@@ -254,10 +254,10 @@ describe("adapterZrodla – zapis", () => {
     expect(JSON.parse(String(w[0].init.body))).toEqual({ tresc: "abc" });
   });
 
-  it("Pliki: PUT /api/files/{id}/tresc z surowymi bajtami pliku (serwer zapisuje treść żądania 1:1)", async () => {
+  it("Pliki: PUT /api/files/{id}/content z surowymi bajtami pliku (serwer zapisuje treść żądania 1:1)", async () => {
     const w = atrapaFetch(() => new Response("{}"));
     const wynik = await adapterZrodla({ rodzaj: "plikiRozmow", kontekst: "f1" }).zapisz!("a.txt", "zażółć", "s");
-    expect(w[0].url).toBe("/api/files/f1/tresc");
+    expect(w[0].url).toBe("/api/files/f1/content");
     expect(new Headers(w[0].init.headers).get("If-Match")).toBe("s");
     expect(new Headers(w[0].init.headers).get("Content-Type")).toBe("application/octet-stream");
     expect(new TextDecoder().decode(w[0].init.body as Uint8Array)).toBe("zażółć");
@@ -265,10 +265,10 @@ describe("adapterZrodla – zapis", () => {
     expect(wynik.sha256).toBe(await sha256Hex(kodujTekst("zażółć")));
   });
 
-  it("Chmura: PUT /api/cloud/plik?path= z If-Match i surowymi bajtami", async () => {
+  it("Chmura: PUT /api/cloud/file?path= z If-Match i surowymi bajtami", async () => {
     const w = atrapaFetch(() => new Response("{}"));
     await adapterZrodla({ rodzaj: "chmura", kontekst: "" }).zapisz!("/Dok/a.md", "zażółć", "s");
-    expect(w[0].url).toBe("/api/cloud/plik?path=%2FDok%2Fa.md");
+    expect(w[0].url).toBe("/api/cloud/file?path=%2FDok%2Fa.md");
     expect(new Headers(w[0].init.headers).get("If-Match")).toBe("s");
     expect(new TextDecoder().decode(w[0].init.body as Uint8Array)).toBe("zażółć");
   });

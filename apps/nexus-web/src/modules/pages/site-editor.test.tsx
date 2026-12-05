@@ -31,7 +31,7 @@ const SZKIC = {
     { path: "index.html", size: 10, modified: "" },
     { path: "cennik.html", size: 10, modified: "" },
   ],
-  preview_url: "/api/strony/pracownia/podglad/tok/",
+  preview_url: "/api/pages/pracownia/preview/tok/",
 };
 
 vi.mock("./api", async (oryginal) => ({
@@ -67,7 +67,7 @@ describe("SiteEditor – podgląd z inspekcją", () => {
     const przycisk = await screen.findByRole("button", { name: "Podgląd z inspekcją" });
     await waitFor(() => expect((przycisk as HTMLButtonElement).disabled).toBe(false));
     fireEvent.click(przycisk);
-    expect(kontekst.otworzObok).toHaveBeenCalledWith({ rodzaj: "preview-www", adres: "/api/strony/pracownia/podglad/tok/" });
+    expect(kontekst.otworzObok).toHaveBeenCalledWith({ rodzaj: "preview-www", adres: "/api/pages/pracownia/preview/tok/" });
   });
 
   it("zmiana szerokości przy otwartym podglądzie odświeża panel z wybranym urządzeniem", async () => {
@@ -81,13 +81,13 @@ describe("SiteEditor – podgląd z inspekcją", () => {
     fireEvent.click(screen.getByRole("radio", { name: /Tablet/ }));
     expect(kontekst.otworzObok).toHaveBeenLastCalledWith({
       rodzaj: "preview-www",
-      adres: "/api/strony/pracownia/podglad/tok/?urzadzenie=tablet",
+      adres: "/api/pages/pracownia/preview/tok/?urzadzenie=tablet",
     });
   });
 
   it("po zamknięciu panelu podglądu zmiana szerokości nie otwiera go ponownie", async () => {
     const kontekst = okno();
-    const otwarty = [{ rodzaj: "preview-www" as const, adres: "/api/strony/pracownia/podglad/tok/" }];
+    const otwarty = [{ rodzaj: "preview-www" as const, adres: "/api/pages/pracownia/preview/tok/" }];
     const wnetrze = <SiteEditor address="pracownia" onBack={vi.fn()} openConversation={vi.fn()} />;
     const { rerender } = render(<DostawcaPaneli value={{ ...kontekst, otwartePanele: [] }}>{wnetrze}</DostawcaPaneli>);
     const przycisk = await screen.findByRole("button", { name: "Podgląd z inspekcją" });

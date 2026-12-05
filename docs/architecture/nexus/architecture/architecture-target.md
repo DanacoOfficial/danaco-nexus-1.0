@@ -308,7 +308,7 @@ Co dochodzi:
 | Pule sesji | `conversations.pula` w warunku wyboru (`pula_robocza` procesu, przejęcie po `pula_przejecie_s`) — w kodzie | powinowactwo z sekcji „Warstwa wykonawcza i powinowactwo sesji” |
 | Ponowienia | `runs.proby`, `nastepna_proba_at`, `rodzaj_bledu`; ponowienie tylko dla błędów przejściowych (`agent/errors.py`), opóźnienie podwajane, wznowienie sesji CLI — w kodzie | dotąd każdy błąd kończył zadanie |
 | Kolejka martwych zadań | `runs.martwe_at` po wyczerpaniu prób (status zostaje `failed`); `nexus-cli kolejka --ponow <id>` — w kodzie | błąd przejściowy bez dalszych prób wyglądał jak błąd użytkownika |
-| Widoczność | `GET /api/w-toku/kolejka`, metryki `nexus_kolejka_*`, alarm zadań martwych, `nexus-cli kolejka` — w kodzie | dotąd tylko lista aktywnych (`modules/in_progress.py`) |
+| Widoczność | `GET /api/w-progress/queue`, metryki `nexus_kolejka_*`, alarm zadań martwych, `nexus-cli kolejka` — w kodzie | dotąd tylko lista aktywnych (`modules/in_progress.py`) |
 | Limit zadań na źródło | limit „zadania naraz” planu z Nexus Home, liczony w bazie na wspólnej ścieżce wiadomości (`api/conversations.py`), przez którą idą też zlecenia z modułu Agenci (`modules/agents.py`) — w kodzie | nic nie ograniczało liczby zadań w tle |
 | Twardy limit podagentów | zliczanie zdarzeń `tool.started` z opisem agenta w przebiegu i przerwanie po przekroczeniu | dziś limit jest tylko prośbą w prompcie (`agent/prompt.py`) |
 
@@ -447,7 +447,7 @@ To dobry wybór i nie wymaga zmiany. Zmieniają się trzy rzeczy.
 - **Administrator** — logowanie prowadzi Nexus Home (`auth.py`, `home/login.py`), więc drugi
   składnik uwierzytelniania (klucz dostępu albo kod jednorazowy) wprowadza Home, a Nexus przyjmuje
   już uwierzytelnioną sesję. Nexus nie ma własnego hasła, które mógłby wzmacniać drugim składnikiem.
-  Wylogowanie jednokrotne z Home Nexus odbiera na `POST /api/auth/home/wylogowanie-zaplecza` (back-channel
+  Wylogowanie jednokrotne z Home Nexus odbiera na `POST /api/auth/home/logout-backend` (back-channel
   logout z umowy kont): `logout_token` ES256 sprawdzany JWKS-em Home, `jti` przyjmowane raz, koniec sesji po `sid`
   albo wszystkich sesji konta po samym `sub`.
 - **Urządzenie** — klucz ma `expires_at` i `scope` (stan w kodzie). Termin domyślnie 180 dni
@@ -725,7 +725,7 @@ Skutki uboczne skalowania, które trzeba przewidzieć:
 | Pule połączeń PostgreSQL | rozmiar puli per rola procesu i budżet sumy (`nexus-cli baza-polaczenia`) porównywany z `max_connections` | domyślne wartości SQLAlchemy | serwery MCP każdego przebiegu mnożą połączenia; suma musi mieścić się w limicie przy pełnej równoległości |
 | Powiadomienia Androida | UnifiedPush z szyfrowaniem Web Push (ta sama wysyłka co dla przeglądarek), klucz VAPID serwera zapisany w rejestracji | Firebase Cloud Messaging; Web Push w WebView | WebView Androida nie ma Push API, FCM wymaga usług Google i przesyła metadane przez Google; UnifiedPush działa z dystrybutorem wybranym przez użytkownika (np. ntfy), a serwer nie zmienia ani linijki wysyłki |
 | Aktualizacja Nexus Desktop | `electron-updater`, dostawca „generic” na serwerze Nexusa; włączana tylko w kompilacji z nazwą wydawcy certyfikatu (`publisherName`) | własny mechanizm pobierania; ręczna instalacja; aktualizacja bez sprawdzania podpisu | biblioteka sprawdza sumę SHA-512 z `latest.yml` i — gdy zna wydawcę — podpis instalatora; bez podpisu sama suma z serwera nie wystarczy, więc mechanizm czeka na certyfikat |
-| Wersje minimalne klientów | publiczny punkt `GET /api/klienci/wersja-minimalna`; poniżej minimum odpowiedź 200 z komunikatem | kod 426 albo 4xx dla starego klienta | klient pokazuje prośbę o aktualizację i nie traktuje jej jak awarii (kryterium 7.4) |
+| Wersje minimalne klientów | publiczny punkt `GET /api/clients/minimum-version`; poniżej minimum odpowiedź 200 z komunikatem | kod 426 albo 4xx dla starego klienta | klient pokazuje prośbę o aktualizację i nie traktuje jej jak awarii (kryterium 7.4) |
 | Typy zdarzeń SSE | schemat JSON + generator typów (Python, TypeScript, Kotlin) i sprawdzenie w kontroli wydań | ręczne listy po obu stronach | `emit` odrzuca typ spoza schematu, a rozjazd serwera z klientami zatrzymuje kontrolę |
 
 ---

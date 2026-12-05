@@ -10,7 +10,7 @@
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Karta w rozmowie: agent prosi „kliknij, co wyciąć” (narzędzie ask_user_selection).
 //
-// Kliknięcia idą do POST /api/zaznaczenia/{id}; narzędzie agenta czeka na nie i oddaje je
+// Kliknięcia idą do POST /api/selections/{id}; narzędzie agenta czeka na nie i oddaje je
 // jako swój wynik, więc praca biegnie dalej bez nowej wiadomości w rozmowie.
 
 import { useState } from "react";
@@ -26,7 +26,7 @@ export function KartaZaznaczenia({ prosba }: { prosba: ProsbaZaznaczenia }) {
     setStan("wysylam");
     setBlad("");
     try {
-      await apiRequest("POST", `/api/zaznaczenia/${prosba.id}`, tresc);
+      await apiRequest("POST", `/api/selections/${prosba.id}`, tresc);
       setStan(tresc.anuluj ? "anulowane" : "wyslane");
     } catch (failure) {
       setStan("czeka");

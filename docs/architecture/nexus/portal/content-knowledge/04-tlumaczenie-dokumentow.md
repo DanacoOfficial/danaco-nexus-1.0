@@ -66,7 +66,7 @@ zastąpi. Do negocjacji, korespondencji i pracy wewnętrznej przekład z Nexus
 
 ## Od czego zacząć
 
-[Załóż konto Nexus Home](/api/auth/home/zaloz-konto), dołącz umowę w formacie DOCX i podaj język
+[Załóż konto Nexus Home](/api/auth/home/create-account), dołącz umowę w formacie DOCX i podaj język
 docelowy. Przetłumaczony plik
 odbierzesz w tej samej rozmowie, a jego kopia trafi do modułu Pliki. Możesz też wgrać umowę
 w module Tłumacz, w zakładce „Dokumenty”.

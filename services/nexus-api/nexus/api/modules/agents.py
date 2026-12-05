@@ -31,7 +31,7 @@ from nexus.db import Conversation, Database, Run, RunEvent, utcnow
 from nexus.incognito import tytul
 from nexus.models.agents import LIMIT_AGENTOW, AgentUzytkownika
 
-router = APIRouter(prefix="/api/agenci", tags=["agenci"], dependencies=[Depends(require_session)])
+router = APIRouter(prefix="/api/agents", tags=["agenci"], dependencies=[Depends(require_session)])
 
 ACTIVE_STATUSES = ("queued", "running")
 TRACKED_EVENTS = ("tool.started", "tool.finished", "tool.progress")
@@ -126,7 +126,7 @@ def _limits(raw: str | None) -> dict[str, Any] | None:
     }
 
 
-@router.get("/zadania")
+@router.get("/tasks")
 async def list_tasks(
     request: Request,
     zakonczone: int = Query(20, ge=0, le=100, description="Liczba ostatnio zakończonych."),
@@ -231,7 +231,7 @@ async def list_tasks(
     }
 
 
-@router.post("/zadania", status_code=status.HTTP_202_ACCEPTED)
+@router.post("/tasks", status_code=status.HTTP_202_ACCEPTED)
 async def create_task(payload: NewTask, request: Request) -> dict[str, Any]:
     """Nowe zadanie w tle: osobna rozmowa w wybranym trybie i wiadomość w kolejce."""
     # Zadanie w tle należy do konta, które je zleciło — jak każda inna rozmowa.
@@ -304,7 +304,7 @@ async def _mojego_agenta(request: Request, agent_id: uuid.UUID, owner: uuid.UUID
     return agent
 
 
-@router.get("/wlasni")
+@router.get("/own")
 async def wlasni_agenci(request: Request, owner: uuid.UUID = Depends(wlasciciel)) -> list[dict[str, Any]]:
     """Agenci zapisani przez to konto; najczęściej używani na początku listy."""
     database: Database = request.app.state.database
@@ -319,7 +319,7 @@ async def wlasni_agenci(request: Request, owner: uuid.UUID = Depends(wlasciciel)
     return [_agent_json(agent) for agent in agenci]
 
 
-@router.post("/wlasni", status_code=status.HTTP_201_CREATED)
+@router.post("/own", status_code=status.HTTP_201_CREATED)
 async def utworz_agenta(
     payload: NowyAgent, request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> dict[str, Any]:
@@ -351,7 +351,7 @@ async def utworz_agenta(
     return dane
 
 
-@router.patch("/wlasni/{agent_id}")
+@router.patch("/own/{agent_id}")
 async def zmien_agenta(
     agent_id: uuid.UUID,
     payload: NowyAgent,
@@ -378,7 +378,7 @@ async def zmien_agenta(
     return dane
 
 
-@router.delete("/wlasni/{agent_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete("/own/{agent_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def usun_agenta(agent_id: uuid.UUID, request: Request, owner: uuid.UUID = Depends(wlasciciel)) -> None:
     """Usuwa agenta; zadania, które już zlecił, zostają nienaruszone."""
     await _mojego_agenta(request, agent_id, owner)
@@ -389,7 +389,7 @@ async def usun_agenta(agent_id: uuid.UUID, request: Request, owner: uuid.UUID = 
             await session.delete(agent)
 
 
-@router.post("/wlasni/{agent_id}/uruchom", status_code=status.HTTP_202_ACCEPTED)
+@router.post("/own/{agent_id}/run", status_code=status.HTTP_202_ACCEPTED)
 async def uruchom_agenta(
     agent_id: uuid.UUID,
     payload: ZlecenieAgenta,

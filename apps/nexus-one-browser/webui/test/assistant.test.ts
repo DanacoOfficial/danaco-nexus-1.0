@@ -373,8 +373,8 @@ describe('assistant with documents', () => {
       const special = extra(parsed);
       if (special) return special;
       if (parsed.pathname === '/api/cloud/folder') return json({}, 201);
-      if (parsed.pathname === '/api/cloud/plik') return json({});
-      if (parsed.pathname === '/api/cloud/do-rozmowy') {
+      if (parsed.pathname === '/api/cloud/file') return json({});
+      if (parsed.pathname === '/api/cloud/to-conversation') {
         return json({ conversation_id: 'c-1', run_id: 'r-1' });
       }
       if (parsed.pathname === '/api/runs/r-1/events') return nexusEvents(['Streszczenie']);
@@ -401,9 +401,9 @@ describe('assistant with documents', () => {
     await until(() => element.config !== undefined);
     await element.pageTask('summarize');
     await settle(element);
-    const upload = requests.find((request) => new URL(request.url).pathname === '/api/cloud/plik');
+    const upload = requests.find((request) => new URL(request.url).pathname === '/api/cloud/file');
     expect(new URL(upload!.url).searchParams.get('path')).toBe('/Nexus One/raport roczny.pdf');
-    expect(bodyOf('/api/cloud/do-rozmowy')).toMatchObject({
+    expect(bodyOf('/api/cloud/to-conversation')).toMatchObject({
       paths: ['/Nexus One/raport roczny.pdf'],
       text: 'Summarise page',
       send: true,
@@ -430,7 +430,7 @@ describe('assistant with documents', () => {
     bridge.activeFile = { name: 'r.pdf', mimeType: 'application/pdf', data: btoa('x') };
     const refused = app(
       documents((url) =>
-        url.pathname === '/api/cloud/plik'
+        url.pathname === '/api/cloud/file'
           ? json({ kod: 'wymagana_usluga_nexus', zakup_url: 'https://nexus.test/plans' }, 402)
           : undefined,
       ),
@@ -452,7 +452,7 @@ describe('assistant with documents', () => {
     expect(textOf(element)).toContain('notatki.docx');
     element.draft = 'Streść notatki';
     await element.send();
-    expect(bodyOf('/api/cloud/do-rozmowy')).toMatchObject({
+    expect(bodyOf('/api/cloud/to-conversation')).toMatchObject({
       paths: ['/Nexus One/notatki.docx'],
       text: 'Streść notatki',
     });
@@ -462,7 +462,7 @@ describe('assistant with documents', () => {
   it('removes an attachment before sending and reports a failed upload', async () => {
     const element = app(
       documents((url) =>
-        url.pathname === '/api/cloud/plik' && url.searchParams.get('path')?.endsWith('zly.pdf')
+        url.pathname === '/api/cloud/file' && url.searchParams.get('path')?.endsWith('zly.pdf')
           ? json({ detail: 'disk' }, 500)
           : undefined,
       ),
@@ -489,7 +489,7 @@ describe('assistant actions between Nexus One and Nexus', () => {
     return app((url) => {
       const path = new URL(url).pathname;
       if (path === '/api/cloud/folder') return json({}, 201);
-      if (path === '/api/cloud/plik') return json({});
+      if (path === '/api/cloud/file') return json({});
       if (path === '/api/conversations') return json({ id: 'c-1' }, 201);
       if (path === '/api/conversations/c-1/messages') return json({ run_id: 'r-1' }, 202);
       if (path === '/api/runs/r-1/events') return nexusEvents(['Zapisano.']);
@@ -526,7 +526,7 @@ describe('assistant actions between Nexus One and Nexus', () => {
       .filter((request) => new URL(request.url).pathname === '/api/cloud/folder')
       .map((request) => (request.body as { path: string }).path);
     expect(folders).toEqual(['/Nexus One', '/Nexus One/Strony']);
-    const upload = requests.find((request) => new URL(request.url).pathname === '/api/cloud/plik');
+    const upload = requests.find((request) => new URL(request.url).pathname === '/api/cloud/file');
     expect(new URL(upload!.url).searchParams.get('path')).toBe(
       '/Nexus One/Strony/Koncert Chopina.md',
     );
@@ -539,7 +539,7 @@ describe('assistant actions between Nexus One and Nexus', () => {
     const element = nexus();
     await until(() => element.config !== undefined);
     await element.savePageToFiles();
-    const upload = requests.find((request) => new URL(request.url).pathname === '/api/cloud/plik');
+    const upload = requests.find((request) => new URL(request.url).pathname === '/api/cloud/file');
     expect(new URL(upload!.url).searchParams.get('path')).toBe('/Nexus One/koncert.pdf');
 
     bridge.getActivePageContent.mockRejectedValueOnce(new Error('bridge'));

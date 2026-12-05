@@ -58,7 +58,7 @@ describe("Zgoda na wizerunek", () => {
 
     await waitFor(() => expect(zamknij).toHaveBeenCalled());
     const zapis = zadania.find((zadanie) => zadanie.metoda === "POST");
-    expect(zapis?.adres).toBe("/api/wizerunek/zgoda");
+    expect(zapis?.adres).toBe("/api/likeness/consent");
     expect(JSON.parse(zapis?.tresc ?? "{}")).toEqual({ wersja: STAN.wersja });
   });
 

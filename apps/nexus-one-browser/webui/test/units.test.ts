@@ -223,7 +223,7 @@ describe('services', () => {
       bridge,
       'cloud',
       fetchImpl,
-    )('https://nexus.test/api/cloud/miejsce');
+    )('https://nexus.test/api/cloud/space');
     expect(await response.json()).toEqual({ ok: true });
     expect(seen).toEqual(['Bearer cloud-token-1', 'Bearer cloud-token-2']);
     // The refused token goes back to the browser, which drops it.

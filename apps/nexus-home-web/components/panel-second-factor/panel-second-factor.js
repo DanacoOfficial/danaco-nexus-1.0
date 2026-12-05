@@ -11,7 +11,7 @@
 import { zadanie } from "../../js/api.js";
 import { el, zablokowany } from "../../js/elements.js";
 
-const ADRES = "/api/konto/mfa";
+const ADRES = "/api/account/mfa";
 
 const pole = (id, etykieta, atrybuty = {}, podpowiedz = "") => {
   const wejscie = el("input", { id, name: id, required: true, "aria-describedby": podpowiedz ? `${id}-podp` : null, ...atrybuty });
@@ -133,7 +133,7 @@ export function zamontuj(korzen, kontekst) {
       el("p", { class: "panel-drugi-skladnik-klucz", tekst: dane.sekret }),
       el("a", { class: "przycisk przycisk--drugi przycisk--maly", href: dane.uri, tekst: "Otwórz w aplikacji" }),
       formularz("", "Wpisz bieżący kod z aplikacji, żeby potwierdzić, że działa.", [kod], "Włącz", "Włączam…", async (blad) => {
-        const wynik = await zadanie("POST", `${ADRES}/totp/potwierdz`, { kod: kod.wejscie.value });
+        const wynik = await zadanie("POST", `${ADRES}/totp/confirm`, { kod: kod.wejscie.value });
         if (!poOdpowiedzi(wynik, blad)) return;
         pokazKomunikat("Aplikacja uwierzytelniająca jest włączona.");
         zawartosc.replaceChildren(kodyZapasowe(wynik.dane.kody_zapasowe, () => wczytaj(false)));
@@ -153,13 +153,13 @@ export function zamontuj(korzen, kontekst) {
         ? el("p", { class: "komunikat", role: "status", tekst: "Zostało mało kodów zapasowych. Wygeneruj nowe, zanim się skończą." })
         : null,
       formularz("Nowe kody zapasowe", "Poprzednie kody, także nieużyte, przestaną działać.", [haslo1, kod1], "Wygeneruj nowe kody", "Generuję…", async (blad) => {
-        const wynik = await zadanie("POST", `${ADRES}/kody-zapasowe`, { password: haslo1.wejscie.value, kod: kod1.wejscie.value });
+        const wynik = await zadanie("POST", `${ADRES}/codes-backup`, { password: haslo1.wejscie.value, kod: kod1.wejscie.value });
         if (!poOdpowiedzi(wynik, blad)) return;
         pokazKomunikat("Wygenerowano nowe kody zapasowe.");
         zawartosc.replaceChildren(kodyZapasowe(wynik.dane.kody_zapasowe, () => wczytaj(false)));
       }, true),
       formularz("Wyłączenie", "Samo hasło znów wystarczy do logowania. Klucze dostępu zostają.", [haslo2, kod2], "Wyłącz aplikację uwierzytelniającą", "Wyłączam…", async (blad) => {
-        const wynik = await zadanie("POST", `${ADRES}/wylacz`, { password: haslo2.wejscie.value, kod: kod2.wejscie.value });
+        const wynik = await zadanie("POST", `${ADRES}/disable`, { password: haslo2.wejscie.value, kod: kod2.wejscie.value });
         if (!poOdpowiedzi(wynik, blad)) return;
         await wczytaj(false);
         pokazKomunikat("Aplikacja uwierzytelniająca została wyłączona.");

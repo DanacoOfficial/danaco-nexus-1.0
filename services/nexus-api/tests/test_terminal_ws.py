@@ -131,7 +131,7 @@ def zaloguj(klient: TestClient) -> None:
 def z_projektem(klient: TestClient, ustawienia: Settings, nazwa: str = PROJEKT) -> Path:  # noqa: F811
     przygotuj_baze(ustawienia)
     zaloguj_administratora(klient)
-    utworzony = klient.post("/api/kod/projekty", json={"name": nazwa}, headers=HEADERS)
+    utworzony = klient.post("/api/kod/projects", json={"name": nazwa}, headers=HEADERS)
     assert utworzony.status_code == 201, utworzony.text
     return ustawienia.kod_dir / nazwa
 
@@ -145,7 +145,7 @@ def terminal_ws(
     origin: str | None = ORIGIN,
 ) -> Iterator[Gniazdo]:
     naglowki = {"origin": origin} if origin is not None else {}
-    adres = f"/api/terminal/projekty/{nazwa}" + (f"?sesja={sesja}" if sesja else "")
+    adres = f"/api/terminal/projects/{nazwa}" + (f"?sesja={sesja}" if sesja else "")
     with klient.websocket_connect(adres, headers=naglowki) as gniazdo:
         yield Gniazdo(gniazdo)
 
@@ -336,9 +336,9 @@ def test_lista_polecen_wymaga_sesji_i_zawiera_podstawowe_programy(
     client: TestClient,  # noqa: F811
     settings: Settings,  # noqa: F811
 ) -> None:
-    assert client.get("/api/terminal/polecenia").status_code == 401
+    assert client.get("/api/terminal/commands").status_code == 401
     z_projektem(client, settings)
-    odpowiedz = client.get("/api/terminal/polecenia")
+    odpowiedz = client.get("/api/terminal/commands")
     assert odpowiedz.status_code == 200
     polecenia = odpowiedz.json()["polecenia"]
     assert {"ls", "cat", "grep", "bash", "python3"} <= set(polecenia)

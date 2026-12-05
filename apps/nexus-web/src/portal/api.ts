@@ -109,42 +109,42 @@ function bezAutora<T extends { author?: string }>(pozycja: T): T {
 }
 
 export const portalApi = {
-  stan: () => apiRequest<StanPortalu>("GET", `${PORTAL}/stan`),
+  stan: () => apiRequest<StanPortalu>("GET", `${PORTAL}/state`),
 
   lista: (opcje: { typ?: RodzajTresci; tag?: string; q?: string; strona?: number; na_stronie?: number }) =>
-    apiRequest<StronaListy>("GET", `${PORTAL}/tresci${zapytanie(opcje)}`).then((strona) => ({
+    apiRequest<StronaListy>("GET", `${PORTAL}/contents${zapytanie(opcje)}`).then((strona) => ({
       ...strona,
       items: strona.items.map(bezAutora),
     })),
 
   szczegoly: (typ: RodzajTresci, slug: string) =>
-    apiRequest<PelnaTresc>("GET", `${PORTAL}/tresci/${typ}/${encodeURIComponent(slug)}`).then((pozycja) => ({
+    apiRequest<PelnaTresc>("GET", `${PORTAL}/contents/${typ}/${encodeURIComponent(slug)}`).then((pozycja) => ({
       ...bezAutora(pozycja),
       related: pozycja.related?.map(bezAutora),
     })),
 
   znaczniki: (typ?: RodzajTresci) =>
-    apiRequest<ZnacznikTresci[]>("GET", `${PORTAL}/znaczniki${zapytanie({ typ })}`),
+    apiRequest<ZnacznikTresci[]>("GET", `${PORTAL}/tags${zapytanie({ typ })}`),
 
   szukaj: (q: string, typ?: RodzajTresci) =>
-    apiRequest<WynikSzukania>("GET", `${PORTAL}/szukaj${zapytanie({ q, typ })}`),
+    apiRequest<WynikSzukania>("GET", `${PORTAL}/search${zapytanie({ q, typ })}`),
 
   kontakt: (dane: { name: string; email: string; subject: string; message: string; strona?: string }) =>
-    apiRequest<{ ok: boolean }>("POST", `${PORTAL}/kontakt`, dane),
+    apiRequest<{ ok: boolean }>("POST", `${PORTAL}/contact`, dane),
 
   admin: {
     lista: (opcje: { typ?: RodzajTresci; status?: StatusTresci; q?: string; na_stronie?: number }) =>
-      apiRequest<StronaListy>("GET", `${PORTAL}/admin/tresci${zapytanie(opcje)}`),
-    szczegoly: (id: string) => apiRequest<PelnaTresc>("GET", `${PORTAL}/admin/tresci/${id}`),
-    utworz: (dane: Partial<PelnaTresc>) => apiRequest<PelnaTresc>("POST", `${PORTAL}/admin/tresci`, dane),
+      apiRequest<StronaListy>("GET", `${PORTAL}/admin/contents${zapytanie(opcje)}`),
+    szczegoly: (id: string) => apiRequest<PelnaTresc>("GET", `${PORTAL}/admin/contents/${id}`),
+    utworz: (dane: Partial<PelnaTresc>) => apiRequest<PelnaTresc>("POST", `${PORTAL}/admin/contents`, dane),
     zmien: (id: string, dane: Partial<PelnaTresc>) =>
-      apiRequest<PelnaTresc>("PATCH", `${PORTAL}/admin/tresci/${id}`, dane),
+      apiRequest<PelnaTresc>("PATCH", `${PORTAL}/admin/contents/${id}`, dane),
     publikacja: (id: string, status: StatusTresci) =>
-      apiRequest<PelnaTresc>("POST", `${PORTAL}/admin/tresci/${id}/publikacja`, { status }),
-    usun: (id: string) => apiRequest<{ ok: boolean }>("DELETE", `${PORTAL}/admin/tresci/${id}`),
-    wiadomosci: () => apiRequest<WiadomoscKontaktowa[]>("GET", `${PORTAL}/admin/wiadomosci`),
+      apiRequest<PelnaTresc>("POST", `${PORTAL}/admin/contents/${id}/publication`, { status }),
+    usun: (id: string) => apiRequest<{ ok: boolean }>("DELETE", `${PORTAL}/admin/contents/${id}`),
+    wiadomosci: () => apiRequest<WiadomoscKontaktowa[]>("GET", `${PORTAL}/admin/messages`),
     obsluzWiadomosc: (id: string, dane: { odpowiedziano?: boolean; kategoria?: string }) =>
-      apiRequest<ObslugaZgloszenia>("PATCH", `${PORTAL}/admin/wiadomosci/${id}`, dane),
+      apiRequest<ObslugaZgloszenia>("PATCH", `${PORTAL}/admin/messages/${id}`, dane),
   },
 };
 

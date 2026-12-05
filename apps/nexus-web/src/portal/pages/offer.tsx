@@ -45,7 +45,7 @@ const GRANICE = [
 ];
 
 export function Oferta() {
-  // Kwoty z `GET /api/platnosci/cennik`, nie z tekstu strony: bez odpowiedzi serwera (i w pierwszym
+  // Kwoty z `GET /api/payments/pricing`, nie z tekstu strony: bez odpowiedzi serwera (i w pierwszym
   // rysunku, także przy prerenderze) zostaje zdanie bez kwot, prawdziwe niezależnie od cennika.
   const cennik = useCennikPubliczny();
   const najnizsza = najnizszaCenaMiesieczna(cennik);

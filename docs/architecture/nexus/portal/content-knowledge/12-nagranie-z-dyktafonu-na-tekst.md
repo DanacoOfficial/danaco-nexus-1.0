@@ -62,7 +62,7 @@ masz Ty. Dyktowanie wiadomości na bieżąco to osobna funkcja: opisuje ją doku
 
 ## Od czego zacząć
 
-[Załóż konto Nexus Home](/api/auth/home/zaloz-konto), dołącz jedno nagranie z dyktafonu i poproś
+[Załóż konto Nexus Home](/api/auth/home/create-account), dołącz jedno nagranie z dyktafonu i poproś
 o zapis w DOCX. Plik odbierzesz w tej samej rozmowie.
 
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->

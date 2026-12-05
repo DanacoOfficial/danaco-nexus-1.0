@@ -111,7 +111,7 @@ function ustawDaneStrukturalne(dane: Record<string, unknown>[] | undefined): voi
 let wywolanie = 0;
 
 /**
- * Dopisuje do strony produktu ofertę aplikacji z cennika serwera (`GET /api/platnosci/cennik`).
+ * Dopisuje do strony produktu ofertę aplikacji z cennika serwera (`GET /api/payments/pricing`).
  * Kwoty nie stoją w `index.html`, bo rozjeżdżałyby się z ceną. Bez odpowiedzi strona zostaje
  * bez ofert — to dane dodatkowe, nie treść.
  */

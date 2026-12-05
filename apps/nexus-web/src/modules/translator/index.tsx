@@ -21,7 +21,7 @@ import { worthTranslating } from "../_creative/logic";
 import { buttonPrimary, ErrorBanner, FileDrop, inputClass, labelClass, ModuleHeader, Segmented, Spinner } from "../_creative/ui";
 import { Button, Checkbox, Select } from "../../ui";
 
-const BASE = "/api/tlumacz";
+const BASE = "/api/translator";
 const DOCUMENT_ACCEPT = ".docx,.pptx,.pdf,.txt,.md";
 const AUTO_DELAY_MS = 1200;
 
@@ -93,7 +93,7 @@ function TranslatorPage(_: ModulePageProps) {
   const pending = useRef<AbortController | null>(null);
 
   useEffect(() => {
-    requestJson<{ languages: Language[]; styles: Style[] }>("GET", `${BASE}/jezyki`)
+    requestJson<{ languages: Language[]; styles: Style[] }>("GET", `${BASE}/languages`)
       .then((data) => {
         setLanguages(data.languages);
         setStyles(data.styles);
@@ -112,7 +112,7 @@ function TranslatorPage(_: ModulePageProps) {
     try {
       const result = await requestJson<{ translation: string; source_language: string }>(
         "POST",
-        `${BASE}/tekst`,
+        `${BASE}/text`,
         { text: content, target, source, style, glossary },
         controller.signal,
       );
@@ -162,7 +162,7 @@ function TranslatorPage(_: ModulePageProps) {
       setJobs((items) => items.map((item) => (item.file.id === file.id && item.target === entry.target ? { ...item, ...patch } : item)));
     setJobs((items) => [entry, ...items]);
     try {
-      const started = await requestJson<JobState>("POST", `${BASE}/dokument`, { file_id: file.id, target, source, style, glossary });
+      const started = await requestJson<JobState>("POST", `${BASE}/document`, { file_id: file.id, target, source, style, glossary });
       update({ state: started });
       const final = await waitForJob(BASE, started, (state) => update({ state }));
       update({ state: final, error: final.status === "failed" ? final.error : "" });

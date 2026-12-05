@@ -31,7 +31,7 @@ from nexus.api.auth import require_session
 from nexus.creative.tasks import anuluj_zadanie, stan_zadania, start_tool_job
 from nexus.tools.base import FileRef
 
-router = APIRouter(prefix="/api/obrazy", tags=["obrazy"], dependencies=[Depends(require_session)])
+router = APIRouter(prefix="/api/images", tags=["obrazy"], dependencies=[Depends(require_session)])
 
 MAX_MASK_BYTES = 20 * 1024 * 1024
 
@@ -66,7 +66,7 @@ class UpscaleRequest(BaseModel):
     model: Literal["photo", "anime"] = "photo"
 
 
-@router.get("/mozliwosci")
+@router.get("/capabilities")
 async def capabilities(request: Request) -> dict[str, bool]:
     """Dostępność programów zewnętrznych (rembg, Real-ESRGAN) na serwerze."""
     settings = request.app.state.settings
@@ -76,14 +76,14 @@ async def capabilities(request: Request) -> dict[str, bool]:
     }
 
 
-@router.post("/usun-tlo", status_code=status.HTTP_202_ACCEPTED)
+@router.post("/delete-background", status_code=status.HTTP_202_ACCEPTED)
 async def remove_background(payload: ImageRequest, request: Request) -> dict[str, Any]:
     """Usuwa tło (PNG z przezroczystością)."""
     arguments = {"file_ids": [payload.file_id], "fast": payload.fast}
     return await start_tool_job(request, "remove_background", arguments, [payload.file_id])
 
 
-@router.post("/zmien-tlo", status_code=status.HTTP_202_ACCEPTED)
+@router.post("/change-background", status_code=status.HTTP_202_ACCEPTED)
 async def change_background(payload: BackgroundRequest, request: Request) -> dict[str, Any]:
     """Nowe tło: kolor, gradient, obraz, rozmycie albo przezroczystość."""
     arguments = payload.model_dump(exclude_none=True)
@@ -117,7 +117,7 @@ def _decode_mask(data_url: str, target: Path) -> None:
         raise HTTPException(422, "Maska nie jest obrazem PNG.") from error
 
 
-@router.post("/gumka", status_code=status.HTTP_202_ACCEPTED)
+@router.post("/eraser", status_code=status.HTTP_202_ACCEPTED)
 async def erase(payload: EraseRequest, request: Request) -> dict[str, Any]:
     """Usuwa obiekty zamalowane na masce i odtwarza tło z otoczenia."""
     settings = request.app.state.settings
@@ -140,20 +140,20 @@ async def erase(payload: EraseRequest, request: Request) -> dict[str, Any]:
         raise
 
 
-@router.post("/powieksz", status_code=status.HTTP_202_ACCEPTED)
+@router.post("/enlarge", status_code=status.HTTP_202_ACCEPTED)
 async def upscale(payload: UpscaleRequest, request: Request) -> dict[str, Any]:
     """Powiększenie AI (Real-ESRGAN)."""
     arguments = {"file_ids": [payload.file_id], "scale": payload.scale, "model": payload.model}
     return await start_tool_job(request, "upscale_image", arguments, [payload.file_id])
 
 
-@router.get("/zadania/{job_id}")
+@router.get("/tasks/{job_id}")
 async def job_status(job_id: str, request: Request) -> dict[str, Any]:
     """Stan zadania: running, done (z plikami wynikowymi), failed albo cancelled."""
     return await stan_zadania(request, job_id)
 
 
-@router.delete("/zadania/{job_id}")
+@router.delete("/tasks/{job_id}")
 async def cancel_job(job_id: str, request: Request) -> dict[str, Any]:
     """Anuluje zadanie."""
     return await anuluj_zadanie(request, job_id)

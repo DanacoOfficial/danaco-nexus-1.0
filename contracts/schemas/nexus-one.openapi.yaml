@@ -35,7 +35,7 @@ info:
 
     ## Token
     Token dostępu to JWT `typ=at+jwt`, ES256, wystawiony przez Nexus Home dla odbiorcy `nexus-api` (umowa `umowy/konta`). Nexus sprawdza
-    podpis JWKS-em Home, wystawcę, odbiorcę, ważność i zakres, a decyzję o koncie i urządzeniu (`GET /api/dostep/ja`) pamięta
+    podpis JWKS-em Home, wystawcę, odbiorcę, ważność i zakres, a decyzję o koncie i urządzeniu (`GET /api/access/me`) pamięta
     na rodzinę tokenu (`sid`) przez 60 sekund. Token otwiera wyłącznie punkty z tej umowy i z umowy `umowy/asystent`; resztę API
     Nexus odrzuca (401 `Ten punkt nie przyjmuje tokenów aplikacji.`). Klucze urządzeń `nxd_...` i sesje przeglądarkowe działają jak dotąd
     (poza `/api/nexus-one/*`, które przyjmują wyłącznie token).
@@ -89,7 +89,7 @@ tags:
   - name: asystent
     description: Rozmowy i przebiegi asystenta Nexusa (szczegóły użycia przez Nexus Mail - umowa `umowy/asystent`).
 paths:
-  /api/nexus-one/uprawnienia:
+  /api/nexus-one/permissions:
     get:
       operationId: pobierzUprawnienia
       summary: Stan usługi Nexus konta
@@ -114,7 +114,7 @@ paths:
               schema: { $ref: "#/components/schemas/Uprawnienia" }
         "401": { $ref: "#/components/responses/BladTokenu" }
         "403": { $ref: "#/components/responses/BrakZakresu" }
-  /api/nexus-one/zasady-profilu:
+  /api/nexus-one/rules-profile:
     get:
       operationId: pobierzZasadyProfilu
       summary: Rodzaj profilu i zasady Chromium konta
@@ -137,7 +137,7 @@ paths:
               schema: { $ref: "#/components/schemas/ZasadyProfilu" }
         "401": { $ref: "#/components/responses/BladTokenu" }
         "403": { $ref: "#/components/responses/BrakZakresu" }
-  /api/nexus-one/chmura/dostep:
+  /api/nexus-one/cloud/access:
     post:
       operationId: wydajDostepWebdav
       summary: Dostęp WebDAV urządzenia do własnego konta Nextcloud
@@ -176,7 +176,7 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/OdmowaKodowana" }
-  /api/nexus-one/kalendarz/nastepne:
+  /api/nexus-one/calendar/next:
     get:
       operationId: pobierzNastepneWydarzenia
       summary: Do trzech najbliższych wydarzeń dnia
@@ -203,7 +203,7 @@ paths:
         "403": { $ref: "#/components/responses/BrakZakresu" }
         "502": { $ref: "#/components/responses/KalendarzNiedostepny" }
         "503": { $ref: "#/components/responses/KalendarzNiedostepny" }
-  /api/nexus-one/kalendarz/wydarzenia:
+  /api/nexus-one/calendar/events:
     post:
       operationId: dodajWydarzenie
       summary: Dodanie wydarzenia do domyślnego kalendarza konta
@@ -510,7 +510,7 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Szczegol" }
-  /api/cloud/lista:
+  /api/cloud/list:
     get:
       operationId: listujFolder
       summary: Zawartość folderu
@@ -555,7 +555,7 @@ paths:
         "403": { $ref: "#/components/responses/BrakZakresu" }
         "4XX": { $ref: "#/components/responses/BladChmury" }
         "5XX": { $ref: "#/components/responses/BladChmury" }
-  /api/cloud/miejsce:
+  /api/cloud/space:
     get:
       operationId: pobierzMiejsce
       summary: Zajęte i wolne miejsce w chmurze
@@ -576,7 +576,7 @@ paths:
         "403": { $ref: "#/components/responses/BrakZakresu" }
         "4XX": { $ref: "#/components/responses/BladChmury" }
         "5XX": { $ref: "#/components/responses/BladChmury" }
-  /api/cloud/szukaj:
+  /api/cloud/search:
     get:
       operationId: szukajPoNazwie
       summary: Wyszukiwanie po nazwie w całej chmurze
@@ -598,7 +598,7 @@ paths:
         "403": { $ref: "#/components/responses/BrakZakresu" }
         "4XX": { $ref: "#/components/responses/BladChmury" }
         "5XX": { $ref: "#/components/responses/BladChmury" }
-  /api/cloud/ulubione:
+  /api/cloud/favorites:
     get:
       operationId: listujUlubione
       summary: Ulubione pliki i foldery
@@ -648,7 +648,7 @@ paths:
         "403": { $ref: "#/components/responses/BrakZakresu" }
         "4XX": { $ref: "#/components/responses/BladChmury" }
         "5XX": { $ref: "#/components/responses/BladChmury" }
-  /api/cloud/pobierz:
+  /api/cloud/download:
     get:
       operationId: pobierzPlik
       summary: Pobranie pliku strumieniowo
@@ -748,7 +748,7 @@ paths:
         "403": { $ref: "#/components/responses/BrakZakresu" }
         "4XX": { $ref: "#/components/responses/BladChmury" }
         "5XX": { $ref: "#/components/responses/BladChmury" }
-  /api/cloud/zmien-nazwe:
+  /api/cloud/rename:
     post:
       operationId: zmienNazwe
       summary: Zmiana nazwy pliku lub folderu
@@ -773,7 +773,7 @@ paths:
         "403": { $ref: "#/components/responses/BrakZakresu" }
         "4XX": { $ref: "#/components/responses/BladChmury" }
         "5XX": { $ref: "#/components/responses/BladChmury" }
-  /api/cloud/przenies:
+  /api/cloud/move:
     post:
       operationId: przeniesElementy
       summary: Przeniesienie albo skopiowanie elementów do folderu
@@ -799,7 +799,7 @@ paths:
         "403": { $ref: "#/components/responses/BrakZakresu" }
         "4XX": { $ref: "#/components/responses/BladChmury" }
         "5XX": { $ref: "#/components/responses/BladChmury" }
-  /api/cloud/usun:
+  /api/cloud/delete:
     post:
       operationId: usunDoKosza
       summary: Przeniesienie elementów do kosza chmury
@@ -824,7 +824,7 @@ paths:
         "403": { $ref: "#/components/responses/BrakZakresu" }
         "4XX": { $ref: "#/components/responses/BladChmury" }
         "5XX": { $ref: "#/components/responses/BladChmury" }
-  /api/cloud/kosz:
+  /api/cloud/trash:
     get:
       operationId: listujKosz
       summary: Zawartość kosza
@@ -845,7 +845,7 @@ paths:
         "403": { $ref: "#/components/responses/BrakZakresu" }
         "4XX": { $ref: "#/components/responses/BladChmury" }
         "5XX": { $ref: "#/components/responses/BladChmury" }
-  /api/cloud/kosz/przywroc:
+  /api/cloud/trash/restore:
     post:
       operationId: przywrocElementKoszaChmury
       summary: Przywrócenie elementu z kosza na dawne miejsce
@@ -875,7 +875,7 @@ paths:
         "403": { $ref: "#/components/responses/BrakZakresu" }
         "4XX": { $ref: "#/components/responses/BladChmury" }
         "5XX": { $ref: "#/components/responses/BladChmury" }
-  /api/cloud/wersje:
+  /api/cloud/versions:
     get:
       operationId: listujWersje
       summary: Poprzednie wersje pliku
@@ -898,7 +898,7 @@ paths:
         "403": { $ref: "#/components/responses/BrakZakresu" }
         "4XX": { $ref: "#/components/responses/BladChmury" }
         "5XX": { $ref: "#/components/responses/BladChmury" }
-  /api/cloud/wersje/pobierz:
+  /api/cloud/versions/download:
     get:
       operationId: pobierzWersje
       summary: Pobranie poprzedniej wersji pliku
@@ -921,7 +921,7 @@ paths:
         "403": { $ref: "#/components/responses/BrakZakresu" }
         "4XX": { $ref: "#/components/responses/BladChmury" }
         "5XX": { $ref: "#/components/responses/BladChmury" }
-  /api/cloud/wersje/przywroc:
+  /api/cloud/versions/restore:
     post:
       operationId: przywrocWersje
       summary: Przywrócenie poprzedniej wersji
@@ -953,7 +953,7 @@ paths:
         "403": { $ref: "#/components/responses/BrakZakresu" }
         "4XX": { $ref: "#/components/responses/BladChmury" }
         "5XX": { $ref: "#/components/responses/BladChmury" }
-  /api/cloud/udostepnienia:
+  /api/cloud/shares:
     get:
       operationId: listujUdostepnienia
       summary: Linki publiczne do pliku lub folderu
@@ -1003,7 +1003,7 @@ paths:
         "403": { $ref: "#/components/responses/BrakZakresu" }
         "4XX": { $ref: "#/components/responses/BladChmury" }
         "5XX": { $ref: "#/components/responses/BladChmury" }
-  /api/cloud/udostepnienia/{id}:
+  /api/cloud/shares/{id}:
     parameters:
       - { name: id, in: path, required: true, schema: { type: string } }
     patch:
@@ -1050,7 +1050,7 @@ paths:
         "403": { $ref: "#/components/responses/BrakZakresu" }
         "4XX": { $ref: "#/components/responses/BladChmury" }
         "5XX": { $ref: "#/components/responses/BladChmury" }
-  /api/cloud/plik:
+  /api/cloud/file:
     put:
       operationId: zapiszPlik
       summary: Zapis małego pliku jednym żądaniem
@@ -1093,7 +1093,7 @@ paths:
                   etag: { type: string }
         "4XX": { $ref: "#/components/responses/BladChmury" }
         "5XX": { $ref: "#/components/responses/BladChmury" }
-  /api/cloud/przesylanie:
+  /api/cloud/uploads:
     post:
       operationId: rozpocznijPrzesylanie
       summary: Rozpoczęcie przesyłania kawałkami
@@ -1122,7 +1122,7 @@ paths:
         "403": { $ref: "#/components/responses/BrakZakresu" }
         "4XX": { $ref: "#/components/responses/BladChmury" }
         "5XX": { $ref: "#/components/responses/BladChmury" }
-  /api/cloud/przesylanie/{upload_id}/{number}:
+  /api/cloud/uploads/{upload_id}/{number}:
     parameters:
       - { name: upload_id, in: path, required: true, schema: { type: string } }
       - { name: number, in: path, required: true, schema: { type: integer, minimum: 1 } }
@@ -1153,7 +1153,7 @@ paths:
         "403": { $ref: "#/components/responses/BrakZakresu" }
         "4XX": { $ref: "#/components/responses/BladChmury" }
         "5XX": { $ref: "#/components/responses/BladChmury" }
-  /api/cloud/przesylanie/{upload_id}/zakoncz:
+  /api/cloud/uploads/{upload_id}/finish:
     parameters:
       - { name: upload_id, in: path, required: true, schema: { type: string } }
     post:
@@ -1187,7 +1187,7 @@ paths:
         "403": { $ref: "#/components/responses/BrakZakresu" }
         "4XX": { $ref: "#/components/responses/BladChmury" }
         "5XX": { $ref: "#/components/responses/BladChmury" }
-  /api/cloud/przesylanie/{upload_id}:
+  /api/cloud/uploads/{upload_id}:
     parameters:
       - { name: upload_id, in: path, required: true, schema: { type: string } }
     delete:
@@ -1209,7 +1209,7 @@ paths:
         "403": { $ref: "#/components/responses/BrakZakresu" }
         "4XX": { $ref: "#/components/responses/BladChmury" }
         "5XX": { $ref: "#/components/responses/BladChmury" }
-  /api/cloud/do-rozmowy:
+  /api/cloud/to-conversation:
     post:
       operationId: dolaczPlikiDoRozmowy
       summary: Dołączenie plików z chmury do rozmowy
@@ -1244,7 +1244,7 @@ paths:
         "404": { $ref: "#/components/responses/NieZnaleziono" }
         "4XX": { $ref: "#/components/responses/BladChmury" }
         "5XX": { $ref: "#/components/responses/BladChmury" }
-  /api/cloud/synchronizacja:
+  /api/cloud/sync:
     get:
       operationId: pobierzAdresSynchronizacji
       summary: Adres serwera dla aplikacji Nextcloud z kodem QR

@@ -42,8 +42,8 @@ formularzLogowania(formularz, next, (odpowiedz) => {
 // nie zwalnia z formularza, bo powrót do aplikacji ma nastąpić dopiero po nowym logowaniu.
 const wymuszone = next.includes("wymus_od=");
 const [sesja, stan] = await Promise.all([
-  zadanie("GET", adresZNext("/api/konto/sesja", next)),
-  zadanie("GET", "/api/konto/stan"),
+  zadanie("GET", adresZNext("/api/account/session", next)),
+  zadanie("GET", "/api/account/state"),
 ]);
 const klucze = stan.ok && stan.dane.klucze_dostepu === true;
 zamontujLogowanieZewnetrzne(document.querySelector('[data-komponent="login-external"]'), {

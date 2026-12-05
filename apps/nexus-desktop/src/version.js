@@ -14,7 +14,7 @@ const TIMEOUT_MS = 10_000;
 
 /** Odpowiedź serwera o wersji minimalnej albo `null` (serwer milczy lub nie zna punktu). */
 async function sprawdzWersje({ serverUrl, version, fetchImpl = fetch }) {
-  const adres = new URL('/api/klienci/wersja-minimalna', serverUrl);
+  const adres = new URL('/api/clients/minimum-version', serverUrl);
   adres.searchParams.set('klient', 'desktop');
   adres.searchParams.set('wersja', version);
   try {

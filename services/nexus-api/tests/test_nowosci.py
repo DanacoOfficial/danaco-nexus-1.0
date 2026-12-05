@@ -176,7 +176,7 @@ def _wydanie(tmp_path: Path, *, nowosci: str | None, dziennik: str | None = None
 def test_endpoint_zwraca_wylacznie_wpisy_z_pliku_dla_klienta(tmp_path: Path) -> None:
     klient = _wydanie(tmp_path, nowosci=NOWOSCI, dziennik=ZLY_DZIENNIK)
 
-    dane = klient.get("/api/nowosci").json()
+    dane = klient.get("/api/news").json()
 
     assert [p["tytul"] for p in dane["pozycje"]] == [
         "Ustawienia przewijają się do końca",
@@ -189,7 +189,7 @@ def test_changelog_jest_ignorowany(tmp_path: Path) -> None:
     """Sam dziennik zmian, bez pliku dla klienta, daje pusty wykaz."""
     klient = _wydanie(tmp_path, nowosci=None, dziennik=ZLY_DZIENNIK)
 
-    dane = klient.get("/api/nowosci").json()
+    dane = klient.get("/api/news").json()
 
     assert dane["pozycje"] == []
     assert "Certyfikat" not in str(dane)
@@ -198,7 +198,7 @@ def test_changelog_jest_ignorowany(tmp_path: Path) -> None:
 def test_pusty_plik_daje_pusta_liste(tmp_path: Path) -> None:
     klient = _wydanie(tmp_path, nowosci="", dziennik=ZLY_DZIENNIK)
 
-    dane = klient.get("/api/nowosci").json()
+    dane = klient.get("/api/news").json()
 
     assert dane["pozycje"] == []
     assert dane["wszystkich"] == 0
@@ -215,7 +215,7 @@ def test_odpowiedz_nie_ma_sciezek_serwerow_ani_numerow_zadan(tmp_path: Path) -> 
     )
     klient = _wydanie(tmp_path, nowosci=wpis)
 
-    tekst = str(klient.get("/api/nowosci").json())
+    tekst = str(klient.get("/api/news").json())
 
     for zakazane in ("frontend/", "danaco-nexus", "other-server", "Z77", "4.5", "/danaco", ".ts"):
         assert zakazane not in tekst, zakazane

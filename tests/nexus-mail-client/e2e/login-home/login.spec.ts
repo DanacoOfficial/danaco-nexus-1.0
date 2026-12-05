@@ -23,12 +23,12 @@ const ADMIN = env('E2E_ADMIN_URL');
 const JMAP = env('E2E_JMAP_URL');
 const PASSWORD = env('E2E_PASSWORD');
 const escape = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const atHomeSignIn = new RegExp(`^${escape(HOME)}/zaloguj`);
+const atHomeSignIn = new RegExp(`^${escape(HOME)}/login`);
 
 /** A new Nexus Home account, made through the Home API outside the browser (no session is kept). */
 async function homeAccount(request: APIRequestContext, name = 'Ewa Testowa'): Promise<string> {
   const email = `e2e-${randomBytes(5).toString('hex')}@example.org`;
-  const response = await request.post(`${HOME}/api/konto/rejestracja`, {
+  const response = await request.post(`${HOME}/api/account/registration`, {
     data: { email, password: PASSWORD, name, zgoda: true },
     headers: { 'x-nexus-request': '1' },
   });

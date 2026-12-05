@@ -60,7 +60,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app = FastAPI(title="Proces mowy Danaco Nexus", lifespan=lifespan, docs_url=None, openapi_url=None)
 
-    @app.get("/gotowosc")
+    @app.get("/readiness")
     async def gotowosc() -> dict[str, bool]:
         return {"gotowe": True}
 

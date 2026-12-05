@@ -655,7 +655,7 @@ def client(settings: Settings) -> Iterator[TestClient]:
 
 def zarejestruj(client: TestClient, email: str = "klient@example.com") -> dict[str, Any]:
     odpowiedz = client.post(
-        "/api/konto/rejestracja",
+        "/api/account/registration",
         json={"email": email, "password": HASLO_KLIENTA, "name": "Jan", "zgoda": True},
         headers=HEADERS,
     )
@@ -676,23 +676,27 @@ def test_rejestracja_wysyla_potwierdzenie_a_odsylacz_potwierdza_adres(
     assert rekord.zmienne["link"].startswith("https://test.danaco-nexus.pl/confirm-address#token=")
     assert rekord.zmienne["waznosc"] == "24\u00a0godziny"
 
-    assert client.post("/api/konto/potwierdzenie", headers=HEADERS).status_code == 202
+    assert client.post("/api/account/confirmation", headers=HEADERS).status_code == 202
     stary, nowy = _uruchom(_wiadomosci(settings))
-    odpowiedz = client.post("/api/konto/potwierdzenie/adres", json={"token": _token(stary)}, headers=HEADERS)
+    odpowiedz = client.post(
+        "/api/account/confirmation/address", json={"token": _token(stary)}, headers=HEADERS
+    )
     assert odpowiedz.status_code == 422 and "wygasł" in odpowiedz.json()["detail"]
 
-    odpowiedz = client.post("/api/konto/potwierdzenie/adres", json={"token": _token(nowy)}, headers=HEADERS)
+    odpowiedz = client.post(
+        "/api/account/confirmation/address", json={"token": _token(nowy)}, headers=HEADERS
+    )
     assert odpowiedz.json() == {"ok": True, "email": "klient@example.com"}
-    assert client.get("/api/konto/ja").json()["email_confirmed"] is True
-    assert client.post("/api/konto/potwierdzenie", headers=HEADERS).status_code == 409
+    assert client.get("/api/account/me").json()["email_confirmed"] is True
+    assert client.post("/api/account/confirmation", headers=HEADERS).status_code == 409
 
 
 def test_odzyskiwanie_hasla_nie_zdradza_konta_i_ustawia_nowe_haslo(
     client: TestClient, settings: Settings
 ) -> None:
     zarejestruj(client)
-    nieznane = client.post("/api/konto/odzyskiwanie", json={"email": "nikt@example.com"}, headers=HEADERS)
-    znane = client.post("/api/konto/odzyskiwanie", json={"email": "Klient@Example.com"}, headers=HEADERS)
+    nieznane = client.post("/api/account/recovery", json={"email": "nikt@example.com"}, headers=HEADERS)
+    znane = client.post("/api/account/recovery", json={"email": "Klient@Example.com"}, headers=HEADERS)
     assert nieznane.status_code == znane.status_code == 202 and nieznane.json() == znane.json()
     reset = [rekord for rekord in _uruchom(_wiadomosci(settings)) if rekord.kod == "reset-hasla"]
     assert len(reset) == 1 and reset[0].odbiorca == "klient@example.com"
@@ -701,18 +705,18 @@ def test_odzyskiwanie_hasla_nie_zdradza_konta_i_ustawia_nowe_haslo(
     token = _token(reset[0])
 
     za_krotkie = client.post(
-        "/api/konto/odzyskiwanie/haslo", json={"token": token, "password": "krotkie"}, headers=HEADERS
+        "/api/account/recovery/password", json={"token": token, "password": "krotkie"}, headers=HEADERS
     )
     assert za_krotkie.status_code == 422 and "za krótkie" in za_krotkie.json()["detail"]
     nowe = client.post(
-        "/api/konto/odzyskiwanie/haslo",
+        "/api/account/recovery/password",
         json={"token": token, "password": "nowe-haslo-klienta-1"},
         headers=HEADERS,
     )
     assert nowe.json() == {"ok": True}
-    assert client.get("/api/konto/ja").status_code == 401
+    assert client.get("/api/account/me").status_code == 401
     ponownie = client.post(
-        "/api/konto/odzyskiwanie/haslo",
+        "/api/account/recovery/password",
         json={"token": token, "password": "inne-haslo-klienta-2"},
         headers=HEADERS,
     )
@@ -720,7 +724,7 @@ def test_odzyskiwanie_hasla_nie_zdradza_konta_i_ustawia_nowe_haslo(
     zmiana = [rekord for rekord in _uruchom(_wiadomosci(settings)) if rekord.kod == "haslo-zmienione"]
     assert len(zmiana) == 1 and zmiana[0].zmienne["wylogowano"] is True
     logowanie = client.post(
-        "/api/konto/logowanie",
+        "/api/account/login",
         json={"email": "klient@example.com", "password": "nowe-haslo-klienta-1"},
         headers=HEADERS,
     )
@@ -730,18 +734,18 @@ def test_odzyskiwanie_hasla_nie_zdradza_konta_i_ustawia_nowe_haslo(
 def test_odzyskiwanie_ma_limit_na_adres(client: TestClient) -> None:
     for _ in range(3):
         odpowiedz = client.post(
-            "/api/konto/odzyskiwanie", json={"email": "ktos@example.com"}, headers=HEADERS
+            "/api/account/recovery", json={"email": "ktos@example.com"}, headers=HEADERS
         )
         assert odpowiedz.status_code == 202
-    odpowiedz = client.post("/api/konto/odzyskiwanie", json={"email": "ktos@example.com"}, headers=HEADERS)
+    odpowiedz = client.post("/api/account/recovery", json={"email": "ktos@example.com"}, headers=HEADERS)
     assert odpowiedz.status_code == 429 and "folder spam" in odpowiedz.json()["detail"]
-    assert client.post("/api/konto/odzyskiwanie", json={"email": "ktos@example.com"}).status_code == 403
+    assert client.post("/api/account/recovery", json={"email": "ktos@example.com"}).status_code == 403
 
 
 def test_zmiana_hasla_w_panelu_wysyla_powiadomienie(client: TestClient, settings: Settings) -> None:
     zarejestruj(client)
     odpowiedz = client.post(
-        "/api/konto/haslo",
+        "/api/account/password",
         json={"current_password": HASLO_KLIENTA, "new_password": "nowe-haslo-klienta-1"},
         headers={**HEADERS, "User-Agent": "Mozilla/5.0 (Windows NT 10.0) Chrome/140.0 Safari/537.36"},
     )
@@ -765,22 +769,22 @@ def test_usuniecie_konta_wymaga_slowa_i_hasla_i_wysyla_wiadomosc(
     zarejestruj(client)
     konto_id = _uruchom(_konto(settings, "klient@example.com"))
     bez_slowa = client.request(
-        "DELETE", "/api/konto", json={"password": HASLO_KLIENTA, "potwierdzenie": "tak"}, headers=HEADERS
+        "DELETE", "/api/account", json={"password": HASLO_KLIENTA, "potwierdzenie": "tak"}, headers=HEADERS
     )
     assert bez_slowa.status_code == 422 and "USUWAM" in bez_slowa.json()["detail"]
     zle_haslo = client.request(
         "DELETE",
-        "/api/konto",
+        "/api/account",
         json={"password": "zle-haslo-klienta", "potwierdzenie": "USUWAM"},
         headers=HEADERS,
     )
     assert zle_haslo.status_code == 401
 
     odpowiedz = client.request(
-        "DELETE", "/api/konto", json={"password": HASLO_KLIENTA, "potwierdzenie": "usuwam"}, headers=HEADERS
+        "DELETE", "/api/account", json={"password": HASLO_KLIENTA, "potwierdzenie": "usuwam"}, headers=HEADERS
     )
     assert odpowiedz.json() == {"ok": True}
-    assert client.get("/api/konto/sesja").json() == {"konto": None}
+    assert client.get("/api/account/session").json() == {"konto": None}
     usuniete = [rekord for rekord in _uruchom(_wiadomosci(settings)) if rekord.kod == "konto-usuniete"]
     assert usuniete[0].odbiorca == "klient@example.com" and usuniete[0].zmienne["imie"] == "Jan"
 
@@ -828,9 +832,9 @@ def test_usuniecie_konczy_odnawiany_plan_natychmiast_a_bez_stripe_zostawia_konto
         )
     )
     # Bez klienta Stripe (brak klucza) subskrypcji nie da się zakończyć, więc konto zostaje.
-    odpowiedz = client.request("DELETE", "/api/konto", json=usun, headers=HEADERS)
+    odpowiedz = client.request("DELETE", "/api/account", json=usun, headers=HEADERS)
     assert odpowiedz.status_code in (400, 502, 503), odpowiedz.text
-    assert client.get("/api/konto/ja").status_code == 200
+    assert client.get("/api/account/me").status_code == 200
 
     class StripeKonczacy:
         def __init__(self) -> None:
@@ -847,7 +851,7 @@ def test_usuniecie_konczy_odnawiany_plan_natychmiast_a_bez_stripe_zostawia_konto
     client.app.state.platnosci_klient = stripe  # type: ignore[attr-defined]
     # Także z już złożoną rezygnacją: subskrypcja kończy się teraz, nie z końcem okresu.
     _uruchom(anuluj_na_koniec())
-    odpowiedz = client.request("DELETE", "/api/konto", json=usun, headers=HEADERS)
+    odpowiedz = client.request("DELETE", "/api/account", json=usun, headers=HEADERS)
     assert odpowiedz.status_code == 200, odpowiedz.text
     assert stripe.zakonczone == ["sub_test"]
 
@@ -900,7 +904,7 @@ def test_zdarzenie_o_tym_samym_kluczu_daje_jedna_wiadomosc(settings: Settings) -
 
 def _zaloguj_z(client: TestClient, agent: str, adres: str) -> None:
     odpowiedz = client.post(
-        "/api/konto/logowanie",
+        "/api/account/login",
         json={"email": "klient@example.com", "password": HASLO_KLIENTA},
         headers={**HEADERS, "User-Agent": agent, "X-Forwarded-For": adres},
     )

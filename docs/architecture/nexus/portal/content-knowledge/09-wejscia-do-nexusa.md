@@ -75,7 +75,7 @@ urządzeniach i od razu odłącza ich klucze, a klucze rozszerzeń zostają.
 
 ## Od czego zacząć
 
-[Załóż konto Nexus Home](/api/auth/home/zaloz-konto) w przeglądarce i zleć jedno własne zadanie. Jeśli wrócisz do Nexusa
+[Załóż konto Nexus Home](/api/auth/home/create-account) w przeglądarce i zleć jedno własne zadanie. Jeśli wrócisz do Nexusa
 nazajutrz, dodaj go jako własne okno – resztę wejść podłączysz z modułu Sprzęt, gdy okażą
 się potrzebne.
 

@@ -169,7 +169,7 @@ def _niedostepne(blad: BladBrokera) -> HTTPException:
     return HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "Studio projektowe jest chwilowo niedostępne.")
 
 
-@router.get("/piaskownice")
+@router.get("/sandboxes")
 async def lista_piaskownic(request: Request, konto: uuid.UUID = Depends(wlasciciel)) -> dict[str, Any]:
     """Piaskownice studia otwarte w rozmowach konta (bez haseł i ścieżek serwera)."""
     try:
@@ -178,7 +178,7 @@ async def lista_piaskownic(request: Request, konto: uuid.UUID = Depends(wlascici
         raise _niedostepne(blad) from blad
 
 
-@router.get("/rozmowy/{rozmowa}/piaskownice/{rodzaj}/dostep")
+@router.get("/conversations/{rozmowa}/sandboxes/{rodzaj}/access")
 async def dostep_do_podgladu(
     rozmowa: uuid.UUID, rodzaj: str, request: Request, konto: uuid.UUID = Depends(wlasciciel)
 ) -> dict[str, str]:
@@ -234,7 +234,7 @@ async def _pilnuj(websocket: WebSocket, konto: uuid.UUID, rozmowa: uuid.UUID, ro
             return KOD_KONIEC_PIASKOWNICY
 
 
-@router.websocket("/rozmowy/{rozmowa}/piaskownice/{rodzaj}/ws")
+@router.websocket("/conversations/{rozmowa}/sandboxes/{rodzaj}/ws")
 async def podglad(websocket: WebSocket, rozmowa: uuid.UUID, rodzaj: str) -> None:
     """Strumień RFB piaskownicy rodzaju ``rodzaj`` w rozmowie zalogowanego konta (tylko jej właściciel)."""
     podprotokoly = websocket.scope.get("subprotocols") or []

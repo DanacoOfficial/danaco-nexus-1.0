@@ -25,7 +25,7 @@ Nexus Desktop to aplikacja Windows (Electron 44 + electron-builder, instalator N
 ```
 Claude Code CLI ─ MCP (nexus.mcp_server) ─ narzędzie pc_* ──┐ Redis (Valkey)
                                                             │  nexus:pc:<urządzenie>:req
-API FastAPI  /api/pulpit/ws  ◄──────────────────────────────┘  nexus:pc:resp:<id żądania>
+API FastAPI  /api/dashboard/ws  ◄──────────────────────────────┘  nexus:pc:resp:<id żądania>
       │ WebSocket (klucz urządzenia kind="desktop")             nexus:pc:online (hasz)
 Nexus Desktop (Windows) ─ PcTools: pc_info, pc_find_files, pc_read_file, pc_powershell, pc_screenshot
 ```
@@ -33,7 +33,7 @@ Nexus Desktop (Windows) ─ PcTools: pc_info, pc_find_files, pc_read_file, pc_po
 | Plik | Rola |
 |---|---|
 | `backend/nexus/desktop.py` | Przekaźnik: broker Redis (asynchroniczny dla API, synchroniczny dla narzędzi) i broker w pamięci (testy / brak Redisa), wybór komputera, oczekiwanie na odpowiedź z limitem czasu, anulowanie. |
-| `backend/nexus/api/modules/desktop.py` | `WS /api/pulpit/ws` (uwierzytelnienie kluczem w pierwszym komunikacie albo nagłówku), rejestr podłączonych komputerów, `GET /api/pulpit/komputery`. |
+| `backend/nexus/api/modules/desktop.py` | `WS /api/dashboard/ws` (uwierzytelnienie kluczem w pierwszym komunikacie albo nagłówku), rejestr podłączonych komputerów, `GET /api/dashboard/computers`. |
 | `backend/nexus/tools/pc.py` | Narzędzia agenta `pc_*` (opisy i schematy dla Claude). |
 | `desktop/src/main.js` | Proces główny: okno, zasobnik, skróty, IPC, ustawienia, klucz urządzenia z sesji okna. |
 | `desktop/src/panel.js` | Języczek i panel (pasek narzędzi + `/?widok=panel`), umowa postMessage, „Zobacz ekran”, „Wstaw”. |
@@ -98,7 +98,7 @@ Nexus Desktop (Windows) ─ PcTools: pc_info, pc_find_files, pc_read_file, pc_po
   profile przeglądarek, magazyny poświadczeń Windows, klucz samej aplikacji).
 * **Ustawienia** pozwalają wyłączyć cały agent, dostęp do plików, zrzuty i PowerShell.
 * **Klucz urządzenia** jest tworzony przyciskiem „Połącz komputer” z sesji zalogowanego okna
-  (`POST /api/urzadzenia`, `kind: "desktop"`) albo wklejany ręcznie; zapisywany przez `safeStorage` (DPAPI)
+  (`POST /api/devices`, `kind: "desktop"`) albo wklejany ręcznie; zapisywany przez `safeStorage` (DPAPI)
   i nigdy nie wyświetlany. Cofnięcie klucza na stronie Urządzenia rozłącza komputer najpóźniej po ~85 s.
 * **Treści zdalne**: `contextIsolation` + `sandbox`, nawigacja tylko w obrębie witryny Nexusa (inne adresy
   w przeglądarce systemowej), uprawnienia (mikrofon, powiadomienia) tylko dla witryny Nexusa. Preload panelu
@@ -180,7 +180,7 @@ Certyfikat to plik sekretu, nie wartość w zmiennej: `DANACO_NEXUS_1_SIGNATURE_
 
 Bez certyfikatu `buduj.sh` ostrzega („Brak certyfikatu podpisu (DANACO_NEXUS_1_SIGNATURE_PFX)”) i buduje instalator bez
 podpisu (dozwolone, decyzja właściciela z 12.10.2026); kontrola wydań dołącza go do wydania bez znacznika `podpisany`,
-a `/pobierz` go serwuje. Z certyfikatem instalator i pliki PE z budowy są podpisane. `desktop/buduj.sh --bez-podpisu`
+a `/download` go serwuje. Z certyfikatem instalator i pliki PE z budowy są podpisane. `desktop/buduj.sh --bez-podpisu`
 wymusza budowę bez podpisu mimo certyfikatu (hak pomija wtedy pliki; zmienną `DANACO_NEXUS_1_SIGNATURE_SKIP=1` ustawia sam
 skrypt). Hak pomija pliki także wtedy, gdy `DANACO_NEXUS_1_SIGNATURE_PFX` jest puste. Bez `DANACO_NEXUS_1_SIGNATURE_PUBLISHER` aplikacja nie
 włącza automatycznych aktualizacji (sprawdzają podpis wydawcy).
@@ -202,7 +202,7 @@ dokumencie (data, wersja, system).
 
 | # | Sprawdzenie | Oczekiwany wynik |
 |---|---|---|
-| 1 | Pobierz instalator z `https://app.danaco-nexus.pl/pobierz/nexus-desktop-setup.exe`; porównaj `Get-FileHash -Algorithm SHA256` z `sha256` z `GET /pobierz` | sumy równe |
+| 1 | Pobierz instalator z `https://app.danaco-nexus.pl/download/nexus-desktop-setup.exe`; porównaj `Get-FileHash -Algorithm SHA256` z `sha256` z `GET /pobierz` | sumy równe |
 | 2 | Właściwości pliku → Podpisy cyfrowe | podpis wydawcy z certyfikatu, znacznik czasu obecny, „Ten podpis cyfrowy jest prawidłowy” |
 | 3 | `Get-AuthenticodeSignature` dla instalatora po instalacji: `Nexus Desktop.exe`, `resources\elevate.exe`, `Uninstall Nexus Desktop.exe` | `Status: Valid` w każdym |
 | 4 | Pierwsze uruchomienie instalatora | OV: SmartScreen może ostrzec, wydawca jest nazwany; EV: bez ostrzeżenia. Brak monitu UAC (instalacja per-użytkownik) |

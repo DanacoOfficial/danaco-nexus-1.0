@@ -67,8 +67,8 @@ export function zawartoscPlikuRozmowy(plik: FileInfo): ZawartoscPanelu {
 }
 
 /**
- * Adres panelu „podglad-www”: ścieżka strony własnej (np. `/api/strony/…/podglad/…`,
- * `/api/kod/podglad/…`) otwiera podgląd z inspekcją (PodgladWww), a adres z przedrostkiem
+ * Adres panelu „podglad-www”: ścieżka strony własnej (np. `/api/pages/…/podglad/…`,
+ * `/api/kod/preview/…`) otwiera podgląd z inspekcją (PodgladWww), a adres z przedrostkiem
  * `na-zywo:` – przeglądarkę agenta na żywo (PrzegladarkaNaZywo); po przedrostku może stać
  * adres strony do otwarcia, pusty = bieżąca sesja przeglądarki konta.
  */

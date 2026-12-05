@@ -37,7 +37,7 @@ oraz wstawienie odpowiedzi w pole na stronie.
    (pokazywany tylko raz).
 4. Wklej klucz na stronie opcji rozszerzenia (ikona rozszerzenia → Opcje) albo – gdy przeglądarka
    nie ma strony opcji – w samym panelu (formularz „Połącz rozszerzenie z Nexusem”). Rozszerzenie
-   sprawdza klucz zapytaniem `GET /api/rozszerzenie/konfiguracja`.
+   sprawdza klucz zapytaniem `GET /api/extension/configuration`.
 
 ## Funkcje
 
@@ -85,7 +85,7 @@ Umowa z trybem osadzonym Nexusa (opis protokołu: [start.md](start.md)):
 Komunikaty do Nexusa są wysyłane z `targetOrigin` = adres serwera; odpowiedzi są przyjmowane
 tylko z ramki Nexusa i z pochodzenia serwera. Do czasu `nexus:ready` komunikaty czekają w kolejce.
 
-API serwera: `GET /api/rozszerzenie/konfiguracja` (klucz urządzenia) →
+API serwera: `GET /api/extension/configuration` (klucz urządzenia) →
 `{wersja, urzadzenie, panel: "/?widok=panel", rozszerzenie: {wersja_minimalna}}`.
 Ustawienie `DANACO_NEXUS_1_EXTENSION_VERSION_MINIMUM` (domyślnie `1.0.0`).
 CORS pozostaje zamknięty: strony rozszerzenia mają uprawnienie do hosta i nie potrzebują nagłówków CORS.
@@ -182,7 +182,7 @@ npm test               # vitest (jsdom): ekstraktor, wstawianie, opinie, most, u
 ```
 
 Dystrybucja: kontrola wydań (`tools/nexus/release-checks/clients.sh`) buduje ZIP zawsze i kładzie go w `<wersja>/pobieranie`
-razem z `MANIFEST.json`; po włączeniu `DANACO_NEXUS_1_DOWNLOAD_FROM_RELEASES=1` `/pobierz/nexus-rozszerzenie.zip` serwuje
+razem z `MANIFEST.json`; po włączeniu `DANACO_NEXUS_1_DOWNLOAD_FROM_RELEASES=1` `/download/nexus-rozszerzenie.zip` serwuje
 paczkę bieżącej wersji (wersja 1.0.N, dostęp do stron na żądanie), a nie dawną 0.1.0 z katalogu danych.
 Rozszerzenie nie wymaga podpisu; kanał dystrybucji (ZIP czy sklep Chrome) to decyzja właściciela.
 
@@ -215,7 +215,7 @@ Wersja rozszerzenia pochodzi z `extension/manifest.json`; ikony z pakietu marki 
 | `extension/buduj.mjs`, `buduj.sh` | budowa (esbuild) i paczka ZIP |
 | `extension/testy/` | testy vitest |
 | `extension/e2e/` | test Playwright i skrypt uruchomienia |
-| `backend/nexus/api/modules/extension.py` | `GET /api/rozszerzenie/konfiguracja` |
+| `backend/nexus/api/modules/extension.py` | `GET /api/extension/configuration` |
 
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->

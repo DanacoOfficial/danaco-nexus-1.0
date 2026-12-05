@@ -226,7 +226,7 @@ def _ws(
     klient: TestClient, rozmowa: uuid.UUID, rodzaj: str = "graphics", naglowki: dict[str, str] | None = None
 ):
     return klient.websocket_connect(
-        f"/api/studio/rozmowy/{rozmowa}/piaskownice/{rodzaj}/ws",
+        f"/api/studio/conversations/{rozmowa}/sandboxes/{rodzaj}/ws",
         headers=ORIGIN if naglowki is None else naglowki,
         subprotocols=["binary"],
     )
@@ -240,7 +240,7 @@ def test_lista_zawiera_tylko_piaskownice_konta_bez_tajemnic(
     broker.dodaj_sesje(FILM, _zadanie(ADMIN_OWNER, druga), "wideo")
     broker.dodaj_sesje(FILM, _zadanie(uuid.uuid4(), uuid.uuid4()), "wideo")
     broker.dodaj_sesje(GRAFIKA, f"nexus:{ADMIN_OWNER}x:{uuid.uuid4()}", "grafika")
-    odpowiedz = klient.get("/api/studio/piaskownice")
+    odpowiedz = klient.get("/api/studio/sandboxes")
     assert odpowiedz.status_code == 200
     wynik = {(p["rozmowa"], p["rodzaj"], p["profil"]) for p in odpowiedz.json()["piaskownice"]}
     assert wynik == {(str(pierwsza), "graphics", "strony"), (str(druga), "video", "wideo")}
@@ -257,8 +257,8 @@ def test_inne_konto_widzi_tylko_swoje_piaskownice(
     moja, cudza = uuid.uuid4(), uuid.uuid4()
     broker.dodaj_sesje(GRAFIKA, _zadanie(ADMIN_OWNER, moja))
     broker.dodaj_sesje(GRAFIKA, _zadanie(obce, cudza))
-    assert [p["rozmowa"] for p in klient.get("/api/studio/piaskownice").json()["piaskownice"]] == [str(moja)]
-    assert [p["rozmowa"] for p in inny.get("/api/studio/piaskownice").json()["piaskownice"]] == [str(cudza)]
+    assert [p["rozmowa"] for p in klient.get("/api/studio/sandboxes").json()["piaskownice"]] == [str(moja)]
+    assert [p["rozmowa"] for p in inny.get("/api/studio/sandboxes").json()["piaskownice"]] == [str(cudza)]
 
 
 def test_hasla_cudzej_piaskownicy_nie_da_sie_pobrac(
@@ -267,9 +267,11 @@ def test_hasla_cudzej_piaskownicy_nie_da_sie_pobrac(
     inny, obce = _klient_innego_konta(klient, ustawienia)
     rozmowa_obca = uuid.uuid4()
     broker.dodaj_sesje(GRAFIKA, _zadanie(obce, rozmowa_obca))
-    assert klient.get(f"/api/studio/rozmowy/{rozmowa_obca}/piaskownice/graphics/dostep").status_code == 404
+    assert (
+        klient.get(f"/api/studio/conversations/{rozmowa_obca}/sandboxes/graphics/access").status_code == 404
+    )
     assert not [z for z in broker.zadania if z["op"] == "podglad"]
-    assert inny.get(f"/api/studio/rozmowy/{rozmowa_obca}/piaskownice/graphics/dostep").json() == {
+    assert inny.get(f"/api/studio/conversations/{rozmowa_obca}/sandboxes/graphics/access").json() == {
         "haslo": HASLO
     }
     assert [z["zadanie"] for z in broker.zadania if z["op"] == "podglad"] == [_zadanie(obce, rozmowa_obca)]
@@ -278,8 +280,8 @@ def test_hasla_cudzej_piaskownicy_nie_da_sie_pobrac(
 def test_bez_logowania_401(klient: TestClient) -> None:
     rozmowa = uuid.uuid4()
     anonim = TestClient(klient.app)
-    assert anonim.get("/api/studio/piaskownice").status_code == 401
-    assert anonim.get(f"/api/studio/rozmowy/{rozmowa}/piaskownice/graphics/dostep").status_code == 401
+    assert anonim.get("/api/studio/sandboxes").status_code == 401
+    assert anonim.get(f"/api/studio/conversations/{rozmowa}/sandboxes/graphics/access").status_code == 401
 
 
 def test_dostep_zwraca_haslo_wlascicielowi_piaskownicy(
@@ -287,7 +289,7 @@ def test_dostep_zwraca_haslo_wlascicielowi_piaskownicy(
 ) -> None:
     rozmowa = uuid.uuid4()
     broker.dodaj_sesje(GRAFIKA, _zadanie(ADMIN_OWNER, rozmowa))
-    odpowiedz = klient.get(f"/api/studio/rozmowy/{rozmowa}/piaskownice/graphics/dostep")
+    odpowiedz = klient.get(f"/api/studio/conversations/{rozmowa}/sandboxes/graphics/access")
     assert odpowiedz.status_code == 200 and odpowiedz.json() == {"haslo": HASLO}
     podglad = next(z for z in broker.zadania if z["op"] == "podglad")
     assert podglad["strefa"] == GRAFIKA and podglad["zadanie"] == _zadanie(ADMIN_OWNER, rozmowa)
@@ -299,7 +301,7 @@ def test_dostep_do_piaskownicy_bez_sesji_to_404(
 ) -> None:
     rozmowa = uuid.uuid4()
     broker.dodaj_sesje(GRAFIKA, _zadanie(ADMIN_OWNER, rozmowa))
-    assert klient.get(f"/api/studio/rozmowy/{rozmowa}/piaskownice/{rodzaj}/dostep").status_code == 404
+    assert klient.get(f"/api/studio/conversations/{rozmowa}/sandboxes/{rodzaj}/access").status_code == 404
     assert not [z for z in broker.zadania if z["op"] == "podglad"]
 
 
@@ -404,7 +406,7 @@ def test_ws_zwalnia_miejsce_po_zamknieciu_podgladu(
 
 def test_niedostepny_broker_to_503_a_nie_wyciek_sciezek(klient: TestClient) -> None:
     klient.app.state.settings.srodowiska_gniazdo = "/nie-istnieje/api.sock"
-    odpowiedz = klient.get("/api/studio/piaskownice")
+    odpowiedz = klient.get("/api/studio/sandboxes")
     assert odpowiedz.status_code == 503 and "/nie-istnieje" not in odpowiedz.text
 
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.

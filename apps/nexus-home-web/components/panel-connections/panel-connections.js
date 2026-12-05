@@ -11,7 +11,7 @@
 import { zadanie } from "../../js/api.js";
 import { el, formatDaty, zablokowany } from "../../js/elements.js";
 
-const ADRES = "/api/konto/sso";
+const ADRES = "/api/account/sso";
 
 const BLEDY = {
   sesja: "Sesja wygasła. Zaloguj się ponownie i spróbuj jeszcze raz.",
@@ -44,7 +44,7 @@ export function zamontuj(korzen, kontekst) {
   function wiersz(polaczenie) {
     const odlacz = el("button", { class: "przycisk przycisk--drugi przycisk--maly", type: "button", tekst: "Odłącz" });
     odlacz.addEventListener("click", () => zablokowany(odlacz, async () => {
-      const wynik = await zadanie("DELETE", `${ADRES}/polaczenia/${encodeURIComponent(polaczenie.id)}`);
+      const wynik = await zadanie("DELETE", `${ADRES}/connections/${encodeURIComponent(polaczenie.id)}`);
       if (wynik.status === 401) return kontekst.wylogowano();
       if (!wynik.ok) return pokaz(wynik.komunikat, true);
       await wczytaj(false);
@@ -64,7 +64,7 @@ export function zamontuj(korzen, kontekst) {
   async function wczytaj(czysc = true) {
     if (czysc && !parametry.get("sso_blad")) pokaz("");
     zawartosc.replaceChildren(el("p", { class: "stan-listy", role: "status", tekst: "Wczytuję połączenia…" }));
-    const [dostawcy, lista] = await Promise.all([zadanie("GET", ADRES), zadanie("GET", `${ADRES}/polaczenia`)]);
+    const [dostawcy, lista] = await Promise.all([zadanie("GET", ADRES), zadanie("GET", `${ADRES}/connections`)]);
     if (lista.status === 401) return kontekst.wylogowano();
     if (!dostawcy.ok || !lista.ok) {
       const ponow = el("button", { class: "przycisk przycisk--drugi przycisk--maly", type: "button", tekst: "Spróbuj ponownie" });

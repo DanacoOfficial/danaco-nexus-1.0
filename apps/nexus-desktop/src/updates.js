@@ -66,7 +66,7 @@ class Aktualizacje {
       return false;
     }
     this.updater = this.loadUpdater();
-    this.updater.setFeedURL({ provider: 'generic', url: `${this.serverUrl().replace(/\/+$/, '')}/aktualizacje/desktop` });
+    this.updater.setFeedURL({ provider: 'generic', url: `${this.serverUrl().replace(/\/+$/, '')}/updates/desktop` });
     this.updater.autoDownload = true;
     this.updater.autoInstallOnAppQuit = true;
     this.updater.allowPrerelease = false;

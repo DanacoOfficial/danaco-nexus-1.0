@@ -37,6 +37,7 @@ from nexus_home.payments.permissions import limity_uzytkownika
 HASLO = "klient-portalu-2026"
 HEADERS = {"X-Nexus-Request": "1"}
 ADRES = "klient@example.com"
+INNE_HASLO = "inne-haslo-2026"
 
 
 @pytest.fixture
@@ -59,7 +60,7 @@ def client(settings: Settings) -> Iterator[TestClient]:
 @pytest.fixture
 def konto(client: TestClient) -> dict[str, Any]:
     odpowiedz = client.post(
-        "/api/konto/rejestracja",
+        "/api/account/registration",
         json={"email": ADRES, "password": HASLO, "zgoda": True},
         headers=HEADERS,
     )
@@ -94,16 +95,16 @@ def czynnosci(settings: Settings) -> list[CzynnoscAdministratora]:
 def test_blokada_konczy_sesje_i_zamyka_dostep(
     client: TestClient, settings: Settings, konto: dict[str, Any]
 ) -> None:
-    assert client.get("/api/konto/ja").status_code == 200
+    assert client.get("/api/account/me").status_code == 200
     opis = uruchom(settings, lambda db: administracja_kont.blokuj(db, "KLIENT@example.com", "naduzycie"))
     assert "Konto zablokowane" in opis
 
-    assert client.get("/api/konto/ja").status_code in (401, 403)
+    assert client.get("/api/account/me").status_code in (401, 403)
     # Zablokowane konto dostaje ten sam komunikat co błędne hasło (powód zostaje w dzienniku konta).
-    logowanie = client.post("/api/konto/logowanie", json={"email": ADRES, "password": HASLO}, headers=HEADERS)
+    logowanie = client.post("/api/account/login", json={"email": ADRES, "password": HASLO}, headers=HEADERS)
     assert logowanie.status_code == 401
     zle = client.post(
-        "/api/konto/logowanie", json={"email": ADRES, "password": "inne-haslo-2026"}, headers=HEADERS
+        "/api/account/login", json={"email": ADRES, "password": INNE_HASLO}, headers=HEADERS
     )
     assert zle.status_code == 401
 
@@ -136,7 +137,7 @@ def test_odblokowane_konto_loguje_sie_jak_wczesniej(
 ) -> None:
     uruchom(settings, lambda db: administracja_kont.blokuj(db, ADRES, ""))
     uruchom(settings, lambda db: administracja_kont.odblokuj(db, ADRES, ""))
-    logowanie = client.post("/api/konto/logowanie", json={"email": ADRES, "password": HASLO}, headers=HEADERS)
+    logowanie = client.post("/api/account/login", json={"email": ADRES, "password": HASLO}, headers=HEADERS)
     assert logowanie.status_code == 200
 
 

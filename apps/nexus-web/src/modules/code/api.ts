@@ -80,24 +80,24 @@ export interface WynikScalenia {
   komunikat?: string;
 }
 
-const base = (name: string) => `/api/kod/projekty/${encodeURIComponent(name)}`;
+const base = (name: string) => `/api/kod/projects/${encodeURIComponent(name)}`;
 const query = (path: string) => `?sciezka=${encodeURIComponent(path)}`;
 
 export const kodApi = {
-  projects: () => request<Project[]>("GET", "/api/kod/projekty"),
+  projects: () => request<Project[]>("GET", "/api/kod/projects"),
   create: (name: string, repoUrl: string) =>
-    request<Project>("POST", "/api/kod/projekty", { name, repo_url: repoUrl }),
+    request<Project>("POST", "/api/kod/projects", { name, repo_url: repoUrl }),
   remove: (name: string) => request<{ ok: boolean }>("DELETE", base(name)),
   /** Uruchamia polecenie w katalogu projektu (nie powłoka — wykaz programów po stronie serwera). */
   polecenie: (name: string, polecenie: string) =>
     request<{ kod: number; wyjscie: string; obciete: boolean; polecenie: string }>(
       "POST",
-      `${base(name)}/polecenie`,
+      `${base(name)}/command`,
       { polecenie },
     ),
   tree: (name: string, path: string) =>
-    request<{ path: string; entries: TreeEntry[] }>("GET", `${base(name)}/drzewo${query(path)}`),
-  file: (name: string, path: string) => request<FilePreview>("GET", `${base(name)}/plik${query(path)}`),
+    request<{ path: string; entries: TreeEntry[] }>("GET", `${base(name)}/tree${query(path)}`),
+  file: (name: string, path: string) => request<FilePreview>("GET", `${base(name)}/file${query(path)}`),
   status: (name: string) =>
     request<{ git: boolean; branch: string; changes: GitChange[] }>("GET", `${base(name)}/git/status`),
   diff: (name: string, path = "") =>
@@ -107,18 +107,18 @@ export const kodApi = {
     request<{ diff: string; truncated: boolean }>("GET", `${base(name)}/git/commit/${encodeURIComponent(hash)}`),
   /** Pusty plik albo katalog; istniejący wpis kończy się błędem 409. */
   utworzWpis: (name: string, sciezka: string, katalog: boolean) =>
-    request<{ sciezka: string; katalog: boolean }>("POST", `${base(name)}/pliki`, { sciezka, katalog }),
+    request<{ sciezka: string; katalog: boolean }>("POST", `${base(name)}/files`, { sciezka, katalog }),
   /** Zmiana nazwy albo przeniesienie w obrębie projektu. */
-  przenies: (name: string, z: string, na: string) => request<{ z: string; na: string }>("PATCH", `${base(name)}/pliki`, { z, na }),
-  usunWpis: (name: string, path: string) => request<{ ok: boolean }>("DELETE", `${base(name)}/pliki${query(path)}`),
-  szukaj: (name: string, tekst: string) => request<WynikSzukania[]>("GET", `${base(name)}/szukaj?q=${encodeURIComponent(tekst)}`),
+  przenies: (name: string, z: string, na: string) => request<{ z: string; na: string }>("PATCH", `${base(name)}/files`, { z, na }),
+  usunWpis: (name: string, path: string) => request<{ ok: boolean }>("DELETE", `${base(name)}/files${query(path)}`),
+  szukaj: (name: string, tekst: string) => request<WynikSzukania[]>("GET", `${base(name)}/search?q=${encodeURIComponent(tekst)}`),
   /** Wgranie plików do katalogu projektu (bez nadpisywania istniejących). */
   wgraj: async (name: string, katalog: string, pliki: File[]) => {
     const dane = new FormData();
     for (const plik of pliki) dane.append("pliki", plik, plik.name);
     let odpowiedz: Response;
     try {
-      odpowiedz = await fetch(`${base(name)}/pliki/wgraj?katalog=${encodeURIComponent(katalog)}`, {
+      odpowiedz = await fetch(`${base(name)}/files/upload?katalog=${encodeURIComponent(katalog)}`, {
         method: "POST",
         credentials: "same-origin",
         headers: { "X-Nexus-Request": "1" },
@@ -131,13 +131,13 @@ export const kodApi = {
     if (!odpowiedz.ok) throw await bladOdpowiedzi(odpowiedz);
     return (await odpowiedz.json()) as Array<{ sciezka: string; rozmiar: number }>;
   },
-  conversations: (name: string) => request<CodeConversation[]>("GET", `${base(name)}/rozmowy`),
-  createConversation: (name: string) => request<CodeConversation>("POST", `${base(name)}/rozmowy`, {}),
+  conversations: (name: string) => request<CodeConversation[]>("GET", `${base(name)}/conversations`),
+  createConversation: (name: string) => request<CodeConversation>("POST", `${base(name)}/conversations`, {}),
   /** Druga i kolejne sesje: użytkownik wybiera tryb. */
   utworzSesje: (name: string, tryb: TrybSesji) =>
-    request<CodeConversation>("POST", `${base(name)}/rozmowy`, { tryb }),
+    request<CodeConversation>("POST", `${base(name)}/conversations`, { tryb }),
   scalSesje: (name: string, id: string) =>
-    request<WynikScalenia>("POST", `${base(name)}/rozmowy/${encodeURIComponent(id)}/scal`, {}),
+    request<WynikScalenia>("POST", `${base(name)}/conversations/${encodeURIComponent(id)}/merge`, {}),
 };
 
 const ZDARZENIE_SESJI = "nexus:sesje-kodu";
@@ -156,7 +156,7 @@ export function nasluchujZmianSesji(projekt: string, naZmiane: () => void): () =
 }
 
 export const zipUrl = (name: string) => `${base(name)}/zip`;
-export const downloadFileUrl = (name: string, path: string) => `${base(name)}/pobierz${query(path)}`;
+export const downloadFileUrl = (name: string, path: string) => `${base(name)}/download${query(path)}`;
 
 /** Czytelny opis zmiany z kodów git status (indeks + katalog roboczy). */
 export function changeLabel(change: GitChange): { label: string; tone: "add" | "del" | "mod" } {

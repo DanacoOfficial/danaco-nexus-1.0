@@ -23,7 +23,7 @@ from fastapi import APIRouter, Depends, Query
 from nexus.agent import commands as polecenia
 from nexus.api.auth import require_session
 
-router = APIRouter(prefix="/api/polecenia", tags=["polecenia"], dependencies=[Depends(require_session)])
+router = APIRouter(prefix="/api/commands", tags=["polecenia"], dependencies=[Depends(require_session)])
 
 
 @router.get("")

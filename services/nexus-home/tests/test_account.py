@@ -57,7 +57,7 @@ def client(settings: Settings) -> Iterator[TestClient]:
 
 def zarejestruj(client: TestClient, email: str = "klient@example.com", **pola: str) -> dict[str, Any]:
     odpowiedz = client.post(
-        "/api/konto/rejestracja",
+        "/api/account/registration",
         json={"email": email, "password": HASLO_KLIENTA, "name": "Jan Kowalski", "zgoda": True, **pola},
         headers=HEADERS,
     )
@@ -90,15 +90,15 @@ def test_rejestracja_logowanie_i_profil(client: TestClient) -> None:
     dane = zarejestruj(client, next="/plany?plan=pro")
     assert dane["email"] == "klient@example.com" and dane["dalej"] == "/plany?plan=pro"
     assert dane["email_confirmed"] is False and "password_hash" not in dane
-    assert client.get("/api/konto/ja").json()["name"] == "Jan Kowalski"
+    assert client.get("/api/account/me").json()["name"] == "Jan Kowalski"
     zmiana = client.patch(
-        "/api/konto/profil", json={"name": "Jan Nowak", "company": "Danaco"}, headers=HEADERS
+        "/api/account/profile", json={"name": "Jan Nowak", "company": "Danaco"}, headers=HEADERS
     )
     assert zmiana.json()["company"] == "Danaco" and zmiana.json()["name"] == "Jan Nowak"
-    assert client.post("/api/konto/wylogowanie", headers=HEADERS).status_code == 200
-    assert client.get("/api/konto/ja").status_code == 401
+    assert client.post("/api/account/logout", headers=HEADERS).status_code == 200
+    assert client.get("/api/account/me").status_code == 401
     zalogowanie = client.post(
-        "/api/konto/logowanie",
+        "/api/account/login",
         json={"email": "Klient@Example.com ", "password": HASLO_KLIENTA},
         headers=HEADERS,
     )
@@ -107,12 +107,12 @@ def test_rejestracja_logowanie_i_profil(client: TestClient) -> None:
 
 
 def test_stan_podaje_brzmienie_zgody_rejestracji(client: TestClient) -> None:
-    assert client.get("/api/konto/stan").json()["zgoda_rejestracji"] == zgody.TRESC_REJESTRACJA
+    assert client.get("/api/account/state").json()["zgoda_rejestracji"] == zgody.TRESC_REJESTRACJA
 
 
 def test_rejestracja_bez_zgody_jest_odrzucona(client: TestClient) -> None:
     odpowiedz = client.post(
-        "/api/konto/rejestracja",
+        "/api/account/registration",
         json={"email": "bez.zgody@example.com", "password": HASLO_KLIENTA, "zgoda": False},
         headers=HEADERS,
     )
@@ -132,21 +132,21 @@ def test_logowanie_zwraca_adres_powrotu_tylko_z_witryny(client: TestClient) -> N
     zarejestruj(client)
     dane = {"email": "klient@example.com", "password": HASLO_KLIENTA}
     cel = "/oauth/authorize?client_id=nexus-one-desktop&state=a%26b"
-    z_adresem = client.post("/api/konto/logowanie", json={**dane, "next": cel}, headers=HEADERS)
+    z_adresem = client.post("/api/account/login", json={**dane, "next": cel}, headers=HEADERS)
     assert z_adresem.json()["dalej"] == cel
-    assert client.post("/api/konto/logowanie", json=dane, headers=HEADERS).json()["dalej"] == ""
+    assert client.post("/api/account/login", json=dane, headers=HEADERS).json()["dalej"] == ""
     for adres in ADRESY_ODRZUCONE:
-        odpowiedz = client.post("/api/konto/logowanie", json={**dane, "next": adres}, headers=HEADERS)
+        odpowiedz = client.post("/api/account/login", json={**dane, "next": adres}, headers=HEADERS)
         assert odpowiedz.json()["dalej"] == ""
 
 
 @pytest.mark.parametrize("adres", ADRESY_ODRZUCONE)
 def test_stan_sesji_odrzuca_obcy_adres_powrotu(client: TestClient, adres: str) -> None:
-    assert client.get("/api/konto/sesja", params={"next": adres}).json() == {"konto": None, "dalej": ""}
+    assert client.get("/api/account/session", params={"next": adres}).json() == {"konto": None, "dalej": ""}
 
 
 def test_stan_sesji_zwraca_dozwolony_adres_powrotu(client: TestClient) -> None:
-    odpowiedz = client.get("/api/konto/sesja", params={"next": "/account"})
+    odpowiedz = client.get("/api/account/session", params={"next": "/account"})
     assert odpowiedz.json() == {"konto": None, "dalej": "/account"}
 
 
@@ -181,7 +181,7 @@ def klient_z_aplikacja(settings: Settings) -> Iterator[TestClient]:
 def test_adres_powrotu_do_aplikacji_z_listy(
     klient_z_aplikacja: TestClient, adres: str, dozwolony: bool
 ) -> None:
-    dalej = klient_z_aplikacja.get("/api/konto/sesja", params={"next": adres}).json()["dalej"]
+    dalej = klient_z_aplikacja.get("/api/account/session", params={"next": adres}).json()["dalej"]
     assert dalej == (adres if dozwolony else "")
 
 
@@ -191,9 +191,9 @@ def test_rejestracja_i_logowanie_wracaja_do_aplikacji(
     cel = f"{APLIKACJA}/platnosci"
     assert zarejestruj(klient_z_aplikacja, next=cel)["dalej"] == cel
     dane = {"email": "klient@example.com", "password": HASLO_KLIENTA, "next": cel}
-    assert klient_z_aplikacja.post("/api/konto/logowanie", json=dane, headers=HEADERS).json()["dalej"] == cel
+    assert klient_z_aplikacja.post("/api/account/login", json=dane, headers=HEADERS).json()["dalej"] == cel
     # Bez wpisu na liście pełny adres aplikacji nie przechodzi.
-    assert client.get("/api/konto/sesja", params={"next": cel}).json()["dalej"] == ""
+    assert client.get("/api/account/session", params={"next": cel}).json()["dalej"] == ""
 
 
 @pytest.mark.parametrize(
@@ -212,12 +212,12 @@ def test_lista_powrotu_porzadkuje_zapis(settings: Settings) -> None:
 
 def test_zmiany_stanu_wymagaja_naglowka_aplikacji(client: TestClient) -> None:
     dane = {"email": "klient@example.com", "password": HASLO_KLIENTA}
-    assert client.post("/api/konto/rejestracja", json=dane).status_code == 403
+    assert client.post("/api/account/registration", json=dane).status_code == 403
     zarejestruj(client)
-    assert client.post("/api/konto/logowanie", json=dane).status_code == 403
-    assert client.patch("/api/konto/profil", json={"name": "X"}).status_code == 403
-    assert client.post("/api/konto/wylogowanie").status_code == 403
-    assert client.get("/api/konto/ja").status_code == 200
+    assert client.post("/api/account/login", json=dane).status_code == 403
+    assert client.patch("/api/account/profile", json={"name": "X"}).status_code == 403
+    assert client.post("/api/account/logout").status_code == 403
+    assert client.get("/api/account/me").status_code == 200
 
 
 def test_rejestracja_odrzuca_zajety_adres_zly_adres_i_krotkie_haslo(client: TestClient) -> None:
@@ -228,7 +228,9 @@ def test_rejestracja_odrzuca_zajety_adres_zly_adres_i_krotkie_haslo(client: Test
         {"email": "bez-malpy.example.com", "password": HASLO_KLIENTA},
     ):
         assert (
-            client.post("/api/konto/rejestracja", json={**dane, "zgoda": True}, headers=HEADERS).status_code
+            client.post(
+                "/api/account/registration", json={**dane, "zgoda": True}, headers=HEADERS
+            ).status_code
             == 422
         ), dane
 
@@ -237,18 +239,18 @@ def test_rejestracje_mozna_wylaczyc(settings: Settings) -> None:
     ustawienia = settings.model_copy(update={"registration_open": False})
     with TestClient(create_app(ustawienia, dzienniki=False)) as wylaczona:
         odpowiedz = wylaczona.post(
-            "/api/konto/rejestracja",
+            "/api/account/registration",
             json={"email": "klient@example.com", "password": HASLO_KLIENTA, "zgoda": True},
             headers=HEADERS,
         )
         assert odpowiedz.status_code == 403
-        assert wylaczona.get("/api/konto/stan").json()["registration_open"] is False
+        assert wylaczona.get("/api/account/state").json()["registration_open"] is False
 
 
 def test_logowanie_ma_ograniczone_tempo(client: TestClient) -> None:
     zarejestruj(client)
     zle = {"email": "klient@example.com", "password": "zle-haslo-2026"}
-    kody = [client.post("/api/konto/logowanie", json=zle, headers=HEADERS).status_code for _ in range(4)]
+    kody = [client.post("/api/account/login", json=zle, headers=HEADERS).status_code for _ in range(4)]
     assert kody == [401, 401, 401, 429]
 
 
@@ -260,12 +262,12 @@ def test_limit_na_login_z_wielu_adresow(settings: Settings) -> None:
     with TestClient(create_app(ustawienia, dzienniki=False), client=("127.0.0.1", 9000)) as za_proxy:
         kody = [
             za_proxy.post(
-                "/api/konto/logowanie", json=zle, headers=HEADERS | {"X-Forwarded-For": f"203.0.113.{numer}"}
+                "/api/account/login", json=zle, headers=HEADERS | {"X-Forwarded-For": f"203.0.113.{numer}"}
             ).status_code
             for numer in range(3)
         ]
         inny_login = za_proxy.post(
-            "/api/konto/logowanie", json=zle | {"email": "inny@example.com"}, headers=HEADERS
+            "/api/account/login", json=zle | {"email": "inny@example.com"}, headers=HEADERS
         ).status_code
     assert kody == [401, 401, 429] and inny_login == 401
 
@@ -281,7 +283,7 @@ def test_udane_logowanie_nie_zeruje_limitu_adresu(settings: Settings) -> None:
         cudze = {"email": "ofiara@example.com", "password": "zgadywane-haslo-2026"}
         kody = []
         for dane in (cudze, cudze, wlasne, cudze, cudze):
-            kody.append(klient.post("/api/konto/logowanie", json=dane, headers=HEADERS).status_code)
+            kody.append(klient.post("/api/account/login", json=dane, headers=HEADERS).status_code)
     assert kody == [401, 401, 200, 401, 429]
 
 
@@ -292,7 +294,7 @@ def test_naglowek_przekierowania_nie_obchodzi_limitu(client: TestClient) -> None
     kody = []
     for numer in range(4):
         naglowki = HEADERS | {"X-Forwarded-For": f"203.0.113.{numer}"}
-        kody.append(client.post("/api/konto/logowanie", json=zle, headers=naglowki).status_code)
+        kody.append(client.post("/api/account/login", json=zle, headers=naglowki).status_code)
     assert kody == [401, 401, 401, 429]
 
 
@@ -301,7 +303,7 @@ def test_za_proxy_liczy_sie_ostatni_wpis_przekierowania(settings: Settings) -> N
     with TestClient(create_app(settings, dzienniki=False), client=("127.0.0.1", 9000)) as lokalny:
         rozni = [
             lokalny.post(
-                "/api/konto/logowanie",
+                "/api/account/login",
                 json=dane,
                 headers=HEADERS | {"X-Forwarded-For": f"203.0.113.7, 198.51.100.{numer}"},
             ).status_code
@@ -310,7 +312,7 @@ def test_za_proxy_liczy_sie_ostatni_wpis_przekierowania(settings: Settings) -> N
         assert rozni == [401, 401, 401]
         ten_sam = [
             lokalny.post(
-                "/api/konto/logowanie",
+                "/api/account/login",
                 json=dane,
                 headers=HEADERS | {"X-Forwarded-For": f"203.0.113.{numer}, 198.51.100.9"},
             ).status_code
@@ -324,7 +326,7 @@ def test_siec_prywatna_nie_jest_zaufanym_proxy(settings: Settings) -> None:
     with TestClient(create_app(settings, dzienniki=False), client=("10.0.0.5", 9000)) as z_sieci:
         kody = [
             z_sieci.post(
-                "/api/konto/logowanie",
+                "/api/account/login",
                 json=dane,
                 headers=HEADERS | {"X-Forwarded-For": f"198.51.100.{numer}"},
             ).status_code
@@ -336,13 +338,13 @@ def test_siec_prywatna_nie_jest_zaufanym_proxy(settings: Settings) -> None:
 def test_zmiana_hasla_konczy_sesje(client: TestClient) -> None:
     zarejestruj(client)
     zla = client.post(
-        "/api/konto/haslo",
+        "/api/account/password",
         json={"current_password": "nie-to-haslo", "new_password": "nowe-haslo-portalu"},
         headers=HEADERS,
     )
     assert zla.status_code == 401
     zmiana = client.post(
-        "/api/konto/haslo",
+        "/api/account/password",
         json={
             "current_password": HASLO_KLIENTA,
             "new_password": "nowe-haslo-portalu",
@@ -351,9 +353,9 @@ def test_zmiana_hasla_konczy_sesje(client: TestClient) -> None:
         headers=HEADERS,
     )
     assert zmiana.status_code == 200
-    assert client.get("/api/konto/ja").status_code == 401
+    assert client.get("/api/account/me").status_code == 401
     ponowne = client.post(
-        "/api/konto/logowanie",
+        "/api/account/login",
         json={"email": "klient@example.com", "password": "nowe-haslo-portalu"},
         headers=HEADERS,
     )
@@ -364,25 +366,25 @@ def test_zmiana_hasla_bez_wylogowania_zostawia_sesje(client: TestClient, setting
     zarejestruj(client)
     drugie = TestClient(client.app)
     drugie.post(
-        "/api/konto/logowanie",
+        "/api/account/login",
         json={"email": "klient@example.com", "password": HASLO_KLIENTA},
         headers=HEADERS,
     )
     zmiana = client.post(
-        "/api/konto/haslo",
+        "/api/account/password",
         json={"current_password": HASLO_KLIENTA, "new_password": "nowe-haslo-portalu"},
         headers=HEADERS,
     )
     assert zmiana.status_code == 200
-    assert client.get("/api/konto/ja").status_code == 200
-    assert drugie.get("/api/konto/ja").status_code == 200
+    assert client.get("/api/account/me").status_code == 200
+    assert drugie.get("/api/account/me").status_code == 200
     assert liczba_sesji(settings) == 2
 
 
 def test_zmiana_hasla_ma_ograniczone_tempo(client: TestClient) -> None:
     zarejestruj(client)
     zle = {"current_password": "nie-to-haslo", "new_password": "nowe-haslo-portalu"}
-    kody = [client.post("/api/konto/haslo", json=zle, headers=HEADERS).status_code for _ in range(4)]
+    kody = [client.post("/api/account/password", json=zle, headers=HEADERS).status_code for _ in range(4)]
     assert kody == [401, 401, 401, 429]
 
 
@@ -390,7 +392,7 @@ def test_zmiana_hasla_kasuje_ciasteczko_sesji(client: TestClient, settings: Sett
     zarejestruj(client)
     assert client.cookies.get(settings.cookie_name)
     zmiana = client.post(
-        "/api/konto/haslo",
+        "/api/account/password",
         json={
             "current_password": HASLO_KLIENTA,
             "new_password": "nowe-haslo-portalu",
@@ -406,18 +408,18 @@ def test_zmiana_hasla_kasuje_ciasteczko_sesji(client: TestClient, settings: Sett
 def test_nowe_haslo_musi_sie_roznic_od_obecnego(client: TestClient) -> None:
     zarejestruj(client)
     odpowiedz = client.post(
-        "/api/konto/haslo",
+        "/api/account/password",
         json={"current_password": HASLO_KLIENTA, "new_password": HASLO_KLIENTA},
         headers=HEADERS,
     )
     assert odpowiedz.status_code == 422
     assert "różnić od obecnego" in odpowiedz.json()["detail"]
-    assert client.get("/api/konto/ja").status_code == 200
+    assert client.get("/api/account/me").status_code == 200
 
 
 def test_haslo_nie_moze_powtarzac_adresu(client: TestClient) -> None:
     odpowiedz = client.post(
-        "/api/konto/rejestracja",
+        "/api/account/registration",
         json={"email": "dlugi.adres@example.com", "password": "dlugi.adres@example.com", "zgoda": True},
         headers=HEADERS,
     )
@@ -428,52 +430,52 @@ def test_haslo_nie_moze_powtarzac_adresu(client: TestClient) -> None:
 def test_komunikaty_bledow_mowia_co_zrobic(client: TestClient) -> None:
     zarejestruj(client)
     zajety = client.post(
-        "/api/konto/rejestracja",
+        "/api/account/registration",
         json={"email": "klient@example.com", "password": HASLO_KLIENTA, "zgoda": True},
         headers=HEADERS,
     )
     assert "Zaloguj się albo odzyskaj hasło" in zajety.json()["detail"]
     krotkie = client.post(
-        "/api/konto/rejestracja",
+        "/api/account/registration",
         json={"email": "inny@example.com", "password": "krotkie", "zgoda": True},
         headers=HEADERS,
     )
     assert "co najmniej 12" in krotkie.json()["detail"]
-    client.post("/api/konto/wylogowanie", headers=HEADERS)
+    client.post("/api/account/logout", headers=HEADERS)
     zle = client.post(
-        "/api/konto/logowanie",
+        "/api/account/login",
         json={"email": "klient@example.com", "password": "zle-haslo-2026"},
         headers=HEADERS,
     )
     assert "ustaw nowe hasło" in zle.json()["detail"]
-    assert "Zaloguj się" in client.get("/api/konto/ja").json()["detail"]
+    assert "Zaloguj się" in client.get("/api/account/me").json()["detail"]
 
 
 def test_sesja_gasnie_po_bezczynnosci(client: TestClient, settings: Settings) -> None:
     zarejestruj(client)
-    assert client.get("/api/konto/ja").status_code == 200
+    assert client.get("/api/account/me").status_code == 200
     postarz_sesje(settings, konta.BEZCZYNNOSC.days + 1)
-    odpowiedz = client.get("/api/konto/ja")
+    odpowiedz = client.get("/api/account/me")
     assert odpowiedz.status_code == 401
     assert "Sesja wygasła" in odpowiedz.json()["detail"]
-    assert client.get("/api/konto/sesja").json() == {"konto": None}
+    assert client.get("/api/account/session").json() == {"konto": None}
     assert liczba_sesji(settings) == 1
     zalogowanie = client.post(
-        "/api/konto/logowanie",
+        "/api/account/login",
         json={"email": "klient@example.com", "password": HASLO_KLIENTA},
         headers=HEADERS,
     )
     assert zalogowanie.status_code == 200
     assert liczba_sesji(settings) == 1
-    assert client.get("/api/konto/ja").status_code == 200
+    assert client.get("/api/account/me").status_code == 200
 
 
 def test_stan_sesji_nie_jest_bledem_dla_goscia(client: TestClient) -> None:
-    odpowiedz = client.get("/api/konto/sesja")
+    odpowiedz = client.get("/api/account/session")
     assert odpowiedz.status_code == 200 and odpowiedz.json() == {"konto": None}
-    assert client.get("/api/konto/ja").status_code == 401
+    assert client.get("/api/account/me").status_code == 401
     zarejestruj(client)
-    assert client.get("/api/konto/sesja").json()["konto"]["email"] == "klient@example.com"
+    assert client.get("/api/account/session").json()["konto"]["email"] == "klient@example.com"
 
 
 def test_ciasteczko_innej_nazwy_nie_jest_sesja(client: TestClient, settings: Settings) -> None:
@@ -481,16 +483,16 @@ def test_ciasteczko_innej_nazwy_nie_jest_sesja(client: TestClient, settings: Set
     token = client.cookies.get(settings.cookie_name)
     client.cookies.clear()
     client.cookies.set("nexus_portal", token)
-    assert client.get("/api/konto/ja").status_code == 401
+    assert client.get("/api/account/me").status_code == 401
 
 
 def test_urzadzenia_wymagaja_sesji(client: TestClient) -> None:
-    assert client.get("/api/konto/urzadzenia").status_code == 401
+    assert client.get("/api/account/devices").status_code == 401
     zarejestruj(client)
-    assert client.get("/api/konto/urzadzenia").json() == []
+    assert client.get("/api/account/devices").json() == []
     nieznane = "00000000-0000-0000-0000-000000000001"
-    assert client.delete(f"/api/konto/urzadzenia/{nieznane}", headers=HEADERS).status_code == 404
-    assert client.delete(f"/api/konto/urzadzenia/{nieznane}").status_code == 403
+    assert client.delete(f"/api/account/devices/{nieznane}", headers=HEADERS).status_code == 404
+    assert client.delete(f"/api/account/devices/{nieznane}").status_code == 403
 
 
 async def _baza_z_kontem(settings: Settings) -> tuple[Database, uuid.UUID]:
@@ -616,7 +618,7 @@ def test_najdluzszy_dopuszczalny_adres(client: TestClient) -> None:
     assert len(f"{lokalna}@{domena}") == 320
     assert zarejestruj(client, email=f"{lokalna}@{domena}")["email"] == f"{lokalna}@{domena}"
     za_dlugi = {"email": f"{lokalna}@d{domena}", "password": HASLO_KLIENTA, "zgoda": True}
-    assert client.post("/api/konto/rejestracja", json=za_dlugi, headers=HEADERS).status_code == 422
+    assert client.post("/api/account/registration", json=za_dlugi, headers=HEADERS).status_code == 422
     with pytest.raises(konta.BladKonta, match="poprawny adres"):
         konta.sprawdz_adres_poczty(f"{lokalna}@d{domena}")
 
@@ -640,7 +642,7 @@ def test_domena_ciasteczka_przy_logowaniu_i_wylogowaniu(settings: Settings) -> N
         ustawienia = settings.model_copy(update={"cookie_domain": domena})
         with TestClient(create_app(ustawienia, dzienniki=False)) as klient:
             zarejestruj(klient, email=f"klient-{len(domena)}@example.com")
-            naglowek = klient.post("/api/konto/wylogowanie", headers=HEADERS).headers["set-cookie"]
+            naglowek = klient.post("/api/account/logout", headers=HEADERS).headers["set-cookie"]
         assert ("Domain=danaco-nexus.pl" in naglowek) is bool(domena)
         assert ("Domain=" in naglowek) is bool(domena)
 
@@ -656,16 +658,16 @@ def test_domena_ciasteczka_przy_logowaniu_i_wylogowaniu(settings: Settings) -> N
     ],
 )
 def test_adres_powrotu_granice_znakow_i_dlugosci(client: TestClient, adres: str, dozwolony: bool) -> None:
-    dalej = client.get("/api/konto/sesja", params={"next": adres}).json()["dalej"]
+    dalej = client.get("/api/account/session", params={"next": adres}).json()["dalej"]
     assert dalej == (adres if dozwolony else "")
 
 
 def test_logowanie_odrzuca_zbyt_dlugi_adres_powrotu(client: TestClient) -> None:
     zarejestruj(client)
     dane = {"email": "klient@example.com", "password": HASLO_KLIENTA}
-    za_dlugi = client.post("/api/konto/logowanie", json={**dane, "next": "/" + "a" * 500}, headers=HEADERS)
+    za_dlugi = client.post("/api/account/login", json={**dane, "next": "/" + "a" * 500}, headers=HEADERS)
     assert za_dlugi.status_code == 422
-    najdluzszy = client.post("/api/konto/logowanie", json={**dane, "next": "/" + "a" * 499}, headers=HEADERS)
+    najdluzszy = client.post("/api/account/login", json={**dane, "next": "/" + "a" * 499}, headers=HEADERS)
     assert najdluzszy.status_code == 200 and najdluzszy.json()["dalej"] == "/" + "a" * 499
 
 

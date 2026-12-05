@@ -10,7 +10,7 @@
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Egzekwowanie limitów planu po stronie serwera.
 
-Limity planu podaje Nexus Home (``/api/dostep/konta/{id}/rozliczenie``), nigdy dane przysłane przez
+Limity planu podaje Nexus Home (``/api/access/accounts/{id}/settlement``), nigdy dane przysłane przez
 klienta. Nexus egzekwuje: przydział
 kredytów (``nexus/payments/credits.py``), liczbę zadań
 naraz (``nexus/api/conversations.py``), przestrzeń konta (``nexus/api/files.py``) i — przy

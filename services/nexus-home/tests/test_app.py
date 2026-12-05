@@ -82,7 +82,7 @@ def test_aplikacja_pisze_dziennik_i_maskuje_tokeny_w_dzienniku_dostepu(tmp_path:
     )
     try:
         with TestClient(create_app(ustawienia)) as klient:
-            assert klient.get("/api/konto/stan").json() == {
+            assert klient.get("/api/account/state").json() == {
                 "registration_open": True,
                 "domena_kont": "",
                 "captcha_klucz": "",
@@ -105,7 +105,7 @@ def test_bez_dziennikow_aplikacja_nie_zaklada_plikow(tmp_path: Path) -> None:
         data_dir=tmp_path / "dane", database_url=f"sqlite+aiosqlite:///{(tmp_path / 'home.db').as_posix()}"
     )
     with TestClient(create_app(ustawienia, dzienniki=False)) as klient:
-        assert klient.get("/api/konto/sesja").json() == {"konto": None}
+        assert klient.get("/api/account/session").json() == {"konto": None}
     assert not (tmp_path / "dane" / "logs").exists()
 
 

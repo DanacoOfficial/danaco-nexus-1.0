@@ -158,7 +158,7 @@ describe("sprawdzanie połączenia", () => {
     const wynik = await sprawdzPolaczenie(SERWER, "nxd_x", pobierz);
     expect(wynik).toEqual({ ok: true, komunikat: "Połączono jako „Chrome”. Nexus 0.1.0" });
     const [adres, opcje] = (pobierz as unknown as ReturnType<typeof vi.fn>).mock.calls[0] as [string, RequestInit];
-    expect(adres).toBe(`${SERWER}/api/rozszerzenie/konfiguracja`);
+    expect(adres).toBe(`${SERWER}/api/extension/configuration`);
     expect(opcje.credentials).toBe("omit");
     expect((opcje.headers as Record<string, string>).Authorization).toBe("Bearer nxd_x");
   });

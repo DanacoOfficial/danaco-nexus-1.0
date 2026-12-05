@@ -45,7 +45,7 @@ const FREE_PLAN_LIMITS = {
 
 /**
  * Nexus Home as Nexus One sees it through the accounts contract: ES256 key set, access decisions
- * for a token (`/api/dostep/ja`) and for an account with the application key. Answers carry every
+ * for a token (`/api/access/me`) and for an account with the application key. Answers carry every
  * field of the contract so the contract test can check them against `openapi.yaml`.
  */
 export class FakeHome {
@@ -185,7 +185,7 @@ export class FakeHome {
     const url = new URL(req.url ?? '/', this.issuer);
     if (url.pathname === '/.well-known/jwks.json')
       return this.reply(res, 200, { keys: [this.jwk] }, { 'cache-control': 'public, max-age=300' });
-    if (!url.pathname.startsWith('/api/dostep/')) return this.reply(res, 404, { detail: 'brak' });
+    if (!url.pathname.startsWith('/api/access/')) return this.reply(res, 404, { detail: 'brak' });
     this.requests.push({
       path: url.pathname,
       authorization: req.headers.authorization,
@@ -203,7 +203,7 @@ export class FakeHome {
         },
       );
     const application = url.searchParams.get('aplikacja') ?? 'nexus-one';
-    if (url.pathname === '/api/dostep/ja') {
+    if (url.pathname === '/api/access/me') {
       if (this.revokedTokens.has(bearer)) return unauthorized();
       const claims = JSON.parse(
         Buffer.from(bearer.split('.')[1] ?? '', 'base64url').toString() || '{}',
@@ -214,7 +214,7 @@ export class FakeHome {
       return this.reply(res, 200, this.rawBody ?? this.decision(sub, application));
     }
     if (bearer !== HOME_APP_KEY) return unauthorized();
-    const sub = decodeURIComponent(url.pathname.slice('/api/dostep/konta/'.length));
+    const sub = decodeURIComponent(url.pathname.slice('/api/access/accounts/'.length));
     return this.reply(res, 200, this.rawBody ?? this.decision(sub, application));
   }
 }

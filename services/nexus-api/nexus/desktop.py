@@ -10,7 +10,7 @@
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Przekaźnik narzędzi ``pc_*`` między agentem a komputerem z Nexus Desktop.
 
-Komputer utrzymuje połączenie WebSocket z API (``/api/pulpit/ws``). Narzędzia agenta
+Komputer utrzymuje połączenie WebSocket z API (``/api/dashboard/ws``). Narzędzia agenta
 działają w innym procesie (serwer MCP uruchamiany przez Claude Code CLI), więc żądania
 przechodzą przez Redis (Valkey):
 

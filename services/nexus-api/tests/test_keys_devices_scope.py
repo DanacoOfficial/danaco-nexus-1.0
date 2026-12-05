@@ -28,7 +28,7 @@ from nexus.models.audit import WpisAudytu
 
 def _wydaj_klucz(client: TestClient, rodzaj: str, **pola: object) -> dict:  # noqa: F811
     odpowiedz = client.post(
-        "/api/urzadzenia", json={"name": "Urządzenie", "kind": rodzaj, **pola}, headers=HEADERS
+        "/api/devices", json={"name": "Urządzenie", "kind": rodzaj, **pola}, headers=HEADERS
     )
     assert odpowiedz.status_code == 201, odpowiedz.text
     return odpowiedz.json()
@@ -48,9 +48,9 @@ def _wpisy(settings: Settings, dzialanie: str) -> list[WpisAudytu]:  # noqa: F81
 def test_zakres_sciezki_wybiera_najdluzszy_przedrostek() -> None:
     assert zakresy.wymagany_zakres("/api/auth/me") is None
     assert zakresy.wymagany_zakres("/api/conversations/abc/messages") == "czat"
-    assert zakresy.wymagany_zakres("/api/kod/projekty") == "kod"
-    assert zakresy.wymagany_zakres("/api/pulpit/komputery") == "pulpit"
-    assert zakresy.wymagany_zakres("/api/konto") == "czat"
+    assert zakresy.wymagany_zakres("/api/kod/projects") == "kod"
+    assert zakresy.wymagany_zakres("/api/dashboard/computers") == "pulpit"
+    assert zakresy.wymagany_zakres("/api/account") == "czat"
     # Przedrostek musi kończyć się na granicy segmentu: „/api/kodeks” nie jest modułem Kod.
     assert zakresy.wymagany_zakres("/api/kodeks") == ""
     assert zakresy.wymagany_zakres("/api/nieznany") == ""
@@ -67,11 +67,11 @@ def test_rozszerzenie_nie_otwiera_kodu_ani_przekaznika_komputera(
     client.cookies.clear()
     naglowek = {"Authorization": f"Bearer {klucz['token']}"}
 
-    assert client.get("/api/rozszerzenie/konfiguracja", headers=naglowek).status_code == 200
+    assert client.get("/api/extension/configuration", headers=naglowek).status_code == 200
     assert client.get("/api/conversations", headers=naglowek).status_code == 200
-    assert client.get("/api/kod/projekty", headers=naglowek).status_code == 403
-    assert client.get("/api/pulpit/komputery", headers=naglowek).status_code == 403
-    assert client.get("/api/poczta/foldery", headers=naglowek).status_code == 403
+    assert client.get("/api/kod/projects", headers=naglowek).status_code == 403
+    assert client.get("/api/dashboard/computers", headers=naglowek).status_code == 403
+    assert client.get("/api/mail/folders", headers=naglowek).status_code == 403
 
 
 def test_android_nie_otwiera_kodu_a_czat_tak(client: TestClient, settings: Settings) -> None:  # noqa: F811
@@ -81,7 +81,7 @@ def test_android_nie_otwiera_kodu_a_czat_tak(client: TestClient, settings: Setti
     client.cookies.clear()
     naglowek = {"Authorization": f"Bearer {klucz['token']}"}
     assert client.get("/api/conversations", headers=naglowek).status_code == 200
-    assert client.get("/api/kod/projekty", headers=naglowek).status_code == 403
+    assert client.get("/api/kod/projects", headers=naglowek).status_code == 403
     assert client.get("/api/auth/me", headers=naglowek).status_code == 200
 
 
@@ -110,7 +110,7 @@ def test_klucz_po_terminie_dostaje_401(client: TestClient, settings: Settings) -
     assert wygasly.status_code == 401
     assert "wygasł" in wygasly.json()["detail"]
     client.cookies.update(ciasteczka)
-    lista = client.get("/api/urzadzenia").json()
+    lista = client.get("/api/devices").json()
     assert next(pozycja for pozycja in lista if pozycja["id"] == klucz["id"])["expired"] is True
 
 
@@ -133,11 +133,11 @@ def test_klucz_istniejacy_w_trybie_ostrzegawczym_przechodzi_z_wpisem_w_audycie(
         await baza.close()
 
     # Klucz wydany po wprowadzeniu zakresów podlega im od razu.
-    assert client.get("/api/kod/projekty", headers=naglowek).status_code == 403
+    assert client.get("/api/kod/projects", headers=naglowek).status_code == 403
     # Klucz istniejący przed zmianą: poza zakresem i po terminie przechodzi, a audyt zapisuje ostrzeżenia.
     asyncio.run(ustaw(tryb_ostrzegawczy=True, expires_at=utcnow() - timedelta(minutes=1)))
     assert client.get("/api/conversations", headers=naglowek).status_code == 200
-    assert client.get("/api/kod/projekty", headers=naglowek).status_code != 403
+    assert client.get("/api/kod/projects", headers=naglowek).status_code != 403
     przedmioty = {wpis.przedmiot.split(":")[0] for wpis in _wpisy(settings, "klucz_ostrzezenie")}
     assert przedmioty == {"termin", "zakres"}
 
@@ -169,7 +169,7 @@ def test_wydanie_i_cofniecie_klucza_trafia_do_dziennika(client: TestClient, sett
     assert wydane[0].podmiot_rodzaj == "sesja"
     assert wydane[0].wynik == "ok"
 
-    assert client.delete(f"/api/urzadzenia/{klucz['id']}", headers=HEADERS).status_code == 200
+    assert client.delete(f"/api/devices/{klucz['id']}", headers=HEADERS).status_code == 200
     cofniete = _wpisy(settings, "klucz_cofniety")
     assert [wpis.przedmiot for wpis in cofniete] == [klucz["id"]]
 

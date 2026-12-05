@@ -28,7 +28,7 @@ info:
     |---|---|---|---|
     | `nexus-one-desktop` | Nexus One na komputer | `{wystawca}/oauth/nexus-one/callback` | ten sam adres |
     | `nexus-one-android` | Nexus One na Androida | `{wystawca}/oauth/nexus-one/android` | ten sam adres |
-    | `nexus-web` | Nexus (witryna i aplikacja) | `{adres Nexusa}/api/auth/home/powrot` | ten sam adres albo `{adres Nexusa}/` |
+    | `nexus-web` | Nexus (witryna i aplikacja) | `{adres Nexusa}/api/auth/home/return` | ten sam adres albo `{adres Nexusa}/` |
     | `nexus-mail-web` | Nexus Mail w przeglądarce | z konfiguracji etapu | z konfiguracji etapu |
     | `nexus-mail-account-center` | Nexus Mail: zakładanie skrzynek i domen | z konfiguracji etapu | z konfiguracji etapu |
     | `nexus-mail-admin` | Nexus Mail: portal administratora | z konfiguracji etapu | z konfiguracji etapu |
@@ -46,12 +46,12 @@ info:
     ## Unieważnienie dostępu
     | Zdarzenie | Skutek w Home (zaimplementowane) | Powiadomienie aplikacji |
     |---|---|---|
-    | zmiana hasła z wylogowaniem wszędzie | rodziny tokenów konta unieważnione, sesje przeglądarki usunięte | wyciągane: `refresh_token` daje `invalid_grant`, `/api/dostep/ja` daje 401; wypychane: back-channel logout z samym `sub` (zaimplementowane po stronie Home) |
+    | zmiana hasła z wylogowaniem wszędzie | rodziny tokenów konta unieważnione, sesje przeglądarki usunięte | wyciągane: `refresh_token` daje `invalid_grant`, `/api/access/me` daje 401; wypychane: back-channel logout z samym `sub` (zaimplementowane po stronie Home) |
     | wylogowanie aplikacji (`/oauth/revoke`, `/oauth/end-session`, cofnięcie urządzenia) | rodzina tokenu unieważniona | jak wyżej, z `sid` rodziny |
-    | zakończenie sesji w panelu konta (`DELETE /api/konto/sesje/{id}`, `/api/konto/sesje/pozostale`) | sesja przeglądarki usunięta, logowania aplikacji wydane z niej unieważnione | jak wyżej, z `sid` |
-    | blokada konta (`active=false`) | tokeny dostępu i odświeżania przestają działać od razu | jak wyżej; `/api/dostep/konta/{id}` daje `konto_nieaktywne` |
+    | zakończenie sesji w panelu konta (`DELETE /api/account/sessions/{id}`, `/api/account/sessions/others`) | sesja przeglądarki usunięta, logowania aplikacji wydane z niej unieważnione | jak wyżej, z `sid` |
+    | blokada konta (`active=false`) | tokeny dostępu i odświeżania przestają działać od razu | jak wyżej; `/api/access/accounts/{id}` daje `konto_nieaktywne` |
     | zmiana adresu e-mail | rodziny tokenów konta unieważnione | wypychane z samym `sub`; reszta jak wyżej |
-    | usunięcie konta | dane OIDC konta usunięte | jak wyżej; `/api/dostep/konta/{id}` daje `konto_nieznane` |
+    | usunięcie konta | dane OIDC konta usunięte | jak wyżej; `/api/access/accounts/{id}` daje `konto_nieznane` |
 
     ## Konto zaczyna się w Home: rejestracja, usunięcie konta, dane ponad plan (decyzje 33–37; ZAIMPLEMENTOWANE w Home)
     Ta sekcja opisuje decyzje właściciela z 12.10.2026 w brzmieniu zgodnym z kodem Home (`nexus-home/`): rejestracja, sprawdzenie dostępności adresu i wysyłanie zdarzeń mają `x-stan: zaimplementowane` po stronie Home.
@@ -60,7 +60,7 @@ info:
 
     | Sprawa | Zasada |
     |---|---|
-    | rejestracja (33) | `POST /api/konto/rejestracja`: wybiera się adres `nazwa@nexus.mail.pl` i plan (także bezpłatny); powstaje jedno konto, które jest jednocześnie kontem użytkownika, skrzynką e-mail i kontem przeglądarki Nexus One. Home zakłada skrzynkę w Nexus Mail przez trasę usługową (umowa `skrzynki/`); gdy poczta nie odpowiada, konto nie powstaje (503 `poczta_niedostepna`) |
+    | rejestracja (33) | `POST /api/account/registration`: wybiera się adres `nazwa@nexus.mail.pl` i plan (także bezpłatny); powstaje jedno konto, które jest jednocześnie kontem użytkownika, skrzynką e-mail i kontem przeglądarki Nexus One. Home zakłada skrzynkę w Nexus Mail przez trasę usługową (umowa `skrzynki/`); gdy poczta nie odpowiada, konto nie powstaje (503 `poczta_niedostepna`) |
     | rejestracja z aplikacji (34) | aplikacje Nexus Mail (web, desktop, mobile) kierują do tej samej strony rejestracji Home (`/create-account?next=…`); nie zakładają skrzynek, ani Account Center, ani aplikacja Nexus |
     | usunięcie konta (35) | po usunięciu przez użytkownika Home natychmiast usuwa konto i swoje dane razem z wpisami dziennika bezpieczeństwa oraz wysyła zdarzenie `konto_usuniete` do każdej aplikacji; aplikacja natychmiast usuwa wszystkie dane konta, także wpisy własnego dziennika audytowego (zniesione dotychczasowe uzgadnianie dobowe i retencja audytu po usunięciu konta) |
     | brak opłaty (36) | po nieudanej opłacie subskrypcji dane konta zostają 30 dni; do 30. dnia opłacenie zaległości przedłuża plan i kasuje zadanie usunięcia; po 30 dniach Home przenosi konto na plan `free` (konto zostaje) i wysyła zdarzenie `dane_ponad_plan_do_usuniecia` z limitami planu `free`: aplikacja usuwa dane ponad te limity (np. pliki chmury ponad `przestrzen_mb` planu `free`, historię rozmów asystenta, dane Sync ponad plan), nie usuwając konta ani skrzynki |
@@ -75,19 +75,19 @@ info:
     | `czas` | chwila zdarzenia (UTC) |
     | `plan_docelowy`, `limity` | wymagane przy `dane_ponad_plan_do_usuniecia` (422 bez nich): plan `free` i jego limity, w tym `przestrzen_mb` i `zadania_rownolegle`, według których aplikacja zostawia dane |
 
-    Home wysyła `POST` na wewnętrzny adres aplikacji, konfigurowany osobno dla każdej (Nexus: `/api/wewnetrzne/zdarzenia-konta`, którą serwer Caddy blokuje od zewnątrz; Mail i Sync: `/wewnetrzne/zdarzenia-konta`) z nagłówkiem
+    Home wysyła `POST` na wewnętrzny adres aplikacji, konfigurowany osobno dla każdej (Nexus: `/api/internal/account-events`, którą serwer Caddy blokuje od zewnątrz; Mail i Sync: `/internal/account-events`) z nagłówkiem
     `X-Nexus-Sekret` (osobny sekret na aplikację, w osobnym pliku Home `sekrety/zdarzenia-nexus`, `zdarzenia-sync`, `zdarzenia-mail`, inny niż sekrety pozostałych tras, w tym `X-Nexus-One-Sekret` Sync).
     Aplikacja odpowiada 200 po dostarczeniu (`wykonano: false` = nic do zrobienia, też dostarczone); odpowiedź 400, 404, 410 albo 422 to odmowa trwała (zdarzenie błędne albo
     nieznane): Home nie ponawia, tylko zgłasza błąd w kontroli. Każda inna odpowiedź i błąd połączenia to ponowienie po 1, 10 i 60 minutach, a potem co godzinę do skutku,
     bo usunięcie danych jest obowiązkiem, a nie powiadomieniem (inaczej niż back-channel logout). Dla Nexus One Sync wykonaniem `konto_usuniete` jest istniejąca trasa
-    z umowy `sync/` (`/wewnetrzne/konta/{owner}/usun`), więc Home wysyła do Sync tylko `dane_ponad_plan_do_usuniecia` (odbiornik Sync przyjmuje też `konto_usuniete`).
+    z umowy `sync/` (`/internal/accounts/{owner}/delete`), więc Home wysyła do Sync tylko `dane_ponad_plan_do_usuniecia` (odbiornik Sync przyjmuje też `konto_usuniete`).
 
     ## Plany i usługi (umowa planów z 07.10.2026)
     Plany konta: `free`, `standard`, `premium`, `professional`, `ultra` (cennik:
-    `GET /api/konto/platnosci/cennik`) oraz wewnętrzny `bez_limitu`. Wewnętrzne plany ręczne Home (np. `pro_goscinny`)
+    `GET /api/account/payments/pricing`) oraz wewnętrzny `bez_limitu`. Wewnętrzne plany ręczne Home (np. `pro_goscinny`)
     aplikacje widzą jako `professional`: osobnego kodu nie ma w tej umowie. Każde aktywne konto ma dostęp do
     wszystkich aplikacji, także w planie `free`; gościa ani konta próbnego nie ma. Asystent Nexus
-    (rozmowy, zlecenia) wymaga usługi `agent` (`nexus_uslugi` w `/api/dostep`) — mają ją plany `premium`, `professional`,
+    (rozmowy, zlecenia) wymaga usługi `agent` (`nexus_uslugi` w `/api/access`) — mają ją plany `premium`, `professional`,
     `ultra` i `bez_limitu`; bez niej aplikacja Nexus odpowiada 402 z kodem `wymagany_plan_z_asystentem`
     i odsyła do `https://danaco-nexus.pl/account/plans`. `nexus_krotnosc_agenta` to zakres pracy agenta
     względem Personal Premium (0, 1, 5, 20). Grup (plan „Grupa”) nie ma: `grupa`
@@ -96,22 +96,22 @@ info:
     ### Token tylko tożsamości (decyzja z 15.11.2026)
     `id_token` i `userinfo` niosą wyłącznie tożsamość konta: `sub`, adres (`email`, `email_verified`)
     i nazwę (`name`, `locale`). Plan, usługi, limity i dostęp do aplikacji aplikacja odczytuje z
-    `/api/dostep/ja` albo `/api/dostep/konta/{id}` po `sub`. Oświadczenia `nexus_plan`, `nexus_active`,
+    `/api/access/me` albo `/api/access/accounts/{id}` po `sub`. Oświadczenia `nexus_plan`, `nexus_active`,
     `nexus_uslugi`, `nexus_krotnosc_agenta`, `nexus_apps` i `nexus_grupa` w tokenach usunięto.
 
     ### Kto egzekwuje plan (stan z 11.10.2026)
-    Home tylko podaje plan, usługi i limity (`/api/dostep/ja`, `/api/dostep/konta/{id}`, rozliczenie); egzekwuje je aplikacja.
+    Home tylko podaje plan, usługi i limity (`/api/access/me`, `/api/access/accounts/{id}`, rozliczenie); egzekwuje je aplikacja.
 
     | Aplikacja | Co czyta z Home | Co egzekwuje | Stan |
     |---|---|---|---|
     | Nexus | `plan`, `nexus_active`, usługi, krotność agenta, limity (zadania naraz, miejsce, skrzynki), saldo kredytów | usługa `agent` (402 `wymagany_plan_z_asystentem` dla sesji, `wymagana_usluga_nexus` dla tokenu Nexus One), kredyty (402 `brak_kredytow`), limity zadań i miejsca chmury, liczba skrzynek | zaimplementowane |
-    | Nexus One (przeglądarka) | przez Nexusa: `GET /api/nexus-one/uprawnienia` | funkcje asystenta, chmury i kalendarza przez Nexusa (umowa `nexus-one/`); zasady profilu bez planu | zaimplementowane |
-    | Nexus One Sync | `plan` i mapa `limity` z `/api/dostep/ja` (token Home) przy weryfikacji tokenu; wpis planu żyje minutę na `sub`, przeterminowany wraca od razu i odświeża się w tle (jedno zapytanie na `sub`, krótki limit czasu); enum planów Sync zgodny z planami Home (migracja `0005`, zmienia wartości enum) | plan i limity trafiają do zasady (`Principal.plan`, `Principal.limits`); Sync nie ma jeszcze limitów zależnych od planu, a gdy Home nie odpowiada, konto ma `free` przez dziesięć sekund i Sync nie staje | zaimplementowane |
+    | Nexus One (przeglądarka) | przez Nexusa: `GET /api/nexus-one/permissions` | funkcje asystenta, chmury i kalendarza przez Nexusa (umowa `nexus-one/`); zasady profilu bez planu | zaimplementowane |
+    | Nexus One Sync | `plan` i mapa `limity` z `/api/access/me` (token Home) przy weryfikacji tokenu; wpis planu żyje minutę na `sub`, przeterminowany wraca od razu i odświeża się w tle (jedno zapytanie na `sub`, krótki limit czasu); enum planów Sync zgodny z planami Home (migracja `0005`, zmienia wartości enum) | plan i limity trafiają do zasady (`Principal.plan`, `Principal.limits`); Sync nie ma jeszcze limitów zależnych od planu, a gdy Home nie odpowiada, konto ma `free` przez dziesięć sekund i Sync nie staje | zaimplementowane |
     | Nexus Mail | tylko `dostep` (boolean) | brak limitów poczty zależnych od planu: bez limitów wysyłania, odbierania i korzystania ze skrzynki także w planie `free` (decyzja 37); skrzynkę osobistą zakłada Home, Account Center jej nie zakłada (decyzje 33, 34) | zaproponowane (decyzje 33–37); do czasu wydania Home i Nexus Mail obowiązuje dawny stan z limitem skrzynek na osobę |
 
     Token dostępu żyje 15 minut i jest podpisany (ES256), więc sam JWKS wystarcza do jego sprawdzenia, ale
-    nie widzi unieważnienia. Aplikacja, która musi reagować od razu, pyta `/api/dostep/ja` albo
-    `/api/dostep/konta/{id}`, a przyjmuje także wywołanie back-channel logout (webhook `wylogowanieZaplecza`).
+    nie widzi unieważnienia. Aplikacja, która musi reagować od razu, pyta `/api/access/me` albo
+    `/api/access/accounts/{id}`, a przyjmuje także wywołanie back-channel logout (webhook `wylogowanieZaplecza`).
 
     ### Stan back-channel logout
     | Strona | Stan |
@@ -119,7 +119,7 @@ info:
     | nadawca (Nexus Home) | jest w `nexus-home/` (moduł `wylogowanie_zaplecza`, kolejka w tej samej transakcji co unieważnienie, `typ=logout+jwt`): Home wysyła `logout_token` pod adres klienta z `DANACO_NEXUS_1_HOME_OIDC_LOGOUT_BACKEND` (słownik `client_id` → adres; klient bez wpisu nie dostaje zdarzeń) i ogłasza `backchannel_logout_supported` tylko, gdy ten słownik nie jest pusty |
     | odbiorca Nexus Mail | jest (ADR-0040): `POST /v1/auth/backchannel-logout` w płaszczyźnie sterowania, token `logout+jwt` sprawdzany JWKS-em Home, jednorazowość po `jti`; serwer Caddy kieruje tę trasę do płaszczyzny sterowania |
     | odbiorca Nexus One (konto/Account API, ADR-0063 Nexus One) | jest w `nexus-one/` (Sync): `POST /oauth2/backchannel-logout` (przez serwer Caddy: `/nexus-one2/konto/oauth2/backchannel-logout`), sprawdzenie podpisu, `iss`, `aud` (klienci `nexus-one-desktop` i `nexus-one-android`), `events`, braku `nonce` i jednorazowości po `jti`; `sid` kończy tokeny tej sesji, samo `sub` — wszystkie sesje konta; Sync odrzuca tokeny Home po tym zapisie (401 `token_revoked`) |
-    | odbiorca Nexus | jest w `nexus/` (`backend/nexus/home/logout.py`): `POST /api/auth/home/wylogowanie-zaplecza` na hoście aplikacji (`app.`, pole formularza `logout_token`); serwer Caddy kieruje tę trasę do API i jej nie blokuje (blokada 404 dotyczy tylko `/api/wewnetrzne`) |
+    | odbiorca Nexus | jest w `nexus/` (`backend/nexus/home/logout.py`): `POST /api/auth/home/logout-backend` na hoście aplikacji (`app.`, pole formularza `logout_token`); serwer Caddy kieruje tę trasę do API i jej nie blokuje (blokada 404 dotyczy tylko `/api/internal`) |
   license:
     name: Własność Danaco Group
     identifier: LicenseRef-Danaco
@@ -417,7 +417,7 @@ paths:
               schema: { type: string }
         "503":
           $ref: "#/components/responses/DostawcaNieskonfigurowany"
-  /api/dostep/ja:
+  /api/access/me:
     get:
       operationId: sprawdzDostepTokenu
       summary: Kto to jest i czy ma dostęp (po tokenie dostępu konta)
@@ -438,7 +438,7 @@ paths:
           $ref: "#/components/responses/BladTokenu"
         "422":
           $ref: "#/components/responses/BladZadania"
-  /api/dostep/konta/{konto_id}:
+  /api/access/accounts/{konto_id}:
     get:
       operationId: sprawdzDostepKonta
       summary: Kto to jest i czy ma dostęp (po kluczu aplikacji)
@@ -463,7 +463,7 @@ paths:
           $ref: "#/components/responses/BladTokenu"
         "422":
           $ref: "#/components/responses/BladZadania"
-  /api/dostep/konta/{konto_id}/rozliczenie:
+  /api/access/accounts/{konto_id}/settlement:
     get:
       operationId: pobierzRozliczenieKonta
       summary: Plan, usługi, limity planu i saldo kredytów konta
@@ -494,7 +494,7 @@ paths:
           $ref: "#/components/responses/KontoZablokowane"
         "422":
           $ref: "#/components/responses/BladZadania"
-  /api/dostep/konta/{konto_id}/kredyty/przed-zleceniem:
+  /api/access/accounts/{konto_id}/credits/before-order:
     post:
       operationId: sprawdzKredytyPrzedZleceniem
       summary: Czy saldo wystarcza na nowe zlecenie
@@ -526,7 +526,7 @@ paths:
           $ref: "#/components/responses/KontoZablokowane"
         "422":
           $ref: "#/components/responses/BladZadania"
-  /api/dostep/konta/{konto_id}/kredyty/obciazenia:
+  /api/access/accounts/{konto_id}/credits/charges:
     post:
       operationId: obciazKredyty
       summary: Obciążenie za zakończoną pracę (idempotentne po kluczu)
@@ -570,7 +570,7 @@ paths:
           $ref: "#/components/responses/KontoNieznane"
         "422":
           $ref: "#/components/responses/BladWalidacji"
-  /api/dostep/wyszukaj:
+  /api/access/search:
     get:
       operationId: wyszukajKontoPoAdresie
       summary: Konto o danym adresie e-mail (dla zaufanej usługi)
@@ -604,7 +604,7 @@ paths:
           description: Nie ma takiego konta.
         "422":
           $ref: "#/components/responses/BladZadania"
-  /api/konto/rejestracja:
+  /api/account/registration:
     post:
       operationId: zalozKonto
       summary: Rejestracja konta Nexus z adresem @nexus.mail.pl i wyborem planu
@@ -626,7 +626,7 @@ paths:
             schema: { $ref: "#/components/schemas/RejestracjaKonta" }
       responses:
         "201":
-          description: "Konto i skrzynka założone, sesja ustawiona ciasteczkiem. Treść to profil konta (pola jak w `GET /api/konto/ja`: `id`, `email`, `name`, `company`, `plan`, `nazwa_planu` i dalsze) oraz pola rejestracji."
+          description: "Konto i skrzynka założone, sesja ustawiona ciasteczkiem. Treść to profil konta (pola jak w `GET /api/account/me`: `id`, `email`, `name`, `company`, `plan`, `nazwa_planu` i dalsze) oraz pola rejestracji."
           content:
             application/json:
               schema:
@@ -655,7 +655,7 @@ paths:
           $ref: "#/components/responses/BladWalidacji"
         "503":
           description: Nexus Mail nie odpowiada; konto nie powstało (`poczta_niedostepna`).
-  /api/konto/adres/dostepnosc:
+  /api/account/address/availability:
     get:
       operationId: sprawdzDostepnoscAdresu
       summary: Czy adres w domenie nexus.mail.pl jest wolny (formularz rejestracji)
@@ -682,7 +682,7 @@ paths:
           $ref: "#/components/responses/BladWalidacji"
         "429":
           description: Za wiele zapytań z jednego adresu.
-  /api/konto/stan:
+  /api/account/state:
     get:
       operationId: pobierzStanRejestracji
       summary: Stan formularza rejestracji (publiczny)
@@ -704,7 +704,7 @@ paths:
                   captcha_klucz: { type: string, description: "Klucz witryny captcha; pusty napis, gdy captcha jest wyłączona." }
                   klucze_dostepu: { type: boolean }
                   zgoda_rejestracji: { type: string, description: "Treść pola zgody wyświetlana przy rejestracji (jedna wersja obowiązująca)." }
-  /api/konto/sesje:
+  /api/account/sessions:
     get:
       operationId: listaSesjiKonta
       summary: Ważne sesje konta w przeglądarkach
@@ -733,7 +733,7 @@ paths:
                     wygasa: { type: string, format: date-time }
         "401":
           description: Brak sesji konta.
-  /api/konto/sesje/pozostale:
+  /api/account/sessions/others:
     delete:
       operationId: zakonczPozostaleSesje
       summary: Kończy wszystkie sesje poza bieżącą
@@ -755,7 +755,7 @@ paths:
                   zakonczone: { type: integer, minimum: 0 }
         "401":
           description: Brak sesji konta.
-  /api/konto/sesje/{sesja_id}:
+  /api/account/sessions/{sesja_id}:
     delete:
       operationId: zakonczSesjePrzegladarki
       summary: Kończy jedną sesję konta
@@ -782,7 +782,7 @@ paths:
           description: Nie ma takiej sesji (mogła wygasnąć).
         "409":
           description: To jest sesja, z której przychodzi żądanie.
-  /api/konto/dziennik:
+  /api/account/log:
     get:
       operationId: dziennikBezpieczenstwaKonta
       summary: Ostatnie zdarzenia bezpieczeństwa konta
@@ -811,7 +811,7 @@ paths:
                     szczegoly: { type: [object, "null"] }
         "401":
           description: Brak sesji konta.
-  /api/konto/sso:
+  /api/account/sso:
     get:
       operationId: wykazDostawcowSso
       summary: Włączeni dostawcy logowania zewnętrznego (Google, Microsoft)
@@ -835,7 +835,7 @@ paths:
                       properties:
                         kod: { type: string, enum: [google, microsoft] }
                         nazwa: { type: string }
-  /api/konto/sso/polaczenia:
+  /api/account/sso/connections:
     get:
       operationId: polaczeniaSsoKonta
       summary: Zewnętrzne tożsamości połączone z kontem
@@ -862,7 +862,7 @@ paths:
                     ostatnie_logowanie: { type: [string, "null"], format: date-time }
         "401":
           description: Brak sesji konta.
-  /api/konto/sso/polaczenia/{polaczenie_id}:
+  /api/account/sso/connections/{polaczenie_id}:
     delete:
       operationId: odlaczSso
       summary: Odłącza zewnętrzną tożsamość od konta
@@ -879,7 +879,7 @@ paths:
           description: Brak sesji konta.
         "404":
           description: Nie znaleziono połączenia.
-  /api/konto/sso/{kod}/start:
+  /api/account/sso/{kod}/start:
     get:
       operationId: rozpocznijSso
       summary: Przekierowanie do dostawcy logowania zewnętrznego
@@ -900,7 +900,7 @@ paths:
           description: To logowanie nie jest dostępne.
         "422":
           description: Nieznany cel logowania.
-  /api/konto/sso/{kod}/powrot:
+  /api/account/sso/{kod}/return:
     get:
       operationId: powrotSso
       summary: Powrót od dostawcy logowania zewnętrznego
@@ -942,7 +942,7 @@ paths:
       summary: Odbiór odpowiedzi SAML organizacji (wyłączony)
       description: |
         Odbiór odpowiedzi SAML jest wyłączony do czasu zatwierdzenia biblioteki weryfikacji podpisu XML: trasa istnieje
-        i zawsze odpowiada 503. Konfiguracja organizacji (`/api/konto/organizacja/sso-saml`) jest zapisywana, ale
+        i zawsze odpowiada 503. Konfiguracja organizacji (`/api/account/organization/sso-saml`) jest zapisywana, ale
         logowanie SAML nie działa.
       x-stan: zaproponowane
       tags: [saml]
@@ -968,7 +968,7 @@ webhooks:
         odpowiada 2xx. Home ponawia wywołanie po 1, 10 i 60 minutach (odpowiedź 400 oznacza odrzucenie bez ponawiania,
         po czwartej nieudanej próbie wpis jest porzucany), `iat` i `jti` są stałe przez wszystkie próby, a token ważny jest
         dwie godziny. Wywołanie nie blokuje operacji na koncie; pewność daje zawsze sprawdzenie pełne
-        (`/api/dostep/...`) przy odświeżeniu tokenu. Kontrola kolejki: `nexus-home-cli wylogowania-zaplecza kontrola`.
+        (`/api/access/...`) przy odświeżeniu tokenu. Kontrola kolejki: `nexus-home-cli wylogowania-zaplecza kontrola`.
       x-stan: zaimplementowane
       tags: [logowanie]
       requestBody:
@@ -998,7 +998,7 @@ webhooks:
         `konto_usuniete`: aplikacja natychmiast usuwa wszystkie dane konta, także własny dziennik audytowy. `dane_ponad_plan_do_usuniecia`: konto zostało
         przeniesione na plan `free` po 30 dniach braku opłaty; aplikacja usuwa dane ponad `limity` tego planu, nie usuwa konta ani skrzynki.
         Adres odbiorcy Home konfiguruje osobno dla każdej aplikacji (`DANACO_NEXUS_1_HOME_NEXUS_URL`, `DANACO_NEXUS_1_HOME_SYNC_URL`, `DANACO_NEXUS_1_HOME_MAIL_URL`): Nexus przyjmuje
-        `POST /api/wewnetrzne/zdarzenia-konta` na adresie wewnętrznym (serwer Caddy blokuje `/api/wewnetrzne/*` od zewnątrz), Sync i Mail `POST /wewnetrzne/zdarzenia-konta`.
+        `POST /api/internal/account-events` na adresie wewnętrznym (serwer Caddy blokuje `/api/internal/*` od zewnątrz), Sync i Mail `POST /internal/account-events`.
         Home uznaje za dostarczenie odpowiedź 200, 202 albo 204. Zdarzenie `dane_ponad_plan_do_usuniecia` niesie `limity` planu
         bezpłatnego, w tym wymagane `przestrzen_mb` i `zadania_rownolegle`; odbiorcy, które z nich korzystają (Nexus, Sync), bez nich odpowiadają 422 (Nexus Mail limitów
         nie używa, bo nie usuwa nic ponad plan, i tego nie sprawdza).
@@ -1155,7 +1155,7 @@ components:
         - nexus-mail-mobile
       description: |
         Klienci publiczni Home (tabela „Klienci i adresy powrotu”). `nexus-web` — witryna i aplikacja
-        Nexusa na własnym hoście: adres powrotu `<adres Nexusa>/api/auth/home/powrot`, strona po
+        Nexusa na własnym hoście: adres powrotu `<adres Nexusa>/api/auth/home/return`, strona po
         wylogowaniu `<adres Nexusa>/`; adres Nexusa etapu ustawia `DANACO_NEXUS_1_HOME_ADDRESSES_APP`.
     Aplikacja:
       type: string
@@ -1327,8 +1327,8 @@ components:
         zuzyte: { type: integer, minimum: 0 }
     LimityPlanu:
       description: |
-        Mapa `limity` w odpowiedziach `/api/dostep/*` i w rozliczeniu (Home: `Limity.mapa()` w `payments/permissions.py`), czytana
-        przez Sync, Nexus i Nexus Mail. To nie jest mapa `limity` z cennika (`GET /api/konto/platnosci/cennik`, katalog planów
+        Mapa `limity` w odpowiedziach `/api/access/*` i w rozliczeniu (Home: `Limity.mapa()` w `payments/permissions.py`), czytana
+        przez Sync, Nexus i Nexus Mail. To nie jest mapa `limity` z cennika (`GET /api/account/payments/pricing`, katalog planów
         `payments/plans.py`): cennik ma osobne pole `przestrzen_mb` i w mapie `limity` niesie dodatkowo `poczta_wysylka_dzien`,
         którego Home nie przekazuje aplikacjom (decyzja o limitach planu w Nexus Mail czeka, PL-019, PL-020).
       type: object
@@ -1477,7 +1477,7 @@ components:
       description: >-
         Oświadczenia o koncie wspólne dla `userinfo` i `id_token`: wyłącznie tożsamość konta (decyzja
         Danaco Official z 15.11.2026). Plan, usługi, limity i dostęp do aplikacji aplikacja czyta z
-        `/api/dostep/ja` albo `/api/dostep/konta/{id}` po `sub`.
+        `/api/access/me` albo `/api/access/accounts/{id}` po `sub`.
       type: object
       required: [sub]
       properties:

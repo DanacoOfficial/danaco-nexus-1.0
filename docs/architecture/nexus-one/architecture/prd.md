@@ -129,7 +129,7 @@ Konto prowadzi Nexus Home; Nexus One zachowuje fasadę Gaia, wymianę tokenu i S
 | Typy: zakładki, hasła, historia, ustawienia, kolekcje, przestrzenie robocze, otwarte karty, rozszerzenia | zmiana na urządzeniu A widoczna na B |
 | Rozwiązywanie konfliktów zgodne z semantyką protokołu Chromium Sync | `CONFLICT` i ponowne pobranie po stronie klienta |
 | Szyfrowanie end-to-end haseł i danych wrażliwych; opcjonalnie wszystkich typów (hasło synchronizacji) | serwer odrzuca typy wrażliwe w postaci jawnej |
-| Wyczyszczenie danych Sync z przeglądarki i z panelu konta w Nexus Home | punkty `DELETE /v1/me/sync` i `DELETE /wewnetrzne/konta/{sub}/sync` |
+| Wyczyszczenie danych Sync z przeglądarki i z panelu konta w Nexus Home | punkty `DELETE /v1/me/sync` i `DELETE /internal/accounts/{sub}/sync` |
 
 ### 3.4 Pliki
 

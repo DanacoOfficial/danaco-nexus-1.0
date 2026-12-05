@@ -45,7 +45,7 @@ export function useZgodaWizerunku() {
   const [zajety, setZajety] = useState(false);
 
   const wczytaj = useCallback(() => {
-    apiRequest<StanZgody>("GET", "/api/wizerunek")
+    apiRequest<StanZgody>("GET", "/api/likeness")
       .then((dane) => {
         setStan(dane);
         setBlad("");
@@ -59,7 +59,7 @@ export function useZgodaWizerunku() {
     setZajety(true);
     setBlad("");
     try {
-      const wynik = await apiRequest<StanZgody>(metoda, "/api/wizerunek/zgoda", dane);
+      const wynik = await apiRequest<StanZgody>(metoda, "/api/likeness/consent", dane);
       setStan(wynik);
       return wynik;
     } catch (powod) {

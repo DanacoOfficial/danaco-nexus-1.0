@@ -49,14 +49,19 @@ def client(settings: Settings) -> Iterator[TestClient]:
 
 def test_trasy_programu_kont(client: TestClient) -> None:
     sciezki = {trasa.path for router in ROUTERY for trasa in router.routes}
-    assert {"/api/konto/rejestracja", "/api/konto/logowanie", "/api/konto/ja", "/api/konto/sesje"} <= sciezki
+    assert {
+        "/api/account/registration",
+        "/api/account/login",
+        "/api/account/me",
+        "/api/account/sessions",
+    } <= sciezki
     assert {"/oauth/authorize", "/oauth/token", "/.well-known/openid-configuration"} <= sciezki
     assert not {
         s
         for s in sciezki
-        if s.startswith(("/api/dostep", "/api/konto/platnosci", "/api/konto/administracja"))
+        if s.startswith(("/api/access", "/api/account/payments", "/api/account/administration"))
     }
-    assert client.get("/api/konto/platnosci/plany").status_code == 404
+    assert client.get("/api/account/payments/plans").status_code == 404
 
 
 def test_program_kont_nie_laduje_planow_ani_platnosci() -> None:
@@ -72,17 +77,17 @@ def test_program_kont_nie_laduje_planow_ani_platnosci() -> None:
 
 def test_rejestracja_logowanie_i_sesje(client: TestClient) -> None:
     rejestracja = client.post(
-        "/api/konto/rejestracja",
+        "/api/account/registration",
         json={"email": "klient@example.com", "password": HASLO, "name": "Jan Kowalski", "zgoda": True},
         headers=HEADERS,
     )
     assert rejestracja.status_code == 201, rejestracja.text
-    assert client.get("/api/konto/ja").json()["email"] == "klient@example.com"
-    assert len(client.get("/api/konto/sesje").json()) == 1
-    assert client.post("/api/konto/wylogowanie", headers=HEADERS).status_code == 200
-    assert client.get("/api/konto/ja").status_code == 401
+    assert client.get("/api/account/me").json()["email"] == "klient@example.com"
+    assert len(client.get("/api/account/sessions").json()) == 1
+    assert client.post("/api/account/logout", headers=HEADERS).status_code == 200
+    assert client.get("/api/account/me").status_code == 401
     logowanie = client.post(
-        "/api/konto/logowanie", json={"email": "klient@example.com", "password": HASLO}, headers=HEADERS
+        "/api/account/login", json={"email": "klient@example.com", "password": HASLO}, headers=HEADERS
     )
     assert logowanie.status_code == 200
 

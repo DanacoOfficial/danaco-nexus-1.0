@@ -181,7 +181,7 @@ describe("elementy interfejsu", () => {
 describe("powłoka portalu", () => {
   it("pokazuje nawigację, obszar treści i odsyłacz pomijający nawigację", async () => {
     vi.stubGlobal("fetch", async (adres: string) => {
-      const dane = adres.includes("/stan") ? { admin: false } : { items: [], total: 0, page: 1, pages: 1, per_page: 10 };
+      const dane = adres.includes("/state") ? { admin: false } : { items: [], total: 0, page: 1, pages: 1, per_page: 10 };
       return new Response(JSON.stringify(dane), { status: 200, headers: { "Content-Type": "application/json" } });
     });
     const { Portal } = await import("./portal");
@@ -201,7 +201,7 @@ describe("powłoka portalu", () => {
 
   it("pasek witryny: strony portalu w jednym wierszu, materiały pod jednym przyciskiem", async () => {
     vi.stubGlobal("fetch", async (adres: string) => {
-      const dane = adres.includes("/stan") ? { admin: false } : { items: [], total: 0, page: 1, pages: 1, per_page: 10 };
+      const dane = adres.includes("/state") ? { admin: false } : { items: [], total: 0, page: 1, pages: 1, per_page: 10 };
       return new Response(JSON.stringify(dane), { status: 200, headers: { "Content-Type": "application/json" } });
     });
     const { Portal } = await import("./portal");
@@ -239,7 +239,7 @@ describe("puste sekcje portalu", () => {
     );
     await waitFor(() => expect(screen.getByText("Ta sekcja czeka na pierwsze materiały.")).toBeTruthy());
     expect(screen.getByRole("link", { name: "załóż konto i sprawdź Nexusa na własnym zadaniu" }).getAttribute("href")).toBe(
-      "/api/auth/home/zaloz-konto",
+      "/api/auth/home/create-account",
     );
     expect(screen.getByRole("link", { name: "napisz, czego potrzebujesz" }).getAttribute("href")).toBe(
       "https://danaco-nexus.pl/contact",

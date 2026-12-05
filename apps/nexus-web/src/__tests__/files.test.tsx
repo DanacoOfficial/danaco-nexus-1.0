@@ -37,7 +37,7 @@ function serwer(zawartosc = ZAWARTOSC) {
     "fetch",
     vi.fn(async (url: string) => {
       wywolania.push(String(url));
-      const dane = String(url).includes("/katalogi") ? KATALOGI : zawartosc;
+      const dane = String(url).includes("/directories") ? KATALOGI : zawartosc;
       return new Response(JSON.stringify(dane), { headers: { "content-type": "application/json" } });
     }),
   );

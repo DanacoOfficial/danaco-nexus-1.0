@@ -180,13 +180,13 @@ def test_uzgodnienie_usuwa_dane_kont_usunietych_w_home(ustawienia: Settings, hom
             wpis = await session.get(KontoHome, zywe.sub)
         assert wpis is not None and wpis.sprawdzono_at > dawno
         sprawdzone = [sciezka for _, sciezka in home.wywolania]
-        assert f"/api/dostep/konta/{ADMIN_OWNER}" not in sprawdzone
+        assert f"/api/access/accounts/{ADMIN_OWNER}" not in sprawdzone
 
         # Świeżo sprawdzone konta nie są pytane ponownie; przerwa w Home niczego nie usuwa.
         home.wywolania.clear()
         home.konto(zywe.sub, istnieje=False)
         assert await uzgodnij_konta_z_home(ustawienia, database) == 0
-        assert [s for _, s in home.wywolania] == [f"/api/dostep/konta/{sprzed_home}"]
+        assert [s for _, s in home.wywolania] == [f"/api/access/accounts/{sprzed_home}"]
         async with database.session() as session:
             await session.execute(update(KontoHome).values(sprawdzono_at=dawno))
         home.awaria = True

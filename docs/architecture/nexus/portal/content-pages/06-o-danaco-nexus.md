@@ -50,7 +50,7 @@ Gdzie leżą Twoje pliki i co dzieje się z poleceniem, opisuje poradnik
 
 ## Jak zacząć
 
-[Załóż konto Nexus Home](/api/auth/home/zaloz-konto) – jedno konto otwiera wszystkie aplikacje
+[Załóż konto Nexus Home](/api/auth/home/create-account) – jedno konto otwiera wszystkie aplikacje
 platformy Nexus, a Nexus działa w przeglądarce bez instalacji. Asystenta obejmują plany Personal Premium,
 Professional i Ultra AI; wszystkie plany z cenami opisuje [cennik](/portal/cennik).
 

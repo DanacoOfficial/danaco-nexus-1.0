@@ -74,7 +74,7 @@ def client(settings: Settings) -> Iterator[TestClient]:
 
 def zarejestruj(client: TestClient, email: str = EMAIL) -> None:
     odpowiedz = client.post(
-        "/api/konto/rejestracja",
+        "/api/account/registration",
         json={"email": email, "password": HASLO, "name": "Jan Kowalski", "zgoda": True},
         headers=HEADERS,
     )
@@ -86,18 +86,18 @@ def kod_z_aplikacji(sekret_tekst: str, przesuniecie: int = 0) -> str:
 
 
 def wlacz_totp(client: TestClient) -> tuple[str, list[str]]:
-    start = client.post("/api/konto/mfa/totp/start", json={"password": HASLO}, headers=HEADERS)
+    start = client.post("/api/account/mfa/totp/start", json={"password": HASLO}, headers=HEADERS)
     assert start.status_code == 200, start.text
     tajny = start.json()["sekret"]
     potwierdzenie = client.post(
-        "/api/konto/mfa/totp/potwierdz", json={"kod": kod_z_aplikacji(tajny)}, headers=HEADERS
+        "/api/account/mfa/totp/confirm", json={"kod": kod_z_aplikacji(tajny)}, headers=HEADERS
     )
     assert potwierdzenie.status_code == 200, potwierdzenie.text
     return tajny, potwierdzenie.json()["kody_zapasowe"]
 
 
 def zaloguj_haslem(client: TestClient, email: str = EMAIL) -> Any:
-    return client.post("/api/konto/logowanie", json={"email": email, "password": HASLO}, headers=HEADERS)
+    return client.post("/api/account/login", json={"email": email, "password": HASLO}, headers=HEADERS)
 
 
 def policz(settings: Settings, model: type, *warunki: Any) -> int:
@@ -151,22 +151,22 @@ def test_wlaczenie_wymaga_hasla_i_poprawnego_kodu(client: TestClient) -> None:
     zarejestruj(client)
     assert (
         client.post(
-            "/api/konto/mfa/totp/start", json={"password": "zle-haslo-2026"}, headers=HEADERS
+            "/api/account/mfa/totp/start", json={"password": "zle-haslo-2026"}, headers=HEADERS
         ).status_code
         == 401
     )
-    start = client.post("/api/konto/mfa/totp/start", json={"password": HASLO}, headers=HEADERS)
+    start = client.post("/api/account/mfa/totp/start", json={"password": HASLO}, headers=HEADERS)
     assert start.status_code == 200 and start.json()["uri"].startswith("otpauth://totp/")
-    zly = client.post("/api/konto/mfa/totp/potwierdz", json={"kod": "000000"}, headers=HEADERS)
+    zly = client.post("/api/account/mfa/totp/confirm", json={"kod": "000000"}, headers=HEADERS)
     assert zly.status_code == 422
-    assert client.get("/api/konto/mfa").json()["totp_wlaczone"] is False
+    assert client.get("/api/account/mfa").json()["totp_wlaczone"] is False
     dobry = client.post(
-        "/api/konto/mfa/totp/potwierdz",
+        "/api/account/mfa/totp/confirm",
         json={"kod": kod_z_aplikacji(start.json()["sekret"])},
         headers=HEADERS,
     )
     assert dobry.status_code == 200 and len(dobry.json()["kody_zapasowe"]) == 10
-    stan = client.get("/api/konto/mfa").json()
+    stan = client.get("/api/account/mfa").json()
     assert stan["totp_wlaczone"] is True and stan["kodow_zapasowych"] == 10
 
 
@@ -180,50 +180,50 @@ def test_bez_klucza_szyfrujacego_wlaczenie_jest_niedostepne(tmp_path: Path) -> N
     )
     with TestClient(create_app(ustawienia, dzienniki=False), base_url=WYSTAWCA) as klient:
         zarejestruj(klient)
-        assert klient.get("/api/konto/mfa").json()["totp_dostepne"] is False
-        odpowiedz = klient.post("/api/konto/mfa/totp/start", json={"password": HASLO}, headers=HEADERS)
+        assert klient.get("/api/account/mfa").json()["totp_dostepne"] is False
+        odpowiedz = klient.post("/api/account/mfa/totp/start", json={"password": HASLO}, headers=HEADERS)
         assert odpowiedz.status_code == 503
 
 
 def test_logowanie_z_kodem_z_aplikacji(client: TestClient, settings: Settings) -> None:
     zarejestruj(client)
     tajny, _ = wlacz_totp(client)
-    client.post("/api/konto/wylogowanie", headers=HEADERS)
+    client.post("/api/account/logout", headers=HEADERS)
     krok = zaloguj_haslem(client)
     assert krok.status_code == 200 and krok.json()["mfa"] is True
     assert "kod" in krok.json()["metody"] and "klucz_dostepu" not in krok.json()["metody"]
-    assert settings.cookie_name not in client.cookies and client.get("/api/konto/ja").status_code == 401
+    assert settings.cookie_name not in client.cookies and client.get("/api/account/me").status_code == 401
     wyzwanie = krok.json()["wyzwanie"]
     zly = client.post(
-        "/api/konto/logowanie/mfa", json={"wyzwanie": wyzwanie, "kod": "000000"}, headers=HEADERS
+        "/api/account/login/mfa", json={"wyzwanie": wyzwanie, "kod": "000000"}, headers=HEADERS
     )
     assert zly.status_code == 401
     # Kod bieżącego kroku zużyło potwierdzenie włączenia, więc logowanie używa kodu następnego kroku.
     kod = kod_z_aplikacji(tajny, 1)
-    dobry = client.post("/api/konto/logowanie/mfa", json={"wyzwanie": wyzwanie, "kod": kod}, headers=HEADERS)
+    dobry = client.post("/api/account/login/mfa", json={"wyzwanie": wyzwanie, "kod": kod}, headers=HEADERS)
     assert dobry.status_code == 200 and dobry.json()["email"] == EMAIL
-    assert client.get("/api/konto/ja").status_code == 200
+    assert client.get("/api/account/me").status_code == 200
     # Ten sam kod nie zadziała drugi raz (ochrona przed ponownym użyciem).
-    client.post("/api/konto/wylogowanie", headers=HEADERS)
+    client.post("/api/account/logout", headers=HEADERS)
     drugi = zaloguj_haslem(client).json()["wyzwanie"]
-    ponowny = client.post("/api/konto/logowanie/mfa", json={"wyzwanie": drugi, "kod": kod}, headers=HEADERS)
+    ponowny = client.post("/api/account/login/mfa", json={"wyzwanie": drugi, "kod": kod}, headers=HEADERS)
     assert ponowny.status_code == 401
 
 
 def test_kod_zapasowy_dziala_raz(client: TestClient) -> None:
     zarejestruj(client)
     _, kody = wlacz_totp(client)
-    client.post("/api/konto/wylogowanie", headers=HEADERS)
+    client.post("/api/account/logout", headers=HEADERS)
     pierwszy = client.post(
-        "/api/konto/logowanie/mfa",
+        "/api/account/login/mfa",
         json={"wyzwanie": zaloguj_haslem(client).json()["wyzwanie"], "kod": kody[0].upper()},
         headers=HEADERS,
     )
     assert pierwszy.status_code == 200
-    assert client.get("/api/konto/mfa").json()["kodow_zapasowych"] == 9
-    client.post("/api/konto/wylogowanie", headers=HEADERS)
+    assert client.get("/api/account/mfa").json()["kodow_zapasowych"] == 9
+    client.post("/api/account/logout", headers=HEADERS)
     ponowny = client.post(
-        "/api/konto/logowanie/mfa",
+        "/api/account/login/mfa",
         json={"wyzwanie": zaloguj_haslem(client).json()["wyzwanie"], "kod": kody[0]},
         headers=HEADERS,
     )
@@ -235,11 +235,11 @@ def test_wyzwanie_przepada_po_pieciu_blednych_kodach(settings: Settings) -> None
     with TestClient(create_app(luzny, dzienniki=False), base_url=WYSTAWCA) as klient:
         zarejestruj(klient)
         wlacz_totp(klient)
-        klient.post("/api/konto/wylogowanie", headers=HEADERS)
+        klient.post("/api/account/logout", headers=HEADERS)
         wyzwanie = zaloguj_haslem(klient).json()["wyzwanie"]
         kody = [
             klient.post(
-                "/api/konto/logowanie/mfa",
+                "/api/account/login/mfa",
                 json={"wyzwanie": wyzwanie, "kod": f"00000{numer}"},
                 headers=HEADERS,
             ).status_code
@@ -249,7 +249,7 @@ def test_wyzwanie_przepada_po_pieciu_blednych_kodach(settings: Settings) -> None
         assert (
             "Zaloguj się jeszcze raz"
             in klient.post(
-                "/api/konto/logowanie/mfa", json={"wyzwanie": wyzwanie, "kod": "000000"}, headers=HEADERS
+                "/api/account/login/mfa", json={"wyzwanie": wyzwanie, "kod": "000000"}, headers=HEADERS
             ).json()["detail"]
         )
 
@@ -258,15 +258,15 @@ def test_nowe_kody_zapasowe_uniewazniaja_poprzednie(client: TestClient, settings
     zarejestruj(client)
     tajny, stare = wlacz_totp(client)
     odpowiedz = client.post(
-        "/api/konto/mfa/kody-zapasowe", json={"password": HASLO, "kod": stare[0]}, headers=HEADERS
+        "/api/account/mfa/codes-backup", json={"password": HASLO, "kod": stare[0]}, headers=HEADERS
     )
     assert odpowiedz.status_code == 200
     nowe = odpowiedz.json()["kody_zapasowe"]
     assert len(nowe) == 10 and not set(nowe) & set(stare)
     assert policz(settings, PortalKodZapasowy, PortalKodZapasowy.uzyty_at.is_(None)) == 10
-    client.post("/api/konto/wylogowanie", headers=HEADERS)
+    client.post("/api/account/logout", headers=HEADERS)
     stary = client.post(
-        "/api/konto/logowanie/mfa",
+        "/api/account/login/mfa",
         json={"wyzwanie": zaloguj_haslem(client).json()["wyzwanie"], "kod": stare[1]},
         headers=HEADERS,
     )
@@ -278,24 +278,24 @@ def test_wylaczenie_wymaga_hasla_i_kodu(client: TestClient) -> None:
     tajny, kody = wlacz_totp(client)
     assert (
         client.post(
-            "/api/konto/mfa/wylacz", json={"password": "zle-haslo-2026", "kod": kody[0]}, headers=HEADERS
+            "/api/account/mfa/disable", json={"password": "zle-haslo-2026", "kod": kody[0]}, headers=HEADERS
         ).status_code
         == 401
     )
     assert (
         client.post(
-            "/api/konto/mfa/wylacz", json={"password": HASLO, "kod": "000000"}, headers=HEADERS
+            "/api/account/mfa/disable", json={"password": HASLO, "kod": "000000"}, headers=HEADERS
         ).status_code
         == 401
     )
     assert (
         client.post(
-            "/api/konto/mfa/wylacz", json={"password": HASLO, "kod": kody[0]}, headers=HEADERS
+            "/api/account/mfa/disable", json={"password": HASLO, "kod": kody[0]}, headers=HEADERS
         ).status_code
         == 200
     )
-    assert client.get("/api/konto/mfa").json()["totp_wlaczone"] is False
-    client.post("/api/konto/wylogowanie", headers=HEADERS)
+    assert client.get("/api/account/mfa").json()["totp_wlaczone"] is False
+    client.post("/api/account/logout", headers=HEADERS)
     assert "mfa" not in zaloguj_haslem(client).json()
 
 
@@ -312,7 +312,7 @@ def test_administrator_zdejmuje_drugi_skladnik(client: TestClient, settings: Set
 
     assert "Drugi składnik wyłączony" in asyncio.run(zdejmij())
     assert policz(settings, PortalTotp) == 0 and policz(settings, PortalKodZapasowy) == 0
-    assert client.get("/api/konto/ja").status_code == 401
+    assert client.get("/api/account/me").status_code == 401
     assert "mfa" not in zaloguj_haslem(client).json()
     with pytest.raises(administracja_kont.BladAdministracji):
         asyncio.run(zdejmij())
@@ -326,11 +326,11 @@ def test_limit_prob_logowania_przezywa_restart_aplikacji(settings: Settings) -> 
     with TestClient(create_app(settings, dzienniki=False), base_url=WYSTAWCA) as pierwszy:
         zarejestruj(pierwszy)
         kody = [
-            pierwszy.post("/api/konto/logowanie", json=zle, headers=HEADERS).status_code for _ in range(3)
+            pierwszy.post("/api/account/login", json=zle, headers=HEADERS).status_code for _ in range(3)
         ]
     assert kody == [401, 401, 401]
     with TestClient(create_app(settings, dzienniki=False), base_url=WYSTAWCA) as po_restarcie:
-        assert po_restarcie.post("/api/konto/logowanie", json=zle, headers=HEADERS).status_code == 429
+        assert po_restarcie.post("/api/account/login", json=zle, headers=HEADERS).status_code == 429
 
 
 def test_limit_kodow_drugiego_skladnika_dziala_na_konto_mimo_nowych_wyzwan(settings: Settings) -> None:
@@ -341,13 +341,13 @@ def test_limit_kodow_drugiego_skladnika_dziala_na_konto_mimo_nowych_wyzwan(setti
     with TestClient(create_app(ustawienia, dzienniki=False), base_url=WYSTAWCA) as klient:
         zarejestruj(klient)
         wlacz_totp(klient)
-        klient.post("/api/konto/wylogowanie", headers=HEADERS)
+        klient.post("/api/account/logout", headers=HEADERS)
         kody = []
         for _ in range(6):
             wyzwanie = zaloguj_haslem(klient).json()["wyzwanie"]
             kody.append(
                 klient.post(
-                    "/api/konto/logowanie/mfa", json={"wyzwanie": wyzwanie, "kod": "000000"}, headers=HEADERS
+                    "/api/account/login/mfa", json={"wyzwanie": wyzwanie, "kod": "000000"}, headers=HEADERS
                 ).status_code
             )
         assert kody[:4] == [401] * 4 and kody[4:] == [429, 429]
@@ -357,7 +357,7 @@ def test_limit_kodow_drugiego_skladnika_dziala_na_konto_mimo_nowych_wyzwan(setti
 
 
 def test_captcha_wylaczona_bez_klucza_witryny(client: TestClient) -> None:
-    assert client.get("/api/konto/stan").json()["captcha_klucz"] == ""
+    assert client.get("/api/account/state").json()["captcha_klucz"] == ""
     zarejestruj(client)
 
 
@@ -376,13 +376,13 @@ def test_captcha_wymagana_po_ustawieniu_klucza(settings: Settings, tmp_path: Pat
 
     with TestClient(create_app(ustawienia, dzienniki=False), base_url=WYSTAWCA) as klient:
         klient.app.state.captcha_klient = httpx.AsyncClient(transport=httpx.MockTransport(odpowiedz))
-        assert klient.get("/api/konto/stan").json()["captcha_klucz"] == "klucz-witryny"
+        assert klient.get("/api/account/state").json()["captcha_klucz"] == "klucz-witryny"
         tresc = {"email": EMAIL, "password": HASLO, "zgoda": True}
-        assert klient.post("/api/konto/rejestracja", json=tresc, headers=HEADERS).status_code == 422
-        zly = klient.post("/api/konto/rejestracja", json=tresc | {"captcha": "zly-token"}, headers=HEADERS)
+        assert klient.post("/api/account/registration", json=tresc, headers=HEADERS).status_code == 422
+        zly = klient.post("/api/account/registration", json=tresc | {"captcha": "zly-token"}, headers=HEADERS)
         assert zly.status_code == 422 and wywolania[-1]["secret"] == ["sekret-turnstile"]
         dobry = klient.post(
-            "/api/konto/rejestracja", json=tresc | {"captcha": "dobry-token"}, headers=HEADERS
+            "/api/account/registration", json=tresc | {"captcha": "dobry-token"}, headers=HEADERS
         )
         assert dobry.status_code == 201
 
@@ -400,7 +400,7 @@ def test_captcha_odrzuca_rejestracje_gdy_usluga_niedostepna(settings: Settings, 
     with TestClient(create_app(ustawienia, dzienniki=False), base_url=WYSTAWCA) as klient:
         klient.app.state.captcha_klient = httpx.AsyncClient(transport=httpx.MockTransport(awaria))
         odpowiedz = klient.post(
-            "/api/konto/rejestracja",
+            "/api/account/registration",
             json={"email": EMAIL, "password": HASLO, "zgoda": True, "captcha": "dobry-token"},
             headers=HEADERS,
         )
@@ -489,22 +489,22 @@ class Uwierzytelniacz:
 
 
 def dodaj_klucz(client: TestClient, uwierzytelniacz: Uwierzytelniacz, **zmiany: Any) -> Any:
-    opcje = client.post("/api/konto/klucze-dostepu/opcje", json={"password": HASLO}, headers=HEADERS)
+    opcje = client.post("/api/account/keys-access/options", json={"password": HASLO}, headers=HEADERS)
     assert opcje.status_code == 200, opcje.text
     odpowiedz = uwierzytelniacz.rejestracja(opcje.json()["opcje"], **zmiany)
     return client.post(
-        "/api/konto/klucze-dostepu",
+        "/api/account/keys-access",
         json={"wyzwanie": opcje.json()["wyzwanie"], "nazwa": "Telefon", **odpowiedz},
         headers=HEADERS,
     )
 
 
 def zaloguj_kluczem(client: TestClient, uwierzytelniacz: Uwierzytelniacz, **zmiany: Any) -> Any:
-    opcje = client.post("/api/konto/logowanie/klucz/opcje", json={}, headers=HEADERS)
+    opcje = client.post("/api/account/login/key/options", json={}, headers=HEADERS)
     assert opcje.status_code == 200, opcje.text
     assert opcje.json()["opcje"]["allowCredentials"] == []
     return client.post(
-        "/api/konto/logowanie/klucz",
+        "/api/account/login/key",
         json={
             "wyzwanie": opcje.json()["wyzwanie"],
             **uwierzytelniacz.asercja(opcje.json()["opcje"], **zmiany),
@@ -518,15 +518,15 @@ def test_rejestracja_listowanie_i_usuniecie_klucza_dostepu(client: TestClient, s
     uwierzytelniacz = Uwierzytelniacz()
     dodany = dodaj_klucz(client, uwierzytelniacz)
     assert dodany.status_code == 201 and dodany.json()["nazwa"] == "Telefon"
-    lista = client.get("/api/konto/klucze-dostepu").json()
+    lista = client.get("/api/account/keys-access").json()
     assert len(lista) == 1 and "klucz_publiczny" not in lista[0]
-    assert client.get("/api/konto/mfa").json()["kluczy_dostepu"] == 1
+    assert client.get("/api/account/mfa").json()["kluczy_dostepu"] == 1
     # Ten sam klucz nie zapisze się drugi raz.
     assert dodaj_klucz(client, uwierzytelniacz).status_code == 422
     assert (
         client.request(
             "DELETE",
-            f"/api/konto/klucze-dostepu/{lista[0]['id']}",
+            f"/api/account/keys-access/{lista[0]['id']}",
             json={"password": "zle-haslo-2026"},
             headers=HEADERS,
         ).status_code
@@ -534,7 +534,7 @@ def test_rejestracja_listowanie_i_usuniecie_klucza_dostepu(client: TestClient, s
     )
     assert (
         client.request(
-            "DELETE", f"/api/konto/klucze-dostepu/{lista[0]['id']}", json={"password": HASLO}, headers=HEADERS
+            "DELETE", f"/api/account/keys-access/{lista[0]['id']}", json={"password": HASLO}, headers=HEADERS
         ).status_code
         == 200
     )
@@ -545,7 +545,7 @@ def test_rejestracja_klucza_odrzuca_obcy_adres_i_brak_weryfikacji_uzytkownika(cl
     zarejestruj(client)
     assert dodaj_klucz(client, Uwierzytelniacz(), origin="https://obcy.example").status_code == 422
     assert dodaj_klucz(client, Uwierzytelniacz(), flagi=0x41).status_code == 422
-    assert client.get("/api/konto/klucze-dostepu").json() == []
+    assert client.get("/api/account/keys-access").json() == []
 
 
 def test_logowanie_samym_kluczem_dostepu_daje_sesje_wielu_skladnikow(
@@ -554,10 +554,10 @@ def test_logowanie_samym_kluczem_dostepu_daje_sesje_wielu_skladnikow(
     zarejestruj(client)
     uwierzytelniacz = Uwierzytelniacz()
     assert dodaj_klucz(client, uwierzytelniacz).status_code == 201
-    client.post("/api/konto/wylogowanie", headers=HEADERS)
+    client.post("/api/account/logout", headers=HEADERS)
     odpowiedz = zaloguj_kluczem(client, uwierzytelniacz)
     assert odpowiedz.status_code == 200 and odpowiedz.json()["email"] == EMAIL
-    assert client.get("/api/konto/ja").status_code == 200
+    assert client.get("/api/account/me").status_code == 200
 
     async def amr() -> list[str]:
         database = Database(settings.database_url)
@@ -573,9 +573,9 @@ def test_logowanie_kluczem_odrzuca_zly_podpis_i_cofniety_licznik(client: TestCli
     zarejestruj(client)
     uwierzytelniacz = Uwierzytelniacz()
     assert dodaj_klucz(client, uwierzytelniacz).status_code == 201
-    client.post("/api/konto/wylogowanie", headers=HEADERS)
+    client.post("/api/account/logout", headers=HEADERS)
     assert zaloguj_kluczem(client, uwierzytelniacz, licznik=5).status_code == 200
-    client.post("/api/konto/wylogowanie", headers=HEADERS)
+    client.post("/api/account/logout", headers=HEADERS)
     assert zaloguj_kluczem(client, uwierzytelniacz, licznik=3).status_code == 401
     obcy = Uwierzytelniacz()
     obcy.identyfikator = uwierzytelniacz.identyfikator
@@ -583,19 +583,19 @@ def test_logowanie_kluczem_odrzuca_zly_podpis_i_cofniety_licznik(client: TestCli
     assert (
         zaloguj_kluczem(client, uwierzytelniacz, origin="https://obcy.example", licznik=9).status_code == 401
     )
-    assert client.get("/api/konto/ja").status_code == 401
+    assert client.get("/api/account/me").status_code == 401
 
 
 def test_wyzwanie_klucza_jest_jednorazowe(client: TestClient) -> None:
     zarejestruj(client)
     uwierzytelniacz = Uwierzytelniacz()
     assert dodaj_klucz(client, uwierzytelniacz).status_code == 201
-    client.post("/api/konto/wylogowanie", headers=HEADERS)
-    opcje = client.post("/api/konto/logowanie/klucz/opcje", json={}, headers=HEADERS).json()
+    client.post("/api/account/logout", headers=HEADERS)
+    opcje = client.post("/api/account/login/key/options", json={}, headers=HEADERS).json()
     tresc = {"wyzwanie": opcje["wyzwanie"], **uwierzytelniacz.asercja(opcje["opcje"])}
-    assert client.post("/api/konto/logowanie/klucz", json=tresc, headers=HEADERS).status_code == 200
-    client.post("/api/konto/wylogowanie", headers=HEADERS)
-    assert client.post("/api/konto/logowanie/klucz", json=tresc, headers=HEADERS).status_code == 401
+    assert client.post("/api/account/login/key", json=tresc, headers=HEADERS).status_code == 200
+    client.post("/api/account/logout", headers=HEADERS)
+    assert client.post("/api/account/login/key", json=tresc, headers=HEADERS).status_code == 401
 
 
 def test_klucz_dostepu_jako_drugi_skladnik_po_hasle(client: TestClient, settings: Settings) -> None:
@@ -603,22 +603,22 @@ def test_klucz_dostepu_jako_drugi_skladnik_po_hasle(client: TestClient, settings
     uwierzytelniacz = Uwierzytelniacz()
     assert dodaj_klucz(client, uwierzytelniacz).status_code == 201
     wlacz_totp(client)
-    client.post("/api/konto/wylogowanie", headers=HEADERS)
+    client.post("/api/account/logout", headers=HEADERS)
     krok = zaloguj_haslem(client).json()
     assert krok["mfa"] is True and "klucz_dostepu" in krok["metody"]
     opcje = client.post(
-        "/api/konto/logowanie/mfa/klucz/opcje", json={"wyzwanie": krok["wyzwanie"]}, headers=HEADERS
+        "/api/account/login/mfa/key/options", json={"wyzwanie": krok["wyzwanie"]}, headers=HEADERS
     )
     assert opcje.status_code == 200
     assert opcje.json()["opcje"]["allowCredentials"] == [
         {"type": "public-key", "id": b64(uwierzytelniacz.identyfikator)}
     ]
     odpowiedz = client.post(
-        "/api/konto/logowanie/klucz",
+        "/api/account/login/key",
         json={"wyzwanie": opcje.json()["wyzwanie"], **uwierzytelniacz.asercja(opcje.json()["opcje"])},
         headers=HEADERS,
     )
-    assert odpowiedz.status_code == 200 and client.get("/api/konto/ja").status_code == 200
+    assert odpowiedz.status_code == 200 and client.get("/api/account/me").status_code == 200
 
     async def amr() -> list[str]:
         database = Database(settings.database_url)
@@ -704,10 +704,10 @@ def test_id_token_niesie_amr_i_acr_logowania_haslem(client: TestClient) -> None:
 def test_id_token_po_drugim_skladniku_ma_acr_mfa(client: TestClient) -> None:
     zarejestruj(client)
     tajny, _ = wlacz_totp(client)
-    client.post("/api/konto/wylogowanie", headers=HEADERS)
+    client.post("/api/account/logout", headers=HEADERS)
     krok = zaloguj_haslem(client).json()
     client.post(
-        "/api/konto/logowanie/mfa",
+        "/api/account/login/mfa",
         json={"wyzwanie": krok["wyzwanie"], "kod": kod_z_aplikacji(tajny, 1)},
         headers=HEADERS,
     )
@@ -773,10 +773,10 @@ def test_acr_values_wymusza_drugi_skladnik_gdy_konto_go_ma(client: TestClient, s
     odpowiedz, _ = authorize(client, acr_values=MFA)
     assert odpowiedz.headers["location"].startswith("/login?next=")
     wznowienie = unquote(odpowiedz.headers["location"].split("next=", 1)[1])
-    client.post("/api/konto/wylogowanie", headers=HEADERS)
+    client.post("/api/account/logout", headers=HEADERS)
     krok = zaloguj_haslem(client).json()
     client.post(
-        "/api/konto/logowanie/mfa",
+        "/api/account/login/mfa",
         json={"wyzwanie": krok["wyzwanie"], "kod": kod_z_aplikacji(tajny, 1)},
         headers=HEADERS,
     )

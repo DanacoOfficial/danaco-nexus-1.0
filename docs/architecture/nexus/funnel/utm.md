@@ -39,7 +39,7 @@ Odsyłacz kampanii prowadzi na stronę produktu albo wprost na `/wyprobuj`, np.
   stronę (`frontend/src/funnel/input.ts`). Odsyłacze witryny (osobne repozytorium) muszą
   nieść parametry same.
 - **Zapis źródła wejścia.** Po założeniu konta próbnego i po rejestracji interfejs wysyła
-  `POST /api/lejek/zrodlo`. Serwer zapisuje pierwsze wejście konta (`lejek_zrodla_wejscia`):
+  `POST /api/funnel/source`. Serwer zapisuje pierwsze wejście konta (`lejek_zrodla_wejscia`):
   parametry `utm_*`, ścieżkę strony wejścia bez zapytania, **samą domenę** odsyłającą (bez
   ścieżki; adresy IP i własna domena odpadają) i znacznik `z`. Późniejsze wejścia go nie nadpisują.
 - **Włącznik.** Zapis działa wyłącznie przy `DANACO_NEXUS_1_FUNNEL_SOURCE_INPUTS=1` — włączany dopiero

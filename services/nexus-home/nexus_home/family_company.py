@@ -138,7 +138,7 @@ async def nexus(
         NAGLOWEK_NEXUSA,
         _sekret(settings.nexus_sekret_plik),
         metoda,
-        f"/api/wewnetrzne/konta/{sub}{sciezka}",
+        f"/api/internal/accounts/{sub}{sciezka}",
         _sekret_nexusa_niezgodny,
         json=json,
         params=params,
@@ -171,7 +171,7 @@ async def katalog_zasad(settings: Settings, transport: httpx.AsyncBaseTransport 
         raise BladUslugi(KOD_WYLACZONE, WYLACZONE)
     try:
         async with httpx.AsyncClient(timeout=CZAS_ZADANIA_S, transport=transport) as http:
-            odpowiedz = await http.get(f"{settings.nexus_url}/api/nexus-one/katalog-zasad")
+            odpowiedz = await http.get(f"{settings.nexus_url}/api/nexus-one/directory-rules")
         odpowiedz.raise_for_status()
         return Odpowiedz(odpowiedz.status_code, odpowiedz.json())
     except (httpx.HTTPError, ValueError) as blad:
@@ -193,7 +193,7 @@ async def sync(
         NAGLOWEK_SYNC,
         _sekret(settings.sync_sekret_plik),
         metoda,
-        f"/wewnetrzne/konta/{sub}/sync",
+        f"/internal/accounts/{sub}/sync",
         _sekret_sync_niezgodny,
         transport=transport,
     )

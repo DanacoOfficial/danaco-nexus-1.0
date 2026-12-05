@@ -60,7 +60,7 @@ logger = logging.getLogger(__name__)
 #: podłączonych, a wpis wygasa dopiero po ``ONLINE_STALE_SECONDS`` (90 s).
 SPRZATANIE_SEKUND = 2.0
 
-router = APIRouter(prefix="/api/pulpit", tags=["pulpit"])
+router = APIRouter(prefix="/api/dashboard", tags=["pulpit"])
 
 AUTH_TIMEOUT_SECONDS = 10.0
 REVALIDATE_SECONDS = 60.0
@@ -319,7 +319,7 @@ async def _receive_loop(
             await broker.publish(response_channel(request_id), json.dumps(payload, ensure_ascii=False))
 
 
-@router.get("/komputery")
+@router.get("/computers")
 async def computers(request: Request, sesja: UserSession = Depends(require_session)) -> list[dict[str, Any]]:
     """Komputery konta podłączone w tej chwili do Nexus Desktop.
 

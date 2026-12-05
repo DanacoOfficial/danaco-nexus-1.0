@@ -65,20 +65,20 @@ function stubSerwera() {
     "fetch",
     vi.fn(async (url: string) => {
       zadania.push(url);
-      if (url.endsWith("/podglad-adres")) return new Response(JSON.stringify({ adres: "/api/kod/podglad/tok.en/sklep/" }));
+      if (url.endsWith("/preview-address")) return new Response(JSON.stringify({ adres: "/api/kod/preview/tok.en/sklep/" }));
       const nazwa = Object.keys(TRESCI).find((n) => decodeURIComponent(url).includes(n)) ?? "";
-      if (url.startsWith("/api/strony")) {
+      if (url.startsWith("/api/pages")) {
         // Jak serwer: adres podglądu z tokenem; punkt /pliki/ czyta tylko pliki tekstowe (400 dla reszty).
-        if (/^\/api\/strony\/[^/]+$/.test(url)) {
-          return new Response(JSON.stringify({ preview_url: "/api/strony/moja-strona/podglad/tok.en/" }));
+        if (/^\/api\/pages\/[^/]+$/.test(url)) {
+          return new Response(JSON.stringify({ preview_url: "/api/pages/moja-strona/preview/tok.en/" }));
         }
-        if (url.includes("/pliki/")) {
+        if (url.includes("/files/")) {
           if (!/\.(html|htm|css|js|mjs|json|svg|txt|md|xml|csv)$/.test(url)) {
             return new Response(JSON.stringify({ detail: "Punkt czyta tylko pliki tekstowe." }), { status: 400 });
           }
           return new Response(JSON.stringify({ path: nazwa, content: TRESCI[nazwa] }));
         }
-        if (!url.startsWith("/api/strony/moja-strona/podglad/tok.en/")) return new Response("", { status: 403 });
+        if (!url.startsWith("/api/pages/moja-strona/preview/tok.en/")) return new Response("", { status: 403 });
       }
       return new Response(TRESCI[nazwa] ?? "");
     }),
@@ -104,9 +104,9 @@ describe("PodgladPliku – siedem typów i PDF w każdym adapterze", () => {
         if (nazwa.endsWith(".html")) {
           const ramka = (await screen.findByTitle(`Podgląd strony ${nazwa}`)) as HTMLIFrameElement;
           expect(ramka.getAttribute("sandbox")).not.toContain("allow-same-origin");
-          if (rodzaj === "projektKodu") expect(ramka.getAttribute("src")).toBe(`/api/kod/podglad/tok.en/sklep/${nazwa}`);
+          if (rodzaj === "projektKodu") expect(ramka.getAttribute("src")).toBe(`/api/kod/preview/tok.en/sklep/${nazwa}`);
           else if (rodzaj === "szkicStrony") {
-            expect(ramka.getAttribute("src")).toBe(`/api/strony/moja-strona/podglad/tok.en/${nazwa}`);
+            expect(ramka.getAttribute("src")).toBe(`/api/pages/moja-strona/preview/tok.en/${nazwa}`);
             expect(ramka.getAttribute("srcdoc")).toBeNull();
           }
           else expect(ramka.getAttribute("srcdoc")).toContain("Content-Security-Policy");
@@ -165,7 +165,7 @@ describe("PodgladPliku – stany i przyciski", () => {
     render(<PodgladPliku zrodlo={{ rodzaj: "projektKodu", kontekst: "p" }} sciezka="duzy.txt" nazwa="duzy.txt" mime="text/plain" />);
     await screen.findByRole("link", { name: "Pobierz cały plik" });
     expect(screen.getByRole("status").textContent).toContain("większy niż 5 MB");
-    expect(screen.getByRole("link", { name: "Pobierz cały plik" }).getAttribute("href")).toBe("/api/kod/projekty/p/pobierz?sciezka=duzy.txt");
+    expect(screen.getByRole("link", { name: "Pobierz cały plik" }).getAttribute("href")).toBe("/api/kod/projects/p/download?sciezka=duzy.txt");
     expect((screen.getByTestId("kod") as HTMLTextAreaElement).value).toHaveLength(5 * 1024 * 1024);
     expect(screen.queryByRole("button", { name: "Edytuj" })).toBeNull();
   });
@@ -239,7 +239,7 @@ describe("PodgladPliku – HTML z Kodu bez adresu podglądu", () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async (url: string) =>
-        url.endsWith("/podglad-adres") ? new Response("{}", { status: 404 }) : new Response("<!doctype html><p>x</p>"),
+        url.endsWith("/preview-address") ? new Response("{}", { status: 404 }) : new Response("<!doctype html><p>x</p>"),
       ),
     );
     render(<PodgladPliku zrodlo={{ rodzaj: "projektKodu", kontekst: "sklep" }} sciezka="a.html" nazwa="a.html" mime="text/html" />);

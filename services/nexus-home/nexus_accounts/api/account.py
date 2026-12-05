@@ -47,7 +47,7 @@ from nexus_home.models.accounts import PortalSession, PortalUser
 
 logger = logging.getLogger(__name__)
 
-router = APIRouter(prefix="/api/konto", tags=["konto"])
+router = APIRouter(prefix="/api/account", tags=["konto"])
 
 
 # Stała poza klasą: pole `captcha` modelu przesłania w treści klasy moduł o tej samej nazwie.
@@ -237,7 +237,7 @@ async def _plan_rejestracji(payload: Rejestracja) -> dict[str, str] | None:
         raise konta.BladKonta(str(blad)) from blad
 
 
-@router.get("/adres/dostepnosc")
+@router.get("/address/availability")
 async def dostepnosc_adresu(
     request: Request, nazwa: str = Query(min_length=1, max_length=64)
 ) -> dict[str, str | bool | None]:
@@ -259,7 +259,7 @@ async def dostepnosc_adresu(
     return {"dostepny": False, "powod": skrzynki_kont.POWOD_UMOWY[powod]}
 
 
-@router.get("/stan")
+@router.get("/state")
 async def stan(request: Request) -> dict[str, Any]:
     settings = _ustawienia(request)
     try:
@@ -276,13 +276,13 @@ async def stan(request: Request) -> dict[str, Any]:
     }
 
 
-@router.get("/aplikacje")
+@router.get("/apps")
 async def aplikacje(request: Request) -> list[dict[str, str | bool]]:
     """Aplikacje platformy i ich stan z konfiguracji etapu; bez danych konta, więc publiczne."""
     return aplikacje_konta.wykaz(_ustawienia(request))
 
 
-@router.post("/rejestracja", status_code=status.HTTP_201_CREATED)
+@router.post("/registration", status_code=status.HTTP_201_CREATED)
 async def rejestracja(payload: Rejestracja, request: Request, response: Response) -> Any:
     """Zakłada konto klienta i loguje je od razu.
 
@@ -380,7 +380,7 @@ async def rejestracja(payload: Rejestracja, request: Request, response: Response
     return dane
 
 
-@router.post("/logowanie")
+@router.post("/login")
 async def logowanie(payload: Logowanie, request: Request, response: Response) -> dict[str, Any]:
     """Logowanie (ograniczone tempo nieudanych prób z adresu i na login)."""
     konta.sprawdz_naglowek(request)
@@ -443,7 +443,7 @@ async def logowanie(payload: Logowanie, request: Request, response: Response) ->
     return dane
 
 
-@router.post("/wylogowanie")
+@router.post("/logout")
 async def wylogowanie(request: Request, response: Response) -> dict[str, bool]:
     konta.sprawdz_naglowek(request)
     settings = _ustawienia(request)
@@ -461,12 +461,12 @@ async def wylogowanie(request: Request, response: Response) -> dict[str, bool]:
     return {"ok": True}
 
 
-@router.get("/ja")
+@router.get("/me")
 async def moje_konto(request: Request, user: PortalUser = Depends(konta.wymagaj_konta)) -> dict[str, Any]:
     return await _profil(request, user)
 
 
-@router.get("/sesja")
+@router.get("/session")
 async def stan_sesji(request: Request, next: str | None = None) -> dict[str, Any]:
     """Czy ktoś jest zalogowany: brak sesji to zwykła odpowiedź ``{"konto": null}``, nie 401.
 
@@ -479,7 +479,7 @@ async def stan_sesji(request: Request, next: str | None = None) -> dict[str, Any
     return odpowiedz
 
 
-@router.patch("/profil")
+@router.patch("/profile")
 async def zmien_profil(
     payload: ZmianaProfilu, request: Request, user: PortalUser = Depends(konta.wymagaj_konta)
 ) -> dict[str, Any]:
@@ -518,7 +518,7 @@ async def zmien_profil(
     return await _profil(request, record)
 
 
-@router.post("/haslo")
+@router.post("/password")
 async def zmien_haslo(
     payload: ZmianaHasla,
     request: Request,
@@ -559,7 +559,7 @@ async def zmien_haslo(
     return {"ok": True}
 
 
-@router.get("/urzadzenia")
+@router.get("/devices")
 async def urzadzenia(
     request: Request, user: PortalUser = Depends(konta.wymagaj_konta)
 ) -> list[dict[str, Any]]:
@@ -576,7 +576,7 @@ async def urzadzenia(
     ]
 
 
-@router.delete("/urzadzenia/{urzadzenie_id}")
+@router.delete("/devices/{urzadzenie_id}")
 async def cofnij_urzadzenie(
     urzadzenie_id: uuid.UUID, request: Request, user: PortalUser = Depends(konta.wymagaj_konta)
 ) -> dict[str, bool]:
@@ -593,7 +593,7 @@ async def cofnij_urzadzenie(
     return {"ok": True}
 
 
-@router.post("/odzyskiwanie", status_code=status.HTTP_202_ACCEPTED)
+@router.post("/recovery", status_code=status.HTTP_202_ACCEPTED)
 async def odzyskiwanie(payload: ProsbaOdzyskania, request: Request) -> dict[str, Any]:
     """Wysyła odsyłacz do ustawienia nowego hasła; odpowiedź nie zdradza, czy konto istnieje.
 
@@ -618,7 +618,7 @@ async def odzyskiwanie(payload: ProsbaOdzyskania, request: Request) -> dict[str,
     return {"ok": True, "komunikat": ODSYLACZ_WYSLANY}
 
 
-@router.post("/odzyskiwanie/haslo")
+@router.post("/recovery/password")
 async def ustaw_nowe_haslo(payload: NoweHaslo, request: Request) -> dict[str, bool]:
     """Nowe hasło z odsyłacza: kończy wszystkie sesje i logowania aplikacji (ktoś mógł znać stare hasło)."""
     konta.sprawdz_naglowek(request)
@@ -644,7 +644,7 @@ async def ustaw_nowe_haslo(payload: NoweHaslo, request: Request) -> dict[str, bo
     return {"ok": True}
 
 
-@router.post("/potwierdzenie", status_code=status.HTTP_202_ACCEPTED)
+@router.post("/confirmation", status_code=status.HTTP_202_ACCEPTED)
 async def wyslij_potwierdzenie(
     request: Request, user: PortalUser = Depends(konta.wymagaj_konta)
 ) -> dict[str, bool]:
@@ -664,7 +664,7 @@ async def wyslij_potwierdzenie(
     return {"ok": True}
 
 
-@router.post("/potwierdzenie/adres")
+@router.post("/confirmation/address")
 async def potwierdz_adres(payload: PotwierdzenieAdresu, request: Request) -> dict[str, Any]:
     """Potwierdza adres tokenem z odsyłacza; nie wymaga logowania (odsyłacz bywa otwierany na telefonie)."""
     konta.sprawdz_naglowek(request)
@@ -723,7 +723,7 @@ async def usun_konto(
     return {"ok": True}
 
 
-@router.post("/zmiana-adresu", status_code=status.HTTP_202_ACCEPTED)
+@router.post("/change-address", status_code=status.HTTP_202_ACCEPTED)
 async def popros_o_zmiane_adresu(
     payload: ZmianaAdresu, request: Request, user: PortalUser = Depends(konta.wymagaj_konta)
 ) -> dict[str, Any]:
@@ -763,7 +763,7 @@ async def popros_o_zmiane_adresu(
     return {"ok": True, "nowy_email": nowy}
 
 
-@router.post("/zmiana-adresu/potwierdzenie")
+@router.post("/change-address/confirmation")
 async def potwierdz_zmiane_adresu(payload: PotwierdzenieZmianyAdresu, request: Request) -> dict[str, Any]:
     """Zmienia adres konta tokenem z odsyłacza; bez logowania, bo odsyłacz bywa otwierany na telefonie."""
     konta.sprawdz_naglowek(request)
@@ -789,7 +789,7 @@ async def potwierdz_zmiane_adresu(payload: PotwierdzenieZmianyAdresu, request: R
     return {"ok": True, "email": user.email}
 
 
-@router.get("/eksport")
+@router.get("/export")
 async def eksport(request: Request, user: PortalUser = Depends(konta.wymagaj_konta)) -> JSONResponse:
     """Dane konta przechowywane w Nexus Home jako plik JSON do pobrania (RODO art. 20)."""
     dane = await eksport_danych.zbierz(_baza(request), user)
@@ -800,7 +800,7 @@ async def eksport(request: Request, user: PortalUser = Depends(konta.wymagaj_kon
     )
 
 
-@router.post("/kontakt", status_code=status.HTTP_202_ACCEPTED)
+@router.post("/contact", status_code=status.HTTP_202_ACCEPTED)
 async def kontakt(payload: Kontakt, request: Request) -> dict[str, Any]:
     """Wiadomość z formularza kontaktowego do pomocy; odpowiedź przyjdzie na podany adres.
 

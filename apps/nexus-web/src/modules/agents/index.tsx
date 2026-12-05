@@ -181,7 +181,7 @@ function NewTaskForm({ onCreated }: { onCreated: (conversationId: string) => voi
 
   useEffect(() => {
     if (mode !== "code") return;
-    request<{ name: string }[]>("GET", "/api/kod/projekty")
+    request<{ name: string }[]>("GET", "/api/kod/projects")
       .then((items) => {
         setProjects(items.map((item) => item.name));
         setWorkspace((current) => current || items[0]?.name || "");

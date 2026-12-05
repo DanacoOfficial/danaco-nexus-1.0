@@ -300,7 +300,7 @@ def _konflikt(storage: FileStorage, record: StoredFile) -> JSONResponse:
     )
 
 
-@router.get("/{file_id}/tresc")
+@router.get("/{file_id}/content")
 async def tresc(
     file_id: uuid.UUID, request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> FileResponse:
@@ -345,7 +345,7 @@ async def _kawalki_zapisu(
     yield bajty
 
 
-@router.put("/{file_id}/tresc")
+@router.put("/{file_id}/content")
 async def zapisz_tresc(
     file_id: uuid.UUID, request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> Response:

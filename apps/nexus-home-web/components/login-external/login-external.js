@@ -33,7 +33,7 @@ export async function zamontuj(korzen, kontekst) {
   const komunikat = el("p", { class: "komunikat", role: "alert" });
   const parametry = new URLSearchParams(window.location.search);
   if (parametry.get("sso_blad")) komunikat.textContent = BLEDY[parametry.get("sso_blad")] || BLEDY.dostawca;
-  const wynik = await zadanie("GET", "/api/konto/sso");
+  const wynik = await zadanie("GET", "/api/account/sso");
   const dostawcy = wynik.ok ? wynik.dane.dostawcy : [];
   if (!dostawcy.length) {
     if (komunikat.textContent) {
@@ -56,7 +56,7 @@ export async function zamontuj(korzen, kontekst) {
       }
       const zapytanie = new URLSearchParams({ cel: kontekst.cel, next: kontekst.next || "" });
       if (kontekst.cel === "rejestracja") zapytanie.set("zgoda", "true");
-      window.location.assign(`/api/konto/sso/${dostawca.kod}/start?${zapytanie}`);
+      window.location.assign(`/api/account/sso/${dostawca.kod}/start?${zapytanie}`);
     });
     return przycisk;
   });

@@ -71,7 +71,7 @@ sequenceDiagram
   C-->>U: przejście do webmaila (SSO)
 ```
 
-Usunięcie konta w Home kończy się zdarzeniem `konto_usuniete` na `/wewnetrzne/zdarzenia-konta` i natychmiastowym usunięciem danych Mail (ADR-0102).
+Usunięcie konta w Home kończy się zdarzeniem `konto_usuniete` na `/internal/account-events` i natychmiastowym usunięciem danych Mail (ADR-0102).
 
 ---
 

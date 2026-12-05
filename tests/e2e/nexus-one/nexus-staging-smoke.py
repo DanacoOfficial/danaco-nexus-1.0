@@ -114,7 +114,7 @@ def main():
 
     status, _, _ = call(
         "POST",
-        "/api/konto/logowanie",
+        "/api/account/login",
         {"email": env["DANACO_NEXUS_1_ONE_TEST_EMAIL"], "password": env["DANACO_NEXUS_1_ONE_TEST_PASSWORD"]},
         portal_headers,
     )
@@ -254,7 +254,7 @@ def main():
     check("refresh for nexus-api", status == 200, f"HTTP {status}")
     bearer = {"authorization": f"Bearer {api['access_token']}"}
 
-    status, _, rights = call("GET", "/api/nexus-one/uprawnienia", headers=bearer)
+    status, _, rights = call("GET", "/api/nexus-one/permissions", headers=bearer)
     check("permissions", status == 200, json.dumps({k: rights.get(k) for k in ("plan", "aktywny", "asystent", "chmura")}) if status == 200 else f"HTTP {status}")
 
     status, _, conversation = call("POST", "/api/conversations", {}, bearer)
@@ -310,7 +310,7 @@ def main():
         )
 
     # The new tab's calendar card (ADR-0047): today's events, or a calendar Nexus cannot reach.
-    status, _, today = call("GET", "/api/nexus-one/kalendarz/nastepne", headers=bearer)
+    status, _, today = call("GET", "/api/nexus-one/calendar/next", headers=bearer)
     check(
         "calendar of today",
         status == 200 and isinstance((today or {}).get("wydarzenia"), list)
@@ -319,7 +319,7 @@ def main():
     )
 
     # Profile policies (ADR-0048): the browser applies them as Chromium policies.
-    status, _, policy = call("GET", "/api/nexus-one/zasady-profilu", headers=bearer)
+    status, _, policy = call("GET", "/api/nexus-one/rules-profile", headers=bearer)
     check(
         "profile policies",
         status == 200
@@ -337,12 +337,12 @@ def main():
         check("incognito conversation deleted", status == 200 and gone == 404, f"DELETE {status}, GET {gone}")
 
     # Cloud: list, a file, a link with editing (external sharing like OneDrive, ADR-0041).
-    status, _, _ = call("GET", "/api/cloud/lista?path=%2F", headers=bearer)
+    status, _, _ = call("GET", "/api/cloud/list?path=%2F", headers=bearer)
     check("cloud listing", status == 200, f"HTTP {status}")
     if status == 200:
         name = f"nexus-one-smoke-{secrets.token_hex(4)}.txt"
         put = urllib.request.Request(
-            f"{issuer}/api/cloud/plik?" + urllib.parse.urlencode({"path": f"/{name}"}),
+            f"{issuer}/api/cloud/file?" + urllib.parse.urlencode({"path": f"/{name}"}),
             data=b"Nexus One smoke", method="PUT", headers={**bearer, "content-type": "text/plain"},
         )
         try:
@@ -350,15 +350,15 @@ def main():
         except urllib.error.HTTPError as error:
             put_status = error.code
         check("cloud upload", put_status == 200, f"HTTP {put_status}")
-        status, _, share = call("POST", "/api/cloud/udostepnienia", {"path": f"/{name}", "allow_edit": True}, bearer)
+        status, _, share = call("POST", "/api/cloud/shares", {"path": f"/{name}", "allow_edit": True}, bearer)
         check("link with editing", status in (200, 201) and (share or {}).get("edycja") is True, f"HTTP {status} {sorted((share or {}).keys())}")
         if status in (200, 201):
-            call("DELETE", f"/api/cloud/udostepnienia/{share['id']}", headers=bearer)
+            call("DELETE", f"/api/cloud/shares/{share['id']}", headers=bearer)
         # The paperclip of the new tab: a Cloud file handed to the conversation (no agent run).
         if (conversation or {}).get("id"):
             status, _, handed = call(
                 "POST",
-                "/api/cloud/do-rozmowy",
+                "/api/cloud/to-conversation",
                 {"paths": [f"/{name}"], "conversation_id": conversation["id"], "send": False},
                 bearer,
             )
@@ -368,7 +368,7 @@ def main():
                 f"HTTP {status} {sorted((handed or {}).keys())}",
             )
         # Drive on this computer (WebDAV of the device): only the shape; the password is never printed.
-        status, _, access = call("POST", "/api/nexus-one/chmura/dostep", {}, bearer)
+        status, _, access = call("POST", "/api/nexus-one/cloud/access", {}, bearer)
         check(
             "cloud drive access of the device",
             status == 200 and {"webdav_url", "login", "haslo_aplikacji"} <= set(access or {})
@@ -376,14 +376,14 @@ def main():
             f"HTTP {status} keys={sorted(access or {})}",
         )
         # File management of the Cloud panel: versions, rename, delete to the trash, the trash.
-        status, _, versions = call("GET", "/api/cloud/wersje?" + urllib.parse.urlencode({"path": f"/{name}"}), headers=bearer)
+        status, _, versions = call("GET", "/api/cloud/versions?" + urllib.parse.urlencode({"path": f"/{name}"}), headers=bearer)
         check("cloud versions", status == 200 and isinstance(versions, list), f"HTTP {status}")
         renamed = f"renamed-{name}"
-        status, _, _ = call("POST", "/api/cloud/zmien-nazwe", {"path": f"/{name}", "name": renamed}, bearer)
+        status, _, _ = call("POST", "/api/cloud/rename", {"path": f"/{name}", "name": renamed}, bearer)
         check("cloud rename", status == 200, f"HTTP {status}")
-        status, _, _ = call("POST", "/api/cloud/usun", {"paths": [f"/{renamed}"]}, bearer)
+        status, _, _ = call("POST", "/api/cloud/delete", {"paths": [f"/{renamed}"]}, bearer)
         check("cloud delete to trash", status == 200, f"HTTP {status}")
-        status, _, trash = call("GET", "/api/cloud/kosz", headers=bearer)
+        status, _, trash = call("GET", "/api/cloud/trash", headers=bearer)
         check(
             "cloud trash",
             status == 200 and any(item.get("name") == renamed for item in trash or []),

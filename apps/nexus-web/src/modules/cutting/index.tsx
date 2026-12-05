@@ -11,7 +11,7 @@
 // Moduł „Wycinanie”: zaznaczasz obiekt myszką na zdjęciu albo filmie, oglądasz maskę
 // i piszesz do Nexusa, co z nią zrobić (rozmyć tło, wstawić na nowe, zmienić kolor).
 //
-// Maskę liczy program sam3 w piaskownicy (POST /api/wycinanie/maska — ta sama droga co
+// Maskę liczy program sam3 w piaskownicy (POST /api/cutting/mask — ta sama droga co
 // run_program agenta). Rozmowa obok to zwykła rozmowa z agentem: dostaje plik i maskę
 // jako załączniki i sam dobiera programy do dalszej pracy.
 
@@ -26,7 +26,7 @@ import { cancelJob, errorText, requestJson, waitForJob, type JobState } from "..
 import { ScissorsIcon } from "../_creative/icons";
 import { ErrorBanner, FileDrop, ModuleHeader, Spinner } from "../_creative/ui";
 
-const BASE = "/api/wycinanie";
+const BASE = "/api/cutting";
 const AKCEPTOWANE = ".jpg,.jpeg,.png,.mp4,.webm,.mov,.m4v";
 
 type Rodzaj = "zdjecie" | "film";
@@ -75,7 +75,7 @@ function WycinaniePage(_: ModulePageProps) {
     przerwij.current?.abort();
     przerwij.current = new AbortController();
     try {
-      const start = await requestJson<JobState>("POST", `${BASE}/maska`, {
+      const start = await requestJson<JobState>("POST", `${BASE}/mask`, {
         file_id: zrodlo.id,
         nazwa: zrodlo.name,
         film: rodzaj === "film",

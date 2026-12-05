@@ -52,16 +52,16 @@ function serwer() {
       if (typeof cialo === "string") cialo = JSON.parse(cialo);
       zapisy.push({ metoda, url: String(url), cialo });
       if (String(url).endsWith("/zip")) return new Response(new Blob(["zip"]), { headers: { "content-type": "application/zip" } });
-      if (String(url).endsWith("/usun")) return json({ ok: true, usuniete: (cialo as { ids: string[] }).ids.length });
-      if (String(url).endsWith("/przypisz")) return json({ ok: true, przeniesione: (cialo as { pliki: string[] }).pliki.length });
-      const pojedynczy = /\/api\/pliki\/([^/?]+)$/.exec(String(url));
-      if (metoda === "GET" && pojedynczy && pojedynczy[1] !== "katalogi") {
+      if (String(url).endsWith("/delete")) return json({ ok: true, usuniete: (cialo as { ids: string[] }).ids.length });
+      if (String(url).endsWith("/assign")) return json({ ok: true, przeniesione: (cialo as { pliki: string[] }).pliki.length });
+      const pojedynczy = /\/api\/storage\/([^/?]+)$/.exec(String(url));
+      if (metoda === "GET" && pojedynczy && pojedynczy[1] !== "directories") {
         return pojedynczy[1] === "stary"
           ? json(plik("stary", "z-2025.txt", 5, 1))
           : new Response(JSON.stringify({ detail: "Nie znaleziono pliku." }), { status: 404, headers: { "content-type": "application/json" } });
       }
       if (metoda === "PATCH") return json({ ...ZAWARTOSC.pliki[0], tytul: "Nowa" });
-      return json(String(url).includes("/katalogi") ? KATALOGI : ZAWARTOSC);
+      return json(String(url).includes("/directories") ? KATALOGI : ZAWARTOSC);
     }),
   );
 }
@@ -160,7 +160,7 @@ describe("przeglądarka plików", () => {
     const okno = await screen.findByRole("dialog", { name: "Zmień nazwę pliku" });
     fireEvent.change(within(okno).getByLabelText("Nazwa pliku"), { target: { value: "Nowa" } });
     fireEvent.click(within(okno).getByRole("button", { name: "Zmień" }));
-    await waitFor(() => expect(wywolano("PATCH", "/api/pliki/p1")[0]?.cialo).toEqual({ tytul: "Nowa" }));
+    await waitFor(() => expect(wywolano("PATCH", "/api/storage/p1")[0]?.cialo).toEqual({ tytul: "Nowa" }));
   });
 
   it("Delete pyta o potwierdzenie i usuwa zbiorczo jednym żądaniem", async () => {
@@ -170,9 +170,9 @@ describe("przeglądarka plików", () => {
     fireEvent.click(wiersz("c.txt"), { ctrlKey: true });
     fireEvent.keyDown(wiersz("a.txt"), { key: "Delete" });
     const okno = await screen.findByRole("dialog", { name: "Usunąć 2 pliki?" });
-    expect(wywolano("POST", "/api/pliki/usun")).toHaveLength(0);
+    expect(wywolano("POST", "/api/storage/delete")).toHaveLength(0);
     fireEvent.click(within(okno).getByRole("button", { name: "Usuń" }));
-    await waitFor(() => expect(wywolano("POST", "/api/pliki/usun")[0]?.cialo).toEqual({ ids: ["p1", "p3"] }));
+    await waitFor(() => expect(wywolano("POST", "/api/storage/delete")[0]?.cialo).toEqual({ ids: ["p1", "p3"] }));
   });
 
   it("anulowanie potwierdzenia niczego nie usuwa", async () => {
@@ -181,7 +181,7 @@ describe("przeglądarka plików", () => {
     fireEvent.keyDown(wiersz("a.txt"), { key: "Delete" });
     const okno = await screen.findByRole("dialog", { name: "Usunąć „a.txt”?" });
     fireEvent.click(within(okno).getByRole("button", { name: "Anuluj" }));
-    expect(wywolano("POST", "/api/pliki/usun")).toHaveLength(0);
+    expect(wywolano("POST", "/api/storage/delete")).toHaveLength(0);
   });
 
   it("Pobierz ZIP wysyła zaznaczone identyfikatory", async () => {
@@ -189,7 +189,7 @@ describe("przeglądarka plików", () => {
     await otworz();
     fireEvent.click(wiersz("b.png"), { ctrlKey: true });
     fireEvent.click(screen.getByRole("button", { name: "Pobierz ZIP" }));
-    await waitFor(() => expect(wywolano("POST", "/api/pliki/zip")[0]?.cialo).toEqual({ ids: ["p2"] }));
+    await waitFor(() => expect(wywolano("POST", "/api/storage/zip")[0]?.cialo).toEqual({ ids: ["p2"] }));
   });
 
   it("wysłanie do rozmowy zgłasza zdarzenie powłoce, a bez odbiorcy mówi wprost, że nie działa", async () => {
@@ -230,7 +230,7 @@ describe("przeglądarka plików", () => {
     window.history.replaceState(null, "", "/m/pliki?plik=stary");
     render(<PlikiPage />);
     expect((await screen.findByTestId("podglad")).textContent).toBe("z-2025.txt|plikiRozmow|stary");
-    expect(wywolano("GET", "/api/pliki/stary")).toHaveLength(1);
+    expect(wywolano("GET", "/api/storage/stary")).toHaveLength(1);
   });
 
   it("adres ?plik= z nieznanym identyfikatorem (404) pokazuje czytelny komunikat", async () => {
@@ -239,7 +239,7 @@ describe("przeglądarka plików", () => {
     render(<PlikiPage />);
     expect((await screen.findByRole("alert")).textContent).toContain("Nie znaleziono pliku");
     expect(screen.queryByTestId("podglad")).toBeNull();
-    expect(wywolano("GET", "/api/pliki/nie-ma")).toHaveLength(1);
+    expect(wywolano("GET", "/api/storage/nie-ma")).toHaveLength(1);
   });
 
   it("przenoszenie z menu wiersza wysyła przypisanie do katalogu", async () => {
@@ -247,7 +247,7 @@ describe("przeglądarka plików", () => {
     await otworz();
     fireEvent.click(screen.getByRole("button", { name: "Działania pliku a.txt" }));
     fireEvent.click(await screen.findByRole("menuitemradio", { name: "Faktury" }));
-    await waitFor(() => expect(wywolano("POST", "/api/pliki/przypisz")[0]?.cialo).toEqual({ pliki: ["p1"], katalog_id: "k1" }));
+    await waitFor(() => expect(wywolano("POST", "/api/storage/assign")[0]?.cialo).toEqual({ pliki: ["p1"], katalog_id: "k1" }));
   });
 
   it("spóźniona odpowiedź na starsze zapytanie nie nadpisuje wyników wyszukiwania", async () => {
@@ -255,7 +255,7 @@ describe("przeglądarka plików", () => {
     vi.stubGlobal(
       "fetch",
       vi.fn((url: string) => {
-        if (String(url).includes("/katalogi")) return Promise.resolve(json(KATALOGI));
+        if (String(url).includes("/directories")) return Promise.resolve(json(KATALOGI));
         if (String(url).includes("q=b")) return Promise.resolve(json({ ...ZAWARTOSC, pliki: [ZAWARTOSC.pliki[1]] }));
         return new Promise<Response>((gotowa) => {
           pierwsza = gotowa;

@@ -66,7 +66,7 @@ describe("Pliki bez sieci", () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async (url: string) => {
-        if (String(url).includes("/katalogi")) {
+        if (String(url).includes("/directories")) {
           return new Response("[]", { headers: { "content-type": "application/json" } });
         }
         return new Response("Bad Gateway", { status: 502 });
@@ -90,7 +90,7 @@ describe("Pliki bez sieci", () => {
       "fetch",
       vi.fn(async (url: string) => {
         if (!siec) throw new TypeError("Failed to fetch");
-        const dane = String(url).includes("/katalogi") ? [] : zawartosc;
+        const dane = String(url).includes("/directories") ? [] : zawartosc;
         return new Response(JSON.stringify(dane), { headers: { "content-type": "application/json" } });
       }),
     );

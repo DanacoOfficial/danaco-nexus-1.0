@@ -208,7 +208,7 @@ describe("działania na wpisach", () => {
     fireEvent.contextMenu(plik);
     fireEvent.click(await screen.findByRole("menuitem", { name: "Pobierz plik" }));
     const odnosnik = klik.mock.contexts.at(-1) as unknown as HTMLAnchorElement;
-    expect(odnosnik.getAttribute("href")).toBe("/api/kod/projekty/demo/pobierz?sciezka=app.py");
+    expect(odnosnik.getAttribute("href")).toBe("/api/kod/projects/demo/download?sciezka=app.py");
     expect(odnosnik.getAttribute("download")).toBe("app.py");
     klik.mockRestore();
   });

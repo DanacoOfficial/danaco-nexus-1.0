@@ -37,7 +37,7 @@ from fastapi import APIRouter, Depends, Request
 
 from nexus.api.auth import require_session
 
-router = APIRouter(prefix="/api/nowosci", tags=["nowosci"], dependencies=[Depends(require_session)])
+router = APIRouter(prefix="/api/news", tags=["nowosci"], dependencies=[Depends(require_session)])
 
 #: Ile pozycji oddajemy. Plik bywa długi, a okno ma pokazać, co się zmieniło teraz.
 LIMIT = 12

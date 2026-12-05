@@ -79,7 +79,7 @@ describe("warianty kontenerowe w układach modułów (7.4)", () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async (url: string) => {
-        const dane = String(url).includes("/kalendarze") ? [{ id: "p", name: "Prywatny", color: "#7c5cff", writable: true, default: true }] : [];
+        const dane = String(url).includes("/calendars") ? [{ id: "p", name: "Prywatny", color: "#7c5cff", writable: true, default: true }] : [];
         return new Response(JSON.stringify(dane), { status: 200, headers: { "Content-Type": "application/json" } });
       }),
     );

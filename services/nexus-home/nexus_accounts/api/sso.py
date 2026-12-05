@@ -35,13 +35,13 @@ from nexus_home.db import Database, utcnow
 from nexus_home.models.accounts import PortalUser
 from nexus_home.models.sso import PowiazanieSso
 
-router = APIRouter(prefix="/api/konto/sso", tags=["sso"])
+router = APIRouter(prefix="/api/account/sso", tags=["sso"])
 
 BEZ_PAMIECI = {"Cache-Control": "no-store"}
 STRONA_LOGOWANIA = "/login"
 STRONA_REJESTRACJI = "/create-account"
 STRONA_KONTA = "/account"
-SCIEZKA_CIASTECZKA = "/api/konto/sso"
+SCIEZKA_CIASTECZKA = "/api/account/sso"
 
 
 def _ustawienia(request: Request) -> Settings:
@@ -75,7 +75,7 @@ async def wykaz(request: Request) -> dict[str, Any]:
     return {"dostawcy": [{"kod": d.kod, "nazwa": d.nazwa} for d in sso.dostawcy(_ustawienia(request))]}
 
 
-@router.get("/polaczenia")
+@router.get("/connections")
 async def polaczenia(
     request: Request, user: PortalUser = Depends(konta.wymagaj_konta)
 ) -> list[dict[str, Any]]:
@@ -97,7 +97,7 @@ async def polaczenia(
     ]
 
 
-@router.delete("/polaczenia/{polaczenie_id}")
+@router.delete("/connections/{polaczenie_id}")
 async def odlacz(
     polaczenie_id: uuid.UUID, request: Request, user: PortalUser = Depends(konta.wymagaj_konta)
 ) -> dict[str, bool]:
@@ -155,7 +155,7 @@ async def start(
     return odpowiedz
 
 
-@router.get("/{kod}/powrot")
+@router.get("/{kod}/return")
 async def powrot(
     kod: str,
     request: Request,

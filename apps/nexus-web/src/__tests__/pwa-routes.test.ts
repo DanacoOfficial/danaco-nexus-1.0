@@ -37,7 +37,7 @@ describe("nawigacja poza powłoką aplikacji (service worker)", () => {
     "/sitemap.xml",
     "/robots.txt",
     "/api/me",
-    "/pobierz/android",
+    "/download/android",
     "/share-target",
     "/s/moja-strona",
     "/?widok=panel",

@@ -571,106 +571,106 @@ NAGLOWKI = {"X-Nexus-Home-Sekret": SEKRET}
 
 
 def adres(sub: uuid.UUID, sciezka: str) -> str:
-    return f"/api/wewnetrzne/konta/{sub}/{sciezka}"
+    return f"/api/internal/accounts/{sub}/{sciezka}"
 
 
 def test_punkty_wewnetrzne_wymagaja_sekretu(client: TestClient) -> None:
     sub = uuid.uuid4()
-    brak = client.get(adres(sub, "rodzina"))
+    brak = client.get(adres(sub, "family"))
     assert brak.status_code == 401 and brak.json()["kod"] == "sekret_niezgodny"
-    assert client.get(adres(sub, "rodzina"), headers={"X-Nexus-Home-Sekret": "zly"}).status_code == 401
-    odpowiedz = client.get(adres(sub, "rodzina"), headers=NAGLOWKI)
+    assert client.get(adres(sub, "family"), headers={"X-Nexus-Home-Sekret": "zly"}).status_code == 401
+    odpowiedz = client.get(adres(sub, "family"), headers=NAGLOWKI)
     assert odpowiedz.status_code == 200 and odpowiedz.json() == {"rodzina": None}
     assert odpowiedz.headers["cache-control"] == "no-store"
 
 
 def test_bez_pliku_sekretu_wszystko_jest_odrzucane(client: TestClient, tmp_path: Path) -> None:
     (tmp_path / "home-sekret-wewnetrzny").write_text("", encoding="utf-8")
-    assert client.get(adres(uuid.uuid4(), "rodzina"), headers={"X-Nexus-Home-Sekret": ""}).status_code == 401
+    assert client.get(adres(uuid.uuid4(), "family"), headers={"X-Nexus-Home-Sekret": ""}).status_code == 401
 
 
 def test_przebieg_rodziny_przez_api(client: TestClient) -> None:
     rodzic, dziecko = uuid.uuid4(), uuid.uuid4()
     zalozona = client.post(
-        adres(rodzic, "rodzina"),
+        adres(rodzic, "family"),
         json={"rodzina": "Kowalscy", "email": "r@example.com", "nazwa": "Anna"},
         headers=NAGLOWKI,
     )
     assert zalozona.status_code == 201 and zalozona.json()["rodzina"]["moja_rola"] == "rodzic"
     kod = client.post(
-        adres(rodzic, "rodzina/zaproszenia"), json={"rola": "dziecko"}, headers=NAGLOWKI
+        adres(rodzic, "family/invitations"), json={"rola": "dziecko"}, headers=NAGLOWKI
     ).json()["kod"]
     dolaczenie = client.post(
-        adres(dziecko, "rodzina/dolacz"), json={"kod": kod, "email": "d@example.com"}, headers=NAGLOWKI
+        adres(dziecko, "family/join"), json={"kod": kod, "email": "d@example.com"}, headers=NAGLOWKI
     )
     assert dolaczenie.status_code == 200 and dolaczenie.json()["rodzina"]["moja_rola"] == "dziecko"
     zasady = client.put(
-        adres(rodzic, f"rodzina/dzieci/{dziecko}/zasady"), json=USTAWIENIA_DOMYSLNE, headers=NAGLOWKI
+        adres(rodzic, f"family/children/{dziecko}/rules"), json=USTAWIENIA_DOMYSLNE, headers=NAGLOWKI
     )
     assert zasady.status_code == 200 and zasady.json()["hosty_blokowane"] == [
         "gry.example.com",
         "hazard.example",
     ]
     zly = client.put(
-        adres(rodzic, f"rodzina/dzieci/{dziecko}/zasady"),
+        adres(rodzic, f"family/children/{dziecko}/rules"),
         json={**USTAWIENIA_DOMYSLNE, "tryb_filtra": "allowlist"},
         headers=NAGLOWKI,
     )
     assert zly.status_code == 422 and "hosty_dozwolone" in zly.json()["pola"]
-    assert client.delete(adres(rodzic, f"rodzina/czlonkowie/{dziecko}"), headers=NAGLOWKI).status_code == 204
-    assert client.get(adres(dziecko, "rodzina"), headers=NAGLOWKI).json() == {"rodzina": None}
+    assert client.delete(adres(rodzic, f"family/members/{dziecko}"), headers=NAGLOWKI).status_code == 204
+    assert client.get(adres(dziecko, "family"), headers=NAGLOWKI).json() == {"rodzina": None}
 
 
 def test_przebieg_organizacji_przez_api(client: TestClient) -> None:
     administrator, pracownik = uuid.uuid4(), uuid.uuid4()
     assert (
         client.post(
-            adres(administrator, "organizacja"), json={"organizacja": "Firma"}, headers=NAGLOWKI
+            adres(administrator, "organization"), json={"organizacja": "Firma"}, headers=NAGLOWKI
         ).status_code
         == 201
     )
     kod = client.post(
-        adres(administrator, "organizacja/zaproszenia"), json={"rola": "czlonek"}, headers=NAGLOWKI
+        adres(administrator, "organization/invitations"), json={"rola": "czlonek"}, headers=NAGLOWKI
     ).json()["kod"]
     assert (
-        client.post(adres(pracownik, "organizacja/dolacz"), json={"kod": kod}, headers=NAGLOWKI).status_code
+        client.post(adres(pracownik, "organization/join"), json={"kod": kod}, headers=NAGLOWKI).status_code
         == 200
     )
     ustawione = client.put(
-        adres(administrator, "organizacja/zasady"),
+        adres(administrator, "organization/rules"),
         json={"zasady": {"IncognitoModeAvailability": 1}},
         headers=NAGLOWKI,
     )
     assert ustawione.status_code == 200 and ustawione.json() == {"zasady": {"IncognitoModeAvailability": 1}}
     bledne = client.put(
-        adres(administrator, "organizacja/zasady"), json={"zasady": {"Nieznana": 1}}, headers=NAGLOWKI
+        adres(administrator, "organization/rules"), json={"zasady": {"Nieznana": 1}}, headers=NAGLOWKI
     )
     assert bledne.status_code == 422 and bledne.json()["kod"] == "bledne_zasady"
     assert (
         client.patch(
-            adres(administrator, f"organizacja/czlonkowie/{pracownik}"),
+            adres(administrator, f"organization/members/{pracownik}"),
             json={"rola": "administrator"},
             headers=NAGLOWKI,
         ).status_code
         == 204
     )
-    assert client.delete(adres(administrator, "organizacja"), headers=NAGLOWKI).status_code == 204
-    assert client.get(adres(pracownik, "organizacja"), headers=NAGLOWKI).json() == {"organizacja": None}
+    assert client.delete(adres(administrator, "organization"), headers=NAGLOWKI).status_code == 204
+    assert client.get(adres(pracownik, "organization"), headers=NAGLOWKI).json() == {"organizacja": None}
 
 
 def test_zgadywanie_kodu_zostaje_ograniczone(client: TestClient) -> None:
     sub = uuid.uuid4()
     for _ in range(10):
-        odpowiedz = client.post(adres(sub, "rodzina/dolacz"), json={"kod": "ZZZZZZZZZZ"}, headers=NAGLOWKI)
+        odpowiedz = client.post(adres(sub, "family/join"), json={"kod": "ZZZZZZZZZZ"}, headers=NAGLOWKI)
         assert odpowiedz.status_code == 404
     assert (
-        client.post(adres(sub, "rodzina/dolacz"), json={"kod": "ZZZZZZZZZZ"}, headers=NAGLOWKI).status_code
+        client.post(adres(sub, "family/join"), json={"kod": "ZZZZZZZZZZ"}, headers=NAGLOWKI).status_code
         == 429
     )
 
 
 def test_katalog_zasad_jest_publiczny(client: TestClient) -> None:
-    odpowiedz = client.get("/api/nexus-one/katalog-zasad")
+    odpowiedz = client.get("/api/nexus-one/directory-rules")
     assert odpowiedz.status_code == 200 and odpowiedz.json() == katalog_json()
 
 
@@ -767,24 +767,24 @@ def test_dwadziescia_osiem_okien_to_granica() -> None:
 
 def test_godziny_dostepu_przez_punkt_dla_panelu_home(client: TestClient) -> None:
     rodzic, dziecko = uuid.uuid4(), uuid.uuid4()
-    client.post(adres(rodzic, "rodzina"), json={"rodzina": "Kowalscy"}, headers=NAGLOWKI)
+    client.post(adres(rodzic, "family"), json={"rodzina": "Kowalscy"}, headers=NAGLOWKI)
     zaproszenie = client.post(
-        adres(rodzic, "rodzina/zaproszenia"), json={"rola": "dziecko"}, headers=NAGLOWKI
+        adres(rodzic, "family/invitations"), json={"rola": "dziecko"}, headers=NAGLOWKI
     )
     kod = zaproszenie.json()["kod"]
-    client.post(adres(dziecko, "rodzina/dolacz"), json={"kod": kod}, headers=NAGLOWKI)
+    client.post(adres(dziecko, "family/join"), json={"kod": kod}, headers=NAGLOWKI)
 
     zapisane = client.put(
-        adres(rodzic, f"rodzina/dzieci/{dziecko}/zasady"),
+        adres(rodzic, f"family/children/{dziecko}/rules"),
         json={**USTAWIENIA_DOMYSLNE, "godziny_dostepu": OKNA},
         headers=NAGLOWKI,
     )
     assert zapisane.status_code == 200 and zapisane.json()["godziny_dostepu"][0]["days"] == [1, 3, 5]
-    stan = client.get(adres(rodzic, "rodzina"), headers=NAGLOWKI).json()["rodzina"]
+    stan = client.get(adres(rodzic, "family"), headers=NAGLOWKI).json()["rodzina"]
     assert stan["ustawienia_dzieci"][str(dziecko)]["godziny_dostepu"][1]["to"] == "24:00"
 
     bledne = client.put(
-        adres(rodzic, f"rodzina/dzieci/{dziecko}/zasady"),
+        adres(rodzic, f"family/children/{dziecko}/rules"),
         json={**USTAWIENIA_DOMYSLNE, "godziny_dostepu": [{"days": [9], "from": "15:00", "to": "18:00"}]},
         headers=NAGLOWKI,
     )

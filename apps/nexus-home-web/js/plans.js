@@ -13,7 +13,7 @@ import { formatKwoty, planyZAsystentem, wymien, zamontujCennik } from "./pricing
 import { podlaczFormularz } from "./form.js";
 
 const szukaj = (selektor) => document.querySelector(selektor);
-const API = "/api/konto/platnosci";
+const API = "/api/account/payments";
 const EKRAN = "/account/plans";
 const USLUGA_AGENT = "agent";
 const BRAK_ZGOD = "Zaznacz obie zgody w sekcji „Zgody przy zakupie”, żeby przejść do płatności.";
@@ -199,7 +199,7 @@ function pokazPlan(subskrypcja) {
 szukaj("[data-portal]").addEventListener("click", (zdarzenie) =>
   doStripe(zdarzenie.currentTarget, `${API}/portal`, undefined, szukaj("[data-blad-planu]")));
 szukaj("[data-rezygnacja]").addEventListener("click", (zdarzenie) =>
-  doStripe(zdarzenie.currentTarget, `${API}/rezygnacja`, undefined, szukaj("[data-blad-planu]")));
+  doStripe(zdarzenie.currentTarget, `${API}/cancellation`, undefined, szukaj("[data-blad-planu]")));
 
 // Wykorzystanie dostępu i doładowanie
 
@@ -262,7 +262,7 @@ function pokazDostep(kredyty) {
       if (!zatwierdzono) return;
       doStripe(
         przycisk,
-        `${API}/doladowanie/checkout`,
+        `${API}/top-up/checkout`,
         { kwota_gr: grosze, ...zgody, zgoda_kwota_brutto: true, kwota_brutto_gr: bruttoGr },
         miejsceBledu,
       );
@@ -341,7 +341,7 @@ podlaczFormularz(szukaj("#kupon-formularz"), async (dane) => {
   const kod = (dane.kod || "").trim();
   stan.kupon = "";
   if (!kod) return { blad: "Wpisz kod rabatowy." };
-  const wynik = await zapytaj("POST", `${API}/kupon`, { kod });
+  const wynik = await zapytaj("POST", `${API}/coupon`, { kod });
   if (!wynik) return { dalej: true };
   if (!wynik.ok) return { blad: wynik.komunikat };
   stan.kupon = wynik.dane.kod;
@@ -357,7 +357,7 @@ async function wczytajFaktury(odswiez) {
   const ladowanie = szukaj("[data-faktury-ladowanie]");
   const lista = szukaj("[data-faktury-lista]");
   ladowanie.hidden = false;
-  const wynik = await zapytaj("GET", `${API}/faktury${odswiez ? "?odswiez=1" : ""}`);
+  const wynik = await zapytaj("GET", `${API}/invoices${odswiez ? "?odswiez=1" : ""}`);
   if (!wynik) return;
   ladowanie.hidden = true;
   if (!wynik.ok) {
@@ -407,7 +407,7 @@ async function obsluzPowrot() {
     return false;
   }
   if (zakup === "udany" && sesja) {
-    const wynik = await zapytaj("POST", `${API}/powrot`, { sesja });
+    const wynik = await zapytaj("POST", `${API}/return`, { sesja });
     if (!wynik) return true;
     if (wynik.ok) szukaj("[data-wynik-powrotu]").textContent = `Dziękujemy. Twój plan: ${wynik.dane.nazwa_planu}.`;
     else szukaj("[data-blad-powrotu]").textContent = wynik.komunikat;
@@ -419,8 +419,8 @@ async function obsluzPowrot() {
 
 async function wczytajPlan() {
   const [subskrypcja, kredyty] = await Promise.all([
-    zapytaj("GET", `${API}/subskrypcja`),
-    zapytaj("GET", `${API}/kredyty`),
+    zapytaj("GET", `${API}/subscription`),
+    zapytaj("GET", `${API}/credits`),
   ]);
   if (!subskrypcja || !kredyty) return false;
   if (!subskrypcja.ok || !kredyty.ok) {
@@ -441,7 +441,7 @@ async function wczytajStrone() {
   panel.hidden = true;
   ladowanie.hidden = false;
   const odswiezFaktury = await obsluzPowrot();
-  const plany = await zapytaj("GET", `${API}/plany`);
+  const plany = await zapytaj("GET", `${API}/plans`);
   if (!plany) return;
   if (!plany.ok) {
     ladowanie.hidden = true;

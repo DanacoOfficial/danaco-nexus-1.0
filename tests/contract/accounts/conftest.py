@@ -185,7 +185,7 @@ def klient(ustawienia: Settings) -> Iterator[TestClient]:
 
 def zaloguj(klient: TestClient, email: str) -> None:
     odpowiedz = klient.post(
-        "/api/konto/logowanie", json={"email": email, "password": HASLO}, headers=NAGLOWEK_CSRF
+        "/api/account/login", json={"email": email, "password": HASLO}, headers=NAGLOWEK_CSRF
     )
     assert odpowiedz.status_code == 200, odpowiedz.text
 

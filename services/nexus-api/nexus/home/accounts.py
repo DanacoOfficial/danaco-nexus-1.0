@@ -68,7 +68,7 @@ def _krotnosc(dane: dict[str, Any]) -> int | None:
 
 
 async def zapisz(database: Database, sub: uuid.UUID, dane: dict[str, Any]) -> KontoHome:
-    """Zapamiętuje odpowiedź Home o koncie (``/api/dostep``).
+    """Zapamiętuje odpowiedź Home o koncie (``/api/access``).
 
     Dwa równoległe żądania nowego konta zakładają ten sam wpis; drugie po konflikcie klucza aktualizuje
     wpis pierwszego zamiast kończyć się błędem.

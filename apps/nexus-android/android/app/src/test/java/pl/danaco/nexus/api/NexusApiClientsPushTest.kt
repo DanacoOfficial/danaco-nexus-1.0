@@ -48,16 +48,16 @@ class NexusApiKlienciPushTest {
         server.enqueue(
             json(
                 """{"klient":"android","wersja":"0.9.0","wersja_minimalna":"1.0.0","wymagana_aktualizacja":true,""" +
-                    """"komunikat":"Zaktualizuj aplikację.","adres_pobierania":"/pobierz/nexus-android.apk"}""",
+                    """"komunikat":"Zaktualizuj aplikację.","adres_pobierania":"/download/nexus-android.apk"}""",
             ),
         )
         val check = api.checkClientVersion("0.9.0")
         assertTrue(check.updateRequired)
         assertEquals("Zaktualizuj aplikację.", check.message)
         assertEquals("1.0.0", check.minimum)
-        assertEquals("/pobierz/nexus-android.apk", check.downloadPath)
+        assertEquals("/download/nexus-android.apk", check.downloadPath)
         val request = server.takeRequest()
-        assertEquals("/api/klienci/wersja-minimalna?klient=android&wersja=0.9.0", request.path)
+        assertEquals("/api/clients/minimum-version?klient=android&wersja=0.9.0", request.path)
         assertNull(request.getHeader("Authorization"))
     }
 
@@ -72,7 +72,7 @@ class NexusApiKlienciPushTest {
         server.enqueue(json("""{"ok":true}"""))
         api.registerPush("https://ntfy.example/up123", "BPubKey", "AuthSecret", "Android – Pixel")
         val request = server.takeRequest()
-        assertEquals("/api/push/subskrypcje", request.path)
+        assertEquals("/api/push/subscriptions", request.path)
         assertEquals("Bearer nxd_testowyKluczUrzadzenia123456", request.getHeader("Authorization"))
         val body = JSONObject(request.body.readUtf8())
         assertEquals("https://ntfy.example/up123", body.getString("endpoint"))
@@ -87,9 +87,9 @@ class NexusApiKlienciPushTest {
         server.enqueue(json("""{"ok":true}"""))
         assertEquals("BKlucz", api.pushPublicKey())
         api.unregisterPush("https://ntfy.example/up123")
-        assertEquals("/api/push/klucz", server.takeRequest().path)
+        assertEquals("/api/push/key", server.takeRequest().path)
         val request = server.takeRequest()
-        assertEquals("/api/push/wypisz", request.path)
+        assertEquals("/api/push/unsubscribe", request.path)
         assertEquals("https://ntfy.example/up123", JSONObject(request.body.readUtf8()).getString("endpoint"))
     }
 }

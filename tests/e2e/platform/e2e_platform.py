@@ -285,7 +285,7 @@ def sprawdz_nexus_one(etap: Etap, konto: Konto, klient: Klient | None = None) ->
     try:
         odp = klient.zadanie(
             "POST",
-            f"{home}/api/konto/logowanie",
+            f"{home}/api/account/login",
             json_={"email": konto.email, "password": konto.haslo},
             naglowki={"x-nexus-request": "1", **konto.naglowek_stagingu()},
         )
@@ -296,7 +296,7 @@ def sprawdz_nexus_one(etap: Etap, konto: Konto, klient: Klient | None = None) ->
                 "wylogowanie z Nexus Home",
                 lambda: klient.zadanie(
                     "POST",
-                    f"{home}/api/konto/wylogowanie",
+                    f"{home}/api/account/logout",
                     naglowki={"x-nexus-request": "1", **konto.naglowek_stagingu()},
                 ),
             )

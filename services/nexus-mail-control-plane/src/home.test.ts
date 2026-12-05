@@ -139,7 +139,7 @@ describe('Nexus Home access decisions', () => {
       name: 'Ewa',
     });
     expect(calls).toEqual([
-      { url: `${HOME_ISSUER}/api/dostep/ja?aplikacja=nexus-mail`, authorization: 'Bearer person-token' },
+      { url: `${HOME_ISSUER}/api/access/me?aplikacja=nexus-mail`, authorization: 'Bearer person-token' },
     ]);
   });
 
@@ -176,7 +176,7 @@ describe('Nexus Home access decisions', () => {
     const { calls, accounts } = home(200, deleted);
     expect(await accounts.bySubject('konto/1')).toMatchObject({ access: false, reason: 'konto_nieznane' });
     expect(calls[0]).toEqual({
-      url: `${HOME_ISSUER}/api/dostep/konta/konto%2F1`,
+      url: `${HOME_ISSUER}/api/access/accounts/account%2F1`,
       authorization: `Bearer nxa_${'k'.repeat(43)}`,
     });
     await expect(home(401).accounts.bySubject('x')).rejects.toMatchObject({ status: 401 });

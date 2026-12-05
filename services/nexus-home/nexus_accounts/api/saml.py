@@ -66,7 +66,7 @@ async def _organizacja_administratora(request: Request, user: PortalUser) -> uui
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, account_events.NIEDOSTEPNE) from blad
 
 
-@router.get("/api/konto/organizacja/sso-saml")
+@router.get("/api/account/organization/sso-saml")
 async def konfiguracja(request: Request, user: PortalUser = Depends(konta.wymagaj_konta)) -> Response:
     organizacja = await _organizacja_administratora(request, user)
     async with request.app.state.database.session() as session:
@@ -78,7 +78,7 @@ async def konfiguracja(request: Request, user: PortalUser = Depends(konta.wymaga
     return JSONResponse(tresc, headers=BEZ_PAMIECI)
 
 
-@router.put("/api/konto/organizacja/sso-saml")
+@router.put("/api/account/organization/sso-saml")
 async def zapisz_konfiguracje(
     payload: KonfiguracjaSaml, request: Request, user: PortalUser = Depends(konta.wymagaj_konta)
 ) -> Response:
@@ -104,7 +104,7 @@ async def zapisz_konfiguracje(
     return JSONResponse(tresc, headers=BEZ_PAMIECI)
 
 
-@router.delete("/api/konto/organizacja/sso-saml")
+@router.delete("/api/account/organization/sso-saml")
 async def usun_konfiguracje(
     request: Request, user: PortalUser = Depends(konta.wymagaj_konta)
 ) -> dict[str, bool]:

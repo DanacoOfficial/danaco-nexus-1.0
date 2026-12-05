@@ -53,7 +53,7 @@
 Właściciel zapytał (2026-10-01), czy wszystkie wybrane i dopisane funkcje są wdrożone. Luki niezależne od sprzętu (Mac) i od decyzji
 poza projektem: edycja plików bezpośrednio w chmurze Nexusa (w przeglądarce tylko pobieranie), repozytorium apt podpisane kluczem
 OpenPGP (klucz był, repozytorium nie) i Google Safe Browsing jako wybór użytkownika. Nexus udostępnił w drugim etapie kontraktu
-kalendarz (`GET /api/nexus-one/kalendarz/nastepne`, zakres `nexus.calendar`).
+kalendarz (`GET /api/nexus-one/calendar/next`, zakres `nexus.calendar`).
 
 ---
 
@@ -61,7 +61,7 @@ kalendarz (`GET /api/nexus-one/kalendarz/nastepne`, zakres `nexus.calendar`).
 
 | Funkcja | Rozstrzygnięcie |
 |---|---|
-| Edycja plików | pliki tekstowe (rozszerzenia tekstowe albo `text/*`, do 2 MB) mają w panelu przycisk „Edytuj”: treść w edytorze panelu, zapis `PUT /api/cloud/plik` z `If-Match` równym SHA-256 wczytanej treści; gdy plik zmienił się w Nexusie, zapis niczego nie nadpisuje, panel to pokazuje i daje „Wczytaj nowszą wersję” albo „Zapisz mimo to” (poprzednia treść zostaje w wersjach pliku); pozostałe pliki: pobranie albo „Otwórz w Nexusie” (`/m/cloud`) |
+| Edycja plików | pliki tekstowe (rozszerzenia tekstowe albo `text/*`, do 2 MB) mają w panelu przycisk „Edytuj”: treść w edytorze panelu, zapis `PUT /api/cloud/file` z `If-Match` równym SHA-256 wczytanej treści; gdy plik zmienił się w Nexusie, zapis niczego nie nadpisuje, panel to pokazuje i daje „Wczytaj nowszą wersję” albo „Zapisz mimo to” (poprzednia treść zostaje w wersjach pliku); pozostałe pliki: pobranie albo „Otwórz w Nexusie” (`/m/cloud`) |
 | Kalendarz na nowej karcie | karta „Dziś w kalendarzu” z maksymalnie trzema wydarzeniami do końca dnia; kliknięcie otwiera moduł kalendarza Nexusa; bez planu, zakresu albo kalendarza karty nie ma; przeglądarka prosi o zakres `nexus.calendar` |
 | Repozytorium apt | `infrastruktura/deploy/publish-packages.sh` buduje repozytorium z pakietów `.deb` i podpisuje `InRelease` oraz `Release.gpg` kluczem pakietów; serwer aktualizacji podaje je pod `<adres aktualizacji>/repo/`; od decyzji z 12.10.2026 serwer Caddy odpowiada na nie 404 do wydania Linuksa ([Repozytorium apt i dnf niedostępne publicznie do wydania Linuksa](0078-package-repository-not-public.md)) |
 | Repozytorium dnf | `scripts/package.sh` buduje też `.rpm` (`build/linux/nexus-one.spec.in`, to samo drzewo co `.deb`); `publish-packages.sh` podpisuje pakiety (`rpmsign`), indeksuje je `createrepo_c` w kontenerze Fedory i podpisuje `repomd.xml`; plik `nexus-one.repo` dla dnf |

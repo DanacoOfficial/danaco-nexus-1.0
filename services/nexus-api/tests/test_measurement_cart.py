@@ -137,9 +137,9 @@ class AtrapaApi:
             return httpx.Response(
                 200, json={"status": self._stany[min(nr, len(self._stany) - 1)], "error": ""}
             )
-        if sciezka == "/api/tlumacz/dokument":
+        if sciezka == "/api/translator/document":
             return httpx.Response(202, json={"id": "praca-1", "status": "running"})
-        if sciezka == "/api/tlumacz/zadania/praca-1":
+        if sciezka == "/api/translator/tasks/praca-1":
             wynik = {"summary": "Przetłumaczono 10 stron.", "files": [], "data": {"segmenty": 120}}
             return httpx.Response(200, json={"id": "praca-1", "status": "done", "result": wynik, "error": ""})
         return httpx.Response(404, json={"detail": "Nie ma takiego adresu."})

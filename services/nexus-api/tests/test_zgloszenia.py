@@ -95,7 +95,7 @@ def _kolejka(settings: Settings) -> list[WiadomoscWKolejce]:
 def test_kontakt_kolejkuje_dwie_wiadomosci(client: TestClient, settings: Settings) -> None:
     """Zgłoszenie daje dwie wiadomości o różnych kodach: do zespołu (z Reply-To nadawcy)
     i potwierdzenie dla nadawcy — bez niczego, co nadawca wpisał."""
-    assert client.post("/api/portal/kontakt", json=ZGLOSZENIE, headers=HEADERS).status_code == 201
+    assert client.post("/api/portal/contact", json=ZGLOSZENIE, headers=HEADERS).status_code == 201
 
     wiersze = {wiersz.kod: wiersz for wiersz in _kolejka(settings)}
     assert set(wiersze) == {zgloszenia.KOD_ZESPOL, zgloszenia.KOD_POTWIERDZENIE}
@@ -116,7 +116,7 @@ def test_kontakt_bez_szablonow_przyjmuje_zgloszenie(
     client: TestClient, settings: Settings, bez_szablonow: None
 ) -> None:
     """Bez szablonów zgłoszenie trafia do panelu bez błędów w kolejce poczty."""
-    assert client.post("/api/portal/kontakt", json=ZGLOSZENIE, headers=HEADERS).status_code == 201
+    assert client.post("/api/portal/contact", json=ZGLOSZENIE, headers=HEADERS).status_code == 201
     assert _kolejka(settings) == []
     assert zgloszenia.brakujace_szablony() == [zgloszenia.KOD_ZESPOL, zgloszenia.KOD_POTWIERDZENIE]
 
@@ -134,7 +134,7 @@ def test_szablony_zgloszen_zadaja_dokladnie_zmiennych_z_kodu(
         return zmienne_szablonu(kod, dostepne)
 
     monkeypatch.setattr(zgloszenia, "_zmienne", szpieg)
-    assert client.post("/api/portal/kontakt", json=ZGLOSZENIE, headers=HEADERS).status_code == 201
+    assert client.post("/api/portal/contact", json=ZGLOSZENIE, headers=HEADERS).status_code == 201
 
     assert set(przekazane) == set(KODY)
     for kod, nazwy in przekazane.items():
@@ -148,7 +148,7 @@ def test_adres_zespolu_z_ustawien(
 ) -> None:
     monkeypatch.setenv("DANACO_NEXUS_1_PORTAL_CONTACT_TEAM", "Zespół <zespol@danaco-nexus.pl>")
     monkeypatch.setenv("DANACO_NEXUS_1_PORTAL_CONTACT_TIME_REPLIES", "1 dzień roboczy")
-    client.post("/api/portal/kontakt", json=ZGLOSZENIE, headers=HEADERS)
+    client.post("/api/portal/contact", json=ZGLOSZENIE, headers=HEADERS)
     wiersze = {wiersz.kod: wiersz for wiersz in _kolejka(settings)}
     assert wiersze[zgloszenia.KOD_ZESPOL].odbiorca == "zespol@danaco-nexus.pl"
     potwierdzenie = wiersze[zgloszenia.KOD_POTWIERDZENIE]
@@ -193,7 +193,7 @@ def test_kolejka_wysyla_zgloszenie_zespolowi_i_potwierdzenie_nadawcy(
     nadawca = NadawcaZOdpowiedzia()
     monkeypatch.setattr(poczta_portalu, "nadawca", lambda *_: nadawca)
     zgloszenie = {**ZGLOSZENIE, "message": "Pierwszy wiersz zapytania.\n\nDrugi <b>wiersz</b> zapytania."}
-    assert client.post("/api/portal/kontakt", json=zgloszenie, headers=HEADERS).status_code == 201
+    assert client.post("/api/portal/contact", json=zgloszenie, headers=HEADERS).status_code == 201
 
     assert _wyslij_kolejke(settings) == {STAN_WYSLANA: 2}
     assert sorted(nadawca.wyslane) == [
@@ -228,7 +228,7 @@ def test_zgloszenie_bez_tematu_ma_temat_ogolny(
 ) -> None:
     nadawca = NadawcaZOdpowiedzia()
     monkeypatch.setattr(poczta_portalu, "nadawca", lambda *_: nadawca)
-    client.post("/api/portal/kontakt", json={**ZGLOSZENIE, "subject": ""}, headers=HEADERS)
+    client.post("/api/portal/contact", json={**ZGLOSZENIE, "subject": ""}, headers=HEADERS)
     _wyslij_kolejke(settings)
     zespol = nadawca.wiadomosci[zgloszenia.KOD_ZESPOL]
     assert zespol.temat == "Zgłoszenie z formularza kontaktowego"
@@ -305,27 +305,27 @@ def _zaloguj_administratora(client: TestClient, settings: Settings) -> None:
 
 def test_panel_oznacza_odpowiedz_i_kategorie(client: TestClient, settings: Settings) -> None:
     """Znacznik „odpowiedziano” z datą serwera i kategoria zgłoszenia — w panelu administratora."""
-    client.post("/api/portal/kontakt", json=ZGLOSZENIE, headers=HEADERS)
-    obce = client.patch(f"/api/portal/admin/wiadomosci/{uuid.uuid4()}", json={}, headers=HEADERS)
+    client.post("/api/portal/contact", json=ZGLOSZENIE, headers=HEADERS)
+    obce = client.patch(f"/api/portal/admin/messages/{uuid.uuid4()}", json={}, headers=HEADERS)
     assert obce.status_code == 401
     _zaloguj_administratora(client, settings)
-    (pozycja,) = client.get("/api/portal/admin/wiadomosci").json()
+    (pozycja,) = client.get("/api/portal/admin/messages").json()
     assert pozycja["odpowiedziano_at"] is None and pozycja["kategoria"] == ""
 
-    adres = f"/api/portal/admin/wiadomosci/{pozycja['id']}"
+    adres = f"/api/portal/admin/messages/{pozycja['id']}"
     oznaczona = client.patch(
         adres, json={"odpowiedziano": True, "kategoria": "zakres pracy"}, headers=HEADERS
     )
     assert oznaczona.status_code == 200, oznaczona.text
     assert oznaczona.json()["odpowiedziano_at"] and oznaczona.json()["handled"] is True
-    (po,) = client.get("/api/portal/admin/wiadomosci").json()
+    (po,) = client.get("/api/portal/admin/messages").json()
     assert po["kategoria"] == "zakres pracy"
     assert po["odpowiedziano_at"] == oznaczona.json()["odpowiedziano_at"]
 
     assert client.patch(adres, json={"kategoria": "reklama"}, headers=HEADERS).status_code == 422
     cofnieta = client.patch(adres, json={"odpowiedziano": False}, headers=HEADERS).json()
     assert cofnieta["odpowiedziano_at"] is None and cofnieta["kategoria"] == "zakres pracy"
-    brak = client.patch(f"/api/portal/admin/wiadomosci/{uuid.uuid4()}", json={}, headers=HEADERS)
+    brak = client.patch(f"/api/portal/admin/messages/{uuid.uuid4()}", json={}, headers=HEADERS)
     assert brak.status_code == 404
 
 
@@ -385,14 +385,14 @@ def _zgloszenia(settings: Settings) -> list[PortalMessage]:
 def test_pole_pulapka_pomija_zgloszenie_po_cichu(client: TestClient, settings: Settings) -> None:
     """Wypełnione pole-pułapka: 201 jak dla człowieka, ale bez wiersza i bez poczty."""
     odpowiedz = client.post(
-        "/api/portal/kontakt", json={**ZGLOSZENIE, "strona": "https://reklama.example"}, headers=HEADERS
+        "/api/portal/contact", json={**ZGLOSZENIE, "strona": "https://reklama.example"}, headers=HEADERS
     )
 
     assert odpowiedz.status_code == 201 and odpowiedz.json() == {"ok": True}
     assert _zgloszenia(settings) == []
     assert _kolejka(settings) == []
     # Puste pole (formularz wypełniony przez człowieka) — zgłoszenie jak zawsze.
-    pusta = client.post("/api/portal/kontakt", json={**ZGLOSZENIE, "strona": ""}, headers=HEADERS)
+    pusta = client.post("/api/portal/contact", json={**ZGLOSZENIE, "strona": ""}, headers=HEADERS)
     assert pusta.status_code == 201
     assert len(_zgloszenia(settings)) == 1
 

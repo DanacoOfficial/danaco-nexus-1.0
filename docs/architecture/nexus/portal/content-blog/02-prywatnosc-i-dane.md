@@ -92,7 +92,7 @@ na plan bezpłatny.
 
 ## Co z tego wynika w praktyce
 
-[Załóż konto Nexus Home](/api/auth/home/zaloz-konto) i sprawdź to na własnym pliku, zanim wgrasz cokolwiek wrażliwego. Połączone
+[Załóż konto Nexus Home](/api/auth/home/create-account) i sprawdź to na własnym pliku, zanim wgrasz cokolwiek wrażliwego. Połączone
 urządzenia i ich klucze przejrzysz później w module Sprzęt, a dane konta w Ustawieniach.
 
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->

@@ -78,7 +78,7 @@ ADRES_POCZTY = re.compile(r"^[^@\s,;<>]{1,64}@[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a
 
 #: Trasy dostępne dla konta z hasłem początkowym: zmiana hasła, odczyt konta i wylogowanie.
 TRASY_PRZY_ZMIANIE_HASLA = frozenset(
-    {"/api/konto/haslo", "/api/konto/ja", "/api/konto/sesja", "/api/konto/wylogowanie"}
+    {"/api/account/password", "/api/account/me", "/api/account/session", "/api/account/logout"}
 )
 
 
@@ -537,7 +537,7 @@ async def usun_konto(session: AsyncSession, user: PortalUser) -> None:
 async def usun_konto_klienta(session: AsyncSession, user: PortalUser) -> None:
     """Usunięcie konta na prośbę klienta: najpierw obsługi zdarzenia (rozliczenia), potem ``usun_konto``.
 
-    Odnawiany plan kończy wcześniej trasa ``DELETE /api/konto``; rozliczenia konta usuwa obsługa pakietu
+    Odnawiany plan kończy wcześniej trasa ``DELETE /api/account``; rozliczenia konta usuwa obsługa pakietu
     płatności zarejestrowana w ``account_events`` (moduł kont nie importuje ``platnosci``).
     """
     await account_events.konto_usuwane(session, user.id)

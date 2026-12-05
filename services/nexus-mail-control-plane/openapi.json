@@ -3692,7 +3692,7 @@
         ]
       }
     },
-    "/wewnetrzne/zdarzenia-konta": {
+    "/internal/account-events": {
       "post": {
         "description": "konto_usuniete: everything of the account is removed at once, the audit log included. dane_ponad_plan_do_usuniecia: nothing is removed, the free plan includes mail. Loopback only.",
         "operationId": "AccountEventsController_receive",

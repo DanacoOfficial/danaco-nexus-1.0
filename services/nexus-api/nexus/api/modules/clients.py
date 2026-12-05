@@ -23,10 +23,10 @@ from fastapi import APIRouter, HTTPException, Query, Request, status
 
 from nexus.clients import KLIENCI, WZORZEC_WERSJI, ocena_wersji
 
-router = APIRouter(prefix="/api/klienci", tags=["klienci"])
+router = APIRouter(prefix="/api/clients", tags=["klienci"])
 
 
-@router.get("/wersja-minimalna")
+@router.get("/minimum-version")
 async def minimum_version(
     request: Request,
     klient: str = Query(..., description="desktop, android albo rozszerzenie"),

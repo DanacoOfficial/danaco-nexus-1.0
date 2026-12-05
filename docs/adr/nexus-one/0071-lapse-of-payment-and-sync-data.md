@@ -31,7 +31,7 @@
 | **Status decyzji** | Przyjęta w części „dane po 30 dniach są usuwane, a konto zostaje”; odczytanie zakresu danych Sync jest interpretacją do potwierdzenia przez właściciela |
 | **Odbiorcy** | deweloper · administrator usług · zespół Nexus Home |
 | **Przeznaczenie** | Ustala, które dane Sync wymagają planu płatnego, i opisuje odbiornik zdarzeń konta Home w Sync. |
-| **Zakres** | odczytanie cennika i umowy kont, decyzja o danych Sync po braku opłaty, odbiornik `POST /wewnetrzne/zdarzenia-konta`, kody odpowiedzi, trasa wewnętrzna |
+| **Zakres** | odczytanie cennika i umowy kont, decyzja o danych Sync po braku opłaty, odbiornik `POST /internal/account-events`, kody odpowiedzi, trasa wewnętrzna |
 | **Poza zakresem** | usunięcie konta — [Natychmiastowe usunięcie konta Nexus One](0070-immediate-account-erasure.md); dane w plikach Nexusa — po stronie Nexusa |
 | **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
 | **Dokumenty powiązane** | [Dostęp do Sync a plan płatny](0062-access-plan-and-leftover-account-tables.md) · [Natychmiastowe usunięcie konta Nexus One](0070-immediate-account-erasure.md) · [Konta wyłącznie w Nexus Home](0051-accounts-only-in-nexus-home.md) · [Nexus Sync](../../architecture/nexus-one/sync.md) |
@@ -76,7 +76,7 @@ Nexus One: które dane Sync wymagają planu płatnego.
 Żadne dane Sync konta nie wymagają planu płatnego, więc zdarzenie „dane ponad plan bezpłatny do usunięcia” nie usuwa w Nexus One niczego:
 konto, sesje i dane Sync zostają (konto przechodzi na plan bezpłatny, a przeglądarka nadal synchronizuje). Sync nie dostaje osobnego punktu do
 tego zdarzenia, bo byłby atrapą bez skutku. Przy zmianie cennika (na przykład limit liczby elementów Sync w planie `free`) dodaje się wewnętrzny
-punkt `POST /wewnetrzne/konta/{sub}/dane-ponad-plan/usun` i kolejkę po stronie Home, analogicznie do
+punkt `POST /internal/accounts/{sub}/data-ponad-plan/delete` i kolejkę po stronie Home, analogicznie do
 [Natychmiastowe usunięcie konta Nexus One](0070-immediate-account-erasure.md), a usuwanie ogranicza się do danych ponad limit planu bezpłatnego.
 
 ---
@@ -84,7 +84,7 @@ punkt `POST /wewnetrzne/konta/{sub}/dane-ponad-plan/usun` i kolejkę po stronie 
 ## 4. Odbiornik zdarzeń konta w Sync (uzupełnienie z 2026-10-12)
 
 Home wysyła zdarzenia konta (`ZdarzenieKonta` w umowie kont; pole `zdarzenie`, a nie `typ`) także do Sync pod adresem
-`POST /wewnetrzne/zdarzenia-konta`. Odbiornik leży w `InternalController` serwera Sync (`sync/apps/api/src/sync/internal.controller.ts`,
+`POST /internal/account-events`. Odbiornik leży w `InternalController` serwera Sync (`sync/apps/api/src/sync/internal.controller.ts`,
 schemat `account-events.ts`).
 
 | Obszar | Zasada |
@@ -92,7 +92,7 @@ schemat `account-events.ts`).
 | Sekret | nagłówek `X-Nexus-Sekret`, osobny sekret tej aplikacji (plik Home `sekrety/zdarzenia-sync`, w Sync `ZDARZENIA_KONTA_SEKRET_FILE`, w stosie `ZDARZENIA_KONTA_SEKRET_PLIK`), a nie wspólny sekret pozostałych tras wewnętrznych (`DANACO_NEXUS_1_ONE_SYNC_SECRET_FILE`, nagłówek `X-Nexus-One-Sekret`); porównanie stałoczasowe; sekret jednej trasy nie otwiera drugiej |
 | Zły lub brakujący sekret | kod 401 przed sprawdzeniem treści |
 | Treść łamiąca umowę | kod 422: nieznane zdarzenie, `sub` nie będący UUID, brak `plan_docelowy` i `limity` przy `dane_ponad_plan_do_usuniecia` |
-| `konto_usuniete` | to samo co `POST /wewnetrzne/konta/{sub}/usun`: kod 204, także przy powtórzeniu i dla nieznanego `sub` |
+| `konto_usuniete` | to samo co `POST /internal/accounts/{sub}/delete`: kod 204, także przy powtórzeniu i dla nieznanego `sub` |
 | `dane_ponad_plan_do_usuniecia` | kod 200 `{ "wykonano": false }`: zdarzenie dostarczone, dane Sync zostają (mieszczą się w planie bezpłatnym), Home nie ponawia |
 
 Home traktuje kody 400, 404, 410 i 422 jako odmowę trwałą (kończy ponawianie), a kody 401 i 403 jako błąd sekretu do ponowienia, dlatego

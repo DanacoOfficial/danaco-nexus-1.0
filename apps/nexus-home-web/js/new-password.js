@@ -23,7 +23,7 @@ if (!token) {
 } else {
   podlaczPokazywanieHasla(formularz);
   podlaczFormularz(formularz, async (dane) => {
-    const wynik = await zadanie("POST", "/api/konto/odzyskiwanie/haslo", { token, password: dane.nowe });
+    const wynik = await zadanie("POST", "/api/account/recovery/password", { token, password: dane.nowe });
     if (!wynik.ok) {
       // Odsyłacz zużyty albo przeterminowany — jedyna droga dalej to nowy odsyłacz.
       nowyOdsylacz.hidden = !/odsyłacz/i.test(wynik.komunikat);

@@ -37,7 +37,7 @@ Background Changer, Tłumacz): **Strony**, **Obrazy**, **Tłumacz**, **Studio**.
 
 ## Strony – Twórca stron
 
-**Przepływ:** użytkownik podaje nazwę i opis → `POST /api/strony` zakłada stronę
+**Przepływ:** użytkownik podaje nazwę i opis → `POST /api/pages` zakłada stronę
 (tymczasowy `index.html`) i rozmowę z `meta = {"mode": "strona", "site": "<adres>"}` →
 interfejs wysyła opis jako pierwszą wiadomość → agent buduje stronę narzędziami `site_*` →
 podgląd obok rozmowy odświeża się po każdym `tool.finished` narzędzia `site_*`.
@@ -62,10 +62,10 @@ więc agent zna adres niezależnie od tego, jak tryb rozmowy trafia do promptu.
 maks. 8 poziomów, dozwolone rozszerzenia statyczne (HTML/CSS/JS/JSON/SVG/obrazy/czcionki/media/PDF);
 limit strony `DANACO_NEXUS_1_CREATIVE_SITE_MAX_MB`.
 
-**API** (`/api/strony`, sesja wymagana): lista, tworzenie, szczegóły z plikami i adresem
+**API** (`/api/pages`, sesja wymagana): lista, tworzenie, szczegóły z plikami i adresem
 podglądu, zmiana tytułu/opisu, usunięcie, `POST /{adres}/rozmowa`, `GET /{adres}/pliki/{ścieżka}`,
 `POST /{adres}/wersje`, `POST /{adres}/wersje/{id}/przywroc`, `POST /{adres}/publikuj`,
-`POST /{adres}/wycofaj`, `POST /{adres}/odrzuc-publikacje`, `GET /_publikacja` (limit publikacji
+`POST /{adres}/wycofaj`, `POST /{adres}/odrzuc-publikacje`, `GET /_publication` (limit publikacji
 planu konta i liczba opublikowanych stron; `limit` = null — bez limitu).
 
 **Limit publikacji według planu** (`nexus/payments/publishing.py`, decyzja właściciela): przy ustawionym
@@ -81,8 +81,8 @@ termin) i po `DANACO_NEXUS_1_PAGES_GRACE_DAYS` wycofuje publikację (szkic i wer
 **Serwowanie i bezpieczeństwo:**
 
 - `GET /s/<adres>/…` – publiczne, wyłącznie kopia opublikowana (`404.html` strony, gdy jest).
-- `GET /api/strony/<adres>/podglad/<token>/…` – szkic; token HMAC ważny 12 h wydaje tylko
-  `GET /api/strony/<adres>` po zalogowaniu (ramka nie potrzebuje ciasteczka).
+- `GET /api/pages/<adres>/podglad/<token>/…` – szkic; token HMAC ważny 12 h wydaje tylko
+  `GET /api/pages/<adres>` po zalogowaniu (ramka nie potrzebuje ciasteczka).
 - Pliki stron mają własną politykę CSP z `sandbox` bez `allow-same-origin`: dokument ma
   pochodzenie `null`, nie czyta ciasteczek ani magazynu, a `fetch` do `/api` blokuje
   `connect-src https:` i brak CORS. Skrypty tylko własne i z CDN (unpkg, jsDelivr, cdnjs, esm.sh,
@@ -128,10 +128,10 @@ Interfejs: podgląd przed/po z suwakiem (mysz, dotyk, strzałki), historia wynik
 
 ## Tłumacz
 
-- **Tekst** (`POST /api/tlumacz/tekst`): tłumaczenie na bieżąco (1,2 s po przerwie w pisaniu),
+- **Tekst** (`POST /api/translator/text`): tłumaczenie na bieżąco (1,2 s po przerwie w pisaniu),
   wybór języków (28), styl (neutralny, formalny, swobodny, marketingowy, techniczny, prosty),
   słowniczek terminów, wykrywanie języka źródłowego, zamiana kierunku, kopiowanie.
-- **Dokumenty** (`POST /api/tlumacz/dokument` → zadanie w tle, narzędzie `translate_document`):
+- **Dokumenty** (`POST /api/translator/document` → zadanie w tle, narzędzie `translate_document`):
   - DOCX – akapity treści, tabel, pól tekstowych, nagłówków i stopek; przebiegi o tym samym
     formatowaniu są grupowane, a grupy oznaczane `<1>…</1>` – tłumacz zachowuje znaczniki, więc
     pogrubienia i kursywy trafiają na właściwe fragmenty (przy zgubionych znacznikach tekst

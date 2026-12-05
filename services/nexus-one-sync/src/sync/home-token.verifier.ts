@@ -49,7 +49,7 @@ function fingerprint(token: string): string {
 
 /**
  * Accepts Sync's own tokens and Home access tokens for `aud=nexus-one-sync`. A token Home refuses
- * (`/api/dostep/ja` 401: sign-out, blocked or deleted account) gets 401 `token_revoked` within a
+ * (`/api/access/me` 401: sign-out, blocked or deleted account) gets 401 `token_revoked` within a
  * minute, before the 403 of an account not linked here; a logout or deletion record ends it at once.
  */
 export class HomeAwareJwtVerifier extends JwtVerifier {

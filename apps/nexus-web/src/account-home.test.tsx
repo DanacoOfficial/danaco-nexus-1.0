@@ -22,22 +22,22 @@ afterEach(() => {
 
 function zapytanieLogowania(): URLSearchParams {
   const adres = new URL(screen.getByRole("link", { name: "Zaloguj się" }).getAttribute("href") ?? "", "https://x.pl");
-  expect(adres.pathname).toBe("/api/auth/home/zaloguj");
+  expect(adres.pathname).toBe("/api/auth/home/login");
   return adres.searchParams;
 }
 
 describe("adresy konta Nexus Home", () => {
   it("logowanie niesie tylko bezpieczny adres powrotu", () => {
-    expect(adresLogowania("/m/pliki?x=1")).toBe("/api/auth/home/zaloguj?next=%2Fm%2Fpliki%3Fx%3D1");
-    expect(adresLogowania(null)).toBe("/api/auth/home/zaloguj");
-    expect(adresLogowania("https://obca.example/")).toBe("/api/auth/home/zaloguj");
-    expect(adresLogowania("//obca.example/")).toBe("/api/auth/home/zaloguj");
+    expect(adresLogowania("/m/pliki?x=1")).toBe("/api/auth/home/login?next=%2Fm%2Fpliki%3Fx%3D1");
+    expect(adresLogowania(null)).toBe("/api/auth/home/login");
+    expect(adresLogowania("https://obca.example/")).toBe("/api/auth/home/login");
+    expect(adresLogowania("//obca.example/")).toBe("/api/auth/home/login");
   });
 
   it("panel konta otwiera się od wskazanej sekcji", () => {
-    expect(adresPaneluKonta()).toBe("/api/auth/home/konto");
-    expect(adresPaneluKonta("plan")).toBe("/api/auth/home/konto#plan");
-    expect(ADRES_ZALOZENIA_KONTA).toBe("/api/auth/home/zaloz-konto");
+    expect(adresPaneluKonta()).toBe("/api/auth/home/account");
+    expect(adresPaneluKonta("plan")).toBe("/api/auth/home/account#plan");
+    expect(ADRES_ZALOZENIA_KONTA).toBe("/api/auth/home/create-account");
   });
 
   it("każdy kod błędu zaplecza ma zdanie po polsku, brak kodu — pusty napis", () => {
@@ -61,10 +61,10 @@ describe("adresy konta Nexus Home", () => {
 describe("dawne strony kont portalu", () => {
   it("rejestracja prowadzi do zakładania konta, konto, panel i grupa do panelu konta Home", () => {
     expect(przeniesienieDoHome("/portal/konto", "?widok=rejestracja&next=%2Fm%2Fplatnosci")).toBe(ADRES_ZALOZENIA_KONTA);
-    expect(przeniesienieDoHome("/portal/konto", "?widok=odzyskiwanie")).toBe("/api/auth/home/konto");
-    expect(przeniesienieDoHome("/portal/konto/", "")).toBe("/api/auth/home/konto");
-    expect(przeniesienieDoHome("/portal/panel", "")).toBe("/api/auth/home/konto");
-    expect(przeniesienieDoHome("/portal/grupa", "?zaproszenie=abc")).toBe("/api/auth/home/konto");
+    expect(przeniesienieDoHome("/portal/konto", "?widok=odzyskiwanie")).toBe("/api/auth/home/account");
+    expect(przeniesienieDoHome("/portal/konto/", "")).toBe("/api/auth/home/account");
+    expect(przeniesienieDoHome("/portal/panel", "")).toBe("/api/auth/home/account");
+    expect(przeniesienieDoHome("/portal/grupa", "?zaproszenie=abc")).toBe("/api/auth/home/account");
   });
 
   it("nie rusza pozostałych adresów", () => {
@@ -79,7 +79,7 @@ describe("ekran logowania", () => {
     window.history.replaceState({}, "", "/zaloguj?next=%2Fm%2Fbadania");
     render(<Login />);
     expect(zapytanieLogowania().get("next")).toBe("/m/badania");
-    expect(screen.getByRole("link", { name: "Załóż konto" }).getAttribute("href")).toBe("/api/auth/home/zaloz-konto");
+    expect(screen.getByRole("link", { name: "Załóż konto" }).getAttribute("href")).toBe("/api/auth/home/create-account");
     expect(screen.queryByRole("link", { name: /bez rejestracji/i })).toBeNull();
     expect(screen.queryByRole("textbox")).toBeNull();
     expect(screen.queryByRole("alert")).toBeNull();
@@ -103,7 +103,7 @@ describe("ekran logowania", () => {
     window.history.replaceState({}, "", "/zaloguj?blad=brak-dostepu");
     render(<Login />);
     expect(screen.getByRole("link", { name: "Otwórz panel konta" }).getAttribute("href")).toBe(
-      "/api/auth/home/konto#plan",
+      "/api/auth/home/account#plan",
     );
   });
 

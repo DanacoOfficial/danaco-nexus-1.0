@@ -22,7 +22,7 @@ let licznik = 0;
 export const nowyAdres = () => `osoba-${process.pid}-${Date.now()}-${licznik++}@example.com`;
 
 export async function zalozKontoPrzezApi(request, email = nowyAdres(), haslo = HASLO) {
-  const odpowiedz = await request.post("/api/konto/rejestracja", {
+  const odpowiedz = await request.post("/api/account/registration", {
     data: { email, password: haslo, name: "Jan Kowalski", zgoda: true },
     headers: NAGLOWEK,
   });

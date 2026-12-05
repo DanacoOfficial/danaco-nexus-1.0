@@ -10,7 +10,7 @@
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Zdarzenia Home o koncie: konto usunięte i dane ponad plan bezpłatny.
 
-Odbiornik ``POST /api/wewnetrzne/zdarzenia-konta`` (umowa kont, webhook ``zdarzeniaKonta``; nagłówek
+Odbiornik ``POST /api/internal/account-events`` (umowa kont, webhook ``zdarzeniaKonta``; nagłówek
 ``X-Nexus-Sekret``)
 opisuje ``dokumentacja/integrations/nexus-home-events-accounts.md``. Wyzwalacz „tylko dopisywanie” dziennika
 audytowego
@@ -46,7 +46,7 @@ from nexus.storage import DiskFileStorage
 SEKRET = "sekret-wewnetrzny-testowy-0123456789"
 WSPOLNY_SEKRET = "inny-sekret-punktow-rodzin-0123456789"
 NAGLOWKI = {"X-Nexus-Sekret": SEKRET}
-ADRES = "/api/wewnetrzne/zdarzenia-konta"
+ADRES = "/api/internal/account-events"
 MB = 1024 * 1024
 #: Limity planu ``free`` z katalogu Home: bez przestrzeni i bez asystenta.
 LIMITY_FREE = {

@@ -77,7 +77,7 @@ kontrolną na kilku pozycjach i porównaj z oryginałem – szczegóły w por
 
 ## Sprawdź na własnym skanie
 
-[Załóż konto Nexus Home](/api/auth/home/zaloz-konto), dołącz kilka skanów i poproś o arkusz. Gotowy
+[Załóż konto Nexus Home](/api/auth/home/create-account), dołącz kilka skanów i poproś o arkusz. Gotowy
 plik odbierzesz w tej samej rozmowie. Ile zadań pracuje naraz i ile miejsca dostajesz na pliki,
 sprawdzisz w [cenniku](/portal/cennik). Inne sytuacje, w których Nexus zastępuje pół dnia pracy,
 zebraliśmy w [zastosowaniach](/portal/zastosowania), a wszystkie programy, po które sięga agent –

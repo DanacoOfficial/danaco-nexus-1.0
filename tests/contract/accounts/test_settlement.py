@@ -23,7 +23,7 @@ from conftest import ADRES_NEXUSA, KLUCZ_APLIKACJI, parametry_logowania, pkce, z
 
 KLUCZ = {"Authorization": f"Bearer {KLUCZ_APLIKACJI}"}
 WITRYNA = "nexus-web"
-POWROT_WITRYNY = f"{ADRES_NEXUSA}/api/auth/home/powrot"
+POWROT_WITRYNY = f"{ADRES_NEXUSA}/api/auth/home/return"
 
 
 def _przydziel(ustawienia, konto: uuid.UUID, ile: int) -> None:
@@ -66,11 +66,11 @@ def test_logowanie_i_wylogowanie_witryny_nexusa(klient, odpowiedzi, zaloz_konto)
     )
     odpowiedzi.sprawdz("/oauth/token", "post", odswiezenie)
     dostep = klient.get(
-        "/api/dostep/ja",
+        "/api/access/me",
         params={"aplikacja": "nexus"},
         headers={"Authorization": f"Bearer {odswiezenie.json()['access_token']}"},
     )
-    odpowiedzi.sprawdz("/api/dostep/ja", "get", dostep)
+    odpowiedzi.sprawdz("/api/access/me", "get", dostep)
     assert dostep.json()["sub"] == str(konto)
     wylogowanie = klient.get(
         "/oauth/end-session",
@@ -83,23 +83,23 @@ def test_logowanie_i_wylogowanie_witryny_nexusa(klient, odpowiedzi, zaloz_konto)
 
 def test_rozliczenie_i_kredyty(klient, odpowiedzi, ustawienia, zaloz_konto) -> None:
     _, konto = zaloz_konto("professional")
-    rozliczenie = klient.get(f"/api/dostep/konta/{konto}/rozliczenie", headers=KLUCZ)
-    odpowiedzi.sprawdz("/api/dostep/konta/{konto_id}/rozliczenie", "get", rozliczenie)
+    rozliczenie = klient.get(f"/api/access/accounts/{konto}/settlement", headers=KLUCZ)
+    odpowiedzi.sprawdz("/api/access/accounts/{konto_id}/settlement", "get", rozliczenie)
     dane = rozliczenie.json()
     assert (dane["plan"], dane["uslugi"], dane["krotnosc_agenta"]) == ("professional", ["agent"], 5)
     assert (dane["grupa"], dane["konto_rozliczeniowe"]) == (None, str(konto))
     # Przydziału startowego nie ma: kredyty przychodzą z opłaconej faktury planu.
-    przed = klient.post(f"/api/dostep/konta/{konto}/kredyty/przed-zleceniem", headers=KLUCZ)
-    odpowiedzi.sprawdz("/api/dostep/konta/{konto_id}/kredyty/przed-zleceniem", "post", przed)
+    przed = klient.post(f"/api/access/accounts/{konto}/credits/before-order", headers=KLUCZ)
+    odpowiedzi.sprawdz("/api/access/accounts/{konto_id}/credits/before-order", "post", przed)
     assert przed.json()["wystarczy"] is False
     _przydziel(ustawienia, konto, 10)
-    po_przydziale = klient.post(f"/api/dostep/konta/{konto}/kredyty/przed-zleceniem", headers=KLUCZ)
-    odpowiedzi.sprawdz("/api/dostep/konta/{konto_id}/kredyty/przed-zleceniem", "post", po_przydziale)
+    po_przydziale = klient.post(f"/api/access/accounts/{konto}/credits/before-order", headers=KLUCZ)
+    odpowiedzi.sprawdz("/api/access/accounts/{konto_id}/credits/before-order", "post", po_przydziale)
     assert po_przydziale.json()["wystarczy"] is True
     tresc = {"klucz": "przebieg:umowa:1", "kredyty": 4, "opis": "Praca agenta", "przebieg": str(uuid.uuid4())}
-    sciezka = "/api/dostep/konta/{konto_id}/kredyty/obciazenia"
+    sciezka = "/api/access/accounts/{konto_id}/credits/charges"
     for powtorka in (False, True):
-        obciazenie = klient.post(f"/api/dostep/konta/{konto}/kredyty/obciazenia", json=tresc, headers=KLUCZ)
+        obciazenie = klient.post(f"/api/access/accounts/{konto}/credits/charges", json=tresc, headers=KLUCZ)
         odpowiedzi.sprawdz(sciezka, "post", obciazenie)
         assert obciazenie.json()["powtorzone"] is powtorka and obciazenie.json()["zaksiegowane"] == 4
 
@@ -108,18 +108,23 @@ def test_bledy_rozliczenia(klient, odpowiedzi, zaloz_konto) -> None:
     _, zablokowane = zaloz_konto(active=False)
     nieznane = uuid.uuid4()
     przypadki = [
-        ("/api/dostep/konta/{konto_id}/rozliczenie", "get", f"/api/dostep/konta/{nieznane}/rozliczenie", 404),
         (
-            "/api/dostep/konta/{konto_id}/rozliczenie",
+            "/api/access/accounts/{konto_id}/settlement",
             "get",
-            f"/api/dostep/konta/{zablokowane}/rozliczenie",
+            f"/api/access/accounts/{nieznane}/settlement",
+            404,
+        ),
+        (
+            "/api/access/accounts/{konto_id}/settlement",
+            "get",
+            f"/api/access/accounts/{zablokowane}/settlement",
             409,
         ),
-        ("/api/dostep/konta/{konto_id}/rozliczenie", "get", "/api/dostep/konta/x/rozliczenie", 422),
+        ("/api/access/accounts/{konto_id}/settlement", "get", "/api/access/accounts/x/settlement", 422),
         (
-            "/api/dostep/konta/{konto_id}/kredyty/przed-zleceniem",
+            "/api/access/accounts/{konto_id}/credits/before-order",
             "post",
-            f"/api/dostep/konta/{zablokowane}/kredyty/przed-zleceniem",
+            f"/api/access/accounts/{zablokowane}/credits/before-order",
             409,
         ),
     ]
@@ -127,33 +132,33 @@ def test_bledy_rozliczenia(klient, odpowiedzi, zaloz_konto) -> None:
         odpowiedz = klient.request(metoda.upper(), adres, headers=KLUCZ)
         assert odpowiedz.status_code == kod, (adres, odpowiedz.text)
         odpowiedzi.sprawdz(sciezka, metoda, odpowiedz)
-    bez_klucza = klient.get(f"/api/dostep/konta/{nieznane}/rozliczenie")
+    bez_klucza = klient.get(f"/api/access/accounts/{nieznane}/settlement")
     assert bez_klucza.status_code == 401
-    odpowiedzi.sprawdz("/api/dostep/konta/{konto_id}/rozliczenie", "get", bez_klucza)
-    sciezka = "/api/dostep/konta/{konto_id}/kredyty/obciazenia"
+    odpowiedzi.sprawdz("/api/access/accounts/{konto_id}/settlement", "get", bez_klucza)
+    sciezka = "/api/access/accounts/{konto_id}/credits/charges"
     zla_tresc = klient.post(
-        f"/api/dostep/konta/{nieznane}/kredyty/obciazenia", json={"klucz": "", "kredyty": 0}, headers=KLUCZ
+        f"/api/access/accounts/{nieznane}/credits/charges", json={"klucz": "", "kredyty": 0}, headers=KLUCZ
     )
     assert zla_tresc.status_code == 422
     odpowiedzi.sprawdz(sciezka, "post", zla_tresc)
     tresc = {"klucz": "k", "kredyty": 1, "opis": "x"}
-    zly_identyfikator = klient.post("/api/dostep/konta/x/kredyty/obciazenia", json=tresc, headers=KLUCZ)
+    zly_identyfikator = klient.post("/api/access/accounts/x/credits/charges", json=tresc, headers=KLUCZ)
     assert zly_identyfikator.status_code == 422
     odpowiedzi.sprawdz(sciezka, "post", zly_identyfikator)
-    brak_konta = klient.post(f"/api/dostep/konta/{nieznane}/kredyty/obciazenia", json=tresc, headers=KLUCZ)
+    brak_konta = klient.post(f"/api/access/accounts/{nieznane}/credits/charges", json=tresc, headers=KLUCZ)
     assert brak_konta.status_code == 404
     odpowiedzi.sprawdz(sciezka, "post", brak_konta)
 
 
 def test_punktow_kont_probnych_nie_ma(klient) -> None:
     """Konta próbne usunięte (umowa planów z 07.10.2026): punktów nie ma w Home ani w umowie."""
-    assert klient.post("/api/dostep/konta-probne", headers=KLUCZ).status_code in (404, 405)
+    assert klient.post("/api/access/accounts-trial", headers=KLUCZ).status_code in (404, 405)
 
 
 def test_rozliczenie_konta_bez_planu(klient, odpowiedzi, zaloz_konto) -> None:
     _, konto = zaloz_konto()
-    rozliczenie = klient.get(f"/api/dostep/konta/{konto}/rozliczenie", headers=KLUCZ)
-    odpowiedzi.sprawdz("/api/dostep/konta/{konto_id}/rozliczenie", "get", rozliczenie)
+    rozliczenie = klient.get(f"/api/access/accounts/{konto}/settlement", headers=KLUCZ)
+    odpowiedzi.sprawdz("/api/access/accounts/{konto_id}/settlement", "get", rozliczenie)
     dane = rozliczenie.json()
     assert (dane["plan"], dane["uslugi"], dane["krotnosc_agenta"], dane["status"]) == ("free", [], 0, "brak")
 

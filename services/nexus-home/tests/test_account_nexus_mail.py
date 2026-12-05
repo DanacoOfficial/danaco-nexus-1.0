@@ -159,7 +159,7 @@ def uruchom(settings: Settings, praca: Any) -> Any:
 
 def rejestruj(client: TestClient, nazwa: str = "anna.nowak", **dodatkowe: Any) -> Any:
     tresc = {"nazwa": nazwa, "password": HASLO, "zgoda": True, "name": "Anna Nowak", **dodatkowe}
-    return client.post("/api/konto/rejestracja", json=tresc, headers=HEADERS)
+    return client.post("/api/account/registration", json=tresc, headers=HEADERS)
 
 
 def wiersze(settings: Settings, model: Any) -> list[Any]:
@@ -188,17 +188,17 @@ def wiersze(settings: Settings, model: Any) -> list[Any]:
 def test_dostepnosc_stosuje_zasady_nazw(
     client: TestClient, nazwa: str, dostepny: bool, powod: str | None
 ) -> None:
-    odpowiedz = client.get("/api/konto/adres/dostepnosc", params={"nazwa": nazwa})
+    odpowiedz = client.get("/api/account/address/availability", params={"nazwa": nazwa})
     assert odpowiedz.status_code == 200, odpowiedz.text
     assert odpowiedz.json() == {"dostepny": dostepny, "powod": powod}
 
 
 def test_dostepnosc_pyta_nexus_mail_i_konta_home(client: TestClient, mail: AtrapaMail) -> None:
     mail.zajete.add(f"zajeta.w.mail@{DOMENA}")
-    odpowiedz = client.get("/api/konto/adres/dostepnosc", params={"nazwa": "zajeta.w.mail"})
+    odpowiedz = client.get("/api/account/address/availability", params={"nazwa": "zajeta.w.mail"})
     assert odpowiedz.json() == {"dostepny": False, "powod": "zajety"}
     assert rejestruj(client).status_code == 201
-    inna = client.get("/api/konto/adres/dostepnosc", params={"nazwa": "anna.nowak"})
+    inna = client.get("/api/account/address/availability", params={"nazwa": "anna.nowak"})
     assert inna.json() == {"dostepny": False, "powod": "zajety"}
 
 
@@ -208,12 +208,12 @@ def test_dostepnosc_bez_odpowiedzi_poczty_opiera_sie_na_zasadach_i_kontach(
     client.app.state.mail_transport = httpx.MockTransport(  # type: ignore[attr-defined]
         lambda zapytanie: (_ for _ in ()).throw(httpx.ConnectError("brak"))
     )
-    odpowiedz = client.get("/api/konto/adres/dostepnosc", params={"nazwa": "wolna.nazwa"})
+    odpowiedz = client.get("/api/account/address/availability", params={"nazwa": "wolna.nazwa"})
     assert odpowiedz.json()["dostepny"] is True
 
 
 def test_dostepnosc_wymaga_nazwy_i_domeny_kont(client: TestClient, tmp_path: Path) -> None:
-    assert client.get("/api/konto/adres/dostepnosc").status_code == 422
+    assert client.get("/api/account/address/availability").status_code == 422
     bez_domeny = Settings(
         data_dir=tmp_path / "inne",
         database_url=f"sqlite+aiosqlite:///{(tmp_path / 'inna.db').as_posix()}",
@@ -221,12 +221,12 @@ def test_dostepnosc_wymaga_nazwy_i_domeny_kont(client: TestClient, tmp_path: Pat
         cookie_domain="",
     )
     with TestClient(create_app(bez_domeny, dzienniki=False)) as inny:
-        assert inny.get("/api/konto/adres/dostepnosc", params={"nazwa": "anna"}).status_code == 404
-        assert inny.get("/api/konto/stan").json()["domena_kont"] == ""
+        assert inny.get("/api/account/address/availability", params={"nazwa": "anna"}).status_code == 404
+        assert inny.get("/api/account/state").json()["domena_kont"] == ""
 
 
 def test_stan_podaje_domene_kont(client: TestClient) -> None:
-    assert client.get("/api/konto/stan").json()["domena_kont"] == DOMENA
+    assert client.get("/api/account/state").json()["domena_kont"] == DOMENA
 
 
 # --- rejestracja ----------------------------------------------------------------------------------------
@@ -254,7 +254,7 @@ def test_rejestracja_zaklada_skrzynke_a_konto_ma_adres_skrzynki(
 
 def test_rejestracja_przyjmuje_nazwy_z_umowy_adres_i_captchaToken(client: TestClient) -> None:
     odpowiedz = client.post(
-        "/api/konto/rejestracja",
+        "/api/account/registration",
         json={"adres": f"jan.kowalski@{DOMENA}", "password": HASLO, "zgoda": True, "captchaToken": ""},
         headers=HEADERS,
     )
@@ -263,7 +263,7 @@ def test_rejestracja_przyjmuje_nazwy_z_umowy_adres_i_captchaToken(client: TestCl
 
 def test_rejestracja_odrzuca_adres_spoza_domeny_kont(client: TestClient, mail: AtrapaMail) -> None:
     odpowiedz = client.post(
-        "/api/konto/rejestracja",
+        "/api/account/registration",
         json={"adres": "anna@example.com", "password": HASLO, "zgoda": True},
         headers=HEADERS,
     )
@@ -302,7 +302,7 @@ def test_rejestracja_bez_odpowiedzi_poczty_to_503_i_brak_konta(
     assert odpowiedz.status_code == 503
     assert odpowiedz.json()["kod"] == "poczta_niedostepna"
     assert wiersze(settings, PortalUser) == []
-    assert client.get("/api/konto/sesja").json() == {"konto": None}
+    assert client.get("/api/account/session").json() == {"konto": None}
 
 
 def test_rejestracja_plan_platny_zostawia_plan_bezplatny_i_wskazuje_platnosc(client: TestClient) -> None:
@@ -325,17 +325,17 @@ def test_rejestracja_z_aplikacji_z_planem_platnym_nie_gubi_powrotu_do_authorize(
 def test_adres_konta_w_domenie_kont_nie_zmienia_sie_a_kontaktowy_tak(client: TestClient) -> None:
     rejestruj(client)
     odpowiedz = client.post(
-        "/api/konto/zmiana-adresu",
+        "/api/account/change-address",
         json={"nowy_email": "inny@example.com", "password": HASLO},
         headers=HEADERS,
     )
     assert odpowiedz.status_code == 409 and "skrzynką" in odpowiedz.json()["detail"]
     profil = client.patch(
-        "/api/konto/profil", json={"name": "Anna", "adres_kontaktowy": "Anna@Example.com"}, headers=HEADERS
+        "/api/account/profile", json={"name": "Anna", "adres_kontaktowy": "Anna@Example.com"}, headers=HEADERS
     )
     assert profil.status_code == 200 and profil.json()["adres_kontaktowy"] == "anna@example.com"
     w_domenie = client.patch(
-        "/api/konto/profil", json={"name": "Anna", "adres_kontaktowy": f"x@{DOMENA}"}, headers=HEADERS
+        "/api/account/profile", json={"name": "Anna", "adres_kontaktowy": f"x@{DOMENA}"}, headers=HEADERS
     )
     assert w_domenie.status_code == 422
 
@@ -354,7 +354,7 @@ def test_rejestracja_bez_domeny_kont_zostaje_przy_adresie_email(tmp_path: Path) 
     )
     with TestClient(create_app(bez_domeny, dzienniki=False)) as inny:
         odpowiedz = inny.post(
-            "/api/konto/rejestracja",
+            "/api/account/registration",
             json={"email": "klient@example.com", "password": HASLO, "zgoda": True},
             headers=HEADERS,
         )
@@ -372,7 +372,7 @@ def test_lokalnie_tylko_format_nazwy_reszte_ocenia_nexus_mail() -> None:
 
 
 def test_dostepnosc_pyta_trase_uslugowa_mail_o_adres(client: TestClient, mail: AtrapaMail) -> None:
-    client.get("/api/konto/adres/dostepnosc", params={"nazwa": "Anna.Nowak"})
+    client.get("/api/account/address/availability", params={"nazwa": "Anna.Nowak"})
     [zapytanie] = [z for z in mail.zapytania if z.url.path.startswith("/v1/service/addresses/")]
     assert zapytanie.url.path == "/v1/service/addresses/anna.nowak"
     assert zapytanie.headers["authorization"] == f"Bearer {SEKRET_MAIL}"
@@ -535,7 +535,7 @@ def test_rejestracja_z_next_do_authorize_zwraca_ten_adres_bez_drugiego_logowania
     odpowiedz = rejestruj(client, next=powrot)
     assert odpowiedz.status_code == 201
     assert odpowiedz.json()["dalej"] == powrot
-    assert client.get("/api/konto/sesja").json()["konto"] is not None
+    assert client.get("/api/account/session").json()["konto"] is not None
 
 
 # --- adres kontaktowy ------------------------------------------------------------------------------------
@@ -590,7 +590,7 @@ class AtrapaStripe:
 
 def usun(client: TestClient) -> Any:
     return client.request(
-        "DELETE", "/api/konto", json={"password": HASLO, "potwierdzenie": "USUWAM"}, headers=HEADERS
+        "DELETE", "/api/account", json={"password": HASLO, "potwierdzenie": "USUWAM"}, headers=HEADERS
     )
 
 
@@ -710,8 +710,8 @@ def test_zdarzenia_ida_na_wewnetrzny_adres_z_sekretem_i_tym_samym_id(
     adresy = {z.url.host: z for z in odebrane}
     assert set(adresy) == {"nexus.test", "mail.test"}
     for host, sekret, sciezka in (
-        ("nexus.test", ZDARZENIA_NEXUS, "/api/wewnetrzne/zdarzenia-konta"),
-        ("mail.test", ZDARZENIA_MAIL, "/wewnetrzne/zdarzenia-konta"),
+        ("nexus.test", ZDARZENIA_NEXUS, "/api/internal/account-events"),
+        ("mail.test", ZDARZENIA_MAIL, "/internal/account-events"),
     ):
         zapytanie = adresy[host]
         assert zapytanie.url.path == sciezka

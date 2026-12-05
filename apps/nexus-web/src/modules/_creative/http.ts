@@ -62,7 +62,7 @@ export async function waitForJob(
   let delay = 400;
   while (state.status === "running") {
     await sleep(delay, signal);
-    state = await requestJson<JobState>("GET", `${base}/zadania/${job.id}`, undefined, signal);
+    state = await requestJson<JobState>("GET", `${base}/tasks/${job.id}`, undefined, signal);
     onProgress(state);
     delay = Math.min(delay * 1.4, 2500);
   }
@@ -70,7 +70,7 @@ export async function waitForJob(
 }
 
 export function cancelJob(base: string, jobId: string): Promise<JobState> {
-  return requestJson<JobState>("DELETE", `${base}/zadania/${jobId}`);
+  return requestJson<JobState>("DELETE", `${base}/tasks/${jobId}`);
 }
 
 export function errorText(failure: unknown): string {

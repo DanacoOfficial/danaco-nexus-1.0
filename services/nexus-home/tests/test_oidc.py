@@ -95,14 +95,14 @@ def client(settings: Settings) -> Iterator[TestClient]:
     async def zasob_sync(token: TokenDostepu = Depends(wymagaj_tokenu("nexus.sync", AUD_SYNC))) -> dict:
         return {"konto": str(token.owner_id)}
 
-    app.add_api_route("/api/test-zasob", zasob_api)
+    app.add_api_route("/api/test-resource", zasob_api)
     app.add_api_route("/api/test-sync", zasob_sync)
     with TestClient(app, base_url=WYSTAWCA) as test_client:
         yield test_client
 
 
 def _zaloguj(client: TestClient, login: str, haslo: str = HASLO_KLIENTA) -> None:
-    odpowiedz = client.post("/api/konto/logowanie", json={"email": login, "password": haslo}, headers=HEADERS)
+    odpowiedz = client.post("/api/account/login", json={"email": login, "password": haslo}, headers=HEADERS)
     assert odpowiedz.status_code == 200, odpowiedz.text
 
 
@@ -303,7 +303,7 @@ def test_tokeny_i_oswiadczenia_id_tokenu(client: TestClient) -> None:
     assert naglowek["alg"] == "ES256" and naglowek["typ"] == "at+jwt" and naglowek["kid"]
     dostep = _odczytaj(client, tokeny_wydane["access_token"], AUD_SYNC)
     assert sorted(dostep["aud"]) == sorted([AUD_API, AUD_SYNC])
-    identyfikator = client.get("/api/konto/ja").json()["id"]
+    identyfikator = client.get("/api/account/me").json()["id"]
     assert dostep["sub"] == identyfikator and dostep["client_id"] == DESKTOP
     assert dostep["exp"] - dostep["iat"] == 900
     tozsamosc = _odczytaj(client, tokeny_wydane["id_token"], DESKTOP)
@@ -322,7 +322,7 @@ def test_zasob_zaweza_odbiorce_i_zakres(client: TestClient) -> None:
     naglowek = {"Authorization": f"Bearer {sync['access_token']}"}
     assert client.get("/api/test-sync", headers=naglowek).status_code == 200
     # Token dla serwera Sync nie otwiera API Nexusa.
-    assert client.get("/api/test-zasob", headers=naglowek).status_code == 401
+    assert client.get("/api/test-resource", headers=naglowek).status_code == 401
     zly = _odswiez(client, sync["refresh_token"], resource="https://obcy.example")
     assert zly.json()["error"] == "invalid_target"
     # Odrzucony zasób nie zużywa refresh tokenu: ten sam token działa dalej.
@@ -385,13 +385,15 @@ def test_zakres_wymagany_przez_zaleznosc(client: TestClient) -> None:
     _zaloguj(client, KLIENT)
     pierwsze = _tokeny(client)
     waski = _odswiez(client, pierwsze["refresh_token"], scope="openid nexus.cloud").json()
-    odpowiedz = client.get("/api/test-zasob", headers={"Authorization": f"Bearer {waski['access_token']}"})
+    odpowiedz = client.get("/api/test-resource", headers={"Authorization": f"Bearer {waski['access_token']}"})
     assert odpowiedz.status_code == 403
     assert 'error="insufficient_scope"' in odpowiedz.headers["www-authenticate"]
     szeroki = _odswiez(client, waski["refresh_token"], scope="openid nexus.assistant nexus.wszystko")
     assert szeroki.json()["error"] == "invalid_scope"
-    assert client.get("/api/test-zasob").status_code == 401
-    assert client.get("/api/test-zasob", headers={"Authorization": "Bearer eyJ.zly.token"}).status_code == 401
+    assert client.get("/api/test-resource").status_code == 401
+    assert (
+        client.get("/api/test-resource", headers={"Authorization": "Bearer eyJ.zly.token"}).status_code == 401
+    )
 
 
 def test_ponowne_uzycie_kodu_uniewaznia_wydane_tokeny(client: TestClient) -> None:
@@ -419,7 +421,7 @@ def test_rotacja_refresh_i_ponowne_uzycie_uniewaznia_rodzine(client: TestClient)
     # Cała rodzina jest unieważniona: także najnowszy token i access token w API Nexusa.
     assert _odswiez(client, trzecie["refresh_token"]).json()["error"] == "invalid_grant"
     naglowek = {"Authorization": f"Bearer {trzecie['access_token']}"}
-    assert client.get("/api/test-zasob", headers=naglowek).status_code == 401
+    assert client.get("/api/test-resource", headers=naglowek).status_code == 401
     # Inne logowanie tego konta działa dalej.
     assert _odswiez(client, _tokeny(client)["refresh_token"]).status_code == 200
 
@@ -473,16 +475,16 @@ def test_refresh_przesuwa_waznosc(  # quality-check: vacuous-test-ok — podmien
 def test_urzadzenie_na_liscie_i_cofniecie(client: TestClient) -> None:
     _zaloguj(client, KLIENT)
     wydane = _tokeny(client, device_id="instalacja-1")
-    [aplikacja] = client.get("/api/konto/urzadzenia").json()
+    [aplikacja] = client.get("/api/account/devices").json()
     assert aplikacja["name"] == "Laptop Ani" and aplikacja["client_id"] == DESKTOP
-    assert client.delete(f"/api/konto/urzadzenia/{aplikacja['id']}", headers=HEADERS).json() == {"ok": True}
+    assert client.delete(f"/api/account/devices/{aplikacja['id']}", headers=HEADERS).json() == {"ok": True}
     assert _odswiez(client, wydane["refresh_token"]).json()["error"] == "invalid_grant"
     naglowek = {"Authorization": f"Bearer {wydane['access_token']}"}
-    assert client.get("/api/test-zasob", headers=naglowek).status_code == 401
-    assert client.get("/api/konto/urzadzenia").json() == []
+    assert client.get("/api/test-resource", headers=naglowek).status_code == 401
+    assert client.get("/api/account/devices").json() == []
     # Ponowne logowanie tej samej instalacji to nowe urządzenie na liście.
     _tokeny(client, device_id="instalacja-1")
-    assert len(client.get("/api/konto/urzadzenia").json()) == 1
+    assert len(client.get("/api/account/devices").json()) == 1
 
 
 def test_ponowne_logowanie_instalacji_zastepuje_poprzednie(client: TestClient) -> None:
@@ -491,17 +493,17 @@ def test_ponowne_logowanie_instalacji_zastepuje_poprzednie(client: TestClient) -
     drugie = _tokeny(client, device_id="instalacja-2", device_name="Laptop Ani (nowy)")
     assert _odswiez(client, pierwsze["refresh_token"]).json()["error"] == "invalid_grant"
     assert _odswiez(client, drugie["refresh_token"]).status_code == 200
-    aplikacje = client.get("/api/konto/urzadzenia").json()
+    aplikacje = client.get("/api/account/devices").json()
     assert [wpis["name"] for wpis in aplikacje] == ["Laptop Ani (nowy)"]
 
 
 def test_cudzego_urzadzenia_nie_da_sie_cofnac(client: TestClient, settings: Settings) -> None:
     _zaloguj(client, _konto(settings, "professional"))
     wydane = _tokeny(client)
-    [urzadzenie] = client.get("/api/konto/urzadzenia").json()
+    [urzadzenie] = client.get("/api/account/devices").json()
     client.cookies.clear()
     _zaloguj(client, KLIENT)
-    assert client.delete(f"/api/konto/urzadzenia/{urzadzenie['id']}", headers=HEADERS).status_code == 404
+    assert client.delete(f"/api/account/devices/{urzadzenie['id']}", headers=HEADERS).status_code == 404
     assert _odswiez(client, wydane["refresh_token"]).status_code == 200
 
 
@@ -528,7 +530,7 @@ def test_end_session_konczy_rodzine_i_sesje(client: TestClient) -> None:
     )
     assert odpowiedz.status_code == 302 and odpowiedz.headers["location"] == f"{POWROT}?state=s2"
     assert _odswiez(client, wydane["refresh_token"]).json()["error"] == "invalid_grant"
-    assert client.get("/api/konto/ja").status_code == 401
+    assert client.get("/api/account/me").status_code == 401
     obcy_powrot = client.get(
         "/oauth/end-session",
         params={"post_logout_redirect_uri": "https://zly.example/"},
@@ -569,7 +571,7 @@ def _oswiadczenia(client: TestClient) -> dict:
     [("professional", "aktywna"), ("free", "aktywna"), ("professional", "anulowana"), (None, "brak")],
 )
 def test_oswiadczenia_tylko_tozsamosci(client: TestClient, settings: Settings, plan, status) -> None:
-    """Token niezależnie od planu niesie tylko tożsamość; plan aplikacja czyta z ``/api/dostep``."""
+    """Token niezależnie od planu niesie tylko tożsamość; plan aplikacja czyta z ``/api/access``."""
     email = _konto(settings, plan, status, email_confirmed_at=utcnow())
     _zaloguj(client, email)
     dane = _oswiadczenia(client)
@@ -583,7 +585,7 @@ def test_zmiana_hasla_i_blokada_konta_wylogowuja_aplikacje(client: TestClient, s
     _zaloguj(client, email)
     wydane = _tokeny(client)
     zmiana = client.post(
-        "/api/konto/haslo",
+        "/api/account/password",
         json={
             "current_password": HASLO_KLIENTA,
             "new_password": "Nowe-haslo-klienta-2026!",
@@ -731,26 +733,26 @@ def test_sfalszowane_i_obce_tokeny_to_401(client: TestClient, settings: Settings
         "bez sub": _podpisz_prawdziwym(settings, sub=None, sid=rodzina),
     }
     for opis, token in podrobione.items():
-        for sciezka in ("/api/test-zasob", "/oauth/userinfo"):
+        for sciezka in ("/api/test-resource", "/oauth/userinfo"):
             odpowiedz = client.get(sciezka, headers={"Authorization": f"Bearer {token}"})
             assert odpowiedz.status_code == 401, (opis, sciezka, odpowiedz.text)
             assert odpowiedz.headers["www-authenticate"].startswith('Bearer error="invalid_token"')
-    assert client.get("/api/test-zasob", headers={"Authorization": "Basic abc"}).status_code == 401
-    assert client.get("/api/test-zasob").status_code == 401
+    assert client.get("/api/test-resource", headers={"Authorization": "Basic abc"}).status_code == 401
+    assert client.get("/api/test-resource").status_code == 401
 
 
 def test_po_revoke_access_token_traci_dostep(client: TestClient) -> None:
     _zaloguj(client, KLIENT)
     wydane = _tokeny(client)
     naglowek = {"Authorization": f"Bearer {wydane['access_token']}"}
-    assert client.get("/api/test-zasob", headers=naglowek).status_code == 200
+    assert client.get("/api/test-resource", headers=naglowek).status_code == 200
     assert (
         client.post(
             "/oauth/revoke", data={"token": wydane["refresh_token"], "client_id": DESKTOP}
         ).status_code
         == 200
     )
-    assert client.get("/api/test-zasob", headers=naglowek).status_code == 401
+    assert client.get("/api/test-resource", headers=naglowek).status_code == 401
     assert client.get("/oauth/userinfo", headers=naglowek).status_code == 401
 
 
@@ -771,7 +773,7 @@ def test_zablokowane_konto_traci_dostep_od_razu(client: TestClient, settings: Se
     _zaloguj(client, email)
     wydane = _tokeny(client)
     naglowek = {"Authorization": f"Bearer {wydane['access_token']}"}
-    assert client.get("/api/test-zasob", headers=naglowek).status_code == 200
+    assert client.get("/api/test-resource", headers=naglowek).status_code == 200
 
     async def zablokuj() -> None:
         database = Database(settings.database_url)
@@ -782,7 +784,7 @@ def test_zablokowane_konto_traci_dostep_od_razu(client: TestClient, settings: Se
         await database.close()
 
     asyncio.run(zablokuj())
-    assert client.get("/api/test-zasob", headers=naglowek).status_code == 401
+    assert client.get("/api/test-resource", headers=naglowek).status_code == 401
     assert client.get("/oauth/userinfo", headers=naglowek).status_code == 401
     assert _odswiez(client, wydane["refresh_token"]).json()["error"] == "invalid_grant"
 
@@ -801,7 +803,7 @@ def test_usuniete_dane_konta_to_401(client: TestClient, settings: Settings) -> N
 
     asyncio.run(usun())
     naglowek = {"Authorization": f"Bearer {wydane['access_token']}"}
-    assert client.get("/api/test-zasob", headers=naglowek).status_code == 401
+    assert client.get("/api/test-resource", headers=naglowek).status_code == 401
     assert _odswiez(client, wydane["refresh_token"]).json()["error"] == "invalid_grant"
 
 

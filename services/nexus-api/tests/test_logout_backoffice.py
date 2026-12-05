@@ -29,7 +29,7 @@ from test_api import client, settings  # noqa: F401
 from nexus.db import Database, UserSession
 from nexus.home.tokens import EVENT_WYLOGOWANIA
 
-ADRES_WYLOGOWANIA = "/api/auth/home/wylogowanie-zaplecza"
+ADRES_WYLOGOWANIA = "/api/auth/home/logout-backend"
 
 
 def _token(home: Any, *, typ: str = "logout+jwt", aud: str = KLIENT, **pola: Any) -> str:

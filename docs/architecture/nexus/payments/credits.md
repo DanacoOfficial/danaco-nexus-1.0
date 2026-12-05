@@ -74,7 +74,7 @@ Dopłata liczy się za każde wywołanie narzędzia w przebiegu.
 
 Przydziały, saldo i księgę prowadzi Nexus Home (`nexus_home/payments/credits.py`, opis:
 `nexus-home/dokumentacja/payments/credits.md`). Nexus nie przydziela kredytów: czyta saldo
-i limity z `/api/dostep/konta/{id}/rozliczenie` i zgłasza do Home koszt zakończonej pracy
+i limity z `/api/access/accounts/{id}/settlement` i zgłasza do Home koszt zakończonej pracy
 (`nexus.home.rozliczenie`). Grupę prowadzi Home; dla członka grupy Nexus czyta saldo i limity konta założyciela.
 
 ## Zasady naliczania
@@ -91,7 +91,7 @@ i limity z `/api/dostep/konta/{id}/rozliczenie` i zgłasza do Home koszt zakońc
 
 ## Co widzi użytkownik
 
-`GET /api/platnosci/kredyty` zwraca stan wykorzystania (pasek i stan słowny), saldo, sumę
+`GET /api/payments/credits` zwraca stan wykorzystania (pasek i stan słowny), saldo, sumę
 przydziałów i sumę zużycia; historię zmian i przedłużenie dostępu pokazuje panel Nexus Home.
 Nie zwraca niczego o kontach silnika: ani ich liczby, ani limitów, ani tego, które obsłużyło
 dany przebieg. Komunikat przy przeciążeniu brzmi „Usługa jest chwilowo przeciążona”, a stan

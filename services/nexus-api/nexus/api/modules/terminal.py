@@ -10,7 +10,7 @@
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Terminal powłoki: ``bash`` w piaskownicy przez WebSocket.
 
-Punkt ``WS /api/terminal/projekty/{nazwa}`` daje przeglądarce prawdziwą powłokę interaktywną
+Punkt ``WS /api/terminal/projects/{nazwa}`` daje przeglądarce prawdziwą powłokę interaktywną
 (``cd``, potoki, przekierowania, ``python3``, ``npm install`` z wyjściem na bieżąco, ``Ctrl+C``)
 w katalogu projektu modułu Kod. Protokół jest wiążący dla klienta (``frontend/src/terminal``):
 
@@ -874,7 +874,7 @@ def _limity_ramki(settings: Settings, limit_terminali: int) -> dict[str, int]:
 
 
 # --- punkty końcowe ------------------------------------------------------------------------
-@router.websocket("/projekty/{nazwa}")
+@router.websocket("/projects/{nazwa}")
 async def terminal_projektu(
     websocket: WebSocket, nazwa: str, dolacz: str = Query("", alias="sesja", max_length=64)
 ) -> None:
@@ -986,7 +986,7 @@ def programy_piaskownicy() -> list[str]:
     return lista
 
 
-@router.get("/polecenia", dependencies=[Depends(require_session)])
+@router.get("/commands", dependencies=[Depends(require_session)])
 async def polecenia() -> dict[str, list[str]]:
     """Programy dostępne w powłoce piaskownicy (dla wykazu poleceń w kliencie)."""
     return {"polecenia": await asyncio.to_thread(programy_piaskownicy)}

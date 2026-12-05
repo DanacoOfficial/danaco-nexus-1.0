@@ -38,7 +38,7 @@ export function starszaWersja(a: string, b: string): boolean {
   return false;
 }
 
-/** Sprawdza klucz na serwerze (GET /api/rozszerzenie/konfiguracja z kluczem urządzenia). */
+/** Sprawdza klucz na serwerze (GET /api/extension/configuration z kluczem urządzenia). */
 export async function sprawdzPolaczenie(
   serwer: string,
   klucz: string,
@@ -47,7 +47,7 @@ export async function sprawdzPolaczenie(
 ): Promise<WynikSprawdzenia> {
   let odpowiedz: Response;
   try {
-    odpowiedz = await pobierz(`${serwer}/api/rozszerzenie/konfiguracja`, {
+    odpowiedz = await pobierz(`${serwer}/api/extension/configuration`, {
       headers: { Authorization: `Bearer ${klucz}` },
       credentials: "omit",
       cache: "no-store",

@@ -23,7 +23,7 @@ const common = {
 
 /**
  * Event of an account that Nexus Home sends to an application (`ZdarzenieKonta` of the accounts contract,
- * `POST /wewnetrzne/zdarzenia-konta`): the account was deleted, or 30 days without payment passed and the
+ * `POST /internal/account-events`): the account was deleted, or 30 days without payment passed and the
  * data beyond the free plan are to be deleted. The second event carries the target plan and its limits.
  */
 export const accountEventSchema = z.discriminatedUnion('zdarzenie', [

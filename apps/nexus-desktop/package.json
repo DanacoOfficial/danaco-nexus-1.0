@@ -37,7 +37,7 @@
     "publish": [
       {
         "provider": "generic",
-        "url": "https://app.danaco-nexus.pl/aktualizacje/desktop"
+        "url": "https://app.danaco-nexus.pl/updates/desktop"
       }
     ],
     "win": {

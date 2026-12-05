@@ -11,7 +11,7 @@
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Generates deployment templates of Nexus One policies for IT administrators from the Nexus policy catalog.
 
-The catalog is `GET /api/nexus-one/katalog-zasad` of Nexus (an https URL) or a file with the same JSON, so the
+The catalog is `GET /api/nexus-one/directory-rules` of Nexus (an https URL) or a file with the same JSON, so the
 administrator templates always list exactly the policies an organisation can set in the Nexus Home panel.
 
 Always written:

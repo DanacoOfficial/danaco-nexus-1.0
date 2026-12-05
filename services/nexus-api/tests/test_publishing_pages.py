@@ -113,13 +113,13 @@ def test_publikacja_ponad_limit_planu_odrzucona(
     _strona(settings, owner, "druga")
     klient.cookies.set(COOKIE_NAME, token)
 
-    assert klient.post("/api/strony/pierwsza/publikuj").status_code == 200
-    odmowa = klient.post("/api/strony/druga/publikuj")
+    assert klient.post("/api/pages/pierwsza/publish").status_code == 200
+    odmowa = klient.post("/api/pages/druga/publish")
 
     assert odmowa.status_code == 402
     assert "pozwala opublikować naraz 1 stronę" in odmowa.json()["detail"]
     assert klient.get("/s/druga/").status_code == 404
-    assert klient.get("/api/strony/_publikacja").json() == {"limit": 1, "opublikowane": 1, "probny": False}
+    assert klient.get("/api/pages/_publication").json() == {"limit": 1, "opublikowane": 1, "probny": False}
 
 
 def test_publikacja_w_limicie_dozwolona(
@@ -131,14 +131,14 @@ def test_publikacja_w_limicie_dozwolona(
         _strona(settings, owner, adres)
     klient.cookies.set(COOKIE_NAME, token)
 
-    assert klient.post("/api/strony/alfa/publikuj").status_code == 200
-    assert klient.post("/api/strony/beta/publikuj").status_code == 200
+    assert klient.post("/api/pages/alfa/publish").status_code == 200
+    assert klient.post("/api/pages/beta/publish").status_code == 200
     # Limit zajęty: aktualizacja opublikowanej strony przechodzi, nowa publikacja — nie.
-    assert klient.post("/api/strony/alfa/publikuj").status_code == 200
-    assert klient.post("/api/strony/gamma/publikuj").status_code == 402
+    assert klient.post("/api/pages/alfa/publish").status_code == 200
+    assert klient.post("/api/pages/gamma/publish").status_code == 402
     # Po wycofaniu jednej publikacji miejsce wraca.
-    assert klient.post("/api/strony/beta/wycofaj").status_code == 200
-    assert klient.post("/api/strony/gamma/publikuj").status_code == 200
+    assert klient.post("/api/pages/beta/withdraw").status_code == 200
+    assert klient.post("/api/pages/gamma/publish").status_code == 200
     assert klient.get("/s/gamma/").status_code == 200
 
 

@@ -12,9 +12,9 @@
 faktury, kupony rabatowe, kredyty i webhook Stripe.
 
 Punkty zmieniające stan działają pod ochroną sesji konta i nagłówka aplikacji (CSRF).
-Wyjątkiem jest ``POST /api/konto/platnosci/webhook`` – wywołuje go Stripe, więc nie ma
+Wyjątkiem jest ``POST /api/account/payments/webhook`` – wywołuje go Stripe, więc nie ma
 tam sesji; jego jedynym uwierzytelnieniem jest podpis treści żądania, bez którego
-odpowiedź to 400. Publiczny jest wyłącznie ``GET /api/konto/platnosci/cennik``: katalog planów
+odpowiedź to 400. Publiczny jest wyłącznie ``GET /api/account/payments/pricing``: katalog planów
 i kwoty, czyli treść przeznaczona do publikacji na stronach platformy.
 """
 
@@ -62,7 +62,7 @@ from nexus_home.payments.services import (
 from nexus_home.payments.signature import BladPodpisu, odczytaj_zdarzenie
 from nexus_home.payments.states import KOMUNIKAT_SPRZEDAZ_WYLACZONA, stan_sprzedazy
 
-router = APIRouter(prefix="/api/konto/platnosci", tags=["platnosci"])
+router = APIRouter(prefix="/api/account/payments", tags=["platnosci"])
 
 # Zdarzenie Stripe mieści się w dziesiątkach kilobajtów; megabajt to zapas, nie próg pracy.
 MAX_WEBHOOK_BAJTOW = 1024 * 1024
@@ -242,7 +242,7 @@ def _cennik_json() -> dict[str, Any]:
 PROG_OSTRZEZENIA = kredyty.PROG_OSTRZEZENIA
 
 
-@router.get("/kredyty")
+@router.get("/credits")
 async def kredyty_konta(request: Request, konto: KontoKlienta = Depends(wymagaj_konta)) -> dict[str, Any]:
     """Stan wykorzystania dostępu — paskiem, bez liczb.
 
@@ -290,7 +290,7 @@ class DoladowanieBody(BaseModel):
     kwota_brutto_gr: int | None = Field(default=None, ge=0, le=100_000_000)
 
 
-@router.post("/doladowanie/checkout")
+@router.post("/top-up/checkout")
 async def checkout_doladowania(
     payload: DoladowanieBody, request: Request, konto: KontoKlienta = Depends(wymagaj_konta)
 ) -> dict[str, str]:
@@ -317,13 +317,13 @@ async def checkout_doladowania(
     return {"url": wynik.adres, "tryb": wynik.tryb}
 
 
-@router.get("/cennik")
+@router.get("/pricing")
 async def cennik() -> dict[str, Any]:
     """Publiczny cennik platformy dla stron i aplikacji (bez danych konta)."""
     return _cennik_json()
 
 
-@router.get("/plany")
+@router.get("/plans")
 async def plany(request: Request, konto: KontoKlienta = Depends(wymagaj_konta)) -> dict[str, Any]:
     """Cennik wraz z bieżącą subskrypcją konta i stanem sprzedaży."""
     database: Database = request.app.state.database
@@ -334,7 +334,7 @@ async def plany(request: Request, konto: KontoKlienta = Depends(wymagaj_konta)) 
     return dane
 
 
-@router.get("/subskrypcja")
+@router.get("/subscription")
 async def subskrypcja(request: Request, konto: KontoKlienta = Depends(wymagaj_konta)) -> dict[str, Any]:
     """Aktywna subskrypcja użytkownika wraz z limitami planu i stanem sprzedaży."""
     database: Database = request.app.state.database
@@ -387,7 +387,7 @@ async def portal(request: Request, konto: KontoKlienta = Depends(wymagaj_konta))
     return {"url": adres}
 
 
-@router.post("/rezygnacja")
+@router.post("/cancellation")
 async def rezygnacja(request: Request, konto: KontoKlienta = Depends(wymagaj_konta)) -> dict[str, str]:
     """Adres portalu rozliczeniowego otwartego od razu na rezygnacji z planu."""
     _wymagaj_sprzedazy(ustawienia_platnosci())
@@ -399,7 +399,7 @@ async def rezygnacja(request: Request, konto: KontoKlienta = Depends(wymagaj_kon
     return {"url": adres}
 
 
-@router.post("/kupon")
+@router.post("/coupon")
 async def kupon(
     payload: KuponBody, request: Request, konto: KontoKlienta = Depends(wymagaj_konta)
 ) -> dict[str, Any]:
@@ -417,7 +417,7 @@ async def kupon(
     }
 
 
-@router.post("/powrot")
+@router.post("/return")
 async def powrot(
     payload: PowrotBody, request: Request, konto: KontoKlienta = Depends(wymagaj_konta)
 ) -> dict[str, Any]:
@@ -433,7 +433,7 @@ async def powrot(
     return await _subskrypcja_json(database, rekord, ustawienia_platnosci())
 
 
-@router.get("/faktury")
+@router.get("/invoices")
 async def faktury(
     request: Request, odswiez: bool = False, konto: KontoKlienta = Depends(wymagaj_konta)
 ) -> list[dict[str, Any]]:

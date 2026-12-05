@@ -87,7 +87,7 @@ class NexusApi(
      */
     suspend fun checkClientVersion(version: String): VersionCheck {
         val url = base.newBuilder()
-            .addPathSegments("api/klienci/wersja-minimalna")
+            .addPathSegments("api/clients/minimum-version")
             .addQueryParameter("klient", "android")
             .addQueryParameter("wersja", version)
             .build()
@@ -101,16 +101,16 @@ class NexusApi(
     }
 
     /** Klucz publiczny VAPID serwera; pusty, gdy powiadomienia push są na serwerze wyłączone. */
-    suspend fun pushPublicKey(): String = json(get("api/push/klucz")).optString("public_key", "")
+    suspend fun pushPublicKey(): String = json(get("api/push/key")).optString("public_key", "")
 
     /** Zapisuje adres push (UnifiedPush) tego urządzenia razem z kluczami szyfrowania Web Push. */
     suspend fun registerPush(endpoint: String, p256dh: String, auth: String, name: String) {
         val keys = JSONObject().put("p256dh", p256dh).put("auth", auth)
-        text(post("api/push/subskrypcje", JSONObject().put("endpoint", endpoint).put("keys", keys).put("name", name)))
+        text(post("api/push/subscriptions", JSONObject().put("endpoint", endpoint).put("keys", keys).put("name", name)))
     }
 
     suspend fun unregisterPush(endpoint: String) {
-        text(post("api/push/wypisz", JSONObject().put("endpoint", endpoint)))
+        text(post("api/push/unsubscribe", JSONObject().put("endpoint", endpoint)))
     }
 
     suspend fun voiceConfig(): VoiceConfig {

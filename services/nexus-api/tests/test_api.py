@@ -99,7 +99,7 @@ def test_logowanie_bez_adresu_home_wraca_z_bledem(client: TestClient) -> None:
     """Instalacja bez ``DANACO_NEXUS_1_HOME_URL`` nie ma kogo zapytać o konto: ekran logowania z kodem
     błędu."""
     client.app.state.settings.home_url = ""  # type: ignore[attr-defined]
-    odpowiedz = client.get("/api/auth/home/zaloguj", params={"next": "/m/pliki"}, follow_redirects=False)
+    odpowiedz = client.get("/api/auth/home/login", params={"next": "/m/pliki"}, follow_redirects=False)
     assert odpowiedz.status_code == 302
     assert odpowiedz.headers["location"] == "/zaloguj?blad=niedostepne&next=%2Fm%2Fpliki"
 
@@ -109,13 +109,13 @@ def test_zakladanie_konta_wraca_do_logowania_nexusa(client: TestClient) -> None:
     ustawienia = client.app.state.settings  # type: ignore[attr-defined]
     ustawienia.home_url = "https://home.example"
     ustawienia.public_url = "https://app.example/"
-    odpowiedz = client.get("/api/auth/home/zaloz-konto", follow_redirects=False)
+    odpowiedz = client.get("/api/auth/home/create-account", follow_redirects=False)
     assert odpowiedz.status_code == 302
     assert odpowiedz.headers["location"] == (
-        "https://home.example/create-account?next=https%3A%2F%2Fapp.example%2Fapi%2Fauth%2Fhome%2Fzaloguj"
+        "https://home.example/create-account?next=https%3A%2F%2Fapp.example%2Fapi%2Fauth%2Fhome%2Flogin"
     )
     ustawienia.public_url = ""
-    bez_adresu = client.get("/api/auth/home/zaloz-konto", follow_redirects=False)
+    bez_adresu = client.get("/api/auth/home/create-account", follow_redirects=False)
     assert bez_adresu.headers["location"] == "https://home.example/create-account"
 
 
@@ -125,7 +125,7 @@ def test_zakladanie_konta_niesie_kampanie_do_home(client: TestClient) -> None:
     ustawienia.home_url = "https://home.example"
     ustawienia.public_url = ""
     odpowiedz = client.get(
-        "/api/auth/home/zaloz-konto",
+        "/api/auth/home/create-account",
         params={"utm_source": "newsletter", "z": "cennik", "sesja": "obca"},
         follow_redirects=False,
     )
@@ -391,7 +391,7 @@ def test_security_headers(client: TestClient) -> None:
 
 def test_api_i_host_aplikacji_poza_indeksem(client: TestClient) -> None:
     """JSON API (część otwarta dla renderera) i cały host aplikacji mają „noindex” w nagłówku."""
-    assert client.get("/api/platnosci/cennik").headers["x-robots-tag"] == "noindex"
+    assert client.get("/api/payments/pricing").headers["x-robots-tag"] == "noindex"
     assert "x-robots-tag" not in client.get("/robots.txt").headers
     aplikacja = client.get("/robots.txt", headers={"host": "app.danaco-nexus.pl"})
     assert aplikacja.headers["x-robots-tag"] == "noindex"
@@ -467,21 +467,21 @@ def test_voice_endpoints_without_models(client: TestClient, settings: Settings) 
 def test_device_tokens(client: TestClient, settings: Settings) -> None:
     przygotuj_baze(settings)
     login(client)
-    created = client.post("/api/urzadzenia", json={"name": "Telefon", "kind": "android"}, headers=HEADERS)
+    created = client.post("/api/devices", json={"name": "Telefon", "kind": "android"}, headers=HEADERS)
     assert created.status_code == 201
     token = created.json()["token"]
     assert token.startswith("nxd_")
-    assert "token" not in client.get("/api/urzadzenia").json()[0]
+    assert "token" not in client.get("/api/devices").json()[0]
     browser_cookies = dict(client.cookies)
     client.cookies.clear()
     bearer = {"Authorization": f"Bearer {token}"}
     assert client.get("/api/conversations", headers=bearer).status_code == 200
     # Urządzenie nie potrzebuje nagłówka CSRF, ale nie może wydawać nowych kluczy.
     assert client.post("/api/conversations", json={}, headers=bearer).status_code == 201
-    assert client.post("/api/urzadzenia", json={"name": "x"}, headers=bearer).status_code == 403
+    assert client.post("/api/devices", json={"name": "x"}, headers=bearer).status_code == 403
     assert client.get("/api/conversations", headers={"Authorization": "Bearer nxd_zly"}).status_code == 401
     client.cookies.update(browser_cookies)
-    client.delete(f"/api/urzadzenia/{created.json()['id']}", headers=HEADERS)
+    client.delete(f"/api/devices/{created.json()['id']}", headers=HEADERS)
     client.cookies.clear()
     assert client.get("/api/conversations", headers=bearer).status_code == 401
 
@@ -507,21 +507,21 @@ def test_cofniecie_klucza_konczy_sesje_ktora_go_zalozyla(client: TestClient, set
     """
     telefon, przegladarka = _sesja_telefonu_i_przegladarki(client, settings)
     client.cookies.update(telefon)
-    created = client.post("/api/urzadzenia", json={"name": "Telefon", "kind": "android"}, headers=HEADERS)
+    created = client.post("/api/devices", json={"name": "Telefon", "kind": "android"}, headers=HEADERS)
     assert created.status_code == 201, created.text
     assert created.json()["wylogowuje_okno"] is True
     bearer = {"Authorization": f"Bearer {created.json()['token']}"}
     client.cookies.clear()
 
     client.cookies.update(przegladarka)
-    assert client.delete(f"/api/urzadzenia/{created.json()['id']}", headers=HEADERS).status_code == 200
+    assert client.delete(f"/api/devices/{created.json()['id']}", headers=HEADERS).status_code == 200
     assert client.get("/api/conversations").status_code == 200, "przeglądarka, która cofa klucz, zostaje"
     client.cookies.clear()
 
     assert client.get("/api/conversations", headers=bearer).status_code == 401
     client.cookies.update(telefon)
     assert client.get("/api/conversations").status_code == 401
-    nowy = client.post("/api/urzadzenia", json={"name": "Telefon", "kind": "android"}, headers=HEADERS)
+    nowy = client.post("/api/devices", json={"name": "Telefon", "kind": "android"}, headers=HEADERS)
     assert nowy.status_code == 401
 
 
@@ -532,13 +532,13 @@ def test_klucz_po_wygasnieciu_sesji_nie_obiecuje_wylogowania_okna(
     starą sesję, więc lista nie może twierdzić, że jego cofnięcie wyloguje obecne okno."""
     telefon, przegladarka = _sesja_telefonu_i_przegladarki(client, settings)
     client.cookies.update(telefon)
-    created = client.post("/api/urzadzenia", json={"name": "Telefon", "kind": "android"}, headers=HEADERS)
+    created = client.post("/api/devices", json={"name": "Telefon", "kind": "android"}, headers=HEADERS)
     assert created.status_code == 201, created.text
     client.post("/api/auth/logout", headers=HEADERS)
     client.cookies.clear()
 
     client.cookies.update(przegladarka)
-    lista = client.get("/api/urzadzenia").json()
+    lista = client.get("/api/devices").json()
     wpis = next(pozycja for pozycja in lista if pozycja["id"] == created.json()["id"])
     assert wpis["wylogowuje_okno"] is False
 
@@ -551,13 +551,13 @@ def test_klucz_dla_innego_urzadzenia_nie_wiaze_sesji_przegladarki(
     _, przegladarka = _sesja_telefonu_i_przegladarki(client, settings)
     client.cookies.update(przegladarka)
     created = client.post(
-        "/api/urzadzenia",
+        "/api/devices",
         json={"name": "Chrome – biuro", "kind": "rozszerzenie", "dla_innego_urzadzenia": True},
         headers=HEADERS,
     )
     assert created.status_code == 201, created.text
     assert created.json()["wylogowuje_okno"] is False
-    assert client.delete(f"/api/urzadzenia/{created.json()['id']}", headers=HEADERS).status_code == 200
+    assert client.delete(f"/api/devices/{created.json()['id']}", headers=HEADERS).status_code == 200
     assert client.get("/api/conversations").status_code == 200
     bearer = {"Authorization": f"Bearer {created.json()['token']}"}
     assert client.get("/api/conversations", headers=bearer).status_code == 401
@@ -572,7 +572,7 @@ def test_klucz_sprzed_zmiany_bez_sesji_cofa_sie_jak_dotad(client: TestClient, se
 
     telefon, przegladarka = _sesja_telefonu_i_przegladarki(client, settings)
     client.cookies.update(telefon)
-    created = client.post("/api/urzadzenia", json={"name": "Telefon", "kind": "android"}, headers=HEADERS)
+    created = client.post("/api/devices", json={"name": "Telefon", "kind": "android"}, headers=HEADERS)
     assert created.status_code == 201, created.text
     client.cookies.clear()
 
@@ -584,7 +584,7 @@ def test_klucz_sprzed_zmiany_bez_sesji_cofa_sie_jak_dotad(client: TestClient, se
 
     asyncio.run(odlacz_sesje())
     client.cookies.update(przegladarka)
-    assert client.delete(f"/api/urzadzenia/{created.json()['id']}", headers=HEADERS).status_code == 200
+    assert client.delete(f"/api/devices/{created.json()['id']}", headers=HEADERS).status_code == 200
     client.cookies.clear()
     client.cookies.update(telefon)
     assert client.get("/api/conversations").status_code == 200
@@ -688,13 +688,13 @@ def test_nieznany_adres_api_daje_404_json_dla_kazdej_metody(settings: Settings, 
     """Nieznany adres pod ``/api/`` to 404 JSON, jaką metodą by nie pytać.
 
     Zapas stron przyjmował tylko ``GET`` i ``HEAD``, więc ``POST``, ``PUT``, ``PATCH``
-    i ``DELETE`` na nieistniejący adres (np. usunięty ``POST /api/platnosci/pakiety/checkout``)
+    i ``DELETE`` na nieistniejący adres (np. usunięty ``POST /api/payments/packages/checkout``)
     dostawały 405 i klient nie odróżniał braku punktu od złej metody. Bez interfejsu
     odpowiedź jest ta sama, a adres z ukośnikiem na końcu nie przekierowuje.
     """
     if interfejs:
         _zbuduj_interfejs(settings)
-    adresy = ("/api/nie-ma-takiego-punktu", "/api/platnosci/pakiety/checkout", "/api/health/", "/api/")
+    adresy = ("/api/nie-ma-takiego-point", "/api/payments/packages/checkout", "/api/health/", "/api/")
     with TestClient(create_app(settings)) as klient:
         for adres in adresy:
             for metoda in ("GET", "POST", "PUT", "PATCH", "DELETE"):
@@ -702,7 +702,7 @@ def test_nieznany_adres_api_daje_404_json_dla_kazdej_metody(settings: Settings, 
                 assert odpowiedz.status_code == 404, (metoda, adres)
                 assert odpowiedz.headers["content-type"].startswith("application/json"), (metoda, adres)
                 assert odpowiedz.json() == {"detail": "Nie znaleziono."}, (metoda, adres)
-        naglowek = klient.head("/api/nie-ma-takiego-punktu")
+        naglowek = klient.head("/api/nie-ma-takiego-point")
         assert naglowek.status_code == 404 and naglowek.content == b""
         assert naglowek.headers["content-type"].startswith("application/json")
         if not interfejs:
@@ -851,7 +851,7 @@ def test_bledne_dane_odpowiadaja_po_polsku(client: TestClient) -> None:  # noqa:
     `detail` tylko wtedy, gdy jest napisem, więc użytkownik widział z tego „Błąd serwera
     (422)” — komunikat nieprawdziwy (to nie serwer się pomylił) i nic nie mówiący.
     """
-    odpowiedz = client.get("/api/portal/tresci", params={"strona": "abc"})
+    odpowiedz = client.get("/api/portal/contents", params={"strona": "abc"})
     assert odpowiedz.status_code == 422
     tresc = odpowiedz.json()
     assert isinstance(tresc["detail"], str)
@@ -884,7 +884,7 @@ def test_dwa_brakujace_pola_to_brak_a_nie_bledna_wartosc(client: TestClient) -> 
     Pole, którego nie przysłano, nie ma wartości — więc nie może mieć nieprawidłowej.
     Użytkownik czyta z takiego zdania, że wpisał coś źle, i szuka błędu tam, gdzie go nie ma.
     """
-    odpowiedz = client.post("/api/portal/kontakt", json={"name": "Jan Kowalski"}, headers=HEADERS)
+    odpowiedz = client.post("/api/portal/contact", json={"name": "Jan Kowalski"}, headers=HEADERS)
     assert odpowiedz.status_code == 422
     tresc = odpowiedz.json()
     assert tresc["detail"] == "Brakuje pól: „email”, „message”."

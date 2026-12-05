@@ -86,7 +86,7 @@ wpis [„Prywatność w Nexusie: gdzie leżą Twoje pliki”](/portal/blog/pryw
 
 ## Od czego zacząć
 
-[Załóż konto Nexus Home](/api/auth/home/zaloz-konto) i zleć zadanie, które kończy się plikiem,
+[Załóż konto Nexus Home](/api/auth/home/create-account) i zleć zadanie, które kończy się plikiem,
 a nie wysyłką. Zobaczysz, gdzie
 Nexus pracuje samodzielnie i w którym momencie zatrzymuje się po Twoją zgodę.
 

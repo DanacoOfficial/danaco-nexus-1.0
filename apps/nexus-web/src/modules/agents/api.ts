@@ -97,20 +97,20 @@ export interface WlasnyAgent {
 export type SzkicAgenta = Omit<WlasnyAgent, "id" | "uruchomienia">;
 
 export const agenciApi = {
-  tasks: () => request<TasksOverview>("GET", "/api/agenci/zadania"),
-  wlasni: () => request<WlasnyAgent[]>("GET", "/api/agenci/wlasni"),
-  utworzAgenta: (dane: SzkicAgenta) => request<WlasnyAgent>("POST", "/api/agenci/wlasni", dane),
+  tasks: () => request<TasksOverview>("GET", "/api/agents/tasks"),
+  wlasni: () => request<WlasnyAgent[]>("GET", "/api/agents/own"),
+  utworzAgenta: (dane: SzkicAgenta) => request<WlasnyAgent>("POST", "/api/agents/own", dane),
   zmienAgenta: (id: string, dane: SzkicAgenta) =>
-    request<WlasnyAgent>("PATCH", `/api/agenci/wlasni/${id}`, dane),
-  usunAgenta: (id: string) => request<void>("DELETE", `/api/agenci/wlasni/${id}`),
+    request<WlasnyAgent>("PATCH", `/api/agents/own/${id}`, dane),
+  usunAgenta: (id: string) => request<void>("DELETE", `/api/agents/own/${id}`),
   uruchomAgenta: (id: string, tekst: string) =>
     request<{ conversation_id: string; run_id: string; title: string }>(
       "POST",
-      `/api/agenci/wlasni/${id}/uruchom`,
+      `/api/agents/own/${id}/run`,
       { tekst },
     ),
   createTask: (text: string, mode: Mode, workspace = "") =>
-    request<{ conversation_id: string; run_id: string; title: string }>("POST", "/api/agenci/zadania", {
+    request<{ conversation_id: string; run_id: string; title: string }>("POST", "/api/agents/tasks", {
       text,
       mode,
       workspace,

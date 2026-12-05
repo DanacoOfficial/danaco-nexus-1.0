@@ -297,7 +297,7 @@ describe('message rendering', () => {
       mailTokens: context.mailTokens,
       jmapUrl: context.jmapUrl,
       publicOrigin: PUBLIC,
-      accountCenterUrl: `${PUBLIC}/skrzynki`,
+      accountCenterUrl: `${PUBLIC}/mailboxes`,
       controlPlaneUrl: 'http://127.0.0.1:13002',
       assistantUrl: null,
       fetch: context.fetch,
@@ -342,7 +342,7 @@ describe('message rendering', () => {
       mailTokens: context.mailTokens,
       jmapUrl: context.jmapUrl,
       publicOrigin: PUBLIC,
-      accountCenterUrl: `${PUBLIC}/skrzynki`,
+      accountCenterUrl: `${PUBLIC}/mailboxes`,
       controlPlaneUrl: 'http://127.0.0.1:13002',
       assistantUrl: null,
     });

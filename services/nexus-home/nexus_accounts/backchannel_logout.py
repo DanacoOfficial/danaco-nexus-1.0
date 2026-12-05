@@ -26,7 +26,7 @@ Zasady zgodne z odbiorcą Nexus Mail (ADR-0040 w repozytorium Nexus Mail):
 * 2xx kończy wpis, 400 oznacza odrzucenie bez ponawiania, każda inna odpowiedź i błąd połączenia — ponowienie
   po 1, 10 i 60 minutach, a potem porzucenie (odbiorcy nie przyjmują tokenu starszego niż dwie godziny).
 
-Pewność daje zawsze sprawdzenie pełne przy odświeżeniu tokenu (``/api/dostep``); wywołanie skraca czas
+Pewność daje zawsze sprawdzenie pełne przy odświeżeniu tokenu (``/api/access``); wywołanie skraca czas
 do sekund, ale nie blokuje operacji na koncie. Kilka procesów uvicorn przejmuje wpis warunkową zmianą terminu.
 Kontrola: ``nexus-home-cli wylogowania-zaplecza kontrola``.
 """

@@ -25,7 +25,7 @@ import { KATEGORIE, POLECENIA, polecenieDostepne, type Polecenie } from "./comma
 export interface WykazPolecenProps {
   /** Wywoływane po wyborze; komponent nadrzędny wstawia tekst do wiersza i oddaje fokus terminalowi. */
   naWybor: (polecenie: Polecenie) => void;
-  /** Programy dostępne w piaskownicy (`GET /api/terminal/polecenia`); null – brak informacji, wszystkie aktywne. */
+  /** Programy dostępne w piaskownicy (`GET /api/terminal/commands`); null – brak informacji, wszystkie aktywne. */
   dostepne?: ReadonlySet<string> | null;
   className?: string;
 }

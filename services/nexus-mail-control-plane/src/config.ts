@@ -78,7 +78,7 @@ const fields = z.object({
     )
     .pipe(z.array(secret)),
   /**
-   * Secrets of Nexus Home for its account events at `/wewnetrzne/zdarzenia-konta`, sent in the header
+   * Secrets of Nexus Home for its account events at `/internal/account-events`, sent in the header
    * `X-Nexus-Sekret` (ADR-0102): account deleted, data above the free plan. Empty means the route answers 401.
    */
   HOME_EVENT_SECRETS: z
@@ -118,7 +118,7 @@ const fields = z.object({
         .filter(Boolean),
     )
     .pipe(z.array(z.string().min(1)).min(1)),
-  /** Application key of Nexus Mail at Nexus Home (`nxa_…`), for `/api/dostep/konta/{sub}`. */
+  /** Application key of Nexus Mail at Nexus Home (`nxa_…`), for `/api/access/accounts/{sub}`. */
   HOME_APP_KEY: z.string().regex(/^nxa_[A-Za-z0-9_-]{20,}$/, 'must be a Nexus Home application key (nxa_…)'),
   /**
    * Issuer of the mail-server tokens this service signs for Stalwart's OIDC directory; its discovery

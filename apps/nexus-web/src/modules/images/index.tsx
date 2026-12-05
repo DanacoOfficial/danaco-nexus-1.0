@@ -34,7 +34,7 @@ const ZASTOSOWANIA = [
 
 const IMAGE_ACCEPT = ".jpg,.jpeg,.png,.webp,.bmp,.tif,.tiff,.heic";
 const SWATCHES = ["#FFFFFF", "#EFF2FB", "#191B25", "#E8DCC8", "#DFEFFF", "#FEE6E8", "#BFFED8"];
-const BASE = "/api/obrazy";
+const BASE = "/api/images";
 
 interface Capabilities {
   remove_background: boolean;
@@ -65,7 +65,7 @@ function ImagesPage(_: ModulePageProps) {
   const zakladanie = useRef(false);
 
   useEffect(() => {
-    requestJson<Capabilities>("GET", `${BASE}/mozliwosci`)
+    requestJson<Capabilities>("GET", `${BASE}/capabilities`)
       .then(setCapabilities)
       .catch(() => setCapabilities(null));
     return () => abort.current?.abort();

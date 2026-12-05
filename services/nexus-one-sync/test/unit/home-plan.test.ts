@@ -58,7 +58,7 @@ describe('plan of a Home token in Sync', () => {
     expect(accessOfToken).toHaveBeenCalledTimes(1);
   });
 
-  it('ignores plan claims in the token: the plan comes only from /api/dostep/ja', async () => {
+  it('ignores plan claims in the token: the plan comes only from /api/access/me', async () => {
     const principal = await verifier(
       vi.fn(async () => ({ plan: null })),
       {

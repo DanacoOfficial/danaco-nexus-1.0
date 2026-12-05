@@ -75,7 +75,7 @@ niż zdjęcie tylko wyblakłe, a twarze warto obejrzeć po odtworzeniu i poró
 
 ## Zacznij od trzech zdjęć
 
-[Załóż konto Nexus Home](/api/auth/home/zaloz-konto) i dołącz trzy zdjęcia, żeby zobaczyć wynik, zanim
+[Załóż konto Nexus Home](/api/auth/home/create-account) i dołącz trzy zdjęcia, żeby zobaczyć wynik, zanim
 zlecisz całe pudełko. Inne sytuacje, w których Nexus oszczędza dni pracy, znajdziesz
 w [zastosowaniach](/portal/zastosowania), a programy do zdjęć – w [katalogu narzędzi](/portal/narzedzia).
 Plany i miejsce na pliki opisuje [cennik](/portal/cennik).

@@ -39,7 +39,7 @@ describe("wczytajObrazChmury", () => {
     const wynik = await wczytajObrazChmury("/Zdjęcia/a.png");
     expect(wynik.etag).toBe('"abc123"');
     expect(wynik.blob.size).toBe(4);
-    expect((fetchMock.mock.calls[0] as unknown[])[0]).toBe("/api/cloud/pobierz?path=%2FZdj%C4%99cia%2Fa.png&inline=1");
+    expect((fetchMock.mock.calls[0] as unknown[])[0]).toBe("/api/cloud/download?path=%2FZdj%C4%99cia%2Fa.png&inline=1");
   });
 
   it("bez ETag liczy skrót SHA-256 treści (serwer przyjmuje oba znaczniki)", async () => {
@@ -61,7 +61,7 @@ describe("zapiszObrazChmury", () => {
     const wynik = await zapiszObrazChmury("/Zdjęcia/a.png", obraz(), '"stary"');
     expect(wynik).toEqual({ etag: '"nowy"' });
     const [adres, init] = fetchMock.mock.calls[0] as [string, RequestInit];
-    expect(adres).toBe("/api/cloud/plik?path=%2FZdj%C4%99cia%2Fa.png");
+    expect(adres).toBe("/api/cloud/file?path=%2FZdj%C4%99cia%2Fa.png");
     expect(init.method).toBe("PUT");
     const naglowki = new Headers(init.headers);
     expect(naglowki.get("If-Match")).toBe('"stary"');

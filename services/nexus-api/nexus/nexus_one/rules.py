@@ -8,7 +8,7 @@
 # Author:           Danaco Official
 # Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
-"""Zasady profilu przeglądarki Nexus One dla konta (``GET /api/nexus-one/zasady-profilu``).
+"""Zasady profilu przeglądarki Nexus One dla konta (``GET /api/nexus-one/rules-profile``).
 
 Kształt odpowiedzi jest ten sam co ``GET /v1/browser/profile-policy`` w nexus-account (ADR-0037
 Nexus One): ``kind`` (``personal`` | ``business`` | ``family``), ``organization`` (``{id, name}``

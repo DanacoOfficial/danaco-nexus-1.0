@@ -11,7 +11,7 @@
 import { zadanie } from "../../js/api.js";
 import { el, formatDaty } from "../../js/elements.js";
 
-const ADRES = "/api/konto/dziennik";
+const ADRES = "/api/account/log";
 
 /**
  * Sekcja „Dziennik bezpieczeństwa” panelu konta: ostatnie zdarzenia na koncie (logowania, zmiany hasła i adresu,

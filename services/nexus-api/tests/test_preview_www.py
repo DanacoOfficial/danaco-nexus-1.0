@@ -37,10 +37,10 @@ def client(settings: Settings) -> Iterator[TestClient]:
 
 
 def _strona(client: TestClient, settings: Settings, html: str) -> tuple[str, str]:
-    created = client.post("/api/strony", json={"title": "Pracownia"}, headers=HEADERS).json()
+    created = client.post("/api/pages", json={"title": "Pracownia"}, headers=HEADERS).json()
     adres = created["address"]
     SiteStore(settings.data_dir / "strony").write_text(adres, "index.html", html)
-    return adres, client.get(f"/api/strony/{adres}").json()["preview_url"]
+    return adres, client.get(f"/api/pages/{adres}").json()["preview_url"]
 
 
 def test_skrypt_tylko_z_parametrem(client: TestClient, settings: Settings) -> None:
@@ -79,7 +79,7 @@ def test_pliki_inne_niz_html_bez_wstrzykniecia(client: TestClient, settings: Set
 
 def test_opublikowana_strona_ignoruje_parametr(client: TestClient, settings: Settings) -> None:
     adres, _ = _strona(client, settings, "<html><head></head><body>Publiczna</body></html>")
-    client.post(f"/api/strony/{adres}/publikuj", headers=HEADERS)
+    client.post(f"/api/pages/{adres}/publish", headers=HEADERS)
     publiczna = TestClient(client.app).get(f"/s/{adres}/?narzedzia=1")
     assert publiczna.status_code == 200
     assert SKRYPT not in publiczna.text

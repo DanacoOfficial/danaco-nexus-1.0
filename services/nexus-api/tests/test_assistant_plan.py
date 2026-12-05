@@ -52,7 +52,7 @@ def test_konto_bez_uslugi_agent_dostaje_402_z_odeslaniem_do_planow(
         "kod": "wymagany_plan_z_asystentem",
         "plany": PLANY,
     }
-    profil = client.get("/api/konto").json()
+    profil = client.get("/api/account").json()
     assert profil["asystent"] is False and profil["plany"] == PLANY
 
 
@@ -121,7 +121,7 @@ def test_konto_z_usluga_agent_zleca_prace(
     konto = home.konto(plan="premium", uslugi=["agent"], krotnosc_agenta=1)
     zaloguj(client, konto.sub)
     assert _wyslij(client).status_code == 202  # type: ignore[attr-defined]
-    assert client.get("/api/konto").json()["asystent"] is True
+    assert client.get("/api/account").json()["asystent"] is True
 
 
 def test_plan_kupiony_przed_chwila_dziala_od_razu(

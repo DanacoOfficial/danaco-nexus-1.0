@@ -211,7 +211,7 @@ def test_eksport_konta_pomija_incognito(client: TestClient, settings: Settings) 
     _klient_z_planem(client, settings)
     zwykla = _nowa(client, False)
     _nowa(client, True)
-    eksport = client.get("/api/konto/eksport").json()
+    eksport = client.get("/api/account/export").json()
     assert [rozmowa["id"] for rozmowa in eksport["rozmowy"]] == [zwykla]
 
 
@@ -223,11 +223,11 @@ def test_pliki_rozmowy_incognito_nie_trafiaja_do_modulu_pliki(client: TestClient
     w_zwyklej = _wyslij_plik(client, "zwykly.txt", zwykla)
     w_ukrytej = _wyslij_plik(client, "ukryty.txt", ukryta)
 
-    widoczne = {plik["id"] for plik in client.get("/api/pliki").json()["pliki"]}
+    widoczne = {plik["id"] for plik in client.get("/api/storage").json()["pliki"]}
     # Plik bez rozmowy też musi zostać — warunek „NOT IN” gubiłby go przez NULL.
     assert widoczne == {luzny, w_zwyklej}
     assert w_ukrytej not in {
-        plik["id"] for plik in client.get("/api/pliki", params={"q": "ukryty"}).json()["pliki"]
+        plik["id"] for plik in client.get("/api/storage", params={"q": "ukryty"}).json()["pliki"]
     }
     assert client.get(f"/api/files/{w_ukrytej}/download").status_code == 200
 
@@ -254,7 +254,7 @@ def test_plik_konta_dolaczony_do_incognito_nie_ginie_razem_z_rozmowa(
     assert client.delete(f"/api/conversations/{ukryta}", headers=HEADERS).json() == {"ok": True}
     assert _plik(settings, wlasny) is None and not sciezka_wlasnego.exists()
     assert _plik(settings, z_plikow) is not None
-    assert z_plikow in {plik["id"] for plik in client.get("/api/pliki").json()["pliki"]}
+    assert z_plikow in {plik["id"] for plik in client.get("/api/storage").json()["pliki"]}
 
 
 def test_jawne_zakonczenie_kasuje_zapis_sesji_cli(client: TestClient, settings: Settings) -> None:
@@ -335,10 +335,10 @@ def test_historia_zadan_i_zadania_w_toku(client: TestClient, settings: Settings)
             session.add(Run(conversation_id=uuid.UUID(ukryta), status="running"))
 
     _baza(settings, przebiegi)
-    agenci = client.get("/api/agenci/zadania").json()
+    agenci = client.get("/api/agents/tasks").json()
     assert [zadanie["title"] for zadanie in agenci["finished"]] == ["Jawny temat"]
     assert [(z["title"], z["incognito"]) for z in agenci["active"]] == [("Rozmowa incognito", True)]
-    w_toku = client.get("/api/w-toku").json()
+    w_toku = client.get("/api/w-progress").json()
     assert [(z["title"], z["incognito"]) for z in w_toku] == [("Rozmowa incognito", True)]
     assert "Sekretny" not in str(agenci) + str(w_toku)
 

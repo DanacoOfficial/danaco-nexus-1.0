@@ -67,8 +67,8 @@ test("bez skonfigurowanego Nexusa i Sync sekcje mówią, że będą dostępne wk
 test("rodzic zmienia ustawienia dziecka, a błędny wiersz listy jest wskazany [bez kontroli konsoli]", async ({ page, request }) => {
   await zalogowany(page, request);
   let zapisane = null;
-  await page.route("**/api/account/rodzina", (route) => odpowiedzJson(route, rodzinaRodzica(USTAWIENIA)));
-  await page.route(`**/api/account/rodzina/dzieci/${DZIECKO}/zasady`, async (route) => {
+  await page.route("**/api/account/family", (route) => odpowiedzJson(route, rodzinaRodzica(USTAWIENIA)));
+  await page.route(`**/api/account/family/children/${DZIECKO}/rules`, async (route) => {
     const cialo = route.request().postDataJSON();
     if (cialo.hosty_blokowane.includes("to nie host")) {
       return odpowiedzJson(route, { detail: "Popraw zaznaczone pola.", kod: "bledne_dane", pola: { "hosty_blokowane/1": "x" } }, 422);
@@ -97,8 +97,8 @@ test("rodzic zmienia ustawienia dziecka, a błędny wiersz listy jest wskazany [
 
 test("rodzic tworzy kod zaproszenia i widzi go razem z terminem ważności", async ({ page, request }) => {
   await zalogowany(page, request);
-  await page.route("**/api/account/rodzina", (route) => odpowiedzJson(route, rodzinaRodzica(USTAWIENIA)));
-  await page.route("**/api/account/rodzina/zaproszenia", (route) =>
+  await page.route("**/api/account/family", (route) => odpowiedzJson(route, rodzinaRodzica(USTAWIENIA)));
+  await page.route("**/api/account/family/invitations", (route) =>
     odpowiedzJson(route, { kod: "ABCDEFGHJK", rola: "dziecko", wygasa_at: "2026-10-11T08:20:00+00:00" }, 201));
   await page.reload();
   const sekcja = page.getByRole("region", { name: "Rodzina" });
@@ -109,7 +109,7 @@ test("rodzic tworzy kod zaproszenia i widzi go razem z terminem ważności", asy
 
 test("dziecko widzi ograniczenia tylko do odczytu i nie ma przycisków zmian", async ({ page, request }) => {
   await zalogowany(page, request);
-  await page.route("**/api/account/rodzina", (route) =>
+  await page.route("**/api/account/family", (route) =>
     odpowiedzJson(route, {
       rodzina: {
         id: "r1",
@@ -138,8 +138,8 @@ test("administrator organizacji ustawia zasady z katalogu", async ({ page, reque
       czlonkowie: [{ konto_id: RODZIC, email: "ania@example.com", nazwa: "Ania Nowak", rola: "administrator", dolaczyl_at: "x" }],
     },
   };
-  await page.route("**/api/account/organizacja", (route) => odpowiedzJson(route, organizacja));
-  await page.route("**/api/account/organizacja/katalog-zasad", (route) =>
+  await page.route("**/api/account/organization", (route) => odpowiedzJson(route, organizacja));
+  await page.route("**/api/account/organization/directory-rules", (route) =>
     odpowiedzJson(route, {
       wersja: 1,
       zasady: [
@@ -148,7 +148,7 @@ test("administrator organizacji ustawia zasady z katalogu", async ({ page, reque
         { nazwa: "URLBlocklist", typ: "list", grupa: "Strony", etykieta: "Zablokowane adresy", opis: "Adresy bez dostępu." },
       ],
     }));
-  await page.route("**/api/account/organizacja/zasady", (route) => {
+  await page.route("**/api/account/organization/rules", (route) => {
     zapisane = route.request().postDataJSON();
     return odpowiedzJson(route, { zasady: zapisane.zasady });
   });

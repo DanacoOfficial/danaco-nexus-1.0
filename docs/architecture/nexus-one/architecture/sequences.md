@@ -67,7 +67,7 @@ sequenceDiagram
   H-->>B: access_token (aud nexus-api, nexus-one-sync), id_token, refresh_token
   B->>B: sprawdzenie nonce w id_token, zapis tokenu odświeżania (OSCrypt)
   B->>F: POST /oauth2/v4/token (RFC 8693: subject_token, actor_token = id_token)
-  F->>H: GET /api/dostep/ja?aplikacja=nexus-one (token użytkownika)
+  F->>H: GET /api/access/me?aplikacja=nexus-one (token użytkownika)
   alt brak dostępu
     F-->>B: 403 access_denied
   else dostęp jest
@@ -116,7 +116,7 @@ sequenceDiagram
   participant N as Nexus
   participant P as ProfilePolicyProvider
   participant T as NexusAccessWindowThrottle
-  B->>N: GET /api/nexus-one/zasady-profilu (start, logowanie, co 3 godziny)
+  B->>N: GET /api/nexus-one/rules-profile (start, logowanie, co 3 godziny)
   alt odpowiedź 200 o poprawnym kształcie
     N-->>B: {kind, organization, policies, access_windows?}
     B->>P: Apply: zasady Chromium, godziny dostępu, zapis w katalogu profilu
@@ -169,7 +169,7 @@ sequenceDiagram
   participant S as Sync (pętla zwrotna)
   participant V as Valkey
   participant DB as PostgreSQL
-  H->>S: POST /wewnetrzne/zdarzenia-konta {zdarzenie: konto_usuniete, sub} z X-Nexus-Sekret
+  H->>S: POST /internal/account-events {zdarzenie: konto_usuniete, sub} z X-Nexus-Sekret
   S->>S: sprawdzenie sekretu, potem treści
   S->>V: odrzucenie otwartych sesji konta
   S->>DB: DELETE account.accounts (kaskada: Sync, urządzenia, sesje, powiązanie, audyt)

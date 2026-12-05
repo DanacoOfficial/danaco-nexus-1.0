@@ -1270,7 +1270,7 @@ W.append(Wiadomosc(
     kod="kontakt-zespol",
     kategoria="Kontakt",
     nazwa="Zgłoszenie z formularza kontaktowego — powiadomienie zespołu",
-    zdarzenie="Zgłoszenie z formularza kontaktowego portalu (POST /api/portal/kontakt), po zapisie w bazie (portal.zgloszenia.po_zgloszeniu).",
+    zdarzenie="Zgłoszenie z formularza kontaktowego portalu (POST /api/portal/contact), po zapisie w bazie (portal.zgloszenia.po_zgloszeniu).",
     odbiorca="Adres zespołu: DANACO_NEXUS_1_PORTAL_CONTACT_TEAM, pusty = adres pomocy (z DANACO_NEXUS_1_PORTAL_MAIL_REPLY_TO, domyślnie support@danaco-nexus.pl).",
     cel="Powiadomić zespół o zgłoszeniu i pozwolić odpisać nadawcy wprost z programu pocztowego.",
     bezpieczenstwo="Formularz jest publiczny: imię, adres i treść wpisał nadawca, a adresu nikt nie potwierdzał — wiadomość to mówi. Wartości wchodzą do szablonu jako dane (w HTML z ucieczką), treść idzie wyłącznie do zespołu, nie do dziennika. Reply-To tej jednej wiadomości to adres nadawcy (kolejka_poczty.ZMIENNA_ODPOWIEDZ_DO).",

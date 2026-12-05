@@ -12,8 +12,8 @@ import { zadanie } from "../../js/api.js";
 import { formatKwoty, planyZAsystentem, wymien } from "../../js/pricing.js";
 import { pokazStanKonta, podlaczMenu } from "../../js/menu-session.js";
 
-const ADRES_APLIKACJI = "/api/konto/aplikacje";
-const ADRES_CENNIKA = "/api/konto/platnosci/cennik";
+const ADRES_APLIKACJI = "/api/account/apps";
+const ADRES_CENNIKA = "/api/account/payments/pricing";
 const KOD_APLIKACJI = "nexus-mail";
 const SCIEZKA_USTAWIEN = "/ustawienia";
 
@@ -41,7 +41,7 @@ function ustawStan(miejsce, dostepny, tekstDostepny) {
   miejsce.textContent = dostepny ? tekstDostepny : "W przygotowaniu";
 }
 
-/** Stan wejścia do poczty z konfiguracji etapu (`GET /api/konto/aplikacje`), tak jak w panelu konta. */
+/** Stan wejścia do poczty z konfiguracji etapu (`GET /api/account/apps`), tak jak w panelu konta. */
 async function pokazStanWejscia() {
   const wynik = await zadanie("GET", ADRES_APLIKACJI);
   const aplikacja = wynik.ok && Array.isArray(wynik.dane) ? wynik.dane.find((a) => a.kod === KOD_APLIKACJI) : null;

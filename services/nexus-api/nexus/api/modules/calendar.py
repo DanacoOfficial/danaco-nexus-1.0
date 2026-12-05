@@ -31,7 +31,7 @@ from nexus.cloud_accounts import BladKontaChmury, konto_wedlug_planu
 from nexus.config import Settings
 from nexus.db import ADMIN_OWNER
 
-router = APIRouter(prefix="/api/kalendarz", tags=["kalendarz"], dependencies=[Depends(require_session)])
+router = APIRouter(prefix="/api/calendar", tags=["kalendarz"], dependencies=[Depends(require_session)])
 
 
 def _settings(request: Request) -> Settings:
@@ -109,13 +109,13 @@ def _event_data(payload: BaseModel) -> EventData:
     return EventData(**fields)
 
 
-@router.get("/kalendarze")
+@router.get("/calendars")
 async def calendars(request: Request) -> list[dict[str, Any]]:
     """Kalendarze konta."""
     return await _calendar(request, lambda client: client.calendars())
 
 
-@router.get("/wydarzenia")
+@router.get("/events")
 async def events(
     request: Request,
     start: date = Query(alias="od"),
@@ -128,14 +128,14 @@ async def events(
     return await _calendar(request, lambda client: client.events(start, end, wanted, q))
 
 
-@router.post("/wydarzenia", status_code=status.HTTP_201_CREATED)
+@router.post("/events", status_code=status.HTTP_201_CREATED)
 async def create_event(payload: EventCreate, request: Request) -> dict[str, Any]:
     """Dodaje wydarzenie."""
     data = _event_data(payload)
     return await _calendar(request, lambda client: client.create(payload.calendar or None, data))
 
 
-@router.patch("/wydarzenia/{calendar_id}/{name}")
+@router.patch("/events/{calendar_id}/{name}")
 async def update_event(calendar_id: str, name: str, payload: EventUpdate, request: Request) -> dict[str, Any]:
     """Zmienia wydarzenie (w serii zmiana czasu przesuwa całą serię)."""
     data = _event_data(payload)
@@ -145,7 +145,7 @@ async def update_event(calendar_id: str, name: str, payload: EventUpdate, reques
     )
 
 
-@router.delete("/wydarzenia/{calendar_id}/{name}")
+@router.delete("/events/{calendar_id}/{name}")
 async def delete_event(
     calendar_id: str, name: str, request: Request, etag: str | None = None
 ) -> dict[str, bool]:
@@ -160,7 +160,7 @@ async def delete_event(
     return {"ok": True}
 
 
-@router.get("/oczekujace")
+@router.get("/pending")
 async def pending(request: Request) -> list[dict[str, Any]]:
     """Usunięcia zaproponowane przez asystenta, czekające na decyzję."""
     owner = (await require_session(request)).owner_id
@@ -168,7 +168,7 @@ async def pending(request: Request) -> list[dict[str, Any]]:
     return [oczekujace.payload(record) for record in records]
 
 
-@router.post("/oczekujace/{action_id}/zatwierdz")
+@router.post("/pending/{action_id}/approve")
 async def approve(action_id: uuid.UUID, request: Request) -> dict[str, Any]:
     """Zatwierdza usunięcie wydarzenia zaproponowane przez asystenta."""
     database = request.app.state.database
@@ -200,7 +200,7 @@ async def approve(action_id: uuid.UUID, request: Request) -> dict[str, Any]:
     return oczekujace.payload(updated)
 
 
-@router.post("/oczekujace/{action_id}/odrzuc")
+@router.post("/pending/{action_id}/reject")
 async def reject(action_id: uuid.UUID, request: Request) -> dict[str, Any]:
     """Odrzuca prośbę o usunięcie (wydarzenie zostaje)."""
     database = request.app.state.database
@@ -215,7 +215,7 @@ async def reject(action_id: uuid.UUID, request: Request) -> dict[str, Any]:
     return oczekujace.payload(updated)
 
 
-@router.post("/zaplanuj")
+@router.post("/schedule")
 async def plan_with_nexus(payload: PlanRequest, request: Request) -> dict[str, Any]:
     """„Zaplanuj z Nexusem”: rozmowa, w której asystent układa plan i dodaje wydarzenia."""
     day = payload.day or date.today()
@@ -241,7 +241,7 @@ async def plan_with_nexus(payload: PlanRequest, request: Request) -> dict[str, A
     return {"conversation_id": str(conversation_id), "run_id": result["run_id"]}
 
 
-@router.get("/synchronizacja")
+@router.get("/sync")
 async def sync_info(request: Request) -> dict[str, str]:
     """Adres CalDAV do synchronizacji telefonu (DAVx5) i programów kalendarza.
 

@@ -109,7 +109,7 @@ describe('personal mailbox for a Nexus Home account', () => {
 
 describe('account events of Nexus Home', () => {
   const send = (body: Record<string, unknown>, headers: Record<string, string> = events) =>
-    api().post('/wewnetrzne/zdarzenia-konta').set(headers).send(body);
+    api().post('/internal/account-events').set(headers).send(body);
   const deleted = (sub = SUB) => ({
     id: randomUUID(),
     zdarzenie: 'konto_usuniete',
