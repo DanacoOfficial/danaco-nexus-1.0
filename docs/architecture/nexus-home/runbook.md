@@ -38,7 +38,7 @@
 | **Zasada nadrzędna** | Wartości sekretów nie pojawiają się w poleceniach, wynikach ani plikach spoza katalogu sekretów (0600). |
 
 W przykładach `CLI` oznacza `sudo tools/nexus-home/nexus-home-cli.sh production` uruchomione z katalogu aktualnej
-wersji etapu (`environments/production/nexus-home/current`); dla stagingu ostatni argument to `staging`.
+wersji etapu (`environments/production/home/current`); dla stagingu ostatni argument to `staging`.
 `tools/nexus-home/nexus-home-cli.sh ETAP POLECENIE` wybiera wersję i konfigurację etapu oraz konto usług.
 
 ## Spis treści

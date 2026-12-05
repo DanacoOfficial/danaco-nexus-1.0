@@ -1,0 +1,89 @@
+#!/usr/bin/env bash
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
+# Aktywacja elementu home przed restartem jednostek etapu: migracja schematu bazy etapu do rewizji kodu wydania.
+# Wywołanie: activate-home ETAP KATALOG_WYDANIA (uruchamiane przez danaco-release jako root, z katalogu wydania).
+# Pierwsza rewizja (0001) przyjmuje i pustą bazę, i bazę założoną dawnym create_schema (tabele bez tabeli rewizji): istniejące tabele
+# i dane zostają, dopisywane są tylko brakujące kolumny i indeksy. Migracje są zgodne wstecz z poprzednim wydaniem.
+#
+# Środowisko bazy (kolejność; późniejsze źródło wygrywa):
+#   1. DANACO_NEXUS_1_SECRETS_DIR (wartość z konfiguracji serwera): pliki <katalog>/nexus-home/<etap>/nexus-home.env i
+#      <katalog>/nexus-home/<etap>/secrets.env (drugi opcjonalny), te same, które jednostki etapu wczytują jako EnvironmentFile;
+#   2. DANACO_NEXUS_1_STAGE_ENV_FILE: jeden plik środowiska wskazany wprost (zamiast katalogu sekretów);
+#   3. bieżące środowisko procesu.
+# Pliki są czytane jak EnvironmentFile systemd (wiersze KLUCZ=wartość, cudzysłowy zdejmowane), bez wykonywania ich treści,
+# i tylko klucze DANACO_NEXUS_1_*. Wartości nie są wypisywane.
+# Jako root migracja działa na koncie usługi z DANACO_NEXUS_1_SERVICE_USER (wartość z konfiguracji serwera): baza łączy się przez
+# gniazdo unix z uwierzytelnieniem peer.
+# DANACO_NEXUS_1_ACTIVATE_DRY=1: zamiast migracji tylko odczyt rewizji bazy (`schemat --stan`); nic nie jest zmieniane.
+set -euo pipefail
+
+stage="${1:?brak etapu}"
+release_dir="${2:?brak katalogu wydania}"
+
+case "$stage" in
+  staging | production) ;;
+  *) echo "activate-home: etap musi być staging albo production (jest: ${stage})" >&2; exit 2 ;;
+esac
+
+load_environment() { # file required: ładuje klucze DANACO_NEXUS_1_* bez wykonywania treści pliku
+  local file="$1" required="$2" line key value
+  if [ ! -r "$file" ]; then
+    [ "$required" = optional ] && return 0
+    echo "activate-home: brak dostępu do pliku środowiska ${file}" >&2
+    exit 1
+  fi
+  while IFS= read -r line || [ -n "$line" ]; do
+    case "$line" in
+      DANACO_NEXUS_1_[A-Z0-9_]*=*)
+        key="${line%%=*}"
+        value="${line#*=}"
+        value="${value#\"}"
+        value="${value%\"}"
+        export "$key=$value"
+        ;;
+    esac
+  done < "$file"
+}
+
+if [ -n "${DANACO_NEXUS_1_SECRETS_DIR:-}" ]; then
+  secrets_path="${DANACO_NEXUS_1_SECRETS_DIR}/nexus-home/${stage}"
+  load_environment "${secrets_path}/nexus-home.env" required
+  load_environment "${secrets_path}/secrets.env" optional
+elif [ -n "${DANACO_NEXUS_1_STAGE_ENV_FILE:-}" ]; then
+  load_environment "$DANACO_NEXUS_1_STAGE_ENV_FILE" required
+fi
+
+if [ -z "${DANACO_NEXUS_1_HOME_DATABASE_URL:-}" ]; then
+  echo "activate-home: brak DANACO_NEXUS_1_HOME_DATABASE_URL (ustaw DANACO_NEXUS_1_SECRETS_DIR albo DANACO_NEXUS_1_STAGE_ENV_FILE)" >&2
+  exit 1
+fi
+
+cli="${release_dir}/.venv/bin/nexus-home-cli"
+if [ ! -x "$cli" ]; then
+  echo "activate-home: wydanie ${release_dir} nie ma ${cli}" >&2
+  exit 1
+fi
+export PATH="$PATH:/usr/sbin:/sbin"
+export PYTHONDONTWRITEBYTECODE=1
+cd /
+run_prefix=()
+if [ "$(id -u)" -eq 0 ]; then
+  if [ -z "${DANACO_NEXUS_1_SERVICE_USER:-}" ]; then
+    echo "activate-home: jako root wymaga DANACO_NEXUS_1_SERVICE_USER (konto usługi etapu)" >&2
+    exit 1
+  fi
+  run_prefix=(runuser -u "$DANACO_NEXUS_1_SERVICE_USER" --)
+fi
+if [ "${DANACO_NEXUS_1_ACTIVATE_DRY:-}" = "1" ]; then
+  echo "activate-home: etap ${stage}, tryb suchy: odczyt rewizji schematu bazy"
+  "${run_prefix[@]}" "$cli" schemat --stan
+else
+  echo "activate-home: etap ${stage}, migracja schematu bazy"
+  "${run_prefix[@]}" "$cli" schemat --migruj
+fi
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl
