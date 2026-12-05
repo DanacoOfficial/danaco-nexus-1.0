@@ -18,15 +18,15 @@ serwera HTTP, instalatory hosta) nie należą do repozytorium; zasoby hosta wska
 `.env.example` w korzeniu.
 
 ## Elementy
-Lista elementów jest w kluczu `ELEMENTS` pliku `release.conf`.
+Lista elementów jest w kluczu `ELEMENTS` pliku `release.conf`. Nazwy elementów mają postać `[a-z0-9]+` (wymaga ich `danaco-release`; są też nazwami katalogów `releases/<element>` i `environments/<etap>/<element>` oraz członami kluczy `PATHS_<element>`, `UNITS_<element>_<etap>`).
 
 | Element | Zawartość wydania | Jak powstaje |
 |---|---|---|
 | `nexus` | `services/nexus-api` ze środowiskiem Pythona, zbudowany `apps/nexus-web`, `contracts`, `deploy/steps/activate-nexus` | `deploy/steps/build-nexus`; przed restartem etapu migracja schematu bazy (`deploy/steps/activate-nexus`) |
-| `nexus-home` | `services/nexus-home`, `apps/nexus-home-web`, `contracts`, `tools/nexus-home` | kopia ścieżek (`PATHS_nexus-home`) |
-| `nexus-accounts` | `services/nexus-home` (pakiet `nexus_accounts`), `contracts` | kopia ścieżek (`PATHS_nexus-accounts`) |
-| `nexus-mail` | stos Compose `tools/nexus-mail-stack` i źródła składników Nexus Mail | kopia ścieżek (`PATHS_nexus-mail`) |
-| `nexus-one` | stos `tools/nexus-one-stack`, `services/nexus-one-sync`, `services/nexus-one-update-server` | kopia ścieżek (`PATHS_nexus-one`) |
+| `home` | `services/nexus-home`, `apps/nexus-home-web`, `contracts`, `tools/nexus-home` | kopia ścieżek (`PATHS_home`) |
+| `accounts` | `services/nexus-home` (pakiet `nexus_accounts`), `contracts` | kopia ścieżek (`PATHS_accounts`) |
+| `mail` | stos Compose `tools/nexus-mail-stack` i źródła składników Nexus Mail | kopia ścieżek (`PATHS_mail`) |
+| `one` | stos `tools/nexus-one-stack`, `services/nexus-one-sync`, `services/nexus-one-update-server` | kopia ścieżek (`PATHS_one`) |
 
 ## Skrypty kroków
 | Plik | Wywołanie | Rola |
