@@ -1,6 +1,6 @@
 # One-shot initialiser of a containerised Stalwart (Compose, Helm): starts the server in recovery mode on
 # its data volume, applies the Nexus plan (`stalwart-plan --container`) with `stalwart-cli`, stops it.
-# Build context: the nexus-mail-server repository root.
+# Build context: the repository root (docker build -f tools/nexus-mail-server/docker/stalwart-init/Dockerfile .).
 FROM node:24-bookworm-slim@sha256:d6aa754f16b3197301076f047b5def2f02ea1dbbc2ca920407d46d7ec7f87b20 AS build
 ENV PNPM_HOME=/pnpm CI=true
 RUN corepack enable && corepack prepare pnpm@12.4.2 --activate
@@ -31,8 +31,8 @@ COPY --from=node:24-bookworm-slim /usr/local/bin/node /usr/local/bin/node
 COPY --from=cli /usr/local/bin/stalwart-cli /usr/local/bin/stalwart-cli
 COPY --from=build /out/plan /opt/stalwart-plan
 COPY --from=build /out/client /opt/stalwart-client
-COPY docker/stalwart-init/create-api-key.mjs /opt/create-api-key.mjs
-COPY docker/stalwart-init/init.sh /usr/local/bin/stalwart-init
+COPY tools/nexus-mail-server/docker/stalwart-init/create-api-key.mjs /opt/create-api-key.mjs
+COPY tools/nexus-mail-server/docker/stalwart-init/init.sh /usr/local/bin/stalwart-init
 # Numeric uid of the image's `stalwart` user: Kubernetes runAsNonRoot refuses a non-numeric USER.
 USER 2000:2000
 ENTRYPOINT ["/usr/local/bin/stalwart-init"]

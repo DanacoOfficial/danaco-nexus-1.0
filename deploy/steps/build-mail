@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
+# Budowa elementu mail: siedem obrazów Docker (control-plane, admin-api, web, account-center, admin, stalwart-init, assistant) oznaczonych
+# znacznikiem wydania oraz stos Compose (stack.sh, secrets-permissions.sh, compose/, scripts/) w deploy/ wydania.
+# Wywołanie: build-mail ŹRÓDŁO WYJŚCIE (ścieżki bezwzględne; konto budujące musi mieć dostęp do Dockera).
+# Zmienne od danaco-release: DANACO_COMMIT (znacznik obrazów to <data>-<commit>). Budowa pobiera obrazy bazowe i pakiety przez sieć;
+# kontekstem każdego obrazu jest korzeń źródła.
+#
+# Wydanie zawiera deploy/images.env (DANACO_NEXUS_1_MAIL_IMAGE_<NAZWA> dla każdego obrazu) i deploy/images.id (identyfikatory obrazów z chwili
+# budowy; stack.sh up odmawia, gdy obraz o znaczniku wydania jest już innym obrazem).
+set -euo pipefail
+
+zrodlo="${1:?brak katalogu źródła}"
+wyjscie="${2:?brak katalogu wyjścia}"
+commit="${DANACO_COMMIT:-unknown}"
+tag="$(date -u +%Y%m%d-%H%M%S)-${commit:0:7}"
+
+if ! docker info > /dev/null 2>&1; then
+  echo "build-mail: brak dostępu do Dockera (konto budujące musi należeć do grupy docker)" >&2
+  exit 1
+fi
+for path in tools/nexus-mail-stack/stack.sh tools/nexus-mail-stack/secrets-permissions.sh tools/nexus-mail-stack/compose tools/nexus-mail-stack/scripts/maintenance.sh; do
+  if [ ! -e "$zrodlo/$path" ]; then
+    echo "build-mail: brak ${path} w źródle" >&2
+    exit 1
+  fi
+done
+
+images=(control-plane admin-api web account-center admin stalwart-init assistant)
+built=()
+finished=0
+cleanup() {
+  if [ "$finished" != 1 ] && [ "${#built[@]}" -gt 0 ]; then
+    docker image rm "${built[@]}" > /dev/null 2>&1 || true
+  fi
+}
+trap cleanup EXIT
+
+build_image() { # name: plik Dockerfile i argumenty zależą od obrazu
+  local name="$1" image="nexus-mail/$1:${tag}"
+  local args=(--label "pl.danaco.nexus-mail.release=${tag}" --label "pl.danaco.nexus-mail.commit=${commit}" -t "$image")
+  case "$name" in
+    control-plane) args+=(-f tools/nexus-mail-stack/docker/Dockerfile.control-plane) ;;
+    admin-api) args+=(-f tools/nexus-mail-stack/docker/Dockerfile.admin-api) ;;
+    assistant) args+=(-f tools/nexus-mail-stack/docker/Dockerfile.assistant) ;;
+    stalwart-init) args+=(-f tools/nexus-mail-server/docker/stalwart-init/Dockerfile) ;;
+    web | account-center | admin) args+=(-f tools/nexus-mail-stack/docker/Dockerfile.client --build-arg "APP=${name}") ;;
+    *) echo "build-mail: nieznany obraz ${name}" >&2; exit 1 ;;
+  esac
+  echo "build-mail: obraz ${image}"
+  built+=("$image")
+  (cd "$zrodlo" && DOCKER_BUILDKIT=0 docker build "${args[@]}" .)
+}
+for name in "${images[@]}"; do
+  build_image "$name"
+done
+
+mkdir -p "$wyjscie/deploy/scripts"
+cp -a "$zrodlo/tools/nexus-mail-stack/stack.sh" "$wyjscie/deploy/stack.sh"
+cp -a "$zrodlo/tools/nexus-mail-stack/secrets-permissions.sh" "$wyjscie/deploy/secrets-permissions.sh"
+cp -a "$zrodlo/tools/nexus-mail-stack/compose" "$wyjscie/deploy/compose"
+cp -a "$zrodlo/tools/nexus-mail-stack/scripts/maintenance.sh" "$wyjscie/deploy/scripts/maintenance.sh"
+: > "$wyjscie/deploy/images.env"
+: > "$wyjscie/deploy/images.id"
+for name in "${images[@]}"; do
+  variable="DANACO_NEXUS_1_MAIL_IMAGE_$(printf '%s' "$name" | tr 'a-z-' 'A-Z_')"
+  printf '%s=nexus-mail/%s:%s\n' "$variable" "$name" "$tag" >> "$wyjscie/deploy/images.env"
+  printf 'nexus-mail/%s:%s %s\n' "$name" "$tag" "$(docker image inspect --format '{{.Id}}' "nexus-mail/${name}:${tag}")" >> "$wyjscie/deploy/images.id"
+done
+finished=1
+echo "build-mail: wydanie z obrazami nexus-mail/*:${tag}"
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

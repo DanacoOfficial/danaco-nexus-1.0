@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
+# Budowa elementu one: dwa obrazy Docker (konto i Sync: nexus-account-api, serwer aktualizacji: nexus-update-server) oznaczone znacznikiem
+# wydania oraz stos Compose z stack.sh w deploy/ wydania.
+# Wywołanie: build-one ŹRÓDŁO WYJŚCIE (ścieżki bezwzględne; konto budujące musi mieć dostęp do Dockera).
+# Zmienne od danaco-release: DANACO_COMMIT (znacznik obrazów to <data>-<commit>). Obrazy pobierają obraz bazowy i pakiety przez sieć.
+#
+# Wydanie zawiera deploy/compose.yaml, deploy/stack.sh, deploy/images.env (DANACO_NEXUS_1_ONE_IMAGE_ACCOUNT, DANACO_NEXUS_1_ONE_IMAGE_UPDATES)
+# i deploy/images.id (identyfikatory obrazów z chwili budowy; stack.sh up odmawia, gdy obraz o znaczniku wydania jest już innym obrazem).
+set -euo pipefail
+
+zrodlo="${1:?brak katalogu źródła}"
+wyjscie="${2:?brak katalogu wyjścia}"
+commit="${DANACO_COMMIT:-unknown}"
+tag="$(date -u +%Y%m%d-%H%M%S)-${commit:0:7}"
+account_image="nexus-account-api:${tag}"
+updates_image="nexus-update-server:${tag}"
+
+if ! docker info > /dev/null 2>&1; then
+  echo "build-one: brak dostępu do Dockera (konto budujące musi należeć do grupy docker)" >&2
+  exit 1
+fi
+
+context="$(mktemp -d)"
+finished=0
+cleanup() {
+  rm -rf "$context"
+  if [ "$finished" != 1 ]; then
+    docker image rm "$account_image" "$updates_image" > /dev/null 2>&1 || true
+  fi
+}
+trap cleanup EXIT
+
+# Kontekst obrazu konta: tylko pliki potrzebne do budowy (korzeń obszaru pnpm, konfiguracja tsconfig, zestaw usługi i usługa).
+for path in package.json pnpm-lock.yaml pnpm-workspace.yaml tools/workspace-config/nexus-one-sync packages/nexus-one-service-kit services/nexus-one-sync; do
+  if [ ! -e "$zrodlo/$path" ]; then
+    echo "build-one: brak ${path} w źródle" >&2
+    exit 1
+  fi
+  mkdir -p "$context/$(dirname "$path")"
+  cp -a "$zrodlo/$path" "$context/$path"
+done
+
+echo "build-one: obraz ${account_image}"
+docker build --label "pl.danaco.nexus-one.release=${tag}" --label "pl.danaco.nexus-one.commit=${commit}" \
+  -f "$zrodlo/services/nexus-one-sync/Dockerfile" -t "$account_image" "$context"
+echo "build-one: obraz ${updates_image}"
+docker build --label "pl.danaco.nexus-one.release=${tag}" --label "pl.danaco.nexus-one.commit=${commit}" \
+  -t "$updates_image" "$zrodlo/services/nexus-one-update-server"
+
+mkdir -p "$wyjscie/deploy"
+cp -a "$zrodlo/tools/nexus-one-stack/compose.yaml" "$wyjscie/deploy/compose.yaml"
+cp -a "$zrodlo/tools/nexus-one-stack/stack.sh" "$wyjscie/deploy/stack.sh"
+printf 'DANACO_NEXUS_1_ONE_IMAGE_ACCOUNT=%s\nDANACO_NEXUS_1_ONE_IMAGE_UPDATES=%s\n' "$account_image" "$updates_image" > "$wyjscie/deploy/images.env"
+for image in "$account_image" "$updates_image"; do
+  printf '%s %s\n' "$image" "$(docker image inspect --format '{{.Id}}' "$image")"
+done > "$wyjscie/deploy/images.id"
+finished=1
+echo "build-one: wydanie z obrazami ${account_image} i ${updates_image}"
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl
