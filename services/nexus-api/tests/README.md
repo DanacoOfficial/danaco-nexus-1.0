@@ -105,7 +105,7 @@ Zespół Nexusa (programiści i agenci) oraz kontrola wydań `tools/nexus/releas
 | `test_metryki_alerts.py` | Metryki Prometheus, punkt gotowości, identyfikator żądania i alarmy progowe | zespół (git) | tak |
 | `test_brand_in_repository.py` | Pakiety marki w gicie: lekkie źródła wymagane przez interfejs, bez renderów i nagrań | zespół (git) | tak |
 | `test_materials_dates.py` | Daty materiałów portalu z nagłówka pliku (``opublikowano``, ``zmieniono``) | zespół (git) | tak |
-| `test_materials_portal_content.py` | Treści portalu w ``docs/architecture/nexus/portal``: tytuły SEO 30–60 znaków, kontrakt adresów stron | zespół (git) | tak |
+| `test_materials_portal_content.py` | Treści portalu w ``services/nexus-api/content/portal``: tytuły SEO 30–60 znaków, kontrakt adresów stron | zespół (git) | tak |
 | `test_materials_prerender.py` | Prerender po publikacji materiału (``nexus.portal.prerender``) i kontrola ``tools/nexus/seo/raw.py`` | zespół (git) | tak |
 | `test_materials_examples.py` | Pliki przykładowe witryny: każdy odnośnik ``/examples/…`` w treściach portalu | zespół (git) | tak |
 | `test_thumbnails_deletion.py` | Usunięcie pliku kasuje też jego miniaturę; sprzątanie usuwa miniatury plików, których już nie ma | zespół (git) | tak |
@@ -173,7 +173,7 @@ Zespół Nexusa (programiści i agenci) oraz kontrola wydań `tools/nexus/releas
 | `test_terminal_ws.py` | Terminal powłoki przez WebSocket: uwierzytelnienie, ``Origin``, limity i prawdziwa powłoka | zespół (git) | tak |
 | `test_tools.py` | Testy narzędzi agenta wykonywanych bezpośrednio (bez modelu) | zespół (git) | tak |
 | `test_identity.py` | Silnik nie wychodzi na wierzch: ani w instrukcji agenta, ani w interfejsie | zespół (git) | tak |
-| `test_content_portal_without_accounts_trial.py` | Treści portalu (docs/architecture/nexus/portal) bez konta próbnego, wejścia bez rejestracji i dawnych planów | zespół (git) | tak |
+| `test_content_portal_without_accounts_trial.py` | Treści portalu (services/nexus-api/content/portal) bez konta próbnego, wejścia bez rejestracji i dawnych planów | zespół (git) | tak |
 | `test_creative.py` | Testy modułów twórczych: strony WWW, obrazy (tło, gumka), tłumaczenie dokumentów | zespół (git) | tak |
 | `test_uslugi_pomocnicze.py` | Szablony usług pomocniczych (pg_hba.conf, valkey.conf, config.yaml Qdranta, Caddyfile chmury, | zespół (git) | tak |
 | `test_deletion_accounts.py` | Usunięcie danych konta: tylko dane tego konta, razem z plikami na dysku; konto właściciela nietykalne | zespół (git) | tak |

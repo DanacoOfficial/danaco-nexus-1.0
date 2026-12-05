@@ -415,8 +415,8 @@ def main(argv: list[str] | None = None) -> int:
     )
     materialy.add_argument(
         "--katalog",
-        default="docs/architecture/nexus/portal/content-starter",
-        help="Katalog z plikami „NN-adres.md” (domyślnie docs/architecture/nexus/portal/content-starter)",
+        default="services/nexus-api/content/portal/content-starter",
+        help="Katalog z plikami „NN-adres.md” (domyślnie services/nexus-api/content/portal/content-starter)",
     )
     materialy.add_argument("--rodzaj", default="dokumentacja", help="blog | wiedza | dokumentacja | strona")
     materialy.add_argument("--autor", default="", help="Podpis pod pozycją (domyślnie bez podpisu)")

@@ -48,14 +48,11 @@ cp -a "$klienci"/. "$wyjscie/pobieranie/"
 #   apps/nexus-web/src/data            nexus/api/markers.py: pages-seo.json (wymagany przy imporcie aplikacji)
 #   apps/nexus-android/scripts/...     nexus/api/modules/assetlinks.py: odcisk certyfikatu aplikacji Android
 #   tools/nexus/agent-config           nexus/agent/runner.py: konfiguracja agenta (profile czatu i kodu)
-#   docs/release-notes/nexus.md        nexus/api/modules/nowosci.py: nowości dla klienta
-#   docs/architecture/nexus/portal/content-starter   nexus/cli.py: domyślny katalog materiałów portalu
+# Nowości dla klienta (nowosci.py) i materiały portalu (cli.py) leżą w services/nexus-api/content i trafiają do wydania z usługą.
 runtime_paths=(
   apps/nexus-web/src/data
   apps/nexus-android/scripts/fingerprint-certificate.txt
   tools/nexus/agent-config
-  docs/release-notes/nexus.md
-  docs/architecture/nexus/portal/content-starter
 )
 for runtime_path in "${runtime_paths[@]}"; do
   if [ ! -e "$zrodlo/$runtime_path" ]; then

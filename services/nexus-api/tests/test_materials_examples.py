@@ -24,7 +24,7 @@ KORZEN = product_root()
 PRZYKLADY = KORZEN / "frontend" / "public" / "examples"
 LIMIT = 300_000
 ODNOSNIK = re.compile(r"/examples/[^\s)\"'`<>]+")
-STRONY_ZASTOSOWAN = sorted((KORZEN / "dokumentacja" / "portal" / "content-pages").glob("0[1-4]-*.md"))
+STRONY_ZASTOSOWAN = sorted((KORZEN / "services/nexus-api/content/portal/content-pages").glob("0[1-4]-*.md"))
 
 
 def _zrodla() -> list[Path]:
@@ -33,7 +33,7 @@ def _zrodla() -> list[Path]:
         for p in (KORZEN / "frontend" / "src" / "landing").glob("*")
         if p.suffix in {".ts", ".tsx"} and ".test." not in p.name
     ]
-    return sorted((KORZEN / "dokumentacja" / "portal").rglob("*.md")) + sorted(landing)
+    return sorted((KORZEN / "services/nexus-api/content/portal").rglob("*.md")) + sorted(landing)
 
 
 def _odnosniki() -> list[tuple[str, str]]:

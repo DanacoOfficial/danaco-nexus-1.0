@@ -11,7 +11,7 @@
 """Portal produktowy danaco-nexus.pl: treści (CMS na własnej bazie), konta klientów i kanały SEO.
 
 Warstwa danych: ``nexus.models.portal``. Router HTTP: ``nexus.api.modules.portal``.
-Opis architektury i wdrożenia: ``docs/architecture/nexus/portal/README.md``.
+Opis architektury i wdrożenia: ``services/nexus-api/content/portal/README.md``.
 """
 
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.

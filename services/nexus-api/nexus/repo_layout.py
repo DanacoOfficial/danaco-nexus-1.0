@@ -28,7 +28,7 @@ TOOLS_DIR = CODE_ROOT / "tools" / "nexus"
 #: Dokumentacja produktu (treści startowe portalu, opisy modułów).
 DOCS_DIR = CODE_ROOT / "docs" / "architecture" / "nexus"
 #: Nowości dla klienta (plik Markdown).
-RELEASE_NOTES_FILE = CODE_ROOT / "docs" / "release-notes" / "nexus.md"
+RELEASE_NOTES_FILE = CODE_ROOT / "services" / "nexus-api" / "content" / "release-notes.md"
 
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl

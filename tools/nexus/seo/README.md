@@ -64,7 +64,7 @@ Prerender powstaje w dwóch miejscach:
 
 1. budowa (`build.sh`: interfejs → prerender → język witryny),
 2. wypchnięcie (`promote.sh staging`, po oględzinach `production`),
-3. wczytanie materiałów: `deploy/nexus-cli.sh materialy-portalu --katalog docs/architecture/nexus/portal/tresci-<rodzaj> --rodzaj <rodzaj> --opublikuj`
+3. wczytanie materiałów: `deploy/nexus-cli.sh materialy-portalu --katalog services/nexus-api/content/portal/tresci-<rodzaj> --rodzaj <rodzaj> --opublikuj`
    (dla czterech rodzajów: `dokumentacja` z `tresci-startowe`, `blog`, `wiedza`, `strona` z `tresci-strony`);
    ostatnie wywołanie odświeża prerender całej mapy witryny, wcześniejsze można wykonać z `--bez-prerenderu`,
 4. kontrola na production: `python3 tools/nexus/seo/raw.py https://nexus.danaco-nexus.pl` – oczekiwane N/N.
