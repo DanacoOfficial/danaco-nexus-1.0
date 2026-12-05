@@ -3,7 +3,7 @@
   "profile": "wieloskladnikowy",
   "mode": "block",
   "host_independent": true,
-  "root_allow": [],
+  "root_allow": ["validator-config.json"],
   "case_exempt": [],
   "header_exempt": ["vendor/**", "third_party/**", "**/node_modules/**", "**/testdata/**", "**/fixtures/**", "**/golden/**", "**/__snapshots__/**", "**/*.min.*", "**/*-lock.yaml", "**/*.lock", "apps/nexus-one-browser/browser/ui/color/nexus_design_tokens.h", "services/nexus-one-sync/drizzle/**", "pnpm-lock.yaml", "apps/nexus-web/src/data/tools.ts", "services/nexus-api/nexus/events_sse.py", "apps/nexus-web/src/events-sse.ts", "apps/nexus-android/android/app/src/main/java/pl/danaco/nexus/api/EventsSse.kt", "**/migrations/versions/**", "**/migrations/account_tables/**", "**/migrations/__init__.py"]
 }

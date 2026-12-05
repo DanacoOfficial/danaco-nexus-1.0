@@ -64,7 +64,7 @@ do tego podstawę.
 ## Poza zakresem
 
 - **Własna domena** – opublikowana strona stoi pod adresem Nexusa, w postaci
-  /s/nazwa-strony/. Własnego adresu internetowego Nexus na razie nie podpina.
+  /s/nazwa-strony/. Własnego adresu internetowego Nexus nie podpina.
 - **Praca bez internetu** – na urządzeniu zostaje tylko interfejs, więc bez połączenia z serwerem
   nic się nie policzy.
 - **Poświadczenia urzędowe** – tłumaczenie uwierzytelnione, podpis kwalifikowany

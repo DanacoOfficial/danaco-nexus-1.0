@@ -16,7 +16,7 @@
 
 ## Kontekst
 
-Do tej pory VAT liczył Stripe Tax z adresu klienta (`automatic_tax`), co wymaga rejestracji VAT w Stripe. Właściciel wyłączył Stripe Tax: cennik ma być netto z dopiskiem „+ VAT”, a przed płatnością użytkownik ma zatwierdzić kwotę brutto.
+Przed zmianą VAT liczył Stripe Tax z adresu klienta (`automatic_tax`), co wymaga rejestracji VAT w Stripe. Właściciel wyłączył Stripe Tax: cennik ma być netto z dopiskiem „+ VAT”, a przed płatnością użytkownik ma zatwierdzić kwotę brutto.
 
 ## Decyzja
 

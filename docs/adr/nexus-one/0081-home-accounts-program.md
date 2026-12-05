@@ -28,7 +28,7 @@
 |---|---|
 | **Tytuł** | Program kont Nexus Home jako dostawca tożsamości |
 | **Klasa dokumentu** | Specyfikacja docelowa |
-| **Status decyzji** | Przyjęta (2026-11-15, decyzje D3–D5 planu wykonawczego Danaco Nexus 1.0); uzupełnia [Konta wyłącznie w Nexus Home](0051-accounts-only-in-nexus-home.md), nie zastępuje jej |
+| **Status decyzji** | Przyjęta (2026-11-15, decyzje planu wykonawczego Danaco Nexus 1.0); uzupełnia [Konta wyłącznie w Nexus Home](0051-accounts-only-in-nexus-home.md), nie zastępuje jej |
 | **Odbiorcy** | deweloper · administrator usług · zespół Nexus Home |
 | **Przeznaczenie** | Ustala, że logowanie, tokeny OIDC i wylogowanie jednokrotne dla Nexus One obsługuje program kont Nexus Home, a plan i dostęp Sync odczytuje z `/api/access` Nexus Home. |
 | **Zakres** | dostawca tożsamości, zawartość tokenów, odczyt dostępu, adresy, wylogowanie zaplecza, skutki dla Sync |
@@ -50,7 +50,7 @@
 
 ## 1. Kontekst
 
-[Konta wyłącznie w Nexus Home](0051-accounts-only-in-nexus-home.md) ustaliła, że konta, hasła i logowanie prowadzi Nexus Home. Danaco Official zdecydował 15.11.2026, że w Nexus Home konta prowadzi osobny program kont (pakiet `nexus_accounts`, usługa `danaco-nexus-accounts` na koncie `danaco-nexus-auth`, własna baza `nexus_accounts`), a token logowania służy wyłącznie uwierzytelnieniu (D3).
+[Konta wyłącznie w Nexus Home](0051-accounts-only-in-nexus-home.md) ustaliła, że konta, hasła i logowanie prowadzi Nexus Home. Danaco Official zdecydował 15.11.2026, że w Nexus Home konta prowadzi osobny program kont (pakiet `nexus_accounts`, usługa `danaco-nexus-accounts` na koncie `danaco-nexus-auth`, własna baza `nexus_accounts`), a token logowania służy wyłącznie uwierzytelnieniu.
 
 ## 2. Decyzja
 

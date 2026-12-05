@@ -6,14 +6,14 @@
 # Responsibility:   Implements scene.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 
 """Identyfikator na smyczy: karta PVC 54x86 mm z otworem, metalowy karabinczyk i smycz z nadrukiem ulozona na blacie.
 
-Grafika karty: --karta w proporcjach 54:86 (np. 648x1032 px; gorne 7 mm zostaw na otwor 13x3 mm)
+Grafika karty: --karta w proporcjach 54:86 (na przykład 648x1032 px; gorne 7 mm zostaw na otwor 13x3 mm)
 albo --logo + --kolor (sklad automatyczny). Smycz: tasma 20 mm, kolor --kolor-smyczy, nadruk powtarzany
---smycz-nadruk (PNG z przezroczystoscia, np. logo poziome) albo znak z --logo.
+--smycz-nadruk (PNG z przezroczystoscia, na przykład logo poziome) albo znak z --logo.
 Ujecia: calosc (karta w petli smyczy z gory pod katem), detal (otwor, karabinczyk i grubosc karty z bliska).
 Przyklad:
   mockup identyfikator --karta identyfikator.png --smycz-nadruk logo-mono-white.png --ujecie oba -o id.png
@@ -40,10 +40,10 @@ g.add_argument("--kat", type=float, default=34.0, help="nachylenie kamery od pio
 a = mk.argumenty(p)
 mk.nowa_scena(a)
 
-W, H, T = 0.054, 0.086, 0.00076          # karta CR80, grubosc 0.76 mm
+W, H, T = 0.054, 0.086, 0.00076          # Opis obejmuje: karta CR80, grubosc 0.76 mm.
 R_ROG = 0.00318
 SLOT_W, SLOT_H, SLOT_Y = 0.013, 0.003, H / 2 - 0.0046
-TW, TT = 0.020, 0.0009                   # tasma: szerokosc, grubosc
+TW, TT = 0.020, 0.0009                   # Tasma: szerokosc, grubosc.
 
 korzen = bpy.data.objects.new("uklad", None); mk.dodaj(korzen)
 korzen.rotation_euler = (0, 0, math.radians(a.obrot))
@@ -59,7 +59,7 @@ def podepnij(ob):
     return ob
 
 
-# ---------------------------------------------------------------- karta
+# Poniższa sekcja obejmuje: karta.
 def prostokat_zaokr(w, h, r, n=10, cx=0.0, cy=0.0):
     pts = []
     for (sx, sy, a0) in ((1, 1, 0), (-1, 1, 90), (-1, -1, 180), (1, -1, 270)):
@@ -85,7 +85,7 @@ def krzywa_2d(nazwa, obrysy, grubosc, faza):
     o = mk.dodaj(bpy.data.objects.new(nazwa, me))
     for pl in me.polygons:
         pl.use_smooth = abs(pl.normal.z) < 0.99
-    # UV z polozenia w XY (0..1 w obrysie zewnetrznym)
+    # UV z polozenia w XY (0..1 w obrysie zewnetrznym).
     xs = [q[0] for q in obrysy[0]]; ys = [q[1] for q in obrysy[0]]
     x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
     while me.uv_layers:
@@ -123,7 +123,7 @@ karta.location = (0, 0, T / 2)
 podepnij(karta)
 
 if a.etui:
-    # etui: cienka folia PVC nad karta (przezroczysta z odbiciem Fresnela), zgrzew na obwodzie lekko matowy
+    # Opis obejmuje: etui: cienka folia PVC nad karta (przezroczysta z odbiciem Fresnela), zgrzew na obwodzie lekko matowy.
     def material_folii(nazwa, mat):
         m = bpy.data.materials.new(nazwa); n, l, pb, out = mk._uzyj(m)
         pb.inputs["Base Color"].default_value = (0.95, 0.96, 0.97, 1); pb.inputs["Roughness"].default_value = 0.05 + 0.3 * mat
@@ -145,7 +145,7 @@ if a.etui:
     zgrzew.location = (0, 0, 0.00013)
     podepnij(zgrzew)
 
-# ---------------------------------------------------------------- metal
+# Poniższa sekcja obejmuje: metal.
 if a.metal == "chrom":
     m_metal = mk.material_prosty("metal", (0.88, 0.89, 0.9), 0.12, metal=1.0)
 elif a.metal == "czarny":
@@ -155,7 +155,7 @@ else:
 
 
 def rurka(nazwa, pkt, promienie, mat, cykl=True):
-    """Drut (krzywa z przekrojem kolowym) przez punkty 3D; promienie w metrach."""
+    """Opis obejmuje: drut (krzywa z przekrojem kolowym) przez punkty 3D; promienie w metrach."""
     cu = bpy.data.curves.new(nazwa, "CURVE"); cu.dimensions = "3D"; cu.bevel_depth = 0.001; cu.bevel_resolution = 5
     cu.use_fill_caps = True
     sp = cu.splines.new("POLY"); sp.points.add(len(pkt) - 1)
@@ -171,7 +171,7 @@ def gladki(x0, x1, x):
     return t * t * (3 - 2 * t)
 
 
-# karabinczyk (lobster): jajowata petla drutu, tyl grubszy (korpus), przod cienszy (zapadka)
+# Karabinczyk (lobster): jajowata petla drutu, tyl grubszy (korpus), przod cienszy (zapadka).
 Y0, LK = SLOT_Y - 0.0006, 0.021
 pk, pr = [], []
 N = 96
@@ -183,17 +183,17 @@ for i in range(N):
     r = 0.00125 if hw < 0 else 0.0008
     r *= 1.0 + 0.25 * u
     x = hw
-    # nad mostkiem karty (miedzy otworem a krawedzia) drut lezy na karcie
+    # Opis obejmuje: nad mostkiem karty (miedzy otworem a krawedzia) drut lezy na karcie.
     most = gladki(SLOT_Y + SLOT_H / 2 - 0.0006, SLOT_Y + SLOT_H / 2 + 0.0004, y) * (1 - gladki(H / 2 - 0.0004, H / 2 + 0.0012, y))
     z = r + T * most + 0.00005
     pk.append((x, y, z)); pr.append(r)
 rurka("karabinczyk", pk, pr, m_metal)
-# dzwigienka zapadki
+# Opis obejmuje: dzwigienka zapadki.
 bpy.ops.mesh.primitive_uv_sphere_add(radius=1, location=(0, 0, 0), segments=24, ring_count=12)
 dz = bpy.context.object; dz.name = "dzwignia"; dz.scale = (0.0011, 0.0024, 0.0009)
 dz.location = (-0.0036, Y0 + LK * 0.62, 0.0021); dz.rotation_euler = (0, 0, math.radians(-12))
 dz.data.materials.append(m_metal); dz.data.shade_smooth(); podepnij(dz)
-# obrotowa tuleja i oczko
+# Opis obejmuje: obrotowa tuleja i oczko.
 YB = Y0 + LK + 0.0022
 bpy.ops.mesh.primitive_cylinder_add(radius=0.0019, depth=0.0052, vertices=32, location=(0, YB + 0.0022, 0.0019), rotation=(math.radians(90), 0, 0))
 tul = bpy.context.object; tul.name = "tuleja"; tul.data.materials.append(m_metal); tul.data.shade_smooth()
@@ -203,7 +203,7 @@ podepnij(tul)
 YR = YB + 0.0044 + 0.0026
 bpy.ops.mesh.primitive_torus_add(major_radius=0.0027, minor_radius=0.00072, major_segments=48, minor_segments=16, location=(0, YR, 0.00072))
 ok = bpy.context.object; ok.name = "oczko"; ok.data.materials.append(m_metal); ok.data.shade_smooth(); podepnij(ok)
-# zacisk tasmy z blaszka
+# Opis obejmuje: zacisk tasmy z blaszka.
 YZ = YR + 0.0027 + 0.0005
 blaszka = mk.zaokraglony_prostopadloscian("blaszka", 0.0062, 0.0065, 0.0009, 0.0003, m_metal, poz=(0, YZ + 0.0025, 0.00045), segmenty=3)
 podepnij(blaszka)
@@ -212,13 +212,13 @@ YC = YZ + 0.0052 + ZC_L / 2
 m_zacisk = mk.material_prosty("metal_zacisk", (0.78, 0.79, 0.8) if a.metal == "chrom" else ((0.05, 0.05, 0.055) if a.metal == "czarny" else (0.85, 0.66, 0.38)), 0.32, metal=1.0)
 zacisk = mk.zaokraglony_prostopadloscian("zacisk", 0.0232, ZC_L, 0.0034, 0.0009, m_zacisk, poz=(0, YC, 0.0017), segmenty=4)
 podepnij(zacisk)
-# przetloczenie na zacisku
+# Opis obejmuje: przetloczenie na zacisku.
 m_zac2 = mk.material_prosty("metal_mat", (0.8, 0.8, 0.82) if a.metal == "chrom" else (0.06, 0.06, 0.06), 0.35, metal=1.0)
 for dx in (-0.0075, 0.0075):
     pr_ = mk.zaokraglony_prostopadloscian("przetloczenie", 0.0045, 0.0062, 0.0003, 0.00012, m_zac2, poz=(dx, YC, 0.0034), segmenty=2)
     podepnij(pr_)
 
-# ---------------------------------------------------------------- smycz (tasma po krzywej)
+# Poniższa sekcja obejmuje: smycz (tasma po krzywej).
 def catmull(pts, n_na_odc=40):
     pts = [np.array(q, float) for q in pts]
     ext = [2 * pts[0] - pts[1]] + pts + [2 * pts[-1] - pts[-2]]
@@ -242,7 +242,7 @@ def lza(t, szer, wys):
     """Petla w ksztalcie lzy: wierzcholek (t=0, 2pi) w zacisku, os +y."""
     x = szer * np.sin(t) * np.sin(t / 2) ** 0.8
     y = wys * (1 - np.cos(t)) / 2
-    # nieregularnosc ulozenia
+    # Nieregularnosc ulozenia.
     x = x + 0.012 * np.sin(2 * t + 0.6) * np.sin(t / 2) ** 2 + 0.018 * np.sin(t) * np.sin(t / 2) ** 3
     y = y + 0.014 * np.sin(3 * t + 1.1) * np.sin(t / 2) ** 2
     x = x + 0.07 * (y / wys) ** 2 - 0.02 * np.sin(math.pi * y / wys)
@@ -258,10 +258,10 @@ xy, s, L = probkuj(c, 0.0012)
 n = len(xy)
 tang = np.gradient(xy, axis=0); tang /= np.linalg.norm(tang, axis=1, keepdims=True)
 norm = np.stack([-tang[:, 1], tang[:, 0]], 1)
-# skret tasmy o 180 st. na prawym luku (tasma staje na krawedzi i przewraca sie)
+# Skret tasmy o 180 st. na prawym luku (tasma staje na krawedzi i przewraca sie).
 S_SKR = L * 0.22
 fi = math.pi * gladki(S_SKR, S_SKR + 0.07, s)
-# wysokosc osi: w zacisku dwie warstwy, dalej opada na blat; koniec B lezy na A, dopoki sie pokrywaja
+# Wysokosc osi: w zacisku dwie warstwy, dalej opada na blat; koniec B lezy na A, dopoki sie pokrywaja.
 zA = TT / 2 + (0.0012 - TT / 2) * (1 - gladki(0.0, 0.022, s))
 zB = TT / 2 + (0.0012 + TT - TT / 2) * (1 - gladki(0.0, 0.022, L - s))
 polowa = s < L / 2
@@ -309,7 +309,7 @@ def tasma(nazwa, xy, z, norm, fi, s, L, szer, grub, mat):
     return podepnij(ob)
 
 
-# nadruk tasmy: dlugie plotno (10 px/mm) z powtarzanym motywem
+# Opis obejmuje: nadruk tasmy: dlugie plotno (10 px/mm) z powtarzanym motywem.
 PXMM = 10
 cw, chh = int(L * 1000 * PXMM), int(TW * 1000 * PXMM)
 plotno = np.ones((chh, cw, 3), np.float32) * mk.hex_srgb(a.kolor_smyczy)
@@ -342,7 +342,7 @@ def material_tasmy():
     t = mk.tex_obraz(n, l, mk.obraz(sciezka_plotna), tc.outputs["UV"], "Linear")
     l.new(t.outputs["Color"], pb.inputs["Base Color"])
     tn = mk.tex_obraz(n, l, mk.obraz(sciezka_nadr, False), tc.outputs["UV"], "Linear")
-    # splot: prazki poprzeczne (co ~0.55 mm) + drobny szum
+    # Opis obejmuje: splot: prazki poprzeczne (co ~0.55 mm) + drobny szum.
     mp = n.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (L, TW, 1)
     l.new(tc.outputs["UV"], mp.inputs["Vector"])
     wv = n.new("ShaderNodeTexWave"); wv.wave_type = "BANDS"; wv.bands_direction = "X"
@@ -354,7 +354,7 @@ def material_tasmy():
     l.new(mp.outputs["Vector"], wv2.inputs["Vector"])
     mx = n.new("ShaderNodeMath"); mx.operation = "MULTIPLY_ADD"; mx.inputs[1].default_value = 0.35
     l.new(wv2.outputs["Fac"], mx.inputs[0]); l.new(wv.outputs["Fac"], mx.inputs[2])
-    # nadruk splaszcza splot
+    # Opis obejmuje: nadruk splaszcza splot.
     inv = n.new("ShaderNodeMath"); inv.operation = "MULTIPLY_ADD"; inv.inputs[1].default_value = -0.7; inv.inputs[2].default_value = 1.0
     l.new(tn.outputs["Color"], inv.inputs[0])
     hm = n.new("ShaderNodeMath"); hm.operation = "MULTIPLY"
@@ -371,7 +371,7 @@ def material_tasmy():
 
 tasma("smycz", xy, z, norm, fi, s, L, TW, TT, material_tasmy())
 
-# ---------------------------------------------------------------- otoczenie
+# Poniższa sekcja obejmuje: otoczenie.
 mk.podloze(a, rozmiar=3.0)
 mk.swiat(a)
 cel = w_swiat((0, 0.0, 0))

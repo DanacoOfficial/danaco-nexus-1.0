@@ -6,7 +6,7 @@
 # Responsibility:   Implements mk.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 
 """Wspolna biblioteka scen mockupow (Blender 5.2, Cycles CPU).
@@ -28,12 +28,12 @@ HDRI_KATALOGI = [os.path.join(os.environ.get("DANACO_NEXUS_1_PROGRAMS_DIR", ""),
 KROJE = os.path.join(KORZEN, "wspolne", "kroje")
 TMP = tempfile.mkdtemp(prefix="mockup-", dir=os.environ.get("TMPDIR") or None)
 
-# kolor bazowy (liniowy) i szorstkosc folii
+# Opis obejmuje: kolor bazowy (liniowy) i szorstkosc folii.
 FOLIE = {"zloto": ((0.95, 0.68, 0.30), 0.2), "srebro": ((0.93, 0.93, 0.94), 0.2),
          "miedz": ((0.93, 0.50, 0.33), 0.18), "rozowe-zloto": ((0.96, 0.62, 0.52), 0.16),
          "grafit": ((0.20, 0.21, 0.23), 0.22), "holo": ((0.92, 0.92, 0.94), 0.10)}
 
-# blaty i sciany: nazwa -> (zrodlo, katalog, skala_m) ; skala_m = bok kafla tekstury w metrach
+# Blaty i sciany: nazwa: (zrodlo, katalog, skala_m) ; skala_m = bok kafla tekstury w metrach.
 POWIERZCHNIE = {
     "beton": ("ph", "brushed_concrete", 1.2), "beton-ciemny": ("ph", "concrete_floor_02", 1.5),
     "tynk": ("ph", "white_plaster_02", 1.5), "tynk-szary": ("ph", "grey_plaster_02", 2.0),
@@ -45,7 +45,7 @@ POWIERZCHNIE = {
 }
 
 
-# ---------------------------------------------------------------- argumenty
+# Poniższa sekcja obejmuje: argumenty.
 def parser(opis, **dom):
     """Parser z opcjami wspolnymi; dom nadpisuje wartosci domyslne sceny."""
     d = dict(szer=1600, wys=1067, probki=160, ujecie="calosc", hdri="studio_small_08", hdri_moc=0.6,
@@ -97,9 +97,9 @@ def argumenty(p):
     return a
 
 
-# ---------------------------------------------------------------- kolory, obrazy
+# Poniższa sekcja obejmuje: kolory, obrazy.
 def hex_lin(h, alfa=1.0):
-    """#RRGGBB (sRGB) -> krotka liniowa RGBA."""
+    """#RRGGBB (sRGB): krotka liniowa RGBA."""
     h = h.lstrip("#")
     c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
     c = [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
@@ -134,7 +134,7 @@ def svg_do_png(sciezka, szer=2048):
 
 
 def piksele(sciezka):
-    """Plik obrazu -> tablica float32 (h, w, 4) w sRGB, wiersz 0 = dol (jak w Blenderze)."""
+    """Opis obejmuje: plik obrazu: tablica float32 (h, w, 4) w sRGB, wiersz 0 = dol (jak w Blenderze)."""
     if sciezka.lower().endswith(".svg"):
         sciezka = svg_do_png(sciezka)
     img = bpy.data.images.load(os.path.abspath(sciezka))
@@ -156,7 +156,7 @@ def zapisz_png(tab, nazwa, niekolor=False):
 
 
 def skaluj(tab, w, h):
-    """Skalowanie dwuliniowe (numpy)."""
+    """Opis obejmuje: skalowanie dwuliniowe (numpy)."""
     H, W = tab.shape[:2]
     ys = np.clip((np.arange(h) + 0.5) * H / h - 0.5, 0, H - 1); xs = np.clip((np.arange(w) + 0.5) * W / w - 0.5, 0, W - 1)
     y0 = np.floor(ys).astype(int); x0 = np.floor(xs).astype(int)
@@ -168,7 +168,7 @@ def skaluj(tab, w, h):
 
 
 def rozmyj(m, r):
-    """Rozmycie maski (3 x box blur ~ gauss), r w pikselach."""
+    """Opis obejmuje: rozmycie maski (3 x box blur ~ gauss), r w pikselach."""
     r = max(1, int(r))
     for _ in range(3):
         for os_ in (0, 1):
@@ -178,7 +178,7 @@ def rozmyj(m, r):
 
 
 def sklad(szer_px, wys_px, kolor, logo=None, x=0.5, y=0.5, rozmiar=0.4, tlo=None, wyrownanie="srodek"):
-    """Sklada grafike nosnika: tlo (kolor albo obraz) + znak.
+    """Opis obejmuje: sklada grafike nosnika: tlo (kolor albo obraz) + znak.
     x, y - srodek znaku (0..1, y od gory); rozmiar - szerokosc znaku jako czesc szerokosci (albo wys. gdy znak wysoki).
     Zwraca (sciezka_grafiki, maska_znaku_tablica)."""
     if tlo is not None:
@@ -194,7 +194,7 @@ def sklad(szer_px, wys_px, kolor, logo=None, x=0.5, y=0.5, rozmiar=0.4, tlo=None
             h = wys_px * rozmiar; w = h * lw / lh
         w, h = max(1, int(w)), max(1, int(h))
         L = skaluj(L, w, h)
-        cx = int(x * szer_px - w / 2); cy = int((1 - y) * wys_px - h / 2)  # wiersz 0 = dol
+        cx = int(x * szer_px - w / 2); cy = int((1 - y) * wys_px - h / 2)  # Opis obejmuje: wiersz 0 = dol.
         x0, y0 = max(cx, 0), max(cy, 0); x1, y1 = min(cx + w, szer_px), min(cy + h, wys_px)
         fr = L[y0 - cy:y1 - cy, x0 - cx:x1 - cx]
         al = fr[..., 3:4]
@@ -214,7 +214,7 @@ def maska_z_pliku(sciezka, w=None, h=None):
 
 
 def maska(arg, auto):
-    """arg opcji maski ('auto' / sciezka / None) -> tablica albo None."""
+    """Zwraca tablicę dla argumentu opcji maski ('auto' / sciezka / None) albo None."""
     if not arg:
         return None
     if arg == "auto":
@@ -224,7 +224,7 @@ def maska(arg, auto):
     return maska_z_pliku(arg)
 
 
-# ---------------------------------------------------------------- scena i render
+# Poniższa sekcja obejmuje: scena i render.
 def nowa_scena(a):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     s = bpy.context.scene
@@ -288,7 +288,7 @@ def swiat(a, tlo_kamery=None, rozmycie_tla=0.0):
 
 
 def swiatlo(nazwa, cel, azymut, wysokosc, odl, moc, rozmiar=1.0, typ="AREA", kolor=(1, 1, 1), ksztalt="DISK", kat_slonca=2.0):
-    """Swiatlo skierowane na cel; azymut (st.) liczony od osi -Y (od kamery) zgodnie z ruchem wskazowek, wysokosc - kat nad horyzontem."""
+    """Opis obejmuje: swiatlo skierowane na cel; azymut (st.) liczony od osi -Y (od kamery) zgodnie z ruchem wskazowek, wysokosc - kat nad horyzontem."""
     az, el = math.radians(azymut), math.radians(wysokosc)
     kier = Vector((math.sin(az) * math.cos(el), -math.cos(az) * math.cos(el), math.sin(el)))
     d = bpy.data.lights.new(nazwa, typ); d.energy = moc; d.color = kolor
@@ -325,7 +325,7 @@ def kamera_orbita(cel, odl, azymut, wysokosc, **kw):
 
 
 def renderuj(a, ujecia):
-    """ujecia: {'calosc': funkcja_ustawiajaca_kamere, 'detal': ...}. Zapisuje PNG i drukuje czasy."""
+    """Opisuje ujęcia: {'calosc': funkcja_ustawiajaca_kamere, 'detal': ...}. Zapisuje PNG i drukuje czasy."""
     s = bpy.context.scene
     if a.zapisz_blend:
         bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(a.zapisz_blend), compress=True)
@@ -345,7 +345,7 @@ def renderuj(a, ujecia):
         print("MOCKUP ZAPISANO %s  ujecie=%s  %dx%d  probki=%d  czas=%.1f s" % (wyj, u, a.szer, a.wys, a.probki, time.time() - t0), flush=True)
 
 
-# ---------------------------------------------------------------- materialy
+# Poniższa sekcja obejmuje: materialy.
 def _uzyj(m):
     m.use_nodes = True
     n, l = m.node_tree.nodes, m.node_tree.links
@@ -387,7 +387,7 @@ def _pliki_pbr(zrodlo, katalog):
 
 
 def material_pbr(nazwa, powierzchnia, skala_m=None, ton=None, nasycenie=1.0, jasnosc_=1.0, sila_normalnej=0.8, szorstkosc_min=0.0, wspolrzedne="Object"):
-    """Material PBR z biblioteki (nazwa z POWIERZCHNIE albo katalog ambientCG / Poly Haven)."""
+    """Opis obejmuje: material PBR z biblioteki (nazwa z POWIERZCHNIE albo katalog ambientCG / Poly Haven)."""
     if powierzchnia in POWIERZCHNIE:
         zr, kat, sk = POWIERZCHNIE[powierzchnia]
     elif os.path.isdir(os.path.join(AMBIENTCG, powierzchnia)):
@@ -436,12 +436,12 @@ def mix_rgb_blend(n, l, tryb, fac, a_, b_):
     return mx.outputs[2]
 
 
-PODLOZA = {  # szorstkosc bazowa, sila faktury, skala faktury (1/m), specular
+PODLOZA = {  # Szorstkosc bazowa, sila faktury, skala faktury (1/m), specular.
     "papier": (0.62, 0.35, 900, 0.35), "papier-offset": (0.78, 0.45, 800, 0.25), "karton": (0.6, 0.35, 700, 0.35),
     "kraft": (0.85, 0.8, 500, 0.2), "bawelniany": (0.82, 0.9, 350, 0.2), "plastik": (0.35, 0.05, 900, 0.5),
     "ceramika": (0.08, 0.0, 1, 0.5), "tkanina": (0.9, 0.0, 1, 0.1), "metal": (0.3, 0.0, 1, 0.5), "szklo": (0.05, 0.0, 1, 0.5),
 }
-WYKONCZENIA = {  # d_szorstkosc (mnoznik), coat, coat_roughness, sheen
+WYKONCZENIA = {  # D_szorstkosc (mnoznik), coat, coat_roughness, sheen.
     "mat": (1.0, 0.0, 0.0, 0.0), "satyna": (0.75, 0.35, 0.18, 0.0), "polysk": (0.5, 1.0, 0.03, 0.0), "softtouch": (1.15, 0.0, 0.0, 0.12),
 }
 
@@ -449,7 +449,7 @@ WYKONCZENIA = {  # d_szorstkosc (mnoznik), coat, coat_roughness, sheen
 def material_druku(nazwa, grafika=None, kolor="#FFFFFF", podloze="papier", wykonczenie="mat",
                    folia=None, kolor_folii="zloto", tloczenie=None, tloczenie_typ="wypukle", lakier=None,
                    glebokosc_mm=0.22, wielkosc_px=None, uv="UV", kolor_krawedzi=None, normalna=None):
-    """Material zadrukowanej powierzchni. grafika - sciezka obrazu (UV 0..1); maski - tablice numpy
+    """Opis obejmuje: material zadrukowanej powierzchni. grafika - sciezka obrazu (UV 0..1); maski - tablice numpy
     (folia, tloczenie, lakier) w rozdzielczosci grafiki (wiersz 0 = dol)."""
     m = bpy.data.materials.new(nazwa); n, l, p, out = _uzyj(m)
     sz, fsila, fskala, spec = PODLOZA.get(podloze, PODLOZA["papier"])
@@ -461,7 +461,7 @@ def material_druku(nazwa, grafika=None, kolor="#FFFFFF", podloze="papier", wykon
         kol = t.outputs["Color"]
     else:
         kol = None; p.inputs["Base Color"].default_value = hex_lin(kolor)
-    # faktura podloza: drobny szum w szorstkosci i wysokosci (wlokna papieru / kraft)
+    # Faktura podloza: drobny szum w szorstkosci i wysokosci (wlokna papieru / kraft).
     obj = tc.outputs["Object"]
     wys = None
     if fsila > 0:
@@ -483,13 +483,13 @@ def material_druku(nazwa, grafika=None, kolor="#FFFFFF", podloze="papier", wykon
     p.inputs["Coat Weight"].default_value = coat; p.inputs["Coat Roughness"].default_value = coat_r
     p.inputs["Sheen Weight"].default_value = sheen; p.inputs["Sheen Roughness"].default_value = 0.4
     if podloze in ("papier", "papier-offset", "bawelniany", "karton"):
-        p.inputs["Subsurface Weight"].default_value = 0.0  # papier: bez SSS (szum przy CPU), swiatlo przez grubosc daje korpus
+        p.inputs["Subsurface Weight"].default_value = 0.0  # Papier: bez SSS (szum przy CPU), swiatlo przez grubosc daje korpus.
 
-    # maski -> obrazy
+    # Opis obejmuje: maski: obrazy.
     def obraz_maski(tab, nazwa_):
         return obraz(zapisz_png(np.clip(tab, 0, 1), nazwa_), False)
 
-    # wysokosc: tloczenie (rozmyte) + lakier (lekko) + faktura
+    # Opis obejmuje: wysokosc: tloczenie (rozmyte) + lakier (lekko) + faktura.
     h_node = None
     skala_px = max(tloczenie.shape) if tloczenie is not None else (max(lakier.shape) if lakier is not None else 1000)
     if tloczenie is not None:
@@ -501,7 +501,7 @@ def material_druku(nazwa, grafika=None, kolor="#FFFFFF", podloze="papier", wykon
     hsum = None
     nmapa = None
     if normalna:
-        # gotowa mapa normalnych tloczenia (np. z deepbump); poza maska folii plaska
+        # Gotowa mapa normalnych tloczenia (na przykład z deepbump); poza maska folii plaska.
         nt = tex_obraz(n, l, obraz(normalna, False), uvw)
         src = nt.outputs["Color"]
         if folia is not None:
@@ -512,7 +512,7 @@ def material_druku(nazwa, grafika=None, kolor="#FFFFFF", podloze="papier", wykon
         l.new(nmapa, p.inputs["Normal"])
     if h_node is not None or wys is not None:
         add = n.new("ShaderNodeMath"); add.operation = "MULTIPLY_ADD"
-        # wysokosc = tloczenie*1 + faktura*0.0015
+        # Wysokosc = tloczenie*1 + faktura*0.0015.
         add.inputs[1].default_value = 0.004 * fsila
         if wys is not None:
             l.new(wys, add.inputs[0])
@@ -536,7 +536,7 @@ def material_druku(nazwa, grafika=None, kolor="#FFFFFF", podloze="papier", wykon
         mx = n.new("ShaderNodeMath"); mx.operation = "MAXIMUM"; mx.inputs[1].default_value = coat
         l.new(li.outputs["Color"], mx.inputs[0]); l.new(mx.outputs[0], p.inputs["Coat Weight"])
         p.inputs["Coat Roughness"].default_value = 0.03
-        # lakier jest lekko wypukly
+        # Lakier jest lekko wypukly.
         if normal is None:
             bump = n.new("ShaderNodeBump"); bump.inputs["Distance"].default_value = 0.00006
             l.new(li.outputs["Color"], bump.inputs["Height"]); l.new(bump.outputs["Normal"], p.inputs["Normal"])
@@ -552,7 +552,7 @@ def material_druku(nazwa, grafika=None, kolor="#FFFFFF", podloze="papier", wykon
         else:
             rgb, rough = hex_lin(k)[:3], 0.16
         met.inputs["Base Color"].default_value = (*rgb, 1); met.inputs["Metallic"].default_value = 1.0
-        # mikro-nierownosci folii: szum w szorstkosci
+        # Opis obejmuje: mikro-nierownosci folii: szum w szorstkosci.
         fn = n.new("ShaderNodeTexNoise"); fn.inputs["Scale"].default_value = 2500; fn.inputs["Detail"].default_value = 4
         l.new(obj, fn.inputs["Vector"])
         fr = n.new("ShaderNodeMapRange"); fr.inputs["To Min"].default_value = rough * 0.6; fr.inputs["To Max"].default_value = rough * 1.4
@@ -583,7 +583,7 @@ def material_szkla(nazwa, kolor=(1, 1, 1), szorstkosc=0.0, ior=1.5, gestosc=0.0)
 
 
 def material_emisji(nazwa, obraz_=None, kolor=(1, 1, 1), moc=1.0, polysk=True, uv="UV"):
-    """Ekran / podswietlenie: emisja z obrazu + szyba (odbicia)."""
+    """Opis obejmuje: ekran / podswietlenie: emisja z obrazu + szyba (odbicia)."""
     m = bpy.data.materials.new(nazwa); n, l, p, out = _uzyj(m)
     p.inputs["Base Color"].default_value = (0.0, 0.0, 0.0, 1); p.inputs["Roughness"].default_value = 0.04 if polysk else 0.4
     p.inputs["Specular IOR Level"].default_value = 0.5
@@ -596,7 +596,7 @@ def material_emisji(nazwa, obraz_=None, kolor=(1, 1, 1), moc=1.0, polysk=True, u
     return m
 
 
-# ---------------------------------------------------------------- geometria
+# Poniższa sekcja obejmuje: geometria.
 def dodaj(ob):
     bpy.context.scene.collection.objects.link(ob); return ob
 
@@ -633,7 +633,7 @@ def plaszczyzna(nazwa, szer, wys, material=None, poz=(0, 0, 0), rot=(0, 0, 0), p
 
 
 def arkusz(nazwa, szer, wys, grubosc, mat_gora, mat_dol=None, mat_krawedz=None, poz=(0, 0, 0), rot_z=0.0, faza=0.0):
-    """Arkusz papieru/kartonu: prostopadloscian z UV 0..1 na gorze (i odbiciem na dole), krawedz osobnym materialem."""
+    """Opis obejmuje: arkusz papieru/kartonu: prostopadloscian z UV 0..1 na gorze (i odbiciem na dole), krawedz osobnym materialem."""
     x, y, z = szer / 2, wys / 2, grubosc
     V = [(-x, -y, 0), (x, -y, 0), (x, y, 0), (-x, y, 0), (-x, -y, z), (x, -y, z), (x, y, z), (-x, y, z)]
     F = [(4, 5, 6, 7), (3, 2, 1, 0), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
@@ -643,7 +643,7 @@ def arkusz(nazwa, szer, wys, grubosc, mat_gora, mat_dol=None, mat_krawedz=None, 
             vx, vy, _ = V[vi]
             u, v = vx / szer + 0.5, vy / wys + 0.5
             if fi == 1:
-                u = 1 - u  # spod czytany od spodu
+                u = 1 - u  # Opis obejmuje: spod czytany od spodu.
             uvs[(fi, vi)] = (u, v)
     ob = siatka(nazwa, V, F, uvs)
     mats = [mat_gora, mat_dol or mat_gora, mat_krawedz or mat_dol or mat_gora]
@@ -695,7 +695,7 @@ def importuj_gltf(nazwa_modelu, poz=(0, 0, 0), rot_z=0.0, skala=1.0):
 
 
 def logo_3d(sciezka, szer_m, grubosc_m, material=None, material_boku=None, poz=(0, 0, 0), rot=(math.radians(90), 0, 0), prog=0.5):
-    """Litery / znak przestrzenny z SVG (import krzywych) albo PNG (obrys potrace). Zwraca obiekt siatki."""
+    """Opis obejmuje: litery / znak przestrzenny z SVG (import krzywych) albo PNG (obrys potrace). Zwraca obiekt siatki."""
     if sciezka.lower().endswith(".png") or sciezka.lower().endswith(".jpg"):
         t = piksele(sciezka)
         al = t[..., 3] if t[..., 3].min() < 0.99 else 1 - t[..., :3].mean(axis=2)
@@ -725,7 +725,7 @@ def logo_3d(sciezka, szer_m, grubosc_m, material=None, material_boku=None, poz=(
             c.objects.unlink(ob)
     if ob.name not in bpy.context.scene.collection.objects:
         bpy.context.scene.collection.objects.link(ob)
-    # wymiary i srodek
+    # Opis obejmuje: wymiary i srodek.
     bpy.ops.object.origin_set(type="ORIGIN_GEOMETRY", center="BOUNDS")
     ob.location = (0, 0, 0)
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
@@ -752,15 +752,15 @@ def logo_3d(sciezka, szer_m, grubosc_m, material=None, material_boku=None, poz=(
     return ob
 
 
-# ---------------------------------------------------------------- otoczenie
+# Poniższa sekcja obejmuje: otoczenie.
 def podloze(a, rozmiar=6.0, z=0.0, nazwa="blat", krzywa=False):
-    """Blat pod scena: material PBR albo tlo studyjne (--blat studio, --kolor-tla)."""
+    """Opis obejmuje: blat pod scena: material PBR albo tlo studyjne (--blat studio, --kolor-tla)."""
     if a.blat == "studio":
         m = material_prosty("tlo", a.kolor_tla, 0.75, Specular_IOR_Level=0.3)
     else:
         m = material_pbr("blat", a.blat)
     if krzywa:
-        # tlo studyjne: podloga przechodzaca lukiem w sciane (cyklorama)
+        # Tlo studyjne: podloga przechodzaca lukiem w sciane (cyklorama).
         R = rozmiar * 0.25; V, F = [], []
         prof = [(y, 0) for y in np.linspace(-rozmiar / 2, rozmiar * 0.1, 8)]
         for k in range(1, 13):
@@ -778,7 +778,7 @@ def podloze(a, rozmiar=6.0, z=0.0, nazwa="blat", krzywa=False):
 
 
 def cien_padajacy(a, cel=(0, 0, 0), azymut=-50, wysokosc=45, skala=1.0):
-    """Przeslona miedzy slonce a scena: rama okna albo liscie (--cien)."""
+    """Opis obejmuje: przeslona miedzy slonce a scena: rama okna albo liscie (--cien)."""
     if a.cien == "brak":
         return None
     az, el = math.radians(azymut + a.kat_swiatla), math.radians(wysokosc)
@@ -786,7 +786,7 @@ def cien_padajacy(a, cel=(0, 0, 0), azymut=-50, wysokosc=45, skala=1.0):
     m = bpy.data.materials.new("przeslona"); n, l, p, out = _uzyj(m)
     tc = n.new("ShaderNodeTexCoord")
     if a.cien == "okno":
-        # szprosy: dwie pionowe i jedna pozioma listwa na tle przezroczystym
+        # Szprosy: dwie pionowe i jedna pozioma listwa na tle przezroczystym.
         sep = n.new("ShaderNodeSeparateXYZ"); l.new(tc.outputs["Generated"], sep.inputs[0])
         def pas(os_, wart, szer):
             d = n.new("ShaderNodeMath"); d.operation = "SUBTRACT"; d.inputs[1].default_value = wart; l.new(sep.outputs[os_], d.inputs[0])
@@ -827,7 +827,7 @@ def odblask(cel, skala, moc, kamera_az=0.0, kamera_el=50.0):
 
 
 def oswietlenie_stolowe(a, cel=(0, 0, 0), skala=1.0, azymut=-55, wysokosc=42, moc=None, cieplo=(1.0, 0.96, 0.9), kamera_az=0.0, kamera_el=50.0):
-    """Standardowe swiatlo produktowe: kluczowe (miekkie okno z boku) + slabe wypelnienie + odblask; albo slonce przy --cien."""
+    """Opis obejmuje: standardowe swiatlo produktowe: kluczowe (miekkie okno z boku) + slabe wypelnienie + odblask; albo slonce przy --cien."""
     odblask(cel, skala, (moc or 260) * 0.07 * a.swiatlo * skala ** 2, kamera_az, kamera_el)
     az = azymut + a.kat_swiatla
     if a.cien != "brak":
@@ -841,7 +841,7 @@ def oswietlenie_stolowe(a, cel=(0, 0, 0), skala=1.0, azymut=-55, wysokosc=42, mo
 
 def kartka(nazwa, szer, wys, material, grubosc=0.0001, poz=(0, 0, 0), rot_z=0.0, podzial=48,
            uniesienie=0.0, rog=(1, 1), zasieg=0.35, falowanie=0.0, material_spod=None):
-    """Kartka papieru jako siatka: lekko uniesiony rog (uniesienie w m, rog = (+-1, +-1), zasieg - czesc przekatnej)
+    """Opis obejmuje: kartka papieru jako siatka: lekko uniesiony rog (uniesienie w m, rog = (+-1, +-1), zasieg - czesc przekatnej)
     i delikatne falowanie; grubosc przez Solidify. UV 0..1."""
     nx = podzial + 1; ny = max(2, int(podzial * wys / szer)) + 1
     V, UV, F = [], [], []
@@ -853,7 +853,7 @@ def kartka(nazwa, szer, wys, material, grubosc=0.0001, poz=(0, 0, 0), rot_z=0.0,
             x, y = (u - 0.5) * szer, (v - 0.5) * wys
             z = 0.0
             if uniesienie:
-                # odleglosc od prostej przez rog prostopadlej do przekatnej
+                # Odleglosc od prostej przez rog prostopadlej do przekatnej.
                 d = ((x - cx) * -rog[0] + (y - cy) * -rog[1]) / math.sqrt(2)
                 t = max(0.0, 1 - d / (zasieg * diag))
                 z += uniesienie * t ** 2.2

@@ -6,12 +6,12 @@
 // Responsibility:   Implements aurora.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 /*! Danaco Nexus — tło „aurora” 1.0.0. Plik zbudowany: sources/core.js + sources/aurora.js. */
 (function () {
 "use strict";
-// Rdzeń teł WebGL 2 Danaco Nexus. Wspólny dla aurora, luk, konstelacja i noc; skrypt budowy
+// Opis obejmuje: rdzeń teł WebGL 2 Danaco Nexus. Wspólny dla aurora, luk, konstelacja i noc; skrypt budowy
 // (narzedzia/zbuduj.mjs) dokleja go do każdego tła, więc każde tło to jeden samodzielny plik JS.
 
 const DN_KOLORY = {
@@ -61,7 +61,7 @@ void main() {
   gl_Position = vec4(p, 0.0, 1.0);
 }`;
 
-// Wspólny początek shaderów scen: mundury standardowe, szum simpleksowy 3D, gradient Aurora.
+// Opis obejmuje: wspólny początek shaderów scen: mundury standardowe, szum simpleksowy 3D, gradient Aurora.
 const DN_GLSL = `#version 300 es
 precision highp float;
 in vec2 vUv;
@@ -134,7 +134,7 @@ float fbm(vec3 p) {
 }
 `;
 
-// Złożenie: powiększenie sceny z niskiej rozdzielczości, ziarno filmowe 24 kl./s i dithering.
+// Opis obejmuje: złożenie: powiększenie sceny z niskiej rozdzielczości, ziarno filmowe 24 kl./s i dithering.
 const DN_FS_ZLOZENIE = `#version 300 es
 precision highp float;
 in vec2 vUv;
@@ -181,7 +181,7 @@ function dnProgram(gl, vs, fs, definy = {}) {
   return { p, u: mundury };
 }
 
-// Mount wspólny dla wszystkich teł WebGL. Definicja tła dostarcza shader sceny, profile jakości
+// Opis obejmuje: mount wspólny dla wszystkich teł WebGL. Definicja tła dostarcza shader sceny, profile jakości
 // i opcjonalną nakładkę rysowaną w pełnej rozdzielczości (cząstki, kafle, gwiazdy).
 function dnZamontuj(el, opcjeUzytkownika, def) {
   const opcje = Object.assign(

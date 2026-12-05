@@ -26,7 +26,7 @@ Monorepo klientów Nexus Mail (pnpm workspaces, TypeScript w trybie ścisłym): 
 | `README.md` | ten opis | zespół (git) | tak |
 | `packages/` | pakiety wspólne; opis w packages/README.md | zespół (git) | tak |
 | `packages/brand` | znak Nexus Mail: pięć kierunków do wyboru przez właściciela, generator zasobów dla wskazanego kierunku (ikony platform, BIMI, stopka) | zespół (git) | tak |
-| `packages/design-system` | tokeny W3C (DTCG) → CSS, TS i React Native, motywy jasny, ciemny, AMOLED i północ, test kontrastu WCAG 2.2 AA, komponenty web i React Native, Storybook | zespół (git) | tak |
+| `packages/design-system` | tokeny W3C (DTCG) prowadzi do CSS, TS i React Native, motywy jasny, ciemny, AMOLED i północ, test kontrastu WCAG 2.2 AA, komponenty web i React Native, Storybook | zespół (git) | tak |
 | `packages/i18n` | teksty pl i en, odmiana przez liczebnik, formatowanie dat i liczb, etykiety komponentów | zespół (git) | tak |
 | `packages/jmap-client` | klient JMAP: poczta, kalendarze, kontakty, notatki, powiadomienia | zespół (git) | tak |
 | `packages/domain` | model domenowy: adresy, odpowiedzi, wyszukiwanie z operatorami, reguły Sieve, HTML wiadomości, kalendarz, adres rejestracji Home | zespół (git) | tak |

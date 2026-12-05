@@ -6,7 +6,7 @@
 # Responsibility:   Implements scene.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 
 """Recepcja biura: znak przestrzenny 3D na scianie za lada (metal szczotkowany, akryl albo drewno) na dystansach, z cieniem.
@@ -26,7 +26,7 @@ import bpy
 import numpy as np
 from mathutils import Vector
 
-SCIANY = {"tynk", "beton", "lamele", "ciemna", "marmur"}  # ciemna = ciemny panel za lada na jasnej scianie
+SCIANY = {"tynk", "beton", "lamele", "ciemna", "marmur"}  # Opis obejmuje: ciemna = ciemny panel za lada na jasnej scianie.
 p = mk.parser(__doc__, hdri="small_empty_room_3", hdri_moc=0.35, przyslona=4.0, blat="wood_floor", hdri_obrot=0.0)
 g = p.add_argument_group("recepcja")
 g.add_argument("--znak", help="znak / logotyp (SVG albo PNG z przezroczystoscia); domyslnie --logo")
@@ -41,12 +41,12 @@ g.add_argument("--rozmycie-tla", type=float, default=2.5, help="rozmycie HDRI wi
 a = mk.argumenty(p)
 mk.nowa_scena(a)
 
-H = 3.0                        # wysokosc pomieszczenia
-ZNAK_Z = 2.02                  # srodek znaku
-LADA_Y = -1.9                  # os lady
+H = 3.0                        # Opis obejmuje: wysokosc pomieszczenia.
+ZNAK_Z = 2.02                  # Opis obejmuje: srodek znaku.
+LADA_Y = -1.9                  # Os lady.
 
 
-# ---------------------------------------------------------------- pomocnicze
+# Poniższa sekcja obejmuje: pomocnicze.
 def box_projekcja(m, blend=0.2):
     for n in m.node_tree.nodes:
         if n.type == "TEX_IMAGE" and n.image and n.image.source == "FILE":
@@ -101,7 +101,7 @@ def mat_emisja(nazwa, kolor, moc):
 
 
 def mat_metal_szczotkowany(nazwa, kolor):
-    """Stal / mosiadz szczotkowany: rysy wzdluz X (szum rozciagniety) w szorstkosci i lekkim bump."""
+    """Opis obejmuje: stal / mosiadz szczotkowany: rysy wzdluz X (szum rozciagniety) w szorstkosci i lekkim bump."""
     m = bpy.data.materials.new(nazwa); n, l, pb, _ = mk._uzyj(m)
     pb.inputs["Base Color"].default_value = mk.hex_lin(kolor); pb.inputs["Metallic"].default_value = 1.0
     tc = n.new("ShaderNodeTexCoord"); mp = n.new("ShaderNodeMapping")
@@ -117,7 +117,7 @@ def mat_metal_szczotkowany(nazwa, kolor):
 
 
 def mat_farba(nazwa, kolor):
-    """Sciana malowana: kolor, mat, delikatna faktura walka (szum w bump i szorstkosci)."""
+    """Opis obejmuje: sciana malowana: kolor, mat, delikatna faktura walka (szum w bump i szorstkosci)."""
     m = bpy.data.materials.new(nazwa); n, l, pb, _ = mk._uzyj(m)
     pb.inputs["Base Color"].default_value = mk.hex_lin(kolor)
     tc = n.new("ShaderNodeTexCoord")
@@ -135,7 +135,7 @@ def mat_farba(nazwa, kolor):
     return m
 
 
-# ---------------------------------------------------------------- materialy
+# Poniższa sekcja obejmuje: materialy.
 if a.sciana == "tynk":
     m_sciana = mat_farba("sciana", a.kolor_sciany)
 elif a.sciana == "ciemna":
@@ -155,35 +155,35 @@ m_lada = mk.material_prosty("lada_front", "#F3F1EE", 0.35, Coat_Weight=0.2, Coat
 m_cokol = mk.material_prosty("cokol_lady", "#1D1B22", 0.5)
 m_led = mat_emisja("led", "#FFE9D2", 6.0)
 
-# ---------------------------------------------------------------- pomieszczenie
+# Poniższa sekcja obejmuje: pomieszczenie.
 prostopadloscian("sciana_tylna", -6.0, 0.0, 0.0, 6.0, 0.15, H, m_sciana)
 prostopadloscian("sciana_lewa", -6.0, -9.0, 0.0, -5.85, 0.0, H, m_boczne)
 prostopadloscian("sciana_prawa", 5.85, -9.0, 0.0, 6.0, 0.0, H, m_boczne)
 prostopadloscian("podloga", -6.0, -9.0, -0.05, 6.0, 0.15, 0.0, m_podloga)
 prostopadloscian("sufit", -6.0, -9.0, H, 6.0, 0.15, H + 0.05, m_sufit)
-# listwa przypodlogowa (cien) na tylnej scianie
+# Listwa przypodlogowa (cien) na tylnej scianie.
 prostopadloscian("listwa", -5.85, -0.012, 0.0, 5.85, 0.0, 0.08, mk.material_prosty("listwa", "#E6E2DC", 0.5))
 if a.sciana == "lamele":
-    # panel z pionowych lameli debowych za lada
+    # Opis obejmuje: panel z pionowych lameli debowych za lada.
     m_tlo_lamel = mk.material_prosty("tlo_lamel", "#1D1B22", 0.8)
     prostopadloscian("tlo_lamel", -2.2, -0.02, 0.0, 2.2, 0.0, H, m_tlo_lamel)
     for x in np.arange(-2.2 + 0.02, 2.2, 0.06):
         prostopadloscian("lamela", x, -0.06, 0.0, x + 0.03, -0.02, H, m_dab)
     PLASZCZ_Y = -0.06
 elif a.sciana == "ciemna":
-    # ciemny panel (plyta malowana) za lada, lekko wysuniety ze sciany
+    # Opis obejmuje: ciemny panel (plyta malowana) za lada, lekko wysuniety ze sciany.
     prostopadloscian("panel_ciemny", -2.3, -0.025, 0.0, 2.3, 0.0, H, m_panel_c)
     PLASZCZ_Y = -0.025
 else:
     PLASZCZ_Y = 0.0
-# oprawy sufitowe (panele) i szczelina LED nad sciana ze znakiem
+# Opis obejmuje: oprawy sufitowe (panele) i szczelina LED nad sciana ze znakiem.
 m_panel = mat_emisja("panel", "#FFF6EC", 5.0)
 for x in (-2.6, 0.0, 2.6):
     for y in (-2.9, -5.9):
         prostopadloscian("panel", x - 0.3, y - 0.3, H - 0.01, x + 0.3, y + 0.3, H, m_panel)
         l = bpy.data.lights.new("panel", "AREA"); l.shape = "SQUARE"; l.size = 0.58; l.energy = 70 * a.swiatlo; l.color = (1.0, 0.95, 0.9)
         o = bpy.data.objects.new("panel", l); bpy.context.scene.collection.objects.link(o); o.location = (x, y, H - 0.02)
-# reflektory na szynie kierowane na znak (cien znaku na scianie)
+# Opis obejmuje: reflektory na szynie kierowane na znak (cien znaku na scianie).
 for sx in (-0.9, 0.9):
     poz = Vector((sx, -0.75, H - 0.05))
     cel = Vector((sx * 0.35, 0.0, ZNAK_Z - 0.1))
@@ -191,34 +191,34 @@ for sx in (-0.9, 0.9):
     l.shadow_soft_size = 0.02; l.color = (1.0, 0.93, 0.84)
     o = bpy.data.objects.new("reflektor", l); bpy.context.scene.collection.objects.link(o); o.location = poz
     o.rotation_euler = (cel - poz).to_track_quat("-Z", "Y").to_euler()
-    # obudowa reflektora
+    # Opis obejmuje: obudowa reflektora.
     bpy.ops.mesh.primitive_cylinder_add(radius=0.035, depth=0.12, location=poz, vertices=24)
     ob = bpy.context.object; ob.rotation_euler = (cel - poz).to_track_quat("Z", "Y").to_euler()
     ob.data.materials.append(m_cokol)
 prostopadloscian("szyna", -1.4, -0.77, H - 0.03, 1.4, -0.73, H, m_cokol)
 
-# ---------------------------------------------------------------- lada
+# Poniższa sekcja obejmuje: lada.
 LW, LD, LH = 2.8, 0.75, 1.08
 y0, y1 = LADA_Y - LD / 2, LADA_Y + LD / 2
 prostopadloscian("lada", -LW / 2, y0 + 0.03, 0.1, LW / 2, y1, LH - 0.03, m_lada, faza=0.012)
-# front lady z pionowych lameli debowych
+# Front lady z pionowych lameli debowych.
 for x in np.arange(-LW / 2 + 0.01, LW / 2 - 0.03, 0.055):
     prostopadloscian("lamela_lady", x, y0, 0.1, x + 0.035, y0 + 0.03, LH - 0.03, m_dab, faza=0.003)
 prostopadloscian("cokol", -LW / 2 + 0.06, y0 + 0.06, 0.0, LW / 2 - 0.06, y1 - 0.06, 0.1, m_cokol)
 prostopadloscian("led", -LW / 2 + 0.08, y0 + 0.055, 0.085, LW / 2 - 0.08, y0 + 0.06, 0.095, m_led)
 prostopadloscian("blat", -LW / 2 - 0.03, y0 - 0.04, LH - 0.03, LW / 2 + 0.03, y1, LH, m_dab, faza=0.004)
-# rekwizyty
+# Rekwizyty.
 try:
     mk.importuj_gltf("potted_plant_01", poz=(-2.35, -0.6, 0.0), skala=1.7)
     mk.importuj_gltf("potted_plant_02", poz=(2.45, -0.7, 0.0), skala=2.2, rot_z=math.radians(40))
     mk.importuj_gltf("ceramic_vase_01", poz=(0.85, LADA_Y + 0.05, LH), skala=1.0)
 except SystemExit as e:
     print("MOCKUP brak rekwizytu:", e, flush=True)
-# monitor na ladzie (od strony recepcjonisty, widoczny tyl)
+# Opis obejmuje: monitor na ladzie (od strony recepcjonisty, widoczny tyl).
 prostopadloscian("monitor", -0.75, LADA_Y + 0.18, LH + 0.1, -0.2, LADA_Y + 0.2, LH + 0.42, m_cokol, faza=0.004)
 prostopadloscian("noga", -0.5, LADA_Y + 0.2, LH, -0.46, LADA_Y + 0.26, LH + 0.12, m_cokol)
 
-# ---------------------------------------------------------------- znak
+# Poniższa sekcja obejmuje: znak.
 znak = a.znak or a.logo
 if not znak:
     sys.exit("Podaj --znak (albo --logo)")
@@ -238,7 +238,7 @@ ob.location.y -= max(v.y for v in bb) - (PLASZCZ_Y - a.odstep)
 bpy.context.view_layer.update()
 bb = [ob.matrix_world @ Vector(c) for c in ob.bound_box]
 wys_znaku = max(v.z for v in bb) - min(v.z for v in bb)
-# dystanse (tuleje ze stali) pod znakiem
+# Dystanse (tuleje ze stali) pod znakiem.
 m_dyst = mk.material_prosty("dystans", "#A7A9AC", 0.25, 1.0)
 for x in np.linspace(-a.szer_znaku * 0.46, a.szer_znaku * 0.46, 8):
     bpy.ops.mesh.primitive_cylinder_add(radius=0.007, depth=a.odstep, location=(x, PLASZCZ_Y - a.odstep / 2, ZNAK_Z), rotation=(math.radians(90), 0, 0), vertices=16)

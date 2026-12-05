@@ -66,9 +66,9 @@ Dwa sposoby uruchomienia, oba z tych samych obrazów, zmiennych i sekretów:
 
 | Zasób | Minimum | Uwagi |
 |---|---|---|
-| Host | 4 vCPU, 8 GB RAM, 80 GB SSD | Debian 13 lub Ubuntu 24.04; ~10 tys. skrzynek |
+| Host | 4 vCPU, 8 GB RAM, 80 GB SSD | Debian 13 lub Ubuntu 24.04; ~10 tysięcy skrzynek |
 | Adresy | stały IPv4 (i IPv6) | IP bez wpisów na listach DNSBL; operator pozwala na ruch wychodzący na port 25 |
-| rDNS | PTR obu adresów → `mail.<domena>` | ustawiany u operatora |
+| rDNS | PTR obu adresów prowadzi do `mail.<domena>` | ustawiany u operatora |
 | DNS | strefa domeny z obsługą TXT, MX, SRV, CAA | rekordy z tabeli niżej, ustawiane ręcznie lub skryptem operatora |
 | Porty | 25, 465, 587, 993, 995, 4190, 80, 443 (TCP), 443 (UDP) | 22 tylko z sieci administracyjnych |
 | Oprogramowanie | Docker 27+ z Compose v2, `make`, `jq`, `openssl`, Node.js (skrypty konserwacyjne) | |
@@ -152,7 +152,7 @@ trzeba sprawdzić po pierwszym nałożeniu planu próbą wysyłki ponad limit.
 
 | Tydzień | Limit dzienny | Działania |
 |---|---|---|
-| 1 | 50 | poczta do znanych odbiorców; raporty DMARC i TLS-RPT sprawdzane codziennie (portal → raporty) |
+| 1 | 50 | poczta do znanych odbiorców; raporty DMARC i TLS-RPT sprawdzane codziennie (portal prowadzi do raporty) |
 | 2 | 200 | rejestracja w Google Postmaster Tools i Microsoft SNDS |
 | 3 | 1 000 | odrzucenia 4xx/5xx w śladzie wiadomości |
 | 4 i dalej | ×2 tygodniowo do docelowego | |

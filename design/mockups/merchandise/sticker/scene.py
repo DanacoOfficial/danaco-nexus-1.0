@@ -6,7 +6,7 @@
 # Responsibility:   Implements scene.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 
 """Naklejki wyciete po obrysie znaku (die-cut) z bialym marginesem: winyl z polyskiem, jedna z odklejonym rogiem; na laptopie i luzem.
@@ -40,10 +40,10 @@ mk.nowa_scena(a)
 if not a.logo:
     sys.exit("Podaj --logo (znak z przezroczystym tlem)")
 
-PXMM = 14.0  # rozdzielczosc grafiki naklejki (px/mm)
+PXMM = 14.0  # Opis obejmuje: rozdzielczosc grafiki naklejki (px/mm).
 
 
-# ---------------------------------------------------------------- morfologia maski (numpy, odleglosc euklidesowa)
+# Poniższa sekcja obejmuje: morfologia maski (numpy, odleglosc euklidesowa).
 def odleglosc(m, skala=4):
     """Odleglosc (px pelnej rozdzielczosci) kazdego piksela poza maska od najblizszego piksela maski."""
     h, w = m.shape
@@ -73,7 +73,7 @@ def zwez(m, r):
 
 
 def obrys_potrace(maska, px_na_m):
-    """Maska (wiersz 0 = dol) -> najwiekszy zewnetrzny obrys (wspolrzedne w m, srodek w 0,0)."""
+    """Maska (wiersz 0 = dol): najwiekszy zewnetrzny obrys (wspolrzedne w m, srodek w 0,0)."""
     h, w = maska.shape
     pbm = os.path.join(mk.TMP, "naklejka.pbm")
     with open(pbm, "wb") as f:
@@ -91,7 +91,7 @@ def obrys_potrace(maska, px_na_m):
             if A > pole:
                 najw, pole = ring, A
     ring = najw[:-1]
-    # zageszczenie i wygladzenie
+    # Zageszczenie i wygladzenie.
     return (ring - np.array([w / 2, h / 2])) / px_na_m
 
 
@@ -100,14 +100,14 @@ def naklejka_z_logo(logo, szer_m, nazwa):
     L = mk.piksele(logo)
     if L[..., 3].min() > 0.99:
         sys.exit("Znak musi miec przezroczyste tlo: " + logo)
-    # przyciecie do tresci
+    # Przyciecie do tresci.
     al = L[..., 3]
     ys, xs = np.where(al > 0.05)
     L = L[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
     marg_px = a.margines * PXMM
     lw = int(szer_m * 1000 * PXMM - 2 * marg_px)
     lh = int(lw * L.shape[0] / L.shape[1])
-    if lh > lw * 1.25:  # wysoki znak: ogranicz wysokosc
+    if lh > lw * 1.25:  # Opis obejmuje: wysoki znak: ogranicz wysokosc.
         lh = int(lw * 1.25); lw = int(lh * L.shape[1] / L.shape[0])
     L = mk.skaluj(L, lw, lh)
     pad = int(marg_px + 6 * PXMM)
@@ -125,7 +125,7 @@ def naklejka_z_logo(logo, szer_m, nazwa):
     return dict(obrys=obrys, grafika=graf, maska_znaku=alf, maska_naklejki=D, W=W / PXMM / 1000, H=H / PXMM / 1000)
 
 
-# ---------------------------------------------------------------- siatka naklejki z odklejonym rogiem
+# Poniższa sekcja obejmuje: siatka naklejki z odklejonym rogiem.
 def w_wielokacie(pt, poly):
     x, y = pt[:, 0][:, None], pt[:, 1][:, None]
     x1, y1 = poly[:, 0][None], poly[:, 1][None]
@@ -146,9 +146,9 @@ def odl_do_obrysu(pt, poly):
 
 
 def buduj(nazwa, d, materialy, poz, rot_z, z0, rog=None, promien=0.005, kat_max=75.0, krok=0.0011):
-    """Naklejka: CDT obrysu + siatki punktow; rog = (kierunek_xy, odleglosc_linii_od_skraju_m) -> odklejenie."""
+    """Opis obejmuje: naklejka: CDT obrysu + siatki punktow; rog = (kierunek_xy, odleglosc_linii_od_skraju_m): odklejenie."""
     ob_ = d["obrys"]
-    # rownomierne zageszczenie obrysu
+    # Rownomierne zageszczenie obrysu.
     seg = np.linalg.norm(np.roll(ob_, -1, 0) - ob_, axis=1)
     s = np.r_[0, np.cumsum(seg)]
     ss = np.arange(0, s[-1], krok * 0.7)
@@ -156,7 +156,7 @@ def buduj(nazwa, d, materialy, poz, rot_z, z0, rog=None, promien=0.005, kat_max=
     kr = np.stack([np.interp(ss, s, zam[:, 0]), np.interp(ss, s, zam[:, 1])], 1)
     if np.cross(kr[1] - kr[0], kr[2] - kr[1]) < 0 and False:
         pass
-    # orientacja CCW
+    # Opis obejmuje: orientacja CCW.
     A = np.dot(kr[:, 0], np.roll(kr[:, 1], -1)) - np.dot(np.roll(kr[:, 0], -1), kr[:, 1])
     if A < 0:
         kr = kr[::-1]
@@ -200,12 +200,12 @@ def buduj(nazwa, d, materialy, poz, rot_z, z0, rog=None, promien=0.005, kat_max=
         me.materials.append(m)
     so = ob.modifiers.new("winyl", "SOLIDIFY"); so.thickness = 0.00012; so.offset = 1.0; so.use_even_offset = True
     so.material_offset = 1; so.material_offset_rim = 2
-    # uwaga: przy offset=1 gora = oryginal przesuniety w gore; material_offset dotyczy kopii (spod)
+    # Uwaga: przy offset=1 gora = oryginal przesuniety w gore; material_offset dotyczy kopii (spod).
     ob.location = (poz[0], poz[1], z0); ob.rotation_euler = (0, 0, math.radians(rot_z))
     return ob
 
 
-# ---------------------------------------------------------------- materialy naklejek
+# Poniższa sekcja obejmuje: materialy naklejek.
 def dodaj_holo(m, maska_tab, nazwa):
     """Wstawia folie holograficzna (teczowa, zmienna z katem patrzenia) pod maska do gotowego materialu."""
     n, l = m.node_tree.nodes, m.node_tree.links
@@ -268,7 +268,7 @@ N2 = naklejka_z_logo(wzory[2 % len(wzory)], szer * 1.05, "n2") if len(wzory) > 2
 M0 = materialy_naklejki(N0, "naklejka0")
 M1 = materialy_naklejki(N1, "naklejka1") if N1 is not N0 else M0
 
-# ---------------------------------------------------------------- scena: laptop zamkniety + naklejki
+# Poniższa sekcja obejmuje: scena: laptop zamkniety + naklejki.
 Z_LAP = 0.0
 if a.laptop != "brak":
     LW, LD, LT = 0.3125, 0.2215, 0.0155
@@ -291,16 +291,16 @@ if a.laptop != "brak":
     b = lap.modifiers.new("f", "BEVEL"); b.width = 0.0022; b.segments = 5; b.limit_method = "ANGLE"; b.angle_limit = math.radians(50)
     me.shade_smooth(); lap.modifiers.new("wn", "WEIGHTED_NORMAL").keep_sharp = True
     lap.location = (-0.12, 0.07, 0); lap.rotation_euler = (0, 0, math.radians(-14))
-    # szczelina miedzy klapa a podstawa
+    # Opis obejmuje: szczelina miedzy klapa a podstawa.
     mk.zaokraglony_prostopadloscian("szczelina", LW + 0.0004, LD + 0.0004, 0.0009, 0.0004,
                                     mk.material_prosty("szczelina", "#050505", 0.6), poz=(0, 0, 0.0092), segmenty=2).parent = lap
     Z_LAP = 0.0008 + LT
-    # naklejka na klapie (plasko)
+    # Naklejka na klapie (plasko).
     buduj("naklejka_laptop", N0, M0, (-0.06, 0.10), -8, Z_LAP + 0.00002)
     if N2:
         buduj("naklejka_laptop2", N2, materialy_naklejki(N2, "naklejka2"), (-0.13, -0.005), -8, Z_LAP + 0.00002)
 
-# luzem na blacie: jedna plasko, jedna z odklejonym rogiem
+# Luzem na blacie: jedna plasko, jedna z odklejonym rogiem.
 buduj("naklejka_blat1", N1, M1, (0.155, 0.075), 21, 0.00002)
 ODKL = (0.075, -0.075)
 nak = buduj("naklejka_odkl", N0, M0, ODKL, -26, 0.00002, rog=((1.0, -0.55), 0.016), promien=0.008, kat_max=36)

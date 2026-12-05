@@ -150,8 +150,8 @@ Wynik podaje liczby i identyfikatory Stripe (`sub_…`, `price_…`), bez danych
 subskrypcje do ręcznego sprawdzenia (nietypowa kwota, harmonogram, kilka pozycji) albo błąd Stripe. Klucz
 Stripe czytany jest wyłącznie z pliku `DANACO_NEXUS_1_HOME_PAYMENTS_STRIPE_KEY_FILE` i nie trafia na ekran.
 
-**Kolejność.** Wdrożenie Home z `main` → `CLI subskrypcje-brutto` (próbny) → przejrzenie wyniku →
-`CLI subskrypcje-brutto --wykonaj` → `CLI platnosci kontrola`. Powód wynika z kodu wersji działającej dziś na
+**Kolejność.** Wdrożenie Home z `main` prowadzi do `CLI subskrypcje-brutto` (próbny) prowadzi do przejrzenie wyniku prowadzi do
+`CLI subskrypcje-brutto --wykonaj` prowadzi do `CLI platnosci kontrola`. Powód wynika z kodu wersji działającej dziś na
 production (`927a35f6`): plan z subskrypcji i faktury rozpoznaje ona po kluczu wyszukiwania ceny z `KLUCZE_CEN`,
 wtedy tylko cen netto (`zdarzenia.py:188-190`, `:462-466`, `uslugi.py:567-575`), a gdy klucza nie zna — po
 zapamiętanym identyfikatorze ceny i na końcu po metadanych `plan` albo planie zapisanym w koncie
@@ -203,7 +203,7 @@ wysyła wszystkie oczekujące od razu, także odrzucone. Zdarzenia: `konto_usuni
 
 | Aplikacja | Adres (zmienna) | Ścieżka | Sekret odbioru (plik) |
 |---|---|---|---|
-| Nexus | `DANACO_NEXUS_1_HOME_NEXUS_URL`, np. `http://127.0.0.1:8930` | `/api/internal/account-events` | `DANACO_NEXUS_1_HOME_EVENTS_NEXUS_SECRET_FILE` |
+| Nexus | `DANACO_NEXUS_1_HOME_NEXUS_URL`, na przykład `http://127.0.0.1:8930` | `/api/internal/account-events` | `DANACO_NEXUS_1_HOME_EVENTS_NEXUS_SECRET_FILE` |
 | Sync | `DANACO_NEXUS_1_HOME_SYNC_URL` | `/internal/account-events` | `DANACO_NEXUS_1_HOME_EVENTS_SYNC_SECRET_FILE` |
 | Mail | `DANACO_NEXUS_1_HOME_MAIL_URL` | `/internal/account-events` | `DANACO_NEXUS_1_HOME_EVENTS_MAIL_SECRET_FILE` |
 

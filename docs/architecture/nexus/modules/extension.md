@@ -28,14 +28,14 @@ oraz wstawienie odpowiedzi w pole na stronie.
 
 ## Instalacja
 
-1. Zbuduj paczkę: `extension/buduj.sh` → `.tmp/rozszerzenie/out/nexus-rozszerzenie/`
+1. Zbuduj paczkę: `extension/buduj.sh` prowadzi do `.tmp/rozszerzenie/out/nexus-rozszerzenie/`
    (katalog rozpakowany) i `.tmp/rozszerzenie/out/nexus-rozszerzenie.zip`.
-2. Chrome/Edge: `chrome://extensions` (`edge://extensions`) → tryb dewelopera →
-   „Załaduj rozpakowane” → katalog `nexus-rozszerzenie`.
+2. Chrome/Edge: `chrome://extensions` (`edge://extensions`) prowadzi do tryb dewelopera prowadzi do
+   „Załaduj rozpakowane” prowadzi do katalog `nexus-rozszerzenie`.
    Danaco Lynx: katalog rozpakowanego rozszerzenia w ustawieniach rozszerzeń przeglądarki.
-3. W Nexusie: moduł **Urządzenia** → nowe urządzenie rodzaju „rozszerzenie” → skopiuj klucz `nxd_…`
+3. W Nexusie: moduł **Urządzenia** prowadzi do nowe urządzenie rodzaju „rozszerzenie” prowadzi do skopiuj klucz `nxd_…`
    (pokazywany tylko raz).
-4. Wklej klucz na stronie opcji rozszerzenia (ikona rozszerzenia → Opcje) albo – gdy przeglądarka
+4. Wklej klucz na stronie opcji rozszerzenia (ikona rozszerzenia prowadzi do Opcje) albo – gdy przeglądarka
    nie ma strony opcji – w samym panelu (formularz „Połącz rozszerzenie z Nexusem”). Rozszerzenie
    sprawdza klucz zapytaniem `GET /api/extension/configuration`.
 
@@ -50,7 +50,7 @@ oraz wstawienie odpowiedzi w pole na stronie.
 | Popraw | Zaznaczenie w aktywnym polu albo cała jego treść; „Wstaw” zastępuje wtedy całą treść pola poprawioną wersją. |
 | Przetłumacz | Zaznaczenie albo treść strony; język docelowy z listy w panelu. |
 | Zapytaj | Dołącza kontekst strony (zaznaczenie albo treść) bez wysyłania – pytanie wpisujesz w polu wiadomości Nexusa (`nexus:prompt` z `send: false`). |
-| Wstawianie | `nexus:insert` → ostatnio aktywne pole (textarea, input tekstowy, contenteditable, także w otwartym Shadow DOM strony): `execCommand("insertText")` (historia cofania, edytory), a gdy to niemożliwe – natywny setter wartości i zdarzenia `input`/`change` (React, Vue). Bez pola – kopia do schowka z komunikatem. |
+| Wstawianie | `nexus:insert` prowadzi do ostatnio aktywne pole (textarea, input tekstowy, contenteditable, także w otwartym Shadow DOM strony): `execCommand("insertText")` (historia cofania, edytory), a gdy to niemożliwe – natywny setter wartości i zdarzenia `input`/`change` (React, Vue). Bez pola – kopia do schowka z komunikatem. |
 | Menu kontekstowe | „Zapytaj Nexusa o zaznaczenie”, „Przetłumacz w Nexusie”, „Odpowiedz z Nexusem”, „Streść stronę w Nexusie”. |
 
 Rozpoznawane serwisy (poza heurystyką ogólną `itemprop=review`, klasy `review/opinia/comment`):
@@ -79,13 +79,13 @@ Umowa z trybem osadzonym Nexusa (opis protokołu: [start.md](start.md)):
 
 | Kierunek | Komunikat |
 |---|---|
-| panel rozszerzenia → Nexus | `{type:"nexus:auth", token}` po każdym `nexus:ready`; `{type:"nexus:context", context:{kind:"page", title, url, text, image?}}`; `{type:"nexus:prompt", text, send}` |
-| Nexus → panel rozszerzenia | `{type:"nexus:ready"}`, `{type:"nexus:insert", text}`, `{type:"nexus:copy", text}` |
+| panel rozszerzenia prowadzi do Nexus | `{type:"nexus:auth", token}` po każdym `nexus:ready`; `{type:"nexus:context", context:{kind:"page", title, url, text, image?}}`; `{type:"nexus:prompt", text, send}` |
+| Nexus prowadzi do panel rozszerzenia | `{type:"nexus:ready"}`, `{type:"nexus:insert", text}`, `{type:"nexus:copy", text}` |
 
 Komunikaty do Nexusa są wysyłane z `targetOrigin` = adres serwera; odpowiedzi są przyjmowane
 tylko z ramki Nexusa i z pochodzenia serwera. Do czasu `nexus:ready` komunikaty czekają w kolejce.
 
-API serwera: `GET /api/extension/configuration` (klucz urządzenia) →
+API serwera: `GET /api/extension/configuration` (klucz urządzenia) prowadzi do
 `{wersja, urzadzenie, panel: "/?widok=panel", rozszerzenie: {wersja_minimalna}}`.
 Ustawienie `DANACO_NEXUS_1_EXTENSION_VERSION_MINIMUM` (domyślnie `1.0.0`).
 CORS pozostaje zamknięty: strony rozszerzenia mają uprawnienie do hosta i nie potrzebują nagłówków CORS.
@@ -141,8 +141,8 @@ Zabezpieczenia, które czynią to bezpiecznym (zrealizowane w trybie osadzonym a
   pochodzenia `chrome-extension://`), nigdy w magazynie odwiedzanej strony. Skrypt treści go nie czyta.
   Pole klucza nie pokazuje zapisanej wartości.
 - Panel jest w zamkniętym Shadow DOM, a jego ramki są poza `window.frames` strony (sprawdzone e2e).
-- Kanał skrypt treści ↔ panel to prywatny `MessagePort` przekazany raz, z losowym kluczem z adresu
-  ramki. Ponowne załadowanie ramki (np. nawigacja wymuszona przez stronę) tworzy nową ramkę z nowym
+- Kanał skrypt treści i panel to prywatny `MessagePort` przekazany raz, z losowym kluczem z adresu
+  ramki. Ponowne załadowanie ramki (na przykład nawigacja wymuszona przez stronę) tworzy nową ramkę z nowym
   kluczem. Panel traktuje port jako źródło danych (treść strony, wynik wstawiania) – polecenia dla
   Nexusa powstają tylko z kliknięć w panelu i z tła rozszerzenia (menu kontekstowe).
 - Treść stron, opinii i wiadomości trafia do Nexusa jako kontekst (dane), nie jako polecenie;
@@ -169,7 +169,7 @@ Danaco Lynx ładuje rozpakowane rozszerzenia Chrome, ale Electron udostępnia ty
 Niesprawdzone w samym Danaco Lynx (brak tej przeglądarki w środowisku testów): czy Lynx uruchamia
 service worker MV3, czy obsługuje `web_accessible_resources` dla ramek i `chrome.storage.local`.
 Jeżeli Lynx nie ładuje ramek `chrome-extension://` na stronach WWW, panel się nie pojawi – wtedy
-potrzebna jest obsługa po stronie Lynx (np. natywny panel z `?widok=panel` i tą samą umową postMessage).
+potrzebna jest obsługa po stronie Lynx (na przykład natywny panel z `?widok=panel` i tą samą umową postMessage).
 
 ## Budowa i testy
 

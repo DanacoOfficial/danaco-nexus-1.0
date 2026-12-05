@@ -198,7 +198,7 @@ Stany brzegowe rozstrzyga `payments/states.py`; serwer podaje tytuł, komunikat 
 
 ## 6. Mapa zdarzeń Stripe, ponawianie i kontrola
 
-Kolejność: **zapis zdarzenia → zmiana stanu → zamknięcie wpisu**. Ponowne doręczenie zdarzenia
+Kolejność: **zapis zdarzenia prowadzi do zmiana stanu prowadzi do zamknięcie wpisu**. Ponowne doręczenie zdarzenia
 przetworzonego kończy się odpowiedzią `{"duplikat": true}` bez zmian w bazie.
 
 | Zdarzenie | Skutek |
@@ -281,11 +281,11 @@ ustawiony w `.env`.
    bez Stripe Tax od razu polecenie `nexus-home-cli subskrypcje-brutto` (tryb próbny, `--wykonaj` wykonuje zmiany;
    opis i kolejność w [runbooku](../runbook.md), rozdz. „Przeniesienie subskrypcji na ceny brutto bez Stripe Tax”, oraz w [ADR-0017](../adr/0017-move-subscription-on-prices-gross.md)).
    Skrypt `deploy/stripe-zaloz-produkty.py` zakłada same ceny, tą samą funkcją; opcja `--na-sucho` pokazuje plan bez zmian.
-2. **Portal rozliczeniowy** (Settings → Billing → Customer portal): zmiana metody płatności, rezygnacja,
+2. **Portal rozliczeniowy** (Settings prowadzi do Billing prowadzi do Customer portal): zmiana metody płatności, rezygnacja,
    faktury, język polski. **Faktury**: automatyczne wystawianie i PDF.
 3. **Kupony**: kod promocyjny (moduł szuka przez `/v1/promotion_codes`, kupon dociąga z
    `/v1/coupons/{id}`).
-4. **Webhook** (Developers → Webhooks): adres `https://danaco-nexus.pl/api/account/payments/webhook` i
+4. **Webhook** (Developers prowadzi do Webhooks): adres `https://danaco-nexus.pl/api/account/payments/webhook` i
    zdarzenia z `zdarzenia.OBSLUGIWANE` (rozdz. „Mapa zdarzeń Stripe, ponawianie i kontrola”). Sekret do pliku
    `DANACO_NEXUS_1_HOME_PAYMENTS_WEBHOOK_SECRET_FILE`. Przełączenie adresu z punktu Nexusa na punkt Nexus Home w
    panelu Stripe wykonuje właściciel.
@@ -331,8 +331,8 @@ powiela), a wyjście podaje same liczby wierszy. Konta gości (adresy w domenie
 adres e-mail, zajęty klucz subskrypcji albo zajęty obiekt Stripe przydziału przerywa całość bez zapisu.
 
 `nexus-home-cli plany-platformy [--wykonaj]` przenosi bazę na obecne plany w jednej transakcji: kody
-dawnych planów w subskrypcjach i kontach zamienia na odpowiedniki z `plany.DAWNE_PLANY` (`osobisty` →
-`premium`, `pro` → `professional`, `zespol` → `professional`), subskrypcje w stanie `probna` przestawia
+dawnych planów w subskrypcjach i kontach zamienia na odpowiedniki z `plany.DAWNE_PLANY` (`osobisty` prowadzi do
+`premium`, `pro` prowadzi do `professional`, `zespol` prowadzi do `professional`), subskrypcje w stanie `probna` przestawia
 na `aktywna`, usuwa konta gości bez płatności oraz dawne tabele grup i kolumnę `miejsca` subskrypcji.
 Bez `--wykonaj` pokazuje zmiany i wycofuje je na końcu. Uruchamia się po wdrożeniu wersji, a przed
 startem API.

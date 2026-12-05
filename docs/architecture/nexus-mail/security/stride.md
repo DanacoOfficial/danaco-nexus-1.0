@@ -53,8 +53,8 @@
 
 ## 1. Granice zaufania
 
-Stan: 2026-10-12 (pierwsza wersja 2026-09-30). Granice zaufania: Internet ↔ Caddy (TLS) ↔ usługi na 127.0.0.1 i w sieci wewnętrznej; przeglądarka ↔ BFF; asystent ↔ asystent Nexusa;
-Stalwart ↔ inne serwery SMTP; Nexus Home ↔ control-plane (pętla zwrotna).
+Stan: 2026-10-12 (pierwsza wersja 2026-09-30). Granice zaufania: Internet i Caddy (TLS) i usługi na 127.0.0.1 i w sieci wewnętrznej; przeglądarka i BFF; asystent i asystent Nexusa;
+Stalwart i inne serwery SMTP; Nexus Home i control-plane (pętla zwrotna).
 Oznaczenia: **W** — wdrożone i przetestowane, **P** — planowane, **R** — ryzyko przyjęte z uzasadnieniem.
 
 ---

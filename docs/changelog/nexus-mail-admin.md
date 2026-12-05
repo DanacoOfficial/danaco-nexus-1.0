@@ -13,7 +13,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersjonowanie: SemVer.
 Wpisy generuje release-please z commitów Conventional Commits.
 
-## Realizacja (runda 2, 12.10.2026)
+## Realizacja (runda druga, 12.10.2026)
 
 ### Removed
 

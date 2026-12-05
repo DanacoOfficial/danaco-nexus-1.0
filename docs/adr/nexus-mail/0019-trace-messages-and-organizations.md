@@ -22,10 +22,10 @@ potrzebuje message trace, organizacji i legal hold.
 
 ## Rozważone warianty
 
-| Kryterium | Webhooki Stalwarta → baza płaszczyzny sterowania | Licencja SEL | Parsowanie logów |
+| Kryterium | Webhooki Stalwarta prowadzi do baza płaszczyzny sterowania | Licencja SEL | Parsowanie logów |
 |---|---|---|---|
 | Koszt | praca własna | opłata roczna | kruche |
-| Kontrola danych | pełna, retencja wg polityki | w Stalwarcie | — |
+| Kontrola danych | pełna, retencja według polityki | w Stalwarcie | — |
 
 ## Decyzja
 

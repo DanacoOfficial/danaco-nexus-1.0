@@ -6,9 +6,9 @@
 // Responsibility:   Implements transitions.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
-// Przejścia widoków: Rozmowa ↔ Pliki ↔ Wiedza, otwarcie podglądu pliku z elementem
+// Przejścia widoków: Rozmowa i Pliki i Wiedza, otwarcie podglądu pliku z elementem
 // współdzielonym, szuflada na telefonie prowadzona gestem. Wymaga ruch.js.
 (() => {
   const R = NexusRuch;
@@ -36,7 +36,7 @@
   }
   const klik = (k, el, t0) => k.tor(el, [[0, { o: 0, s: 0.5 }], [t0, { o: 0, s: 0.5 }], [t0 + R.czas("instant"), { o: 0.9, s: 0.8 }, "enter"], [t0 + R.czas("slow"), { o: 0, s: 1.4 }, "exit"]]);
 
-  // Miniatury „zdjęć”: płaskie kompozycje w barwach ilustracji (bez fotografii).
+  // Opis obejmuje: miniatury „zdjęć”: płaskie kompozycje w barwach ilustracji (bez fotografii).
   const MINIATURY = [
     "radial-gradient(circle at 70% 30%, #FF8A5B 0 9%, transparent 9.5%), linear-gradient(180deg, #292C37 0 58%, #3F4350 58%)",
     "radial-gradient(circle at 72% 32%, #F2528F 0 9%, transparent 9.5%), linear-gradient(180deg, #292C37 0 55%, #3F4350 55%)",
@@ -47,7 +47,7 @@
   ];
   const PLIKI = [["hel-plaza.jpg", "4,2 MB"], ["latarnia-o-zmroku.jpg", "3,8 MB"], ["jastarnia-port.jpg", "5,1 MB"], ["wydmy.jpg", "2,9 MB"], ["zachod-slonca.jpg", "3,3 MB"], ["molo.jpg", "4,6 MB"]];
 
-  // Powłoka aplikacji 1280 × 720: pasek boczny, pasek górny, obszar treści z trzema widokami.
+  // Opis obejmuje: powłoka aplikacji 1280 × 720: pasek boczny, pasek górny, obszar treści z trzema widokami.
   function powloka(kontener, aktywny = 1) {
     const el = h("div", { class: "nr-app" }, kontener);
     const bok = h("div", { class: "nr-app-bok" }, el);
@@ -63,7 +63,7 @@
     const tytuly = ["Plan wycieczki na Hel", "Pliki", "Wiedza"].map((t) => h("span", { class: "nr-app-tytul", text: t }, gora));
     const tresc = h("div", { class: "nr-app-tresc" }, gl);
     const widoki = [];
-    // Rozmowa
+    // Rozmowa.
     {
       const w = h("div", { class: "nr-widok nr-widok-rozmowa" }, tresc);
       const cz = [
@@ -73,7 +73,7 @@
       ];
       widoki.push({ w, cz });
     }
-    // Pliki
+    // Pliki.
     {
       const w = h("div", { class: "nr-widok" }, tresc);
       const cz = [h("div", { class: "nr-app-naglowek", html: "<b>Pliki</b><span>Zdjęcia · Hel 2026 · 6 plików</span>" }, w)];
@@ -85,7 +85,7 @@
       cz.push(siatka);
       widoki.push({ w, cz, karty });
     }
-    // Wiedza
+    // Wiedza.
     {
       const w = h("div", { class: "nr-widok" }, tresc);
       const cz = [
@@ -170,7 +170,7 @@
       const lotY = h("div", {}, lotX);
       const lotS = h("div", { class: "nr-app-min nr-lot-obraz", style: `background:${MINIATURY[1]}` }, lotY);
       const kur = kursor(app.el);
-      // Geometria w układzie powłoki bez skalowania (offset*, nie getBoundingClientRect — odporne na zoom rodzica).
+      // Opis obejmuje: geometria w układzie powłoki bez skalowania (offset*, nie getBoundingClientRect — odporne na zoom rodzica).
       const rz = (e) => {
         let x = 0;
         let y = 0;
@@ -230,7 +230,7 @@
       ];
       const palec = h("div", { class: "nr-palec" }, ekr);
       const k = new R.Komponent(tel, { dlugosc: L });
-      // Palec: dotyk krawędzi, przeciągnięcie z prędkością ok. 300 px/s w końcówce, puszczenie przy 48%.
+      // Opis obejmuje: palec: dotyk krawędzi, przeciągnięcie z prędkością ok. Opis obejmuje: 300 px/s w końcówce, puszczenie przy 48%.
       const T0 = 400;
       const Tp = T0 + 640;
       const droga = 0.48 * W;

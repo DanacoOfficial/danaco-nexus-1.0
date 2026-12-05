@@ -27,7 +27,7 @@ Programiści i agenci Nexus Mail oraz kontrola wydań Nexus Mail (ADR-0038, decy
 | `native-account.mjs` | konto scenariuszy aplikacji natywnych na działającym stosie: rejestracja w Home, logowanie klienta (`nexus-mail-desktop` domyślnie; PKCE z powrotem na `pl.danaco-core.nexus-mail://callback`), jedna wiadomość w Odebranych; zapisuje `.run/e2e/native.env` (0600: `DANACO_NEXUS_1_E2E_EMAIL`, `DANACO_NEXUS_1_E2E_PASSWORD`, `DANACO_NEXUS_1_E2E_TOKENS`, `DANACO_NEXUS_1_E2E_HOME_URL`, `DANACO_NEXUS_1_E2E_ACCOUNT_DOMAIN`) | zespół (git) | tak |
 | `accounts.ts` | `createUser`: konto przez rejestrację Home z polem `nazwa` (adres jest loginem i skrzynką); `signInAtHome`: formularz logowania Home; `signInToMail`: logowanie do webmaila jak gość — strona startowa, odnośnik „Zaloguj się kontem Nexus”, formularz Home, skrzynka | zespół (git) | tak |
 | `nexus-assistant-double.mjs` | atrapa API asystenta Nexusa (prawdziwe działa tylko na produkcji) | zespół (git) | tak |
-| `registration-home.spec.ts` | rejestracja w Nexus Home z webmaila → logowanie → wysyłka i odbiór (kontrola fazy Account Center) | zespół (git) | tak |
+| `registration-home.spec.ts` | rejestracja w Nexus Home z webmaila prowadzi do logowanie prowadzi do wysyłka i odbiór (kontrola fazy Account Center) | zespół (git) | tak |
 | `webmail.spec.ts` | logowanie, wysyłka do siebie, czytnik, wyszukiwanie, cofnięcie, wylogowanie | zespół (git) | tak |
 | `attachments.spec.ts`, `threads.spec.ts`, `latency.spec.ts` | załączniki, wątki odpowiedzi, opóźnienie dostarczenia | zespół (git) | tak |
 | `calendar.spec.ts`, `contacts.spec.ts`, `notes.spec.ts`, `invitations.spec.ts` | kalendarz i zadania, kontakty, notatki, zaproszenia | zespół (git) | tak |

@@ -31,7 +31,7 @@
 | **Odbiorcy** | wydawca przeglądarki · deweloper |
 | **Przeznaczenie** | Zapisuje wynik polecenia `update-chromium.py conflicts 157.0.8103.78` z 2026-11-15, przeniesienie pięciu łatek na Chromium 157 oraz wynik `apply-patches.sh`, `export-patches.sh --check`, `gn gen` i `gn check` w drzewie 157. |
 | **Zakres** | wybór wersji, wynik nakładania 22 łatek przed przeniesieniem, nadpisania z `overrides/`, stan AccountManagerDelegate na Androidzie, przeniesienie łatek, nowy cel `//nexus:chrome_browser_ui`, konfiguracja budowy trzech wariantów, przygotowanie drzewa |
-| **Poza zakresem** | kompilacja i testy przeglądarki (plan wykonawczy Nexus 1.0, decyzja D10: tylko łatki i konfiguracja) |
+| **Poza zakresem** | kompilacja i testy przeglądarki (plan wykonawczy Nexus 1.0, decyzja: tylko łatki i konfiguracja) |
 | **Dokument nadrzędny** | [Wydania Nexus One](README.md) |
 | **Dokumenty powiązane** | [Raport konfliktów łatek: Chromium 156.0.8078.25](chromium-156.0.8078.25-conflicts.md) · [Procedura przejścia na nową wersję Chromium](../../../adr/nexus-one/0058-chromium-update-procedure.md) · Android — plan |
 | **Źródła normatywne** | `przegladarka/scripts/update-chromium.py` · `przegladarka/patches/series` · `przegladarka/patches/areas.txt` · `przegladarka/BUILD.gn` |

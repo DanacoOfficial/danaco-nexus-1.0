@@ -26,7 +26,7 @@
 ## Konsekwencje
 
 - Po zatwierdzeniu biblioteki: odbiór odpowiedzi, sesja z `amr` `fed` i drugi składnik jak w ADR-0005, potwierdzenie domen.
-- Trasa `/saml/*` musi być w konfiguracji serwera Caddy (zakres W7).
+- Trasa `/saml/*` musi być w konfiguracji serwera Caddy.
 
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->

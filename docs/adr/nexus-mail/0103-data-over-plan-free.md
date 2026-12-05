@@ -40,7 +40,7 @@ chmury; asystent AI od Premium (kredyty). Aplikacje niczego nie sprzedają, a pl
 
 ## Konsekwencje
 
-- Gdy cennik Home doda płatną funkcję Mail przechowującą dane (np. większe miejsce na pocztę), obsługa zdarzenia dostaje własny ADR; do tego czasu operacja jest zamierzonym brakiem skutku.
+- Gdy cennik Home doda płatną funkcję Mail przechowującą dane (na przykład większe miejsce na pocztę), obsługa zdarzenia dostaje własny ADR; do tego czasu operacja jest zamierzonym brakiem skutku.
 - Wpis audytu nie ma `sub` ani adresu, więc przetrwa usunięcie konta bez danych osobowych.
 
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->

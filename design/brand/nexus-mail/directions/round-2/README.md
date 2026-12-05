@@ -8,7 +8,7 @@
 <!-- Author:           Danaco Official -->
 <!-- Version:          1.0.0, 2026-12-05 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
-# Znak Nexus Mail: cztery pomysły w gramatyce rodziny Nexus (runda 3 litery, 2026-10)
+# Znak Nexus Mail: cztery pomysły w gramatyce rodziny Nexus (runda trzecia litery, 2026-10)
 
 Stan: **wybrano pomysł 4 „Wysyłka” w palecie „Głębia” (12.10.2026)**: kierunek `directions/dispatch-depth.json` jest zatwierdzony i aktywny. Pozostałe trzy pomysły i pozostałe palety są odrzucone i zostają jako historia wyboru. Pierwotny stan: propozycja do wyboru przez właściciela.
 
@@ -48,7 +48,7 @@ Liczby w jednostkach (j.) siatki 84 × 84, w której kafel zajmuje całe pole. D
 | 10 | Wymiar znaku | 50 × 53, 59,5% szerokości kafla | 50 × 50 | do 52 × 57; margines od krawędzi kafla co najmniej 13 |
 | 11 | Barwa znaku | biel, pełne krycie | biel | biel, bez cieni, obrysów i półprzezroczystości |
 | 12 | Gradient | liniowy 135°, przystanki 0, 38, 72 i 100% (Aurora) | ten sam układ (Laguna) | ten sam układ i kąt; **barwy własne**, nie Aurora ani Laguna |
-| 13 | Blask | radialny, środek (25%; 12%) kafla, promień 75%, biel 30% → 0; tylko od 24 px | ten sam | bez zmian |
+| 13 | Blask | radialny, środek (25%; 12%) kafla, promień 75%, biel od 30% do 0; tylko od 24 px | ten sam | bez zmian |
 | 14 | Wersja jednobarwna | pełny kafel, figura wycięta | to samo | to samo |
 | 15 | Pole ochronne | **1/4 boku kafla** (21 j. przy kaflu 84 j.) z każdej strony | to samo | to samo; rozmiary minimalne jak w rodzicu (ekran 24 px, poniżej rysunek 16 px) |
 | 16 | Napis | Figtree, małe litery, światło −25/1000 em; *danaco* Medium, *nexus* Bold | *nexus* Medium, *one* Bold | *nexus* Bold, *mail* Medium (jak dotąd) |

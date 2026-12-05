@@ -6,12 +6,12 @@
 # Responsibility:   Implements scene.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 
 """Koperta DL 110x220 mm na blacie: przod z adresem i druga koperta tylem z otwarta klapka i zadrukowanym wnetrzem.
 
-Grafika przodu: --przod w proporcjach 220:110 (np. 1760x880 px) albo --logo + --kolor (znak w lewym gornym rogu).
+Grafika przodu: --przod w proporcjach 220:110 (na przykład 1760x880 px) albo --logo + --kolor (znak w lewym gornym rogu).
 Tyl: --tyl (220:110, widok zamknietej koperty od tylu, klapka u gory) albo sklad automatyczny: kolor papieru i znak z --logo
 na klapce. Wnetrze: --wnetrze kolor (#RRGGBB), 'wzor' (znak powtarzany w kolorze --kolor-wnetrza), 'brak' albo obraz
 (proporcje rozlozonej koperty 220:(110+glebokosc klapki)). Klapka trojkatna albo prosta (--klapka), kat uchylenia --kat-klapki.
@@ -40,14 +40,14 @@ g.add_argument("--kat", type=float, default=36.0, help="nachylenie kamery od pio
 a = mk.argumenty(p)
 mk.nowa_scena(a)
 
-W, H, T = 0.220, 0.110, 0.00012       # koperta i grubosc papieru (m)
+W, H, T = 0.220, 0.110, 0.00012       # Opis obejmuje: koperta i grubosc papieru (m).
 EPS = 0.00003
-A = 0.0014                             # wybrzuszenie koperty z listem (m)
+A = 0.0014                             # Opis obejmuje: wybrzuszenie koperty z listem (m).
 TROJ = a.klapka == "trojkatna"
-D = 0.068 if TROJ else 0.038           # glebokosc klapki
+D = 0.068 if TROJ else 0.038           # Opis obejmuje: glebokosc klapki.
 PX = (1760, 880)
 
-# ---------------------------------------------------------------- grafiki
+# Poniższa sekcja obejmuje: grafiki.
 if a.przod and "--kolor" not in sys.argv:
     px = mk.piksele(a.przod)
     kolor_papieru = "#%02X%02X%02X" % tuple(int(round(v * 255)) for v in px[px.shape[0] // 2, int(px.shape[1] * 0.015), :3])
@@ -59,7 +59,7 @@ def poloz_logo(sciezka, wys_frac, lewy_mm, gora_mm):
     """Srodek znaku (x, y) dla skladu, gdy znak ma stala wysokosc i lewy gorny rog w podanych mm."""
     L = mk.piksele(sciezka); lh, lw = L.shape[:2]
     h_mm = wys_frac * H * 1000; w_mm = h_mm * lw / lh
-    if w_mm > 0.24 * W * 1000:                      # logo poziome: ogranicz szerokosc (~52 mm)
+    if w_mm > 0.24 * W * 1000:                      # Opis obejmuje: logo poziome: ogranicz szerokosc (~52 mm).
         w_mm = 0.24 * W * 1000; h_mm = w_mm * lh / lw
     roz = w_mm / (W * 1000) if lw >= lh * 1.2 else h_mm / (H * 1000)
     return (lewy_mm + w_mm / 2) / (W * 1000), (gora_mm + h_mm / 2) / (H * 1000), roz
@@ -82,7 +82,7 @@ elif logo_klapka:
 else:
     tyl = None
 
-# wnetrze: obraz rozlozonej koperty (x: szerokosc, y: od dolu przodu do czubka klapki)
+# Opis obejmuje: wnetrze: obraz rozlozonej koperty (x: szerokosc, y: od dolu przodu do czubka klapki).
 WN_H = H + D
 
 
@@ -112,7 +112,7 @@ def wzor_wnetrza():
     else:
         yy, xx = np.mgrid[0:hpx, 0:wpx]
         maska = (np.abs(((xx + yy) % 22) - 11) < 2.2).astype(np.float32)
-    jasny = 1 - (1 - baza) * 0.62               # znaki: jasniejszy odcien koloru na pelnym tle
+    jasny = 1 - (1 - baza) * 0.62               # Opis obejmuje: znaki: jasniejszy odcien koloru na pelnym tle.
     can = baza[None, None, :] * (1 - maska[..., None]) + jasny[None, None, :] * maska[..., None]
     return mk.zapisz_png(np.dstack([can, np.ones((hpx, wpx), np.float32)]), "wnetrze")
 
@@ -134,21 +134,21 @@ m_tyl = mk.material_druku("tyl", tyl, kolor=kolor_papieru, podloze=a.papier, wyk
 m_kraw = mk.material_prosty("krawedz", kolor_papieru, 0.8)
 
 
-# ---------------------------------------------------------------- geometria
-def uv_tyl(x, y):          # widok tylu zamknietej koperty
+# Poniższa sekcja obejmuje: geometria.
+def uv_tyl(x, y):          # Opis obejmuje: widok tylu zamknietej koperty.
     return (x / W + 0.5, y / H + 0.5)
 
 
-def uv_przod(x, y):        # przod czytany od spodu (po odwroceniu koperty)
+def uv_przod(x, y):        # Opis obejmuje: przod czytany od spodu (po odwroceniu koperty).
     return (0.5 - x / W, y / H + 0.5)
 
 
-def uv_wn(x, y):           # wnetrze rozlozone: y od dolu przodu (-H/2) do czubka klapki (H/2 + D)
+def uv_wn(x, y):           # Opis obejmuje: wnetrze rozlozone: y od dolu przodu (-H/2) do czubka klapki (H/2 + D).
     return (x / W + 0.5, (y + H / 2) / WN_H)
 
 
 def poduszka(x, y):
-    """Wybrzuszenie koperty z listem w srodku (0 na krawedziach, ~1 w srodku)."""
+    """Opis obejmuje: wybrzuszenie koperty z listem w srodku (0 na krawedziach, ~1 w srodku)."""
     u, v = min(1.0, abs(2 * x / W)), min(1.0, abs(2 * y / H))
     return (1 - u ** 3.2) * (1 - v ** 2.4) * (1 + 0.05 * math.sin(x * 61 + 1.3) * math.sin(y * 83 + 0.4))
 
@@ -174,7 +174,7 @@ def plyta(nazwa, pts, z_gora, mats, uv_fn, wybrzuszenie=0.0, krok=0.004):
     for j in range(ny):
         for i in range(nx):
             bm.faces.new((vv[j][i], vv[j][i + 1], vv[j + 1][i + 1], vv[j + 1][i]))
-    # ciecie wzdluz bokow obrysu, ktore nie leza na prostokacie otaczajacym
+    # Ciecie wzdluz bokow obrysu, ktore nie leza na prostokacie otaczajacym.
     n = len(pts)
     for k in range(n):
         (ax, ay), (bx, by) = pts[k], pts[(k + 1) % n]
@@ -225,13 +225,13 @@ def koniec_klapki():
 
 
 def klapka(nazwa, kat, z_zgiecia):
-    """Klapka jako siatka zgieta przy zgieciu (luk ~7 mm) z lekkim podwinieciem; zewnatrz = tyl, spod = wnetrze."""
+    """Opis obejmuje: klapka jako siatka zgieta przy zgieciu (luk ~7 mm) z lekkim podwinieciem; zewnatrz = tyl, spod = wnetrze."""
     DE = koniec_klapki(); nr, nc = 56, 40
     ds = [DE * (j / nr) for j in range(nr + 1)]
     alfa = math.radians(kat)
     otwarta = kat >= 90
-    # otwarta: klapka jest przedluzeniem przedniej scianki (start na jej spodzie, kierunek +y, luk ~5 mm);
-    # uchylona/zamknieta: klapka wychodzi znad tylnej scianki
+    # Otwarta: klapka jest przedluzeniem przedniej scianki (start na jej spodzie, kierunek +y, luk ~5 mm);
+    # uchylona/zamknieta: klapka wychodzi znad tylnej scianki.
     z0 = 0.0 if otwarta else z_zgiecia
     prof = [(H / 2, z0)]
     y, z = H / 2, z0
@@ -264,7 +264,7 @@ def klapka(nazwa, kat, z_zgiecia):
             uv[(fi_, vi)] = uv_tyl(x, H / 2 - ds[j])
     ob = mk.siatka(nazwa, V, F, uv, m_tyl, gladko=True)
     ob.data.materials.append(m_wn)
-    # druga warstwa UV dla wnetrza (rozlozona klapka nad gorna krawedzia)
+    # Opis obejmuje: druga warstwa UV dla wnetrza (rozlozona klapka nad gorna krawedzia).
     w2 = ob.data.uv_layers.new(name="UVW")
     for poly in ob.data.polygons:
         for li, vi in zip(poly.loop_indices, poly.vertices):
@@ -280,11 +280,11 @@ def koperta(nazwa, kat_klapki, przodem):
     przodem - koperta bedzie odwrocona (wybrzusza sie przod), inaczej wybrzusza sie tylna scianka."""
     rodzic = mk.dodaj(bpy.data.objects.new(nazwa, None))
     czesci = []
-    # przod (spod: grafika przodu, gora: wnetrze)
+    # Opis obejmuje: przod (spod: grafika przodu, gora: wnetrze).
     prost = [(-W / 2, -H / 2), (W / 2, -H / 2), (W / 2, H / 2), (-W / 2, H / 2)]
     czesci.append(plyta(nazwa + "_przod", prost, T, [m_wn, m_przod, m_kraw], uv_przod,
                         wybrzuszenie=-A if przodem else 0.0))
-    # tylna scianka (klapy boczne i dolna sklejone): wyciecie odslania wnetrze pod klapka
+    # Opis obejmuje: tylna scianka (klapy boczne i dolna sklejone): wyciecie odslania wnetrze pod klapka.
     if TROJ:
         tylna = [(-W / 2, -H / 2), (W / 2, -H / 2), (W / 2, H / 2 - 0.0015), (0.004, -0.001), (-0.004, -0.001), (-W / 2, H / 2 - 0.0015)]
     else:
@@ -299,7 +299,7 @@ def koperta(nazwa, kat_klapki, przodem):
 
 
 def przelacz_uv(m, warstwa):
-    """Wezly Texture Coordinate.UV -> UV Map z podana warstwa (dla materialu wnetrza)."""
+    """Wezly Texture Coordinate.UV: UV Map z podana warstwa (dla materialu wnetrza)."""
     n, l = m.node_tree.nodes, m.node_tree.links
     for tc in [x for x in n if x.type == "TEX_COORD"]:
         for lk in list(tc.outputs["UV"].links):
@@ -309,7 +309,7 @@ def przelacz_uv(m, warstwa):
 
 
 def pasek_kleju(m):
-    """Pasek kleju wzdluz krawedzi klapki (od wewnatrz): ciemniejszy i gladszy; maska w ukladzie rozlozonej koperty."""
+    """Opis obejmuje: pasek kleju wzdluz krawedzi klapki (od wewnatrz): ciemniejszy i gladszy; maska w ukladzie rozlozonej koperty."""
     wpx = 1100; hpx = int(wpx * WN_H / W)
     xs = (np.arange(wpx) + 0.5) / wpx * W - W / 2
     msk = np.zeros((hpx, wpx), np.float32)
@@ -335,7 +335,7 @@ def pasek_kleju(m):
     c_in = p.inputs["Base Color"].links[0].from_socket if p.inputs["Base Color"].links else None
     if c_in is not None:
         l.new(mk.mix_rgb_blend(n, l, "MULTIPLY", 1.0, c_in, (0.94, 0.93, 0.9, 1)), p.inputs["Base Color"])
-        # tylko w pasku: mnozenie przez maske
+        # Opis obejmuje: tylko w pasku: mnozenie przez maske.
         mm = p.inputs["Base Color"].links[0].from_node
         l.new(t.outputs["Color"], mm.inputs[0])
 
@@ -365,11 +365,11 @@ def calosc():
 
 def detal():
     if a.kat_klapki >= 90:
-        # otwarta koperta od frontu: krawedz tylnej scianki, wzor wnetrza ze znakiem i zaokraglona krawedz klapki
+        # Opis obejmuje: otwarta koperta od frontu: krawedz tylnej scianki, wzor wnetrza ze znakiem i zaokraglona krawedz klapki.
         f = swiat_k2(0.0, H / 2 - 0.010, 0.010)
         fok = swiat_k2(0.0, 0.016 if TROJ else H / 2 - 0.02, 0.0015)
         return mk.kamera_orbita(f, 0.30, -2, 24, ogniskowa=85, przyslona=max(a.przyslona * 1.4, 2.8) if a.przyslona else 0, fokus=fok)
-    # uchylona klapka: czubek klapki ze znakiem i szczelina z wnetrzem
+    # Opis obejmuje: uchylona klapka: czubek klapki ze znakiem i szczelina z wnetrzem.
     al = math.radians(a.kat_klapki)
     f = swiat_k2(0.0, H / 2 - D * 0.55 * math.cos(al), D * 0.55 * math.sin(al) + 0.002)
     return mk.kamera_orbita(f, 0.26, -6, 34, ogniskowa=85, przyslona=max(a.przyslona * 0.8, 2.8) if a.przyslona else 0, fokus=f)

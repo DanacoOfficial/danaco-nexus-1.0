@@ -80,12 +80,12 @@ każda migracja, żeby cofnięcie było bezpieczne.
 | Nexus Mail | płaszczyzna sterowania i panel administratora przy starcie stosu (`serwer/apps/control-plane/src/database/migrations.ts`: „Forward-only schema migrations”, każda w jednej transakcji) | migracje tylko do przodu | jak Nexus One |
 
 Wyjątek Nexus One: migracja Sync `0005_plans_nexus_home.sql` zmienia wartości typu enum `account.plan`
-(`plus`→`standard`, `pro`→`professional`, `business`→`ultra`, dochodzą `premium` i `bez_limitu`; typ jest usuwany i
+(`plus` prowadzi do `standard`, `pro` prowadzi do `professional`, `business` prowadzi do `ultra`, dochodzą `premium` i `bez_limitu`; typ jest usuwany i
 tworzony od nowa), więc nie jest dodająca. Kod sprzed niej nie przyjmie wierszy z nowymi wartościami planu, a
 cofnięcie samego kodu Sync po tej migracji wymaga ręcznego zapytania odwrotnego (decyzja właściciela, zapis w
 dzienniku promocji) albo naprawy do przodu.
 
-Wyjątek Nexus Home: usunięcie tabel kont z bazy `nexus_home` (P1 krok 4e, część 2c) nie jest dodające. Rewizja leży w
+Wyjątek Nexus Home: usunięcie tabel kont z bazy `nexus_home` (krok 4e, część 2c) nie jest dodające. Rewizja leży w
 osobnym łańcuchu Alembic (`nexus_home/migrations/account_tables`, tabela rewizji `alembic_version_tabele_kont`), więc
 hak wydania jej nie stosuje. Operator wykonuje ją raz, po przeniesieniu danych (`nexus-accounts-cli przenies-dane`) i
 przełączeniu ruchu na program kont: `tools/nexus-home/nexus-home-cli.sh <etap> schemat --usun-tabele-kont --baza-kont <adres bazy

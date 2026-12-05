@@ -106,7 +106,7 @@ produktu.
 | **Praca agenta jest jawna i przerywalna.** Każdy krok ma nazwę, stan, czas i wyjście awaryjne. | Zaufanie do agenta rośnie, gdy widać, co robi, i można go zatrzymać. | „Uruchamiam Real-ESRGAN… 9,8 s” z przyciskiem „Zatrzymaj” i dziennikiem kroku. | Sam kręcący się wskaźnik bez opisu przez 40 s. |
 | **Gęsto, ale oddychająco.** Kontrolki 32–36 px, treść rozmowy w kolumnie 768 px, interlinia 1,65. | Użytkownik pracuje długo; gęstość oszczędza ruch oka, oddech chroni przed zmęczeniem. | Tabela plików z wierszem 44 px i kolumną liczb wyrównaną do prawej. | Wiadomości na całą szerokość monitora 2560 px. |
 | **Klawiatura jest pierwszym wskaźnikiem.** Każde działanie ma skrót albo pozycję w palecie poleceń. | Użytkownicy Raycasta i Lineara oczekują, że ręka nie musi opuszczać klawiatury. | `Ctrl K` otwiera paletę, `Esc` zatrzymuje agenta, skróty widoczne w menu. | Funkcja „Popraw jakość skanu” dostępna wyłącznie z menu kontekstowego myszy. |
-| **Spokój w błędzie.** Komunikat mówi, co się stało i co zrobić dalej, bez alarmu. | Prywatny asystent ma brzmieć jak ktoś, kto ogarnia sytuację. | „Plik ma 2,3 GB — limit wynosi 500 MB. Skróć nagranie albo prześlij je przez chmurę plików.” | komunikat wersalikami „BŁĄD” z wykrzyknikami, na czerwonym pasku przez całą szerokość okna. |
+| **Spokój w błędzie.** Komunikat mówi, co się stało i co zrobić dalej, bez alarmu. | Prywatny asystent ma brzmieć jak ktoś, kto obsługuje sytuację. | „Plik ma 2,3 GB — limit wynosi 500 MB. Skróć nagranie albo prześlij je przez chmurę plików.” | komunikat wersalikami „BŁĄD” z wykrzyknikami, na czerwonym pasku przez całą szerokość okna. |
 
 ---
 
@@ -143,7 +143,7 @@ karta pozostałaby granatowa.
 ### 4.1 Skale bazowe
 
 Sześć skal po jedenaście stopni wygenerowano w przestrzeni OKLCH przy stałym odcieniu
-i krzywej jasności wspólnej dla skal barwnych (`L` 0,975 → 0,245); nasycenie maleje ku końcom
+i krzywej jasności wspólnej dla skal barwnych (`L` od 0,975 do 0,245); nasycenie maleje ku końcom
 skali i jest przycinane do gamy sRGB. Neutralna skala ma lekki odcień granatowy (hue 272),
 który łączy grafit z Iris. Wartość OKLCH każdego stopnia zapisano w `colors.json`
 (`$extensions.pl.danaco.oklch`).
@@ -249,8 +249,8 @@ który łączy grafit z Iris. Wartość OKLCH każdego stopnia zapisano w `color
 | Gradient | Przystanki | Gdzie wolno | Gdzie nie wolno |
 |---|---|---|---|
 | **Aurora** (`--color-brand-aurora`) | 135° · Apricot `#FF8A5B` 0% · Rose `#F2528F` 38% · Iris `#7B5CFF` 72% · Sky `#3BA7FF` 100% | znak, ikona aplikacji, ekran startowy, awatar asystenta, przycisk wysyłki w stanie gotowym, poświata ekranu powitalnego (rozmycie `--blur-lg`, krycie ≤ 16%) | tekst, tło karty, tło paska, obrys pola, przycisk inny niż wysyłka |
-| **Aurora cool — delikatny neon** (`--color-brand-aurora-cool`) | 135° · Iris → Sky | obrys pracującego `AgentStatus`, pasek postępu pracy AI, ikona AI (`sparkle`) w konturze, wskaźnik nieokreślony | wypełnienie pod tekstem (biel na Sky ma 2,57:1) |
-| **Aurora cool fill** (`--color-brand-aurora-cool-fill`) | 135° · `primary.600` → `info.700` | wypełnienie przycisku `AI Action` z tekstem `on-accent` | przycisk główny zwykłej akcji (ten jest w `accent-fill`) |
+| **Aurora cool — delikatny neon** (`--color-brand-aurora-cool`) | 135° · Iris prowadzi do Sky | obrys pracującego `AgentStatus`, pasek postępu pracy AI, ikona AI (`sparkle`) w konturze, wskaźnik nieokreślony | wypełnienie pod tekstem (biel na Sky ma 2,57:1) |
+| **Aurora cool fill** (`--color-brand-aurora-cool-fill`) | 135° · `primary.600` prowadzi do `info.700` | wypełnienie przycisku `AI Action` z tekstem `on-accent` | przycisk główny zwykłej akcji (ten jest w `accent-fill`) |
 
 Poświata `--shadow-glow-ai` (Iris 35%, rozmycie 24 px) towarzyszy wyłącznie elementom,
 w których agent **właśnie pracuje** albo które go wywołują. Po zakończeniu pracy poświata
@@ -259,7 +259,7 @@ gaśnie w czasie `--duration-slow`.
 | Kontrola na gradiencie | Wynik | Wniosek |
 |---|---|---|
 | Biel na `aurora-cool-fill`, minimum z 21 próbek | 5,05:1 | tekst przycisku AI spełnia AA |
-| Biel na czystej `aurora-cool`, Iris → Sky | 4,36 → 2,57:1 | nie kłaść tekstu na `aurora-cool` |
+| Biel na czystej `aurora-cool`, Iris prowadzi do Sky | od 4,36 do 2,57:1 | nie kłaść tekstu na `aurora-cool` |
 | Biel na Aurorze, środek 30–70% (strefa ikony wysyłki) | ≥ 3,08:1 | ikona strzałki 20 px spełnia próg 3:1 dla grafiki |
 | Biel na Aurorze, krańce 0% i 100% | 2,32 i 2,57:1 | w rogach kafla nie umieszcza się informacji |
 
@@ -304,8 +304,8 @@ Nazwy ról są zgodne z `frontend/src/styles.css`; kolumna „Ciemny” to motyw
 | `scrim` | `--scrim` | `#0D0F17B3` | `#191B2566` | Przyciemnienie pod oknem dialogowym i paletą poleceń |
 | `glass` | `--glass` | `#0D0F17B8` | `#F9FAFEB8` | Powierzchnia szklana: app z kryciem 72%, zawsze z backdrop-filter blur i saturate |
 
-Hierarchia powierzchni w motywie ciemnym: `app` (najciemniejsza) → `side` = `raised` (+1 stopień)
-→ `hover` = `bubble` = `line` (+2 stopnie) → `line-strong` (+3). Karta i okno odróżniają się od
+Hierarchia powierzchni w motywie ciemnym: `app` (najciemniejsza) prowadzi do `side` = `raised` (+1 stopień)
+ prowadzi do `hover` = `bubble` = `line` (+2 stopnie) prowadzi do `line-strong` (+3). Karta i okno odróżniają się od
 tła jaśniejszą powierzchnią i obrysem `line`; cień dopełnia.
 
 ```
@@ -710,8 +710,8 @@ oddech wskaźnika agenta, animacja znaku): [Wytyczne ruchu](../motion/motion-gui
 | dymek powiadomienia, znak, element AI | `moderate` / `slower` | `emphasized` (przebieg 3,3%) | `medium` 16 px |
 | kaskada listy | `--stagger-step` 80 ms na element | jak element | najwyżej `--stagger-max` 4 kroki |
 | szuflada po geście | sprężyna `--spring-default-*` (380 / 34 / 1) | — | próg `--gesture-drawer-distance` 40% albo `--gesture-drawer-velocity` 500 px/s |
-| oddech wskaźnika pracy | `ambient` | `linear` | skala `--scale-dot-min` 0,85 → 1 |
-| okno, paleta poleceń: skala początkowa | `moderate` / `base` | `enter` | `--scale-enter` 0,98 → 1 |
+| oddech wskaźnika pracy | `ambient` | `linear` | skala `--scale-dot-min` od 0,85 do 1 |
+| okno, paleta poleceń: skala początkowa | `moderate` / `base` | `enter` | `--scale-enter` od 0,98 do 1 |
 
 ---
 

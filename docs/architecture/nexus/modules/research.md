@@ -51,7 +51,7 @@ błąd bazy wektorowej nie blokuje zapisu – źródło ma wtedy `index_error` i
 
 | Narzędzie | Opis |
 |---|---|
-| `web_fetch_page` | Strona HTML/PDF/tekst → czysty tekst, tytuł, metadane; czytanie częściami (`offset`). |
+| `web_fetch_page` | Strona HTML/PDF/tekst prowadzi do czysty tekst, tytuł, metadane; czytanie częściami (`offset`). |
 | `web_search` | Wyszukiwarka zapasowa (SearXNG, gdy ustawiono `DANACO_NEXUS_1_RESEARCH_SEARXNG_URL`, inaczej DuckDuckGo HTML). |
 | `scholar_search` | OpenAlex + Semantic Scholar + arXiv + Crossref równolegle; scalanie po DOI/tytule; lata, dziedzina. |
 | `scholar_paper` | Szczegóły pracy po DOI, arXiv, OpenAlex, Semantic Scholar lub tytule (TL;DR, odwołania, APA). |
@@ -62,7 +62,7 @@ błąd bazy wektorowej nie blokuje zapisu – źródło ma wtedy `index_error` i
 ### Ochrona SSRF
 
 Dozwolone są tylko `http`/`https` z publicznym adresem IP (`ipaddress.is_global`, bez adresów
-grupowych, z rozpakowaniem IPv4 w IPv6). Blokowane są m.in. `localhost`, `*.local`, sieci prywatne,
+grupowych, z rozpakowaniem IPv4 w IPv6). Blokowane są między innymi `localhost`, `*.local`, sieci prywatne,
 `100.64/10`, `169.254/16`, liczbowe zapisy adresów (`2130706433`, `0x7f.0.0.1`) i adresy z danymi
 logowania. Sprawdzenie następuje przed każdym żądaniem i po każdym przekierowaniu, a klient
 produkcyjny (`safe_client`) łączy się wyłącznie z już sprawdzonym adresem IP (własny backend

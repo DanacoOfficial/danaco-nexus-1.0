@@ -84,8 +84,8 @@ Nexus Mail korzysta z umów `konta/` (klienci `nexus-mail-web`, `nexus-mail-acco
 Plan konta podaje Nexus Home (umowa `konta/`, sekcja „Kto egzekwuje plan”); egzekwuje go aplikacja. Plan,
 rozliczenie, limity i dostęp do aplikacji są przy identyfikatorze konta (`sub`) i aplikacje czytają je z
 `/api/access/*`; token logowania (`id_token`, `userinfo`) służy wyłącznie uwierzytelnieniu: `sub`, adres, nazwa
-(decyzja D3 planu wykonawczego, wdrażana w pakiecie P1). Konta klientów prowadzi program kont `nexus-accounts`
-(konto systemowe `danaco-nexus-auth`), wydzielany z Nexus Home w pakiecie P1; konto klienta pozostaje kontem
+(decyzja planu wykonawczego, wdrażana w pierwszym pakiecie). Konta klientów prowadzi program kont `nexus-accounts`
+(konto systemowe `danaco-nexus-auth`), wydzielany z Nexus Home w pierwszym pakiecie; konto klienta pozostaje kontem
 Nexus Home.
 
 | Aplikacja | Egzekwowanie |
@@ -117,7 +117,7 @@ Zmianę łamiącą sprawdza `oasdiff breaking <stara> openapi.yaml --fail-on ERR
 
 Testy czytają kod komponentów z korzenia monorepo (`nexus/`, `nexus-home/`, `nexus-one/`, `nexus-mail/`), więc polecenie
 nie wymaga żadnych zmiennych środowiskowych. Zmienne `DANACO_NEXUS_1_CODE`, `DANACO_NEXUS_1_HOME_CODE`, `DANACO_NEXUS_1_ONE_CODE` i `DANACO_NEXUS_1_MAIL_CODE`
-są opcjonalnymi nadpisaniami katalogów komponentów (np. inne drzewo robocze); pliki testów mają unikalne nazwy
+są opcjonalnymi nadpisaniami katalogów komponentów (na przykład inne drzewo robocze); pliki testów mają unikalne nazwy
 (`test_umowa_<umowa>.py`), więc jeden przebieg obejmuje wszystkie umowy.
 
 Zależności każdej umowy są zadeklarowane w jej `pyproject.toml` (`pyjwt[crypto]` w `konta/`, `jsonschema` w `konta/` i

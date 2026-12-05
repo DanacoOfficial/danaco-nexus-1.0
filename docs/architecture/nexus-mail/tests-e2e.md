@@ -126,7 +126,7 @@ Wyszukiwanie obejmuje wszystkie foldery, więc wiadomość wysłana do siebie ma
 
 | Plik | Co sprawdza |
 |---|---|
-| `registration-home.spec.ts` | scenariusz rejestracji z aplikacji (konto zakłada Nexus Home): „Utwórz konto Nexus” w webmailu → rejestracja w Nexus Home (nazwa adresu, nazwa zastrzeżona odrzucona; adres jest kontem i skrzynką, którą Home zakłada trasą usługową Mail) → webmail loguje na nowe konto bez drugiego logowania (ekran „Przygotowujemy Twoją skrzynkę”, jeśli skrzynka jeszcze powstaje) → wysyłka i odbiór. Wymaga w formularzu Home pola „Nazwa adresu” i zmiennych `E2E_HOME_URL` i `E2E_ACCOUNT_DOMAIN` |
+| `registration-home.spec.ts` | scenariusz rejestracji z aplikacji (konto zakłada Nexus Home): „Utwórz konto Nexus” w webmailu prowadzi do rejestracja w Nexus Home (nazwa adresu, nazwa zastrzeżona odrzucona; adres jest kontem i skrzynką, którą Home zakłada trasą usługową Mail) prowadzi do webmail loguje na nowe konto bez drugiego logowania (ekran „Przygotowujemy Twoją skrzynkę”, jeśli skrzynka jeszcze powstaje) prowadzi do wysyłka i odbiór. Wymaga w formularzu Home pola „Nazwa adresu” i zmiennych `E2E_HOME_URL` i `E2E_ACCOUNT_DOMAIN` |
 | `webmail.spec.ts` | logowanie OIDC w Nexus Home, wysyłka do siebie i odczyt w czytniku (iframe), wyszukiwanie z operatorami, cofnięcie wysyłki do szkiców, wylogowanie kończące sesję webmaila i Home |
 | `rules.spec.ts` | reguła zapisana w webmailu staje się skryptem Sieve konta; Stalwart odkłada pasującą pocztę do wskazanego folderu przy doręczeniu |
 | `app-passwords.spec.ts` | hasło aplikacji utworzone w webmailu loguje przez IMAPS (katalog OIDC domyślny), złe hasło i hasło odwołane są odrzucane |
@@ -141,7 +141,7 @@ Wyszukiwanie obejmuje wszystkie foldery, więc wiadomość wysłana do siebie ma
 | `assistant.spec.ts` | asystent Nexus z próbą wstrzyknięcia instrukcji w wiadomości |
 | `encryption.spec.ts` | szyfrowanie wiadomości OpenPGP |
 | `admin.spec.ts` | portal administratora: role, odmowy i audyt |
-| `final.spec.ts` | scenariusz końcowy: konto Home (adres jest skrzynką) → nowa sesja przeglądarki i logowanie w Home → reguła Sieve i poczta do siebie (jedna wiadomość odłożona regułą) → Nexus (mock API asystenta Nexusa) → zaproszenie od współpracownika przyjęte w kalendarzu (odpowiedź iTIP u organizatora) → właściciel platformy zakłada organizację i domenę w portalu |
+| `final.spec.ts` | scenariusz końcowy: konto Home (adres jest skrzynką) prowadzi do nowa sesja przeglądarki i logowanie w Home prowadzi do reguła Sieve i poczta do siebie (jedna wiadomość odłożona regułą) prowadzi do Nexus (mock API asystenta Nexusa) prowadzi do zaproszenie od współpracownika przyjęte w kalendarzu (odpowiedź iTIP u organizatora) prowadzi do właściciel platformy zakłada organizację i domenę w portalu |
 
 Drugi składnik, zasady haseł i captcha należą do Nexus Home i są sprawdzane w jego testach, nie tutaj.
 
@@ -163,7 +163,7 @@ Drugi składnik, zasady haseł i captcha należą do Nexus Home i są sprawdzane
 
 **Opóźnienie dostarczenia (`latency.spec.ts`).** Wiadomość wysłana do siebie pojawia się na otwartej liście przez powiadomienie o zmianie; test odejmuje 10 s okna cofnięcia wysyłki i wymaga dostarczenia poniżej 2 s (zmierzone od 29 ms do 0,45 s).
 
-**Asystent (`assistant.spec.ts`).** Wiadomość zawiera zwykłą treść i próbę wstrzyknięcia instrukcji (prompt injection). Użytkownik otwiera ją, wybiera „Nexus” → „Streść”; serwer aplikacji pobiera token z zakresem `nexus.assistant`, usługa `assistant` (13003) weryfikuje go i przekazuje strumieniem streszczenie z mocka API asystenta Nexusa (ADR-0073; prawdziwe API działa tylko na production). Scenariusz wymaga niepustej odpowiedzi, braku błędu i braku propozycji wysyłki. Mock uruchamia `stack.sh up`.
+**Asystent (`assistant.spec.ts`).** Wiadomość zawiera zwykłą treść i próbę wstrzyknięcia instrukcji (prompt injection). Użytkownik otwiera ją, wybiera „Nexus” prowadzi do „Streść”; serwer aplikacji pobiera token z zakresem `nexus.assistant`, usługa `assistant` (13003) weryfikuje go i przekazuje strumieniem streszczenie z mocka API asystenta Nexusa (ADR-0073; prawdziwe API działa tylko na production). Scenariusz wymaga niepustej odpowiedzi, braku błędu i braku propozycji wysyłki. Mock uruchamia `stack.sh up`.
 
 **Szyfrowanie wiadomości (`encryption.spec.ts`).** Użytkownik tworzy klucz OpenPGP w ustawieniach „Szyfrowanie”, potwierdza kopię klucza (bez niej klucz nie jest używany), pisze wiadomość do siebie z zaznaczonym „Szyfruj” i widzi „klucz znaleziony” przy adresie. Na liście wiadomość ma jawny temat, a czytnik mówi, że jest zaszyfrowana; treść pojawia się dopiero po „Odszyfruj na tym urządzeniu”. Panel Nexusa odmawia pracy na takiej wiadomości (ADR-0096, ADR-0073). Scenariusz zaliczony 15.11.2026 na stosie z kontem Home (`playwright test`). Scenariusze desktopu i telefonu (utworzenie klucza, wysyłka do siebie, odszyfrowanie, kopia lokalna zapieczętowana, wylogowanie usuwające klucz kopii) należą do przebiegu na urządzeniach (blokady: telefon wymaga sprawdzenia `react-native-quick-crypto` na urządzeniu).
 
@@ -186,7 +186,7 @@ Scenariusze aplikacji natywnych nie używają Playwrighta. Desktop: WebdriverIO 
 | `mailbox.e2e.ts` (desktop) | skrzynka z kopii, lista i czytnik |
 | `new-features.e2e.ts` (desktop) | działy ustawień (reguły, odpowiedź automatyczna, kategorie, konta zewnętrzne), skrzynka zbiorcza, przypięcie i odkładanie |
 | `mail-desktop.e2e.ts` (desktop) | skróty klawiszowe i ich pomoc, tożsamości, szablony, ustawienia „Wysyłanie” i „Kalendarz”, kontakty (karta, import, eksport, duplikaty), notatki (etykieta, przypięcie, wyszukiwanie), widoki kalendarza i zadań, zadania asystenta |
-| `registration.yaml` (mobile) | rejestracja z aplikacji: „Utwórz konto Nexus” → strona rejestracji Home w przeglądarce → powrót → zalogowanie na nowe konto → skrzynka; wymaga `DANACO_NEXUS_1_E2E_PASSWORD` (nieuruchomiony: emulator bez dostępu do stosu) |
+| `registration.yaml` (mobile) | rejestracja z aplikacji: „Utwórz konto Nexus” prowadzi do strona rejestracji Home w przeglądarce prowadzi do powrót prowadzi do zalogowanie na nowe konto prowadzi do skrzynka; wymaga `DANACO_NEXUS_1_E2E_PASSWORD` (nieuruchomiony: emulator bez dostępu do stosu) |
 | `launch.yaml`, `logowanie.yaml`, `list-and-reader.yaml`, `dispatch.yaml`, `search-and-selection.yaml`, `offline.yaml`, `settings.yaml` (mobile) | uruchomienie, logowanie PKCE, lista i czytnik, wysyłka, wyszukiwanie, praca bez połączenia, ustawienia |
 | `modules.yaml`, `contacts-and-notes.yaml`, `calendar-and-tasks.yaml` (mobile) | zakładki i pełne moduły: karta kontaktu, grupy, import i eksport; notatki z folderami, etykietami i przypięciem; widoki kalendarza i zadań |
 | `assistant.yaml`, `assistant-tasks.yaml` (mobile) | asystent: zadania wiadomości, skrzynki, kalendarza i zmiany tekstu; propozycje wymagają stuknięcia |
@@ -203,7 +203,7 @@ Rejestracja z desktopu i aplikacji mobilnej („Utwórz konto Nexus”) ma włas
 | desktop, Linux | `pnpm run build:e2e` ze zmiennymi `VITE_NEXUS_*` wskazującymi stos; w `dbus-run-session`: `gnome-keyring-daemon --unlock --components=secrets` (magazyn kluczy Secret Service), `set -a; . .run/e2e/native.env`, `xvfb-run -a -s "-screen 0 1920x1080x24" pnpm exec wdio run e2e/wdio.conf.ts` ze świeżym `XDG_DATA_HOME`; binarka z `DANACO_NEXUS_1_E2E_APPLICATION`, port sterownika z `DANACO_NEXUS_1_E2E_DRIVER_PORT` | 26 z 27: `launch` 5/5, `mailbox` 3/4, `nowe-funkcje` 5/5, `poczta-desktop` 11/11, `rejestracja` 2/2; niezaliczony `mailbox.e2e.ts` „writes a message in a separate window” — osobne okno wiadomości (`compose-*`) otwiera się, ale `#root` zostaje pusty |
 | desktop, Windows | — | nieuruchomiony: budowa wymaga maszyny Windows |
 | telefon, Android 15 (emulator, APK release `x86_64`) | `maestro test .maestro/launch.yaml`; Maestro łączy się z serwerem adb na `127.0.0.1:5037`, więc na czas testu `socat TCP-LISTEN:5037,bind=127.0.0.1,reuseaddr,fork TCP:127.0.0.1:<port adb emulatora>` (`ANDROID_ADB_SERVER_PORT` Maestro pomija) | `launch.yaml` zaliczony (1/1) |
-| telefon, przepływy z kontem (16 z 17) | — | nieuruchomione: usługi stosu słuchają na `127.0.0.1` serwera, a `10.0.2.2` emulatora to pętla jego kontenera (`adb reverse` też kończy się w kontenerze); czekają na przekazanie portów 13002, 13200, 12080 i 13003 do kontenera emulatora (decyzja Danaco Official D24 z 15.11.2026); razem z nimi `react-native-quick-crypto` na urządzeniu i pomiar z rozdziału 6 |
+| telefon, przepływy z kontem (16 z 17) | — | nieuruchomione: usługi stosu słuchają na `127.0.0.1` serwera, a `10.0.2.2` emulatora to pętla jego kontenera (`adb reverse` też kończy się w kontenerze); czekają na przekazanie portów 13002, 13200, 12080 i 13003 do kontenera emulatora (decyzja Danaco Official z 15.11.2026); razem z nimi `react-native-quick-crypto` na urządzeniu i pomiar z rozdziału 6 |
 | webmail z kontem | `playwright test encryption.spec.ts registration-home.spec.ts` | oba zaliczone |
 
 ---

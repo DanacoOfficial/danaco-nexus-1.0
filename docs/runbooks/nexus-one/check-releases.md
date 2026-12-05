@@ -63,7 +63,7 @@ Kroki w `infrastruktura/tools/nexus/release-checks/aplikacja.sh` (`zbuduj_aplika
 
 | Obszar | Kroki |
 |---|---|
-| `system-projektowy` (pierwszy: WebUI przeglądarki linkuje system projektowy po ścieżce, a `typecheck` buduje tokeny `@nexus/tokens`) | `pnpm install --frozen-lockfile`, lint, typy, testy z progami pokrycia 95% (decyzja D21 z 15.11.2026); testy komponentów w Chromium Playwright (`PLAYWRIGHT_BROWSERS_PATH=$DANACO_NEXUS_1_PROGRAMS_DIR/web/playwright`) |
+| `system-projektowy` (pierwszy: WebUI przeglądarki linkuje system projektowy po ścieżce, a `typecheck` buduje tokeny `@nexus/tokens`) | `pnpm install --frozen-lockfile`, lint, typy, testy z progami pokrycia 95% (decyzja z 15.11.2026); testy komponentów w Chromium Playwright (`PLAYWRIGHT_BROWSERS_PATH=$DANACO_NEXUS_1_PROGRAMS_DIR/web/playwright`) |
 | `sync/`, `infrastruktura/update-server/`, `przegladarka/webui/` | `pnpm install --frozen-lockfile`, lint, typy, testy z progami pokrycia |
 | skrypty wdrożenia | `shellcheck`, `shfmt`; składnia testu dymnego; `docker compose config` obu etapów |
 | obrazy | `nexus-account-api` i `nexus-update-server` oznaczone nazwą wydania |

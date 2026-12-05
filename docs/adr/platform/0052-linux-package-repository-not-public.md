@@ -19,7 +19,7 @@
 Serwer aktualizacji Nexus One (`nexus-one/infrastruktura/update-server`) wystawia pod `/repo/` katalog `releases/nexus-one/repo`:
 repozytorium apt (`dists/`, `pool/`), repozytorium dnf (`rpm/`), archiwum Linuksa (`linux/`), klucz i plik repozytorium
 (`nexus-one.asc`, `nexus-one.repo`) oraz instalatory Windows (`windows/`) i katalog wydań (`wydania.json`). Brama przekazywała cały
-`/nexus-one2/update/*` do tego serwera, więc 12.10.2026 odpowiadały 200 m.in. `…/repo/dists/stable/Release` i `InRelease`.
+`/nexus-one2/update/*` do tego serwera, więc 12.10.2026 odpowiadały 200 między innymi `…/repo/dists/stable/Release` i `InRelease`.
 Pierwsze wydanie to Windows x64 i Android; Linux dopiero później.
 
 ## Decyzja
@@ -45,8 +45,8 @@ Pierwsze wydanie to Windows x64 i Android; Linux dopiero później.
 | Warunek | Sprawdzenie |
 |---|---|
 | Brama zamyka repozytorium Linuksa | `curl -s -o /dev/null -w '%{http_code}' https://api.danaco-nexus.pl/nexus-one2/update/repo/dists/stable/InRelease` → `404` |
-| Dopasowanie jest w źródle bramy | `rg -n '@repo_linux' platforma/caddy/00-nexus-common.caddy` → 2 trafienia |
-| Wiersz tabeli domen istnieje | `rg -n 'update/repo/dists/stable/InRelease' testy-e2e/scenariusze_platformy.py` → 1 trafienie |
+| Dopasowanie jest w źródle bramy | `rg -n '@repo_linux' platforma/caddy/00-nexus-common.caddy` prowadzi do 2 trafienia |
+| Wiersz tabeli domen istnieje | `rg -n 'update/repo/dists/stable/InRelease' testy-e2e/scenariusze_platformy.py` prowadzi do 1 trafienie |
 
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->

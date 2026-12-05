@@ -313,7 +313,7 @@ them. The panels are blank, without any text or interface. Deep navy-graphite da
 shallow depth of field, distant panels blurred. Calm, orderly, premium 3d render, 50mm.
 ```
 
-**Prompt SDXL (krótki, runda 2 — źródło próbek):**
+**Prompt SDXL (krótki, runda druga — źródło próbek):**
 
 ```text
 dark navy room, three floating translucent glass rectangles at different depths, soft
@@ -382,7 +382,7 @@ orange reflection on the paper. Deep navy-graphite darkness, 100mm macro lens, v
 depth of field, calm and precise.
 ```
 
-**Prompt SDXL (krótki, runda 2 — źródło próbek):**
+**Prompt SDXL (krótki, runda druga — źródło próbek):**
 
 ```text
 macro photo, a single sheet of paper on a black desk in darkness, a thin glowing violet
@@ -392,7 +392,7 @@ laser line scanning across the paper, soft blue light, dark navy background, min
 **Zalecenie dla SDXL:** model gubi kartkę, gdy w scenie jest też promień. Kartkę
 generuje się osobnym promptem („a single sheet of blank white paper on a dark graphite desk,
 macro, top light, dark navy background”), a linię światła dokłada w obróbce warstwą
-gradientu Iris → Sky w trybie „screen”.
+gradientu Iris prowadzi do Sky w trybie „screen”.
 
 **Prompt negatywny:** przyrostek z [sekcji „Przyrostek negatywny”](#32-przyrostek-negatywny) oraz
 `scanner machine, printer, laser show, red laser, legible text, handwriting, stack of papers`.
@@ -579,7 +579,7 @@ bez osi (błąd próbki `wiedza-b.png`).
 | **Cel i miejsce użycia** | Poziomy pas między sekcjami funkcji strony produktu: pliki przechodzą przez przestrzeń Nexusa i wychodzą uporządkowane. |
 | **Kompozycja** | Szereg szklanych arkuszy przesuwających się od lewej ku prawej przez pierścień (łuk) światła; arkusze po lewej przygaszone i nieregularne, po prawej — jasne, równe. |
 | **Kadr** | Panorama z boku, obiektyw 35 mm, ruch zaznaczony delikatnym rozmyciem po lewej. |
-| **Światło** | Pierścień światła w pełnej Aurorze (orange → pink → violet → sky blue); arkusze przejmują barwę po przejściu przez pierścień. |
+| **Światło** | Pierścień światła w pełnej Aurorze (orange prowadzi do pink prowadzi do violet prowadzi do sky blue); arkusze przejmują barwę po przejściu przez pierścień. |
 | **Paleta HEX** | `#0D0F17` · `#191B25` · `#FF8A5B` · `#F2528F` · `#7B5CFF` · `#3BA7FF` · `#F9FAFE` |
 | **Materiały** | Szkło matowe (arkusze), światło (pierścień). |
 | **Nastrój** | Płynność, przemiana, sprawczość. |
@@ -595,7 +595,7 @@ evenly aligned. Deep navy-graphite darkness, dark matte floor with faint reflect
 wide panoramic composition, calm, premium 3d render.
 ```
 
-**Prompt SDXL (krótki, runda 2 — źródło próbek):**
+**Prompt SDXL (krótki, runda druga — źródło próbek):**
 
 ```text
 dark navy background, a row of small translucent glass squares passing through a glowing
@@ -670,7 +670,7 @@ left, soft violet glow on the edges in shadow, deep navy-graphite darkness aroun
 shallow depth of field, tender and nostalgic, calm, cinematic.
 ```
 
-**Prompt SDXL (runda 3 — źródło próbek):**
+**Prompt SDXL (runda trzecia — źródło próbek):**
 
 ```text
 dark navy background, an old printed photograph of a seaside landscape lying on a dark wooden
@@ -738,7 +738,7 @@ lies next to the sheet. The drawing is the only light source; deep navy-graphite
 around. 50mm lens, joyful and warm, minimal, cinematic.
 ```
 
-**Prompt SDXL (runda 3 — źródło próbek):**
+**Prompt SDXL (runda trzecia — źródło próbek):**
 
 ```text
 dark navy background, top view of a single sheet of paper with a glowing watercolor drawing
@@ -789,7 +789,7 @@ render; postać przyjazna; jedno źródło światła; brak tekstu na arkuszu.
 | **Cel i miejsce użycia** | Sekcja „Plany i codzienność” strony produktu (plan wycieczki, plan dnia, przepis, lista zakupów); grafiki sezonowe (wakacje, ferie). |
 | **Kompozycja** | Rozłożona papierowa mapa na ciemnym stole nocą; jeden mały, ciepły punkt światła oznacza cel; obok kubek i notes. Linia trasy zaznaczona cienką nicią światła. |
 | **Kadr** | Plan średni z góry pod kątem 60°, obiektyw 35 mm, głębia ostrości średnia. |
-| **Światło** | Punkt celu (warm orange) i nić trasy (violet → sky blue); otoczenie w półmroku. |
+| **Światło** | Punkt celu (warm orange) i nić trasy (violet prowadzi do sky blue); otoczenie w półmroku. |
 | **Paleta HEX** | `#0D0F17` · `#191B25` · `#292C37` · `#FF8A5B` · `#7B5CFF` · `#3BA7FF` |
 | **Materiały** | Papier mapy z zagięciami, ceramika kubka, matowe drewno. |
 | **Nastrój** | Ciekawość, wyczekiwanie, spokój przed wyjazdem. |
@@ -805,7 +805,7 @@ small notebook at the edge of the frame. The map has no readable names. Deep nav
 darkness, 35mm lens, curious and calm, anticipation before a trip, cinematic.
 ```
 
-**Prompt SDXL (runda 3 — źródło próbek):**
+**Prompt SDXL (runda trzecia — źródło próbek):**
 
 ```text
 dark navy background, an open paper map on a dark table at night, one small warm orange
@@ -872,7 +872,7 @@ with no readable text. Violet and sky blue shadows, deep navy-graphite darkness,
 very shallow depth of field, cozy, safe, quiet, cinematic.
 ```
 
-**Prompt SDXL (runda 3 — źródło próbek):**
+**Prompt SDXL (runda trzecia — źródło próbek):**
 
 ```text
 dark navy bedroom at night, an open children's book on a bed, a small warm glowing sphere of

@@ -10,13 +10,13 @@
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0021: Program kont jako osobny element Nexus Home
 
-- Status: przyjęta 15.11.2026 (decyzje Danaco Official D3–D6 planu wykonawczego Danaco Nexus 1.0); wykonana w kodzie częściowo (P1 kroki 1–5), wdrożenie na etapach w osobnym planie
+- Status: przyjęta 15.11.2026 (decyzje Danaco Official planu wykonawczego Danaco Nexus 1.0); wykonana w kodzie częściowo (kroki 1–5), wdrożenie na etapach w osobnym planie
 - Data: 2026-11-15
 - Dotyczy: `backend/nexus_accounts/`, `backend/nexus_home/account_directory.py`, `backend/nexus_home/account_events.py`, `backend/nexus_home/message_format.py`, `tools/nexus-home/nexus-accounts-cli.sh`, `tools/nexus/release-checks/nexus-accounts.sh`, `deploy/program-kont.md`; uzupełnia ADR-0051 Nexus One (ADR-0081 Nexus One)
 
 ## Kontekst
 
-Nexus Home prowadził w jednym procesie i jednej bazie konta klientów, logowanie, dostawcę OpenID Connect, plany, płatności Stripe i stronę. Token logowania niósł plan i listę aplikacji, więc każda zmiana planu wymagała nowego tokenu, a kod kont importował płatności. Danaco Official zdecydował 15.11.2026: token służy wyłącznie uwierzytelnieniu (D3), konta prowadzi osobny program na koncie systemowym `danaco-nexus-auth` (UID 1070) z własną bazą, sekretami i jednostką (D4, D5); klientów jeszcze nie ma, więc zmiany niezgodne wstecz są dopuszczalne (D6).
+Nexus Home prowadził w jednym procesie i jednej bazie konta klientów, logowanie, dostawcę OpenID Connect, plany, płatności Stripe i stronę. Token logowania niósł plan i listę aplikacji, więc każda zmiana planu wymagała nowego tokenu, a kod kont importował płatności. Danaco Official zdecydował 15.11.2026: token służy wyłącznie uwierzytelnieniu, konta prowadzi osobny program na koncie systemowym `danaco-nexus-auth` (UID 1070) z własną bazą, sekretami i jednostką; klientów jeszcze nie ma, więc zmiany niezgodne wstecz są dopuszczalne.
 
 ## Decyzja
 

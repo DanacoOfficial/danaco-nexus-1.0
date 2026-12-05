@@ -6,12 +6,12 @@
 # Responsibility:   Implements scene.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 
 """Billboard 6x3 m na slupie: plakat z arkuszy papieru (widoczne laczenia), rama, pomost i naswietlacze; dzien albo wieczor.
 
-Grafika: --billboard (poziomo, 2:1, np. 3000x1500 px; inne proporcje sa kadrowane do srodka, bez rozciagania) albo --logo + --kolor.
+Grafika: --billboard (poziomo, 2:1, na przykład 3000x1500 px; inne proporcje sa kadrowane do srodka, bez rozciagania) albo --logo + --kolor.
 Skala realna: pole 6,0 x 3,0 m, konstrukcja 6,2 x 3,2 x 0,35 m na slupie o srednicy 0,6 m, dol pola 5,0 m nad terenem, trzy
 naswietlacze LED na wysiegnikach nad polem (wieczorem swieca). Tlo: niebo i miasto z HDRI, teren przechodzi w HDRI bez szwu.
 Ujecia: calosc (billboard z ok. 19 m, 40 mm, spod lekko w gore), detal (naroze pola z naswietlaczem, laczenia arkuszy, 100 mm).
@@ -26,7 +26,7 @@ import bpy
 import numpy as np
 from mathutils import Vector, Matrix
 
-PORY = {"dzien": ("wide_street_01", 0.9, 0.0, 0.0), "wieczor": ("rooftop_night", 0.4, 0.2, 180.0)}  # hdri, moc, ekspozycja, obrot
+PORY = {"dzien": ("wide_street_01", 0.9, 0.0, 0.0), "wieczor": ("rooftop_night", 0.4, 0.2, 180.0)}  # Opis obejmuje: hdri, moc, ekspozycja, obrot.
 p = mk.parser(__doc__, hdri=None, hdri_moc=None, ekspozycja=None, przyslona=5.6, blat="asphalt_02", kolor="#15131A")
 g = p.add_argument_group("billboard")
 g.add_argument("--billboard", help="grafika billboardu (poziomo, 2:1)")
@@ -45,15 +45,15 @@ mk.nowa_scena(a)
 bpy.context.scene.view_settings.exposure = a.ekspozycja
 WIECZOR = a.pora == "wieczor"
 
-BW, BH = 6.0, 3.0            # pole plakatu
-KW, KH, KD = 6.2, 3.2, 0.35  # konstrukcja
-Z0 = 5.0                     # dol pola nad terenem
+BW, BH = 6.0, 3.0            # Opis obejmuje: pole plakatu.
+KW, KH, KD = 6.2, 3.2, 0.35  # Konstrukcja.
+Z0 = 5.0                     # Opis obejmuje: dol pola nad terenem.
 ZC = Z0 + BH / 2
-ROT = math.radians(18)       # obrot billboardu wokol pionu (widok 3/4)
+ROT = math.radians(18)       # Opis obejmuje: obrot billboardu wokol pionu (widok 3/4).
 R = Matrix.Rotation(ROT, 4, "Z")
 
 
-# ---------------------------------------------------------------- pomocnicze
+# Poniższa sekcja obejmuje: pomocnicze.
 def box_projekcja(m, blend=0.2):
     for n in m.node_tree.nodes:
         if n.type == "TEX_IMAGE" and n.image and n.image.source == "FILE":
@@ -139,7 +139,7 @@ def walec(nazwa, p0, p1, r, material, wierzch=24):
 
 
 def arkusze_papieru(sciezka, kolumny, rzedy=2):
-    """Laczenia arkuszy (zakladka ok. 1,5 cm): przyciemnienie i wysokosc zakladki zapisane w obrazach. Zwraca (grafika, maska_wys)."""
+    """Laczenia arkuszy (zakladka ok. Opis obejmuje: 1,5 cm): przyciemnienie i wysokosc zakladki zapisane w obrazach. Zwraca (grafika, maska_wys)."""
     t = mk.piksele(sciezka)[..., :4].copy()
     h, w = t.shape[:2]
     wys = np.zeros((h, w), np.float32)
@@ -148,7 +148,7 @@ def arkusze_papieru(sciezka, kolumny, rzedy=2):
         for k in range(1, kolumny):
             x = int(round(k * w / kolumny))
             wys[:, x:x + zak] = 1.0
-            t[:, x:x + 1, :3] *= 0.55            # krawedz arkusza nachodzacego
+            t[:, x:x + 1, :3] *= 0.55            # Krawedz arkusza nachodzacego.
             t[:, x + 1:x + zak, :3] *= 0.93
         for k in range(1, rzedy):
             y = int(round(k * h / rzedy))
@@ -160,7 +160,7 @@ def arkusze_papieru(sciezka, kolumny, rzedy=2):
 
 
 def mat_plakat_papier(nazwa, grafika, maska_wys):
-    """Plakat billboardowy: papier blueback z arkuszy (zakladki), lekko pomarszczony po klejeniu, satynowy."""
+    """Opis obejmuje: plakat billboardowy: papier blueback z arkuszy (zakladki), lekko pomarszczony po klejeniu, satynowy."""
     m = bpy.data.materials.new(nazwa); n, l, pb, _ = mk._uzyj(m)
     tc = n.new("ShaderNodeTexCoord"); uv = tc.outputs["UV"]
     t = mk.tex_obraz(n, l, mk.obraz(grafika), uv)
@@ -176,7 +176,7 @@ def mat_plakat_papier(nazwa, grafika, maska_wys):
     return m
 
 
-# ---------------------------------------------------------------- grafika
+# Poniższa sekcja obejmuje: grafika.
 if a.billboard:
     graf = kadruj(a.billboard, BW / BH, "billboard_kadr")
 else:
@@ -190,27 +190,27 @@ m_stal = mk.material_prosty("stal", a.kolor_konstrukcji, 0.45, 0.8)
 m_stal_c = mk.material_prosty("stal_ciemna", "#2E3034", 0.5, 0.7)
 m_rama = mk.material_prosty("rama", "#E8E9EA" if a.kolor_konstrukcji == "#5E6166" else a.kolor_konstrukcji, 0.35, 0.3, Coat_Weight=0.3, Coat_Roughness=0.15)
 
-# ---------------------------------------------------------------- konstrukcja (lokalnie: lico w -Y)
+# Poniższa sekcja obejmuje: konstrukcja (lokalnie: lico w -Y).
 czesci = []
 czesci.append(prostopadloscian("skrzynia", -KW / 2, 0.0, ZC - KH / 2, KW / 2, KD, ZC + KH / 2, m_stal_c))
-# rama wokol pola (profil 10 cm, lekko wystajacy)
+# Opis obejmuje: rama wokol pola (profil 10 cm, lekko wystajacy).
 r_ = (KW - BW) / 2
 for x0, z0, x1, z1 in ((-KW / 2, ZC - KH / 2, KW / 2, ZC - BH / 2), (-KW / 2, ZC + BH / 2, KW / 2, ZC + KH / 2),
                        (-KW / 2, ZC - BH / 2, -BW / 2, ZC + BH / 2), (BW / 2, ZC - BH / 2, KW / 2, ZC + BH / 2)):
     czesci.append(prostopadloscian("rama", x0, -0.04, z0, x1, 0.02, z1, m_rama, faza=0.006))
 pl = mk.plaszczyzna("plakat", BW, BH, m_plakat, poz=(0, -0.005, ZC), rot=(math.radians(90), 0, 0), podzial=2)
 czesci.append(pl)
-# tyl: ramownica z ceownikow
+# Tyl: ramownica z ceownikow.
 for z in (ZC - 1.2, ZC, ZC + 1.2):
     czesci.append(prostopadloscian("rygiel", -KW / 2 + 0.1, KD, z - 0.08, KW / 2 - 0.1, KD + 0.12, z + 0.08, m_stal))
 for x in (-2.4, -0.8, 0.8, 2.4):
     czesci.append(prostopadloscian("slupek", x - 0.06, KD + 0.12, ZC - KH / 2 + 0.05, x + 0.06, KD + 0.24, ZC + KH / 2 - 0.05, m_stal))
-# slup (monopole) z glowica
+# Slup (monopole) z glowica.
 czesci.append(walec("slup", (0, KD + 0.9, 0.0), (0, KD + 0.9, ZC - 0.6), 0.3, m_stal, 40))
 czesci.append(walec("kolnierz", (0, KD + 0.9, 0.0), (0, KD + 0.9, 0.25), 0.42, m_stal, 40))
 czesci.append(prostopadloscian("glowica", -0.5, KD + 0.24, ZC - 0.8, 0.5, KD + 1.2, ZC - 0.5, m_stal))
 czesci.append(prostopadloscian("glowica2", -1.8, KD + 0.24, ZC - 0.7, 1.8, KD + 0.4, ZC - 0.55, m_stal))
-# pomost serwisowy pod polem z balustrada
+# Opis obejmuje: pomost serwisowy pod polem z balustrada.
 zp = ZC - KH / 2 - 0.12
 czesci.append(prostopadloscian("pomost", -KW / 2, -0.85, zp - 0.04, KW / 2, 0.0, zp, m_stal_c))
 for x in np.linspace(-KW / 2 + 0.05, KW / 2 - 0.05, 7):
@@ -218,7 +218,7 @@ for x in np.linspace(-KW / 2 + 0.05, KW / 2 - 0.05, 7):
     czesci.append(walec("sluupek_bal", (x, -0.83, zp), (x, -0.83, zp + 0.95), 0.018, m_stal, 12))
 czesci.append(walec("porecz", (-KW / 2, -0.83, zp + 0.95), (KW / 2, -0.83, zp + 0.95), 0.022, m_stal, 12))
 czesci.append(walec("porecz2", (-KW / 2, -0.83, zp + 0.5), (KW / 2, -0.83, zp + 0.5), 0.015, m_stal, 12))
-# naswietlacze LED na wysiegnikach nad polem
+# Naswietlacze LED na wysiegnikach nad polem.
 m_lampa = mk.material_prosty("obudowa_lampy", "#3A3C40", 0.4, 0.6)
 m_szklo_l = mk.material_prosty("szklo_lampy", "#FFFFFF", 0.05, Emission_Color=(1.0, 0.97, 0.92, 1), Emission_Strength=7.0 if WIECZOR else 0.0)
 lampy = []
@@ -230,7 +230,7 @@ for x in (-2.0, 0.0, 2.0):
     for pg in glowa.data.polygons:
         if pg.normal.z < -0.5:
             pg.material_index = 1
-    # transform_apply w prostopadloscianie przenosi poczatek do (0,0,0): obrot glowicy wokol jej srodka na danych siatki
+    # Transform_apply w prostopadloscianie przenosi poczatek do (0,0,0): obrot glowicy wokol jej srodka na danych siatki.
     c = Vector((x, -1.4, ztop + 0.275))
     glowa.data.transform(Matrix.Translation(c) @ Matrix.Rotation(math.radians(-35), 4, "X") @ Matrix.Translation(-c))
     czesci.append(glowa)
@@ -249,7 +249,7 @@ if WIECZOR:
         o = bpy.data.objects.new("naswietlacz", l); bpy.context.scene.collection.objects.link(o); o.location = poz
         o.rotation_euler = (cel - poz).to_track_quat("-Z", "Y").to_euler()
 
-# ---------------------------------------------------------------- teren
+# Poniższa sekcja obejmuje: teren.
 m_teren = box_projekcja(mk.material_pbr("teren", a.blat, skala_m=4.0 if a.blat == "asphalt_02" else None))
 zanik_w_tle(m_teren, 22.0, 48.0)
 mk.plaszczyzna("teren", 300, 300, m_teren, poz=(0, 0, 0))

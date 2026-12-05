@@ -6,12 +6,12 @@
 # Responsibility:   Implements scene.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 
 """Plakat na scianie (A3, A2, B2, B1, 50x70): w ramie z szyba, przyklejony tasma albo na klipsach; papier lekko pofalowany, cien okna.
 
-Grafika: --plakat (pionowo; proporcje formatu, np. A3 297x420 mm = 1:1,414; inne proporcje sa kadrowane do srodka, bez rozciagania)
+Grafika: --plakat (pionowo; proporcje formatu, na przykład A3 297x420 mm = 1:1,414; inne proporcje sa kadrowane do srodka, bez rozciagania)
 albo --logo + --kolor. Skala realna: format w mm (--format), srodek plakatu 1,55 m nad podloga, rama 25 mm odsunieta 8 mm od sciany.
 Swiatlo: slonce z boku przez okno (--cien okno, domyslnie) albo miekkie swiatlo okna (--cien brak); obok stolik i roslina dla skali.
 Ujecia: calosc (sciana z plakatem z ok. 2,8 m, 50 mm), detal (naroznik: faktura papieru, tasma / klips / profil ramy, 100 mm).
@@ -44,11 +44,11 @@ mk.nowa_scena(a)
 PW, PH = FORMATY[a.format]
 ZC = 1.55
 RAMA = a.mocowanie == "rama"
-PROF = 0.025 if RAMA else 0.0     # szerokosc profilu ramy
-ODST = 0.008                      # odsuniecie ramy od sciany
+PROF = 0.025 if RAMA else 0.0     # Opis obejmuje: szerokosc profilu ramy.
+ODST = 0.008                      # Odsuniecie ramy od sciany.
 
 
-# ---------------------------------------------------------------- pomocnicze
+# Poniższa sekcja obejmuje: pomocnicze.
 def box_projekcja(m, blend=0.2):
     for n in m.node_tree.nodes:
         if n.type == "TEX_IMAGE" and n.image and n.image.source == "FILE":
@@ -98,7 +98,7 @@ def mat_farba(nazwa, kolor):
 
 
 def mat_tasma(nazwa):
-    """Tasma papierowa (washi / malarska): polprzezroczysty papier, lekko kremowy, matowy."""
+    """Opis obejmuje: tasma papierowa (washi / malarska): polprzezroczysty papier, lekko kremowy, matowy."""
     m = bpy.data.materials.new(nazwa); n, l, pb, out = mk._uzyj(m)
     pb.inputs["Base Color"].default_value = mk.hex_lin("#EFE8D8"); pb.inputs["Roughness"].default_value = 0.75
     tc = n.new("ShaderNodeTexCoord"); nz = n.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 1500; nz.inputs["Detail"].default_value = 6
@@ -111,13 +111,13 @@ def mat_tasma(nazwa):
 
 
 def na_sciane(ob, y):
-    """Obiekt zbudowany w XY (Z = ku widzowi) -> pionowo na scianie, srodek na wys. ZC."""
+    """Opis obejmuje: obiekt zbudowany w XY (Z = ku widzowi): pionowo na scianie, srodek na wys. ZC."""
     ob.data.transform(Matrix.Rotation(math.radians(90), 4, "X"))
     ob.location = (0.0, y, ZC)
     return ob
 
 
-# ---------------------------------------------------------------- grafika i papier
+# Poniższa sekcja obejmuje: grafika i papier.
 if a.plakat:
     graf = kadruj(a.plakat, PW / PH, "plakat_kadr")
 else:
@@ -129,14 +129,14 @@ m_spod = mk.material_prosty("spod", "#F1EFEA", 0.8)
 m_ciemny = mk.material_prosty("tyl_ramy", "#1B1B1D", 0.6)
 
 if RAMA:
-    # rama: profil 25 x 20 mm z faza, szyba, plecy z plyty; plakat plasko pod szyba
+    # Opis obejmuje: rama: profil 25 x 20 mm z faza, szyba, plecy z plyty; plakat plasko pod szyba.
     rw, rh = PW + 2 * PROF, PH + 2 * PROF
     m_rama = mk.material_prosty("rama", a.kolor_ramy, 0.32, 0.6 if a.kolor_ramy in ("#C9C9CB",) else 0.0, Coat_Weight=0.4, Coat_Roughness=0.2)
     y_lico = -ODST - 0.02
     for x0, z0, x1, z1 in ((-rw / 2, -rh / 2, rw / 2, -PH / 2), (-rw / 2, PH / 2, rw / 2, rh / 2), (-rw / 2, -PH / 2, -PW / 2, PH / 2), (PW / 2, -PH / 2, rw / 2, PH / 2)):
         prostopadloscian("profil", x0, y_lico, ZC + z0, x1, -ODST, ZC + z1, m_rama, faza=0.0025)
     prostopadloscian("plecy", -PW / 2, -ODST - 0.004, ZC - PH / 2, PW / 2, -ODST, ZC + PH / 2, m_ciemny)
-    # szyba jako warstwa coat na plakacie (osobna tafla psuje odszumianie: faktura druku rozmywa sie pod szyba)
+    # Szyba jako warstwa coat na plakacie (osobna tafla psuje odszumianie: faktura druku rozmywa sie pod szyba).
     pb_ = next(x for x in m_druk.node_tree.nodes if x.type == "BSDF_PRINCIPLED")
     pb_.inputs["Coat Weight"].default_value = 1.0; pb_.inputs["Coat Roughness"].default_value = 0.012; pb_.inputs["Coat IOR"].default_value = 1.5
     s = mk.plaszczyzna("plakat", PW, PH, m_druk, poz=(0, -ODST - 0.0045, ZC), rot=(math.radians(90), 0, 0))
@@ -150,7 +150,7 @@ else:
         m_t = mat_tasma("tasma")
         tw, tl = 0.022, 0.07
         for sx, sz in ((-1, 1), (1, 1), (-1, -1), (1, -1)):
-            # pasek tasmy po przekatnej naroznika: na papierze wyzej, na scianie nizej (przejscie przez krawedz kartki)
+            # Pasek tasmy po przekatnej naroznika: na papierze wyzej, na scianie nizej (przejscie przez krawedz kartki).
             cx, cz = sx * (PW / 2 - 0.004), ZC + sz * (PH / 2 - 0.004)
             kier = Vector((sx, 0, sz)).normalized(); prost = Vector((-sz, 0, sx)).normalized()
             nu, nv = 70, 6
@@ -160,7 +160,7 @@ else:
                     t_ = (i / nu - 0.5) * tl; w_ = (j / nv - 0.5) * tw
                     pnt = Vector((cx, 0, cz)) + kier * t_ + prost * w_
                     na_papierze = abs(pnt.x) < PW / 2 and abs(pnt.z - ZC) < PH / 2
-                    # odleglosc do krawedzi kartki: plynne zejscie tasmy na sciane
+                    # Odleglosc do krawedzi kartki: plynne zejscie tasmy na sciane.
                     d = min(PW / 2 - abs(pnt.x), PH / 2 - abs(pnt.z - ZC))
                     f = max(0.0, min(1.0, (d + 0.004) / 0.003))
                     V.append((pnt.x, -0.00012 - f * 0.00075, pnt.z))
@@ -170,7 +170,7 @@ else:
             ob = mk.siatka("tasma", V, F, material=m_t, gladko=True)
         detal_pkt = Vector((PW / 2 - 0.03, -0.002, ZC + PH / 2 - 0.03))
     else:
-        # klipsy biurowe (czarne) na gwozdziach przy gornych rogach
+        # Opis obejmuje: klipsy biurowe (czarne) na gwozdziach przy gornych rogach.
         m_klips = mk.material_prosty("klips", "#141416", 0.3, 0.6)
         m_drut = mk.material_prosty("drut", "#C9CACC", 0.2, 1.0)
         for sx in (-1, 1):
@@ -186,7 +186,7 @@ else:
             bpy.context.object.data.materials.append(m_drut)
         detal_pkt = Vector((PW / 2 - 0.05, -0.006, ZC + PH / 2 - 0.02))
 
-# ---------------------------------------------------------------- pomieszczenie
+# Poniższa sekcja obejmuje: pomieszczenie.
 if a.sciana == "tynk":
     m_sciana = box_projekcja(mk.material_pbr("sciana", "white_plaster_02", skala_m=2.0, ton=a.kolor_sciany, nasycenie=0.3, jasnosc_=1.9, sila_normalnej=0.6))
 elif a.sciana == "beton":
@@ -213,7 +213,7 @@ mk.swiat(a)
 cel = (0.0, 0.0, ZC)
 mk.oswietlenie_stolowe(a, cel=cel, skala=1.2, azymut=-62, wysokosc=36, moc=260, kamera_az=180, kamera_el=8)
 if a.cien != "brak":
-    # przeslona okna blizej sciany i wieksza (cien ramy okna na calej scenie)
+    # Przeslona okna blizej sciany i wieksza (cien ramy okna na calej scenie).
     pr = bpy.data.objects.get("przeslona")
     if pr:
         az, el = math.radians(-62 + a.kat_swiatla), math.radians(36)

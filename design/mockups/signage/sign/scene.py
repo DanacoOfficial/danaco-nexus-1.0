@@ -6,7 +6,7 @@
 # Responsibility:   Implements scene.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 
 """Szyld na elewacji: litery przestrzenne 3D (lico swiecace, halo albo bez) lub kaseton swietlny nad witryna sklepu; dzien albo zmierzch.
@@ -27,12 +27,12 @@ import bpy
 import numpy as np
 from mathutils import Vector
 
-ELEWACJE = {  # nazwa -> (katalog tekstury, bok kafla w m, ton)
+ELEWACJE = {  # Opis obejmuje: nazwa: (katalog tekstury, bok kafla w m, ton).
     "beton": ("concrete_wall_008", 3.0, None), "tynk": ("white_plaster_02", 2.5, "#F2EFEA"),
     "cegla": ("red_brick", 1.2, None), "plyty": ("rectangular_facade_tiles", 2.4, None),
     "okladzina": ("exterior_wall_cladding_03", 2.0, None),
 }
-PORY = {  # hdri, moc, ekspozycja
+PORY = {  # Opis obejmuje: hdri, moc, ekspozycja.
     "dzien": ("schadowplatz", 0.45, 0.0),
     "zmierzch": ("modern_buildings_night", 0.1, 0.0),
 }
@@ -63,9 +63,9 @@ bpy.context.scene.view_settings.exposure = a.ekspozycja
 ZM = a.pora == "zmierzch"
 
 
-# ---------------------------------------------------------------- pomocnicze
+# Poniższa sekcja obejmuje: pomocnicze.
 def box_projekcja(m, blend=0.2):
-    """Tekstury PBR materialu rzutowane pudelkowo (sciany i ich glifsy bez rozciagania)."""
+    """Opis obejmuje: tekstury PBR materialu rzutowane pudelkowo (sciany i ich glifsy bez rozciagania)."""
     for n in m.node_tree.nodes:
         if n.type == "TEX_IMAGE" and n.image and n.image.source == "FILE":
             n.projection = "BOX"; n.projection_blend = blend
@@ -149,7 +149,7 @@ def prostopadloscian(nazwa, x0, y0, z0, x1, y1, z1, material, faza=0.0):
 
 
 def mat_szyba(nazwa, odcien=(0.86, 0.92, 0.9), szorstkosc=0.015):
-    """Cienka szyba: przezroczystosc + odbicie wg Fresnela (przepuszcza cienie, bez kaustyk)."""
+    """Cienka szyba: przezroczystosc + odbicie według Fresnela (przepuszcza cienie, bez kaustyk)."""
     m = bpy.data.materials.new(nazwa); m.use_nodes = True
     n, l = m.node_tree.nodes, m.node_tree.links
     n.clear()
@@ -164,7 +164,7 @@ def mat_szyba(nazwa, odcien=(0.86, 0.92, 0.9), szorstkosc=0.015):
 
 
 def mat_swiecacy(nazwa, kolor, swiatlo, moc, szorstkosc=0.2, obraz=None):
-    """Opalowy akryl / lico podswietlane: kolor bazowy + emisja (obraz albo kolor)."""
+    """Opis obejmuje: opalowy akryl / lico podswietlane: kolor bazowy + emisja (obraz albo kolor)."""
     m = bpy.data.materials.new(nazwa); n, l, pb, _ = mk._uzyj(m)
     pb.inputs["Roughness"].default_value = szorstkosc
     pb.inputs["Coat Weight"].default_value = 0.6; pb.inputs["Coat Roughness"].default_value = 0.05
@@ -197,7 +197,7 @@ def rama_okna(x0, z0, x1, z1, y0, y1, w):
     prostopadloscian("rama_p", x1 - w, y0, z0, x1, y1, z1, m_alu)
 
 
-# ---------------------------------------------------------------- materialy
+# Poniższa sekcja obejmuje: materialy.
 if a.elewacja in ELEWACJE:
     kat, sk, ton = ELEWACJE[a.elewacja]
     m_sciana = mk.material_pbr("elewacja", kat, skala_m=sk, ton=ton, wspolrzedne="Object")
@@ -216,45 +216,45 @@ m_ciemne = mk.material_prosty("wnetrze_okna", "#1A1B1E", 0.7)
 m_drewno_w = box_projekcja(mk.material_pbr("drewno_wnetrza", "dab", skala_m=1.0))
 m_okno_swiatlo = mat_emisja("okno_swiatlo", "#FFC88A", 1.4)
 
-# ---------------------------------------------------------------- budynek
-X0, X1 = -26.0, 70.0           # lico pierzei (w prawo ucieka w glab kadru)
-H = 11.2                       # wysokosc do attyki
-WIT = (-3.2, 0.45, 3.2, 3.3)   # witryna
-GL = 0.22                      # glebokosc glifow
+# Poniższa sekcja obejmuje: budynek.
+X0, X1 = -26.0, 70.0           # Lico pierzei (w prawo ucieka w glab kadru).
+H = 11.2                       # Opis obejmuje: wysokosc do attyki.
+WIT = (-3.2, 0.45, 3.2, 3.3)   # Witryna.
+GL = 0.22                      # Glebokosc glifow.
 okna = [WIT]
 SASIEDZI = (-10.5, -17.5, 9.5, 16.5, 23.5, 30.5, 37.5)
 for z0 in (5.3, 8.3):
     for xc in np.arange(-22.5, 69.0, 3.0):
         okna.append((xc - 0.75, z0, xc + 0.75, z0 + 1.85))
-# witryny sasiednich lokali (parter), dla rytmu fasady
+# Opis obejmuje: witryny sasiednich lokali (parter), dla rytmu fasady.
 for xc in SASIEDZI:
     okna.append((xc - 2.2, 0.45, xc + 2.2, 3.3))
 sciana_z_otworami("elewacja", X0, X1, 0.45, H, okna, GL, m_sciana)
-# tylna warstwa muru (ta sama siatka otworow): cienka sciana przepuszczala swiatlo HDRI zza budynku
+# Opis obejmuje: tylna warstwa muru (ta sama siatka otworow): cienka sciana przepuszczala swiatlo HDRI zza budynku.
 sciana_z_otworami("mur_tyl", X0, X1, 0.45, H, okna, 0.001, mk.material_prosty("mur", "#6E6A66", 0.9), y=GL)
 prostopadloscian("strop_parteru", X0, 0.0, 4.6, X1, GL, 4.62, mk.material_prosty("mur2", "#6E6A66", 0.9))
-# naroze budynku (sciana boczna) i attyka
+# Opis obejmuje: naroze budynku (sciana boczna) i attyka.
 prostopadloscian("attyka", X0, -0.05, H, X1 + 0.05, 0.4, H + 0.06, m_blacha)
-# cokol z granitu
+# Opis obejmuje: cokol z granitu.
 prostopadloscian("cokol", X0, -0.03, 0.0, X1 + 0.03, 0.3, 0.45, m_cokol)
-# gzyms / obrobka nad parterem (linia miedzy lokalem a pietrem)
+# Opis obejmuje: gzyms / obrobka nad parterem (linia miedzy lokalem a pietrem).
 prostopadloscian("pas", X0, -0.07, 4.62, X1 + 0.07, 0.05, 4.74, m_blacha, faza=0.004)
-# parapety okien pietra
+# Parapety okien pietra.
 for io, (ox0, oz0, ox1, oz1) in enumerate(okna[1:]):
     if oz0 > 1.0:
         prostopadloscian("parapet", ox0 - 0.04, -0.05, oz0 - 0.03, ox1 + 0.04, GL, oz0 + 0.005, m_blacha)
-        # okno: rama i szyba z ciemnym wnetrzem
+        # Opis obejmuje: okno: rama i szyba z ciemnym wnetrzem.
         rama_okna(ox0, oz0, ox1, oz1, GL - 0.13, GL - 0.06, 0.07)
         s = mk.plaszczyzna("szyba_okna", ox1 - ox0 - 0.12, oz1 - oz0 - 0.12, m_szyba, poz=((ox0 + ox1) / 2, GL - 0.125, (oz0 + oz1) / 2), rot=(math.radians(90), 0, 0))
         zapalone = ZM and ((io * 7919 + 13) % 11) < 4
         prostopadloscian("wnetrze_okna", ox0, GL + 0.6, oz0, ox1, GL + 0.62, oz1, m_okno_swiatlo if zapalone else m_ciemne)
-        # zaslona w czesci okien
+        # Zaslona w czesci okien.
         if ((io * 104729 + 7) % 5) < 2:
             prostopadloscian("zaslona", ox0 + 0.1, GL + 0.1, oz0 + 0.1, (ox0 + ox1) / 2, GL + 0.12, oz1 - 0.08, m_wnetrze)
         s.data.materials.clear(); s.data.materials.append(m_szyba)
-        # rama na plaszczyznie szyby (profil srodkowy)
+        # Opis obejmuje: rama na plaszczyznie szyby (profil srodkowy).
         prostopadloscian("slupek", (ox0 + ox1) / 2 - 0.03, GL - 0.12, oz0, (ox0 + ox1) / 2 + 0.03, GL - 0.07, oz1, m_alu)
-# witryny: rama aluminiowa, szklenie, wnetrze lokalu
+# Opis obejmuje: witryny: rama aluminiowa, szklenie, wnetrze lokalu.
 m_swiatlo_w = mat_emisja("oprawy", "#FFE2BF", 9.0 if ZM else 4.0)
 
 
@@ -270,7 +270,7 @@ def witryna(ox0, oz0, ox1, oz1, glowna):
         prostopadloscian("slupek_w", x - 0.035, yr - 0.04, oz0, x + 0.035, yr + 0.06, oz1, m_alu)
     prostopadloscian("naswietle", ox0, yr - 0.04, oz1 - 0.62, ox1, yr + 0.06, oz1 - 0.56, m_alu)
     mk.plaszczyzna("szklo_w", ox1 - ox0, oz1 - oz0, m_szyba, poz=((ox0 + ox1) / 2, yr, (oz0 + oz1) / 2), rot=(math.radians(90), 0, 0))
-    # wnetrze lokalu
+    # Opis obejmuje: wnetrze lokalu.
     gl_w = 5.0
     prostopadloscian("podloga_w", ox0 - 0.5, GL, 0.0, ox1 + 0.5, GL + gl_w, 0.45, m_podloga_w)
     prostopadloscian("tyl_w", ox0 - 0.5, GL + gl_w, 0.45, ox1 + 0.5, GL + gl_w + 0.1, 3.6, m_wnetrze)
@@ -282,7 +282,7 @@ def witryna(ox0, oz0, ox1, oz1, glowna):
             x = ox0 + (ox1 - ox0) * (k + 0.5) / 3
             prostopadloscian("oprawa", x - 0.6, GL + yy - 0.12, 3.5, x + 0.6, GL + yy + 0.12, 3.55, m_swiatlo_w)
     if glowna:
-        # lada i regaly w glebi, roslina przy szybie
+        # Opis obejmuje: lada i regaly w glebi, roslina przy szybie.
         prostopadloscian("lada", ox0 + 1.2, GL + 2.6, 0.45, ox0 + 3.6, GL + 3.3, 1.5, mk.material_prosty("lada", "#EDE9E3", 0.45), faza=0.01)
         prostopadloscian("tyl_drewno", ox0 - 0.5, GL + gl_w - 0.02, 0.45, ox1 + 0.5, GL + gl_w, 3.55, m_drewno_w)
         mk.importuj_gltf("potted_plant_02", poz=(ox1 - 0.8, GL + 0.8, 0.45), skala=1.6)
@@ -293,13 +293,13 @@ witryna(*WIT, True)
 for xc in SASIEDZI:
     witryna(xc - 2.2, 0.45, xc + 2.2, 3.3, False)
 
-# chodnik (duzy, by krawedz nie wypadala w kadrze) i kraweznik z jezdnia
+# Opis obejmuje: chodnik (duzy, by krawedz nie wypadala w kadrze) i kraweznik z jezdnia.
 mk.plaszczyzna("chodnik", 200, 5.5, m_chodnik, poz=(20, -2.75, 0))
 m_asfalt = box_projekcja(mk.material_pbr("jezdnia", "asphalt_02", skala_m=4.0, szorstkosc_min=0.3 if ZM else 0.0))
 prostopadloscian("kraweznik", -80, -5.65, -0.14, 120, -5.5, 0.0, mk.material_prosty("kraweznik", "#8E8C88", 0.7), faza=0.01)
 mk.plaszczyzna("jezdnia", 200, 60, m_asfalt, poz=(20, -35.5, -0.14))
 
-# latarnia uliczna przy krawezniku (skala i swiatlo o zmierzchu)
+# Latarnia uliczna przy krawezniku (skala i swiatlo o zmierzchu).
 for LX in (6.0, 20.0, 34.0, 48.0):
     lampa = mk.importuj_gltf("street_lamp_01", poz=(LX, -5.0, 0.0), rot_z=math.radians(90))
     bpy.context.view_layer.update()
@@ -311,9 +311,9 @@ for LX in (6.0, 20.0, 34.0, 48.0):
         sl = bpy.data.lights.new("latarnia", "POINT"); sl.energy = 1400 * a.swiatlo; sl.color = (1.0, 0.76, 0.5); sl.shadow_soft_size = 0.12
         lo = bpy.data.objects.new("latarnia", sl); bpy.context.scene.collection.objects.link(lo); lo.location = glowa
 
-# ---------------------------------------------------------------- szyld
-ZNAK_Z = 3.98                   # srodek pasa nad witryna
-ODSTEP = 0.05                   # dystans liter od sciany
+# Poniższa sekcja obejmuje: szyld.
+ZNAK_Z = 3.98                   # Srodek pasa nad witryna.
+ODSTEP = 0.05                   # Dystans liter od sciany.
 kolor_liter = a.kolor_liter or ("#FBF9F7" if a.podswietlenie == "lico" else "#15131A")
 moc_lica = 4.0 if ZM else 2.5
 cel_detalu = Vector((0.0, -ODSTEP, ZNAK_Z))
@@ -332,7 +332,7 @@ else:
     znak = a.znak or a.logo
     if not znak:
         sys.exit("Podaj --znak (albo --logo) dla liter albo --kaseton")
-    # boki (tasma aluminiowa) lakierowane satynowo: metaliczne lustro odbijalo jasne punkty HDRI na sciane (kaustyka)
+    # Opis obejmuje: boki (tasma aluminiowa) lakierowane satynowo: metaliczne lustro odbijalo jasne punkty HDRI na sciane (kaustyka).
     boki = mk.material_prosty("boki_liter", a.kolor_bokow, 0.5, 0.0, Coat_Weight=0.3, Coat_Roughness=0.3)
     if a.podswietlenie == "lico":
         lico = mat_swiecacy("lico_liter", kolor_liter, a.kolor_swiatla, moc_lica, szorstkosc=0.25)
@@ -340,7 +340,7 @@ else:
         lico = mk.material_prosty("lico_liter", kolor_liter, 0.3, 0.6, Coat_Weight=0.4, Coat_Roughness=0.1)
         boki = mk.material_prosty("boki_liter", kolor_liter, 0.45, 0.0, Coat_Weight=0.3, Coat_Roughness=0.25)
     ob = mk.logo_3d(znak, a.szer_znaku, a.grubosc_liter, lico, boki, poz=(0, -ODSTEP - a.grubosc_liter, ZNAK_Z))
-    # tyl liter (od strony sciany): osobny material; przy 'halo' swieci na sciane
+    # Tyl liter (od strony sciany): osobny material; przy 'halo' swieci na sciane.
     if a.podswietlenie == "halo":
         tyl = mat_emisja("halo", a.kolor_swiatla, 60.0 if ZM else 25.0)
     else:
@@ -349,29 +349,29 @@ else:
     for pl in ob.data.polygons:
         if pl.normal.z < -0.5:
             pl.material_index = 2
-    # tylne sciany siegaja do sciany: litery stoja na dystansach (lokalne z=0 -> y=-ODSTEP)
+    # Opis obejmuje: tylne sciany siegaja do sciany: litery stoja na dystansach (lokalne z=0: y=-ODSTEP).
     ob.location = (0, 0, ZNAK_Z)
     ob.rotation_euler = (math.radians(90), 0, 0)
     bpy.context.view_layer.update()
     bb = [ob.matrix_world @ Vector(c) for c in ob.bound_box]
-    # tyl liter dokladnie ODSTEP od sciany
+    # Tyl liter dokladnie ODSTEP od sciany.
     ob.location.y -= max(v.y for v in bb) + ODSTEP
     szer_szyldu = a.szer_znaku
-    # dystanse (tuleje) widoczne w detalu z boku
+    # Opis obejmuje: dystanse (tuleje) widoczne w detalu z boku.
     m_dyst = mk.material_prosty("dystans", "#9A9CA0", 0.3, 1.0)
     xs_ = np.linspace(-a.szer_znaku * 0.45, a.szer_znaku * 0.45, 7)
     for x in xs_:
         bpy.ops.mesh.primitive_cylinder_add(radius=0.008, depth=ODSTEP, location=(x, -ODSTEP / 2, ZNAK_Z), rotation=(math.radians(90), 0, 0), vertices=16)
         bpy.context.object.data.materials.append(m_dyst)
-    # detal na prawej czesci znaku
+    # Opis obejmuje: detal na prawej czesci znaku.
     cel_detalu = Vector((a.szer_znaku * 0.31, -ODSTEP - a.grubosc_liter, ZNAK_Z))
 
-# ---------------------------------------------------------------- swiatlo
+# Poniższa sekcja obejmuje: swiatlo.
 swiat_z_rozmytym_tlem(a, a.rozmycie_tla)
 if not ZM:
     s = mk.swiatlo("slonce", (0, 0, 3), -50 + a.kat_swiatla, 36, 30, 4.5 * a.swiatlo, typ="SUN", kolor=(1.0, 0.95, 0.88), kat_slonca=1.0)
 else:
-    # lampa wnetrza lokalu doswietla chodnik przez witryne
+    # Opis obejmuje: lampa wnetrza lokalu doswietla chodnik przez witryne.
     mk.swiatlo("wnetrze", (0, 1.0, 1.5), 180, 55, 2.0, 400 * a.swiatlo, rozmiar=3.0, kolor=(1.0, 0.85, 0.7))
 
 

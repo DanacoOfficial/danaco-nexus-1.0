@@ -35,7 +35,7 @@ Home był jedynym dostawcą tożsamości bez nadawcy wylogowania: aplikacje dowi
 - Klient bez wpisu adresu dostaje stan `bez_odbiorcy` (wpis zamknięty).
 - Odpowiedź odkrywania ogłasza `backchannel_logout_supported` i `backchannel_logout_session_supported` tylko przy niepustej konfiguracji.
 - Adresy odbiorców: Nexus Mail `/v1/auth/backchannel-logout` płaszczyzny sterowania; Sync Nexus One `/nexus-one2/konto/oauth2/backchannel-logout` (production pod `api.danaco-nexus.pl`, staging pod `test.danaco-nexus.pl`); Nexus `/api/auth/home/logout-backend` na hostach `app.` i `test-app.` (`aud=nexus-web`).
-- Umowa kont wymaga zmiany `x-stan` nadawcy na `zaimplementowane` (zakres W7).
+- Umowa kont wymaga zmiany `x-stan` nadawcy na `zaimplementowane`.
 
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->

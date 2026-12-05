@@ -34,7 +34,7 @@ szkice odpowiedzi na SMS i lokalne powiadomienia.
 | Połączenie z Nexusem | Po zalogowaniu w oknie mostek JS tworzy klucz urządzenia `POST /api/devices {kind: "android"}` i przekazuje go do magazynu natywnego (AES-256-GCM, klucz w Android Keystore; `config/DeviceKeyStore.kt`). Moduły natywne używają `Authorization: Bearer nxd_…`. Cofnięcie klucza na stronie „Urządzenia” kończy też sesję okna, z której klucz powstał — aplikacja usuwa klucz, a nowy tworzy dopiero po ponownym zalogowaniu w oknie aplikacji (klucze sprzed 24.09.2026 nie mają powiązanej sesji: tworzone są ponownie po wejściu do aplikacji). | automatycznie |
 | Rozmowa głosowa w tle | Usługa pierwszoplanowa `microphone|mediaPlayback` z powiadomieniem „Nexus słucha” (Wstrzymaj/Wznów, Zakończ). Natywna pętla jak w `voice-mode.tsx`: VAD energetyczny (te same progi), `/api/voice/transcribe` (WAV 16 kHz), wiadomość `voice=true`, strumień `/api/runs/<id>/events`, `/api/voice/speak` zdanie po zdaniu (2 zdania naprzód), przerywanie głosem, audio focus, wstrzymanie przy rozmowie telefonicznej, auto-koniec po 10 min ciszy. | kafelek szybkich ustawień, skrót ikony, panel, ustawienia, `window.nexusAndroid.startVoice()` |
 | Asystent systemowy | `VoiceInteractionService` + sesja z małym panelem (72% wysokości) zamiast pełnego okna. Tekst ekranu (`AssistStructure`, bez pól haseł) i zrzut ekranu trafiają do panelu jako `nexus:context` (`kind: "screen"`). | przytrzymanie przycisku zasilania / gest asystenta |
-| Języczek przy krawędzi | Nakładka (SYSTEM_ALERT_WINDOW): dotknięcie lub przeciągnięcie w lewo otwiera panel nad dowolną aplikacją, przeciąganie w pionie przesuwa uchwyt. Przycisk ekranu w panelu: zrzut przez MediaProjection (zgoda za każdym razem, jedna klatka) i/lub tekst z usługi dostępności. | stały uchwyt przy prawej krawędzi |
+| Języczek przy krawędzi | Nakładka (SYSTEM_ALERT_WINDOW): dotknięcie lub przeciągnięcie w lewo otwiera panel nad dowolną aplikacją, przeciąganie w pionie przesuwa uchwyt. Przycisk ekranu w panelu: zrzut przez MediaProjection (zgoda za każdym razem, jedna klatka) lub tekst z usługi dostępności. | stały uchwyt przy prawej krawędzi |
 | Wstaw / Kopiuj | `nexus:insert` z panelu: panel się chowa, usługa dostępności wpisuje tekst w aktywne pole aplikacji pod spodem (dopisuje do istniejącej treści). Bez usługi – schowek. `nexus:copy` – schowek. | przyciski odpowiedzi w panelu |
 | SMS | Na żądanie: lista wątków (READ_SMS), szkic odpowiedzi od Nexusa (rozmowa „SMS: <numer>” w historii), edycja, „Wstaw”, „Kopiuj”, „Otwórz w Wiadomościach” (`SENDTO smsto:` z treścią). Nexus nigdy nie wysyła SMS-ów. | panel, skrót ikony, ustawienia |
 | Powiadomienia | WebView nie obsługuje Web Push, więc mostek zgłasza rozpoczęte zadania (`run.started`), a po zejściu aplikacji w tło WorkManager co 30 s sprawdza `/api/runs/<id>` (najdłużej 3 h) i pokazuje lokalne powiadomienie „Gotowe” z przejściem do rozmowy. | automatycznie |
@@ -68,7 +68,7 @@ android/
 Decyzje:
 
 - **Mostek bez proxy Capacitor.** Capacitor w trybie `server.url` pobiera HTML strony sam i podmienia
-  nagłówki odpowiedzi (m.in. CSP), a strony z service workera w ogóle nie dostają jego skryptu.
+  nagłówki odpowiedzi (między innymi CSP), a strony z service workera w ogóle nie dostają jego skryptu.
   Dlatego żądania do Nexusa idą prosto do sieci (`NexusWebViewClient`), a mostek jest wstrzykiwany
   przez `WebViewCompat.addDocumentStartJavaScript` i odbierany przez `addWebMessageListener`
   – oba ograniczone do originu `https://app.danaco-nexus.pl` i ramki głównej.
@@ -87,10 +87,10 @@ Panel asystenta i języczka ładuje `https://app.danaco-nexus.pl/?widok=panel` i
 
 | Kierunek | Wiadomość | Zachowanie aplikacji |
 |---|---|---|
-| aplikacja → panel | `{type: "nexus:auth", token: "nxd_…"}` | wysyłana po `nexus:ready` (ciasteczko sesji i tak jest wspólne z oknem głównym) |
-| aplikacja → panel | `{type: "nexus:context", context: {kind: "screen", title, url, text, image?}}` | tytuł = nazwa aplikacji na ekranie, `image` = JPEG `data:` (dłuższy bok ≤ 1280 px), `text` ≤ 20 000 znaków |
-| aplikacja → panel | `{type: "nexus:prompt", text, send}` | dostępne w `PanelView.sendPrompt` |
-| panel → aplikacja | `nexus:ready`, `nexus:insert {text}`, `nexus:copy {text}` | kolejka wiadomości do panelu jest wysyłana dopiero po `nexus:ready` |
+| aplikacja prowadzi do panel | `{type: "nexus:auth", token: "nxd_…"}` | wysyłana po `nexus:ready` (ciasteczko sesji i tak jest wspólne z oknem głównym) |
+| aplikacja prowadzi do panel | `{type: "nexus:context", context: {kind: "screen", title, url, text, image?}}` | tytuł = nazwa aplikacji na ekranie, `image` = JPEG `data:` (dłuższy bok ≤ 1280 px), `text` ≤ 20 000 znaków |
+| aplikacja prowadzi do panel | `{type: "nexus:prompt", text, send}` | dostępne w `PanelView.sendPrompt` |
+| panel prowadzi do aplikacja | `nexus:ready`, `nexus:insert {text}`, `nexus:copy {text}` | kolejka wiadomości do panelu jest wysyłana dopiero po `nexus:ready` |
 
 **Ważne dla implementacji panelu:** w WebView panel jest oknem najwyższego poziomu, więc
 `window.parent === window`. Aplikacja wysyła wiadomości przez `window.postMessage(msg, location.origin)`
@@ -109,7 +109,7 @@ Na Androidzie strona ma obiekt `window.nexusAndroid` (tylko w aplikacji):
 | `openSms()` | szkice odpowiedzi SMS |
 
 Aplikacja dopisuje do User-Agent `NexusAndroid/1` (panel: `NexusAndroid/1 NexusPanel/1`) – interfejs
-może po tym ukryć np. instalację PWA i pokazać przycisk rozmowy w tle.
+może po tym ukryć na przykład instalację PWA i pokazać przycisk rozmowy w tle.
 
 ### Klucze urządzeń (szkielet)
 
@@ -124,9 +124,9 @@ przeglądarka w oknie aplikacji (wymóg `_require_browser_login`).
 | `POST_NOTIFICATIONS` | powiadomienie rozmowy i zakończonych zadań | razem z mikrofonem albo w ustawieniach |
 | `SYSTEM_ALERT_WINDOW`, `FOREGROUND_SERVICE_SPECIAL_USE`, `RECEIVE_BOOT_COMPLETED` | języczek (przywracany po restarcie telefonu) | po włączeniu języczka – ekran systemowy |
 | `FOREGROUND_SERVICE_MEDIA_PROJECTION` + zgoda MediaProjection | zrzut ekranu z języczka | przy każdym zrzucie (dialog systemowy) |
-| usługa dostępności | odczyt tekstu aplikacji pod panelem, „Wstaw” | ręcznie w Ustawienia → Dostępność |
+| usługa dostępności | odczyt tekstu aplikacji pod panelem, „Wstaw” | ręcznie w Ustawienia prowadzi do Dostępność |
 | `READ_SMS` | szkice odpowiedzi na SMS | po włączeniu modułu SMS |
-| rola asystenta | przytrzymanie przycisku zasilania | ręcznie w Ustawienia → Aplikacje domyślne → Asystent cyfrowy |
+| rola asystenta | przytrzymanie przycisku zasilania | ręcznie w Ustawienia prowadzi do Aplikacje domyślne prowadzi do Asystent cyfrowy |
 
 Zasady: nic nie jest wysyłane w imieniu użytkownika (SMS tylko jako szkic, „Wstaw” wpisuje tekst,
 nie naciska „Wyślij”); zawartość ekranu trafia do Nexusa wyłącznie po działaniu użytkownika; treść
@@ -180,9 +180,9 @@ Wersje: Capacitor 8.5.2, AGP 8.13.0, Gradle 8.14.3, Kotlin 2.2.21, compileSdk/ta
 
 1. Pobierz `nexus-android.apk` na telefon i zezwól przeglądarce/menedżerowi plików na instalację aplikacji.
 2. Otwórz Nexusa i zaloguj się – aplikacja połączy się sama (komunikat „Aplikacja połączona z Nexusem”).
-3. Asystent: Ustawienia → Aplikacje → Aplikacje domyślne → Asystent cyfrowy → Nexus; włącz „Użyj tekstu
+3. Asystent: Ustawienia prowadzi do Aplikacje prowadzi do Aplikacje domyślne prowadzi do Asystent cyfrowy prowadzi do Nexus; włącz „Użyj tekstu
    z ekranu” i „Użyj zrzutu ekranu”, jeśli panel ma widzieć ekran.
-4. Pozostałe moduły włącz w ustawieniach Nexusa (przytrzymaj ikonę → Ustawienia).
+4. Pozostałe moduły włącz w ustawieniach Nexusa (przytrzymaj ikonę prowadzi do Ustawienia).
 5. Kafelek „Nexus – rozmowa” dodaj w edycji szybkich ustawień.
 
 ## Testy

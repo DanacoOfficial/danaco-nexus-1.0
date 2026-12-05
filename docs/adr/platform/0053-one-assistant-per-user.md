@@ -43,8 +43,8 @@ znacznik `zrodlo` rozmowy (`nexus/backend/nexus/home/service.py`, funkcja `zrodl
 
 | Warunek | Sprawdzenie |
 |---|---|
-| Umowa opisuje wspólną przestrzeń per `sub` | `rg -n 'Wspólna przestrzeń per' umowy/asystent/openapi.yaml` → co najmniej 1 trafienie |
-| Testy umowy zielone | `pytest -n 4 umowy/asystent/testy` → kod 0 |
+| Umowa opisuje wspólną przestrzeń per `sub` | `rg -n 'Wspólna przestrzeń per' umowy/asystent/openapi.yaml` prowadzi do co najmniej 1 trafienie |
+| Testy umowy zielone | `pytest -n 4 umowy/asystent/testy` prowadzi do kod 0 |
 
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->

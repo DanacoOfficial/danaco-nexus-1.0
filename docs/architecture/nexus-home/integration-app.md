@@ -162,7 +162,7 @@ więc przetwarzanie musi być idempotentne.
 |---|---|
 | 200, 202, 204 (także 200 z `wykonano: false` dla konta właściciela instalacji) | zdarzenie dostarczone |
 | 400, 404, 410, 422 | odmowa trwała: koniec ponawiania, wpis w kontroli (kod 1) |
-| 409 (np. `legal-hold` skrzynki w Nexus Mail: reszta konta już usunięta, zostaje skrzynka) | wstrzymanie: ponowienie raz na dobę do zdjęcia blokady, bez zwiększania licznika prób i bez alarmu |
+| 409 (na przykład `legal-hold` skrzynki w Nexus Mail: reszta konta już usunięta, zostaje skrzynka) | wstrzymanie: ponowienie raz na dobę do zdjęcia blokady, bez zwiększania licznika prób i bez alarmu |
 | 401, 403, inne kody, błąd połączenia | ponowienie po 1, 10 i 60 minutach, potem co godzinę |
 
 Aplikacja obsługuje też powody odmowy `konto_nieznane` i `konto_nieaktywne` w pytaniu o dostęp

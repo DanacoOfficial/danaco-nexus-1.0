@@ -97,7 +97,7 @@ Odsyłacze do plansz, podglądów, zrzutów i plików źródłowych prowadzą do
 
 Ruch w Danaco Nexus jest językiem zmiany stanu. Mówi użytkownikowi, skąd coś przyszło, dokąd
 poszło, co jest trwający i co się właśnie skończyło. Nie jest ozdobnikiem ani sposobem na
-„ożywienie” ekranu. Charakter marki C3 „Przestrzeń” przekłada się na trzy cechy ruchu:
+„ożywienie” ekranu. Charakter marki „Przestrzeń” przekłada się na trzy cechy ruchu:
 
 | Cecha | Znaczenie w ruchu | Tak | Nie |
 |---|---|---|---|
@@ -137,7 +137,7 @@ Legenda: górny wiersz — rodzaj zdarzenia; środkowy — tokeny czasu i krzywe
 | **Wyjście jest krótsze od wejścia.** Wyjście trwa o jeden stopień skali czasów mniej niż wejście. | Znikający element nie wymaga uwagi; ważne jest to, co zostaje. | paleta wchodzi w `base` (200 ms), wychodzi w `fast` (140 ms) | okno zamyka się wolniej, niż się otwierało |
 | **Ruchy powiązane dzielą czas i krzywą.** Elementy poruszane jedną przyczyną animują się jednym tokenem czasu i jedną krzywą. | Rozjazd krawędzi zdradza dwa niezależne ruchy i wygląda jak usterka. | pasek boczny i kolumna rozmowy: `moderate` + `enter` | pasek `moderate`, kolumna `slow` |
 | **Krótka droga.** Elementy wewnątrz ekranu przesuwają się o `small` (6 px) albo `medium` (16 px); pełna szerokość tylko dla paneli wysuwanych z krawędzi. | Mała odległość wystarcza, by wskazać kierunek, i nie męczy oka. | dymek powiadomienia wchodzi o 16 px od dołu | dymek wjeżdża spoza ekranu |
-| **Tylko `transform` i `opacity`.** Ruch układu (szerokość, wysokość, marginesy) zastępuje technika FLIP. | Właściwości układu wymuszają przeliczenie strony w każdej klatce i gubią 60 kl./s. | zwinięcie dziennika: `clip-path` na karcie i `translate` na treści poniżej | animacja `height: auto` → `0` |
+| **Tylko `transform` i `opacity`.** Ruch układu (szerokość, wysokość, marginesy) zastępuje technika FLIP. | Właściwości układu wymuszają przeliczenie strony w każdej klatce i gubią 60 kl./s. | zwinięcie dziennika: `clip-path` na karcie i `translate` na treści poniżej | animacja `height: auto` prowadzi do `0` |
 | **Aurora oznacza pracę AI.** Poświata, oddech i gradient w ruchu pojawiają się tylko przy pracy agenta i znaku. | Ruch w gradiencie marki jest sygnałem „Nexus działa”; nadużyty przestaje nim być. | poświata `AgentStatus` gaśnie po zakończeniu kroku | pulsujący gradient na przycisku „Prześlij” |
 | **Pętla tylko dla stanu ciągłego.** Animacja bez końca jest dopuszczalna wyłącznie dla trwającej pracy i zatrzymuje się wraz z nią. | Nieskończony ruch bez przyczyny rozprasza i narusza WCAG 2.2.2. | oddech wskaźnika trwa, dopóki agent pracuje | wiecznie pulsujący znak w nagłówku |
 | **Ograniczenie ruchu jest pełnoprawnym trybem.** Przy `prefers-reduced-motion: reduce` interfejs zachowuje całą informację o stanie. | Użytkownik z zaburzeniami przedsionkowymi nie może tracić informacji. | szuflada pojawia się przez zmianę krycia w `fast`, stan pracy opisuje tekst | wyłączenie animacji wyłącza też informację „Pracuję…” |
@@ -153,7 +153,7 @@ Legenda: górny wiersz — rodzaj zdarzenia; środkowy — tokeny czasu i krzywe
 | Token | Zmienna CSS | Wartość | Zastosowania wiążące |
 |---|---|---|---|
 | `instant` | `--duration-instant` | 80 ms | zmiana koloru pod kursorem, wciśnięcie przycisku, podkład pozycji wskazanej |
-| `fast` | `--duration-fast` | 140 ms | przełącznik, dymek podpowiedzi, podmiana ikony (kopiuj → skopiowano), podświetlenie w palecie, wyjście drobnych elementów, wejście tokenu strumienia, pierścień fokusu |
+| `fast` | `--duration-fast` | 140 ms | przełącznik, dymek podpowiedzi, podmiana ikony (kopiuj prowadzi do skopiowano), podświetlenie w palecie, wyjście drobnych elementów, wejście tokenu strumienia, pierścień fokusu |
 | `base` | `--duration-base` | 200 ms | wejście wiadomości w rozmowie, menu, paleta poleceń, rozwinięcie elementu, nakładka upuszczania, znacznik sukcesu, wyjście okna, zamknięcie paska bocznego, wygładzenie przewijania |
 | `moderate` | `--duration-moderate` | 280 ms | otwarcie paska bocznego, okno dialogowe, zwinięcie dziennika, lot karty pliku, dymek powiadomienia, łącznik kroków `AgentStatus` |
 | `slow` | `--duration-slow` | 420 ms | zmiana widoku, wejście ekranu powitalnego, wejście karty `AgentStatus` |
@@ -293,7 +293,7 @@ Choreografia ustala kolejność i odstępy, gdy wiele elementów rusza się w je
 
 | Reguła | Wartość | Tak | Nie |
 |---|---|---|---|
-| **Kolejność** | od elementu, który wywołał zmianę, na zewnątrz: najpierw kontener, potem jego treść od góry do dołu | ekran powitalny: nagłówek → powitanie → wiersze listy → kompozytor | wiersze listy przed nagłówkiem |
+| **Kolejność** | od elementu, który wywołał zmianę, na zewnątrz: najpierw kontener, potem jego treść od góry do dołu | ekran powitalny: nagłówek prowadzi do powitanie prowadzi do wiersze listy prowadzi do kompozytor | wiersze listy przed nagłówkiem |
 | **Krok kaskady** | `--stagger-step` (80 ms) między kolejnymi elementami | wiersze listy ostatnich rozmów wchodzą co 80 ms | kaskada co 30 ms (zlewa się) albo co 200 ms (wlecze się) |
 | **Długość kaskady** | `--stagger-max` = 4 elementy (240 ms opóźnienia ostatniego); elementy od piątego wchodzą razem z czwartym | lista 12 plików: pozycje 1–4 kaskadą, 5–12 razem z 4. | każdy z 12 plików osobno — ostatni po 960 ms |
 | **Jednoczesność** | najwyżej 3 grupy ruchu naraz w polu widzenia; ruch ciągły (oddech) liczy się jako jedna grupa | wejście palety: zasłona + panel; oddech wskaźnika pracy trwa w tle | paleta wchodzi, dymek powiadomienia wchodzi, pasek boczny się otwiera, lista się przesuwa |
@@ -332,11 +332,11 @@ czasem i krzywą co pasek.
 
 | Element | Właściwość | Otwarcie | Zamknięcie |
 |---|---|---|---|
-| pasek boczny | `translate` X | −272 px → 0, `moderate`, `enter` | 0 → −272 px, `base`, `exit` |
-| kolumna rozmowy i kompozytor | `translate` X (FLIP) | −136 px → 0, `moderate`, `enter` | +136 px → 0, `base`, `exit` |
-| tytuł w pasku górnym | `translate` X (FLIP) | −(272 − szerokość przycisku rozwinięcia) → 0 | +(272 − szerokość przycisku) → 0 |
-| przycisk rozwinięcia ze znakiem | `opacity`, `translate` X | 1 → 0, `fast`, `exit` | 0 → 1 i −6 px → 0, `base`, `enter`, opóźnienie 80 ms |
-| przycisk zwinięcia | `scale` | wciśnięcie 1 → `--scale-press` → 1 | jak obok |
+| pasek boczny | `translate` X | od −272 px do 0, `moderate`, `enter` | od 0 do −272 px, `base`, `exit` |
+| kolumna rozmowy i kompozytor | `translate` X (FLIP) | od −136 px do 0, `moderate`, `enter` | od +136 px do 0, `base`, `exit` |
+| tytuł w pasku górnym | `translate` X (FLIP) | −(272 − szerokość przycisku rozwinięcia) prowadzi do 0 | +(272 − szerokość przycisku) prowadzi do 0 |
+| przycisk rozwinięcia ze znakiem | `opacity`, `translate` X | od 1 do 0, `fast`, `exit` | od 0 do 1 i od −6 px do 0, `base`, `enter`, opóźnienie 80 ms |
+| przycisk zwinięcia | `scale` | wciśnięcie 1 prowadzi do `--scale-press` prowadzi do 1 | jak obok |
 
 | Zasada | Tak | Nie |
 |---|---|---|
@@ -403,22 +403,22 @@ Wzorzec: `przyklady/upuszczanie-pliku.mp4`. Przebieg obejmuje dwa poziomy odbior
 
 Legenda: wersaliki oznaczają stany widoczne; strzałki — zdarzenia przeglądarki albo wynik wysyłania.
 
-| Stan | Element | Właściwość | Od → do | Czas | Krzywa | Opóźnienie |
+| Stan | Element | Właściwość | Od i do | Czas | Krzywa | Opóźnienie |
 |---|---|---|---|---|---|---|
-| nad oknem | nakładka (zasłona `--scrim` + obramowanie przerywane) | `opacity` | 0 → 1 | `base` | `standard` | 0 |
-| nad oknem | strefa upuszczenia | `opacity`, `scale` | 0 → 1, `--scale-enter` → 1 | `base` | `enter` | 0 |
-| nad strefą | podkład `--accent-soft` i obrys `--accent` strefy | `opacity` | 0 → 1 | `fast` | `standard` | 0 |
-| nad strefą | ikona strefy | `translate` Y, `scale` | 0 → −4 px, 1 → 1,06 | `base` | `standard` | 0 |
+| nad oknem | nakładka (zasłona `--scrim` + obramowanie przerywane) | `opacity` | od 0 do 1 | `base` | `standard` | 0 |
+| nad oknem | strefa upuszczenia | `opacity`, `scale` | od 0 do 1, `--scale-enter` prowadzi do 1 | `base` | `enter` | 0 |
+| nad strefą | podkład `--accent-soft` i obrys `--accent` strefy | `opacity` | od 0 do 1 | `fast` | `standard` | 0 |
+| nad strefą | ikona strefy | `translate` Y, `scale` | od 0 do −4 px, od 1 do 1,06 | `base` | `standard` | 0 |
 | wyjście ze strefy | podkład, obrys, ikona | odwrotnie | — | `fast` | `exit` | 0 |
-| upuszczenie | nakładka | `opacity` | 1 → 0 | `base` | `exit` | 0 |
-| lot karty | karta-duch pliku | `translate`, `rotate` | punkt upuszczenia → miejsce w tacy kompozytora, −3° → 0° | `moderate` | `standard` | 0 |
-| lot karty | karta w tacy | `opacity` | 0 → 1 (podmiana z duchem) | `instant` | `linear` | 240 ms |
-| wysyłanie | pasek postępu (`--accent-fill`) | `transform: scaleX` | postęp 0 → 1 | wg zdarzeń `progress` | `linear` między próbkami | 0 |
-| gotowe | procent → znacznik ✓ `--success` | `opacity`, `scale` | procent 1 → 0; ✓ `--scale-pop` → 1 | `fast` / `base` | `exit` / `enter` | ✓ +60 ms |
-| gotowe | pasek postępu | `opacity` | 1 → 0 | `base` | `exit` | 600 ms |
-| błąd | znacznik × `--danger` (`--scale-pop` → 1, `base`, `enter`), pasek `--danger-fill`, obrys `--danger` | `opacity` | 0 → 1 | `fast` | `standard` | 0 |
+| upuszczenie | nakładka | `opacity` | od 1 do 0 | `base` | `exit` | 0 |
+| lot karty | karta-duch pliku | `translate`, `rotate` | punkt upuszczenia prowadzi do miejsce w tacy kompozytora, od −3° do 0° | `moderate` | `standard` | 0 |
+| lot karty | karta w tacy | `opacity` | od 0 do 1 (podmiana z duchem) | `instant` | `linear` | 240 ms |
+| wysyłanie | pasek postępu (`--accent-fill`) | `transform: scaleX` | postęp od 0 do 1 | według zdarzeń `progress` | `linear` między próbkami | 0 |
+| gotowe | procent prowadzi do znacznik ✓ `--success` | `opacity`, `scale` | procent od 1 do 0; ✓ `--scale-pop` prowadzi do 1 | `fast` / `base` | `exit` / `enter` | ✓ +60 ms |
+| gotowe | pasek postępu | `opacity` | od 1 do 0 | `base` | `exit` | 600 ms |
+| błąd | znacznik × `--danger` (`--scale-pop` prowadzi do 1, `base`, `enter`), pasek `--danger-fill`, obrys `--danger` | `opacity` | od 0 do 1 | `fast` | `standard` | 0 |
 | błąd | karta | `translate` X | 0, −2, 2, −2, 2, 0 px | `base` | `linear` | 0 |
-| błąd | przycisk ponowienia | `opacity`, `translate` X | 0 → 1, 6 px → 0 | `base` | `enter` | 760 ms |
+| błąd | przycisk ponowienia | `opacity`, `translate` X | od 0 do 1, od 6 px do 0 | `base` | `enter` | 760 ms |
 
 | Zasada | Tak | Nie |
 |---|---|---|
@@ -436,13 +436,13 @@ Wzorce: `przyklady/czat-strumien.mp4` (plan weekendu — akapit, lista, akcje po
 
 ### 8.1 Wiadomość użytkownika
 
-| Element | Właściwość | Od → do | Czas | Krzywa | Opóźnienie |
+| Element | Właściwość | Od i do | Czas | Krzywa | Opóźnienie |
 |---|---|---|---|---|---|
-| przycisk wysyłki — stan aktywny (Aurora) | `opacity` warstwy Aurora | 0 → 1 przy pierwszym znaku | `fast` | `standard` | 0 |
-| przycisk wysyłki — wciśnięcie | `scale` | 1 → `--scale-press-strong` (0,94) → 1 | `base` | `standard` | 0 |
-| ikona wysyłki → ikona zatrzymania | `opacity`, `scale` | strzałka 1 → 0 i 1 → 0,6; kwadrat odwrotnie | `fast` | `exit` / `enter` | 0 |
-| dymek wiadomości | `opacity`, `translate` Y | 0 → 1, 6 px → 0 | `base` | `enter` | 0 |
-| nagłówek odpowiedzi ze wskaźnikiem „Myślę…” | `opacity`, `translate` Y | 0 → 1, 6 px → 0 | `base` | `enter` | 400 ms |
+| przycisk wysyłki — stan aktywny (Aurora) | `opacity` warstwy Aurora | od 0 do 1 przy pierwszym znaku | `fast` | `standard` | 0 |
+| przycisk wysyłki — wciśnięcie | `scale` | 1 prowadzi do `--scale-press-strong` (0,94) prowadzi do 1 | `base` | `standard` | 0 |
+| ikona wysyłki prowadzi do ikona zatrzymania | `opacity`, `scale` | strzałka od 1 do 0 i od 1 do 0,6; kwadrat odwrotnie | `fast` | `exit` / `enter` | 0 |
+| dymek wiadomości | `opacity`, `translate` Y | od 0 do 1, od 6 px do 0 | `base` | `enter` | 0 |
+| nagłówek odpowiedzi ze wskaźnikiem „Myślę…” | `opacity`, `translate` Y | od 0 do 1, od 6 px do 0 | `base` | `enter` | 400 ms |
 
 | Zasada | Tak | Nie |
 |---|---|---|
@@ -451,12 +451,12 @@ Wzorce: `przyklady/czat-strumien.mp4` (plan weekendu — akapit, lista, akcje po
 
 ### 8.2 Strumieniowanie odpowiedzi
 
-| Element | Właściwość | Od → do | Czas | Krzywa | Uwagi |
+| Element | Właściwość | Od i do | Czas | Krzywa | Uwagi |
 |---|---|---|---|---|---|
-| „Myślę…” | `opacity` | 1 → 0 | `fast` | `exit` | przy pierwszym tokenie |
+| „Myślę…” | `opacity` | od 1 do 0 | `fast` | `exit` | przy pierwszym tokenie |
 | wskaźnik w nagłówku odpowiedzi | oddech | sekcja „Wczytywanie” | `ambient` | `linear` | trwa do końca strumienia, potem punkt zostaje statyczny |
-| token (słowo) | `opacity` | 0 → 1 | `fast` | `enter` | bez przesunięcia; tempo narzuca serwer |
-| akcje pod odpowiedzią (kopiuj, ponów) | `opacity` | 0 → 1 | `base` | `enter` | po zakończeniu strumienia |
+| token (słowo) | `opacity` | od 0 do 1 | `fast` | `enter` | bez przesunięcia; tempo narzuca serwer |
+| akcje pod odpowiedzią (kopiuj, ponów) | `opacity` | od 0 do 1 | `base` | `enter` | po zakończeniu strumienia |
 
 | Zasada | Tak | Nie |
 |---|---|---|
@@ -472,10 +472,10 @@ Wzorce: `przyklady/czat-strumien.mp4` (plan weekendu — akapit, lista, akcje po
 | kursor tekstu | kształt | pionowa kreska 2 px, wysokość 1,1 em, `--color-brand-aurora-cool` | element pracy AI |
 | kursor tekstu | położenie | za ostatnim widocznym słowem, także wewnątrz bloku kodu | przestawiany w klatce dodania słowa |
 | kursor tekstu | miganie | brak w trakcie strumienia | ruch daje sam przyrost tekstu |
-| kursor tekstu | koniec | `opacity` 1 → 0, `fast`, `exit` | w chwili zakończenia |
-| blok kodu (ramka z paskiem języka) | `opacity`, `translate` Y | 0 → 1, 6 px → 0, `base`, `enter` | ramka wchodzi, zanim pojawi się pierwszy wiersz |
-| wiersz kodu | `opacity` | 0 → 1, `fast`, `enter` | wiersz za wierszem, tempem serwera |
-| „Kopiuj” → „Skopiowano” | sekcja „Mikrointerakcje” | powrót po `--delay-copied` (2000 ms) | — |
+| kursor tekstu | koniec | `opacity` od 1 do 0, `fast`, `exit` | w chwili zakończenia |
+| blok kodu (ramka z paskiem języka) | `opacity`, `translate` Y | od 0 do 1, od 6 px do 0, `base`, `enter` | ramka wchodzi, zanim pojawi się pierwszy wiersz |
+| wiersz kodu | `opacity` | od 0 do 1, `fast`, `enter` | wiersz za wierszem, tempem serwera |
+| „Kopiuj” prowadzi do „Skopiowano” | sekcja „Mikrointerakcje” | powrót po `--delay-copied` (2000 ms) | — |
 
 ### 8.4 Przewijanie
 
@@ -493,8 +493,8 @@ pozycji — ruch nie zatrzymuje się i nie szarpie.
 
 ## 9. Praca agenta — AgentStatus
 
-Wzorce: `przyklady/agent-status-zdjecie.mp4` (osobisty: „Odnawiam stare zdjęcie…” → „Rekonstruuję
-twarze…” → „Powiększam 4×…” → wynik z porównaniem przed/po), `przyklady/agent-status.mp4` (dokument:
+Wzorce: `przyklady/agent-status-zdjecie.mp4` (osobisty: „Odnawiam stare zdjęcie…” prowadzi do „Rekonstruuję
+twarze…” prowadzi do „Powiększam 4×…” prowadzi do wynik z porównaniem przed/po), `przyklady/agent-status.mp4` (dokument:
 analiza, OCR, Real-ESRGAN) i `przyklady/agent-status-blad.mp4` (błąd w kroku trzecim). Maszyna stanów karty jest opisana w Architekturze UX,
 rozdz. 5.6; ten rozdział ustala ruch przejść.
 
@@ -515,33 +515,33 @@ Legenda: stan kroku na liście; w ramce — elementy wizualne stanu. Stany „Cz
 „Wstrzymane” i „Przejęte” używają ruchu stanu „W toku” bez oddechu (punkt statyczny) i bez
 poświaty.
 
-| Przejście | Element | Właściwość | Od → do | Czas | Krzywa | Opóźnienie |
+| Przejście | Element | Właściwość | Od i do | Czas | Krzywa | Opóźnienie |
 |---|---|---|---|---|---|---|
-| wejście karty | karta | `opacity`, `translate` Y | 0 → 1, 6 px → 0 | `slow` | `enter` | 0 |
-| wejście karty | poświata (`--shadow-glow-ai` + linia `--color-brand-aurora-cool`) | `opacity` | 0 → 1 | `moderate` | `standard` | 200 ms |
-| praca trwa | poświata | `opacity` (oddech) | 0,5 ↔ 1 | `ambient` | `linear` | pętla |
-| kolejka → trwający | etykieta kroku | `opacity` | 0,45 → 1 | `fast` | `standard` | 0 |
-| kolejka → trwający | punkt kroku (Aurora chłodna) | `opacity`, `scale` | 0 → 1, `--scale-pop` → 1 | `base` | `emphasized` | 0 |
-| trwający | punkt kroku | `scale` (oddech) | `--scale-dot-min` ↔ 1 | `ambient` | `linear` | pętla |
-| trwający | dziennik (jedna linia, krój kodu) | `opacity` nowego wpisu | 0 → 1 | `fast` | `enter` | przy każdym wpisie |
-| trwający → zakończony | punkt i pierścień kroku | `opacity` | 1 → 0 | `fast` | `exit` | 0 |
-| trwający → zakończony | znacznik ✓ (`--success` na `--success-soft`) | `opacity`, `scale` | 0 → 1, 0,6 → 1 | `base` | `emphasized` | 0 |
-| trwający → zakończony | etykieta kroku | `opacity` | 1 → 0,7 | `fast` | `standard` | 0 |
-| trwający → zakończony | czas kroku („2,2 s”) | `opacity`, `translate` X | 0 → 1, 6 px → 0 | `fast` | `enter` | 60 ms |
-| przejście do następnego kroku | łącznik między punktami | `transform: scaleY` (początek u góry) | 0 → 1 | `moderate` | `standard` | 0 |
-| trwający → błąd | znacznik × (`--danger` na `--danger-soft`) | `opacity`, `scale` | 0 → 1, 0,6 → 1 | `base` | `emphasized` | 0 |
-| trwający → błąd | wiersz kroku | `translate` X | 0, −2, 2, −2, 2, 0 px | `base` | `linear` | 0 |
-| trwający → błąd | działania „Ponów” i wariant alternatywny | `opacity`, `translate` Y | 0 → 1, 6 px → 0 | `slow` | `enter` | 280 ms |
-| koniec pracy | wskaźnik w nagłówku | `opacity`, `scale` | 1 → 0, 1 → 0,6 | `fast` | `exit` | 100 ms |
-| koniec pracy | ✓ albo × w nagłówku | `opacity`, `scale` | 0 → 1, 0,6 → 1 | `base` | `emphasized` | 100 ms |
-| koniec pracy | tytuł „Pracuję nad zadaniem” → „Zakończono · 3 kroki” | `opacity`, `translate` Y | stary: 1 → 0, 0 → −6 px; nowy: 0 → 1, 6 px → 0 | `fast` / `base` | `exit` / `enter` | nowy +140 ms |
-| koniec pracy | poświata | `opacity` | 1 → 0 | `moderate` | `exit` | 100 ms |
-| zwinięcie dziennika | lista kroków, dziennik, zegar | `opacity` | 1 → 0 | `fast` | `exit` | 600 ms po zakończeniu |
-| zwinięcie dziennika | karta | `clip-path: inset()` od dołu | pełna → wysokość nagłówka | `moderate` | `standard` | 600 ms |
-| zwinięcie dziennika | treść poniżej karty | `translate` Y (FLIP) | 0 → −różnica wysokości | `moderate` | `standard` | 600 ms |
-| zwinięcie dziennika | „Pokaż kroki” | `opacity`, `translate` X | 0 → 1, 6 px → 0 | `base` | `enter` | 740 ms |
-| wynik | odpowiedź i karta pliku | `opacity`, `translate` Y | 0 → 1, 6 px → 0 | `slow` | `enter` | 960 ms |
-| wynik — porównanie przed/po | odsłona „przed” (kontener i obraz w przeciwnych kierunkach) oraz dzielnik z uchwytem | `translate` X | cała szerokość → połowa | `slower` | `standard` | 1600 ms |
+| wejście karty | karta | `opacity`, `translate` Y | od 0 do 1, od 6 px do 0 | `slow` | `enter` | 0 |
+| wejście karty | poświata (`--shadow-glow-ai` + linia `--color-brand-aurora-cool`) | `opacity` | od 0 do 1 | `moderate` | `standard` | 200 ms |
+| praca trwa | poświata | `opacity` (oddech) | 0,5 i 1 | `ambient` | `linear` | pętla |
+| kolejka prowadzi do trwający | etykieta kroku | `opacity` | od 0,45 do 1 | `fast` | `standard` | 0 |
+| kolejka prowadzi do trwający | punkt kroku (Aurora chłodna) | `opacity`, `scale` | od 0 do 1, `--scale-pop` prowadzi do 1 | `base` | `emphasized` | 0 |
+| trwający | punkt kroku | `scale` (oddech) | `--scale-dot-min` i 1 | `ambient` | `linear` | pętla |
+| trwający | dziennik (jedna linia, krój kodu) | `opacity` nowego wpisu | od 0 do 1 | `fast` | `enter` | przy każdym wpisie |
+| trwający prowadzi do zakończony | punkt i pierścień kroku | `opacity` | od 1 do 0 | `fast` | `exit` | 0 |
+| trwający prowadzi do zakończony | znacznik ✓ (`--success` na `--success-soft`) | `opacity`, `scale` | od 0 do 1, od 0,6 do 1 | `base` | `emphasized` | 0 |
+| trwający prowadzi do zakończony | etykieta kroku | `opacity` | od 1 do 0,7 | `fast` | `standard` | 0 |
+| trwający prowadzi do zakończony | czas kroku („2,2 s”) | `opacity`, `translate` X | od 0 do 1, od 6 px do 0 | `fast` | `enter` | 60 ms |
+| przejście do następnego kroku | łącznik między punktami | `transform: scaleY` (początek u góry) | od 0 do 1 | `moderate` | `standard` | 0 |
+| trwający prowadzi do błąd | znacznik × (`--danger` na `--danger-soft`) | `opacity`, `scale` | od 0 do 1, od 0,6 do 1 | `base` | `emphasized` | 0 |
+| trwający prowadzi do błąd | wiersz kroku | `translate` X | 0, −2, 2, −2, 2, 0 px | `base` | `linear` | 0 |
+| trwający prowadzi do błąd | działania „Ponów” i wariant alternatywny | `opacity`, `translate` Y | od 0 do 1, od 6 px do 0 | `slow` | `enter` | 280 ms |
+| koniec pracy | wskaźnik w nagłówku | `opacity`, `scale` | od 1 do 0, od 1 do 0,6 | `fast` | `exit` | 100 ms |
+| koniec pracy | ✓ albo × w nagłówku | `opacity`, `scale` | od 0 do 1, od 0,6 do 1 | `base` | `emphasized` | 100 ms |
+| koniec pracy | tytuł „Pracuję nad zadaniem” prowadzi do „Zakończono · 3 kroki” | `opacity`, `translate` Y | stary: od 1 do 0, od 0 do −6 px; nowy: od 0 do 1, od 6 px do 0 | `fast` / `base` | `exit` / `enter` | nowy +140 ms |
+| koniec pracy | poświata | `opacity` | od 1 do 0 | `moderate` | `exit` | 100 ms |
+| zwinięcie dziennika | lista kroków, dziennik, zegar | `opacity` | od 1 do 0 | `fast` | `exit` | 600 ms po zakończeniu |
+| zwinięcie dziennika | karta | `clip-path: inset()` od dołu | pełna prowadzi do wysokość nagłówka | `moderate` | `standard` | 600 ms |
+| zwinięcie dziennika | treść poniżej karty | `translate` Y (FLIP) | 0 prowadzi do −różnica wysokości | `moderate` | `standard` | 600 ms |
+| zwinięcie dziennika | „Pokaż kroki” | `opacity`, `translate` X | od 0 do 1, od 6 px do 0 | `base` | `enter` | 740 ms |
+| wynik | odpowiedź i karta pliku | `opacity`, `translate` Y | od 0 do 1, od 6 px do 0 | `slow` | `enter` | 960 ms |
+| wynik — porównanie przed/po | odsłona „przed” (kontener i obraz w przeciwnych kierunkach) oraz dzielnik z uchwytem | `translate` X | cała szerokość prowadzi do połowa | `slower` | `standard` | 1600 ms |
 
 Po zakończeniu przycięcia układ przełącza się jednorazowo (lista kroków `display: none`,
 `clip-path` i przesunięcie usunięte) — kolejna klatka jest identyczna z ostatnią klatką animacji.
@@ -563,14 +563,14 @@ Po zakończeniu przycięcia układ przełącza się jednorazowo (lista kroków `
 Wzorce: `przyklady/wskaznik-pracy.mp4` (pętla zamknięta, 4,8 s), `przyklady/znak-pwa.mp4` (szkielet).
 
 **Wskaźnik pracy agenta.** Łuk ze znaku w gradiencie Aurora i punkt w wycinku chłodnym
-(Iris → Sky) z poświatą. Punkt „oddycha” pod łukiem: przebieg sinusoidalny próbkowany w 25
+(Iris prowadzi do Sky) z poświatą. Punkt „oddycha” pod łukiem: przebieg sinusoidalny próbkowany w 25
 klatkach kluczowych, między nimi krzywa `linear`, okres `--duration-ambient`.
 
 | Warstwa | Właściwość | Zakres | Okres | Uwagi |
 |---|---|---|---|---|
-| punkt | `scale` | `--scale-dot-min` (0,85) ↔ 1 | 2400 ms | faza zerowa = 0,85 |
-| punkt | `opacity` | 0,7 ↔ 1 | 2400 ms | w fazie z `scale` |
-| poświata punktu | `opacity` | 0 ↔ 0,55 | 2400 ms | w fazie z `scale` |
+| punkt | `scale` | `--scale-dot-min` (0,85) i 1 | 2400 ms | faza zerowa = 0,85 |
+| punkt | `opacity` | 0,7 i 1 | 2400 ms | w fazie z `scale` |
+| poświata punktu | `opacity` | 0 i 0,55 | 2400 ms | w fazie z `scale` |
 | łuk | — | statyczny | — | łuk jest dachem, nie rusza się |
 
 Rozmiary: 14 px (w wierszu tekstu, „Myślę…”), 20 px (nagłówek odpowiedzi, `AgentStatus`),
@@ -579,8 +579,8 @@ Rozmiary: 14 px (w wierszu tekstu, „Myślę…”), 20 px (nagłówek odpowied
 **Szkielet i błysk.** Szkielet ma kształt docelowej treści (wiersze listy, karta), wypełnienie
 `--raised`. Błysk jest pasem gradientu `transparent → --line-strong → transparent` o kryciu 0,55,
 przesuwanym przez `translate` X od −50% do +50% szerokości w `ambient`, krzywa `linear`. Treść
-zastępuje szkielet przez przenikanie: szkielet `opacity` 1 → 0 w `base` (`exit`), treść
-0 → 1 w `base` (`enter`), kaskada co `--stagger-step`. Szkielet pojawia się dopiero po
+zastępuje szkielet przez przenikanie: szkielet `opacity` od 1 do 0 w `base` (`exit`), treść
+od 0 do 1 w `base` (`enter`), kaskada co `--stagger-step`. Szkielet pojawia się dopiero po
 `--delay-skeleton` (300 ms); po `--delay-load-timeout` ustępuje komunikatowi „Spróbuj ponownie”.
 
 | Sytuacja | Wzorzec | Tak | Nie |
@@ -602,28 +602,28 @@ wskaźnik z opisem, a stan przycisku musi być widoczny.
 
 Wzorzec: `przyklady/mikrointerakcje.mp4` (pętla zamknięta 3,6 s, osiem komórek).
 
-| Mikrointerakcja | Element | Właściwość | Od → do | Czas | Krzywa | Opóźnienie | Tak | Nie |
+| Mikrointerakcja | Element | Właściwość | Od i do | Czas | Krzywa | Opóźnienie | Tak | Nie |
 |---|---|---|---|---|---|---|---|---|
-| **przycisk — wskazanie kursorem** | warstwa `--accent-fill-hover` | `opacity` | 0 → 1 | `instant` | `linear` | 0 | kolor zmienia się od razu | powolne 300 ms przejście koloru |
-| **przycisk — wciśnięcie** | przycisk | `scale` | 1 → `--scale-press`; powrót → 1 | `instant`; powrót `fast` | `standard` | 0 | wciśnięcie odczuwalne pod palcem | przycisk „podskakuje” po kliknięciu |
-| **przełącznik** | gałka | `translate` X | 0 → 20 px | `fast` | `standard` | 0 | gałka i wypełnienie w jednym czasie | gałka z odbiciem sprężyny |
-| **przełącznik** | wypełnienie `--accent-fill` | `opacity` | 0 → 1 | `fast` | `standard` | 0 | — | animacja `background-color` toru |
-| **kopiuj → skopiowano** | ikona kopiowania, napis „Kopiuj” | `opacity`, `scale` | 1 → 0, 1 → `--scale-pop` | `fast` | `exit` | 40 ms | napis zmienia się w miejscu, szerokość przycisku stała | przycisk rozszerza się, bo „Skopiowano” jest dłuższe |
-| **kopiuj → skopiowano** | ✓ `--success`, napis „Skopiowano” | `opacity`, `scale` | 0 → 1, `--scale-pop` → 1 | `base` | `enter` | 100 ms | powrót do stanu wyjściowego po `--delay-copied` (2000 ms) | stan „Skopiowano” zostaje na stałe |
-| **przypnij** | ikona pełna `--accent` | `opacity`, `rotate`, `scale` | 0 → 1, −30° → 0°, `--scale-pop` → 1 | `base` | `enter` | 0 | pinezka „wbija się” jednym ruchem | obrót o 360° |
-| **przypnij** | podkład `--accent-soft` | `opacity` | 0 → 1 | `fast` | `standard` | 0 | — | — |
-| **karta — wskazanie kursorem** | karta | `translate` Y | 0 → −2 px | `base` | `standard` | 0 | uniesienie o `nudge` | powiększenie karty o 5% |
-| **karta — wskazanie kursorem** | warstwa cienia `--shadow-floating` | `opacity` | 0 → 1 | `base` | `standard` | 0 | cień przez krycie osobnej warstwy | animacja `box-shadow` |
-| **fokus z klawiatury** | pierścień `--focus-ring` 2 px, odstęp 2 px | `opacity`, `scale` | 0 → 1, 1,04 → 1 | `fast` | `enter` | 0 | pierścień „dosiada” do pola | pierścień pulsuje |
-| **dymek podpowiedzi** | dymek | `opacity`, `translate` Y | 0 → 1, 6 px → 0 | `fast` | `enter` | zwłoka `--delay-tooltip` (500 ms); kolejne dymki bez zwłoki przez `--delay-tooltip-skip` (300 ms) | podpowiedź po zatrzymaniu kursora | podpowiedź przy każdym przejeździe kursora |
-| **dymek podpowiedzi — wyjście** | dymek | `opacity` | 1 → 0 | `instant` | `exit` | 0 | znika od razu po zjechaniu kursora | wygasa 300 ms, zasłaniając sąsiedni przycisk |
-| **dymek powiadomienia** | dymek, szerokość `--layout-toast` | `opacity`, `translate` Y | 0 → 1, 16 px → 0 | `moderate` | `emphasized` | 0 | wchodzi od dołu nad kompozytorem | wjeżdża z prawej krawędzi ekranu |
-| **dymek powiadomienia — wyjście** | dymek | `opacity`, `translate` Y | 1 → 0, 0 → 6 px | `base` | `exit` | po `--delay-toast` (5000 ms; ostrzeżenie i „Cofnij”: `--delay-toast-long` 8000 ms) albo zamknięciu | czas widoczności wstrzymany pod kursorem | znika w trakcie czytania |
-| **paleta poleceń — wejście** | zasłona `--scrim` | `opacity` | 0 → 1 | `base` | `standard` | 0 | — | rozmycie tła animowane `backdrop-filter` |
-| **paleta poleceń — wejście** | panel `--layout-command` | `opacity`, `scale`, `translate` Y | 0 → 1, `--scale-enter` → 1, −6 px → 0 | `base` | `enter` | 0 | pole wyszukiwania ma fokus od pierwszej klatki | pole aktywne po zakończeniu animacji |
-| **paleta — wybór** | podświetlenie pozycji | `translate` Y | pozycja → pozycja | `fast` | `standard` | 0 | jedno podświetlenie przesuwane między pozycjami | tło każdej pozycji zmieniane osobno |
-| **paleta — filtrowanie** | lista | `opacity`, `translate` Y | stara 1 → 0; nowa 0 → 1, 2 px → 0 | `fast` | `exit` / `enter` | nowa +60 ms | wysokość panelu stała | panel kurczy się przy każdej literze |
-| **paleta — wykonanie** | panel; zasłona | `opacity`, `scale`; `opacity` | 1 → 0, 1 → `--scale-enter`; 1 → 0 | `fast`; `base` | `exit` | 0 | zamknięcie natychmiast po `Enter` | panel czeka na wynik polecenia |
+| **przycisk — wskazanie kursorem** | warstwa `--accent-fill-hover` | `opacity` | od 0 do 1 | `instant` | `linear` | 0 | kolor zmienia się od razu | powolne 300 ms przejście koloru |
+| **przycisk — wciśnięcie** | przycisk | `scale` | 1 prowadzi do `--scale-press`; powrót prowadzi do 1 | `instant`; powrót `fast` | `standard` | 0 | wciśnięcie odczuwalne pod palcem | przycisk „podskakuje” po kliknięciu |
+| **przełącznik** | gałka | `translate` X | od 0 do 20 px | `fast` | `standard` | 0 | gałka i wypełnienie w jednym czasie | gałka z odbiciem sprężyny |
+| **przełącznik** | wypełnienie `--accent-fill` | `opacity` | od 0 do 1 | `fast` | `standard` | 0 | — | animacja `background-color` toru |
+| **kopiuj prowadzi do skopiowano** | ikona kopiowania, napis „Kopiuj” | `opacity`, `scale` | od 1 do 0, 1 prowadzi do `--scale-pop` | `fast` | `exit` | 40 ms | napis zmienia się w miejscu, szerokość przycisku stała | przycisk rozszerza się, bo „Skopiowano” jest dłuższe |
+| **kopiuj prowadzi do skopiowano** | ✓ `--success`, napis „Skopiowano” | `opacity`, `scale` | od 0 do 1, `--scale-pop` prowadzi do 1 | `base` | `enter` | 100 ms | powrót do stanu wyjściowego po `--delay-copied` (2000 ms) | stan „Skopiowano” zostaje na stałe |
+| **przypnij** | ikona pełna `--accent` | `opacity`, `rotate`, `scale` | od 0 do 1, od −30° do 0°, `--scale-pop` prowadzi do 1 | `base` | `enter` | 0 | pinezka „wbija się” jednym ruchem | obrót o 360° |
+| **przypnij** | podkład `--accent-soft` | `opacity` | od 0 do 1 | `fast` | `standard` | 0 | — | — |
+| **karta — wskazanie kursorem** | karta | `translate` Y | od 0 do −2 px | `base` | `standard` | 0 | uniesienie o `nudge` | powiększenie karty o 5% |
+| **karta — wskazanie kursorem** | warstwa cienia `--shadow-floating` | `opacity` | od 0 do 1 | `base` | `standard` | 0 | cień przez krycie osobnej warstwy | animacja `box-shadow` |
+| **fokus z klawiatury** | pierścień `--focus-ring` 2 px, odstęp 2 px | `opacity`, `scale` | od 0 do 1, od 1,04 do 1 | `fast` | `enter` | 0 | pierścień „dosiada” do pola | pierścień pulsuje |
+| **dymek podpowiedzi** | dymek | `opacity`, `translate` Y | od 0 do 1, od 6 px do 0 | `fast` | `enter` | zwłoka `--delay-tooltip` (500 ms); kolejne dymki bez zwłoki przez `--delay-tooltip-skip` (300 ms) | podpowiedź po zatrzymaniu kursora | podpowiedź przy każdym przejeździe kursora |
+| **dymek podpowiedzi — wyjście** | dymek | `opacity` | od 1 do 0 | `instant` | `exit` | 0 | znika od razu po zjechaniu kursora | wygasa 300 ms, zasłaniając sąsiedni przycisk |
+| **dymek powiadomienia** | dymek, szerokość `--layout-toast` | `opacity`, `translate` Y | od 0 do 1, od 16 px do 0 | `moderate` | `emphasized` | 0 | wchodzi od dołu nad kompozytorem | wjeżdża z prawej krawędzi ekranu |
+| **dymek powiadomienia — wyjście** | dymek | `opacity`, `translate` Y | od 1 do 0, od 0 do 6 px | `base` | `exit` | po `--delay-toast` (5000 ms; ostrzeżenie i „Cofnij”: `--delay-toast-long` 8000 ms) albo zamknięciu | czas widoczności wstrzymany pod kursorem | znika w trakcie czytania |
+| **paleta poleceń — wejście** | zasłona `--scrim` | `opacity` | od 0 do 1 | `base` | `standard` | 0 | — | rozmycie tła animowane `backdrop-filter` |
+| **paleta poleceń — wejście** | panel `--layout-command` | `opacity`, `scale`, `translate` Y | od 0 do 1, `--scale-enter` prowadzi do 1, od −6 px do 0 | `base` | `enter` | 0 | pole wyszukiwania ma fokus od pierwszej klatki | pole aktywne po zakończeniu animacji |
+| **paleta — wybór** | podświetlenie pozycji | `translate` Y | pozycja prowadzi do pozycja | `fast` | `standard` | 0 | jedno podświetlenie przesuwane między pozycjami | tło każdej pozycji zmieniane osobno |
+| **paleta — filtrowanie** | lista | `opacity`, `translate` Y | stara od 1 do 0; nowa od 0 do 1, od 2 px do 0 | `fast` | `exit` / `enter` | nowa +60 ms | wysokość panelu stała | panel kurczy się przy każdej literze |
+| **paleta — wykonanie** | panel; zasłona | `opacity`, `scale`; `opacity` | od 1 do 0, 1 prowadzi do `--scale-enter`; od 1 do 0 | `fast`; `base` | `exit` | 0 | zamknięcie natychmiast po `Enter` | panel czeka na wynik polecenia |
 
 ---
 
@@ -646,10 +646,10 @@ jest tożsama z obrazem ekranu startowego z `logo/splash/` (sprawdzone porównan
 |---|---|---|---|
 | Zgaszenie | 0–240 | logotyp i Aurora gasną, łuk zostaje jako ślad 14%, punkt zapada się, kafel robi wdech (0,94) | `exit` |
 | Iskra | 200–340 | u lewej stopy zapala się iskra o promieniu zakończenia łuku | `emphasized` |
-| Pociągnięcie | 300–820 | iskra rysuje łuk (`stroke-dashoffset`), grubość 7 → 12 j., kafel przechyla się −1,2° → +1,4° | `pociagniecie` |
+| Pociągnięcie | 300–820 | iskra rysuje łuk (`stroke-dashoffset`), grubość od 7 do 12 j., kafel przechyla się od −1,2° do +1,4° | `pociagniecie` |
 | Uderzenie i lot | 820–1215 | ściśnięcie 30% na prawej stopie, rzut ukośny nad dachem z rozciągnięciem wzdłuż prędkości | fizyka |
 | Lądowanie i lampa | 1215–1695 | ściśnięcie 26%, odbicie 3 j.; Aurora rozlewa się od punktu maską o miękkiej krawędzi | `lampa` |
-| Oddech | 1480–1880 | jeden oddech punktu 1 → 1,1 → 1 | sinusoida |
+| Oddech | 1480–1880 | jeden oddech punktu od 1 do 1,1 prowadzi do 1 | sinusoida |
 | Przejście | 1800–2400 | kafel przelatuje w miejsce awatara asystenta (FLIP), powłoka wchodzi kaskadą co `--stagger-step` | `standard`, `enter` |
 
 | Wariant | Czas | Ruch |
@@ -705,12 +705,12 @@ górny; zmienia się wyłącznie obszar treści.
 
 | Przejście | Stary widok | Nowy widok | Czas | Krzywa |
 |---|---|---|---|---|
-| widok główny → widok główny (pasek boczny) | `opacity` 1 → 0 | `opacity` 0 → 1, `translate` Y 6 px → 0, start po połowie wyjścia | wyjście `fast`, wejście `slow` | `exit` / `enter` |
-| lista → szczegół (plik, rozmowa z listy) | zostaje pod spodem | panel `--layout-panel` wysuwa się z prawej: `translate` X 16 px → 0, `opacity` 0 → 1 | `moderate` | `enter` |
-| szczegół → lista | panel: `translate` X 0 → 16 px, `opacity` 1 → 0 | — | `base` | `exit` |
-| otwarcie okna dialogowego | zasłona `--scrim` `opacity` 0 → 1 | okno `opacity` 0 → 1, `scale` `--scale-enter` → 1 | `moderate` | `enter` |
-| zamknięcie okna dialogowego | okno `opacity` 1 → 0, `scale` 1 → `--scale-enter` | — | `base` | `exit` |
-| przejście w nowej rozmowie (ekran powitalny → rozmowa) | powitanie `opacity` 1 → 0 | pierwsza wiadomość wg sekcji „Wiadomość użytkownika” | `fast` / `base` | `exit` / `enter` |
+| widok główny prowadzi do widok główny (pasek boczny) | `opacity` od 1 do 0 | `opacity` od 0 do 1, `translate` Y od 6 px do 0, start po połowie wyjścia | wyjście `fast`, wejście `slow` | `exit` / `enter` |
+| lista prowadzi do szczegół (plik, rozmowa z listy) | zostaje pod spodem | panel `--layout-panel` wysuwa się z prawej: `translate` X od 16 px do 0, `opacity` od 0 do 1 | `moderate` | `enter` |
+| szczegół prowadzi do lista | panel: `translate` X od 0 do 16 px, `opacity` od 1 do 0 | — | `base` | `exit` |
+| otwarcie okna dialogowego | zasłona `--scrim` `opacity` od 0 do 1 | okno `opacity` od 0 do 1, `scale` `--scale-enter` prowadzi do 1 | `moderate` | `enter` |
+| zamknięcie okna dialogowego | okno `opacity` od 1 do 0, `scale` 1 prowadzi do `--scale-enter` | — | `base` | `exit` |
+| przejście w nowej rozmowie (ekran powitalny prowadzi do rozmowa) | powitanie `opacity` od 1 do 0 | pierwsza wiadomość według sekcji „Wiadomość użytkownika” | `fast` / `base` | `exit` / `enter` |
 
 | Zasada | Tak | Nie |
 |---|---|---|
@@ -777,8 +777,8 @@ i podstawia skalę 1; animacje sterowane skryptem (sprężyna, przewijanie) spra
 | **Budżet klatki** | 60 kl./s, 16,7 ms na klatkę; skrypt w klatce animacji do 4 ms | przesunięcie szuflady ustawiane w `requestAnimationFrame` | odczyt `getBoundingClientRect` i zapis stylu naprzemiennie w pętli |
 | **`will-change`** | ustawiane na czas animacji i zdejmowane po niej; nigdy w arkuszu na stałe | `will-change: transform` dodane przy `pointerdown` szuflady, zdjęte po ustaleniu sprężyny | `* { will-change: transform }` |
 | **Warstwy** | jednocześnie promowanych warstw najwyżej 12 na ekranie | tokeny strumienia nie dostają własnych warstw — animują tylko `opacity` bez `will-change` | każda z 300 wyrazów odpowiedzi jako osobna warstwa |
-| **Układ** | zmiana układu raz na przejście (FLIP): pomiar → przełączenie → przesunięcie odwrotne → animacja do zera | pasek boczny, sekcja „Komputer” | przeliczanie układu w każdej klatce |
-| **Rozmycie** | `backdrop-filter` (`--blur-*`) nie jest animowane; zasłona z rozmyciem wchodzi przez `opacity` | rozmycie stałe, animowane krycie warstwy | animacja `blur(0)` → `blur(20px)` |
+| **Układ** | zmiana układu raz na przejście (FLIP): pomiar prowadzi do przełączenie prowadzi do przesunięcie odwrotne prowadzi do animacja do zera | pasek boczny, sekcja „Komputer” | przeliczanie układu w każdej klatce |
+| **Rozmycie** | `backdrop-filter` (`--blur-*`) nie jest animowane; zasłona z rozmyciem wchodzi przez `opacity` | rozmycie stałe, animowane krycie warstwy | animacja `blur(0)` prowadzi do `blur(20px)` |
 | **Pętle poza widokiem** | oddech i błysk zatrzymują się, gdy element jest poza obszarem widocznym albo karta przeglądarki jest ukryta | `IntersectionObserver` pauzuje animację | 40 oddychających wskaźników w historii rozmowy |
 | **Pomiar** | każdy nowy wzorzec ruchu sprawdzony nagraniem wydajności w Chrome na urządzeniu o 4× spowolnionym procesorze | brak klatek dłuższych niż 16,7 ms w przebiegu | ocena płynności „na oko” na stacji roboczej |
 
@@ -824,7 +824,7 @@ w `motion/przyklady/` są ich zapisem klatka po klatce.
 | szuflada — po puszczeniu | `translate` | pozycja puszczenia | 0 albo −`--layout-sidebar` (progi `--gesture-drawer-distance`, `--gesture-drawer-velocity`) | sprężyna `--spring-default-*` | sprężyna | 0 |
 | szuflada — stuknięcie w zasłonę | `translate`, `opacity` zasłony | 0, 1 | −`--layout-sidebar`, 0 | `--duration-moderate` | `--easing-exit` | 0 |
 | wiadomość użytkownika | `opacity`, `translate` | 0, 0 6px | 1, 0 | `--duration-base` | `--easing-enter` | 0 |
-| przycisk wysyłki — wciśnięcie | `scale` | 1 → `--scale-press-strong` | 1 | `--duration-base` (cały cykl) | `--easing-standard` | 0 |
+| przycisk wysyłki — wciśnięcie | `scale` | 1 prowadzi do `--scale-press-strong` | 1 | `--duration-base` (cały cykl) | `--easing-standard` | 0 |
 | nagłówek odpowiedzi „Myślę…” | `opacity`, `translate` | 0, 0 6px | 1, 0 | `--duration-base` | `--easing-enter` | 400 ms |
 | token strumienia | `opacity` | 0 | 1 | `--duration-fast` | `--easing-enter` | 0 |
 | blok kodu — ramka | `opacity`, `translate` | 0, 0 6px | 1, 0 | `--duration-base` | `--easing-enter` | 0 |
@@ -845,7 +845,7 @@ w `motion/przyklady/` są ich zapisem klatka po klatce.
 | karta pliku — lot | `translate`, `rotate` | punkt upuszczenia, −3deg | taca, 0 | `--duration-moderate` | `--easing-standard` | 0 |
 | pasek postępu | `scale` (oś X, początek z lewej) | 0 | postęp | próbki `progress` | `--easing-linear` | 0 |
 | szkielet — błysk | `translate` | −50% 0 | 50% 0 (pętla) | `--duration-ambient` | `--easing-linear` | 0 |
-| szkielet → treść | `opacity` | 1 / 0 | 0 / 1 | `--duration-base` | `--easing-exit` / `--easing-enter` | kaskada `--stagger-step`, najwyżej `--stagger-max` |
+| szkielet prowadzi do treść | `opacity` | 1 / 0 | 0 / 1 | `--duration-base` | `--easing-exit` / `--easing-enter` | kaskada `--stagger-step`, najwyżej `--stagger-max` |
 | widok — wejście | `opacity`, `translate` | 0, 0 6px | 1, 0 | `--duration-slow` | `--easing-enter` | 70 ms |
 | widok — wyjście | `opacity` | 1 | 0 | `--duration-fast` | `--easing-exit` | 0 |
 
@@ -1010,7 +1010,7 @@ sekcji „Momenty znaku” — nie należy ich zamieniać miejscami.
 | sukces | `sukces` | 1000 ms | kropla opada (`exit`), spłaszcza się, rozlewa w tarczę; koło i ✓ rysują się obrysem; jedna fala |
 | błąd | `blad` | 1000 ms | ośmiokąt rysuje się, „!” opada ze spłaszczeniem, jedno drganie o `--distance-nudge` |
 | ostrzeżenie | `ostrzezenie` | 1000 ms | trójkąt rysuje się, „!” opada, jedna fala `--warning` |
-| offline → online | `polaczenie` | 2800 ms (znak), 4600 ms (pasek) | szary punkt pod przerywanym łukiem ponawia próbę falą; po powrocie przysiada, podrywa się i nabiera światła, łuk domyka się Aurorą; pasek offline zmienia się w „Połączono ponownie” i chowa |
+| offline prowadzi do online | `polaczenie` | 2800 ms (znak), 4600 ms (pasek) | szary punkt pod przerywanym łukiem ponawia próbę falą; po powrocie przysiada, podrywa się i nabiera światła, łuk domyka się Aurorą; pasek offline zmienia się w „Połączono ponownie” i chowa |
 | synchronizacja chmury | `synchronizacja` | pętla 2400 ms | cząstka wznosi się łukiem do chmury, chmura nabiera powietrza, druga cząstka wraca łukiem |
 | przesyłanie | `przesylanie` | 4200 ms | postęp między próbkami, błysk czoła, strzałka podskakuje przy paczce; po osiągnięciu 100% energia paska wraca łukiem do kafla, wskakuje ✓ |
 | upuszczanie nad oknem | `upuszczanie` | 2600 ms | karta goni kursor z przechyłem, w polu przyciągania przyspiesza do kafla, kafel ją połyka i odpowiada falą |
@@ -1027,8 +1027,8 @@ sekcji „Momenty znaku” — nie należy ich zamieniać miejscami.
 | Błąd jest spokojny: jedno drganie, bez powtarzania. | drganie 2 px raz, przy wejściu | pulsująca czerwień do czasu reakcji |
 | Przyciąganie przy upuszczaniu jest wyraźne, ale krótkie. | przyspieszenie `exit` w polu kafla, 420 ms | karta „przykleja się” do kafla już przy wejściu nad okno |
 | Powiadomienie zostawia ślad tam, gdzie się go szuka. | punkt ląduje na dzwonku jako znacznik nieprzeczytanego powiadomienia | dymek znika bez śladu |
-| Pusty stan oddycha, ale nie domaga się uwagi. | skala 1 ↔ 1,06 i unoszenie 2 px w okresie ambient | kula podskakuje co sekundę |
-| Wskaźnik strony w pierwszym uruchomieniu rozciąga się w ruchu. | pigułka 1 → 1,6 → 1 w `moderate` | kropka przeskakuje bez ruchu |
+| Pusty stan oddycha, ale nie domaga się uwagi. | skala 1 i 1,06 i unoszenie 2 px w okresie ambient | kula podskakuje co sekundę |
+| Wskaźnik strony w pierwszym uruchomieniu rozciąga się w ruchu. | pigułka od 1 do 1,6 prowadzi do 1 w `moderate` | kropka przeskakuje bez ruchu |
 
 ---
 
@@ -1052,13 +1052,13 @@ Legenda: element współdzielony stoi w miejscu docelowym i startuje z geometrii
 
 | Przejście | Id | Ruch |
 |---|---|---|
-| Rozmowa ↔ Pliki ↔ Wiedza | `widoki` | podświetlenie nawigacji przesuwa się (`moderate`, `standard`) i rozciąga do 1,3 wysokości; stary widok `fast` `exit`, nowy po połowie wyjścia `slow` `enter` z 6 px, kaskada co 80 ms |
+| Rozmowa i Pliki i Wiedza | `widoki` | podświetlenie nawigacji przesuwa się (`moderate`, `standard`) i rozciąga do 1,3 wysokości; stary widok `fast` `exit`, nowy po połowie wyjścia `slow` `enter` z 6 px, kaskada co 80 ms |
 | otwarcie podglądu pliku | `podglad-pliku` | miniatura przelatuje do panelu w `slow` (X `standard`, Y `enter`), panel 16 px w `moderate` `enter`, treść kaskadą po lądowaniu; zamknięcie odwrotne w `moderate` |
 | szuflada na telefonie | `szuflada` | palec prowadzi 1:1, zasłona proporcjonalna; po puszczeniu sprężyna z prędkością palca; pozycje menu z opóźnieniem proporcjonalnym do odległości; stuknięcie w zasłonę `moderate` `exit` |
 
 | Zasada | Tak | Nie |
 |---|---|---|
-| Widoki tego samego poziomu nie przesuwają się w bok. | Pliki → Wiedza: przenikanie z 6 px | karuzela w poziomie |
+| Widoki tego samego poziomu nie przesuwają się w bok. | Pliki prowadzi do Wiedza: przenikanie z 6 px | karuzela w poziomie |
 | Element współdzielony prowadzi wzrok; oryginał znika na czas lotu. | miniatura w karcie ma krycie 0 do chwili powrotu | dwie miniatury widoczne jednocześnie |
 | Treść panelu czeka na lądowanie elementu współdzielonego. | tytuł wchodzi 340 ms po starcie lotu | tytuł i lot startują razem |
 | Nakładanie ruchów w szufladzie jest subtelne. | pozycje menu opóźnione najwyżej o 35% drogi | pozycje wjeżdżają osobno po otwarciu szuflady |
@@ -1083,14 +1083,14 @@ Pełne klatki kluczowe odczytuje się z kodu: `komponent.animacje[i].effect.getK
 | OCR — wiersze | `opacity` | 1 | 0 | `base` | `exit` | C − `slow` − `base` |
 | odnawianie — odsłona | `translate` X maski | −20 | 0 | 0,55 A | `standard` | `base` |
 | odnawianie — punkt | ruch po łuku | lewa krawędź | prawa krawędź | 0,55 A | `standard` | `base` |
-| powiększanie — piksele | `scale` (narożnik) | 1 → 0,9 | 2,25 | `fast` + `slower` | `standard` / `emphasized` | `slow` |
+| powiększanie — piksele | `scale` (narożnik) | od 1 do 0,9 | 2,25 | `fast` + `slower` | `standard` / `emphasized` | `slow` |
 | powiększanie — kadr, grot | `opacity`, `translate` | 0, (−2, 2) | 1, 0 | `base` | `enter` / `emphasized` | `slow` + `fast` + `moderate` |
 | tło — kropki mgły | `translate`, `scale`, `opacity` | 0, 1, 0,55 | ±3, 1,6, 0 | `fast` + `slower` | `standard` / `exit` | `base` + i·K |
 | transkrypcja — słupek | `rotate`, `translate` | 0°, 0 | 90°, pozycja wiersza | `moderate` | `standard` | 0,38 A + i·K |
 | czytanie — światło wiersza | `scale` X (od lewej) | 0 | 1 | `moderate` | `standard` | `base` + i·(`moderate` + K) |
 | czytanie — łuk dźwięku | `opacity`, `translate` X | 0,25, −1 | 1, 0 | `base` | `enter` | co A/2, łuk 2: + 2K |
-| ilustracja — treść | `opacity` | 0 → 0,3 → 0,65 → 1 | — | 3 × `moderate` | `standard` | `base`, co `slow` |
-| ilustracja — iskra | `scale`, `rotate` | 0,8, 0° | 1,15 → 1, 45° → 90° | `base` + `moderate` | `emphasized` / `standard` | `base` + 2·`slow` + `moderate` |
+| ilustracja — treść | `opacity` | od 0 do 0,3 prowadzi do od 0,65 do 1 | — | 3 × `moderate` | `standard` | `base`, co `slow` |
+| ilustracja — iskra | `scale`, `rotate` | 0,8, 0° | od 1,15 do 1, od 45° do 90° | `base` + `moderate` | `emphasized` / `standard` | `base` + 2·`slow` + `moderate` |
 | wiedza — punkt-dokument | ruch po łuku do środka soczewki | krawędź | środek | `slow` | `exit` | `base` + i·(`moderate` + K) |
 | wycieczka — postój | `translate` Y, `scale` | −2, 1,2 × 0,8 | 0, 1 | `fast` + `base` | `exit` / `emphasized` | i·K |
 | wycieczka — odcinek trasy | `stroke-dashoffset` | 1 | 0 | `slower` | `standard` | 2K + `moderate` + i·(`slower` + `fast`) |
@@ -1102,14 +1102,14 @@ Pełne klatki kluczowe odczytuje się z kodu: `komponent.animacje[i].effect.getK
 | Element | Właściwość | Od | Do | Czas | Krzywa | Opóźnienie |
 |---|---|---|---|---|---|---|
 | OCR — linia skanu | `translate` Y | 40 | 196 | A | `linear` | `base` + `fast` |
-| OCR — linia skanu, koniec | `translate` Y, `opacity` | 196 → 199, 1 | 196, 0 | `fast` + `base` | `enter` / `exit` | `base` + `fast` + A |
+| OCR — linia skanu, koniec | `translate` Y, `opacity` | od 196 do 199, 1 | 196, 0 | `fast` + `base` | `enter` / `exit` | `base` + `fast` + A |
 | OCR — pasek ostry | `opacity`, `scale`, `translate` Y | 0, 0,6, 3 | 1, 1,06, −1,5 | `fast` | `enter` | przejście skanu + 40 ms + j·K |
 | OCR — pasek ostry | `scale`, `translate` Y | 1,06, −1,5 | 1, 0 | `fast` | `standard` | jak wyżej + `fast` |
 | OCR — pasek rozmyty | `opacity` | 0,6 | 0 | `fast` | `exit` | przejście skanu |
 | odnawianie — pędzel (maska) | `stroke-dashoffset` | 1 | 0 | A + `slow` | `linear` | `slow` |
 | odnawianie — punkt, smuga | ruch po torze pędzla | początek | koniec | A + `slow` | `linear` | `slow`; smuga + K |
 | odnawianie — iskra | `opacity`, `scale`, `rotate` | 0, 0,6, −30° | 1, 1, 0° | `moderate` | `emphasized` | `slow` + A + `slow` |
-| powiększanie — obraz | `scale` | 0,42 → 0,395 | 1 | `fast` + `slower` | `standard` / `emphasized` | `slow` |
+| powiększanie — obraz | `scale` | od 0,42 do 0,395 | 1 | `fast` + `slower` | `standard` / `emphasized` | `slow` |
 | powiększanie — piksel | `opacity`, `scale` | 1, 1 | 0, 0,6 | `base` | `exit` | 2·`slow` + `slower` + d·0,55 A |
 | powiększanie — fala (maska) | `scale` | 0 | 1 | 0,55 A + `base` | `linear` | 2·`slow` + `slower` |
 | tło — obrys konturu | `stroke-dashoffset`; punkt po konturze | 1 | 0 | 0,6 A | `standard` | `base` |
@@ -1119,7 +1119,7 @@ Pełne klatki kluczowe odczytuje się z kodu: `komponent.animacje[i].effect.getK
 | transkrypcja — słupek fali | `scale` Y, `opacity` | 1, 1 | 0,12, 0,45 | `base` | `exit` | `slow` + i·A/12 |
 | transkrypcja — cząstka | ruch po łuku do słowa | słupek | początek słowa | `slow` | `standard` | jak słupek |
 | transkrypcja — słowo | `scale` X (od lewej) | 0 | 1 | `moderate` | `enter` | przylot cząstki − `fast` |
-| czytanie — punkt | ruch po łuku między słowami; lądowanie `scale` | 1 → 1,3 × 0,75 → 1 | — | `base`; lądowanie `instant` | `standard` | `slow` + i·`base` |
+| czytanie — punkt | ruch po łuku między słowami; lądowanie `scale` | od 1 do 1,3 × od 0,75 do 1 | — | `base`; lądowanie `instant` | `standard` | `slow` + i·`base` |
 | czytanie — słowo w falę | `rotate`, `translate` | 0°, 0 | 90°, pozycja słupka | `slower` | `standard` | koniec czytania + `fast` + wiersz·K |
 | ilustracja — warstwa 1–3 | `opacity` | 0 | 1 | `slower` + `base` | `standard` | `slow` + n·(`slower` + `base`) |
 | ilustracja — odbitka | `rotate`, `translate` Y (oddech) | −1,5°, −1,2 | 1,5°, 1,2 | A (sinusoida) | `linear` | 0, pętla |
@@ -1127,7 +1127,7 @@ Pełne klatki kluczowe odczytuje się z kodu: `komponent.animacje[i].effect.getK
 | wiedza — trafienie | ruch po łuku do slotu soczewki, `scale` | 1,3 | 0,85 | `slow` | `exit` / `emphasized` | 1,02 A + `base` + i·K + `fast` |
 | wycieczka — postój | `translate` Y, `scale` | −12, 1,15 × 0,82 | 0, 1 | `base` + `moderate` | `exit` / `emphasized` | `base` + i·K |
 | wycieczka — odcinek trasy, punkt | `stroke-dashoffset`; ruch po trasie | 1 | 0 | `slower` + `base` | `standard` | `base` + 3K + `base` + `moderate` + i·(`slower` + `base` + `fast`) |
-| automatyzacja — ogniwo | `scale` | 1 → 0,97 | 1 | `instant` + `moderate` | `standard` / `emphasized` | `base` + i·(`slow` + `moderate`) |
+| automatyzacja — ogniwo | `scale` | od 1 do 0,97 | 1 | `instant` + `moderate` | `standard` / `emphasized` | `base` + i·(`slow` + `moderate`) |
 | automatyzacja — punkt, powrót | ruch po łuku-dachu | ogniwo 4 | ogniwo 1 | `slower` + `slow` | `standard` | `base` + 3·(`slow` + `moderate`) + `slow` |
 
 ### 23.3 Stany
@@ -1135,37 +1135,37 @@ Pełne klatki kluczowe odczytuje się z kodu: `komponent.animacje[i].effect.getK
 | Element | Właściwość | Od | Do | Czas | Krzywa | Opóźnienie |
 |---|---|---|---|---|---|---|
 | sukces — kropla | `translate` Y, `scale` | −10, 1 | 0, 0,85 × 1,2 | `base` | `exit` | 0 |
-| sukces — kropla, lądowanie | `scale` | 0,85 × 1,2 | 1,35 × 0,7 → 4 (krycie → 0) | `instant` + `base` | `standard` / `enter` | `base` |
+| sukces — kropla, lądowanie | `scale` | 0,85 × 1,2 | 1,35 × od 0,7 do 4 (krycie prowadzi do 0) | `instant` + `base` | `standard` / `enter` | `base` |
 | sukces — tarcza | `opacity`, `scale` | 0, `--scale-pop` | 1, 1 | `base` | `emphasized` | `base` + `instant` |
 | sukces — koło, ✓ | `stroke-dashoffset` | 1 | 0 | `moderate` | `standard` | `base` + `instant`; ✓ + `fast` |
 | sukces — fala | `opacity`, `scale` | 0,55, 1 | 0, 1,45 | `slow` | `exit` | `base` + `instant` + `fast` |
 | błąd, ostrzeżenie — tarcza | `opacity`, `scale` | 0, `--scale-pop` | 1, 1 | `base` | `emphasized` | 0 |
 | błąd, ostrzeżenie — obrys | `stroke-dashoffset` | 1 | 0 | `moderate` | `standard` | 0 |
-| błąd, ostrzeżenie — kreska „!” | `translate` Y, `scale` Y | −6, 1 | 0, 1,15 → 0,8 → 1 | `base` + `instant` + `fast` | `exit` / `standard` / `emphasized` | `fast` |
+| błąd, ostrzeżenie — kreska „!” | `translate` Y, `scale` Y | −6, 1 | 0, od 1,15 do 0,8 prowadzi do 1 | `base` + `instant` + `fast` | `exit` / `standard` / `emphasized` | `fast` |
 | błąd, ostrzeżenie — kropka | `opacity`, `scale` | 0, `--scale-pop` | 1, 1 | `base` | `emphasized` | `fast` + `base` + `instant` |
 | błąd — znacznik | `translate` X | 0, −2, 2, −2, 2 | 0 | `base` | `linear` | 620 ms |
 | ostrzeżenie — fala | `opacity`, `scale` | 0,6, 1 | 0, 1,3 | `slower` | `exit` | 560 ms |
 | połączenie — ponowienie | `opacity`, `scale` pierścienia | 0,7, 1 | 0, 2,6 | `slower` | `exit` | 300 ms, 1300 ms |
-| połączenie — punkt | `translate` Y | 1,5 → 2,3 → −1,2 | 0 | `fast` + `base` + `moderate` | `standard` / `emphasized` / `standard` | chwila powrotu łączności |
+| połączenie — punkt | `translate` Y | od 1,5 do 2,3 prowadzi do −1,2 | 0 | `fast` + `base` + `moderate` | `standard` / `emphasized` / `standard` | chwila powrotu łączności |
 | połączenie — łuk | `stroke-dashoffset` (Aurora) | 1 | 0 | `slower` | `standard` | powrót + `fast` |
 | połączenie — pasek | `translate` Y, `opacity`; treść `translate` Y | 0, 1; 0 | −36, 0; −36 | `moderate` | `standard` | powrót + `fast` + `base` + 1400 ms |
 | synchronizacja — cząstka | ruch po łuku, `opacity` | dół, 0 | chmura, 0 | `slow` + `base` | `standard` | 0 i A/2 |
-| synchronizacja — chmura | `scale` (od dołu) | 1 → 1,06 | 1 | `instant` + `moderate` | `standard` / `emphasized` | przylot cząstki |
+| synchronizacja — chmura | `scale` (od dołu) | od 1 do 1,06 | 1 | `instant` + `moderate` | `standard` / `emphasized` | przylot cząstki |
 | przesyłanie — pasek | `scale` X (od lewej) | próbka n | próbka n + 1 | odstęp próbek | `linear` | zdarzenie `progress` |
-| przesyłanie — strzałka | `translate` Y | 0 → −3 | 0 | `fast` + `base` | `enter` / `standard` | skok próbki − `fast` |
+| przesyłanie — strzałka | `translate` Y | od 0 do −3 | 0 | `fast` + `base` | `enter` / `standard` | skok próbki − `fast` |
 | przesyłanie — powrót | `scale` X paska (od lewej); błysk po łuku do kafla | 1; czoło | 0; kafel | `moderate`; `moderate` + `slow` | `exit` | 100% + `instant` |
 | przesyłanie — ✓ w kaflu | `opacity`, `scale` | 0, `--scale-pop` | 1, 1 | `base` | `emphasized` | lądowanie błysku |
 | upuszczanie — nakładka | `opacity`, `scale` | 0, `--scale-enter` | 1, 1 | `base` | `enter` | `dragenter` okna |
 | upuszczanie — karta | `translate` (za kursorem) | pozycja kursora | — | — | — | K (80 ms) |
 | upuszczanie — przyciąganie | ruch po łuku do kafla, `rotate`, `scale` | −3°, 1 | 0°, 0,82 | `slow` | `exit` / `standard` | wejście w pole kafla |
-| upuszczanie — kafel | `scale` | 1 → 1,1 → 0,92 | 1 | `slow` + `instant` + `base` | `standard` / `emphasized` | jak wyżej |
+| upuszczanie — kafel | `scale` | od 1 do 1,1 prowadzi do 0,92 | 1 | `slow` + `instant` + `base` | `standard` / `emphasized` | jak wyżej |
 | upuszczanie — fala | `opacity`, `scale` | 0,7, 1 | 0, 1,9 | `slow` | `exit` | `drop` + `instant` |
 | pusta rozmowa — okno | `opacity`, `translate` Y | 0, 16 | 1, 0 | `slow` | `enter` | 0 |
-| pusta rozmowa — kula | ruch po łuku, lądowanie `scale` | (−26, −58), 0,88 × 1,14 | 0, 1,25 × 0,78 → 1 | `slow`; `instant` + 2·`base` | `exit`; `standard` / `emphasized` | `base` |
+| pusta rozmowa — kula | ruch po łuku, lądowanie `scale` | (−26, −58), 0,88 × 1,14 | 0, 1,25 × od 0,78 do 1 | `slow`; `instant` + 2·`base` | `exit`; `standard` / `emphasized` | `base` |
 | pusta rozmowa — oddech | `scale`; `translate` Y | 1; 0 | 1,06; −2 | A (sinusoida) | `linear` | 1600 ms; + A/4 |
 | brak wyników — lupa | ruch po łuku; `rotate` | 0; 0° | −130; 9°, −7°, 3° | `slower` + `base`, `slower`; 4·`base` | `standard`; `emphasized` na końcu | 500 ms; 2120 ms |
 | pierwsze uruchomienie — krok | `opacity`, `translate` X | 1, 0 / 0, 16 | 0, −16 / 1, 0 | `fast` / `slow` | `exit` / `enter` | kliknięcie „Dalej” |
-| pierwsze uruchomienie — wskaźnik | `translate` X, `scale` X | 0, 1 | 16, 1,6 → 1 | `moderate` + `base` | `standard` / `emphasized` | jak wyżej |
+| pierwsze uruchomienie — wskaźnik | `translate` X, `scale` X | 0, 1 | 16, od 1,6 do 1 | `moderate` + `base` | `standard` / `emphasized` | jak wyżej |
 | powiadomienie — dymek | `opacity`, `translate` Y | 0, 16 | 1, 0 | `moderate` | `emphasized` | 0 |
 | powiadomienie — punkt | ruch po łuku do dzwonka | kafel dymka | dzwonek | `slow` + `base` | `standard` | zniknięcie dymka |
 | powiadomienie — dzwonek | `rotate` (od góry) | 0° | 14°, −10°, 6°, −3°, 0° | 5 × `fast` | `standard` | lądowanie punktu |
@@ -1173,9 +1173,9 @@ Pełne klatki kluczowe odczytuje się z kodu: `komponent.animacje[i].effect.getK
 | skopiowano — kartki | `opacity`, `scale` | 1, 1 | 0, `--scale-pop` | `fast` | `exit` | + `fast` + 40 ms |
 | skopiowano — ✓ | `stroke-dashoffset` | 1 | 0 | `base` | `enter` | + `fast` + 100 ms |
 | skopiowano — powrót | odwrotnie | — | — | `fast` / `base` | `exit` / `enter` | `--delay-copied` |
-| przypięcie — pinezka | `rotate`, `translate` Y | 0°, 0 → −24°, −3 | 0°, 0 | `fast` + `base` | `standard` / `exit` | kliknięcie + `instant` |
+| przypięcie — pinezka | `rotate`, `translate` Y | 0°, od 0 do −24°, −3 | 0°, 0 | `fast` + `base` | `standard` / `exit` | kliknięcie + `instant` |
 | przypięcie — wbicie | `scale` (od dołu) | 1,12 × 0,84 | 1 | `instant` + `fast` | `emphasized` | + `fast` + `base` |
-| przypięcie — wiersz (FLIP) | `translate` Y, `scale` | 0, 1 → 1,02 | Δy, 1 | `moderate` | `standard` | + `slow`; pozostałe + K/2 |
+| przypięcie — wiersz (FLIP) | `translate` Y, `scale` | 0, od 1 do 1,02 | Δy, 1 | `moderate` | `standard` | + `slow`; pozostałe + K/2 |
 
 ### 23.4 Przejścia widoków
 
@@ -1185,7 +1185,7 @@ Pełne klatki kluczowe odczytuje się z kodu: `komponent.animacje[i].effect.getK
 | widok nowy | `opacity`, `translate` Y | 0, 6 | 1, 0 | `slow` | `enter` | `fast` / 2 |
 | treść widoku nowego | `opacity`, `translate` Y | 0, 6 | 1, 0 | `slow` | `enter` | `fast` / 2 + i·K (i ≤ 3) |
 | tytuł paska górnego | `opacity`, `translate` Y | 0, 6 | 1, 0 | `base` | `enter` | `fast` / 2 |
-| podświetlenie nawigacji | `translate` Y, `scale` Y | pozycja, 1 → 1,3 | pozycja nowa, 1 | `moderate` + `base` | `standard` / `emphasized` | 0 |
+| podświetlenie nawigacji | `translate` Y, `scale` Y | pozycja, od 1 do 1,3 | pozycja nowa, 1 | `moderate` + `base` | `standard` / `emphasized` | 0 |
 | podgląd — miniatura (oś X) | `translate` X | Δx | 0 | `slow` | `standard` | kliknięcie + `instant` |
 | podgląd — miniatura (oś Y) | `translate` Y | Δy | 0 | `slow` | `enter` | jak wyżej |
 | podgląd — miniatura | `scale` (od lewego górnego rogu) | szer. karty / szer. panelu | 1 | `slow` | `standard` | jak wyżej |
@@ -1208,10 +1208,10 @@ krycia w `--duration-fast`. Pętle nie startują; tekst statusu, procent i komun
 
 | Animacja | Pełny ruch | Ograniczony ruch (kadr `poza`) |
 |---|---|---|
-| narzędzia — mikro | pętla 2400 ms | ikona czynności w stanie „trwający” (np. strona z trzema wierszami, lupa z punktem w soczewce), nieruchoma |
+| narzędzia — mikro | pętla 2400 ms | ikona czynności w stanie „trwający” (na przykład strona z trzema wierszami, lupa z punktem w soczewce), nieruchoma |
 | narzędzia — duża | pętla 4800 ms | kadr wyniku trwający (tekst odczytany, zdjęcie odsłonięte, trasa narysowana); bez oddechu i smug |
 | sukces, błąd, ostrzeżenie | kropla, rysowanie, drganie, fala | znacznik końcowy przez krycie `fast`; bez drgania |
-| offline → online | ponowienie, zryw punktu, domknięcie łuku | stan końcowy; pasek zmienia tekst i znika przez krycie |
+| offline prowadzi do online | ponowienie, zryw punktu, domknięcie łuku | stan końcowy; pasek zmienia tekst i znika przez krycie |
 | synchronizacja | pętla cząstek | chmura bez cząstek; tekst „Synchronizuję z chmurą…” |
 | przesyłanie | błysk, podskok strzałki, powrót łukiem | pasek przeskakuje do próbek, ✓ przez krycie |
 | upuszczanie | pościg, przyciąganie, połknięcie | nakładka przez krycie; karta pojawia się w tacy kompozytora |
@@ -1247,15 +1247,15 @@ ani jedno ujęcie, choć pakiet był kompletny, a strona produktu korzystała z 
 | Moment / ujęcie | Kiedy widać | Plik |
 |---|---|---|
 | `uruchomienie-*` (pętla) | otwarcie okna, minimum 820 ms | `shell/screen-start.tsx`, próg w `App.tsx` |
-| `logowanie-*` | po poprawnym logowaniu, jako przejście | `components/login.tsx` → `motion/screen-transitions.tsx` |
+| `logowanie-*` | po poprawnym logowaniu, jako przejście | `components/login.tsx` prowadzi do `motion/screen-transitions.tsx` |
 | znak `spoczynek` | pusta rozmowa i ekran logowania — znak oddycha | `shell/workspace.tsx`, `components/login.tsx` |
-| znak `mysli` / `sukces` / `blad` | awatar przy odpowiedzi, wg stanu tury; „sukces” tylko przy ostatniej | `components/turns.tsx` |
+| znak `mysli` / `sukces` / `blad` | awatar przy odpowiedzi, według stanu tury; „sukces” tylko przy ostatniej | `components/turns.tsx` |
 | `moment-sukces` | powiadomienie o skończonym zadaniu | `shell/toasts.tsx` |
 | `moment-blad` | pasek błędu nad polem wiadomości | `shell/workspace.tsx` |
 | `moment-brak-polaczenia` | ekran utraconego połączenia | `shell/without-connections.tsx` |
 | `moment-wylogowanie` | wyjście z konta | `shell/screen-logout.tsx` |
 | spinacz (podskok) | plik przeciągany nad oknem — ujęcie `stany/upuszczanie` to plansza z makietą okna, w nakładce 128 × 80 px nieczytelna | `shell/workspace.tsx` |
-| praca agenta wg narzędzia — **kod** `motion/states` (10 animacji, wersja „duża” 160 px), nie nagrania | karta kroku w czasie pracy narzędzia; tylko rodzina „praca agenta”, stany i przejścia widoków nie trafiają do karty | `components/recording-step.tsx`, kopia 1:1 `motion/states/code` w `src/motion/states` |
+| praca agenta według narzędzia — **kod** `motion/states` (10 animacji, wersja „duża” 160 px), nie nagrania | karta kroku w czasie pracy narzędzia; tylko rodzina „praca agenta”, stany i przejścia widoków nie trafiają do karty | `components/recording-step.tsx`, kopia 1:1 `motion/states/code` w `src/motion/states` |
 | przejście widoku | zmiana modułu w oknie | `motion/transition-view.tsx` |
 
 Poprawka z 27 września 2026: nagrania `motion/states/wideo` to **plansze specyfikacji** (tytuł, podpisy
@@ -1332,7 +1332,7 @@ przejścia, 8 w chwili jego zakończenia (`.logs/kaskada-atrapa2.log`).
 Granica jest ostra i wynika wprost z sekcji „Przejścia między widokami”: **nie wolno dokładać kaskady do treści,
 która montuje się razem z widokiem** — wtedy biegnie razem z przejściem i czyta się jak
 usterka, dokładnie tak, jak opisuje reguła „dwa ruchy na jednej zmianie”. Statyczne
-zastosowania w pustym stanie modułu (np. `ZASTOSOWANIA` w Obrazach) zostają bez ruchu
+zastosowania w pustym stanie modułu (na przykład `ZASTOSOWANIA` w Obrazach) zostają bez ruchu
 z tego właśnie powodu.
 
 Przy okazji wyszła usterka starsza niż kaskada w oknie: **ograniczenie ruchu zerowało

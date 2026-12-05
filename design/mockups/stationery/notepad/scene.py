@@ -6,12 +6,12 @@
 # Responsibility:   Implements scene.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 
 """Notes A5 w twardej oprawie: zaokraglone rogi, gumka zamykajaca, tasiemka zakladki i blok kartek widoczny z boku.
 
-Grafika okladki: --okladka w proporcjach okladki 152:214 (np. 1520x2140 px) albo --logo + --kolor (znak na srodku).
+Grafika okladki: --okladka w proporcjach okladki 152:214 (na przykład 1520x2140 px) albo --logo + --kolor (znak na srodku).
 Wykonczenie okladki: --wykonczenie (domyslnie softtouch), --tloczenie auto + --tloczenie-typ wklesle (tloczenie znaku),
 --folia auto (hot-stamping znaku), --lakier auto. Gumka: --kolor-gumki; zakladka: --zakladka #RRGGBB albo brak.
 Ujecia: calosc (dwa notesy na blacie z gory pod katem, widac blok kartek i zakladke), detal (tloczenie znaku pod niskim katem z gumka).
@@ -36,11 +36,11 @@ g.add_argument("--kat", type=float, default=38.0, help="nachylenie kamery od pio
 a = mk.argumenty(p)
 mk.nowa_scena(a)
 
-# wymiary (m): okladka 152x214, blok 146x208, tektura 2.4 mm, blok 11 mm
+# Opis obejmuje: wymiary (m): okladka 152x214, blok 146x208, tektura 2.4 mm, blok 11 mm.
 WC, HC, TB = 0.152, 0.214, 0.0024
 WB, HB, TK = 0.146, 0.208, 0.011
-TC = 2 * TB + TK                      # grubosc notesu
-RC = 0.0065                           # promien rogow
+TC = 2 * TB + TK                      # Opis obejmuje: grubosc notesu.
+RC = 0.0065                           # Promien rogow.
 PX = (1520, 2140)
 
 auto = None
@@ -68,7 +68,7 @@ m_wyklejka = mk.material_prosty("wyklejka", a.kolor_kartek, 0.8)
 
 
 def material_kartek(nazwa):
-    """Brzegi bloku: drobne warstwy kartek (szum rozciagniety wzdluz stron) i lekki cien miedzy nimi."""
+    """Opis obejmuje: brzegi bloku: drobne warstwy kartek (szum rozciagniety wzdluz stron) i lekki cien miedzy nimi."""
     m = bpy.data.materials.new(nazwa); n, l, pr, _ = mk._uzyj(m)
     tc = n.new("ShaderNodeTexCoord"); mp = n.new("ShaderNodeMapping")
     mp.inputs["Scale"].default_value = (40, 40, 9000)
@@ -90,7 +90,7 @@ m_kartki = material_kartek("kartki")
 
 
 def material_gumki(nazwa, kolor):
-    """Tasma elastyczna: splot w poprzek tasmy (fale), polysk nici poliestrowej, sheen."""
+    """Opis obejmuje: tasma elastyczna: splot w poprzek tasmy (fale), polysk nici poliestrowej, sheen."""
     m = bpy.data.materials.new(nazwa); n, l, pr, _ = mk._uzyj(m)
     pr.inputs["Base Color"].default_value = mk.hex_lin(kolor)
     pr.inputs["Roughness"].default_value = 0.34
@@ -121,9 +121,9 @@ def material_satyny(nazwa, kolor):
     return m
 
 
-# ---------------------------------------------------------------- geometria
+# Poniższa sekcja obejmuje: geometria.
 def obrys(x0, x1, y0, y1, r_lewy, r_prawy, seg=10):
-    """Prostokat z zaokraglonymi rogami (lewe i prawe osobno), przeciwnie do wskazowek zegara."""
+    """Opis obejmuje: prostokat z zaokraglonymi rogami (lewe i prawe osobno), przeciwnie do wskazowek zegara."""
     pts = []
     for (cx, cy, r, a0) in ((x1, y0, r_prawy, -90), (x1, y1, r_prawy, 0), (x0, y1, r_lewy, 90), (x0, y0, r_lewy, 180)):
         if r <= 0:
@@ -136,7 +136,7 @@ def obrys(x0, x1, y0, y1, r_lewy, r_prawy, seg=10):
 
 
 def pryzma(nazwa, pts, z0, z1, mats, faza=0.0, uv_ramka=None):
-    """Graniastoslup z obrysu: gora (mat 0, UV rzut z gory w ramce uv_ramka), spod (mat 1), boki (mat 2)."""
+    """Opis obejmuje: graniastoslup z obrysu: gora (mat 0, UV rzut z gory w ramce uv_ramka), spod (mat 1), boki (mat 2)."""
     bm = bmesh.new(); uvl = bm.loops.layers.uv.new("UV")
     dol = [bm.verts.new((x, y, z0)) for x, y in pts]
     gora = [bm.verts.new((x, y, z1)) for x, y in pts]
@@ -168,7 +168,7 @@ def pryzma(nazwa, pts, z0, z1, mats, faza=0.0, uv_ramka=None):
 
 
 def tasma(nazwa, sciezka, szer, grub, material, n_szer=6, gladko=True):
-    """Tasma wzdluz sciezki: lista (punkt, wektor_w_poprzek). Grubosc Solidify do srodka; UV: u w poprzek, v = dlugosc (m)."""
+    """Opis obejmuje: tasma wzdluz sciezki: lista (punkt, wektor_w_poprzek). Grubosc Solidify do srodka; UV: u w poprzek, v = dlugosc (m)."""
     V, F, UV = [], [], []
     dl = 0.0
     for k, (pt, bok) in enumerate(sciezka):
@@ -199,10 +199,10 @@ def notes(nazwa, m_okl, m_okl_tyl, m_gumka, zakladka=True):
     okl_pts = obrys(xl, WC / 2, -HC / 2, HC / 2, 0.0008, RC)
     cz.append(pryzma(nazwa + "_tyl", okl_pts, 0.0, TB, [m_wyklejka, m_okl_tyl, m_okl_tyl], faza=0.0009))
     cz.append(pryzma(nazwa + "_przod", okl_pts, TB + TK, TC, [m_okl, m_wyklejka, m_okl], faza=0.0009, uv_ramka=ramka))
-    # blok kartek (cofniety o 3 mm od krawedzi okladki), lekko wybrzuszony na przedniej krawedzi
+    # Opis obejmuje: blok kartek (cofniety o 3 mm od krawedzi okladki), lekko wybrzuszony na przedniej krawedzi.
     blok = obrys(xl + 0.002, xl + 0.002 + WB, -HB / 2, HB / 2, 0.0, RC - 0.002)
     cz.append(pryzma(nazwa + "_blok", blok, TB - 0.0002, TB + TK + 0.0002, [m_kartki, m_kartki, m_kartki], faza=0.0006))
-    # grzbiet: polowa rury laczaca okladki
+    # Opis obejmuje: grzbiet: polowa rury laczaca okladki.
     R = TC / 2; seg = 16; V, F = [], []
     for j, y in enumerate((-HC / 2, HC / 2)):
         for k in range(seg + 1):
@@ -216,7 +216,7 @@ def notes(nazwa, m_okl, m_okl_tyl, m_gumka, zakladka=True):
     if m_gumka is not None:
         xg = WC / 2 - 0.017; rg = 0.0016; gg = 0.0011
         sc = []
-        # prostokat w plaszczyznie (y, z) wokol okladek; zaokraglone przejscia przez krawedzie
+        # Prostokat w plaszczyznie (y, z) wokol okladek; zaokraglone przejscia przez krawedzie.
         ym, zt, zb = HC / 2 + gg / 2, TC + gg / 2 - 0.0002, gg / 2
         naroza = [((ym - rg, zt - rg), 0), ((ym - rg, zb + rg), -90), ((-ym + rg, zb + rg), 180), ((-ym + rg, zt - rg), 90)]
         pts = []
@@ -225,7 +225,7 @@ def notes(nazwa, m_okl, m_okl_tyl, m_gumka, zakladka=True):
                 t = math.radians(a0 - 90 * k / 8)
                 pts.append(Vector((xg, cy + rg * math.cos(t), cz_ + rg * math.sin(t))))
         pts.append(pts[0])
-        # zageszczenie odcinkow prostych
+        # Zageszczenie odcinkow prostych.
         gest = []
         for k in range(len(pts) - 1):
             p0, p1 = pts[k], pts[k + 1]
@@ -237,7 +237,7 @@ def notes(nazwa, m_okl, m_okl_tyl, m_gumka, zakladka=True):
         cz.append(tasma(nazwa + "_gumka", sc, 0.0068, gg, m_gumka))
     if zakladka:
         xz = 0.012; sc = []
-        # z bloku przez dolna krawedz, w dol na blat, potem lezy z lekkim lukiem
+        # Opis obejmuje: Z bloku przez dolna krawedz, w dol na blat, potem lezy z lekkim lukiem.
         zmid = TB + TK * 0.55
         punkty = [Vector((xz, -HB / 2 + 0.012, zmid)), Vector((xz, -HB / 2, zmid))]
         for k in range(1, 13):
@@ -255,7 +255,7 @@ def notes(nazwa, m_okl, m_okl_tyl, m_gumka, zakladka=True):
                 bok = Vector((1, 0, 0))
             sc.append((q, Vector((bok.x, bok.y, 0)).normalized()))
         z_ob = tasma(nazwa + "_zakladka", sc, 0.006, 0.00022, m_zakl, n_szer=4)
-        # koncowka wycieta w jaskolczy ogon
+        # Koncowka wycieta w jaskolczy ogon.
         me = z_ob.data
         ost = len(punkty) - 1
         for i in range(5):
@@ -273,7 +273,7 @@ m_gumka = material_gumki("gumka", a.kolor_gumki) if a.kolor_gumki != "brak" else
 m_zakl = material_satyny("zakladka", a.zakladka) if a.zakladka != "brak" else None
 
 if a.drugi == "tak":
-    # stos: dolny notes z zakladka opadajaca na blat, gorny obrocony, lezy na gumce dolnego
+    # Stos: dolny notes z zakladka opadajaca na blat, gorny obrocony, lezy na gumce dolnego.
     n2 = notes("notes2", m_okl2, m_okl2_tyl, material_gumki("gumka2", a.kolor) if m_gumka is not None else None,
                zakladka=m_zakl is not None)
     n2.location = (-0.022, 0.03, 0.0); n2.rotation_euler = (0, 0, math.radians(11))

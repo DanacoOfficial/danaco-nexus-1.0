@@ -24,7 +24,7 @@ Midnight. Kontrast WCAG 2.2 AA ma być sprawdzany automatycznie.
 
 - Źródło: pliki W3C Design Tokens (DTCG, `$value` / `$type`, aliasy `{…}`) w
   `aplikacja/packages/design-system/tokens/`: prymitywy + jeden plik tokenów semantycznych na motyw.
-- Budowa: Style Dictionary 5 (`usesDtcg`), jeden przebieg na motyw → CSS custom properties `--nm-*`
+- Budowa: Style Dictionary 5 (`usesDtcg`), jeden przebieg na motyw prowadzi do CSS custom properties `--nm-*`
   z selektorem `[data-theme]` (motyw jasny również `:root`), moduł TS dla webu, moduł RN z liczbami.
 - Kontrast: własny, testowany czytnik DTCG (`src/tokens.ts`) rozwiązuje aliasy, a test
   `src/themes.test.ts` sprawdza każdą rolę tekstu na każdym tle (4,5:1) oraz fokus, obramowanie

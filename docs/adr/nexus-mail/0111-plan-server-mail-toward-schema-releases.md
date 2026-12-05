@@ -59,7 +59,7 @@ na żywym serwerze. Serwer poczty hosta (0.16.24) jest uruchomiony, ale jego int
 
 - Do chwili nałożenia planu na host rejestr blokad nie ma już wpisu o nazwach pól i obiektów, a tylko o zachowaniu na żywym serwerze.
 - Kontrola `plan.py sprawdz --schemat` odrzuca dziś plany z `directoryId: null`, bo nie uwzględnia pola `nullable` typu `objectId` w `_typ_zgodny` (`nexus/deploy/poczta/plan.py`);
-  zakres Nexusa musi to poprawić, zanim `zastosuj.sh --sprawdz` zadziała wobec schematu (zob. raport rundy).
+  zakres Nexusa musi to poprawić, zanim `zastosuj.sh --sprawdz` zadziała wobec schematu (zobacz raport rundy).
 
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->

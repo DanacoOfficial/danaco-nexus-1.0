@@ -62,7 +62,7 @@ jest 50 ostatnich wersji.
 Publikacja jest Twoją decyzją. Nexus może o nią poprosić, natomiast przycisk naciskasz osobiście,
 a strona staje pod adresem Nexusa w postaci /s/nazwa-strony/.
 
-Własnej domeny Nexus na razie nie podpina. Przy własnym adresie internetowym traktuj
+Własnej domeny Nexus nie podpina. Przy własnym adresie internetowym traktuj
 publikację w Nexusie jako szybki sposób na pokazanie strony klientowi albo zespołowi,
 zanim przeniesiesz ją na docelowy hosting.
 

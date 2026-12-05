@@ -38,12 +38,12 @@ dochodzić bez opóźnienia, a ochronę przed spamem dają uwierzytelnianie nada
 
 - Zmiana czasu greylistingu to zmiana zmiennej i ponowne nałożenie planu.
 - Skuteczność filtra trzeba ocenić na ruchu produkcyjnym (kwarantanna w portalu, ADR-0029); wynik oceny może uzasadnić własne reguły.
-- Antywirus (ClamAV przez milter) jest osobnym mechanizmem. Decyzja właściciela D19 z 15.11.2026: `clamav-milter` włączony
+- Antywirus (ClamAV przez milter) jest osobnym mechanizmem. Decyzja właściciela z 15.11.2026: `clamav-milter` włączony
   najpierw na stagingu, potem w planie hosta; przy niedostępnym antywirusie poczta przechodzi (fail-open: `MtaMilter.tempFailOnError:
   false`, `OnFail Accept` w `clamav-milter.conf`), a zdarzenia `milter.*` trafiają do śladu wiadomości (webhook) i alarmu
   (`AntivirusDown` w `infrastruktura/compose/observability/alerts.yml`; na hoście sonda `danaco-poczta-sondy --stan`).
 
-## Dopisek z 11.10.2026 (A2): stan Bayesa i DNSBL, greylisting, ARC
+## Dopisek z 11.10.2026: stan Bayesa i DNSBL, greylisting, ARC
 
 - **Klasyfikator spamu i DNSBL** działają na ustawieniach domyślnych Stalwarta. Plan nie ustawia ich jawnie. Schemat wydania 0.16.24 potwierdza, że klasyfikator jest włączony
   (model FTRL z haszowaniem cech), uczy się z książki adresowej, odpowiedzi i pułapek i trenuje co 12 godzin po zebraniu co najmniej 100 próbek każdego rodzaju (ADR-0111).

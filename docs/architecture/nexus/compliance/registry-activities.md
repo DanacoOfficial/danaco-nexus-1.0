@@ -275,7 +275,7 @@ po stronie dostawcy modelu nie trafiają ani do interfejsu, ani do komunikatów 
 | Środowisko procesu modelu budowane od zera — adres bazy, ścieżki do plików z kluczami i adresy usług wewnętrznych nie wchodzą do piaskownicy | `backend/nexus/agent/sandbox.py` (`--clearenv`, `ZMIENNE_DOZWOLONE`, `srodowisko`); test `test_srodowisko_serwera_nie_wchodzi_do_piaskownicy` |
 | Proces modelu w zamkniętej przestrzeni montowań: widzi katalog projektu użytkownika, profil sesji, katalog zadania i łańcuch narzędzi serwera do odczytu — nie widzi kodu produktu, pozostałych projektów na dysku, katalogu producenta ani kluczy | `backend/nexus/agent/sandbox.py` (`bwrap`), wpięcie w `agent/runner.py`; test `backend/tests/test_sandbox.py` |
 | Serwer narzędzi poza piaskownicą, dostępny dla modelu wyłącznie przez gniazdo — kodu produktu i poświadczeń bazy nie da się z wnętrza przeczytać | `backend/nexus/agent/most_mcp.py` |
-| Kod pisany przez model (np. scena animacji) uruchamiany przez `run_program` w piaskownicy bez wyjścia do sieci hosta (internet tylko przez proxy) | `backend/nexus/agent/sandbox.py` (`bwrap`, `--unshare-all`), `backend/nexus/agent/proxy_network.py` |
+| Kod pisany przez model (na przykład scena animacji) uruchamiany przez `run_program` w piaskownicy bez wyjścia do sieci hosta (internet tylko przez proxy) | `backend/nexus/agent/sandbox.py` (`bwrap`, `--unshare-all`), `backend/nexus/agent/proxy_network.py` |
 | Adresy podawane narzędziom sieciowym i przeglądarce sprawdzane przed połączeniem: sieć wewnętrzna serwera i adresy prywatne odrzucane | `backend/nexus/research/web.py` (`check_url`); test `backend/tests/test_browser_agent.py` |
 | Idempotencja zdarzeń rozliczeniowych i weryfikacja podpisu webhooka | `backend/nexus/payments/**` |
 
@@ -316,7 +316,7 @@ w rejestrze**, choć funkcja jest w kodzie i w ustawieniach aplikacji.
 | Pozycja | Treść |
 |---|---|
 | Cel | Napisanie przez model szkicu odpowiedzi na wybrany wątek SMS, na żądanie użytkownika |
-| Podstawa prawna | wobec **użytkownika** — art. 6 ust. 1 lit. b RODO. Wobec **nadawców wiadomości** — **rozstrzygnięte 21.09.2026**: administratorem jest użytkownik (to on wybiera wątek i wysyła go do asystenta), Danaco jest podmiotem przetwarzającym. Treść SMS-a bywa szczególnej kategorii (art. 9), np. wiadomość z przychodni — odpowiedzialność za podstawę spoczywa wtedy na użytkowniku, dlatego warto mu to powiedzieć przy włączaniu funkcji |
+| Podstawa prawna | wobec **użytkownika** — art. 6 ust. 1 lit. b RODO. Wobec **nadawców wiadomości** — **rozstrzygnięte 21.09.2026**: administratorem jest użytkownik (to on wybiera wątek i wysyła go do asystenta), Danaco jest podmiotem przetwarzającym. Treść SMS-a bywa szczególnej kategorii (art. 9), na przykład wiadomość z przychodni — odpowiedzialność za podstawę spoczywa wtedy na użytkowniku, dlatego warto mu to powiedzieć przy włączaniu funkcji |
 | Kategorie osób | użytkownik oraz **każda osoba, która wysłała mu SMS** w odczytanym zakresie |
 | Kategorie danych | numer nadawcy, treść wiadomości, data, kierunek (przychodząca/wychodząca); odczyt obejmuje do 300 ostatnich wiadomości, na ekran trafia 50 wątków |
 | Miejsce w kodzie | `android/.../sms/SmsReader.kt` (odczyt przez `Telephony.Sms`), `android/.../sms/SmsActivity.kt:142-143` (założenie rozmowy i przekazanie wątku do serwera), przełącznik „Szkice odpowiedzi na SMS” w `settings/SettingsActivity.kt` |

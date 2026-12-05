@@ -63,7 +63,7 @@ Kalendarz stoi na chmurze osobistej, a terminy widzisz i dodajesz w module Ka
 W planach Professional i Ultra AI pokaże je także systemowa aplikacja kalendarza
 w telefonie. Podłączasz ją protokołem CalDAV do własnego konta w chmurze: adres i nazwę
 użytkownika podaje moduł Kalendarz pod ikoną synchronizacji z telefonem, a hasłem jest hasło
-aplikacji utworzone w chmurze (Ustawienia → Bezpieczeństwo), nie hasło do Nexusa.
+aplikacji utworzone w chmurze (Ustawienia prowadzi do Bezpieczeństwo), nie hasło do Nexusa.
 
 Usunięcie wydarzenia również czeka na Twoje zatwierdzenie. Dodanie i przesunięcie spotkania
 Nexus wprowadza od razu, bez szkicu. Gdy poprosisz o ułożenie planu przyciskiem „Zaplanuj

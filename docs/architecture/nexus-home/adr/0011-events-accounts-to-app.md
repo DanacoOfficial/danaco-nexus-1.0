@@ -32,7 +32,7 @@ Usunięcie konta i koniec zachowania danych po braku opłaty muszą dojść do N
 
 - Każda aplikacja ma **osobny sekret odbioru zdarzeń** (nagłówek `X-Nexus-Sekret`), inny niż sekrety pozostałych tras: pliki `DANACO_NEXUS_1_HOME_EVENTS_NEXUS_SECRET_FILE`, `…_SYNC_SEKRET_PLIK`, `…_MAIL_SEKRET_PLIK` (domyślnie `sekrety/zdarzenia-nexus`, `zdarzenia-sync`, `zdarzenia-mail`, 0600). Odbiorca porównuje nagłówek z własnym plikiem o tej samej treści.
 - Odpowiedź 200 z `wykonano: false` (konto właściciela instalacji w Nexusie) jest dostarczeniem; Home przyjmuje także 202 i 204.
-- **Odmowa trwała** (400, 404, 410, 422) kończy ponawianie: wpis dostaje `odrzucone`, błąd trafia do dziennika aplikacji, a `nexus-home-cli zdarzenia-aplikacji kontrola` (i `kontrola`) zwraca kod 1. `zdarzenia-aplikacji ponow` próbuje także odrzucone (np. po wdrożeniu odbiorcy).
+- **Odmowa trwała** (400, 404, 410, 422) kończy ponawianie: wpis dostaje `odrzucone`, błąd trafia do dziennika aplikacji, a `nexus-home-cli zdarzenia-aplikacji kontrola` (i `kontrola`) zwraca kod 1. `zdarzenia-aplikacji ponow` próbuje także odrzucone (na przykład po wdrożeniu odbiorcy).
 - **Blokada prawna:** Mail przy `konto_usuniete` usuwa całe konto poza skrzynką pod blokadą i odpowiada 409 `legal-hold`, dopóki blokada trwa. Home usuwa konto u siebie od razu, a 409 traktuje jako **ponawialne wstrzymanie** (nie odmowę trwałą i nie „nic nie zrobiono”): zdarzenie wraca raz na dobę, bez zwiększania licznika prób i bez alarmu, wyłącznie do zdjęcia blokady, po której Mail usuwa skrzynkę i potwierdza.
 - Zdarzenie `dane_ponad_plan_do_usuniecia` niesie pełną mapę `limity` planu `free` (`przestrzen_mb`, `zadania_rownolegle` i pozostałe pola `LimityPlanu`).
 

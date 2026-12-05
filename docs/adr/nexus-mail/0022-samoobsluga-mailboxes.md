@@ -15,7 +15,7 @@
 
 ## Kontekst
 
-Faza Account Center wymaga ścieżki: konto Nexus → wybór nazwy i domeny → dostępność na żywo → skrzynka na serwerze →
+Faza Account Center wymaga ścieżki: konto Nexus prowadzi do wybór nazwy i domeny prowadzi do dostępność na żywo prowadzi do skrzynka na serwerze prowadzi do
 przejście do Nexus Mail z sesją OIDC. Płaszczyzna sterowania ma już walidację adresów (RFC 5321, nazwy
 zarezerwowane, homoglify, karencja) i endpointy `/v1/mailboxes` dostępne wyłącznie dla usług
 (`mail:admin`). Stalwart weryfikuje tokeny Nexus Accounts w katalogu OIDC po oświadczeniu `email`,
@@ -39,7 +39,7 @@ a skrzynka musi istnieć przed pierwszym logowaniem (test kontraktu `oidc-direct
 
 - Użytkownik bez skrzynki nie dostaje tokenu poczty z adresem w domenie pocztowej — webmail kieruje go
   do Account Center.
-- Kontrola E2E fazy Account Center (rejestracja → skrzynka → wysyłka i odbiór w webmailu) korzysta z uprzęży `tests/e2e`.
+- Kontrola E2E fazy Account Center (rejestracja prowadzi do skrzynka prowadzi do wysyłka i odbiór w webmailu) korzysta z uprzęży `tests/e2e`.
 
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->

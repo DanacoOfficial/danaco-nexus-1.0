@@ -86,7 +86,7 @@ Nexusa (`serwer/packages/stalwart-plan`); klienci: `aplikacja/packages/jmap-clie
 | RFC 5546, RFC 6047 | iTIP, iMIP (zaproszenia i odpowiedzi) | `sendSchedulingMessages`, RSVP w panelu kalendarza |
 | RFC 4791, RFC 6638 | CalDAV, scheduling | Stalwart |
 | RFC 6350, RFC 6352 | vCard 4, CardDAV | Stalwart |
-| RFC 6764 | odkrywanie CalDAV/CardDAV (`.well-known`) | Caddy → Stalwart |
+| RFC 6764 | odkrywanie CalDAV/CardDAV (`.well-known`) | Caddy prowadzi do Stalwart |
 
 ---
 

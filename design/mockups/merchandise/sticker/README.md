@@ -15,7 +15,7 @@ Naklejki winylowe wycięte po obrysie znaku (die-cut): obrys z kanału alfa `--l
 
 ## Opcje
 
-Wspólne (`--logo`, `--wykonczenie`, `--folia`, `--kolor-folii`, `--tloczenie`, `--lakier`, `--blat`, `--hdri`, `--przyslona`, `--ujecie` …) – zob. README główne. Domyślnie: `--blat dab-jasny`, `--wykonczenie polysk`.
+Wspólne (`--logo`, `--wykonczenie`, `--folia`, `--kolor-folii`, `--tloczenie`, `--lakier`, `--blat`, `--hdri`, `--przyslona`, `--ujecie` …) – zobacz README główne. Domyślnie: `--blat dab-jasny`, `--wykonczenie polysk`.
 
 - `--logo` (wymagane) – znak z przezroczystym tłem (PNG/SVG); jasny znak na białym marginesie będzie niewidoczny – wtedy `--kolor-marginesu` ciemny albo `--kolor-folii holo`.
 - `--wzory` – dodatkowe znaki na pozostałych naklejkach (1. na blacie obok, 2. na laptopie).

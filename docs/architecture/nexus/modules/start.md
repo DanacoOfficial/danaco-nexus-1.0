@@ -27,8 +27,8 @@ moduł „Urządzenia” i publiczne pobieranie instalatorów.
 | `/?widok=panel` | panel osadzony (sam obsługuje logowanie) | panel osadzony |
 
 Cztery moduły mają w pasku nawigacji inną nazwę niż identyfikator w adresie, więc przyjmują
-też adres spod tej nazwy (pole `aliasy` w `NexusModule`): `cloud` ← `chmura`,
-`research` ← `badania`, `urzadzenia` ← `sprzet`, `mozliwosci` ← `narzedzia`. Powłoka
+też adres spod tej nazwy (pole `aliasy` w `NexusModule`): `cloud` pochodzi z `chmura`,
+`research` pochodzi z `badania`, `urzadzenia` pochodzi z `sprzet`, `mozliwosci` pochodzi z `narzedzia`. Powłoka
 sprowadza alias do identyfikatora, więc podświetlenie paska i przejście widoku działają
 tak samo jak pod adresem właściwym.
 
@@ -54,7 +54,7 @@ Zainstalowana aplikacja (PWA) bez sesji otwiera się od razu na logowaniu, nie n
 Kompaktowy czat do ramki (`iframe`) rozszerzenia lub Nexus Desktop albo do WebView.
 Implementacja: `shell/panel-app.tsx`, protokół: `shell/embed.ts`.
 
-Rodzic → panel (`postMessage`):
+Rodzic prowadzi do panel (`postMessage`):
 
 | Komunikat | Działanie |
 |---|---|
@@ -62,7 +62,7 @@ Rodzic → panel (`postMessage`):
 | `{type:"nexus:context", context:{kind:"page"\|"screen", title, url, text, image?}}` | kontekst do następnej wiadomości; `context:null` usuwa kontekst; `image` (data URL PNG/JPEG/WebP/GIF) trafia jako załącznik |
 | `{type:"nexus:prompt", text, send?}` | wstawia tekst do pola; z `send:true` od razu wysyła (z kontekstem) |
 
-Panel → rodzic: `{type:"nexus:ready"}` po starcie, `{type:"nexus:insert", text}` (przycisk
+Panel prowadzi do rodzic: `{type:"nexus:ready"}` po starcie, `{type:"nexus:insert", text}` (przycisk
 „Wstaw”), `{type:"nexus:copy", text}` (przycisk „Kopiuj”; panel próbuje też sam skopiować).
 Tekst do wstawienia/kopiowania to odpowiedź bez formatowania Markdown.
 
@@ -106,7 +106,7 @@ Tekst do wstawienia/kopiowania to odpowiedź bez formatowania Markdown.
 - Service worker (`public/share-target.js`): `push` pokazuje powiadomienie (pomija je, gdy
   ta rozmowa jest właśnie otwarta i widoczna), `notificationclick` przełącza otwarte okno na
   rozmowę albo otwiera nowe.
-- Włączanie na urządzeniu: moduł „Urządzenia” → „Powiadomienia na tym urządzeniu”.
+- Włączanie na urządzeniu: moduł „Urządzenia” prowadzi do „Powiadomienia na tym urządzeniu”.
   Na iPhonie tylko w aplikacji dodanej do ekranu początkowego.
 
 ## Urządzenia

@@ -44,23 +44,23 @@ Nexus Desktop (Windows) ─ PcTools: pc_info, pc_find_files, pc_read_file, pc_po
 
 ### Protokół WebSocket
 
-* komputer → serwer: `{"type":"auth","token":"nxd_…","host","version","platform"}` (pierwszy komunikat,
+* komputer prowadzi do serwer: `{"type":"auth","token":"nxd_…","host","version","platform"}` (pierwszy komunikat,
   zamiast niego można wysłać nagłówek `Authorization: Bearer nxd_…`), `{"type":"ping"}` co 25 s,
   `{"type":"response","id","ok","result"|"error"}`;
-* serwer → komputer: `ready`, `pong`, `request {id, tool, args}`, `cancel {id}`, `error {message}`.
+* serwer prowadzi do komputer: `ready`, `pong`, `request {id, tool, args}`, `cancel {id}`, `error {message}`.
 * Kody zamknięcia: `4401` – klucz nieprawidłowy, cofnięty albo nie jest kluczem rodzaju `desktop`
   (sprawdzany ponownie co 60 s przy pingu), `4409` – ten sam komputer połączył się ponownie
   (starsze połączenie jest zamykane, żeby żądanie nie wykonało się dwa razy).
 * Wynik narzędzia: `{text?, data?, images?: [base64 JPEG/PNG], file?: {name, path, data}}`; `file` trafia do
   rozmowy jako plik wynikowy (dostaje `file_id`) i nie jest pokazywany modelowi.
-* Brak podłączonego komputera → narzędzie zwraca czytelny błąd („Żaden komputer z Nexus Desktop nie jest
-  teraz podłączony…”); brak odpowiedzi → błąd po `DANACO_NEXUS_1_DESKTOP_TIMEOUT_S` (+ czas na zgodę dla PowerShell).
+* Brak podłączonego komputera prowadzi do narzędzie zwraca czytelny błąd („Żaden komputer z Nexus Desktop nie jest
+  teraz podłączony…”); brak odpowiedzi prowadzi do błąd po `DANACO_NEXUS_1_DESKTOP_TIMEOUT_S` (+ czas na zgodę dla PowerShell).
 
 ### Narzędzia agenta
 
 | Narzędzie | Działanie |
 |---|---|
-| `pc_info` | System, procesor i obciążenie, RAM (zajęty/wolny, pamięć zadeklarowana), dyski (wolne miejsce), czas pracy, procesy wg pamięci, programy autostartu. |
+| `pc_info` | System, procesor i obciążenie, RAM (zajęty/wolny, pamięć zadeklarowana), dyski (wolne miejsce), czas pracy, procesy według pamięci, programy autostartu. |
 | `pc_find_files` | Szukanie po nazwie (fragment lub `*`/`?`), rozszerzeniach, dacie zmiany i treści. Treść: indeks wyszukiwania Windows (także DOCX/PDF), bez indeksu – pliki tekstowe. Domyślnie Pulpit, Dokumenty, Pobrane, Obrazy, Wideo, Muzyka, OneDrive; pomija `AppData`, `node_modules`, katalogi systemowe i ukryte; limit 25 s. |
 | `pc_read_file` | Tekst (UTF-8/UTF-16/Windows-1250), podgląd obrazu, zawartość katalogu, metadane; `upload=true` przesyła plik do 10 MB do rozmowy (dalej OCR, konwersje, `extract_text`). |
 | `pc_powershell` | Polecenie Windows PowerShell 5.1: tylko-odczyt z białej listy od razu, każde inne po zgodzie w oknie na komputerze; `as_admin=true` – zawsze zgoda + monit UAC Windows. |
@@ -71,7 +71,7 @@ Nexus Desktop (Windows) ─ PcTools: pc_info, pc_find_files, pc_read_file, pc_po
 * **Zgoda na zmiany.** `desktop/src/agent/powershell-policy.js` klasyfikuje polecenie; domyślnie wymagana jest
   zgoda. Bez zgody wykonuje się tylko polecenie, w którym każde wywołanie jest na białej liście
   (`Get-Process`, `Get-CimInstance`, `Get-ChildItem`, `Select-Object`, `ipconfig /all`…), a składnia nie pozwala
-  uruchomić niczego innego: blokowane są m.in. wywołania metod (`.Kill()`), operator `&`, dot-sourcing,
+  uruchomić niczego innego: blokowane są między innymi wywołania metod (`.Kill()`), operator `&`, dot-sourcing,
   przekierowania `>`, podwyrażenia `$( )` w napisach, znak `` ` ``, here-stringi, `ForEach-Object -MemberName`,
   statyczne wywołania .NET spoza listy, przypisania do właściwości, definicje funkcji, nazwy poleceń
   zmieniających stan nawet w argumentach i odwołania do danych poufnych (`.ssh`, `Login Data`, `.kdbx`…).
@@ -112,13 +112,13 @@ Odśwież, Ustawienia, Schowaj) i strona `https://app.danaco-nexus.pl/?widok=pan
 (`persist:nexus`) z oknem głównym – logowanie w oknie działa też w panelu. Strona jest oknem najwyższego
 poziomu (nie iframe), więc `window.parent === window`:
 
-* rodzic → panel: preload publikuje `nexus:context`, `nexus:prompt`, `nexus:auth` przez
+* rodzic prowadzi do panel: preload publikuje `nexus:context`, `nexus:prompt`, `nexus:auth` przez
   `window.postMessage(msg, location.origin)` – po `nexus:ready` (albo 4 s po załadowaniu strony);
   `nexus:auth` wysyłany tylko przy włączonej opcji „Panel loguje się kluczem urządzenia”;
-* panel → rodzic: `nexus:ready`, `nexus:insert`, `nexus:copy` wysłane przez stronę do `window.parent`
+* panel prowadzi do rodzic: `nexus:ready`, `nexus:insert`, `nexus:copy` wysłane przez stronę do `window.parent`
   (czyli do siebie) odbiera preload i przekazuje do procesu głównego.
 * „Zobacz ekran”: zrzut okna aktywnego przed otwarciem panelu (`desktopCapturer`, dopasowanie po uchwycie
-  okna) → `nexus:context {kind:"screen", title, text:"Okno programu …", image: data:image/jpeg}`.
+  okna) prowadzi do `nexus:context {kind:"screen", title, text:"Okno programu …", image: data:image/jpeg}`.
 
 ### „Wstaw” – wybór techniki
 
@@ -191,7 +191,7 @@ certyfikatem, bo jej nie uruchamiano.
 
 Do chwili, gdy certyfikat jest dostępny (OV czy EV, wystawca — poza kodem), instalator jest **niepodpisany**. Przy pierwszym
 uruchomieniu Windows SmartScreen pokaże „System Windows ochronił ten komputer” – trzeba kliknąć
-„Więcej informacji” → „Uruchom mimo to”. Certyfikat OV nie usuwa ostrzeżenia od razu (reputacja
+„Więcej informacji” prowadzi do „Uruchom mimo to”. Certyfikat OV nie usuwa ostrzeżenia od razu (reputacja
 wydawcy rośnie z liczbą instalacji); EV usuwa je od pierwszego wydania. Instalacja jest
 per-użytkownik (bez uprawnień administratora), z wyborem katalogu i skrótami.
 
@@ -203,7 +203,7 @@ dokumencie (data, wersja, system).
 | # | Sprawdzenie | Oczekiwany wynik |
 |---|---|---|
 | 1 | Pobierz instalator z `https://app.danaco-nexus.pl/download/nexus-desktop-setup.exe`; porównaj `Get-FileHash -Algorithm SHA256` z `sha256` z `GET /pobierz` | sumy równe |
-| 2 | Właściwości pliku → Podpisy cyfrowe | podpis wydawcy z certyfikatu, znacznik czasu obecny, „Ten podpis cyfrowy jest prawidłowy” |
+| 2 | Właściwości pliku prowadzi do Podpisy cyfrowe | podpis wydawcy z certyfikatu, znacznik czasu obecny, „Ten podpis cyfrowy jest prawidłowy” |
 | 3 | `Get-AuthenticodeSignature` dla instalatora po instalacji: `Nexus Desktop.exe`, `resources\elevate.exe`, `Uninstall Nexus Desktop.exe` | `Status: Valid` w każdym |
 | 4 | Pierwsze uruchomienie instalatora | OV: SmartScreen może ostrzec, wydawca jest nazwany; EV: bez ostrzeżenia. Brak monitu UAC (instalacja per-użytkownik) |
 | 5 | Instalacja z wyborem katalogu, skróty na pulpicie i w menu Start | skróty działają, aplikacja startuje |

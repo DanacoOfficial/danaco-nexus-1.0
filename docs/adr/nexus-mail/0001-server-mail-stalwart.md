@@ -28,13 +28,13 @@ i zgodności). Na serwerze produkcyjnym działa już produkcyjnie Stalwart 0.16.
 
 | Kryterium | Stalwart 0.16.24 | Postfix + Dovecot + Rspamd + ClamAV (+ Radicale) |
 |---|---|---|
-| JMAP Mail / WebSocket push | tak (RFC 8621, 8887) | brak — wymagany trzeci serwer (np. Cyrus) albo własne proxy |
+| JMAP Mail / WebSocket push | tak (RFC 8621, 8887) | brak — wymagany trzeci serwer (na przykład Cyrus) albo własne proxy |
 | JMAP Calendars / Contacts / FileNode | tak (draft-ietf-jmap-calendars, RFC 9610, filenode) | brak |
 | CalDAV / CardDAV | wbudowane, RFC 6638 scheduling | osobny serwer (Radicale/SOGo), osobne konta |
 | Sieve, ManageSieve, vacation | tak, wszystkie zarejestrowane rozszerzenia | Pigeonhole — tak |
 | DKIM (rotacja), SPF, DMARC, ARC, MTA-STS, TLS-RPT, DANE | wbudowane | Rspamd + Postfix (DANE), MTA-STS przez dodatkowy demon |
 | Antyspam | wbudowany (reguły, Bayes, DNSBL, greylisting, reputacja, pułapki) | Rspamd — dojrzały |
-| Antywirus | przez milter (`x:MtaMilter`) → `clamav-milter` | `clamav-milter` / Rspamd `antivirus` |
+| Antywirus | przez milter (`x:MtaMilter`) prowadzi do `clamav-milter` | `clamav-milter` / Rspamd `antivirus` |
 | API zarządzania | JMAP `x:*` (konta, domeny, DKIM, listy, limity), SCIM 2 | brak — SQL w tabelach + przeładowania |
 | Uwierzytelnianie zewnętrzne | katalog OIDC per domena (JWT/JWKS), hasła aplikacji, OAUTHBEARER | Dovecot `oauth2` passdb |
 | Procesy do utrzymania | 1 | 4–6 |
@@ -63,7 +63,7 @@ wyłącznie przez API JMAP `x:*` i deklaratywny plan NDJSON (`stalwart-cli apply
   protokoły — kompensuje to nadzór systemd/Kubernetes, kontrole zdrowia i plan DR (ADR-0016, faza infrastruktury).
 - Aktualizacje Stalwarta tylko świadomą decyzją po lekturze `UPGRADING` (konfiguracja zmienia się
   między wydaniami pobocznymi); testy integracyjne fazy serwera poczty są kontrolą aktualizacji.
-- Zależność od SEL w przyszłości (np. wielodzierżawność natywna) to decyzja zakupowa, nie techniczna.
+- Zależność od SEL w przyszłości (na przykład wielodzierżawność natywna) to decyzja zakupowa, nie techniczna.
 
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->

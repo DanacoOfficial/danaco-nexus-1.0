@@ -14,7 +14,7 @@
 Koperta DL 110×220 mm z papieru 120 g: pierwsza leży przodem (adres, znak nadawcy), druga tyłem z otwartą klapką trójkątną (albo prostą) i zadrukowanym wnętrzem. Koperta jest złożona z warstw jak prawdziwa: przednia ścianka, tylna ścianka z wycięciem w kształcie V (klapy sklejone), klapka jako przedłużenie przedniej ścianki, zgięta łukiem ~5 mm. Koperty lekko wybrzuszone (list w środku), na wnętrzu klapki pasek kleju (gładszy, ciemniejszy).
 
 ## Opcje
-- `--przod` – grafika przodu 220:110 (np. 1760×880 px); bez niej skład z `--logo` + `--kolor` (znak w lewym górnym rogu). Kolor papieru brany z lewej krawędzi grafiki, jeśli nie podano `--kolor`.
+- `--przod` – grafika przodu 220:110 (na przykład 1760×880 px); bez niej skład z `--logo` + `--kolor` (znak w lewym górnym rogu). Kolor papieru brany z lewej krawędzi grafiki, jeśli nie podano `--kolor`.
 - `--tyl` – grafika tyłu zamkniętej koperty 220:110 (klapka u góry); bez niej kolor papieru i znak na klapce.
 - `--logo-klapka` – znak na klapce przy składzie tyłu (domyślnie `--logo`, `brak` = bez znaku).
 - `--wnetrze` – `wzor` (znak `--logo` powtarzany jasnym odcieniem na pełnym kolorze), `#RRGGBB`, `brak` albo obraz rozłożonej koperty 220:(110 + głębokość klapki: 68 mm trójkątna, 38 mm prosta).
@@ -23,7 +23,7 @@ Koperta DL 110×220 mm z papieru 120 g: pierwsza leży przodem (adres, znak nada
 - `--kat-klapki` – otwarcie klapki drugiej koperty w stopniach (0 = zamknięta, < 90 = uchylona ze znakiem na klapce, domyślnie 150).
 - `--papier` – podłoże druku (domyślnie papier-offset).
 - `--kat` – nachylenie kamery od pionu w ujęciu całości.
-- Wspólne opcje: zob. README główne biblioteki.
+- Wspólne opcje: zobacz README główne biblioteki.
 
 ## Przykład
 ```
