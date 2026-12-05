@@ -34,7 +34,7 @@ import { applyRunEvent, emptyAssistantTurn } from "../run-state";
 export interface OpcjeRozmowy {
   /** Wywoływane przy 401 – sesja wygasła albo klucz urządzenia jest nieważny. */
   onUnauthorized: () => void;
-  /** Zmiana otwartej rozmowy (np. utworzenie nowej przy pierwszej wiadomości). */
+  /** Zmiana otwartej rozmowy (na przykład utworzenie nowej przy pierwszej wiadomości). */
   onOpened?: (id: string | null) => void;
   /** Rozmowa zmieniła coś widocznego na liście (nowa wiadomość, koniec zadania) – lista ma się odświeżyć. */
   onListaZmieniona?: () => void;
@@ -186,7 +186,7 @@ export function useRozmowa({ onUnauthorized, onOpened, onListaZmieniona }: Opcje
     };
   }, []);
 
-  // Wypowiedź w trakcie trwającego zadania (np. rozpoczętego na czacie) czeka na jego koniec –
+  // Wypowiedź w trakcie trwającego zadania (na przykład rozpoczętego na czacie) czeka na jego koniec –
   // rozmowa jest jedna, a zadania w niej wykonują się po kolei.
   const waitForIdle = async () => {
     const deadline = Date.now() + 15 * 60 * 1000;

@@ -129,7 +129,7 @@ CZAS_SIGHUP_S = 2.0
 #: Node przed systemem: ``npm`` (``#!/usr/bin/env node``) musi dostać Node z tego samego katalogu.
 PATH_NODE = (f"{host_dir("DANACO_NEXUS_1_PROGRAMS_DIR")}/code/node/bin",)
 PATH_SYSTEMOWY = ("/usr/local/bin", "/usr/bin", "/bin")
-#: Nakładki serwera (np. ``rm`` przenoszący do kosza hosta, niewidocznego
+#: Nakładki serwera (na przykład ``rm`` przenoszący do kosza hosta, niewidocznego
 #: w piaskownicy) idą za systemem: w powłoce projektu działają zwykłe programy, nakładki tylko dla
 #: brakujących nazw.
 PATH_NAKLADKI = (f"{host_dir("DANACO_NEXUS_1_PROGRAMS_DIR")}/bin",)

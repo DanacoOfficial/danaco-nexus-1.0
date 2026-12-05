@@ -26,7 +26,7 @@ Moduł `mail/messages.py` (wczytanie wykazu i render Jinja2), proces roboczy wys
 | `wiadomosci.json` | wykaz wiadomości: kod, temat, zmienne | zespół (git) | tak |
 | `_layout.html` | wspólny układ wiadomości HTML (nagłówek, stopka, obrazy z `strona/brand/e-mail/v1/`) | zespół (git) | tak |
 | `_macros.html`, `_macros.txt` | wspólne makra wiadomości: powitanie, akapit, przycisk, odsyłacz, pola ze szczegółami, ramka | zespół (git) | tak |
-| `<kod>.html`, `<kod>.txt` | po jednej parze na wiadomość z wykazu `wiadomosci.json` (np. `potwierdzenie-adresu`, `reset-hasla`, `konto-usuniete`, `zmiana-dokumentow`) | zespół (git) | tak |
+| `<kod>.html`, `<kod>.txt` | po jednej parze na wiadomość z wykazu `wiadomosci.json` (na przykład `potwierdzenie-adresu`, `reset-hasla`, `konto-usuniete`, `zmiana-dokumentow`) | zespół (git) | tak |
 
 ## Sprzątanie
 

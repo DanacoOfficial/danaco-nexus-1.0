@@ -104,7 +104,7 @@ class DaneToolFinished(TypedDict):
 
 
 class DaneNotice(TypedDict):
-    """Komunikat dla użytkownika (np. wznowienie na streszczeniu rozmowy)."""
+    """Komunikat dla użytkownika (na przykład wznowienie na streszczeniu rozmowy)."""
 
     text: str
 

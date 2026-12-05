@@ -18,14 +18,14 @@ export interface Citation {
   title: string;
   /** Adres źródła (pusty, gdy pozycja go nie zawiera). */
   url: string;
-  /** Pełny tekst pozycji listy (np. cytowanie APA). */
+  /** Pełny tekst pozycji listy (na przykład cytowanie APA). */
   text: string;
 }
 
 export interface ParsedReport {
   /** Treść raportu bez sekcji źródeł. */
   body: string;
-  /** Nagłówek sekcji źródeł (np. „Źródła”, „Bibliografia”) albo null. */
+  /** Nagłówek sekcji źródeł (na przykład „Źródła”, „Bibliografia”) albo null. */
   heading: string | null;
   sources: Citation[];
 }

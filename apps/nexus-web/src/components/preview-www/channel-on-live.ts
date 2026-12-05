@@ -323,7 +323,7 @@ export class KanalNaZywo implements ZrodloInspekcji {
     }, opoznienie);
   }
 
-  /** Ręczne ponowne połączenie po zamknięciu (np. po bezczynności). */
+  /** Ręczne ponowne połączenie po zamknięciu (na przykład po bezczynności). */
   polaczPonownie(): void {
     this.licznikZajete = 0;
     this.proby = 0;

@@ -307,7 +307,7 @@ def pytest_unconfigure(config: pytest.Config) -> None:
         lock_path.unlink(missing_ok=True)
 
 
-# Ustawienia produkcyjne (np. z .env serwera), które zmieniają zachowanie aplikacji
+# Ustawienia produkcyjne (na przykład z .env serwera), które zmieniają zachowanie aplikacji
 # w testach: domena ciasteczka, adresy publiczne, klucze usług zewnętrznych, katalog
 # dzienników (bez niego dzienniki idą za `data_dir` testu, czyli do katalogu tymczasowego).
 PRODUCTION_ONLY_SETTINGS = (

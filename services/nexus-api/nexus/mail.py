@@ -524,7 +524,7 @@ def _number(name: bytes, description: bytes) -> int | None:
 
 
 def imap_date(value: date) -> str:
-    """Data w formacie wyszukiwania IMAP (np. 19-Sep-2026)."""
+    """Data w formacie wyszukiwania IMAP (na przykład 19-Sep-2026)."""
     months = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
     return f"{value.day}-{months[value.month - 1]}-{value.year}"
 
@@ -828,7 +828,7 @@ class MailClient:
         }
 
     def folder_by_role(self, role: str) -> str | None:
-        """Nazwa folderu o danej roli (np. ``\\Drafts``)."""
+        """Nazwa folderu o danej roli (na przykład ``\\Drafts``)."""
         return next((entry["name"] for entry in self.folders() if entry["role"] == role), None)
 
     # --- wiadomości ---

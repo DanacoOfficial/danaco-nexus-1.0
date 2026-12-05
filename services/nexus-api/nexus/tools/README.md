@@ -14,7 +14,7 @@
 Narzędzia agenta Nexusa: każdy moduł rejestruje w rejestrze (`base.py`) narzędzia jednej funkcji — pliki i dokumenty, obrazy, mowa, poczta, kalendarz, chmura, baza wiedzy, przeglądarka, strony, programy serwera, komputer użytkownika i strefy środowisk.
 
 ## Kto korzysta
-Agent Nexusa (rejestr narzędzi `nexus.tools.base.registry`), usługi backendu (np. `cloud_accounts.py`, `cloud_service.py` importują `nexus.tools.cloud`), `doctor.py` (spis programów narzędzi `PROGRAMY_NARZEDZI`) i testy `backend/tests/` (`test_tools.py` sprawdza programy wołane przez `_program(...)` we wszystkich `*.py` tego katalogu).
+Agent Nexusa (rejestr narzędzi `nexus.tools.base.registry`), usługi backendu (na przykład `cloud_accounts.py`, `cloud_service.py` importują `nexus.tools.cloud`), `doctor.py` (spis programów narzędzi `PROGRAMY_NARZEDZI`) i testy `backend/tests/` (`test_tools.py` sprawdza programy wołane przez `_program(...)` we wszystkich `*.py` tego katalogu).
 
 Katalog zostaje płaski: `__init__.py` importuje automatycznie każdy moduł pakietu (`pkgutil`), a kod backendu importuje moduły po ścieżce `nexus.tools.<moduł>`; podział na podkatalogi zmieniłby te ścieżki.
 

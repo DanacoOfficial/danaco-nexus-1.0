@@ -88,7 +88,7 @@ def powod_odmowy(polecenie: str, glebokosc: int = 0) -> str:
     for slowa in czlony(polecenie):
         while slowa and ("=" in slowa[0] and not slowa[0].startswith("=") or slowa[0] in OPAKOWANIA):
             slowa = slowa[1:]
-            # Opcje opakowania (np. timeout 10, env -i) — pomijamy do pierwszego słowa bez „-” i cyfr.
+            # Opcje opakowania (na przykład timeout 10, env -i) — pomijamy do pierwszego słowa bez „-” i cyfr.
             while slowa and (slowa[0].startswith("-") or slowa[0].replace(".", "").isdigit()):
                 slowa = slowa[1:]
         if not slowa:

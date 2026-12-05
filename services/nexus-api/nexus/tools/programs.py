@@ -547,7 +547,7 @@ def _tokeny(skrypt: str) -> list[str]:
     try:
         return list(lekser)
     except ValueError:
-        # Niedomknięty cudzysłów (np. apostrof w tekście heredoc): słowa odcinków między separatorami.
+        # Niedomknięty cudzysłów (na przykład apostrof w tekście heredoc): słowa odcinków między separatorami.
         return [slowo for odcinek in re.split(r"[;&|()\n]", skrypt) for slowo in [*odcinek.split(), ";"]]
 
 
@@ -733,7 +733,7 @@ def _program(polecenie: str) -> str:
                 continue
             if os.path.isfile(wpis["sciezka"]) and os.access(wpis["sciezka"], os.X_OK):
                 return str(wpis["sciezka"])
-            # Wpis bez własnego polecenia (skrypt albo moduł w katalogu programu, np. ComfyUI,
+            # Wpis bez własnego polecenia (skrypt albo moduł w katalogu programu, na przykład ComfyUI,
             # MOSS-TTS): da się go uruchomić tylko tak, jak podaje wywołanie z wykazu.
             if wpis.get("wywolanie") and not shutil.which(polecenie, path=_sciezka_programow()):
                 raise ToolError(
@@ -933,7 +933,7 @@ def _wyniki(katalog: Path, przed: dict[str, tuple[int, int]], wzorce: list[str])
         wzgledna = str(sciezka.relative_to(katalog))
         if wzgledna.split("/", 1)[0] in (KATALOG_STRONY, KATALOG_PROJEKTU):
             continue
-        # Baza SQLite „w pamięci” zapisana przez bibliotekę programu jako plik (np. „:memory:.ses”)
+        # Baza SQLite „w pamięci” zapisana przez bibliotekę programu jako plik (na przykład „:memory:.ses”)
         # — nigdy nie jest wynikiem, a w rozmowie wyglądała na zepsuty plik użytkownika.
         if sciezka.name.startswith(":memory:"):
             continue

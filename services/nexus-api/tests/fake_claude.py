@@ -433,7 +433,7 @@ def main() -> int:
         time.sleep(600)
         return 0
     if scenario == "tlo":
-        # Wynik tury, a w tle zostaje zadanie (np. serwer podglądu); potem CLI już nic nie robi.
+        # Wynik tury, a w tle zostaje zadanie (na przykład serwer podglądu); potem CLI już nic nie robi.
         out(
             {
                 "type": "system",

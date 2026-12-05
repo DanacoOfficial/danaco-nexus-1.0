@@ -60,7 +60,7 @@ export const KOMUNIKATY_KODOW: Readonly<Record<number, string>> = {
 /** Po ponownym dołączeniu 4404 oznacza wygaśnięcie sesji (powłoka żyje po zerwaniu tylko 60 s), nie brak projektu. */
 export const KOMUNIKAT_SESJA_WYGASLA = "Sesja terminala wygasła po zerwaniu połączenia. Otwórz nową kartę.";
 
-/** Kody, przy których komunikat z ramki `blad` serwera (np. o planie i limicie) jest dokładniejszy od stałego. */
+/** Kody, przy których komunikat z ramki `blad` serwera (na przykład o planie i limicie) jest dokładniejszy od stałego. */
 export const KODY_Z_KOMUNIKATEM_SERWERA: readonly number[] = [1011, 4429];
 
 export const KOMUNIKATY_KONCA: Readonly<Record<PowodKonca, string>> = {

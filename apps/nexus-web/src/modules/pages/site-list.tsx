@@ -124,7 +124,7 @@ function PasekPresetow({
             title={preset.opis || preset.nazwa}
             className="ui-nacisk rounded-xl border border-line-control px-3.5 py-2 text-left text-sm transition-colors hover:bg-hover disabled:opacity-50"
           >
-            {/* Identyfikator presetu (np. „law-firm”) idzie do agenta w ukrytym nagłówku, a klient
+            {/* Identyfikator presetu (na przykład „law-firm”) idzie do agenta w ukrytym nagłówku, a klient
               widzi wyłącznie polską nazwę branży. */}
             <span className="block font-medium text-fg">{preset.nazwa}</span>
           </button>

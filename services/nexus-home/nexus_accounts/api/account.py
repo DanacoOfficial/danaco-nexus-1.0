@@ -82,7 +82,7 @@ class Rejestracja(BaseModel):
 class Logowanie(BaseModel):
     email: str = Field(max_length=320)
     password: str = Field(max_length=konta.MAX_HASLO)
-    # Adres powrotu po logowaniu (np. wznowienie ``/oauth/authorize``): ścieżka witryny albo adres aplikacji.
+    # Adres powrotu po logowaniu (jak wznowienie ``/oauth/authorize``): ścieżka witryny albo adres aplikacji.
     next: str = Field("", max_length=500)
 
 

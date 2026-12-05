@@ -215,7 +215,7 @@ def test_konto_powstaje_z_limitem_planu_i_przejmuje_pliki(ustawienia: Settings) 
     plik = ustawienia.chmura_token_file.parent / "chmura-konta" / konto.uid
     assert plik.stat().st_mode & 0o077 == 0
 
-    # Drugie wywołanie nie zakłada konta od nowa, tylko odświeża limit (np. po zmianie planu).
+    # Drugie wywołanie nie zakłada konta od nowa, tylko odświeża limit (na przykład po zmianie planu).
     ponownie = asyncio.run(zapewnij_konto(ustawienia, klient, 10240, transport, occ_atrapy(chmura)))
     assert ponownie == konto and chmura.limity[konto.uid] == "10240 MB"
 

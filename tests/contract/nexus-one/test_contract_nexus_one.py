@@ -115,7 +115,7 @@ def test_trasy_umowy_sa_dokladnie_trasami_nexusa(specyfikacja: dict[str, Any]) -
     w_umowie = {(metoda, sciezka) for metoda, sciezka, _ in _operacje(specyfikacja)}
     w_kodzie = set(_trasy_kodu())
     assert w_umowie <= w_kodzie, sorted(w_umowie - w_kodzie)
-    # Trasy routera Nexus One opisane w umowie rodzina-firma (np. GET /api/nexus-one/directory-rules) mają tam
+    # Trasy routera Nexus One opisane w umowie rodzina-firma (na przykład GET /api/nexus-one/directory-rules) mają tam
     # jedynego właściciela i nie są duplikowane w tej umowie (zasady-profilu opisują obie umowy).
     brakujace = w_kodzie - w_umowie - _trasy_umowy_rodzina_firma()
     assert not brakujace, f"trasy Nexusa spoza umowy: {sorted(brakujace)}"

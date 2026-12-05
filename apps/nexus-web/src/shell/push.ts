@@ -34,7 +34,7 @@ export function urlBase64ToUint8Array(value: string): Uint8Array<ArrayBuffer> {
 
 async function registration(): Promise<ServiceWorkerRegistration | null> {
   if (!pushSupported()) return null;
-  // Bez aktywnego service workera (np. tryb deweloperski) ready nigdy się nie spełni.
+  // Bez aktywnego service workera (na przykład tryb deweloperski) ready nigdy się nie spełni.
   const timeout = new Promise<null>((resolve) => setTimeout(() => resolve(null), 4000));
   return Promise.race([navigator.serviceWorker.ready, timeout]);
 }
@@ -50,7 +50,7 @@ export async function pushStatus(): Promise<PushStatus> {
   return subscription && Notification.permission === "granted" ? "on" : "off";
 }
 
-/** Nazwa urządzenia zapisywana przy subskrypcji (np. „Android – Chrome”). */
+/** Nazwa urządzenia zapisywana przy subskrypcji (na przykład „Android – Chrome”). */
 export function deviceLabel(userAgent: string = navigator.userAgent): string {
   const system = /Android/.test(userAgent)
     ? "Android"

@@ -187,7 +187,7 @@ async def _stan_okresu_w_sesji(
 
 
 async def stan_okresu(database: Database, owner: uuid.UUID) -> StanKredytow:
-    """Stan bieżącego okresu rozliczeniowego konta (zob. ``_stan_okresu_w_sesji``)."""
+    """Stan bieżącego okresu rozliczeniowego konta (zobacz ``_stan_okresu_w_sesji``)."""
     async with database.session() as session:
         rekord = await session.get(SaldoKredytow, owner)
         return await _stan_okresu_w_sesji(session, owner, rekord)

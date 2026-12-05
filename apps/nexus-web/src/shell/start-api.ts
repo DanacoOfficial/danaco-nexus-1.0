@@ -43,7 +43,7 @@ export interface Device {
   expires_at?: string | null;
   /** Termin klucza minął — serwer odrzuca go kodem 401, trzeba wydać nowy. */
   expired?: boolean;
-  /** Zakresy klucza (np. „czat”, „rozszerzenie”). */
+  /** Zakresy klucza (na przykład „czat”, „rozszerzenie”). */
   scope?: string[];
   revoked: boolean;
   /** Cofnięcie wyloguje też okno aplikacji, które założyło klucz (telefon, Nexus Desktop). */

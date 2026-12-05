@@ -207,17 +207,17 @@ export function useConfirm(): [
 }
 
 interface PytanieOpcje {
-  /** Tytuł okna, np. „Nowy katalog”. */
+  /** Tytuł okna, na przykład „Nowy katalog”. */
   tytul: string;
-  /** Etykieta pola tekstowego, np. „Nazwa katalogu”. */
+  /** Etykieta pola tekstowego, na przykład „Nazwa katalogu”. */
   etykieta: string;
-  /** Wartość początkowa pola (np. dotychczasowa nazwa przy zmianie nazwy). */
+  /** Wartość początkowa pola (na przykład dotychczasowa nazwa przy zmianie nazwy). */
   wartosc?: string;
   /** Zdanie pod polem. */
   opis?: string;
   /** Napis na przycisku zatwierdzającym; domyślnie „Zapisz”. */
   potwierdz?: string;
-  /** Puste pole jest dozwolone (np. opcjonalny opis wersji); domyślnie nie. */
+  /** Puste pole jest dozwolone (na przykład opcjonalny opis wersji); domyślnie nie. */
   dozwolonePuste?: boolean;
   /** Maksymalna długość wpisu; domyślnie 200 znaków. */
   maxDlugosc?: number;

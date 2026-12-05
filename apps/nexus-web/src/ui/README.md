@@ -93,7 +93,7 @@ katalogiem `frontend/src/ui`:
    Bez tego działają barwy, odstępy i układ, ale nie ma animacji wejścia, kaskady,
    szkieletu, paska nieokreślonego, oddechu karty agenta ani przejść okien.
 
-2. **Dostawca powiadomień.** `ToastProvider` obejmuje aplikację (np. w `App.tsx`), inaczej
+2. **Dostawca powiadomień.** `ToastProvider` obejmuje aplikację (na przykład w `App.tsx`), inaczej
    `useToast()` rzuca wyjątek:
 
    ```tsx

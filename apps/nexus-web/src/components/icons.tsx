@@ -240,7 +240,7 @@ function useMotywCiemny(): boolean {
     odswiez();
     const obserwator = new MutationObserver(odswiez);
     obserwator.observe(korzen, { attributes: true, attributeFilter: ["class"] });
-    // `matchMedia` nie istnieje w każdym środowisku (np. w testach jsdom) — wtedy zostaje
+    // `matchMedia` nie istnieje w każdym środowisku (na przykład w testach jsdom) — wtedy zostaje
     // sam motyw aplikacji, co jest zachowaniem sprzed tej zmiany.
     const pytania =
       typeof window.matchMedia === "function"

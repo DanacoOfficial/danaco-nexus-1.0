@@ -37,7 +37,7 @@ export interface ZnakRuchuProps {
   rozmiar?: number;
   /** Nazwa dostępna; bez niej znak jest ozdobą i znika dla czytnika ekranu. */
   etykieta?: string;
-  /** Zmiana wartości odtwarza moment jeszcze raz (np. drugi sukces z rzędu). */
+  /** Zmiana wartości odtwarza moment jeszcze raz (na przykład drugi sukces z rzędu). */
   odtworzenie?: number;
   className?: string;
 }

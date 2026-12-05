@@ -84,7 +84,7 @@ class PanelController {
       webPreferences: { preload: this.options.uiPreload, contextIsolation: true, sandbox: true },
     });
     this.tab.setAlwaysOnTop(true, 'screen-saver');
-    // Przezroczysta część okna przepuszcza kliknięcia (np. do paska przewijania pod spodem);
+    // Przezroczysta część okna przepuszcza kliknięcia (na przykład do paska przewijania pod spodem);
     // ruch myszy dociera do strony, która przejmuje kliknięcia tylko nad samym języczkiem.
     this.tab.setIgnoreMouseEvents(true, { forward: true });
     this.tab.loadFile(path.join(__dirname, 'ui', 'tab.html'));

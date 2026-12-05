@@ -546,7 +546,7 @@ def lista(pozycje: list[str], odstep_px: int = 14) -> Blok:
 
 
 def lista_petla(zmienna: str, odstep_px: int = 14) -> Blok:
-    """Lista punktów z pętli Jinja (np. zmiany w regulaminie, zakres planu)."""
+    """Lista punktów z pętli Jinja (na przykład zmiany w regulaminie, zakres planu)."""
     html = (
         f'<table role="presentation" style="width:100%;margin:{odstep_px - 6}px 0 0;border-collapse:collapse;">'
         f"{{% for pozycja in {zmienna} %}}"
@@ -558,7 +558,7 @@ def lista_petla(zmienna: str, odstep_px: int = 14) -> Blok:
 
 
 def pole_tekstu(zmienna: str, tytul_pola: str, odstep_px: int = 24) -> Blok:
-    """Tekst wieloliniowy ze zmiennej (np. treść zgłoszenia z formularza) w polu, wiersz po wierszu.
+    """Tekst wieloliniowy ze zmiennej (na przykład treść zgłoszenia z formularza) w polu, wiersz po wierszu.
 
     Wartość idzie wyłącznie przez wstawienie Jinja — w HTML z ucieczką, bez mini-znaczników tekstu
     stałego (pogrubień, odsyłaczy). Podział na wiersze daje ``<br>`` (``white-space`` nie działa

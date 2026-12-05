@@ -26,7 +26,7 @@ import { useZbieraczGlowy } from "../prerender/context";
 export interface DanePozycjonowania {
   tytul: string;
   opis: string;
-  /** Ścieżka kanoniczna w tej witrynie, np. /portal/blog/pierwsze-kroki. */
+  /** Ścieżka kanoniczna w tej witrynie, na przykład /portal/blog/pierwsze-kroki. */
   sciezka: string;
   obraz?: string;
   /** Opis obrazu podglądu; bez niego stosowany jest opis obrazu marki. */

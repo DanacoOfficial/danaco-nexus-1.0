@@ -22,7 +22,7 @@ export interface WlasciwosciWidokuKodu {
   jezyk: JezykKodu;
   tylkoOdczyt: boolean;
   zawijanie: boolean;
-  /** Nazwa dla czytników ekranu (np. nazwa pliku). */
+  /** Nazwa dla czytników ekranu (na przykład nazwa pliku). */
   etykieta: string;
   naZmiane?: (tekst: string) => void;
   /**

@@ -91,7 +91,7 @@ def test_agent_bez_zgody_dostaje_odmowe_z_znacznikiem(tmp_path: Path) -> None:
 
 
 def test_agent_bez_wywolania_zgody_nie_ma_zgody(tmp_path: Path) -> None:
-    """Kontekst agenta bez funkcji zgody (np. pominięta w wiązaniu) traktuje brak zgody jak odmowę."""
+    """Kontekst agenta bez funkcji zgody (na przykład pominięta w wiązaniu) traktuje brak zgody jak odmowę."""
     ctx = ToolContext(
         Settings(data_dir=tmp_path / "dane"),
         uuid.uuid4(),

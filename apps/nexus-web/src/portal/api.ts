@@ -155,7 +155,7 @@ export function komunikat(error: unknown, zapasowy = "Nie udało się wykonać o
   return zapasowy;
 }
 
-/** Data w formacie czytelnym dla czytelnika strony (np. 20 września 2026). */
+/** Data w formacie czytelnym dla czytelnika strony (na przykład 20 września 2026). */
 export function dataPolska(iso: string | null): string {
   if (!iso) return "";
   const data = new Date(iso);

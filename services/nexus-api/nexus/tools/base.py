@@ -82,7 +82,7 @@ class OutputFile:
     path: Path
     name: str
     description: str = ""
-    # Dodatkowe metadane rekordu pliku (np. ``wizerunek`` dla wyników programów twarzy).
+    # Dodatkowe metadane rekordu pliku (na przykład ``wizerunek`` dla wyników programów twarzy).
     meta: dict[str, Any] = field(default_factory=dict)
 
 
@@ -168,7 +168,7 @@ class ToolContext:
         self._progress(message)
 
     def zglos(self, typ: str, dane: dict[str, Any]) -> bool:
-        """Zdarzenie przebiegu dla okna rozmowy (np. prośba o zaznaczenie); ``False`` poza rozmową."""
+        """Zdarzenie przebiegu dla okna rozmowy (na przykład prośba o zaznaczenie); ``False`` poza rozmową."""
         if self._zdarzenie is None:
             return False
         self._zdarzenie(typ, dane)

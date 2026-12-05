@@ -130,7 +130,7 @@ def cele_dostepne(settings: Settings) -> dict[str, bool]:
 
 
 def klucz_zdarzenia(cel: str, typ: str, konto: uuid.UUID, okres: str = "") -> str:
-    """Klucz wpisu; ``okres`` odróżnia powtarzalne zdarzenia (np. kolejny koniec zachowania danych)."""
+    """Klucz wpisu; ``okres`` odróżnia powtarzalne zdarzenia (jak kolejny koniec zachowania danych)."""
     return f"{cel}:{typ}:{konto}:{okres}"[:160]
 
 

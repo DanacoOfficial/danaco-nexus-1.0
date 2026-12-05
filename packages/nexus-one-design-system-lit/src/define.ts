@@ -43,7 +43,7 @@ export const componentTags = {
   'nx-tooltip': NxTooltip,
 } as const;
 
-/** Registers every component; safe to call more than once (e.g. from several WebUI entry points). */
+/** Registers every component; safe to call more than once (for example from several WebUI entry points). */
 export function defineComponents(registry: CustomElementRegistry = customElements): void {
   for (const [tag, constructor] of Object.entries(componentTags)) {
     if (!registry.get(tag)) registry.define(tag, constructor);

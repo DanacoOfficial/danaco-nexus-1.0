@@ -56,7 +56,7 @@ def test_usluga_nexusa_poza_katalogiem_programow(tmp_path: Path) -> None:
 
 
 def test_katalog_nie_zalezy_od_dysku(tmp_path: Path) -> None:
-    """O katalogu rozstrzyga mapa, nie to, co leży na dysku (np. blokada Fluttera powstaje przy pracy)."""
+    """O katalogu rozstrzyga mapa, nie to, co leży na dysku (jak blokada Fluttera powstaje przy pracy)."""
     (tmp_path / "flutter").mkdir()
 
     assert sciezka_programu("flutter", "bin", "cache", "lockfile", korzen=tmp_path) == (

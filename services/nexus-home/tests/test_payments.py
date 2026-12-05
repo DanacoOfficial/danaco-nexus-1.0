@@ -1231,7 +1231,7 @@ def test_sprzedaz_niewlaczona_zatrzymuje_zakup(
 def test_sprzedaz_bez_klucza_mimo_cennika_nie_pokazuje_planu_jako_dostepnego(
     client: TestClient, settings: Settings, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Konfiguracja niepełna: są klucze cen, nie ma klucza Stripe (np. plik nie do odczytu)."""
+    """Konfiguracja niepełna: są klucze cen, nie ma klucza Stripe (na przykład plik nie do odczytu)."""
     zaloguj(client, settings)
     monkeypatch.delenv("DANACO_NEXUS_1_HOME_PAYMENTS_STRIPE_KEY")
     ustawienia_platnosci.cache_clear()
@@ -1888,7 +1888,7 @@ def test_obca_faktura_nie_trafia_na_liste_konta(client: TestClient, settings: Se
 
 
 def test_cena_nexusa_bez_konta_jest_pominieta_z_opisem(client: TestClient, settings: Settings) -> None:
-    """Subskrypcja z ceną Nexusa, ale bez konta (np. założona ręcznie w panelu Stripe).
+    """Subskrypcja z ceną Nexusa, ale bez konta (na przykład założona ręcznie w panelu Stripe).
 
     Cena mówi, że to sprzedaż Nexusa, ale nie mówi, czyja — zdarzenie zostaje w dzienniku
     z opisem do wyjaśnienia.

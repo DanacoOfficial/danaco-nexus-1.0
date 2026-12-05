@@ -29,7 +29,7 @@ export function ComposeDialog({
   initial: DraftPayload;
   /** Konta pocztowe (pierwsze – domyślne). */
   accounts: MailAccount[];
-  /** Istniejąca oczekująca wiadomość (np. od Nexusa) – zmiany zapisywane są w niej. */
+  /** Istniejąca oczekująca wiadomość (na przykład od Nexusa) – zmiany zapisywane są w niej. */
   pending?: PendingMail;
   onClose: () => void;
   onDone: (message: string) => void;

@@ -460,7 +460,7 @@ async def update_source(
 async def reindex_source(
     source_id: uuid.UUID, request: Request, tasks: BackgroundTasks, owner: uuid.UUID = Depends(wlasciciel)
 ) -> dict[str, bool]:
-    """Ponawia indeksowanie źródła (np. po niedostępności bazy wektorowej); płatne, gdy się uda."""
+    """Ponawia indeksowanie źródła (na przykład po niedostępności bazy wektorowej); płatne, gdy się uda."""
     await _entry(_database(request), KnowledgeSource, source_id, owner, "Nie znaleziono źródła.")
     konto = await _sprawdz_saldo(request, owner)
     _schedule_paid_index(request, tasks, source_id, konto)

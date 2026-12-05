@@ -24,7 +24,7 @@ interface Props {
   conversationId: string | null;
   placeholder: string;
   empty?: ReactNode;
-  /** Przekształca treść wiadomości przed wysłaniem (np. dodaje znacznik strony). */
+  /** Przekształca treść wiadomości przed wysłaniem (na przykład dodaje znacznik strony). */
   prepare?: (text: string) => string;
   /** Przekształca treść wiadomości użytkownika do wyświetlenia. */
   display?: (text: string) => string;

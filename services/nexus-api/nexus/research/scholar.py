@@ -499,7 +499,7 @@ SEARCHERS: dict[str, Callable[[httpx.Client, Query], list[Paper]]] = {
 
 
 def merge_papers(groups: dict[str, list[Paper]]) -> list[Paper]:
-    """Scala wyniki baz (DOI lub tytuł), uzupełnia brakujące pola i porządkuje wg trafności."""
+    """Scala wyniki baz (DOI lub tytuł), uzupełnia brakujące pola i porządkuje według trafności."""
     merged: dict[str, Paper] = {}
     for _source, papers in groups.items():
         for position, paper in enumerate(papers):

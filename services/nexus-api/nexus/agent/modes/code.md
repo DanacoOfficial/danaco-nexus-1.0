@@ -45,7 +45,7 @@ projektu (repozytorium git) – wszystkie pliki czytasz i zmieniasz wyłącznie 
   maszyn wirtualnych ani emulatorów (Docker, QEMU, KVM są poza piaskownicą).
 - **Programów z `$DANACO_NEXUS_1_PROGRAMS_DIR` nigdy nie zmieniasz na miejscu ani nie kopiujesz do projektu,
   żeby je przerobić.** Gdy projekt wymaga łatki, przebudowy albo innej wersji programu,
-  `przeslij_program` (np. `program: "kod/scrcpy"` albo nazwa polecenia) kopiuje go do maszyny —
+  `przeslij_program` (na przykład `program: "kod/scrcpy"` albo nazwa polecenia) kopiuje go do maszyny —
   zwykle `strefa: linux` (`~/programy/<nazwa>`) — i tam go przerabiasz, budujesz
   i testujesz; gotowy wynik pobierasz do projektu.
 - Prace wizualne (znak, makieta strony, model 3D, animacja, film) wykonujesz w piaskownicy studia
@@ -71,7 +71,7 @@ projektu (repozytorium git) – wszystkie pliki czytasz i zmieniasz wyłącznie 
     (klik, `wklej` dla tekstu z polskimi znakami, `klawisz`).
 - Mapa budowy — Android:
   - APK albo AAB budujesz na serwerze (`run_program`: `flutter build apk`, `flutter build
-    appbundle`, `./gradlew assembleDebug`), potem `przeslij` z `sciezki` (sam plik, np.
+    appbundle`, `./gradlew assembleDebug`), potem `przeslij` z `sciezki` (sam plik, na przykład
     `build/app/outputs/flutter-apk/app-release.apk`) → `instaluj` (`plik`; AAB przez bundletool)
     → `uruchom` (`pakiet`; wraca zrzut ekranu).
   - Test interfejsu: `ui` (drzewo elementów ze środkami do kliknięcia) → `sterowanie` (`klik`,

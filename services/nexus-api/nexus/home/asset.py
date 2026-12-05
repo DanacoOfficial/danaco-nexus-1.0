@@ -91,7 +91,7 @@ async def _decyzja(
 async def sprawdz_token_dostepu(
     request: Request, zakres: str | None, odbiorca: str | None = tokeny.AUD_API
 ) -> TokenDostepu:
-    """Token z żądania; ``odbiorca=None`` przyjmuje każdego odbiorcę Nexusa (np. serwer Sync)."""
+    """Token z żądania; ``odbiorca=None`` przyjmuje każdego odbiorcę Nexusa (na przykład serwer Sync)."""
     settings: Settings = request.app.state.settings
     token = token_z_naglowka(request)
     if token is None or not settings.home_wystawca_tokenow:

@@ -21,7 +21,7 @@ import { RateLimitedError } from './errors.js';
 import { RateLimiter } from './rate-limit.js';
 
 export interface RateLimitRule {
-  /** Bucket name, e.g. "login". The client IP is appended. */
+  /** Bucket name, for example "login". The client IP is appended. */
   name: string;
   limit: number;
   windowSeconds: number;

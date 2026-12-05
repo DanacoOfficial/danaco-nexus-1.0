@@ -103,7 +103,7 @@ nawigacji.
 | `/^\/s\//` | strony Twórcy stron |
 | `/^\/robots\.txt$/`, `/^\/sitemap\.xml$/` | kanały dla wyszukiwarek |
 | `/^\/portal(?:[/?]\|$)/` | cały portal: `/portal`, strony stałe z mapy witryny, pozycje treści (`/portal/blog/<adres>`, `/portal/wiedza/<adres>`, `/portal/dokumentacja/<adres>`, `/portal/s/<adres>`), kanały `/portal/atom.xml` i `/portal/rss.xml`, a także `/portal/konto`, `/portal/panel`, `/portal/admin`, `/portal/szukaj` |
-| `/^\/(?:\?(?!(?:.*&)?(?:widok\|source\|share\|tekst\|next)=).*)?$/` | strona produktu pod `/` (także z parametrami kampanii, np. `/?utm_source=…`), bez wejść do aplikacji |
+| `/^\/(?:\?(?!(?:.*&)?(?:widok\|source\|share\|tekst\|next)=).*)?$/` | strona produktu pod `/` (także z parametrami kampanii, na przykład `/?utm_source=…`), bez wejść do aplikacji |
 
 Zostają w powłoce, czyli działają bez sieci: `/czat`, `/c/<uuid>`, `/m/<id>`, `/start`, `/wyprobuj`, `/zaloguj`,
 `/?source=pwa` i pozostałe wejścia pod `/` z parametrem `source`, `share`, `tekst` albo `next`. Te same parametry
@@ -229,7 +229,7 @@ Systemy: ChatGPT (z wyszukiwaniem), Perplexity, Gemini, Copilot, Tryb AI Google.
 10. Kto stoi za Danaco Nexus?
 
 Zapis w arkuszu: data, system, pytanie, czy jest wzmianka, czy jest odnośnik do
-`nexus.danaco-nexus.pl`, błędne informacje (np. „open source”, „ceny przed startem sprzedaży”).
+`nexus.danaco-nexus.pl`, błędne informacje (na przykład „open source”, „ceny przed startem sprzedaży”).
 
 ## Opisy do katalogów narzędzi AI (po przełączeniu witryny i decyzji o katalogach)
 

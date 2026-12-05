@@ -57,7 +57,7 @@ def stawka(nazwa: str, domyslna: int) -> int:
 DOMYSLNIE_1K_WEJSCIE = 1
 # Za tysiąc żetonów wygenerowanych przez model. Droższe, bo droższe jest też u dostawcy.
 DOMYSLNIE_1K_WYJSCIE = 5
-# Za tysiąc żetonów zapisanych przez model do pamięci podręcznej (np. instrukcja na początku
+# Za tysiąc żetonów zapisanych przez model do pamięci podręcznej (na przykład instrukcja na początku
 # rozmowy). Zapis zużywa limit kont silnika jak zwykłe wejście.
 DOMYSLNIE_1K_ZAPIS_PAMIECI = 1
 # Najmniejsza opłata za przebieg: nawet krótka odpowiedź zajmuje maszynę.

@@ -384,7 +384,7 @@ async function sprawdzOczekujace(): Promise<void> {
 
 async function otworzUstawienia(): Promise<void> {
   if (mozliwosci.opcje && (await doTla<boolean>({ type: "nexus-ext:opcje" }))) return;
-  // Brak strony opcji (np. Danaco Lynx) – formularz w panelu.
+  // Brak strony opcji (na przykład Danaco Lynx) – formularz w panelu.
   most?.zamknij();
   most = null;
   const kontener = document.createElement("div");

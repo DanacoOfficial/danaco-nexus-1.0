@@ -46,7 +46,7 @@ export interface WlasciwosciPodgladu {
   naZamknij?: () => void;
   /** Informuje hosta o niezapisanych zmianach (host może wtedy blokować przełączanie pliku). */
   naZmiany?: (zmieniony: boolean) => void;
-  /** Dołączenie fragmentu różnic do rozmowy (podpina host, np. pole wiadomości). */
+  /** Dołączenie fragmentu różnic do rozmowy (podpina host, na przykład pole wiadomości). */
   naDolaczDoRozmowy?: (tekst: string, zrodlo: ZrodloPliku) => void;
 }
 

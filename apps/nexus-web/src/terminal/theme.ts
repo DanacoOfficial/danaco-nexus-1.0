@@ -15,7 +15,7 @@ import type { ITheme } from "@xterm/xterm";
 
 export const KROJ_TERMINALA = '"Cascadia Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
 
-// Wartości zapasowe (motyw ciemny) – gdy zmienne nie są jeszcze dostępne, np. w testach.
+// Wartości zapasowe (motyw ciemny) – gdy zmienne nie są jeszcze dostępne, na przykład w testach.
 const ZAPASOWE: Record<string, string> = {
   "--code": "#191B25",
   "--fg": "#F9FAFE",

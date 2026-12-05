@@ -28,7 +28,7 @@ interface Props {
   onSaved: () => void;
 }
 
-/** Czy pozycja listy źródeł zawiera coś poza tytułem i adresem (np. autorów, datę, cytowanie). */
+/** Czy pozycja listy źródeł zawiera coś poza tytułem i adresem (na przykład autorów, datę, cytowanie). */
 function hasDetails(citation: Citation): boolean {
   const rest = citation.text
     .replace(citation.url, "")

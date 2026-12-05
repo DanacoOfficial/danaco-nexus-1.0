@@ -38,7 +38,7 @@ export function Rozwijany({
     zapytanie.addEventListener?.("change", odczytaj);
     return () => zapytanie.removeEventListener?.("change", odczytaj);
   }, [odSzerokosci]);
-  // Zmiana domyślnego stanu (np. wybór zagadnienia) zwija albo rozwija blok od nowa.
+  // Zmiana domyślnego stanu (na przykład wybór zagadnienia) zwija albo rozwija blok od nowa.
   useEffect(() => setOtwarty(otwartyDomyslnie), [otwartyDomyslnie]);
   return (
     <details

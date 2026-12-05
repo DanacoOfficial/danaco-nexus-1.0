@@ -62,7 +62,7 @@ export function setupPwa(): void {
       notify();
     },
     onRegisteredSW(_url, registration) {
-      // Aplikacja otwarta długo (np. zainstalowana) sprawdza aktualizacje co godzinę.
+      // Aplikacja otwarta długo (na przykład zainstalowana) sprawdza aktualizacje co godzinę.
       if (registration) setInterval(() => void registration.update(), 60 * 60 * 1000);
     },
   });

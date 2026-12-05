@@ -115,7 +115,7 @@ export const cloudApi = {
   syncInfo: () => call<SyncInfo>("GET", "/api/cloud/sync"),
 };
 
-/** Typ danych przeciąganych z listy Chmury (np. do rozmowy): JSON `{"paths": ["/Dok/a.txt", …]}`. */
+/** Typ danych przeciąganych z listy Chmury (na przykład do rozmowy): JSON `{"paths": ["/Dok/a.txt", …]}`. */
 export const TYP_PRZECIAGANIA_CHMURY = "application/x-nexus-chmura";
 
 /** Pobiera zaznaczone pliki i foldery jako jedno archiwum ZIP (`POST /api/cloud/zip`). */
