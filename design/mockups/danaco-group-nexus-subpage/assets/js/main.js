@@ -6,22 +6,22 @@
 // Responsibility:   Implements main.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 /* Danaco Group — interakcje serwisu */
 (function () {
   'use strict';
 
-  // Włącz animacje reveal dopiero gdy JS działa (fallback: bez JS treść zawsze widoczna)
+  // Włącz animacje reveal dopiero gdy JS działa (fallback: bez JS treść zawsze widoczna).
   document.documentElement.classList.add('js');
 
-  // Rok w stopce
+  // Opis obejmuje: rok w stopce.
   document.querySelectorAll('[data-year]').forEach(function (el) {
     el.textContent = new Date().getFullYear();
   });
 
-  // Cień nagłówka po scrollu
+  // Opis obejmuje: cień nagłówka po scrollu.
   var header = document.querySelector('.site-header');
   if (header) {
     var onScroll = function () { header.classList.toggle('is-scrolled', window.scrollY > 8); };
@@ -30,7 +30,7 @@
   }
 
   // Przełącznik języka — aria-current ustawiamy tylko dla bieżącego języka.
-  // Domyślny język serwisu = PL (zgodnie z lang="pl" w <html>).
+  // Opis obejmuje: domyślny język serwisu = PL (zgodnie z lang="pl" w <html>).
   // EN jeszcze nie istnieje; jeśli zostanie dodany, hreflang/href EN aktualizuje się oddzielnie.
   document.querySelectorAll('.lang').forEach(function (group) {
     var htmlLang = (document.documentElement.getAttribute('lang') || 'pl').toLowerCase();
@@ -47,7 +47,7 @@
     });
   });
 
-  // Menu mobilne — z focus trap i obsługą Escape
+  // Opis obejmuje: menu mobilne — z focus trap i obsługą Escape.
   var toggle = document.querySelector('.nav__toggle');
   var menu = document.querySelector('.nav__menu');
   var lastFocused = null;
@@ -110,7 +110,7 @@
     });
   }
 
-  // Reveal przy przewijaniu (z poszanowaniem reduced-motion)
+  // Opis obejmuje: reveal przy przewijaniu (z poszanowaniem reduced-motion).
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var items = document.querySelectorAll('.reveal');
   if (reduce || !('IntersectionObserver' in window)) {
@@ -124,7 +124,7 @@
     items.forEach(function (el) { io.observe(el); });
   }
 
-  // Formularze demonstracyjne (bez backendu) — wyraźny komunikat dla użytkownika
+  // Opis obejmuje: formularze demonstracyjne (bez backendu) — wyraźny komunikat dla użytkownika.
   document.querySelectorAll('form[data-demo]').forEach(function (form) {
     form.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -137,9 +137,9 @@
     });
   });
 
-  // Formularze Formspree — wysyłka AJAX (bez przeładowania); fallback: zwykły POST gdy brak JS/fetch
+  // Formularze Formspree — wysyłka AJAX (bez przeładowania); fallback: zwykły POST gdy brak JS/fetch.
   document.querySelectorAll('form[data-formspree]').forEach(function (form) {
-    if (!window.fetch) return; // brak fetch: przeglądarka wykona natywny POST na action
+    if (!window.fetch) return; // Brak fetch: przeglądarka wykona natywny POST na action.
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var note = form.querySelector('[data-form-note]');
@@ -180,7 +180,7 @@
     });
   });
 
-  // Accordion z obrazem
+  // Opis obejmuje: accordion z obrazem.
   document.querySelectorAll('[data-acc]').forEach(function (acc) {
     var items = acc.querySelectorAll('.acc-item');
     var media = acc.querySelectorAll('.acc-media [data-img]');
@@ -211,7 +211,7 @@
     });
   });
 
-  // Oś czasu — zakładki
+  // Opis obejmuje: oś czasu — zakładki.
   document.querySelectorAll('[data-timeline]').forEach(function (tl) {
     var tabs = tl.querySelectorAll('.tl-tab');
     var panels = tl.querySelectorAll('.tl-panel');

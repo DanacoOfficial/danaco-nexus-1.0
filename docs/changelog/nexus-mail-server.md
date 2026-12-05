@@ -36,7 +36,7 @@ Wpisy generuje release-please z commitów Conventional Commits.
 - `sync-accounts` zwalnia rezerwacje adresów po upływie karencji.
 - ADR-0111: plan serwera poczty i klient zarządzania sprawdzone ze schematem Stalwarta 0.16.24.
 
-## Realizacja (runda 2, 12.10.2026)
+## Realizacja (runda druga, 12.10.2026)
 
 ### Added
 

@@ -6,7 +6,7 @@
 # Responsibility:   Implements scene.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 
 """Papier firmowy A4 na biurku: arkusz z listem na drugim arkuszu, lekko uniesiony rog; opcjonalnie wizytowka.
@@ -64,7 +64,7 @@ def calosc():
 
 
 def detal():
-    f = (-0.03, 0.105, 0.0)  # naglowek (znak w lewym gornym rogu)
+    f = (-0.03, 0.105, 0.0)  # Opis obejmuje: naglowek (znak w lewym gornym rogu).
     return mk.kamera_orbita(f, 0.34, -15, 40, ogniskowa=90, przyslona=max(a.przyslona * 0.7, 2.8) if a.przyslona else 0, fokus=(-0.07, 0.125, 0))
 
 

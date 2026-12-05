@@ -106,7 +106,7 @@ produktu.
 | **Praca agenta jest jawna i przerywalna.** Każdy krok ma nazwę, stan, czas i wyjście awaryjne. | Zaufanie do agenta rośnie, gdy widać, co robi, i można go zatrzymać. | „Uruchamiam Real-ESRGAN… 9,8 s” z przyciskiem „Zatrzymaj” i dziennikiem kroku. | Sam kręcący się wskaźnik bez opisu przez 40 s. |
 | **Gęsto, ale oddychająco.** Kontrolki 32–36 px, treść rozmowy w kolumnie 768 px, interlinia 1,65. | Użytkownik pracuje długo; gęstość oszczędza ruch oka, oddech chroni przed zmęczeniem. | Tabela plików z wierszem 44 px i kolumną liczb wyrównaną do prawej. | Wiadomości na całą szerokość monitora 2560 px. |
 | **Klawiatura jest pierwszym wskaźnikiem.** Każde działanie ma skrót albo pozycję w palecie poleceń. | Użytkownicy Raycasta i Lineara oczekują, że ręka nie musi opuszczać klawiatury. | `Ctrl K` otwiera paletę, `Esc` zatrzymuje agenta, skróty widoczne w menu. | Funkcja „Popraw jakość skanu” dostępna wyłącznie z menu kontekstowego myszy. |
-| **Spokój w błędzie.** Komunikat mówi, co się stało i co zrobić dalej, bez alarmu. | Prywatny asystent ma brzmieć jak ktoś, kto ogarnia sytuację. | „Plik ma 2,3 GB — limit wynosi 500 MB. Skróć nagranie albo prześlij je przez chmurę plików.” | komunikat wersalikami „BŁĄD” z wykrzyknikami, na czerwonym pasku przez całą szerokość okna. |
+| **Spokój w błędzie.** Komunikat mówi, co się stało i co zrobić dalej, bez alarmu. | Prywatny asystent ma brzmieć jak ktoś, kto obsługuje sytuację. | „Plik ma 2,3 GB — limit wynosi 500 MB. Skróć nagranie albo prześlij je przez chmurę plików.” | komunikat wersalikami „BŁĄD” z wykrzyknikami, na czerwonym pasku przez całą szerokość okna. |
 
 ---
 

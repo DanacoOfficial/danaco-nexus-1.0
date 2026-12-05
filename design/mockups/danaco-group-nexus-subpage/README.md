@@ -6,7 +6,7 @@
 <!-- Responsibility:   Documents README.md. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- Version:          1.0.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
 # Danaco Nexus — podstrona serwisu danaco-group.pl (WERSJA PRÓBNA)
@@ -89,7 +89,7 @@ blokowane — zablokowano 0 żądań), bez logowania.
 | `og-danaco-nexus.jpg` | z `nexus-marka-16x9.png`, 1200×630 | obraz Open Graph |
 | `nexus-logo.svg`, `nexus-logo-dark-background.svg` | `marka/logo/svg/logo-horizontal-on-{light,dark}.svg` | logo |
 
-Na stronie: 31 różnych obrazów treści i 2 logo SVG (plus wariant AVIF głównego zrzutu i obraz OG); 2 pliki przygotowane, na razie nieużyte. Pełne zestawy surowych zrzutów produkcji
+Na stronie: 31 różnych obrazów treści i 2 logo SVG (plus wariant AVIF głównego zrzutu i obraz OG); 2 pliki przygotowane, nieużyte. Pełne zestawy surowych zrzutów produkcji
 (6 stron × jasny/ciemny × 1440/390) leżą w `_zrodla/zrzuty/`. Zrzuty produkcji zawierają bieżące
 teksty produkcji (na przykład liczby programów i przestrzeni) — zestarzeją się przy zmianach witryny Nexusa.
 
@@ -143,7 +143,7 @@ strona główna produkcji w motywie jasnym na 1440 (hero nie przełącza motywu 
 - Pominięte z witryny produktu: „Serwer stoi w Polsce” (zastąpione „w Unii Europejskiej”), nazwa
   dostawcy modelu, „open source”.
 - Wejścia (przeglądarka, Windows, Android, rozszerzenie) opisane bez informacji o sposobie pobrania —
-  nie ustalałem, które instalatory są dziś publicznie dostępne.
+  nie ustalono, które instalatory są dziś publicznie dostępne.
 - NIP w danych wydawcy zapisany jak w zleceniu (`5482734802`); stopka serwisu używa formy `548 273 48 02`.
 
 ## Do decyzji właściciela
@@ -158,7 +158,7 @@ strona główna produkcji w motywie jasnym na 1440 (hero nie przełącza motywu 
    | witryna produktu `src/data/cennik.json` | 1 | 4 | 8 |
 
    Na podstronie Osobisty = 4 i Grupa = 8 (zgodne ze zleceniem i z produkcją); przy Pro liczby
-   **nie podałem**. Proszę rozstrzygnąć (prawdopodobnie 8). Osobno: `cennik.json` witryny produktu
+   **nie podano**. Proszę rozstrzygnąć (prawdopodobnie 8). Osobno: `cennik.json` witryny produktu
    rozjeżdża się z produkcją (1/4/8).
 2. **`@id` marki**: zlecenie każe `https://danaco-nexus.pl/#marka`, a witryna produktu publikuje
    `https://danaco-nexus.pl/#organizacja` (i `#witryna`); węzła `#marka` nigdzie nie ma. Albo dodać `#marka`

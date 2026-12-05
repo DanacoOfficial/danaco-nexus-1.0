@@ -313,7 +313,7 @@ them. The panels are blank, without any text or interface. Deep navy-graphite da
 shallow depth of field, distant panels blurred. Calm, orderly, premium 3d render, 50mm.
 ```
 
-**Prompt SDXL (krótki, runda 2 — źródło próbek):**
+**Prompt SDXL (krótki, runda druga — źródło próbek):**
 
 ```text
 dark navy room, three floating translucent glass rectangles at different depths, soft
@@ -382,7 +382,7 @@ orange reflection on the paper. Deep navy-graphite darkness, 100mm macro lens, v
 depth of field, calm and precise.
 ```
 
-**Prompt SDXL (krótki, runda 2 — źródło próbek):**
+**Prompt SDXL (krótki, runda druga — źródło próbek):**
 
 ```text
 macro photo, a single sheet of paper on a black desk in darkness, a thin glowing violet
@@ -595,7 +595,7 @@ evenly aligned. Deep navy-graphite darkness, dark matte floor with faint reflect
 wide panoramic composition, calm, premium 3d render.
 ```
 
-**Prompt SDXL (krótki, runda 2 — źródło próbek):**
+**Prompt SDXL (krótki, runda druga — źródło próbek):**
 
 ```text
 dark navy background, a row of small translucent glass squares passing through a glowing
@@ -670,7 +670,7 @@ left, soft violet glow on the edges in shadow, deep navy-graphite darkness aroun
 shallow depth of field, tender and nostalgic, calm, cinematic.
 ```
 
-**Prompt SDXL (runda 3 — źródło próbek):**
+**Prompt SDXL (runda trzecia — źródło próbek):**
 
 ```text
 dark navy background, an old printed photograph of a seaside landscape lying on a dark wooden
@@ -738,7 +738,7 @@ lies next to the sheet. The drawing is the only light source; deep navy-graphite
 around. 50mm lens, joyful and warm, minimal, cinematic.
 ```
 
-**Prompt SDXL (runda 3 — źródło próbek):**
+**Prompt SDXL (runda trzecia — źródło próbek):**
 
 ```text
 dark navy background, top view of a single sheet of paper with a glowing watercolor drawing
@@ -805,7 +805,7 @@ small notebook at the edge of the frame. The map has no readable names. Deep nav
 darkness, 35mm lens, curious and calm, anticipation before a trip, cinematic.
 ```
 
-**Prompt SDXL (runda 3 — źródło próbek):**
+**Prompt SDXL (runda trzecia — źródło próbek):**
 
 ```text
 dark navy background, an open paper map on a dark table at night, one small warm orange
@@ -872,7 +872,7 @@ with no readable text. Violet and sky blue shadows, deep navy-graphite darkness,
 very shallow depth of field, cozy, safe, quiet, cinematic.
 ```
 
-**Prompt SDXL (runda 3 — źródło próbek):**
+**Prompt SDXL (runda trzecia — źródło próbek):**
 
 ```text
 dark navy bedroom at night, an open children's book on a bed, a small warm glowing sphere of

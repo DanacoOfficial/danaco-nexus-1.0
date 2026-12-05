@@ -78,7 +78,7 @@ def point(x: float, y: float, shift: float = 0.0) -> str:
     return f'<circle cx="{x:g}" cy="{y + shift:g}" r="{POINT}" fill="{{ink}}"/>'
 
 
-# ---------- the four marks ----------
+# Poniższa sekcja obejmuje: the four marks.
 def koperta():
     """Capital M written as an open envelope: two sides and the flap are one line; the point is the letter inside."""
     shift = -2.5

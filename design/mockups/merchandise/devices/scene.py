@@ -6,7 +6,7 @@
 # Responsibility:   Implements scene.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 
 """Laptop i telefon na biurku: aluminiowe obudowy, swiecace ekrany za szyba z odbiciami otoczenia, oszczedne rekwizyty.
@@ -39,7 +39,7 @@ a = mk.argumenty(p)
 mk.nowa_scena(a)
 
 
-# ---------------------------------------------------------------- pomocnicze
+# Poniższa sekcja obejmuje: pomocnicze.
 def rodzic(nazwa, poz=(0, 0, 0), rot=(0, 0, 0)):
     e = mk.dodaj(bpy.data.objects.new(nazwa, None)); e.location = poz; e.rotation_euler = rot
     return e
@@ -113,7 +113,7 @@ def dopasuj(obiekty, wysokosc, xy):
 def material_alu(nazwa, kolor, szorstkosc):
     m = bpy.data.materials.new(nazwa); n, l, pb, _ = mk._uzyj(m)
     pb.inputs["Base Color"].default_value = (*kolor, 1); pb.inputs["Metallic"].default_value = 1.0
-    # piaskowane aluminium: drobny szum w szorstkosci i wysokosci
+    # Opis obejmuje: piaskowane aluminium: drobny szum w szorstkosci i wysokosci.
     tc = n.new("ShaderNodeTexCoord")
     nz = n.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 4000; nz.inputs["Detail"].default_value = 2
     l.new(tc.outputs["Object"], nz.inputs["Vector"])
@@ -125,7 +125,7 @@ def material_alu(nazwa, kolor, szorstkosc):
 
 
 def material_ekranu(nazwa, obraz_):
-    """Wyswietlacz: emisja z obrazu pod szyba (odbicie Fresnela i lekkie odbicie otoczenia)."""
+    """Opis obejmuje: wyswietlacz: emisja z obrazu pod szyba (odbicie Fresnela i lekkie odbicie otoczenia)."""
     m = bpy.data.materials.new(nazwa); n, l, pb, out = mk._uzyj(m)
     tc = n.new("ShaderNodeTexCoord"); t = mk.tex_obraz(n, l, mk.obraz(obraz_), tc.outputs["UV"], "Linear")
     pb.inputs["Base Color"].default_value = (0.004, 0.004, 0.005, 1); pb.inputs["Roughness"].default_value = 0.35
@@ -146,7 +146,7 @@ m_gladzik = mk.material_prosty("gladzik", (0.72, 0.72, 0.73) if srebro else (0.1
 m_zawias = mk.material_prosty("zawias", (0.03, 0.03, 0.035), 0.45, metal=0.5)
 m_guma = mk.material_prosty("guma", "#101012", 0.8)
 
-# grafiki ekranow
+# Opis obejmuje: grafiki ekranow.
 if a.ekran:
     ekran = a.ekran
 elif a.logo:
@@ -160,15 +160,15 @@ elif a.logo:
 else:
     ekran_tel = ekran
 
-# ---------------------------------------------------------------- laptop (14", 16:10)
+# Poniższa sekcja obejmuje: laptop (14", 16:10).
 LW, LD, LB, LL = 0.3125, 0.2215, 0.0092, 0.0058
 laptop = rodzic("laptop", (-0.035, 0.03, 0), (0, 0, math.radians(-7)))
 podst = pod(bryla("podstawa", LW, LD, LB, 0.009, 0.0016, m_alu, (0, 0, LB / 2 + 0.0008)), laptop)
 for sx in (-1, 1):
     for sy in (-1, 1):
         pod(bryla("nozka", 0.018, 0.006, 0.0008, 0.003, 0.0002, m_guma, (sx * 0.12, sy * 0.085, 0.0004), seg=4), laptop)
-ZT = LB + 0.0008  # gorna powierzchnia podstawy
-# studnia klawiatury i klawisze
+ZT = LB + 0.0008  # Opis obejmuje: gorna powierzchnia podstawy.
+# Opis obejmuje: studnia klawiatury i klawisze.
 KW = 0.274
 pod(plytka("studnia", KW + 0.004, 0.117, 0.003, m_studnia, (0, 0.0255, ZT + 0.00003)), laptop)
 bm = bmesh.new()
@@ -183,7 +183,7 @@ for ri, rz in enumerate(rzedy):
     x = -KW / 2
     for wi, kw in enumerate(rz):
         wk = kw * u * skala
-        if ri == 5 and wi >= 7:  # strzalki: polowkowe gora/dol na srodku
+        if ri == 5 and wi >= 7:  # Strzalki: polowkowe gora/dol na srodku.
             if wi == 8:
                 for dy in (h / 4 + gap / 4, -h / 4 - gap / 4):
                     r_ = bmesh.ops.create_cube(bm, size=1.0)
@@ -207,16 +207,16 @@ kl = pod(mk.dodaj(bpy.data.objects.new("klawisze", me)), laptop)
 b = kl.modifiers.new("faza", "BEVEL"); b.width = 0.0007; b.segments = 3; b.limit_method = "ANGLE"
 me.shade_smooth(); kl.modifiers.new("wn", "WEIGHTED_NORMAL").keep_sharp = True
 me.materials.append(m_klawisz)
-# gladzik
+# Gladzik.
 pod(plytka("gladzik", 0.13, 0.081, 0.004, m_gladzik, (0, -0.068, ZT + 0.00004)), laptop)
-# zawias
+# Zawias.
 bpy.ops.mesh.primitive_cylinder_add(radius=0.0036, depth=0.25, vertices=32, location=(0, LD / 2 - 0.004, ZT - 0.0012), rotation=(0, math.radians(90), 0))
 zw = bpy.context.object; zw.name = "zawias"; zw.data.materials.append(m_zawias); zw.data.shade_smooth(); pod(zw, laptop)
 
-# klapa: zbudowana zamknieta (ekran w dol), obrot wokol tylnej krawedzi
+# Klapa: zbudowana zamknieta (ekran w dol), obrot wokol tylnej krawedzi.
 zaw = pod(rodzic("zawias_os", (0, LD / 2 - 0.0035, ZT + 0.0002), (math.radians(-a.otwarcie), 0, 0)), laptop)
 klapa = pod(bryla("klapa", LW, LD, LL, 0.009, 0.0014, m_alu, (0, -LD / 2 + 0.0035, LL / 2 + 0.0001)), zaw)
-# szyba z ramka (czarna) i matryca 16:10
+# Opis obejmuje: szyba z ramka (czarna) i matryca 16:10.
 pod(plytka("ramka", LW - 0.0036, LD - 0.0036, 0.0075, m_szklo_czarne, (0, -LD / 2 + 0.0035, -0.00005), dol=True), zaw)
 DW = 0.2995; DH = DW / 1.6
 pod(plytka("matryca", DW, DH, 0.0025, material_ekranu("ekran", ekran), (0, -LD / 2 + 0.0035 - 0.009, -0.00012), dol=True), zaw)
@@ -224,7 +224,7 @@ bpy.ops.mesh.primitive_circle_add(radius=0.0011, vertices=24, fill_type="NGON", 
 kam = bpy.context.object; kam.name = "kamerka"; kam.rotation_euler = (math.radians(180), 0, 0)
 kam.data.materials.append(mk.material_prosty("kamerka", "#02030A", 0.05, Coat_Weight=1.0)); pod(kam, zaw)
 
-# ---------------------------------------------------------------- telefon
+# Poniższa sekcja obejmuje: telefon.
 PW, PH, PT = 0.0716, 0.1476, 0.0078
 tel = rodzic("telefon", (0.245, -0.075, 0), (0, 0, math.radians(18)))
 m_rama = material_alu("rama", (0.86, 0.86, 0.87) if srebro else (0.2, 0.2, 0.21), 0.16)
@@ -233,7 +233,7 @@ korpus = pod(bryla("korpus", PW, PH, PT, 0.0105, 0.0014, m_rama, (0, 0, PT / 2))
 if a.telefon == "przodem":
     pod(plytka("szyba_tel", PW - 0.0012, PH - 0.0012, 0.0099, m_szklo_czarne, (0, 0, PT + 0.00003)), tel)
     pod(plytka("wyswietlacz", PW - 0.0048, PH - 0.0048, 0.0082, material_ekranu("ekran_tel", ekran_tel), (0, 0, PT + 0.00006)), tel)
-    # wyspa dynamiczna (czarna pigulka)
+    # Opis obejmuje: wyspa dynamiczna (czarna pigulka).
     pod(plytka("wyspa_dyn", 0.0105, 0.0031, 0.00155, m_szklo_czarne, (0, PH / 2 - 0.0082, PT + 0.00008), n=6), tel)
 else:
     pod(plytka("plecy", PW - 0.0012, PH - 0.0012, 0.0099, m_plecy, (0, 0, PT + 0.00003)), tel)
@@ -245,11 +245,11 @@ else:
         bb = pier.modifiers.new("f", "BEVEL"); bb.width = 0.0003; bb.segments = 2; bb.limit_method = "ANGLE"; pod(pier, tel)
         bpy.ops.mesh.primitive_circle_add(radius=0.0047, vertices=48, fill_type="NGON", location=(-PW / 2 + 0.0205 + ox, PH / 2 - 0.0205 + oy, PT + 0.00242))
         so = bpy.context.object; so.data.materials.append(m_obiektyw); pod(so, tel)
-# przyciski boczne
+# Opis obejmuje: przyciski boczne.
 for (x, yb, dl) in ((PW / 2 + 0.0003, 0.028, 0.016), (-PW / 2 - 0.0003, 0.035, 0.009), (-PW / 2 - 0.0003, 0.018, 0.009)):
     pod(bryla("przycisk", 0.0012, dl, 0.0022, 0.0005, 0.0003, m_rama, (x, yb, PT / 2), seg=4), tel)
 
-# ---------------------------------------------------------------- rekwizyty i otoczenie
+# Poniższa sekcja obejmuje: rekwizyty i otoczenie.
 mk.podloze(a, rozmiar=4.0)
 if a.sciana != "brak":
     ms = mk.material_pbr("sciana", a.sciana) if a.sciana != "studio" else mk.material_prosty("sciana", a.kolor_tla, 0.8)
@@ -260,7 +260,7 @@ if a.rekwizyty == "tak":
         dopasuj(roslina, 0.36, (-0.36, 0.30))
     except SystemExit:
         pass
-    # kubek ceramiczny
+    # Opis obejmuje: kubek ceramiczny.
     m_cer = mk.material_prosty("ceramika", "#EDEAE4" if srebro else "#2A2A2E", 0.12, Coat_Weight=0.6, Coat_Roughness=0.05)
     bpy.ops.mesh.primitive_cylinder_add(radius=0.041, depth=0.092, vertices=96, location=(0.29, 0.19, 0.046))
     ku = bpy.context.object; ku.name = "kubek"
@@ -275,7 +275,7 @@ if a.rekwizyty == "tak":
     bpy.ops.mesh.primitive_torus_add(major_radius=0.024, minor_radius=0.0055, major_segments=48, minor_segments=16,
                                      location=(0.29 + 0.046, 0.19, 0.05), rotation=(math.radians(90), 0, 0))
     ucho = bpy.context.object; ucho.scale = (0.8, 1.0, 1.15); ucho.data.shade_smooth(); ucho.data.materials.append(m_cer)
-    # kawa
+    # Kawa.
     bpy.ops.mesh.primitive_circle_add(radius=0.0368, vertices=64, fill_type="NGON", location=(0.29, 0.19, 0.078))
     kawa = bpy.context.object; kawa.data.materials.append(mk.material_prosty("kawa", (0.035, 0.018, 0.01), 0.05))
 

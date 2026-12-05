@@ -6,7 +6,7 @@
 # Responsibility:   Implements scene.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 
 """Wizytowka 85x55 mm: przod, tyl i stosik kart na blacie; folia, tloczenie, lakier, barwione krawedzie.
@@ -38,7 +38,7 @@ mk.nowa_scena(a)
 W, H, T = 0.085, 0.055, a.grubosc / 1000
 PX = (1700, 1100)
 
-# grafika przodu
+# Opis obejmuje: grafika przodu.
 auto = None
 if a.front:
     front = a.front
@@ -61,7 +61,7 @@ m_tyl = mk.material_druku("tyl", tyl, kolor=a.kolor_tyl, podloze=a.papier, wykon
 kraw = a.kolor_krawedzi or ("#F4F2EE" if a.papier != "kraft" else "#B08A5E")
 m_kraw = mk.material_prosty("krawedz", kraw, 0.8)
 
-# karta przodem na wierzchu, karta tylem obok, stosik z tylu
+# Opis obejmuje: karta przodem na wierzchu, karta tylem obok, stosik z tylu.
 mk.arkusz("karta_front", W, H, T, m_front, m_tyl, m_kraw, poz=(0.012, -0.004, 0.0), rot_z=math.radians(-9))
 mk.arkusz("karta_tyl", W, H, T, m_tyl, m_front, m_kraw, poz=(-0.062, 0.052, 0.0), rot_z=math.radians(12))
 for i in range(7):

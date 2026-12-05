@@ -6,7 +6,7 @@
 # Responsibility:   Implements scene.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 
 """Koszulka (t-shirt) ulozona plasko na blacie: dzianina z faldami, szwy i lamowka kolnierza, nadruk sitodrukiem albo haft.
@@ -39,20 +39,20 @@ g.add_argument("--kat", type=float, default=6.0, help="odchylenie kamery od pion
 a = mk.argumenty(p)
 mk.nowa_scena(a)
 
-# ---------------------------------------------------------------- obrys (polowa prawa, y=0 dol, y=0.72 gora)
+# Poniższa sekcja obejmuje: obrys (polowa prawa, y=0 dol, y=0.72 gora).
 def bez(p0, p1, p2, n):
     t = np.linspace(0, 1, n)[:, None]
     return (1 - t) ** 2 * np.array(p0) + 2 * (1 - t) * t * np.array(p1) + t ** 2 * np.array(p2)
 
 
-HPS = (0.092, 0.722)          # punkt szyjny
-BARK = (0.232, 0.676)         # koniec ramienia
-REK_G = (0.408, 0.584)        # rekaw: naroznik gorny
-REK_D = (0.338, 0.428)        # rekaw: naroznik dolny
+HPS = (0.092, 0.722)          # Opis obejmuje: punkt szyjny.
+BARK = (0.232, 0.676)         # Opis obejmuje: koniec ramienia.
+REK_G = (0.408, 0.584)        # Rekaw: naroznik gorny.
+REK_D = (0.338, 0.428)        # Rekaw: naroznik dolny.
 PACHA = (0.262, 0.490)
 DOL = (0.262, 0.004)
-Y_TYL = 0.704                 # dekolt tyl (srodek)
-Y_PRZOD = 0.628               # dekolt przod (srodek)
+Y_TYL = 0.704                 # Dekolt tyl (srodek).
+Y_PRZOD = 0.628               # Dekolt przod (srodek).
 
 prawa = np.vstack([
     bez((0.0, Y_TYL), (0.06, Y_TYL), HPS, 10)[:-1],
@@ -65,16 +65,16 @@ prawa = np.vstack([
 ])
 lewa = prawa[::-1] * np.array([-1, 1])
 obrys = np.vstack([prawa, lewa[1:-1]])
-# lekka asymetria ulozenia
+# Opis obejmuje: lekka asymetria ulozenia.
 obrys[:, 0] += 0.004 * np.sin(obrys[:, 1] * 9.0) + 0.0035 * np.sin(obrys[:, 1] * 21.0 + 0.4 * np.sign(obrys[:, 0]))
 obrys[:, 1] += 0.003 * np.sin(obrys[:, 0] * 14.0 + 1.0) * (obrys[:, 1] < 0.05)
-obrys = obrys - np.array([0, 0.36])   # srodek koszulki w poczatku ukladu
+obrys = obrys - np.array([0, 0.36])   # Srodek koszulki w poczatku ukladu.
 X0, X1 = obrys[:, 0].min(), obrys[:, 0].max()
 Y0, Y1 = obrys[:, 1].min(), obrys[:, 1].max()
 Y_TYL -= 0.36; Y_PRZOD -= 0.36
 HPS = (HPS[0], HPS[1] - 0.36)
 
-# dekolt (krawedz otworu): przod nizej, tyl 18 mm pod gorna krawedzia
+# Dekolt (krawedz otworu): przod nizej, tyl 18 mm pod gorna krawedzia.
 LAM = 0.018
 dek_p = bez((HPS[0] - 0.004, HPS[1] - 0.006), (0.075, Y_PRZOD), (0.0, Y_PRZOD), 24)
 dek_t = bez((0.0, Y_TYL - LAM), (0.06, Y_TYL - LAM), (HPS[0] - 0.004 - LAM * 0.75, HPS[1] - 0.006 - LAM * 0.3), 18)
@@ -103,8 +103,8 @@ def odl_do_lamanej(pt, poly, zamk=True):
     return out
 
 
-# ---------------------------------------------------------------- wysokosc powierzchni
-RPX = 0.002  # raster 2 mm
+# Poniższa sekcja obejmuje: wysokosc powierzchni.
+RPX = 0.002  # Raster 2 mm.
 gx = np.arange(X0 - 0.03, X1 + 0.03, RPX); gy = np.arange(Y0 - 0.03, Y1 + 0.03, RPX)
 GX, GY = np.meshgrid(gx, gy)
 pts_r = np.c_[GX.ravel(), GY.ravel()]
@@ -130,7 +130,7 @@ def grzbiet(xy, a_, b_, amp, szer):
     return 1.5 * amp * np.exp(-(d / szer) ** 1.6) * np.sin(np.pi * t) ** 0.7
 
 
-FALDY = [  # (poczatek, koniec, amplituda m, szerokosc m)
+FALDY = [  # Opis obejmuje: (poczatek, koniec, amplituda m, szerokosc m).
     ((0.25, 0.47), (0.08, 0.25), 0.0065, 0.018), ((0.21, 0.43), (0.03, 0.29), -0.0035, 0.013),
     ((-0.25, 0.47), (-0.06, 0.31), 0.0055, 0.016), ((-0.19, 0.40), (0.00, 0.22), -0.0030, 0.014),
     ((-0.24, 0.15), (0.19, 0.11), 0.0045, 0.024), ((-0.21, 0.075), (0.21, 0.085), -0.0030, 0.016),
@@ -158,7 +158,7 @@ def wysokosc(xy, z_otworem=True):
     return 0.0022 + np.maximum(h, -0.0010)
 
 
-# ---------------------------------------------------------------- siatka koszulki (CDT: obrys + siatka punktow)
+# Poniższa sekcja obejmuje: siatka koszulki (CDT: obrys + siatka punktow).
 KROK = 0.0042
 ix = np.arange(X0, X1, KROK); iy = np.arange(Y0, Y1, KROK)
 IX, IY = np.meshgrid(ix, iy)
@@ -166,7 +166,7 @@ IY = IY + (np.arange(len(ix))[None, :] % 2) * KROK / 2
 wn = np.c_[IX.ravel(), IY.ravel()]
 wn = wn[w_wielokacie(wn, obrys)]
 wn = wn[odl_do_lamanej(wn, obrys) > KROK * 0.6]
-# zageszczenie obrysu
+# Opis obejmuje: zageszczenie obrysu.
 gesty = []
 for i in range(len(obrys)):
     p0, p1 = obrys[i], obrys[(i + 1) % len(obrys)]
@@ -188,7 +188,7 @@ for pl in me.polygons:
         pl.flip()
 me.update()
 uvA = me.uv_layers.new(name="UV")
-# nadruk: prostokat na piersi (UV_druk 0..1)
+# Opis obejmuje: nadruk: prostokat na piersi (UV_druk 0..1).
 if a.nadruk:
     NADRUK = a.nadruk
 elif a.logo:
@@ -218,7 +218,7 @@ kosz = mk.dodaj(bpy.data.objects.new("koszulka", me))
 so = kosz.modifiers.new("grubosc", "SOLIDIFY"); so.thickness = 0.0018; so.offset = -1; so.use_even_offset = True
 so.use_rim = True
 
-# ---------------------------------------------------------------- mapa szwow (0.5 mm/px) w UV "UV"
+# Poniższa sekcja obejmuje: mapa szwow (0.5 mm/px) w UV "UV".
 SPX = 0.0005
 sw, sh = int((X1 - X0) / SPX), int((Y1 - Y0) / SPX)
 wysz = np.zeros((sh, sw), np.float32)
@@ -252,19 +252,19 @@ def sciegi(pkt, dl=0.0028, przerwa=0.0012):
 
 rowek = np.zeros_like(wysz); scieg = np.zeros_like(wysz); podwojne = np.zeros_like(wysz)
 for sx in (1, -1):
-    # szew wszycia rekawa (lekki luk)
+    # Opis obejmuje: szew wszycia rekawa (lekki luk).
     b = np.array(bez((BARK[0] * sx, BARK[1] - 0.36), ((0.236 if sx > 0 else -0.236), 0.585 - 0.36), (PACHA[0] * sx, PACHA[1] - 0.36), 40))
     stempel(rowek, linia(b), 1.0)
-    # podlozenie rekawa: dwa rzedy sciegu 16 i 22 mm od krawedzi
+    # Podlozenie rekawa: dwa rzedy sciegu 16 i 22 mm od krawedzi.
     kr = np.array([[REK_G[0] * sx, REK_G[1] - 0.36], [REK_D[0] * sx, REK_D[1] - 0.36]])
     n_ = (kr[1] - kr[0]); n_ = np.array([-n_[1], n_[0]]) / np.linalg.norm(n_) * (1 if sx > 0 else -1)
     for d in (0.016, 0.0215):
         stempel(scieg, sciegi(kr + n_ * d * -1), 1.0)
     pas = np.array([kr[0] - n_ * 0.023, kr[1] - n_ * 0.023])
-    # obszar podwojnej dzianiny (podlozenie)
+    # Opis obejmuje: obszar podwojnej dzianiny (podlozenie).
     for d in np.arange(0, 0.023, 0.0006):
         stempel(podwojne, linia(kr - n_ * d, 0.0004), 1.0)
-# podlozenie dolu
+# Podlozenie dolu.
 dol = np.array([[X0 - 0.01, Y0], [X1 + 0.01, Y0]])
 for d in (0.017, 0.0225):
     stempel(scieg, sciegi(dol + [0, d]), 1.0)
@@ -277,7 +277,7 @@ mapa_w = np.clip(0.5 - rowek * 0.9 + scieg * 0.5 + podwojne * 0.18 - (scieg > 0.
 sciezka_szwy = mk.zapisz_png(mapa_w.astype(np.float32), "szwy")
 
 
-# ---------------------------------------------------------------- materialy
+# Poniższa sekcja obejmuje: materialy.
 def wezly_dzianiny(n, l, pb, kolor, wektor_obj, sila_n=0.7, skala=0.24):
     """Kolor, szorstkosc i normalna dzianiny (Poly Haven albo proceduralnie) na Principled pb; zwraca wezel normalnej."""
     mp = n.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (1 / skala,) * 3
@@ -287,7 +287,7 @@ def wezly_dzianiny(n, l, pb, kolor, wektor_obj, sila_n=0.7, skala=0.24):
         _, P = mk._pliki_pbr("ph", a.dzianina)
         td = mk.tex_obraz(n, l, mk.obraz(P["kolor"]), mp.outputs["Vector"], "Linear", "REPEAT")
         bw = n.new("ShaderNodeRGBToBW"); l.new(td.outputs["Color"], bw.inputs["Color"])
-        # jasnosc tekstury wzgledem sredniej: modulacja koloru (melanz silniej)
+        # Opis obejmuje: jasnosc tekstury wzgledem sredniej: modulacja koloru (melanz silniej).
         srednia = 0.36 if a.dzianina == "cotton_jersey" else 0.30
         mm = n.new("ShaderNodeMath"); mm.operation = "MULTIPLY"; mm.inputs[1].default_value = 1 / srednia
         l.new(bw.outputs["Val"], mm.inputs[0])
@@ -316,7 +316,7 @@ def material_koszulki():
     pb.inputs["Sheen Weight"].default_value = 0.45; pb.inputs["Sheen Roughness"].default_value = 0.45
     pb.inputs["Sheen Tint"].default_value = (0.85, 0.85, 0.85, 1)
     pb.inputs["Specular IOR Level"].default_value = 0.3
-    # szwy: mapa wysokosci w UV
+    # Opis obejmuje: szwy: mapa wysokosci w UV.
     uvn = n.new("ShaderNodeUVMap"); uvn.uv_map = "UV"
     ts = mk.tex_obraz(n, l, mk.obraz(sciezka_szwy, False), uvn.outputs["UV"], "Linear")
     bs = n.new("ShaderNodeBump"); bs.inputs["Distance"].default_value = 0.0012; bs.inputs["Strength"].default_value = 1.0
@@ -329,20 +329,20 @@ def material_koszulki():
     l.new(normal_tkaniny, pb.inputs["Normal"])
     if not NADRUK:
         return m
-    # nadruk w UV_druk (poza prostokatem przezroczysty)
+    # Opis obejmuje: nadruk w UV_druk (poza prostokatem przezroczysty).
     uvd = n.new("ShaderNodeUVMap"); uvd.uv_map = "UV_druk"
     tdr = mk.tex_obraz(n, l, mk.obraz(NADRUK), uvd.outputs["UV"], "Cubic", "CLIP")
     alfa = tdr.outputs["Alpha"]
     pd = n.new("ShaderNodeBsdfPrincipled")
     l.new(tdr.outputs["Color"], pd.inputs["Base Color"])
     if a.technika == "sitodruk":
-        # farba plastizolowa: polmat, splaszcza splot, ale podaza za faldami (ta sama geometria)
+        # Opis obejmuje: farba plastizolowa: polmat, splaszcza splot, ale podaza za faldami (ta sama geometria).
         nm2 = n.new("ShaderNodeNormalMap"); nm2.inputs["Strength"].default_value = 1.3
         if nm.bl_idname == "ShaderNodeNormalMap":
             l.new(nm.inputs["Color"].links[0].from_socket, nm2.inputs["Color"])
         bd = n.new("ShaderNodeBump"); bd.inputs["Distance"].default_value = 0.00012; bd.inputs["Strength"].default_value = 0.6
         l.new(alfa, bd.inputs["Height"]); l.new(nm2.outputs["Normal"], bd.inputs["Normal"])
-        # drobne pekniecia/ziarno farby
+        # Opis obejmuje: drobne pekniecia/ziarno farby.
         nz = n.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 1400; nz.inputs["Detail"].default_value = 3
         l.new(tc.outputs["Object"], nz.inputs["Vector"])
         rr = n.new("ShaderNodeMapRange"); rr.inputs["To Min"].default_value = 0.42; rr.inputs["To Max"].default_value = 0.62
@@ -351,7 +351,7 @@ def material_koszulki():
         pd.inputs["Specular IOR Level"].default_value = 0.45
         pd.inputs["Sheen Weight"].default_value = 0.1
     else:
-        # haft: nitki satynowe (skosne grzbiety ~0.8 mm) na wypuklej podkladce; wysokosc liczona w numpy
+        # Opis obejmuje: haft: nitki satynowe (skosne grzbiety ~0.8 mm) na wypuklej podkladce; wysokosc liczona w numpy.
         Mk = np.clip(Nd[..., 3], 0, 1).astype(np.float32)
         hN, wN = Mk.shape
         px_m = wN / szer_n
@@ -388,12 +388,12 @@ def material_sciagacza():
         l.new(kol, pb.inputs["Base Color"])
     uvn = n.new("ShaderNodeUVMap"); uvn.uv_map = "UV"
     sep = n.new("ShaderNodeSeparateXYZ"); l.new(uvn.outputs["UV"], sep.inputs[0])
-    # prazki: wzdluz u (dlugosc w m * 800 = ~1.25 mm)
+    # Prazki: wzdluz u (dlugosc w m * 800 = ~1.25 mm).
     wv = n.new("ShaderNodeTexWave"); wv.bands_direction = "X"
     wv.inputs["Scale"].default_value = DL_LAM / 0.00125
     wv.inputs["Distortion"].default_value = 0.0; wv.wave_profile = "SIN"
     l.new(uvn.outputs["UV"], wv.inputs["Vector"])
-    # scieg przy szwie (v ~ 0.85)
+    # Opis obejmuje: scieg przy szwie (v ~ 0.85).
     wv2 = n.new("ShaderNodeTexWave"); wv2.bands_direction = "X"; wv2.wave_profile = "SAW"; wv2.inputs["Scale"].default_value = DL_LAM / 0.0032
     l.new(uvn.outputs["UV"], wv2.inputs["Vector"])
     pasek = n.new("ShaderNodeMapRange"); pasek.interpolation_type = "SMOOTHSTEP"
@@ -415,24 +415,24 @@ def material_sciagacza():
     return m
 
 
-# ---------------------------------------------------------------- lamowka kolnierza: tasma wokol otworu
+# Poniższa sekcja obejmuje: lamowka kolnierza: tasma wokol otworu.
 kol_ = np.vstack([otwor, otwor[:1]])
 Ls = np.r_[0, np.cumsum(np.linalg.norm(np.diff(kol_, axis=0), axis=1))]
 DL_LAM = Ls[-1]
 sp_ = np.arange(0, DL_LAM, 0.0015)
 c_ = np.stack([np.interp(sp_, Ls, kol_[:, 0]), np.interp(sp_, Ls, kol_[:, 1])], 1)
-# wygladzenie
+# Wygladzenie.
 for _ in range(3):
     c_ = (np.roll(c_, 1, 0) + 2 * c_ + np.roll(c_, -1, 0)) / 4
 t_ = np.roll(c_, -1, 0) - np.roll(c_, 1, 0); t_ /= np.linalg.norm(t_, axis=1, keepdims=True)
-nz_ = np.stack([t_[:, 1], -t_[:, 0]], 1)   # na zewnatrz otworu (obieg przeciwny do zegara)
+nz_ = np.stack([t_[:, 1], -t_[:, 0]], 1)   # Opis obejmuje: na zewnatrz otworu (obieg przeciwny do zegara).
 if w_wielokacie(c_[:1] + nz_[:1] * 0.005, otwor)[0]:
     nz_ = -nz_
 K = 14
 Vl, Fl, UVl = [], [], {}
 for i in range(len(c_)):
     for j in range(K):
-        v = j / (K - 1)                                  # 0 = krawedz otworu, 1 = szew
+        v = j / (K - 1)                                  # Opis obejmuje: 0 = krawedz otworu, 1 = szew.
         pxy = c_[i] + nz_[i] * (LAM * v - 0.0005)
         prof = math.sin(math.pi * min(1.0, v * 1.15 + 0.08)) ** 0.5
         Vl.append((pxy, 0.0012 * prof - 0.0016 * (1 - v) ** 3, v))
@@ -460,7 +460,7 @@ m_kosz = material_koszulki()
 kosz.data.materials.append(m_kosz)
 lam.data.materials.append(material_sciagacza())
 
-# metka (tkana) przy tylnym kolnierzu
+# Opis obejmuje: metka (tkana) przy tylnym kolnierzu.
 if a.metka == "tak":
     MW, MH = 0.032, 0.016
     if a.logo:
@@ -475,11 +475,11 @@ if a.metka == "tak":
     zm = float(wysokosc(np.array([[0.0, ym]]))[0]) + 0.0003
     mo = mk.kartka("metka", MW, MH, m_met, grubosc=0.0003, poz=(0.0, ym, zm), rot_z=math.radians(1.5), podzial=12, falowanie=0.0004)
 
-# ---------------------------------------------------------------- otoczenie
+# Poniższa sekcja obejmuje: otoczenie.
 mk.podloze(a, rozmiar=5.0)
 mk.swiat(a)
 mk.oswietlenie_stolowe(a, cel=(0, 0, 0), skala=1.5, moc=80, azymut=-70, wysokosc=34)
-# swiatlo skosne wydobywajace faldy
+# Swiatlo skosne wydobywajace faldy.
 mk.swiatlo("skosne", (0, 0, 0), -95 + a.kat_swiatla, 16, 2.4, 210 * a.swiatlo, rozmiar=0.35, kolor=(1.0, 0.97, 0.93))
 
 

@@ -6,14 +6,14 @@
 // Responsibility:   Implements seed.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 /*! Danaco Nexus — warstwa „ziarno” 1.0.0. Ziarno filmowe nad dowolnym elementem, bez pliku graficznego. */
 (function () {
   "use strict";
   let kafel = null;
 
-  // Kafel 160 × 160 px z szumem o rozkładzie zbliżonym do Gaussa (średnia z trzech losowań), generowany raz.
+  // Opis obejmuje: kafel 160 × 160 px z szumem o rozkładzie zbliżonym do Gaussa (średnia z trzech losowań), generowany raz.
   function obrazKafla() {
     if (kafel) return kafel;
     const bok = 160;

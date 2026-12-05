@@ -18,7 +18,7 @@
 ## Decyzja
 
 Klienci nie pokazują komunikatów, liczników ani blokad limitów wysyłania, odbierania i przydziału skrzynki zależnych od planu
-(także w planie bezpłatnym). Usunięto tekst „Skrzynka jest pełna” (`errors.overQuota`) i odpowiednik w webmailu
+(także w planie bezpłatnym). Klient nie zawiera już tekstu „Skrzynka jest pełna” (`errors.overQuota`) i odpowiednika w webmailu
 (`rejectOverQuota`); odmowa serwera z tej przyczyny jest zwykłym niepowodzeniem z ogólnym komunikatem. Klienci nie mają liczników
 zużycia ani blokad wysyłki. Zostają: ograniczenie tempa żądań do serwera aplikacji (BFF) (ochrona przed nadużyciem, ADR-0081, niezależne od planu),
 limit rozmiaru załącznika podawany przez serwer (`maxSizeUpload`) oraz ograniczenia asystenta Nexus, który należy do planu

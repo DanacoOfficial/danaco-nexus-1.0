@@ -32,7 +32,7 @@ programistyczne) oraz moduł **Agenci** (podgląd wszystkich sesji).
 |---|---|
 | `worker_concurrency` | domyślnie **24** zadania naraz w jednym procesie roboczym; na serwerze wartość ustawia `nexus.env` według liczby kont Claude w puli etapu |
 | Kolejność w rozmowie | bez zmian: kolejne wiadomości jednej rozmowy czekają na zakończenie poprzedniej |
-| Anulowanie | jak dotąd: `POST /api/runs/{id}/cancel` kończy całą grupę procesów CLI (z serwerem MCP i podagentami) |
+| Anulowanie | bez zmian: `POST /api/runs/{id}/cancel` kończy całą grupę procesów CLI (z serwerem MCP i podagentami) |
 | Zatrzymanie procesu | po `SIGTERM` bieżące zadania mają `worker_stop_grace_s` (90 s) na zakończenie, potem są przerywane ze statusem „przerwane (restart procesu roboczego)” – mieści się w `TimeoutStopSec=120` |
 | Odzyskiwanie | co 60 s (nie tylko przy starcie) zadania bez sygnału życia od 3 min są oznaczane jako przerwane – nie blokują już rozmowy |
 | SQLite | kolejka działa też na SQLite (testy, rozwój) – bez `FOR UPDATE SKIP LOCKED` |

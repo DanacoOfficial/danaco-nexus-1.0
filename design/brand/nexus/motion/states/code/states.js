@@ -6,7 +6,7 @@
 // Responsibility:   Implements states.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Stany aplikacji: sukces, błąd, ostrzeżenie, połączenie, synchronizacja, przesyłanie,
 // upuszczanie, pusta rozmowa, brak wyników, pierwsze uruchomienie, powiadomienie,
@@ -103,7 +103,7 @@
     return k;
   }
 
-  // Dymek powiadomienia ze znacznikiem stanu (Toast): wejście 16 px, emphasized.
+  // Opis obejmuje: dymek powiadomienia ze znacznikiem stanu (Toast): wejście 16 px, emphasized.
   function toast(kontener, { tytul, opis, akcja, ikona }) {
     const t = T();
     const el = h("div", { class: "nr-toast" }, kontener);
@@ -141,7 +141,7 @@
     });
 
   // Połączenie: szary punkt pod przerywanym łukiem (Nexus niedostępny): punkt się podrywa,
-  // łuk domyka się światłem Aurory. Wariant „pasek”: pasek offline pod paskiem górnym.
+  // łuk domyka się światłem Aurory. Opis obejmuje: wariant „pasek”: pasek offline pod paskiem górnym.
   function znakPolaczenia(kontener, o, t0 = 0) {
     const t = T();
     const rozmiar = o.rozmiar ?? 24;
@@ -271,7 +271,7 @@
       const Tk = 2700;
       k.tor(wyp, [[0, { o: 1 }], [Tk, { o: 1 }], [Tk + 1, { o: 0 }]]);
       k.tor(cofka, [[0, { o: 0, sx: 1 }], [Tk, { o: 0 }], [Tk + 1, { o: 1 }], [Tk + t.I, { sx: 1 }], [Tk + t.I + t.M, { sx: 0 }, "exit"]], { origin: "0% 50%" });
-      // Błysk: czoło paska, potem ta sama droga wstecz i łuk do kafla.
+      // Opis obejmuje: błysk: czoło paska, potem ta sama droga wstecz i łuk do kafla.
       const x0 = 64;
       const yb = 58;
       const bl = probki.map(([tt, p], i) => [tt, { x: x0 + p * W, y: yb }, i ? "linear" : undefined]);
@@ -327,13 +327,13 @@
       const kur = kursor(el);
       const k = new R.Komponent(el, { dlugosc: L });
       const cel = { x: 320, y: 168 };
-      // Kursor: wejście z prawego dołu łukiem, wyhamowanie w polu przyciągania, kliknięcie (puszczenie).
+      // Opis obejmuje: kursor: wejście z prawego dołu łukiem, wyhamowanie w polu przyciągania, kliknięcie (puszczenie).
       const drogaK = k.sciezka(kur.el, "M660 420 Q 560 250 452 262", { od: 0, czas: t.SS + t.S, krzywa: "standard" });
       const drogaK2 = k.sciezka(kur.el, "M452 262 Q 420 250 396 236", { od: t.SS + t.S, czas: t.S, krzywa: "standard" });
       k.tor(kur.el, [[0, { x: 660, y: 420 }], ...drogaK, ...drogaK2]);
       const Tu = t.SS + 2 * t.S;
       klikniecie(k, kur.klik, Tu);
-      // Karta: te same punkty z opóźnieniem 80 ms i przesunięciem od kursora, przechył z prędkości.
+      // Opis obejmuje: karta: te same punkty z opóźnieniem 80 ms i przesunięciem od kursora, przechył z prędkości.
       const dx = -30;
       const dy = -24;
       const kl = [[0, { x: 660 + dx, y: 420 + dy }]];
@@ -345,7 +345,7 @@
       k.tor(karta, [[0, { o: 0, s: 1 }], [t.F, { o: 0.96 }, "enter"], [Tm, { s: 1 }], [Tu, { s: 0.82 }, "exit"],
         [Tu + t.I, { sx: 0.9, sy: 0.7 }, "standard"], [Tu + t.I + t.F, { o: 0, s: 0.4 }, "exit"]]);
       karta.style.transformOrigin = "50% 50%";
-      // Nakładka i kafel celu.
+      // Opis obejmuje: nakładka i kafel celu.
       k.tor(nak, [[0, { o: 0, s: t.wejscie }], [t.B, { o: 1, s: 1 }, "enter"], [Tu + t.S, { o: 1, s: 1 }], [Tu + t.S + t.B, { o: 0, s: t.wejscie }, "exit"]]);
       k.tor(kafelG, [[0, { o: 0, s: t.pop }], [t.B, { o: 0, s: t.pop }], [t.B + t.B, { o: 1, s: 1 }, "emphasized"], [Tm, { s: 1 }],
         [Tu, { s: 1.1 }, "standard"], [Tu + t.I, { s: 0.92 }, "standard"], [Tu + t.I + t.B, { s: 1 }, "emphasized"]]);
@@ -359,7 +359,7 @@
     },
   });
 
-  // Ilustracje pustych stanów (księga marki, rozdz. 6): wspólne elementy.
+  // Opis obejmuje: ilustracje pustych stanów (księga marki, rozdz. Opis obejmuje: 6): wspólne elementy.
   function ilustracja(kontener, o, szer = 280) {
     const svg = R.plotno(kontener, { vb: 320, vbh: 240, rozmiar: o.rozmiar ?? szer, klasa: "nr-ilustracja" });
     const g = R.gradienty(svg);
@@ -489,7 +489,7 @@
     },
   });
 
-  // Pierwsze uruchomienie: trzy kroki z animowanymi ilustracjami i wskaźnikiem strony.
+  // Opis obejmuje: pierwsze uruchomienie: trzy kroki z animowanymi ilustracjami i wskaźnikiem strony.
   zarejestruj("pierwsze-uruchomienie", {
     nazwa: "Pierwsze uruchomienie — 3 kroki",
     opis: "Co potrafię (narzędzia wylatują łukami z kuli), Twoje dane (pliki chowają się pod dachem-łukiem), kontrola (punkt czeka przy szlabanie na zgodę). Wskaźnik strony rozciąga się w ruchu.",
@@ -743,7 +743,7 @@
       k.tor(tloBtn, [[0, { o: 0 }], [ta, { o: 0 }], [ta + t.F, { o: 1 }, "standard"]]);
       k.tor(fala, [[0, { o: 0, s: 0.5 }], [ta, { o: 0.7, s: 0.5 }], [ta + t.S, { o: 0, s: 1.6 }, "exit"]]);
       k.hak((tt) => { pin.style.color = tt >= ta ? "var(--accent)" : "var(--muted)"; });
-      // Zmiana układu (FLIP): wiersz do sekcji „Przypięte”, reszta pod nagłówkiem „Ostatnie”.
+      // Opis obejmuje: zmiana układu (FLIP): wiersz do sekcji „Przypięte”, reszta pod nagłówkiem „Ostatnie”.
       const tf = ta + t.S;
       const nowy = [Y.sekcja + Y.wiersz + Y.odstep + Y.sekcja, Y.sekcja + Y.wiersz + Y.odstep + Y.sekcja + Y.wiersz, Y.sekcja, Y.sekcja + Y.wiersz + Y.odstep + Y.sekcja + 2 * Y.wiersz];
       wiersze.forEach((wi, i) => {

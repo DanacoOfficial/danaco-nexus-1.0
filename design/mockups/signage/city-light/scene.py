@@ -6,7 +6,7 @@
 # Responsibility:   Implements scene.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 
 """Citylight (MUPI) na chodniku: gablota 1185x1750 mm w ramie aluminiowej, szyba z odbiciami, podswietlany plakat; dzien albo wieczor.
@@ -26,7 +26,7 @@ import bpy
 import numpy as np
 from mathutils import Vector
 
-PORY = {"dzien": ("potsdamer_platz", 0.8, 0.0, 240.0), "wieczor": ("modern_buildings_night", 0.06, 0.4, 270.0)}  # hdri, moc, ekspozycja, obrot
+PORY = {"dzien": ("potsdamer_platz", 0.8, 0.0, 240.0), "wieczor": ("modern_buildings_night", 0.06, 0.4, 270.0)}  # Opis obejmuje: hdri, moc, ekspozycja, obrot.
 p = mk.parser(__doc__, hdri=None, hdri_moc=None, ekspozycja=None, przyslona=1.8, blat="square_concrete_pavers", kolor="#15131A")
 g = p.add_argument_group("citylight")
 g.add_argument("--plakat", help="grafika plakatu (pionowa, pole widoczne 1160x1710 mm)")
@@ -47,13 +47,13 @@ mk.nowa_scena(a)
 bpy.context.scene.view_settings.exposure = a.ekspozycja
 WIECZOR = a.pora == "wieczor"
 
-PW, PH = 1.160, 1.710           # pole widoczne plakatu
-GW, GH, GD = 1.33, 1.95, 0.16   # gablota
-Z0 = 0.62                       # dol pola widocznego nad chodnikiem
-ROT = math.radians(-28)         # obrot gabloty wokol pionu (widok 3/4)
+PW, PH = 1.160, 1.710           # Opis obejmuje: pole widoczne plakatu.
+GW, GH, GD = 1.33, 1.95, 0.16   # Gablota.
+Z0 = 0.62                       # Opis obejmuje: dol pola widocznego nad chodnikiem.
+ROT = math.radians(-28)         # Opis obejmuje: obrot gabloty wokol pionu (widok 3/4).
 
 
-# ---------------------------------------------------------------- pomocnicze
+# Poniższa sekcja obejmuje: pomocnicze.
 def box_projekcja(m, blend=0.2):
     for n in m.node_tree.nodes:
         if n.type == "TEX_IMAGE" and n.image and n.image.source == "FILE":
@@ -96,11 +96,11 @@ def korpus_gabloty(nazwa, w, d, h, ow, oh, glebokosc, material, promien=0.03):
     for sy in (-1, 1):
         f = next(f for f in bm.faces if abs(f.normal.y - sy) < 1e-3)
         r = bmesh.ops.inset_region(bm, faces=[f], thickness=(w - ow) / 2, depth=0.0, use_even_offset=True)
-        # wstawka nie jest rowna w pionie i poziomie: dopasuj wierzcholki wewnetrzne do otworu
+        # Wstawka nie jest rowna w pionie i poziomie: dopasuj wierzcholki wewnetrzne do otworu.
         for v in f.verts:
             v.co.x = math.copysign(ow / 2, v.co.x); v.co.z = math.copysign(oh / 2, v.co.z)
         bmesh.ops.translate(bm, verts=list(f.verts), vec=(0, -sy * glebokosc, 0))
-        # scianki wneki: kolejna wstawka o zerowej grubosci i przesuniecie
+        # Scianki wneki: kolejna wstawka o zerowej grubosci i przesuniecie.
     me = bpy.data.meshes.new(nazwa)
     bw = me.attributes.new("bevel_weight_edge", "FLOAT", "EDGE") if "bevel_weight_edge" not in me.attributes else me.attributes["bevel_weight_edge"]
     bm.to_mesh(me)
@@ -122,7 +122,7 @@ def korpus_gabloty(nazwa, w, d, h, ow, oh, glebokosc, material, promien=0.03):
 
 
 def sciana_z_otworami(nazwa, x0, x1, z0, z1, otwory, glebokosc, material, y=0.0):
-    """Sciana w plaszczyznie XZ (lico na y, widziana od -Y) z otworami (ox0, oz0, ox1, oz1) i glifami."""
+    """Opis obejmuje: sciana w plaszczyznie XZ (lico na y, widziana od -Y) z otworami (ox0, oz0, ox1, oz1) i glifami."""
     xs = sorted(set([x0, x1] + [o[0] for o in otwory] + [o[2] for o in otwory]))
     zs = sorted(set([z0, z1] + [o[1] for o in otwory] + [o[3] for o in otwory]))
     idx, V, F = {}, [], []
@@ -162,7 +162,7 @@ def zanik_w_tle(m, od, do, srodek=(0.0, 0.0)):
 
 
 def kadruj(sciezka, proporcja, nazwa):
-    """Kadrowanie grafiki do proporcji szer/wys (srodek, bez rozciagania). Zwraca sciezke PNG."""
+    """Opis obejmuje: kadrowanie grafiki do proporcji szer/wys (srodek, bez rozciagania). Zwraca sciezke PNG."""
     t = mk.piksele(sciezka)
     h, w = t.shape[:2]
     if abs(w / h - proporcja) < 0.002:
@@ -188,19 +188,19 @@ def prostopadloscian(nazwa, x0, y0, z0, x1, y1, z1, material, faza=0.0, segmenty
 
 
 def mat_szyba(nazwa, odcien=(0.9, 0.94, 0.93), szorstkosc=0.01):
-    """Cienka szyba: przezroczystosc + odbicie według Fresnela (bez kaustyk)."""
+    """Opis obejmuje: cienka szyba: przezroczystosc + odbicie według Fresnela (bez kaustyk)."""
     m = bpy.data.materials.new(nazwa); m.use_nodes = True
     n, l = m.node_tree.nodes, m.node_tree.links
     n.clear(); out = n.new("ShaderNodeOutputMaterial")
     tr = n.new("ShaderNodeBsdfTransparent"); tr.inputs["Color"].default_value = (*odcien, 1)
     gl = n.new("ShaderNodeBsdfGlossy"); gl.inputs["Roughness"].default_value = szorstkosc
     fr = n.new("ShaderNodeFresnel"); fr.inputs["IOR"].default_value = 1.52
-    # drobne smugi i kurz na szybie (szorstkosc odbicia)
+    # Opis obejmuje: drobne smugi i kurz na szybie (szorstkosc odbicia).
     tc = n.new("ShaderNodeTexCoord"); nz = n.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 6; nz.inputs["Detail"].default_value = 8
     l.new(tc.outputs["Object"], nz.inputs["Vector"])
     mr = n.new("ShaderNodeMapRange"); mr.inputs["To Min"].default_value = szorstkosc; mr.inputs["To Max"].default_value = szorstkosc + 0.05
     l.new(nz.outputs["Fac"], mr.inputs["Value"]); l.new(mr.outputs["Result"], gl.inputs["Roughness"])
-    # szyba hartowana 6 mm + folia: odbicie nieco silniejsze niz sam Fresnel (dwie powierzchnie)
+    # Opis obejmuje: szyba hartowana 6 mm + folia: odbicie nieco silniejsze niz sam Fresnel (dwie powierzchnie).
     fm = n.new("ShaderNodeMapRange"); fm.inputs["To Min"].default_value = 0.08; fm.inputs["To Max"].default_value = 1.0
     l.new(fr.outputs[0], fm.inputs["Value"])
     mx = n.new("ShaderNodeMixShader")
@@ -210,17 +210,17 @@ def mat_szyba(nazwa, odcien=(0.9, 0.94, 0.93), szorstkosc=0.01):
 
 
 def mat_plakat_podswietlany(nazwa, grafika, moc):
-    """Plakat blockout na plycie rozpraszajacej: kolor z grafiki, emisja z grafiki (podswietlenie od tylu)."""
+    """Opis obejmuje: plakat blockout na plycie rozpraszajacej: kolor z grafiki, emisja z grafiki (podswietlenie od tylu)."""
     m = bpy.data.materials.new(nazwa); n, l, pb, _ = mk._uzyj(m)
     tc = n.new("ShaderNodeTexCoord"); t = mk.tex_obraz(n, l, mk.obraz(grafika), tc.outputs["UV"])
     l.new(t.outputs["Color"], pb.inputs["Base Color"]); l.new(t.outputs["Color"], pb.inputs["Emission Color"])
     pb.inputs["Emission Strength"].default_value = moc
     pb.inputs["Roughness"].default_value = 0.5; pb.inputs["Specular IOR Level"].default_value = 0.3
-    # swiatlo swietlowek za plakatem: lekko jasniejsze pasy (nierownomiernosc podswietlenia)
+    # Swiatlo swietlowek za plakatem: lekko jasniejsze pasy (nierownomiernosc podswietlenia).
     return m
 
 
-# ---------------------------------------------------------------- grafika
+# Poniższa sekcja obejmuje: grafika.
 if a.plakat:
     graf = kadruj(a.plakat, PW / PH, "plakat_kadr")
 else:
@@ -237,18 +237,18 @@ m_uszczelka = mk.material_prosty("uszczelka", "#101012", 0.6)
 m_szyba = mat_szyba("szyba")
 m_wnetrze = mk.material_prosty("wnetrze_gabloty", "#E8E8E8", 0.8)
 
-# ---------------------------------------------------------------- gablota (lokalnie: lico w -Y, srodek pola na (0,0,zc))
+# Poniższa sekcja obejmuje: gablota (lokalnie: lico w -Y, srodek pola na (0,0,zc)).
 zc = Z0 + PH / 2
 czesci = []
 ramka = (GW - PW) / 2
-# korpus: skrzynka z profilu aluminiowego z wnekami na plakat (bmesh: wstawka + wglebienie), zaokraglone krawedzie zewnetrzne
+# Opis obejmuje: korpus: skrzynka z profilu aluminiowego z wnekami na plakat (bmesh: wstawka + wglebienie), zaokraglone krawedzie zewnetrzne.
 korpus = korpus_gabloty("korpus", GW, GD, GH, PW + 0.03, PH + 0.03, 0.0175, m_rama)
 korpus.location = (0, 0, zc)
 czesci.append(korpus)
-# wneki przednia i tylna: plyta wnetrza, plakat, szyba
+# Opis obejmuje: wneki przednia i tylna: plyta wnetrza, plakat, szyba.
 for strona, mp in ((-1, m_plakat), (1, m_plakat_t)):
     y_lico = strona * GD / 2
-    # plakat 16 mm pod licem ramy, szyba 6 mm pod licem, czarna uszczelka na obwodzie szyby
+    # Opis obejmuje: plakat 16 mm pod licem ramy, szyba 6 mm pod licem, czarna uszczelka na obwodzie szyby.
     s_ = mk.plaszczyzna("plakat", PW, PH, mp, poz=(0, y_lico - strona * 0.016, zc), rot=(math.radians(90), 0, 0 if strona < 0 else math.pi))
     czesci.append(s_)
     g_ = mk.plaszczyzna("szyba", PW + 0.03, PH + 0.03, m_szyba, poz=(0, y_lico - strona * 0.006, zc), rot=(math.radians(90), 0, 0))
@@ -257,20 +257,20 @@ for strona, mp in ((-1, m_plakat), (1, m_plakat_t)):
     u = 0.013; X, Z = (PW + 0.03) / 2, (PH + 0.03) / 2
     for bx0, bz0, bx1, bz1 in ((-X, -Z, X, -Z + u), (-X, Z - u, X, Z), (-X, -Z, -X + u, Z), (X - u, -Z, X, Z)):
         czesci.append(prostopadloscian("uszczelka", bx0, ya, zc + bz0, bx1, yb, zc + bz1, m_uszczelka))
-# znak producenta / zamek na boku
+# Opis obejmuje: znak producenta / zamek na boku.
 czesci.append(prostopadloscian("zamek", -GW / 2 - 0.002, -0.02, zc - 0.5, -GW / 2 + 0.001, 0.02, zc - 0.44, m_uszczelka))
-# slup i stopa
+# Opis obejmuje: slup i stopa.
 slup = prostopadloscian("slup", -0.1, -0.05, 0.0, 0.1, 0.05, zc - GH / 2 + 0.01, m_rama, faza=0.012)
 czesci.append(slup)
 stopa = prostopadloscian("stopa", -0.24, -0.16, 0.0, 0.24, 0.16, 0.025, m_rama, faza=0.006)
 czesci.append(stopa)
-# obrot calosci wokol pionu
+# Obrot calosci wokol pionu.
 from mathutils import Matrix
 R = Matrix.Rotation(ROT, 4, "Z")
 for o in czesci:
     o.matrix_world = R @ o.matrix_world
 
-# swiatlo z gabloty padajace na chodnik (swiecace pole)
+# Swiatlo z gabloty padajace na chodnik (swiecace pole).
 if WIECZOR:
     for strona in (-1, 1):
         l = bpy.data.lights.new("poswiata", "AREA"); l.shape = "RECTANGLE"; l.size = PW; l.size_y = PH
@@ -279,10 +279,10 @@ if WIECZOR:
         o.matrix_world = R @ (Matrix.Translation((0, strona * (GD / 2 + 0.03), zc)) @ Matrix.Rotation(math.radians(90 * -strona), 4, "X"))
         o.visible_camera = False; o.visible_glossy = False
 
-# ---------------------------------------------------------------- otoczenie: chodnik, kraweznik, jezdnia, pierzeja w tle
+# Poniższa sekcja obejmuje: otoczenie: chodnik, kraweznik, jezdnia, pierzeja w tle.
 m_chodnik = box_projekcja(mk.material_pbr("chodnik", a.blat, skala_m=2.4 if a.blat == "square_concrete_pavers" else None, nasycenie=0.25,
                                           szorstkosc_min=0.25 if WIECZOR else 0.0))
-YF = 15.0                                  # lico pierzei za citylightem
+YF = 15.0                                  # Opis obejmuje: lico pierzei za citylightem.
 if a.tlo == "miasto":
     YF = 120.0
     zanik_w_tle(m_chodnik, 22.0, 45.0, (0.0, -((YF - 7.5) / 2)))
@@ -315,7 +315,7 @@ try:
 except SystemExit as e:
     print("MOCKUP brak rekwizytu:", e, flush=True)
 
-# ---------------------------------------------------------------- swiatlo
+# Poniższa sekcja obejmuje: swiatlo.
 swiat_z_rozmytym_tlem(a, a.rozmycie_tla)
 if not WIECZOR:
     mk.swiatlo("slonce", (0, 0, 1.5), -120 + a.kat_swiatla, 34, 30, 3.8 * a.swiatlo, typ="SUN", kolor=(1.0, 0.95, 0.88), kat_slonca=1.0)
@@ -323,7 +323,7 @@ else:
     sl = bpy.data.lights.new("latarnia", "POINT"); sl.energy = 1200 * a.swiatlo; sl.color = (1.0, 0.78, 0.52); sl.shadow_soft_size = 0.15
     lo = bpy.data.objects.new("latarnia", sl); bpy.context.scene.collection.objects.link(lo); lo.location = (-3.2, -2.6, 4.2)
 
-sr = R @ Vector((0, -GD / 2, zc))          # srodek lica
+sr = R @ Vector((0, -GD / 2, zc))          # Opis obejmuje: srodek lica.
 naroze = R @ Vector((PW / 2 - 0.05, -GD / 2, zc + PH / 2 - 0.1))
 kam_detal = R @ Vector((PW / 2 - 0.05 - 1.0, -GD / 2 - 0.85, zc + PH / 2 - 0.1 - 0.3))
 

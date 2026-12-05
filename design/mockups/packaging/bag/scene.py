@@ -6,7 +6,7 @@
 # Responsibility:   Implements scene.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 
 """Torba papierowa z faldami bocznymi i uchwytami (skrecanymi albo plaskimi); dwie torby na podlodze: przodem i bokiem.
@@ -42,8 +42,8 @@ a = mk.argumenty(p)
 mk.nowa_scena(a)
 
 W, D, H = [float(x) / 1000 for x in a.wymiary.lower().split("x")]
-T = 0.00016                  # grubosc papieru
-ZAG = 0.045                  # zagiecie gornej krawedzi do srodka
+T = 0.00016                  # Opis obejmuje: grubosc papieru.
+ZAG = 0.045                  # Zagiecie gornej krawedzi do srodka.
 PAPIERY = {"kraft": "#94704A", "bialy": "#F1EFEA"}
 kol_pap = PAPIERY.get(a.papier_torby, a.kolor)
 podl = "kraft" if a.papier_torby == "kraft" else "papier-offset"
@@ -54,7 +54,7 @@ def px(m):
     return max(64, int(round(m * 1000 * 6.25)))
 
 
-# ---------------------------------------------------------------- materialy
+# Poniższa sekcja obejmuje: materialy.
 auto = None
 if a.nadruk:
     g_przod = a.nadruk
@@ -64,18 +64,18 @@ else:
     sys.exit("Podaj --nadruk albo --logo")
 g_tyl = a.nadruk_tyl or g_przod
 g_bok = a.nadruk_bok or mk.sklad(px(D), px(H), kol_pap)[0]
-g_gladki = mk.sklad(px(W), px(H), kol_pap)[0]   # plaski obraz, zeby faktura kraftu byla taka sama jak na nadruku
+g_gladki = mk.sklad(px(W), px(H), kol_pap)[0]   # Opis obejmuje: plaski obraz, zeby faktura kraftu byla taka sama jak na nadruku.
 
 
 KRAFT = os.path.join(mk.AMBIENTCG, "Paper004")
 _kr = [os.path.join(KRAFT, x) for x in sorted(os.listdir(KRAFT))]
 KR_KOL = next(x for x in _kr if x.endswith("_Color.jpg")); KR_NOR = next(x for x in _kr if x.endswith("_NormalGL.jpg"))
 _t = mk.piksele(KR_KOL)[..., :3]
-KR_SR = [float(x) for x in np.mean((np.clip(_t, 0, 1) ** 2.2).reshape(-1, 3), axis=0)]   # srednia liniowa na kanal (normalizacja)
+KR_SR = [float(x) for x in np.mean((np.clip(_t, 0, 1) ** 2.2).reshape(-1, 3), axis=0)]   # Opis obejmuje: srednia liniowa na kanal (normalizacja).
 
 
 def fakturuj(m, sila):
-    """Faktura papieru z tekstury Paper004 (ambientCG): wlokna mnoza kolor nadruku, mapa normalnych + lekkie falowanie arkusza."""
+    """Opis obejmuje: faktura papieru z tekstury Paper004 (ambientCG): wlokna mnoza kolor nadruku, mapa normalnych + lekkie falowanie arkusza."""
     n, l = m.node_tree.nodes, m.node_tree.links
     pb = n["Principled BSDF"]
     tc = n.new("ShaderNodeTexCoord"); mp = n.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (1 / 0.3,) * 3
@@ -122,7 +122,7 @@ m_kraw = mk.material_prosty("krawedz", kol_pap, 0.85)
 
 
 def material_sznurka():
-    """Skrecany sznurek papierowy: kolor papieru, splot jako fala ukosna w UV (u wzdluz, v dookola)."""
+    """Opis obejmuje: skrecany sznurek papierowy: kolor papieru, splot jako fala ukosna w UV (u wzdluz, v dookola)."""
     m = bpy.data.materials.new("sznurek"); n, l, pb, out = mk._uzyj(m)
     tc = n.new("ShaderNodeTexCoord")
     wv = n.new("ShaderNodeTexWave"); wv.wave_type = "BANDS"; wv.bands_direction = "DIAGONAL"
@@ -140,24 +140,24 @@ def material_sznurka():
     return m
 
 
-# ---------------------------------------------------------------- geometria
+# Poniższa sekcja obejmuje: geometria.
 def smooth(t):
     t = min(1.0, max(0.0, t)); return t * t * (3 - 2 * t)
 
 
 def plaszcz(nazwa):
-    """Scianki torby: przod (y-), fald prawy, tyl, fald lewy. Falda: pionowe zagiecie do srodka, glebsze u gory;
-    przod i tyl lekko wybrzuszone. Dno plaskie. UV 0..1 na kazda sciane."""
+    """Opis obejmuje: scianki torby: przod (y-), fald prawy, tyl, fald lewy. Falda: pionowe zagiecie do srodka, glebsze u gory;
+    przod i tyl lekko wybrzuszone. Opis obejmuje: dno plaskie. UV 0..1 na kazda sciane."""
     nz, nf, ng = 48, 28, 10
     zs = [H * k / nz for k in range(nz + 1)]
 
-    def g_zag(z):     # wciecie faldu bocznego (m)
+    def g_zag(z):     # Wciecie faldu bocznego (m).
         return 0.004 + 0.020 * smooth((z - 0.03) / (H - 0.03)) ** 1.3 if z > 0.02 else 0.004 * z / 0.02
 
-    def wybrz(u, z):  # wybrzuszenie przodu/tylu
+    def wybrz(u, z):  # Opis obejmuje: wybrzuszenie przodu/tylu.
         return 0.0035 * math.sin(math.pi * u) * smooth(z / 0.06) * (1 - 0.6 * smooth((z - H + 0.07) / 0.07))
 
-    kol = []   # (sciana, u) dla kolejnych kolumn obrysu (CCW z gory)
+    kol = []   # Opis obejmuje: (sciana, u) dla kolejnych kolumn obrysu (CCW z gory).
     for i in range(nf):
         kol.append((0, i / nf))
     for i in range(2 * ng):
@@ -190,7 +190,7 @@ def plaszcz(nazwa):
             fi = len(F); F.append(f); M.append(s)
             UV[(fi, f[0])] = (u0, zs[j] / H); UV[(fi, f[1])] = (u1, zs[j] / H)
             UV[(fi, f[2])] = (u1, zs[j + 1] / H); UV[(fi, f[3])] = (u0, zs[j + 1] / H)
-    # dno
+    # Dno.
     F.append(tuple(range(n))[::-1]); M.append(4)
     fi = len(F) - 1
     for vi in F[-1]:
@@ -200,7 +200,7 @@ def plaszcz(nazwa):
         ob.data.materials.append(m)
     for pl, s in zip(ob.data.polygons, M):
         pl.material_index = s
-    # ostre zagiecia faldu (krawedzie pionowe na rogach i w srodku faldu): osobne normalne
+    # Opis obejmuje: ostre zagiecia faldu (krawedzie pionowe na rogach i w srodku faldu): osobne normalne.
     so = ob.modifiers.new("papier", "SOLIDIFY"); so.thickness = T; so.offset = -1.0; so.use_even_offset = True
     so.material_offset = 5; so.material_offset_rim = 10
     try:
@@ -210,7 +210,7 @@ def plaszcz(nazwa):
         ob.select_set(False)
     except Exception:
         pass
-    # zagiecie u gory: pas papieru po wewnetrznej stronie
+    # Zagiecie u gory: pas papieru po wewnetrznej stronie.
     Vb = [(x * (1 - 0.006), y * (1 - 0.02), z) for (x, y, z) in V if z >= H - ZAG - 1e-6]
     nrow = len(Vb) // n
     Fb = []
@@ -276,12 +276,12 @@ def uchwyty(nazwa):
             P = [(-xk, 0, zk), (-xk - 0.004, 0, H + 0.1), (xk + 0.004, 0, H + 0.1), (xk, 0, zk)]
             u = rura(nazwa + "_uchwyt%d" % strona, P, 0.0075, 0.00022, 160, 16, 8.0, None, m_sznur)
             yk = strona * (D / 2 - 0.0006)
-        # uchwyt lekko odchylony na zewnatrz od pionu (os obrotu: gorna krawedz torby)
+        # Opis obejmuje: uchwyt lekko odchylony na zewnatrz od pionu (os obrotu: gorna krawedz torby).
         pivot = Vector((0, yk, H - 0.03))
         R = Matrix.Translation(pivot) @ Matrix.Rotation(math.radians(-strona * 14), 4, "X") @ Matrix.Translation(-Vector((0, 0, H - 0.03)))
         u.data.transform(R)
         obs.append(u)
-        # lata wzmacniajaca na koncach uchwytu (od wewnatrz)
+        # Lata wzmacniajaca na koncach uchwytu (od wewnatrz).
         yl = strona * (D / 2 - (0.0062 if a.uchwyty == "skrecane" else 0.0012))
         lata = mk.plaszczyzna(nazwa + "_lata%d" % strona, 0.15, 0.04, m_lata, poz=(0, yl, H - 0.028), rot=(math.radians(90), 0, 0))
         so = lata.modifiers.new("papier", "SOLIDIFY"); so.thickness = T
@@ -312,7 +312,7 @@ mk.swiat(a)
 CEL = (0.14, 0.05, 0.19)
 mk.oswietlenie_stolowe(a, cel=CEL, skala=1.3, moc=170, azymut=-55, wysokosc=36, kamera_az=4, kamera_el=10)
 
-# blenda przed torbami (tylko w odbiciach): folia i lakier maja co odbijac
+# Opis obejmuje: blenda przed torbami (tylko w odbiciach): folia i lakier maja co odbijac.
 bl = mk.swiatlo("blenda", (0, -0.05, 0.2), -18, 14, 1.8, 60 * a.swiatlo, rozmiar=1.4, ksztalt="RECTANGLE")
 bl.data.size_y = 0.9
 bl.visible_diffuse = False; bl.visible_transmission = False; bl.visible_volume_scatter = False

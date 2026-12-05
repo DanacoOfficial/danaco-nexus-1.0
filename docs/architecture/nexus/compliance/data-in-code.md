@@ -67,9 +67,9 @@ obejmuje, mówi sekcja „Braki rejestru” rejestru czynności.
 | `lejek_zrodla_wejscia` | `backend/nexus/models/funnel.py` | tak — źródło wejścia konta (UTM, strona wejścia, domena odsyłająca) | „prowadzenie konta” |
 | `lejek_zdarzenia` | `backend/nexus/models/funnel.py` | tak — zdarzenia lejka powiązane z kontem | „prowadzenie konta” |
 | `module_jobs` | `backend/nexus/models/creative.py` | tak — zadania modułów twórczych: dane wejściowe i wynik | „praca agenta na materiałach” |
-| `agenci_uzytkownika` | `backend/nexus/models/agents.py` | tak — treść pracy (własne opisy agentów konta) | do uzupełnienia przy przeglądzie |
-| `pliki_katalogi` | `backend/nexus/models/files.py` | tak — nazwy i opisy katalogów konta | do uzupełnienia przy przeglądzie |
-| `ustawienia_konta` | `backend/nexus/models/settings.py` | tak — preferencje konta | do uzupełnienia przy przeglądzie |
+| `agenci_uzytkownika` | `backend/nexus/models/agents.py` | tak — treść pracy (własne opisy agentów konta) | wymaga przeglądu |
+| `pliki_katalogi` | `backend/nexus/models/files.py` | tak — nazwy i opisy katalogów konta | wymaga przeglądu |
+| `ustawienia_konta` | `backend/nexus/models/settings.py` | tak — preferencje konta | wymaga przeglądu |
 | `rodziny`, `rodziny_czlonkowie`, `rodziny_zaproszenia`, `rodziny_zasady_dzieci` | `backend/nexus/models/families_organizations.py` | tak — przynależność kont do rodziny, role, adres e-mail osoby zaproszonej, skrót kodu zaproszenia, ustawienia profilu dziecka | „rodziny i organizacje” |
 | `organizacje`, `organizacje_czlonkowie`, `organizacje_zaproszenia`, `organizacje_zasady` | `backend/nexus/models/families_organizations.py` | tak — przynależność kont do organizacji, role, adres e-mail osoby zaproszonej, skrót kodu zaproszenia, zasady Chromium | „rodziny i organizacje” |
 | `audit_log` | `backend/nexus/models/audit.py` | tak — dziennik audytowy tylko do dopisywania: podmiot (sesja, urządzenie, aplikacja, agent), identyfikator konta, działanie, przedmiot, wynik, adres klienta, `run_id` | „dziennik audytowy” |
@@ -91,7 +91,7 @@ obejmuje, mówi sekcja „Braki rejestru” rejestru czynności.
 | `research_reports` | `backend/nexus/models/research.py` | tak — materiały użytkownika | „praca agenta na materiałach” |
 | `biuro_oczekujace` | `backend/nexus/models/office.py` | tak — treść wiadomości do wysłania | „praca agenta na materiałach” |
 | `push_subscriptions` | `backend/nexus/models/push.py` | tak | „powiadomienia” |
-| `poczta_kolejka` | `backend/nexus/models/correspondence.py` | **tak — adres odbiorcy i zmienne wiadomości** (między innymi adres IP i urządzenie przy nowym logowaniu, odsyłacz zaproszenia do grupy) do chwili wysyłki; potem sam kod, odbiorca i stan, kasowane po 400 dniach | do uzupełnienia przy przeglądzie |
+| `poczta_kolejka` | `backend/nexus/models/correspondence.py` | **tak — adres odbiorcy i zmienne wiadomości** (między innymi adres IP i urządzenie przy nowym logowaniu, odsyłacz zaproszenia do grupy) do chwili wysyłki; potem sam kod, odbiorca i stan, kasowane po 400 dniach | wymaga przeglądu |
 
 ## 2. Ciasteczka
 

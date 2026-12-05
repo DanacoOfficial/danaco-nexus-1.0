@@ -6,7 +6,7 @@
 # Responsibility:   Implements scene.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 
 """Kubek ceramiczny 330 ml (Ø82x95 mm) z nadrukiem owinietym wokol scianki; drugi kubek obok, blat i sciana.
@@ -41,14 +41,14 @@ g.add_argument("--sciana", default="tynk", help="sciana w tle: tynk, beton, brak
 a = mk.argumenty(p)
 mk.nowa_scena(a)
 
-R, H, T = 0.041, 0.095, 0.0035          # promien zewn., wysokosc, scianka
+R, H, T = 0.041, 0.095, 0.0035          # Promien zewn., wysokosc, scianka.
 OBW = 2 * math.pi * R
 PX = (2576, 950)
 kolor_kubka = a.kolor_kubka or a.kolor
 kolor_wn = a.kolor_wnetrza or kolor_kubka
 
 
-# ---------------------------------------------------------------- geometria
+# Poniższa sekcja obejmuje: geometria.
 def zaokraglij(punkty, n=8):
     """Lamana (r, z, promien_zaokraglenia): punkty z lukami stycznymi w narozach."""
     wyn = [Vector((punkty[0][0], punkty[0][1]))]
@@ -142,16 +142,16 @@ def mat_segmentu(i):
     (r0, z0), (r1, z1) = PROFIL[i], PROFIL[i + 1]
     rm, zm = (r0 + r1) / 2, (z0 + z1) / 2
     if i >= APEX:
-        return 3            # wnetrze i gorna krawedz
+        return 3            # Wnetrze i gorna krawedz.
     if zm < 0.0012:
-        return 2            # nieszkliwiona stopka
+        return 2            # Opis obejmuje: nieszkliwiona stopka.
     if rm < R - 0.0075:
-        return 1            # spod (szkliwo bez nadruku)
-    return 0                # scianka z nadrukiem
+        return 1            # Opis obejmuje: spod (szkliwo bez nadruku).
+    return 0                # Opis obejmuje: scianka z nadrukiem.
 
 
-# ---------------------------------------------------------------- materialy
-SZKLIWA = {  # szorstkosc bazy, coat, szorstkosc coat, sila faktury
+# Poniższa sekcja obejmuje: materialy.
+SZKLIWA = {  # Szorstkosc bazy, coat, szorstkosc coat, sila faktury.
     "polysk": (0.35, 1.0, 0.02, 0.25), "satyna": (0.4, 0.5, 0.18, 0.5), "mat": (0.55, 0.0, 0.3, 1.0)}
 
 
@@ -165,10 +165,10 @@ def material_szkliwa(nazwa, kolor, grafika=None, folia=None, kolor_folii="zloto"
     else:
         pb.inputs["Base Color"].default_value = mk.hex_lin(kolor)
     pb.inputs["Roughness"].default_value = sz
-    pb.inputs["Specular IOR Level"].default_value = 0.5 if coat < 0.9 else 0.0  # polysk: odbija tylko warstwa szkliwa (coat)
+    pb.inputs["Specular IOR Level"].default_value = 0.5 if coat < 0.9 else 0.0  # Polysk: odbija tylko warstwa szkliwa (coat).
     pb.inputs["Coat Weight"].default_value = coat; pb.inputs["Coat Roughness"].default_value = coat_r
     pb.inputs["Coat IOR"].default_value = 1.52
-    # skorka pomaranczy szkliwa: bardzo drobne falowanie
+    # Opis obejmuje: skorka pomaranczy szkliwa: bardzo drobne falowanie.
     nz = n.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 180; nz.inputs["Detail"].default_value = 4
     l.new(tc.outputs["Object"], nz.inputs["Vector"])
     bm = n.new("ShaderNodeBump"); bm.inputs["Strength"].default_value = 0.08 * fak; bm.inputs["Distance"].default_value = 0.0002
@@ -196,14 +196,14 @@ def material_stopki():
     return m
 
 
-# grafika nadruku
+# Opis obejmuje: grafika nadruku.
 auto = None
 if a.nadruk:
     grafika = a.nadruk
 elif a.logo:
     L = mk.piksele(a.logo); asp = L.shape[1] / L.shape[0]
     rozm = a.rozmiar_logo or (0.42 if asp < 2.0 else 0.3)
-    # przezroczyste tlo: kolor = kolor kubka (alfa 1), wiec sklad na kolorze szkliwa
+    # Opis obejmuje: przezroczyste tlo: kolor = kolor kubka (alfa 1), wiec sklad na kolorze szkliwa.
     grafika, auto = mk.sklad(*PX, kolor_kubka, a.logo, 0.75, 0.5, rozm)
     if a.strony == 2:
         g2, m2 = mk.sklad(*PX, kolor_kubka, a.logo, 0.25, 0.5, rozm)
@@ -227,7 +227,7 @@ uch.data.materials.append(m_szkl)
 
 
 def kubek(nazwa, poz, rot_z):
-    """Kubek w pozycji poz (spod), obrocony o rot_z (st.); ucho w ukladzie lokalnym na +X."""
+    """Opis obejmuje: kubek w pozycji poz (spod), obrocony o rot_z (st.); ucho w ukladzie lokalnym na +X."""
     b = bpy.data.objects.new(nazwa, cialo.data) if nazwa != "kubek" else cialo
     if nazwa != "kubek":
         mk.dodaj(b)
@@ -239,13 +239,13 @@ def kubek(nazwa, poz, rot_z):
     return b
 
 
-# kubek glowny: bok z nadrukiem (u = 0.75, lokalnie -Y) do kamery, ucho w prawo
+# Opis obejmuje: kubek glowny: bok z nadrukiem (u = 0.75, lokalnie -Y) do kamery, ucho w prawo.
 GL = Vector((0.0, 0.0, 0.0))
 kubek("kubek", GL, -8)
 if a.drugi == "tak":
     kubek("kubek2", (0.105, 0.115, 0.0), 158)
 
-# otoczenie
+# Otoczenie.
 if a.blat == "studio":
     mk.podloze(a, rozmiar=2.4, krzywa=True)
 else:
@@ -262,7 +262,7 @@ mk.oswietlenie_stolowe(a, cel=CEL, skala=0.45, moc=180, azymut=-58, wysokosc=34,
 
 
 def pasek(az, el, odl, moc, cel=(0, 0, 0.05)):
-    """Wysoki, waski softbox widoczny tylko w odbiciach: pionowy refleks na szkliwie."""
+    """Opis obejmuje: wysoki, waski softbox widoczny tylko w odbiciach: pionowy refleks na szkliwie."""
     o = mk.swiatlo("pasek", cel, az, el, odl, moc * a.swiatlo, rozmiar=0.3, ksztalt="RECTANGLE")
     o.data.size_y = 1.3
     o.visible_diffuse = False; o.visible_transmission = False; o.visible_volume_scatter = False
@@ -271,7 +271,7 @@ def pasek(az, el, odl, moc, cel=(0, 0, 0.05)):
 
 PAS = pasek(-38, 8, 0.55, 12)
 
-# czarna flaga za aparatem (widoczna tylko w odbiciach): szkliwo ciemnego kubka nie odbija jasnej pracowni jak chrom
+# Czarna flaga za aparatem (widoczna tylko w odbiciach): szkliwo ciemnego kubka nie odbija jasnej pracowni jak chrom.
 mf = mk.material_prosty("flaga", "#0A0A0A", 0.9)
 fl = mk.plaszczyzna("flaga", 2.4, 1.4, mf, poz=(0, -1.1, 0.5), rot=(math.radians(90), 0, 0))
 fl.visible_camera = False; fl.visible_diffuse = False; fl.visible_shadow = False
@@ -282,7 +282,7 @@ def ustaw_pasek(az, el, odl, cel):
                    math.sin(math.radians(el))))
     PAS.location = Vector(cel) + kier * odl
     PAS.rotation_euler = (-kier).to_track_quat("-Z", "Y").to_euler()
-    # dluzszy bok paska pionowo
+    # Opis obejmuje: dluzszy bok paska pionowo.
     PAS.rotation_euler.rotate_axis("Z", math.radians(0))
 
 
@@ -292,7 +292,7 @@ def calosc():
 
 
 def detal():
-    # nadruk z przodu (lokalnie -Y po obrocie -8 st.); refleks paska tuz obok znaku
+    # Opis obejmuje: nadruk z przodu (lokalnie -Y po obrocie -8 st.); refleks paska tuz obok znaku.
     cel = (GL.x + 0.006, GL.y - R, 0.064)
     ustaw_pasek(-30, 6, 0.3, (0, 0, 0.05))
     return mk.kamera_orbita(cel, 0.33, 16, 21, ogniskowa=100, przyslona=max(a.przyslona * 1.4, 2.8) if a.przyslona else 0,

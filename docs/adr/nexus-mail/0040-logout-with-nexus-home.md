@@ -18,7 +18,7 @@
 ## Kontekst
 
 Token poczty (ADR-0031) żyje do 5 minut, ale sesje aplikacji i dostęp konta mogą zakończyć się wcześniej: wylogowanie w Home, usunięcie konta, blokada.
-Do tej pory płaszczyzna sterowania dowiadywała się o tym przy następnej wymianie tokenu lub w pętli `sync-accounts`.
+Przed zmianą płaszczyzna sterowania dowiadywała się o tym przy następnej wymianie tokenu lub w pętli `sync-accounts`.
 
 ## Rozważone warianty
 

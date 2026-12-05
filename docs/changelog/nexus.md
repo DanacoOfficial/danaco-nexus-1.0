@@ -6,7 +6,7 @@
 <!-- Responsibility:   Documents nexus.md. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- Version:          1.0.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Dziennik zmian
 
@@ -119,7 +119,7 @@ Wydanie `2026-11-05_0551_nr-22`, rewizja `864f711f8`; poprzednie wydanie: nr-18.
 - 2026-10-17 · Nazwy kont 17.10.2026 (danaco-nexus) · Autoryzował: Danaco Official (17.10.2026, tabela konta-nazwy-docelowe-2026-10-17.md, przekazane przez sesję kont usługowych) · `a8b06f1d8`
 - 2026-10-16 · Okno nexusa: domyślne konto usług danaco-nexus-agent w skryptach wdrożeń i wartościach jednostek · Autoryzował: Danaco Official (17.10.2026, „No to działaj … wszystko zatwierdzone”) · `937f817dd`
 - 2026-10-16 · Okno nexusa: konto danaco-nexus prowadzi do danaco-nexus-agent (UID 999), rola bazy Nexusa 1.0 razem z kontem · Autoryzował: Danaco Official (16.10.2026, „Przygotuj okno nexusa: zmiana nazwy roli bazy danaco-nexus na danaco-nexus-agent razem z kontem”) · `ac76e29be`
-- 2026-10-14 · O43: katalog konfiguracja serwera w komunikacie wydania (dawniej danaco-serwer-config) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `34e8f5aa6`
+- 2026-10-14 · katalog konfiguracja serwera w komunikacie wydania (dawniej danaco-serwer-config) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `34e8f5aa6`
 
 ## [nr-18] — 2026-10-14
 
@@ -128,7 +128,7 @@ Wydanie `2026-10-15_0140_nr-18`, rewizja `fdd88769d`; poprzednie wydanie: nr-17.
 ### Rejestr commitów (2)
 
 - 2026-10-14 · Nexus: test adresu bazy w granicy długości wiersza (ruff E501, po fdbe0d5f5) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `fdd88769d`
-- 2026-10-14 · Drugi katalog gniazd bazy Nexusa 1.0: /run$NEXUS_SOCKETS_DIR/nexus-1.0 (dawniej /run/danaco-nexus-gniazda, decyzja D03) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `fdbe0d5f5`
+- 2026-10-14 · Drugi katalog gniazd bazy Nexusa 1.0: /run$NEXUS_SOCKETS_DIR/nexus-1.0 (dawniej /run/danaco-nexus-gniazda, decyzja) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `fdbe0d5f5`
 
 ## [nr-17] — 2026-10-14
 
@@ -154,7 +154,7 @@ Wydanie `2026-10-14_2206_nr-15`, rewizja `810a16702`; poprzednie wydanie: nr-14.
 
 ### Rejestr commitów (15)
 
-- 2026-10-14 · G13: podpolecenie `command` programu Code CLI serwera zamiast `polecenie` (adapter miejsca, testy, opisy) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `480e76be1`
+- 2026-10-14 · podpolecenie `command` programu Code CLI serwera zamiast `polecenie` (adapter miejsca, testy, opisy) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `480e76be1`
 - 2026-10-14 · Nexus: wyjątek LanguageTool dla subdomeny app.danaco-nexus.pl w tekstach witryny · `4c19c8204`
 - 2026-10-14 · Nexus: test poczty na telefonie z atrapą stanu skrzynek konta · `efcd806db`
 - 2026-10-14 · Nexus: media marki w kopii do budowy szukane w podkatalogu aplikacji monorepo · `c125c3fcd`
@@ -406,12 +406,12 @@ Wydanie `2026-10-14_1945_nr-14`, rewizja `a6585df74`; poprzednie wydanie: nr-11.
 
 ### Rejestr commitów (137)
 
-- 2026-10-14 · Nexus: nazwy plików sekretów etapów po P10.2 w testach E2E, kontroli konfiguracji i ścieżkach domyślnych (G9) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `a6585df74`
+- 2026-10-14 · Nexus: nazwy plików sekretów etapów po P10.2 w testach E2E, kontroli konfiguracji i ścieżkach domyślnych · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `a6585df74`
 - 2026-10-14 · Nexus: wyjątek LanguageTool dla subdomeny app.danaco-nexus.pl w tekstach witryny · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `344000d70`
 - 2026-10-14 · Nexus: krok „sekrety” bramki uwzględnia wyjątki gitleaks całego monorepo · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `fae5b6f71`
-- 2026-10-14 · Nexus: pule studia projektowego design-studio-{graphics,3d,video} (G9, regulamin danaco-nexus 21.2) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `ea0376d82`
+- 2026-10-14 · Nexus: pule studia projektowego design-studio-{graphics,3d,video} (regulamin danaco-nexus 21.2) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `ea0376d82`
 - 2026-10-14 · Nexus: test poczty na telefonie z atrapą stanu skrzynek konta · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `bbdce9af4`
-- 2026-10-14 · G2: README narzędzi agenta nexus/backend/nexus/tools (bez przenoszenia) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `62b8445de`
+- 2026-10-14 · README narzędzi agenta nexus/backend/nexus/tools (bez przenoszenia) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `62b8445de`
 - 2026-10-14 · Nexus: media marki w kopii do budowy szukane w podkatalogu aplikacji monorepo · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `88b938142`
 - 2026-10-14 · Nexus: plik środowiska etapu według układu (nexus_env_etapu) w nexus-cli i przedsionek-zaloz · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `6a2708205`
 - 2026-10-14 · Platforma: szablony jednostek procesów Nexusa (media, powiadomienia, porządki, alarmy) w main · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `df798089a`
@@ -425,13 +425,13 @@ Wydanie `2026-10-14_1945_nr-14`, rewizja `a6585df74`; poprzednie wydanie: nr-11.
 - 2026-10-14 · Nexus: testy zbierane tak samo w każdym procesie pytest-xdist; ruff czysty · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `c3f08c522`
 - 2026-10-14 · Nexus: krok „sekrety” bramki uwzględnia wyjątki gitleaks całego monorepo · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `96c4acb43`
 - 2026-10-14 · P10.2–P10.4: nazwy kont, jednostek i ścieżek sekretów, zmiennych DANACO_* (łatki 14.10) · `41c21f5ec`
-- 2026-10-14 · P11.15 C3: clients.sh i testy wydań Nexusa na monorepo · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `745dbc99a`
-- 2026-10-14 · P11.15 C3: skrypty wydań na monorepo (bez siblingów i git subtree pull) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `d39142b8f`
+- 2026-10-14 · P11.15: clients.sh i testy wydań Nexusa na monorepo · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `745dbc99a`
+- 2026-10-14 · P11.15: skrypty wydań na monorepo (bez siblingów i git subtree pull) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `d39142b8f`
 - 2026-10-14 · P11.15: zmiany robocze P10.2 z siblingów i drzewa main (nazwy plików sekretów EN, konto danaco-mail) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `f6b6879e3`
-- 2026-10-14 · P11.15 (S-6 B): dowiązanie etapu current w kodzie układu (nexus/layout.py, deploy/layout.sh, nexus-home-cli.sh, zapisz-poczte.sh) i testach · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `a8ebab91a`
-- 2026-10-14 · P11.15 (S-6 B): dowiązanie etapu programu app prowadzi do current (mapa p11-c/mapa-app-current-nexus.tsv: 52 wiersze, 23 pliki; deploy/server-release/layout.sh nazwa_dowiazania) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `bec20bc21`
+- 2026-10-14 · P11.15: dowiązanie etapu current w kodzie układu (nexus/layout.py, deploy/layout.sh, nexus-home-cli.sh, zapisz-poczte.sh) i testach · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `a8ebab91a`
+- 2026-10-14 · P11.15: dowiązanie etapu programu app prowadzi do current (mapa p11-c/mapa-app-current-nexus.tsv: 52 wiersze, 23 pliki; deploy/server-release/layout.sh nazwa_dowiazania) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `bec20bc21`
 - 2026-10-14 · P11.15: nazwy W-I nałożone na treść siblingów (mapa p11-c/mapa-w-i-nexus-1.0.tsv: 47 wierszy, 29 plików) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `e6aee33a8`
-- 2026-10-14 · Nexus 1.0: gniazdo brokera maszyn /run/danaco-vm-broker/api.sock (P9, W1) · `576c09d10`
+- 2026-10-14 · Nexus 1.0: gniazdo brokera maszyn /run/danaco-vm-broker/api.sock · `576c09d10`
 - 2026-10-13 · Zmiana nazw (W-I, E11d): nazwy plikow sekretow bramy staging w Caddy, instalacji i dokumentacji · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `0b70e1adc`
 - 2026-10-13 · Zmiana nazw (W-I, E11d): jednostki chmury i stagingu — szablony, skrypty, testy, Caddy i dokumentacja · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `4d3e08616`
 - 2026-10-13 · Zmiana nazw (W-I, E11c): danaco-poczta.service na danaco-mail-server.service w jednostce, skryptach, testach i dokumentacji poczty · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `921ab1e1e`
@@ -444,7 +444,7 @@ Wydanie `2026-10-14_1945_nr-14`, rewizja `a6585df74`; poprzednie wydanie: nr-11.
 - 2026-10-12 · fix(dzienniki): format tekstowy maskuje też poświadczenia w adresach; przegląd dzienników zapisany w ROADMAPIE · `5d71363df`
 - 2026-10-12 · docs(zgodnosc): umowy powierzenia przyjmowane polem wyboru w Nexus Home; inspektor bez zmiany · `11a4d4804`
 - 2026-10-12 · docs: numery decyzji koordynatora w komentarzach i dokumentach zastąpione opisem rzeczy · `74ce125b5`
-- 2026-10-12 · Runda 5 (W5): dokumentacja zgody na wizerunek, migawek sesji i jednego asystenta; test wspólnej przestrzeni · `c5d55ee11`
+- 2026-10-12 · Runda piąta: dokumentacja zgody na wizerunek, migawek sesji i jednego asystenta; test wspólnej przestrzeni · `c5d55ee11`
 - 2026-10-12 · Zgoda na przetwarzanie wizerunku (decyzja 64) i migawki sesji domyślnie przy S3 (decyzja 65) · `efc162720`
 - 2026-10-12 · CHANGELOG: usunięte kody robocze; README portalu: adres aplikacji w wiadomościach · `511f13e74`
 - 2026-10-12 · Dokumentacja wydań i SEO: nazwy plików bramy, adresy strony produktu i aplikacji · `a3aa509e4`
@@ -491,7 +491,7 @@ Wydanie `2026-10-14_1945_nr-14`, rewizja `a6585df74`; poprzednie wydanie: nr-11.
 - 2026-10-11 · Chmura: poprawiona ścieżka sekretu SSO w opisie sprawdzenia · `26b5399b9`
 - 2026-10-11 · docs: ROADMAPA, BACKLOG, architektura, eksploatacja, README, cennik kredytów i zmienne zgodne z kodem · `b965484df`
 - 2026-10-11 · docs: portal, poczta, rejestr czynności i mapa danych zgodne ze stanem kodu · `663ed5e99`
-- 2026-10-11 · docs(integracje): Nexus One — porty drugiego toru, brama, assetlinks na domenie głównej, wykonane N-1…N-3 · `a39edf5c9`
+- 2026-10-11 · docs(integracje): Nexus One — porty drugiego toru, brama, assetlinks na domenie głównej, wykonane · `a39edf5c9`
 - 2026-10-11 · fix(android): magazyn klucza urządzenia na AES-GCM z Android Keystore zamiast security-crypto · `cb0ea0867`
 - 2026-10-11 · feat(porzadki): oznaczanie plików bez rozmowy, sprzątanie wektorów bez pliku, gotowość procesu roboczego, zamykanie strumieni SSE i metryki poziomu usługi · `9b3b57963`
 - 2026-10-11 · refactor(kontrole): kontrola kopii zapasowej tylko informuje, bez ocen kopii (decyzja 10) · `5415bf7d6`
@@ -523,7 +523,7 @@ Wydanie `2026-10-14_1945_nr-14`, rewizja `a6585df74`; poprzednie wydanie: nr-11.
 - 2026-10-11 · Dokumentacja: stan po przeniesieniu do Home, migracje, procesy pomocnicze, alarmy, plan poczty na Stalwarcie · `7b67a1122`
 - 2026-10-11 · Rodziny i organizacje: wykazy README modułu i testów · `b010ff278`
 - 2026-10-11 · Fundament: migracje Alembic, zadania modułów w bazie, procesy media i powiadomień, obserwowalność · `ddaf9036f`
-- 2026-10-11 · Rodziny i organizacje (E5): członkostwo, zaproszenia, zasady profilu Chromium, katalog zasad, punkty dla panelu Home · `ce939b7ac`
+- 2026-10-11 · Rodziny i organizacje: członkostwo, zaproszenia, zasady profilu Chromium, katalog zasad, punkty dla panelu Home · `ce939b7ac`
 - 2026-10-11 · Poczta hosta: plan z generatora stalwart-plan w dwóch etapach, POP3S/IMAP/ManageSieve, klucz API, sondy i listy DNSBL · `ee16f7e02`
 - 2026-10-11 · Nexus 1.0: instalatory, jednostki poczty, plan Stalwarta, wzory env i testy wskazują $NEXUS_SECRETS_DIR wprost, polecenie właściciela 11.10 · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `8e1197eaa`
 - 2026-10-11 · ścieżka sekretu wprost, polecenie właściciela 11.10 · `5261626d0`
@@ -532,8 +532,8 @@ Wydanie `2026-10-14_1945_nr-14`, rewizja `a6585df74`; poprzednie wydanie: nr-11.
 - 2026-10-10 · Studio projektowe w narzędziu srodowisko: operacje arkusz i renderuj · `001fd9676`
 - 2026-10-10 · Ścieżki po przeprowadzce: wartości domyślne skryptów, montowanie /danaco-nexus i dokumentacja na układzie /danaco-nexus · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `89cad7fa0`
 - 2026-10-07 · Usunięcie kopii witryny z 28.09 z drzewa nexus · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `27a9d42a7`
-- 2026-10-14 · Scalenie: nexus-testy drugiego wykonawcy (stan bbdce9af: nexus-testy eb3b8f45 + 88b93814 + bbdce9af) do main przed oknem G9 · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `1d29ac50c`
-- 2026-10-14 · P11.15: scalenie siblinga nexus (main 576c09d1, P9 W1: gniazdo brokera maszyn) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `1865263e3`
+- 2026-10-14 · Scalenie: nexus-testy drugiego wykonawcy (stan bbdce9af: nexus-testy eb3b8f45 + 88b93814 + bbdce9af) do main przed oknem scalania · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `1d29ac50c`
+- 2026-10-14 · P11.15: scalenie siblinga nexus (main 576c09d1, gniazdo brokera maszyn) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `1865263e3`
 - 2026-10-14 · P11.15: scalenie repozytorium samodzielnego nexus (f4598936) do katalogu nexus/ · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `bf96bf338`
 - 2026-10-10 · Wydanie nexus 2026-10-10_2358_nr-11 na produkcji (88ea824045eb) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `0e524e382`
 - 2026-10-10 · Nexus: wydanie 2026-10-10_2338_nr-10 (subtree pull e8d991e6) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `f96861bd6`
@@ -680,7 +680,7 @@ Wydanie `2026-10-10_2338_nr-10`, rewizja `e8d991e6c`; poprzednie wydanie: nr-8.
 - 2026-10-07 · Witryna z 28.09 usunięta (decyzja właściciela 07.10): kod Astro, haki wydań i ich testy · `ab4692e8d`
 - 2026-10-07 · Testy wydań: atrapa testów E2E platformy po przedsionku (WYDANIA_E2E) · `d4b61ac81`
 - 2026-10-07 · Witryna: testy haków wydań na repozytorium próbnym, opis wydań w README · `3aa83fb1d`
-- 2026-10-07 · Witryna: haki wydań we wspólnym standardzie (nexus-witryna), bramka języka na stronach witryny; stare skrypty wydań witryny i łatka Z45 usunięte · `866dd2ea1`
+- 2026-10-07 · Witryna: haki wydań we wspólnym standardzie (nexus-witryna), bramka języka na stronach witryny; stare skrypty wydań witryny i łatka usunięte · `866dd2ea1`
 
 ## [nr-8] — 2026-10-07
 
@@ -912,8 +912,8 @@ Wydanie `20261006-185828-b19fccaa`, rewizja `b19fccaaf`; poprzednie wydanie: 202
 - 2026-10-03 · [aplikacja] CLI agenta: granica instrukcji serwera MCP 16 000 znaków, żeby drzewo dziedzin nie było ucinane · `53bc73f4a`
 - 2026-10-03 · [aplikacja] Opis program_instrukcja bez słowa „skill” w tekście dla klienta (LanguageTool) · `e925809f3`
 - 2026-10-03 · [aplikacja] Podagent dostaje dziedziny programów hookiem SubagentStart, nie instrukcją systemową · `58c7ec114`
-- 2026-10-03 · [aplikacja] Testy C10: dziedziny, spis dziedziny, opis programu i obowiązek opisu w run_program; katalog narzędzi interfejsu · `4f46291bd`
-- 2026-10-03 · [aplikacja] Programy serwera dla agenta: dziedziny w instrukcji serwera narzędzi, programy dziedziny na żądanie, opis obowiązkowy przed uruchomieniem (C10) · `b8d892c4c`
+- 2026-10-03 · [aplikacja] Testy: dziedziny, spis dziedziny, opis programu i obowiązek opisu w run_program; katalog narzędzi interfejsu · `4f46291bd`
+- 2026-10-03 · [aplikacja] Programy serwera dla agenta: dziedziny w instrukcji serwera narzędzi, programy dziedziny na żądanie, opis obowiązkowy przed uruchomieniem · `b8d892c4c`
 - 2026-10-02 · [wdrożenie] Skrypty wydań bez uwag shellcheck (SC2015, SC2016) · `af33686fc`
 - 2026-10-02 · [wdrożenie] Usunięcie pakietu katalog-naprawa (kopie plików /danaco/programy z naprawy 29–30.09) · `728da68e3`
 - 2026-10-02 · wydania: wspólna pula kont prod/przedsionek to ostrzeżenie, nie błąd (decyzja właściciela); wymuszenie rozdziału przez NEXUS_WYMUS_ROZDZIAL_KONT=1 · `a606e4120`
@@ -925,10 +925,10 @@ Wydanie `20261006-185828-b19fccaa`, rewizja `b19fccaaf`; poprzednie wydanie: 202
 - 2026-10-02 · [aplikacja] /status i /tasks bez przebiegu, który odpowiada na polecenie · `ea5c7e712`
 - 2026-10-02 · [aplikacja] Runner: kopia hooków bez praw wydania — kolejna próba na innym koncie Claude · `aac310c8a`
 - 2026-10-02 · [aplikacja] Menu poleceń „/” w polu wiadomości (GET /api/polecenia) · `688d0335b`
-- 2026-10-02 · [aplikacja] Konfiguracja CLI agenta: pliki instrukcji, --settings, polecenia „/”, izolacja kont (G0–G20) · `5d2614a50`
+- 2026-10-02 · [aplikacja] Konfiguracja CLI agenta: pliki instrukcji, --settings, polecenia „/”, izolacja kont · `5d2614a50`
 - 2026-10-02 · [aplikacja] Windows dla modelu: narzędzie srodowisko (strefy środowisk), zapis SDK bez kopii programu · `fcef792cb`
 - 2026-10-02 · [aplikacja] Piaskownica: Java przez przekaźnik sieci (Gradle i Maven) · `53306919c`
-- 2026-10-02 · [aplikacja] Piaskownica: zapis programów (N1–N4), Flutter, Chrome, gpg, Bazel, trwała pamięć budów konta · `d55883e78`
+- 2026-10-02 · [aplikacja] Piaskownica: zapis programów, Flutter, Chrome, gpg, Bazel, trwała pamięć budów konta · `d55883e78`
 - 2026-10-02 · [aplikacja] Piaskownica: klucze darmowych API; ffmpeg 9; katalog bez płatnych API, XTTS i ACE-Step w Pythonie · `d5c67de43`
 
 ## [20261001-124942-6b56faec] — 2026-10-01
@@ -1284,7 +1284,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   dziesięć trafień, wszystkie fałszywe (hasła kont testowych i jedna stała w skrypcie
   zasobów) — a skan, który zawsze świeci na czerwono, przestaje cokolwiek znaczyć.
   `.gitleaks.toml` zawęża **wyłącznie** regułę ogólną i **wyłącznie** w tych plikach;
-  prawdziwy klucz w pliku testu nadal zatrzymuje bramkę, co sprawdziłem podstawionym
+  prawdziwy klucz w pliku testu nadal zatrzymuje bramkę, co sprawdzono podstawionym
   tokenem GitHuba. Bez `gitleaks` na ścieżce krok mówi o pominięciu i idzie dalej.
 
 - **O nowej wersji aplikacja mówi także na telefonie.** Komunikat „nowa wersja” miał
@@ -1506,7 +1506,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   w 34 rodzinach, typy podstron 35 prowadzi do **65**. Weryfikator liczył wszystko od nowa i budował
   witryny: 20 budów na nowych motywach (45–235 podstron), dwie regresyjne na starych.
   Dziesięciu pierwotnych motywów przebieg nie ruszył — sprawdzone przebudową i porównaniem
-  bit po bicie. Po całej rozbudowie sprawdziłem jeszcze wszystkie dwanaście presetów
+  bit po bicie. Po całej rozbudowie sprawdzono jeszcze wszystkie dwanaście presetów
   branżowych: każdy buduje się bez błędu (45–235 podstron), więc urośnięcie biblioteki
   niczego nie zepsuło.
 

@@ -41,7 +41,7 @@ i typ `image/*` z listy, kalendarz najwyżej 5 MiB, typ tekstowy i treść zaczy
 ## Konsekwencje
 
 - Klient natywny wstawia obraz po pobraniu z nagłówkiem `Authorization` (na przykład jako adres danych), bo ramka wiadomości nie wysyła nagłówków.
-- Trasy nie mają jeszcze osobnych limitów tempa (część bezpieczeństwa A2).
+- Trasy nie mają jeszcze osobnych limitów tempa (część bezpieczeństwa).
 - Produkcyjny serwer Caddy musi przekazywać `/v1/me/proxy/*` do płaszczyzny sterowania (Compose: `infrastruktura/compose/caddy/Caddyfile`; produkcja: `platforma/caddy`).
 
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->

@@ -97,7 +97,7 @@ Odsyłacze do plansz, podglądów, zrzutów i plików źródłowych prowadzą do
 
 Ruch w Danaco Nexus jest językiem zmiany stanu. Mówi użytkownikowi, skąd coś przyszło, dokąd
 poszło, co jest trwający i co się właśnie skończyło. Nie jest ozdobnikiem ani sposobem na
-„ożywienie” ekranu. Charakter marki C3 „Przestrzeń” przekłada się na trzy cechy ruchu:
+„ożywienie” ekranu. Charakter marki „Przestrzeń” przekłada się na trzy cechy ruchu:
 
 | Cecha | Znaczenie w ruchu | Tak | Nie |
 |---|---|---|---|

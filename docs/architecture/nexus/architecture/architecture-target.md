@@ -161,7 +161,7 @@ Reguły granic:
 
 Zmiany względem stanu obecnego, wprost:
 
-| Element | Dziś | Docelowo |
+| Element | Dziś | Architektura przewiduje, że |
 |---|---|---|
 | API | jeden proces | pula replik, bezstanowa |
 | Obliczenia mowy i osadzeń | w procesie API (`app.py`) | osobne procesy warstwy wykonania |
@@ -324,7 +324,7 @@ subskrypcję. Klasyfikacja ma się opierać na wzorcach, które kod już rozpozn
 W wydaniu 1.0 pliki zostają na dysku lokalnym (`DiskFileStorage`); magazyn S3 i migracja plików są poza 1.0
 (decyzja z 15.11.2026).
 
-Docelowo pliki trafiają do magazynu obiektowego zgodnego z S3 (MinIO albo Garage,
+Architektura przewiduje, że pliki trafiają do magazynu obiektowego zgodnego z S3 (MinIO albo Garage,
 uruchamiane tak jak reszta usług — w katalogu projektu, pod systemd, na pętli zwrotnej).
 
 `FileStorage` w `storage.py` jest protokołem, a implementacje wybiera konfiguracja
@@ -396,7 +396,7 @@ dodawania kolumn i nie wystarczają do niczego więcej. Docelowo:
 
 Dziś nic nie jest usuwane automatycznie poza plikami roboczymi przebiegu
 (`runner.py`) i zakończonymi zadaniami modułów po 6 godzinach
-(`creative/tasks.py`). Docelowo proces `porzadki` egzekwuje zasady:
+(`creative/tasks.py`). Architektura przewiduje, że proces `porzadki` egzekwuje zasady:
 
 | Dane | Zasada |
 |---|---|

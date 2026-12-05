@@ -19,7 +19,7 @@
 
 Decyzja właściciela z 12.10.2026: konto zaczyna się w Nexus Home, przy rejestracji powstaje konto Nexus z adresem `*@nexus.mail.pl`, które jest jednocześnie kontem
 użytkownika, skrzynką e-mail i kontem przeglądarki Nexus One. Rejestracja z aplikacji Nexus Mail to ta sama rejestracja w Home, a skrzynki
-nie zakłada się osobno (ani w Account Center, ani w aplikacji Nexus). Do tej pory osoba zakładała skrzynkę w Account Center (`POST /v1/me/mailboxes`,
+nie zakłada się osobno (ani w Account Center, ani w aplikacji Nexus). Przed zmianą osoba zakładała skrzynkę w Account Center (`POST /v1/me/mailboxes`,
 ADR-0022) z captchą (ADR-0094), limitem na osobę, na urządzenie i na adres sieciowy.
 
 ## Rozważone warianty

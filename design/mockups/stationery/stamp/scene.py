@@ -6,7 +6,7 @@
 # Responsibility:   Implements scene.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 
 """Pieczatka z drewnianym albo akrylowym uchwytem i gumowa plyta ze znakiem, obok odcisk tuszem na dokumencie.
@@ -46,21 +46,21 @@ mk.nowa_scena(a)
 
 AW, AH = 0.210, 0.297
 
-# ---------------------------------------------------------------- znak i odcisk
+# Poniższa sekcja obejmuje: znak i odcisk.
 L = mk.piksele(a.logo)
 alfa = L[..., 3] if L[..., 3].min() < 0.99 else 1 - L[..., :3].mean(axis=2)
 ys, xs = np.nonzero(alfa > 0.05)
-alfa = alfa[ys.min():ys.max() + 1, xs.min():xs.max() + 1]      # przyciecie do znaku
+alfa = alfa[ys.min():ys.max() + 1, xs.min():xs.max() + 1]      # Opis obejmuje: przyciecie do znaku.
 lh, lw = alfa.shape
 dl = a.rozmiar / 1000
-ZW, ZH = (dl, dl * lh / lw) if lw >= lh else (dl * lw / lh, dl)   # znak w m
+ZW, ZH = (dl, dl * lh / lw) if lw >= lh else (dl * lw / lh, dl)   # Znak w m.
 MARG = 0.0035
-PW, PH = ZW + 2 * MARG, ZH + 2 * MARG                            # plyta gumowa
+PW, PH = ZW + 2 * MARG, ZH + 2 * MARG                            # Opis obejmuje: plyta gumowa.
 logo_ciete = mk.zapisz_png(np.dstack([np.zeros((lh, lw, 3), np.float32), alfa]), "znak_ciety")
 
 
 def odcisk():
-    """Maska tuszu (h, w) w rozdzielczosci ~40 px/mm dla obszaru plyty."""
+    """Opis obejmuje: maska tuszu (h, w) w rozdzielczosci ~40 px/mm dla obszaru plyty."""
     rng = np.random.default_rng(a.ziarno)
     pw = int(PW * 1000 * 40); ph = int(PH * 1000 * 40)
     zw = int(ZW * 1000 * 40); zh = int(ZH * 1000 * 40)
@@ -72,18 +72,18 @@ def odcisk():
     def szum(r):
         t = mk.rozmyj(rng.random((ph, pw)).astype(np.float32), r)
         return np.clip(0.5 + 0.2 * (t - t.mean()) / (t.std() + 1e-6), 0, 1)
-    # postrzepiona krawedz: prog rozmytego znaku przesuniety szumem (wlokna papieru i nierowna guma)
+    # Postrzepiona krawedz: prog rozmytego znaku przesuniety szumem (wlokna papieru i nierowna guma).
     m = np.clip((Ab - 0.5 + 0.30 * (szum(1.6) - 0.5) + 0.14 * (szum(8) - 0.5)) * 7 + 0.5, 0, 1)
-    # nasycenie: nierowny nacisk (gradient w losowym kierunku), plamy, drobne "ziarno" tuszu
+    # Opis obejmuje: nasycenie: nierowny nacisk (gradient w losowym kierunku), plamy, drobne "ziarno" tuszu.
     kat = rng.uniform(0, 2 * math.pi)
     yy, xx = np.mgrid[0:ph, 0:pw].astype(np.float32)
     grad = np.clip(((xx / pw - 0.5) * math.cos(kat) + (yy / ph - 0.5) * math.sin(kat)) * 1.2 + 0.5, 0, 1)
     gest = a.nasycenie * (0.7 + 0.3 * grad) * (0.78 + 0.22 * szum(40)) * (0.84 + 0.16 * szum(1.0))
-    sol = np.clip((szum(2.0) - 0.7) * 4, 0, 1)                  # drobne niezadrukowane miejsca
+    sol = np.clip((szum(2.0) - 0.7) * 4, 0, 1)                  # Opis obejmuje: drobne niezadrukowane miejsca.
     kropki = (szum(1.2) > 0.88).astype(np.float32)
-    plamy = np.clip((szum(28) - 0.74) * 4, 0, 1)                # slabiej odbite obszary
+    plamy = np.clip((szum(28) - 0.74) * 4, 0, 1)                # Opis obejmuje: slabiej odbite obszary.
     gest = gest * (1 - 0.4 * sol) * (1 - 0.8 * mk.rozmyj(kropki, 1)) * (1 - 0.45 * plamy)
-    # tusz zbiera sie na krawedziach
+    # Tusz zbiera sie na krawedziach.
     brzeg = np.clip(Ab * (1 - Ab) * 4, 0, 1)
     gest = np.clip(gest + 0.25 * brzeg, 0, 1)
     return np.clip(m * gest, 0, 1)
@@ -92,21 +92,21 @@ def odcisk():
 INK = odcisk()
 
 
-# ---------------------------------------------------------------- materialy
+# Poniższa sekcja obejmuje: materialy.
 def material_odcisku(nazwa):
-    """Tusz na papierze: kolor tuszu tam, gdzie maska; poza nia przezroczystosc (widac papier pod spodem)."""
+    """Opis obejmuje: tusz na papierze: kolor tuszu tam, gdzie maska; poza nia przezroczystosc (widac papier pod spodem)."""
     img = mk.obraz(mk.zapisz_png(INK, "odcisk"), False)
     m = bpy.data.materials.new(nazwa); n, l, pr, out = mk._uzyj(m)
     tc = n.new("ShaderNodeTexCoord")
     t = mk.tex_obraz(n, l, img, tc.outputs["UV"])
-    # tusz wsiakniety w papier: albedo ciemniejsze i bardziej nasycone niz kolor ekranowy (kompensacja AgX)
+    # Opis obejmuje: tusz wsiakniety w papier: albedo ciemniejsze i bardziej nasycone niz kolor ekranowy (kompensacja AgX).
     pr.inputs["Base Color"].default_value = tuple(c ** 1.25 for c in mk.hex_lin(a.tusz)[:3]) + (1,)
     pr.inputs["Roughness"].default_value = 0.55
     nz = n.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 800; nz.inputs["Detail"].default_value = 8
     l.new(tc.outputs["Object"], nz.inputs["Vector"])
     b = n.new("ShaderNodeBump"); b.inputs["Distance"].default_value = 0.0002 * 0.8
     l.new(nz.outputs["Fac"], b.inputs["Height"]); l.new(b.outputs["Normal"], pr.inputs["Normal"])
-    # przezroczystosc tuszu: gesty tusz kryje, cienki przepuszcza papier
+    # Przezroczystosc tuszu: gesty tusz kryje, cienki przepuszcza papier.
     pw = n.new("ShaderNodeMath"); pw.operation = "MULTIPLY"; pw.inputs[1].default_value = 1.7; pw.use_clamp = True
     l.new(t.outputs["Color"], pw.inputs[0])
     tr = n.new("ShaderNodeBsdfTransparent"); mx = n.new("ShaderNodeMixShader")
@@ -132,9 +132,9 @@ else:
     m_uchwyt = mk.material_szkla("akryl", (0.97, 0.99, 1.0), szorstkosc=0.03, ior=1.49)
 
 
-# ---------------------------------------------------------------- geometria
+# Poniższa sekcja obejmuje: geometria.
 def obrot_profilu(nazwa, profil, material, seg=64):
-    """Bryla obrotowa z profilu [(r, z), ...] wokol osi z."""
+    """Opis obejmuje: bryla obrotowa z profilu [(r, z), ...] wokol osi z."""
     bm = bmesh.new()
     rings = []
     for r, z in profil:
@@ -169,7 +169,7 @@ def pieczatka():
     et = mk.plaszczyzna("etykieta", PW - 0.002, PH - 0.002, m_etyk, poz=(0, 0, z + 0.00008) if a.uchwyt == "drewno" else (0, 0, z - TU + 0.0002))
     cz.append(et)
     if a.uchwyt == "drewno":
-        # toczona galka: stopka, szyjka, glowka
+        # Opis obejmuje: toczona galka: stopka, szyjka, glowka.
         prof = [(0.0001, z - 0.0005), (0.0125, z - 0.0005), (0.0128, z + 0.001), (0.0118, z + 0.003), (0.0085, z + 0.008),
                 (0.0068, z + 0.014), (0.0066, z + 0.020), (0.0078, z + 0.026), (0.0112, z + 0.032), (0.0132, z + 0.038),
                 (0.0134, z + 0.042), (0.0122, z + 0.047), (0.0092, z + 0.0505), (0.0045, z + 0.0522), (0.0001, z + 0.0526)]
@@ -179,9 +179,9 @@ def pieczatka():
     return r, max(UW, UH), z
 
 
-# dokument z odciskiem
+# Opis obejmuje: dokument z odciskiem.
 dok = mk.kartka("dokument", AW, AH, m_dok, poz=(0.0, 0.0, 0.0), rot_z=math.radians(-6), material_spod=m_spod)
-U_ODC, V_ODC = 0.40, 1 - 0.735                          # srodek odcisku na dokumencie (u, v od dolu)
+U_ODC, V_ODC = 0.40, 1 - 0.735                          # Opis obejmuje: srodek odcisku na dokumencie (u, v od dolu).
 
 
 def na_dokumencie(u, v, z=0.0):

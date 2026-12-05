@@ -6,7 +6,7 @@
 <!-- Responsibility:   Documents incidents.md. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- Version:          1.0.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
 # Incydenty, naruszenia ochrony danych i awarie
@@ -94,7 +94,7 @@ Temat: **Ważna informacja o Twoich danych w Danaco Nexus**
 >
 > Co to może oznaczać dla Ciebie: [możliwe konsekwencje].
 >
-> Co zrobiliśmy: [środki — na przykład zamknęliśmy lukę, zmieniliśmy klucze, sprawdziliśmy, kto miał dostęp].
+> Podjęte działania: [środki — na przykład zamknięcie luki, zmiana kluczy, sprawdzenie, kto miał dostęp].
 >
 > Co radzimy zrobić: [na przykład zmień hasło w portalu; uważaj na wiadomości podszywające się pod Nexusa].
 >

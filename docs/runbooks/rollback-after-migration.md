@@ -85,7 +85,7 @@ tworzony od nowa), więc nie jest dodająca. Kod sprzed niej nie przyjmie wiersz
 cofnięcie samego kodu Sync po tej migracji wymaga ręcznego zapytania odwrotnego (decyzja właściciela, zapis w
 dzienniku promocji) albo naprawy do przodu.
 
-Wyjątek Nexus Home: usunięcie tabel kont z bazy `nexus_home` (P1 krok 4e, część 2c) nie jest dodające. Rewizja leży w
+Wyjątek Nexus Home: usunięcie tabel kont z bazy `nexus_home` (krok 4e, część 2c) nie jest dodające. Rewizja leży w
 osobnym łańcuchu Alembic (`nexus_home/migrations/account_tables`, tabela rewizji `alembic_version_tabele_kont`), więc
 hak wydania jej nie stosuje. Operator wykonuje ją raz, po przeniesieniu danych (`nexus-accounts-cli przenies-dane`) i
 przełączeniu ruchu na program kont: `tools/nexus-home/nexus-home-cli.sh <etap> schemat --usun-tabele-kont --baza-kont <adres bazy

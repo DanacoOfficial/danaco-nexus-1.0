@@ -6,7 +6,7 @@
 # Responsibility:   Implements scene.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 
 """Teczka ofertowa A4 220x310 mm: zamknieta teczka i druga otwarta z kieszenia, wizytowka w nacieciach i dokumentami.
@@ -41,12 +41,12 @@ g.add_argument("--kat", type=float, default=34.0, help="nachylenie kamery od pio
 a = mk.argumenty(p)
 mk.nowa_scena(a)
 
-W, H, T = 0.220, 0.310, 0.0005           # panel, karton 350 g z laminatem
+W, H, T = 0.220, 0.310, 0.0005           # Opis obejmuje: panel, karton 350 g z laminatem.
 S = a.grzbiet / 1000
-HK = 0.105                               # wysokosc kieszeni
+HK = 0.105                               # Opis obejmuje: wysokosc kieszeni.
 PX = (1760, 2480)
 
-# ---------------------------------------------------------------- grafiki i materialy
+# Poniższa sekcja obejmuje: grafiki i materialy.
 auto = None
 if a.okladka:
     okl = a.okladka
@@ -62,13 +62,13 @@ kw = dict(podloze="karton", wykonczenie=a.wykonczenie)
 m_okl = mk.material_druku("okladka", okl, folia=mk.maska(a.folia, auto), kolor_folii=a.kolor_folii,
                           tloczenie=mk.maska(a.tloczenie, auto), tloczenie_typ=a.tloczenie_typ,
                           lakier=mk.maska(a.lakier, auto), glebokosc_mm=0.3, **kw)
-m_tyl = mk.material_druku("tyl", None, kolor=a.kolor, **kw)      # tyl lezy na blacie - sam kolor okladki
+m_tyl = mk.material_druku("tyl", None, kolor=a.kolor, **kw)      # Opis obejmuje: tyl lezy na blacie - sam kolor okladki.
 m_wn = mk.material_druku("wnetrze", a.wnetrze, kolor=a.kolor_wnetrza, **kw)
 m_kiesz = mk.material_druku("kieszen", a.kieszen, kolor=a.kolor_wnetrza, **kw)
-m_kraw = mk.material_prosty("krawedz", "#EDEAE4", 0.85)   # bialy rdzen kartonu na krawedzi ciecia
+m_kraw = mk.material_prosty("krawedz", "#EDEAE4", 0.85)   # Bialy rdzen kartonu na krawedzi ciecia.
 
 def logo_ciemne(sciezka):
-    """Znak do druku na jasnym papierze: jasny znak przebarwiony na Ink (#1D1B22), ciemny bez zmian."""
+    """Opis obejmuje: znak do druku na jasnym papierze: jasny znak przebarwiony na Ink (#1D1B22), ciemny bez zmian."""
     L = mk.piksele(sciezka)
     al = L[..., 3]
     if al.min() > 0.99 or float((L[..., :3].mean(axis=2) * al).sum() / max(al.sum(), 1)) < 0.6:
@@ -91,9 +91,9 @@ if not wiz and a.logo:
 m_wiz = mk.material_druku("wizytowka", wiz, kolor="#FBF9F7", podloze="papier", wykonczenie="mat") if wiz else None
 
 
-# ---------------------------------------------------------------- geometria
+# Poniższa sekcja obejmuje: geometria.
 def obrys(x0, x1, y0, y1, r, seg=6, rogi=(1, 1, 1, 1)):
-    """Prostokat z zaokraglonymi rogami (prawy dolny, prawy gorny, lewy gorny, lewy dolny), przeciwnie do wskazowek."""
+    """Opis obejmuje: prostokat z zaokraglonymi rogami (prawy dolny, prawy gorny, lewy gorny, lewy dolny), przeciwnie do wskazowek."""
     pts = []
     for (cx, cy, a0), on in zip(((x1, y0, -90), (x1, y1, 0), (x0, y1, 90), (x0, y0, 180)), rogi):
         if not on or r <= 0:
@@ -106,7 +106,7 @@ def obrys(x0, x1, y0, y1, r, seg=6, rogi=(1, 1, 1, 1)):
 
 
 def pryzma(nazwa, pts, z0, z1, mats, ramka, lustro_dol=True):
-    """Plyta z obrysu: gora (mat 0), spod (mat 1), krawedz (mat 2); UV rzut w ramce (x0, x1, y0, y1)."""
+    """Opis obejmuje: plyta z obrysu: gora (mat 0), spod (mat 1), krawedz (mat 2); UV rzut w ramce (x0, x1, y0, y1)."""
     bm = bmesh.new(); uvl = bm.loops.layers.uv.new("UV")
     dol = [bm.verts.new((x, y, z0)) for x, y in pts]
     gora = [bm.verts.new((x, y, z1)) for x, y in pts]
@@ -137,13 +137,13 @@ R = 0.003
 
 
 def teczka_zamknieta(nazwa):
-    """Zamknieta teczka: tyl na blacie, grzbiet po lewej, przod na wysokosci grzbietu."""
+    """Opis obejmuje: zamknieta teczka: tyl na blacie, grzbiet po lewej, przod na wysokosci grzbietu."""
     r = rodzic(nazwa)
     x0, x1 = -W / 2, W / 2
     pan = obrys(x0, x1, -H / 2, H / 2, R, rogi=(1, 1, 0, 0))
     cz = [pryzma(nazwa + "_tyl", pan, 0.0, T, [m_wn, m_tyl, m_kraw], (x0 - W - S, x1, -H / 2, H / 2)),
           pryzma(nazwa + "_przod", pan, S - T, S, [m_okl, m_wn, m_kraw], (x0, x1, -H / 2, H / 2))]
-    # grzbiet: dwa zagniecenia, lekko wypukly
+    # Opis obejmuje: grzbiet: dwa zagniecenia, lekko wypukly.
     V, F = [], []
     for j, y in enumerate((-H / 2, H / 2)):
         for k in range(9):
@@ -154,7 +154,7 @@ def teczka_zamknieta(nazwa):
     gr = mk.siatka(nazwa + "_grzbiet", V, F, None, m_tyl, gladko=True)
     so = gr.modifiers.new("grubosc", "SOLIDIFY"); so.thickness = T; so.offset = 0
     cz.append(gr)
-    # dokumenty w srodku (widoczne tylko w szczelinie na krawedzi)
+    # Opis obejmuje: dokumenty w srodku (widoczne tylko w szczelinie na krawedzi).
     cz.append(pryzma(nazwa + "_srodek", obrys(x0 + 0.004, x1 - 0.008, -H / 2 + 0.006, H / 2 - 0.008, 0.0), T, S - T - 0.0003,
                      [m_papier, m_papier, m_papier], (0, 1, 0, 1)))
     for c in cz:
@@ -163,7 +163,7 @@ def teczka_zamknieta(nazwa):
 
 
 def teczka_otwarta(nazwa, kat):
-    """Otwarta teczka wnetrzem do gory: prawa strona z kieszenia na blacie (x 0..W), grzbiet (x -S..0),
+    """Opis obejmuje: otwarta teczka wnetrzem do gory: prawa strona z kieszenia na blacie (x 0..W), grzbiet (x -S..0),
     lewa strona obrocona wokol krawedzi grzbietu o (180 - kat) stopni."""
     r = rodzic(nazwa)
     ramka_wn = (-W - S, W, -H / 2, H / 2)
@@ -172,10 +172,10 @@ def teczka_otwarta(nazwa, kat):
     cz.append(pryzma(nazwa + "_prawa", prawa, 0.0, T, [m_wn, m_tyl, m_kraw], ramka_wn))
     grz = obrys(-S, 0.0, -H / 2, H / 2, 0.0)
     cz.append(pryzma(nazwa + "_grzbiet", grz, 0.0, T, [m_wn, m_tyl, m_kraw], ramka_wn))
-    # lewa strona: budowana plasko (x -S-W..-S), potem obrot wokol osi y na krawedzi x=-S
+    # Opis obejmuje: lewa strona: budowana plasko (x -S-W..-S), potem obrot wokol osi y na krawedzi x=-S.
     lewa = obrys(-S - W, -S, -H / 2, H / 2, R, rogi=(0, 0, 1, 1))
     lw = pryzma(nazwa + "_lewa", lewa, 0.0, T, [m_wn, m_okl, m_kraw], ramka_wn, lustro_dol=False)
-    # UV spodu lewej strony = okladka (widziana od spodu, wiec lustro wzgledem ramki okladki)
+    # Opis obejmuje: UV spodu lewej strony = okladka (widziana od spodu, wiec lustro wzgledem ramki okladki).
     uvl = lw.data.uv_layers["UV"]
     for poly in lw.data.polygons:
         if poly.material_index == 1:
@@ -186,7 +186,7 @@ def teczka_otwarta(nazwa, kat):
     lw.parent = zaw; lw.location = (S, 0, -T * 0.5)
     zaw.rotation_euler = (0, math.radians(180 - kat), 0)
     cz.append(zaw)
-    # dokumenty w kieszeni (lekki wachlarz), kieszen, wizytowka w nacieciach
+    # Opis obejmuje: dokumenty w kieszeni (lekki wachlarz), kieszen, wizytowka w nacieciach.
     for i, (dx, dy, rz) in enumerate(((0.006, 0.012, -1.2), (0.0055, 0.009, 0.6), (0.005, 0.006, 0.0))):
         m = m_dok if i == 2 else m_papier
         ark = mk.arkusz(nazwa + "_dok%d" % i, 0.210, 0.297, 0.0001, m, m_papier, m_papier,
@@ -199,7 +199,7 @@ def teczka_otwarta(nazwa, kat):
     if m_wiz is not None:
         wx, wy = W * 0.66, -H / 2 + HK * 0.5
         cz.append(mk.arkusz(nazwa + "_wizytowka", 0.085, 0.055, 0.00045, m_wiz, m_papier, m_papier, poz=(wx, wy, zk + T + 0.00003)))
-        # naciecia: trojkaty kieszeni przykrywajace dolne rogi wizytowki
+        # Naciecia: trojkaty kieszeni przykrywajace dolne rogi wizytowki.
         for sx in (-1, 1):
             cx, cy = wx + sx * 0.0425, wy - 0.0275
             tri = [(cx - sx * 0.0005, cy - 0.0005), (cx - sx * 0.014, cy - 0.0005), (cx - sx * 0.0005, cy + 0.014)]
@@ -226,7 +226,7 @@ mk.oswietlenie_stolowe(a, cel=(0, 0, 0), skala=0.9, moc=70, azymut=-60, wysokosc
 
 
 def blenda(nazwa, cel, cam_az, cam_el, moc, odl=0.6, rozm=(0.5, 0.22)):
-    """Blenda widoczna tylko w odbiciach (folia, lakier) - w kierunku lustrzanym do kamery."""
+    """Opis obejmuje: blenda widoczna tylko w odbiciach (folia, lakier) - w kierunku lustrzanym do kamery."""
     o = mk.swiatlo(nazwa, cel, cam_az + 180, cam_el, odl, moc, rozmiar=rozm[0], ksztalt="RECTANGLE", kolor=(1.0, 0.98, 0.95))
     o.data.size_y = rozm[1]
     o.visible_diffuse = False; o.visible_transmission = False; o.visible_volume_scatter = False

@@ -237,7 +237,7 @@ przerenderuj makiety `marka/ui-kit/podglad/*.html`.
 ## 6. Mapowanie na Tailwind CSS 4
 
 Tailwind 4 czyta zmienne z bloku `@theme`. Aplikacja już używa `@theme inline` z rolami
-semantycznymi. Docelowo `frontend/src/styles.css` importuje `tokens.css` i zastępuje
+semantycznymi. Architektura przewiduje, że `frontend/src/styles.css` importuje `tokens.css` i zastępuje
 własne bloki `:root` i `.dark` — wartości przestają być wpisane w arkuszu aplikacji,
 a nazwy klas (`bg-app`, `text-muted`, `border-line`) pozostają bez zmian.
 

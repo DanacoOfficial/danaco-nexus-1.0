@@ -84,8 +84,8 @@ Nexus Mail korzysta z umów `konta/` (klienci `nexus-mail-web`, `nexus-mail-acco
 Plan konta podaje Nexus Home (umowa `konta/`, sekcja „Kto egzekwuje plan”); egzekwuje go aplikacja. Plan,
 rozliczenie, limity i dostęp do aplikacji są przy identyfikatorze konta (`sub`) i aplikacje czytają je z
 `/api/access/*`; token logowania (`id_token`, `userinfo`) służy wyłącznie uwierzytelnieniu: `sub`, adres, nazwa
-(decyzja D3 planu wykonawczego, wdrażana w pakiecie P1). Konta klientów prowadzi program kont `nexus-accounts`
-(konto systemowe `danaco-nexus-auth`), wydzielany z Nexus Home w pakiecie P1; konto klienta pozostaje kontem
+(decyzja planu wykonawczego, wdrażana w pierwszym pakiecie). Konta klientów prowadzi program kont `nexus-accounts`
+(konto systemowe `danaco-nexus-auth`), wydzielany z Nexus Home w pierwszym pakiecie; konto klienta pozostaje kontem
 Nexus Home.
 
 | Aplikacja | Egzekwowanie |

@@ -6,7 +6,7 @@
 # Responsibility:   Implements scene.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 
 """Pudelko produktowe skladane (tuck-end) z kartonu 0,5 mm: zamkniete stojace i drugie otwarte albo lezace.
@@ -43,16 +43,16 @@ a = mk.argumenty(p)
 mk.nowa_scena(a)
 
 W, D, H = [float(x) / 1000 for x in a.wymiary.lower().split("x")]
-T = 0.0005          # grubosc kartonu
-RC = 0.0009         # promien zagiecia na krawedziach bigowanych
-PXM = 1250 / max(W, D, H) * 0.16   # pikseli na metr / 1000 (ok. 12,5 px/mm dla 160 mm)
+T = 0.0005          # Opis obejmuje: grubosc kartonu.
+RC = 0.0009         # Promien zagiecia na krawedziach bigowanych.
+PXM = 1250 / max(W, D, H) * 0.16   # Opis obejmuje: pikseli na metr / 1000 (ok. 12,5 px/mm dla 160 mm).
 
 
 def px(m):
     return max(64, int(round(m * 1000 * 12.5)))
 
 
-# ---------------------------------------------------------------- grafiki
+# Poniższa sekcja obejmuje: grafiki.
 auto_przod = auto_gora = None
 if a.przod:
     g_przod = a.przod
@@ -104,19 +104,19 @@ m_klapki = mk.material_druku("klapki", None, kolor=kolor_brzegu(g_bok), podloze=
 m_jezyk = mk.material_druku("jezyk", None, kolor=kolor_brzegu(g_gora), podloze="karton", wykonczenie=a.wykonczenie)
 
 
-# ---------------------------------------------------------------- geometria
+# Poniższa sekcja obejmuje: geometria.
 def plaszcz(nazwa):
     """Rekaw pudelka: obrys z zaokraglonymi zagieciami wyciagniety w Z; Solidify do wewnatrz (karton 0,5 mm).
     UV kazdej sciany 0..1 (u w poziomie patrzac z zewnatrz, v = z/H); na zagieciu grafika przechodzi plynnie."""
     x0, y0 = W / 2 - RC, D / 2 - RC
     luk = 6
-    pts = []   # (x, y)
+    pts = []   # (x, y).
     naroza = [((x0, -y0), -90), ((x0, y0), 0), ((-x0, y0), 90), ((-x0, -y0), 180)]
     for (cx, cy), start in naroza:
         for k in range(luk + 1):
             t = math.radians(start + 90 * k / luk)
             pts.append((cx + RC * math.cos(t), cy + RC * math.sin(t)))
-    # obrot listy: zaczynamy od lewego-przedniego konca naroza (180..270): przod
+    # Obrot listy: zaczynamy od lewego-przedniego konca naroza (180..270): przod.
     n = len(pts)
     V = [(x, y, 0.0) for x, y in pts] + [(x, y, H) for x, y in pts]
     F, UV, M = [], {}, []
@@ -124,7 +124,7 @@ def plaszcz(nazwa):
     for k in range(n):
         k2 = (k + 1) % n
         mx, my = (pts[k][0] + pts[k2][0]) / 2, (pts[k][1] + pts[k2][1]) / 2
-        # sciana według kierunku normalnej srodka odcinka
+        # Opis obejmuje: sciana według kierunku normalnej srodka odcinka.
         ang = math.degrees(math.atan2(my / D, mx / W))
         s = 0 if -135 <= ang < -45 else (1 if -45 <= ang < 45 else (2 if 45 <= ang < 135 else 3))
         f = (k, k2, n + k2, n + k)
@@ -145,8 +145,8 @@ def plaszcz(nazwa):
 def plyta(nazwa, sx, sy, m_gora, m_dol, zaokr_y=(True, True), zaokr_x=False, poz=(0, 0, 0)):
     """Plaski panel kartonu sx x sy x T (od z=0 w gore), UV gory 0..1; krawedzie bigowane zaokraglone, ciete - proste."""
     ob = mk.arkusz(nazwa, sx, sy, T, m_gora, m_dol, m_kraw, poz=poz)
-    ob.data.polygons[2].material_index = 1 if zaokr_y[0] else 2   # przod (y-)
-    ob.data.polygons[4].material_index = 1 if zaokr_y[1] else 2   # tyl (y+)
+    ob.data.polygons[2].material_index = 1 if zaokr_y[0] else 2   # Przod (y-).
+    ob.data.polygons[4].material_index = 1 if zaokr_y[1] else 2   # Tyl (y+).
     b = ob.modifiers.new("zagiecie", "BEVEL"); b.width = T * 0.45; b.segments = 3; b.limit_method = "ANGLE"
     ob.data.shade_smooth()
     try:
@@ -178,19 +178,19 @@ def rodzic(nazwa, obiekty):
 
 def pudelko(nazwa, otwarte=False):
     obs = [plaszcz(nazwa + "_rekaw")]
-    # dno (wewnatrz rekawa)
+    # Dno (wewnatrz rekawa).
     dno = plyta(nazwa + "_dno", W - 2 * T - 0.0002, D - 2 * T - 0.0002, m_wn, m_wn, poz=(0, 0, 0.0003))
     obs.append(dno)
     if not otwarte:
         obs.append(plyta(nazwa + "_wieczko", W, D, m_gora, m_wn, poz=(0, 0, H)))
         return rodzic(nazwa, obs)
-    # wieczko otwarte: zawias na tylnej gornej krawedzi, uniesione o ~112 st.; jezyk na koncu wieczka
+    # Opis obejmuje: wieczko otwarte: zawias na tylnej gornej krawedzi, uniesione o ~112 st.; jezyk na koncu wieczka.
     wz = plyta(nazwa + "_wieczko", W, D, m_gora, m_wn, poz=(0, -D / 2, 0))
     jz = ksztalt_klapki(nazwa + "_jezyk", W - 0.002, 0.016, m_jezyk, m_wn, 0.45)
     jz.rotation_euler = (math.radians(180 + 12), 0, 0); jz.location = (0, -D, 0.0)
     zaw = rodzic(nazwa + "_zawias", [wz, jz])
     zaw.location = (0, D / 2, H); zaw.rotation_euler = (math.radians(-112), 0, 0)
-    # klapki przeciwpylowe na bokach, lekko rozchylone na zewnatrz
+    # Opis obejmuje: klapki przeciwpylowe na bokach, lekko rozchylone na zewnatrz.
     for zn in (-1, 1):
         k = ksztalt_klapki(nazwa + "_klapka%d" % zn, D - 0.004, 0.019, m_klapki, m_wn, 0.5)
         k.rotation_euler = (0, 0, math.radians(90 * zn))
@@ -208,10 +208,10 @@ if a.drugie == "otwarte":
     p2.location = (-0.118, 0.095, 0.0); p2.rotation_euler = (0, 0, math.radians(28))
 elif a.drugie == "lezace":
     p2 = pudelko("pudelko2", False)
-    # lezy na lewym boku, przod do kamery, dluzsza krawedz poziomo
+    # Opis obejmuje: lezy na lewym boku, przod do kamery, dluzsza krawedz poziomo.
     p2.rotation_euler = (0, math.radians(90), math.radians(14)); p2.location = (-0.19, 0.01, W / 2)
 
-# otoczenie
+# Otoczenie.
 if a.blat == "studio":
     mk.podloze(a, rozmiar=2.4, krzywa=True)
 else:
@@ -220,7 +220,7 @@ else:
 mk.swiat(a)
 CEL = (-0.03, 0.04, 0.085) if a.drugie != "lezace" else (-0.075, 0.02, 0.07)
 mk.oswietlenie_stolowe(a, cel=CEL, skala=0.6, moc=150, azymut=-58, wysokosc=38, kamera_az=18, kamera_el=14)
-# blenda przed pudelkiem (tylko w odbiciach): folia i polysk na przodzie maja co odbijac
+# Opis obejmuje: blenda przed pudelkiem (tylko w odbiciach): folia i polysk na przodzie maja co odbijac.
 bl = mk.swiatlo("blenda", (0, -0.04, 0.1), -24, 18, 0.9, 22 * a.swiatlo, rozmiar=0.7, ksztalt="RECTANGLE")
 bl.data.size_y = 0.5
 bl.visible_diffuse = False; bl.visible_transmission = False; bl.visible_volume_scatter = False

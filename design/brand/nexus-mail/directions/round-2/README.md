@@ -8,7 +8,7 @@
 <!-- Author:           Danaco Official -->
 <!-- Version:          1.0.0, 2026-12-05 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
-# Znak Nexus Mail: cztery pomysły w gramatyce rodziny Nexus (runda 3 litery, 2026-10)
+# Znak Nexus Mail: cztery pomysły w gramatyce rodziny Nexus (runda trzecia litery, 2026-10)
 
 Stan: **wybrano pomysł 4 „Wysyłka” w palecie „Głębia” (12.10.2026)**: kierunek `directions/dispatch-depth.json` jest zatwierdzony i aktywny. Pozostałe trzy pomysły i pozostałe palety są odrzucone i zostają jako historia wyboru. Pierwotny stan: propozycja do wyboru przez właściciela.
 

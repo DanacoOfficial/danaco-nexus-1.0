@@ -6,7 +6,7 @@
 // Responsibility:   Implements loading.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 /*! Danaco Nexus — ekran ładowania strony 1.0.0.
     Wstaw jako pierwszy element <body> (synchronicznie, najlepiej wbudowany w HTML). Znak buduje się z charakterem:
@@ -65,13 +65,13 @@
   const ograniczony = !nagranie && (wyciszone || matchMedia("(prefers-reduced-motion: reduce)").matches);
   const NS = "http://www.w3.org/2000/svg";
 
-  // Geometria znaku w jednostkach sygnetu 84 × 84 (logo/LOGO_CONCEPTS.md, rozdz. 4.1, siatka 96 minus 6).
+  // Opis obejmuje: geometria znaku w jednostkach sygnetu 84 × 84 (logo/LOGO_CONCEPTS.md, rozdz. Opis obejmuje: 4.1, siatka 96 minus 6).
   const LUK = { lx: 23, px: 61, cx: 42, cy: 41, r: 19, dol: 63, grubosc: 12 };
   const DL_NOGI = LUK.dol - LUK.cy;
   const DL_LUKU = Math.PI * LUK.r;
   const DL = 2 * DL_NOGI + DL_LUKU;
 
-  // Czasy (ms) i krzywe własne intra ładowania; opis w landing/backgrounds/README.md, rozdz. 9.
+  // Opis obejmuje: czasy (ms) i krzywe własne intra ładowania; opis w landing/backgrounds/README.md, rozdz. 9.
   const T = { iskra: 0, rysuj: 90, rysujDl: 380, punkt: 300, uderzenie: 590, rozlanie: 580, zbudowany: 880, przejscie: 320 };
   const bez = (x1, y1, x2, y2) => {
     const bx = (t) => 3 * (1 - t) * (1 - t) * t * x1 + 3 * (1 - t) * t * t * x2 + t * t * t;
@@ -113,7 +113,7 @@
   }
   const sciezkaLuku = (cx, cy, r, dol) => `M${cx - r} ${dol}V${cy}A${r} ${r} 0 0 1 ${cx + r} ${cy}V${dol}`;
 
-  // Budowa warstwy.
+  // Opis obejmuje: budowa warstwy.
   const warstwa = document.createElement("div");
   warstwa.className = "dn-ladowanie";
   warstwa.innerHTML =
@@ -166,7 +166,7 @@
   document.body.insertBefore(warstwa, document.body.firstChild);
   html.classList.add("dn-ladowanie-trwa");
 
-  // Układ: kafel na środku, lekko nad środkiem optycznym; rozmiar zależny od krótszego boku ekranu.
+  // Opis obejmuje: układ: kafel na środku, lekko nad środkiem optycznym; rozmiar zależny od krótszego boku ekranu.
   let W = 0, H = 0, S = 0, X0 = 0, Y0 = 0, k = 1;
   function uklad() {
     W = window.innerWidth;
@@ -185,7 +185,7 @@
   uklad();
   window.addEventListener("resize", uklad);
 
-  // Położenie iskry na łuku dla postępu rysowania u ∈ [0, 1] (od lewej podstawy przez szczyt do prawej).
+  // Opis obejmuje: położenie iskry na łuku dla postępu rysowania u ∈ [0, 1] (od lewej podstawy przez szczyt do prawej).
   function naLuku(u) {
     const s = u * DL;
     if (s <= DL_NOGI) return [LUK.lx, LUK.dol - s];
@@ -319,7 +319,7 @@
     let poswSkala = mix(0.4, 1, K.wejscie(fPosw));
     let poswKrycie = 0.5 * K.standard(fPosw);
 
-    // Spoczynek do gotowości: oddech punktu jak we wskaźniku pracy agenta (1 i 1,12, 2400 ms).
+    // Opis obejmuje: spoczynek do gotowości: oddech punktu jak we wskaźniku pracy agenta (1 i 1,12, 2400 ms).
     if (t > T.zbudowany && przejscieOd === null) {
       const o = 0.5 - 0.5 * Math.cos(((t - T.zbudowany) / 2400) * Math.PI * 2);
       punkt.setAttribute("transform", `translate(${LUK.cx} ${LUK.cy}) scale(${1 + 0.12 * o}) translate(${-LUK.cx} ${-LUK.cy})`);
@@ -327,7 +327,7 @@
       poswKrycie = 0.5 + 0.08 * o;
     }
 
-    // Przejście: antycypacja (skurcz 0,965), przelot łuku znaku w łuk hero, rozpłynięcie kafla i tła.
+    // Opis obejmuje: przejście: antycypacja (skurcz 0,965), przelot łuku znaku w łuk hero, rozpłynięcie kafla i tła.
     let tloKrycie = 1;
     if (przejscieOd !== null) {
       const tp = t - przejscieOd;
@@ -438,7 +438,7 @@
     }
   }
 
-  // Gotowość: DOM, kroje pisma i obrazy oznaczone data-dn-krytyczne (albo zdarzenie load).
+  // Opis obejmuje: gotowość: DOM, kroje pisma i obrazy oznaczone data-dn-krytyczne (albo zdarzenie load).
   function sledzGotowosc() {
     const zadania = [];
     const dom = new Promise((ok) => (document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", ok, { once: true }) : ok()));
@@ -454,7 +454,7 @@
       ),
     );
     if (opcje.czekajNa === "load") zadania.push(new Promise((ok) => (document.readyState === "complete" ? ok() : window.addEventListener("load", ok, { once: true }))));
-    // Dodatkowe zadania strony: opcja czekaj (tablica obietnic) albo DanacoLadowanie.czekaj(obietnica).
+    // Opis obejmuje: dodatkowe zadania strony: opcja czekaj (tablica obietnic) albo DanacoLadowanie.czekaj(obietnica).
     let wszystkie = zadania.length;
     let zrobione = 0;
     let bazaGotowa = false;
@@ -481,7 +481,7 @@
   koniec.then(() => window.removeEventListener("keydown", pomin));
 
   if (nagranie) {
-    // Tryb nagrania: czas ustawiany z zewnątrz (window.__seek), gotowość w chwili nagranie.gotowe.
+    // Opis obejmuje: tryb nagrania: czas ustawiany z zewnątrz (window.__seek), gotowość w chwili nagranie.gotowe.
     gotowosc.gotowe = nagranie.gotowe;
     window.__ladowanieKlatka = (r) => {
       const o = os(r, gotowosc.gotowe);

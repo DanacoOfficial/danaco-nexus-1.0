@@ -6,7 +6,7 @@
 # Responsibility:   Implements scene.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 
 """Butelka szklana (wino 750 ml albo oliwa 500 ml) z papierowa etykieta owinieta na cylindrze, plynem i zamknieciem.
@@ -57,9 +57,9 @@ LW, LH = 0.090, 0.110
 PX = (1800, 2200)
 
 
-# ---------------------------------------------------------------- geometria obrotowa
+# Poniższa sekcja obejmuje: geometria obrotowa.
 def zaokraglij(punkty, n=8):
-    """Lamana (r, z, promien): punkty z lukami stycznymi w narozach."""
+    """Opis obejmuje: lamana (r, z, promien): punkty z lukami stycznymi w narozach."""
     wyn = [Vector((punkty[0][0], punkty[0][1]))]
     for i in range(1, len(punkty) - 1):
         P = Vector(punkty[i][:2]); rad = punkty[i][2]
@@ -84,7 +84,7 @@ def zaokraglij(punkty, n=8):
 
 
 def toczenie(nazwa, prof, N=160, material=None):
-    """Bryla obrotowa wokol Z; kierunek profilu: po powierzchni zewnetrznej w gore = normalne na zewnatrz."""
+    """Opis obejmuje: bryla obrotowa wokol Z; kierunek profilu: po powierzchni zewnetrznej w gore = normalne na zewnatrz."""
     V, F, idx = [], [], []
     for r, z in prof:
         if r < 1e-7:
@@ -105,7 +105,7 @@ def toczenie(nazwa, prof, N=160, material=None):
     return ob
 
 
-# profile (r, z, promien zaokraglenia): zewnetrzny i wewnetrzny (grubosc szkla)
+# Profile (r, z, promien zaokraglenia): zewnetrzny i wewnetrzny (grubosc szkla).
 if a.typ == "wino":
     RB, HB = 0.0375, 0.300
     ZEWN = [(0.0, 0.020, 0), (0.014, 0.017, 0.01), (0.031, 0.0015, 0.004), (0.034, 0.0, 0.002), (RB, 0.004, 0.006),
@@ -114,7 +114,7 @@ if a.typ == "wino":
     WEWN = [(0.0094, HB, 0), (0.0094, 0.258, 0.012), (RB - 0.0035, 0.203, 0.045), (RB - 0.0035, 0.009, 0.006),
             (0.030, 0.0055, 0.004), (0.014, 0.021, 0.01), (0.0, 0.0235, 0)]
     PLYN_Z = 0.238
-    L_Z = 0.058                    # dolna krawedz etykiety
+    L_Z = 0.058                    # Opis obejmuje: dolna krawedz etykiety.
 else:
     RB, HB = 0.0325, 0.290
     ZEWN = [(0.0, 0.004, 0), (RB - 0.006, 0.0035, 0.004), (RB - 0.003, 0.0, 0.002), (RB, 0.005, 0.005),
@@ -129,8 +129,8 @@ PROF_WEWN = zaokraglij(WEWN, 10)
 
 
 def profil_plynu(prof_wewn, z_lustra, zapas=0.00012):
-    """Plyn: wewnetrzna powierzchnia szkla (odwrocona, lekko w szkle) do poziomu lustra; menisk przez zaokraglenie."""
-    pts = list(reversed(prof_wewn))           # od srodka dna w gore
+    """Opis obejmuje: plyn: wewnetrzna powierzchnia szkla (odwrocona, lekko w szkle) do poziomu lustra; menisk przez zaokraglenie."""
+    pts = list(reversed(prof_wewn))           # Od srodka dna w gore.
     wyn = []
     for (r0, z0), (r1, z1) in zip(pts, pts[1:]):
         wyn.append((r0 + (zapas if r0 > 0 else 0), z0 - (zapas if z0 < 0.03 else 0)))
@@ -142,9 +142,9 @@ def profil_plynu(prof_wewn, z_lustra, zapas=0.00012):
     return wyn
 
 
-# ---------------------------------------------------------------- materialy
+# Poniższa sekcja obejmuje: materialy.
 def cien_przezroczysty(m, kolor):
-    """Promienie cienia przechodza przez szklo/plyn z barwa (bez kaustyk szklo rzucaloby czarny cien)."""
+    """Opis obejmuje: promienie cienia przechodza przez szklo/plyn z barwa (bez kaustyk szklo rzucaloby czarny cien)."""
     n, l = m.node_tree.nodes, m.node_tree.links
     out = n["Material Output"]; bsdf = out.inputs["Surface"].links[0].from_socket
     lp = n.new("ShaderNodeLightPath"); tr = n.new("ShaderNodeBsdfTransparent"); tr.inputs["Color"].default_value = kolor
@@ -163,7 +163,7 @@ def kolor_i_gestosc(nazwa, slownik, dom_gest):
 
 def material_szkla_butelki():
     c, gest = kolor_i_gestosc(szklo, SZKLA, 40)
-    jasny = tuple(0.55 + 0.45 * x ** 0.35 for x in c)       # lekki odcien powierzchni, glowna barwa z absorpcji
+    jasny = tuple(0.55 + 0.45 * x ** 0.35 for x in c)       # Opis obejmuje: lekki odcien powierzchni, glowna barwa z absorpcji.
     m = mk.material_szkla("szklo", jasny, 0.0, 1.5, gest)
     m.node_tree.nodes["Volume Absorption"].inputs["Color"].default_value = (*[x ** 0.5 for x in c], 1)
     return cien_przezroczysty(m, (*[0.35 + 0.65 * x ** 0.4 for x in c], 1))
@@ -177,7 +177,7 @@ if plyn != "brak":
     m_plyn.node_tree.nodes["Volume Absorption"].inputs["Color"].default_value = (*[x ** 0.6 for x in cp], 1)
     cien_przezroczysty(m_plyn, (*[0.15 + 0.85 * x ** 0.5 for x in cp], 1))
 
-# etykieta
+# Etykieta.
 auto = None
 if a.etykieta:
     graf = a.etykieta
@@ -193,7 +193,7 @@ m_ety_spod = mk.material_prosty("etykieta_spod", "#EDE7DA", 0.9)
 
 
 def etykieta(nazwa, r, z0, szer, wys, grub=0.00018, nx=96, ny=24):
-    """Wycinek walca (srodek na -Y), UV 0..1 bez rozciagania; grubosc papieru przez Solidify."""
+    """Opis obejmuje: wycinek walca (srodek na -Y), UV 0..1 bez rozciagania; grubosc papieru przez Solidify."""
     kat = szer / r
     V, UV, F = [], [], []
     for j in range(ny + 1):
@@ -215,7 +215,7 @@ def zamkniecie(nazwa):
     obs = []
     if zamk == "kapsel":
         m = mk.material_prosty("kapsel", a.kolor_zamkniecia, 0.32, 1.0)
-        # folia kapsla: lekko wieksza od szyjki, drobne pomarszczenia w wypuklosci
+        # Opis obejmuje: folia kapsla: lekko wieksza od szyjki, drobne pomarszczenia w wypuklosci.
         nz = m.node_tree.nodes.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 60
         bm = m.node_tree.nodes.new("ShaderNodeBump"); bm.inputs["Strength"].default_value = 0.12
         m.node_tree.links.new(nz.outputs["Fac"], bm.inputs["Height"]); m.node_tree.links.new(bm.outputs["Normal"], m.node_tree.nodes["Principled BSDF"].inputs["Normal"])
@@ -230,7 +230,7 @@ def zamkniecie(nazwa):
         obs.append(toczenie(nazwa + "_korek", pr, 96, m))
     else:
         m = mk.material_prosty("zakretka", a.kolor_zamkniecia, 0.35, 1.0)
-        # radelkowanie zakretki: fala wzdluz obwodu w normalnej
+        # Opis obejmuje: radelkowanie zakretki: fala wzdluz obwodu w normalnej.
         n, l = m.node_tree.nodes, m.node_tree.links
         tc = n.new("ShaderNodeTexCoord"); gr = n.new("ShaderNodeTexGradient"); gr.gradient_type = "RADIAL"
         l.new(tc.outputs["Object"], gr.inputs["Vector"])
@@ -247,7 +247,7 @@ def zamkniecie(nazwa):
 
 
 def butelka(nazwa, poz, rot_z, z_etykieta=True):
-    """Butelka ze szklem, plynem, etykieta i zamknieciem; etykieta lokalnie na -Y."""
+    """Opis obejmuje: butelka ze szklem, plynem, etykieta i zamknieciem; etykieta lokalnie na -Y."""
     obs = [toczenie(nazwa, PROF_ZEWN + PROF_WEWN[1:], 192, m_szklo)]
     if m_plyn:
         obs.append(toczenie(nazwa + "_plyn", profil_plynu(PROF_WEWN, PLYN_Z), 192, m_plyn))
@@ -263,7 +263,7 @@ butelka("butelka", (0, 0, 0), 0)
 if a.drugi == "tak":
     butelka("butelka2", (-0.105, 0.13, 0), 38)
 
-# otoczenie: blat, sciana, swiatlo z boku i poswiata na scianie za szklem
+# Otoczenie: blat, sciana, swiatlo z boku i poswiata na scianie za szklem.
 if a.blat == "studio":
     mk.podloze(a, rozmiar=4.0, krzywa=True)
 else:
@@ -274,10 +274,10 @@ else:
 mk.swiat(a)
 CEL = (-0.045, 0.05, 0.16)
 mk.oswietlenie_stolowe(a, cel=CEL, skala=1.0, moc=110, azymut=-62, wysokosc=30, kamera_az=0, kamera_el=6)
-# poswiata na scianie za butelkami (przeswituje przez szklo i plyn)
+# Poswiata na scianie za butelkami (przeswituje przez szklo i plyn).
 po = mk.swiatlo("poswiata", (0.0, 0.75, 0.22), 180, 25, 0.45, 30 * a.swiatlo, rozmiar=0.5, kolor=(1.0, 0.93, 0.85))
 po.visible_glossy = False
-# kontra z tylu-prawej: jasny rant szkla
+# Opis obejmuje: kontra z tylu-prawej: jasny rant szkla.
 kt = mk.swiatlo("kontra", (0, 0, 0.16), 135, 12, 0.9, 70 * a.swiatlo, rozmiar=0.12, ksztalt="RECTANGLE")
 kt.data.size_y = 1.0
 
