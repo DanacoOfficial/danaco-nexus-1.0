@@ -6,7 +6,7 @@
 # Responsibility:   Implements test_database_postgres_process.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Testy trybu PostgreSQL w pytest-xdist: każdy proces na własnej bazie (tests/conftest.py).
 

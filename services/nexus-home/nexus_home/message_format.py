@@ -6,7 +6,7 @@
 # Responsibility:   Implements message_format.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Formatowanie wartości wiadomości systemowych i kody wiadomości planów i płatności.
 

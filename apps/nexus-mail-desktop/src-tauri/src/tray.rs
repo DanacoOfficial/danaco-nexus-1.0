@@ -6,7 +6,7 @@
 // Responsibility:   Implements tray.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 //! The tray icon: unread counter on the icon, a menu to open the app or write a message, and the
 //! overlay and badge counts the platforms offer for the taskbar and the dock.

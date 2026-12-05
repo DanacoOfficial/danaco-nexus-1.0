@@ -6,7 +6,7 @@
 // Responsibility:   Implements incoming.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 //! What the operating system hands to the app from outside: `mailto:` links, the return address of the
 //! browser sign-in and `.eml` / `.ics` files. Everything is classified here and delivered to the

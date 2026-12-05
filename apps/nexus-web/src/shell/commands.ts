@@ -6,7 +6,7 @@
 // Responsibility:   Implements commands.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Polecenia palety (Ctrl K): jedna tablica opisuje wszystko, co paleta potrafi poza przejściem do modułu
 // i rozmowy. Nowe polecenie to nowy wpis w `POLECENIA_PALETY` i, gdy trzeba, nowa akcja w `AkcjePalety`;

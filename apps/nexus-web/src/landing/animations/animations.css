@@ -6,7 +6,7 @@
 /* Responsibility:   Configures animations.css. */
 /* Dependencies:     none */
 /* Author:           Danaco Official */
-/* Version:          1.0.0, 2026-12-05 */
+/* Version:          1.0.0 */
 /* License:          see the LICENSE file or https://www.danaco-group.pl */
 /* Animacje strony produktu. Zasada: styl bazowy to kadr końcowy, ruch dokłada
    dopiero `data-gra="true"` (element w kadrze, bez ograniczonego ruchu) – prerender, brak skryptu

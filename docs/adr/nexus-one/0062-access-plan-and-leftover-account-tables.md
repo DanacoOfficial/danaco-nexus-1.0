@@ -6,7 +6,7 @@
 <!-- Responsibility:   Documents 0062-access-plan-and-leftover-account-tables.md. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- Version:          1.0.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
 # Nexus One — Dostęp do Sync a plan płatny; pozostałości kont w Sync

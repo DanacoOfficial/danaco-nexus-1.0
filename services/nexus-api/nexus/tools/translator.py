@@ -6,7 +6,7 @@
 # Responsibility:   Implements translator.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Narzędzie Tłumacza: tłumaczenie dokumentów DOCX, PPTX, PDF, TXT i MD z zachowaniem układu."""
 

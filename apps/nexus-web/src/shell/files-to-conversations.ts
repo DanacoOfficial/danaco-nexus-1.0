@@ -6,7 +6,7 @@
 // Responsibility:   Implements files-to-conversations.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Przekazanie plików z modułu Pliki do rozmowy bez ponownego wgrania (11.7). Kontrakt z modułem Pliki:
 // anulowalne zdarzenie okna (odbiorca woła preventDefault) i typ danych przeciągania.

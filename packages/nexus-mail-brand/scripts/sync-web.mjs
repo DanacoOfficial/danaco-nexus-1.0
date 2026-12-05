@@ -6,7 +6,7 @@
 // Responsibility:   Implements sync-web.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 // Copies the web assets of the active brand direction (directions/active.txt) into one web application:

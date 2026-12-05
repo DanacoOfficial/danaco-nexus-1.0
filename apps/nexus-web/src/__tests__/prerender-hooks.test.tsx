@@ -6,7 +6,7 @@
 // Responsibility:   Implements prerender-hooks.test.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Zaczepy stanu zależnego od przeglądarki: startują z wartości serwera i poprawiają się po hydratacji.
 

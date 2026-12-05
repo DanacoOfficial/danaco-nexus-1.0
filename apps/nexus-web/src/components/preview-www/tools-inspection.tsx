@@ -6,7 +6,7 @@
 // Responsibility:   Implements tools-inspection.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Zakładki inspekcji podglądu WWW: Elementy, Konsola, Sieć, Dostępność.
 // Dane dostarcza ZrodloInspekcji: podgląd stron własnych (postMessage z ramki) albo przeglądarka na żywo (CDP).

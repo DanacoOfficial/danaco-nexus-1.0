@@ -6,7 +6,7 @@
 // Responsibility:   Implements containers-files.test.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Karta 7.4: układ Plików zależy od szerokości panelu modułu, nie okna. Klasy okna
 // (`sm:`, `md:`, `lg:`, `xl:`) zastąpiły warianty kontenerowe z tym samym mapowaniem progów co w

@@ -6,7 +6,7 @@
 <!-- Responsibility:   Documents 0040-owner-decisions.md. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- Version:          1.0.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
 # Nexus One — Decyzje właściciela z 30.09.2026: platformy, hosting, ochrona, klucze, Android

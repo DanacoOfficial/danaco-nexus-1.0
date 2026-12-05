@@ -7,7 +7,7 @@
 # Responsibility:   Implements stack.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 # End-to-end stack of the clients on a real mail server: Nexus Home (backend and pages behind Caddy), the
 # control plane (issuer of the mail-server tokens, ADR-0031), the administration API, the assistant and the

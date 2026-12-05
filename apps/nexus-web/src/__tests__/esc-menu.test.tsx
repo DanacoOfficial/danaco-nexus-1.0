@@ -6,7 +6,7 @@
 // Responsibility:   Implements esc-menu.test.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Esc w menu i na liście wyboru zamyka je i nie idzie dalej (nie zatrzymuje zadania w czacie).
 

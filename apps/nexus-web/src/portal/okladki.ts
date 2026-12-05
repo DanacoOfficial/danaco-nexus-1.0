@@ -6,7 +6,7 @@
 // Responsibility:   Implements okladki.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Okładki i pętle stron portalu: oferta, listy materiałów i artykuły dostają obraz z pakietu
 // kampanii albo nagranie stanu aplikacji (plan spójności witryny, rozdz. 4.2).

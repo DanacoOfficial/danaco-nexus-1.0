@@ -6,7 +6,7 @@
 // Responsibility:   Implements tabs.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Zakładki (ui-kit, sekcja „Tabs”): wzorzec tablist/tab/tabpanel, aktywacja automatyczna
 // dla treści lokalnej albo ręczna (Enter) dla treści z serwera.

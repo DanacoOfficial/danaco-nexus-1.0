@@ -6,7 +6,7 @@
 // Responsibility:   Implements loading.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 /*! Danaco Nexus — ekran ładowania strony 1.0.0.
     Wstaw jako pierwszy element <body> (synchronicznie, najlepiej wbudowany w HTML). Znak buduje się z charakterem:

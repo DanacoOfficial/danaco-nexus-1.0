@@ -6,7 +6,7 @@
 // Responsibility:   Implements mark-motion.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Znak Danaco Nexus w ruchu: jeden komponent na wszystkie momenty stanu aplikacji.
 // Geometria z `logo/svg/symbol.svg` (siatka 84 × 84), choreografia z motion/start/README.md.

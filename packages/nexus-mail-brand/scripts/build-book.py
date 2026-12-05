@@ -7,7 +7,7 @@
 # Responsibility:   Implements build-book.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Builds the pages of the Nexus Mail brand book (PNG and one PDF) from the active, approved direction.
 

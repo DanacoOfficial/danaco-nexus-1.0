@@ -6,7 +6,7 @@
 // Responsibility:   Implements appearance.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 export const THEME_NAMES = ['light', 'dark', 'amoled', 'midnight'] as const;
 export type ThemeName = (typeof THEME_NAMES)[number];

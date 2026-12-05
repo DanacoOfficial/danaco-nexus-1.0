@@ -6,7 +6,7 @@
 // Responsibility:   Implements loop-film.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Film sekcji jako pętla bez dźwięku: rusza w kadrze, plakat dociąga się dopiero przy zbliżeniu,
 // plik wideo – dopiero przy odtwarzaniu (`preload="none"`). Przy ograniczonym ruchu stoi plakat

@@ -6,7 +6,7 @@
 // Responsibility:   Implements share-target.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Udostępnianie do Nexusa (Web Share Target): pliki i tekst z menu „Udostępnij”
 // systemu trafiają do pamięci podręcznej, a aplikacja dołącza je do nowej wiadomości.

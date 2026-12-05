@@ -6,7 +6,7 @@
 // Responsibility:   Implements table.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Tabela z sortowaniem i zaznaczaniem (ui-kit, sekcja „FileTable” — wersja ogólna).
 // Kolumny liczbowe do prawej, cyfry tabelaryczne; wczytywanie przez szkielet.

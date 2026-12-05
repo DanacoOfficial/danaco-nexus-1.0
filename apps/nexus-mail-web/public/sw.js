@@ -6,7 +6,7 @@
 // Responsibility:   Implements sw.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 /* Service worker of the webmail: keeps the app shell for offline start, and shows a notification
    when the mail server pushes a change while no tab is open (JMAP PushSubscription, RFC 8620 §7.2).

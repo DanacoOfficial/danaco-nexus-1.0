@@ -6,7 +6,7 @@
 <!-- Responsibility:   Documents 0081-home-accounts-program.md. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- Version:          1.0.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
 # Nexus One — Program kont Nexus Home jako dostawca tożsamości

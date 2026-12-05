@@ -6,7 +6,7 @@
 // Responsibility:   Implements hero-variants.test.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Pierwszy ekran: warianty haseł zmieniają się w pętli, a przy ograniczonym ruchu stoją.
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";

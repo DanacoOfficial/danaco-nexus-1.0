@@ -7,7 +7,7 @@
 # Responsibility:   Implements publish-play.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 # Uploads the signed AAB of Nexus One to Google Play (docs/android-plan.md, stage C).
 # Usage: publish-play.sh <file.aab> [track] [release status]

@@ -7,7 +7,7 @@
 # Responsibility:   Implements dev-keys.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 # Local CA, mail server certificate and DKIM keys for a development or test installation
 # (production uses a public certificate and keys from the operator). Existing files are kept.

@@ -6,7 +6,7 @@
 // Responsibility:   Implements public-routes.guard.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 import { type CanActivate, type ExecutionContext, Injectable } from '@nestjs/common';
 import { RATE_RULES, type RateRule, RequestLimiter } from './request-limiter.js';

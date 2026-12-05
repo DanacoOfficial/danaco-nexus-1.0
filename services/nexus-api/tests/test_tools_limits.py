@@ -6,7 +6,7 @@
 # Responsibility:   Implements test_tools_limits.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Limity zasobów i izolacja plikowa programów uruchamianych przez narzędzia (kryterium 6.5).
 

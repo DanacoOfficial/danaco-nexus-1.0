@@ -6,7 +6,7 @@
 // Responsibility:   Implements devices-page.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Urządzenia: klucze dla rozszerzenia, Nexus Desktop i urządzeń własnych, lista i cofanie kluczy
 // (także tych, które telefon i Nexus Desktop zakładają same z sesji okna), powiadomienia push

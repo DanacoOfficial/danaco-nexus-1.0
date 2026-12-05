@@ -6,7 +6,7 @@
 // Responsibility:   Implements seller.test.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Dane sprzedawcy na powierzchniach przed zakupem: stopki strony produktu i portalu podają samą nazwę
 // spółki, a dokumenty prawne są w Nexus Home. Jedno źródło — portal/seller.ts.

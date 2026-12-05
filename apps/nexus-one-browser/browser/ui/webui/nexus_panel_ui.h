@@ -6,7 +6,7 @@
 // Responsibility:   Implements nexus_panel_ui.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 #ifndef NEXUS_BROWSER_UI_WEBUI_NEXUS_PANEL_UI_H_

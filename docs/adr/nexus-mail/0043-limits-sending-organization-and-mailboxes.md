@@ -6,7 +6,7 @@
 <!-- Responsibility:   Documents 0043-limits-sending-organization-and-mailboxes.md. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- Version:          1.0.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0043: Limity wysyłki organizacji i skrzynek
 

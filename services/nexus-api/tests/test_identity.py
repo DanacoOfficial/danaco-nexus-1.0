@@ -6,7 +6,7 @@
 # Responsibility:   Implements test_identity.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Silnik nie wychodzi na wierzch: ani w instrukcji agenta, ani w interfejsie.
 

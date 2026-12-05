@@ -6,7 +6,7 @@
 // Responsibility:   Implements scrolling-modules.test.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Przewijanie modułów: powłoka daje modułowi stałą wysokość, więc moduł z treścią wyższą niż ekran
 // musi mieć własny pojemnik `overflow-y-auto`. Bez niego „Pobierz moje dane”, faktury i ostatni

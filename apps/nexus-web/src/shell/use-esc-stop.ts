@@ -6,7 +6,7 @@
 // Responsibility:   Implements use-esc-stop.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Klawisz Esc zatrzymuje pracującego agenta (DESIGN_SYSTEM, sekcja „Zasady projektowe” — „praca agenta
 // jest jawna i przerywalna”), ale wyłącznie w widoku czatu tej rozmowy. Esc użyty do zamknięcia

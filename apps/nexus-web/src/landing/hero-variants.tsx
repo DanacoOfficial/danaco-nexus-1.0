@@ -6,7 +6,7 @@
 // Responsibility:   Implements hero-variants.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Hasła pierwszego ekranu zmieniane w pętli z przenikaniem. Hasło i podhasło wariantu leżą razem
 // w jednej komórce siatki z pozostałymi wariantami, więc wysokość bloku jest stała (bez przeskoku

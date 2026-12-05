@@ -6,7 +6,7 @@
 // Responsibility:   Implements sse.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Strumień zdarzeń (Server-Sent Events) czytany przez fetch — jedna ścieżka dla sesji
 // ciasteczkowej i dla klucza urządzenia (EventSource nie wysyła nagłówka Authorization i nie

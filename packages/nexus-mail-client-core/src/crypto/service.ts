@@ -6,7 +6,7 @@
 // Responsibility:   Implements service.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 import { Observable } from '../collab/observable.js';
 import { autocryptHeader, type KeyDirectoryClient, lookupWkd, parseAutocrypt } from './directory.js';

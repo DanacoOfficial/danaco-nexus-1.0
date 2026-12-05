@@ -6,7 +6,7 @@
 # Responsibility:   Configures compose.test.yaml.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 # Isolated test installation (scripts/smoke.sh): no published ports at all and no edge proxy, so it runs
 # next to anything else on the host; checks go through `docker compose exec`.

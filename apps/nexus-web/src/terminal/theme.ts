@@ -6,7 +6,7 @@
 // Responsibility:   Implements theme.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Motyw terminala z żetonów CSS aplikacji: kolory czytane ze zmiennych na :root i odświeżane
 // przy zmianie motywu (klasa `dark` na elemencie html – theme.ts).

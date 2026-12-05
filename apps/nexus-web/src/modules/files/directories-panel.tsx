@@ -6,7 +6,7 @@
 // Responsibility:   Implements directories-panel.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Katalogi i projekty: panel boczny (szeroki moduł) i przełącznik nad listą (wąski moduł,
 // panel o połowie szerokości, telefon). Działania katalogu są w menu „…”, widocznym stale

@@ -6,7 +6,7 @@
 # Responsibility:   Implements test_postgres.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Testy na PostgreSQL: kolejka zadań, odzyskiwanie przerwanych zadań, pełny przebieg
 procesu roboczego. Wymagają zmiennej DANACO_NEXUS_1_TEST_POSTGRES_URL (pusta baza testowa)."""

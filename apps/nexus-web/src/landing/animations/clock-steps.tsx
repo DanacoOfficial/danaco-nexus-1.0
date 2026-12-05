@@ -6,7 +6,7 @@
 // Responsibility:   Implements clock-steps.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // „Zegar”: wskazówka obiega tarczę proporcjonalnie do przewinięcia sekcji 09,
 // przy każdej ćwiartce zapala się znacznik kroku z `KROKI`, a na końcu tarcza oddaje miejsce

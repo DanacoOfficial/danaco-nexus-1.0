@@ -6,7 +6,7 @@
 // Responsibility:   Implements styles.d.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Stylesheets imported for their side effects (Vite injects them into the preview).
 declare module '*.css';

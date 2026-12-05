@@ -6,7 +6,7 @@
 // Responsibility:   Implements krotnosc-in-pricing.test.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Karty planów na stronie produktu: zakres pracy asystenta z krotności planu w cenniku Home,
 // cena netto z dopiskiem o VAT i wyśrodkowany niepełny ostatni rząd siatki.

@@ -6,7 +6,7 @@
 # Responsibility:   Implements migration.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Koniec własnych kont w bazie Nexusa: tabele kont, dostawcy OIDC, płatności i grup po przejściu na Home.
 

@@ -6,7 +6,7 @@
 # Responsibility:   Implements data_transfer.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Jednorazowe przeniesienie danych kont z bazy Nexus Home do bazy programu kont (P1 krok 4e).
 

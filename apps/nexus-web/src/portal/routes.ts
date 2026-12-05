@@ -6,7 +6,7 @@
 // Responsibility:   Implements routes.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Trasowanie portalu: ścieżki /portal/… (funkcje czyste). Prefiks oddziela witrynę od aplikacji
 // użytkownika i od stron Twórcy stron, więc żaden adres portalu nie przesłania adresu aplikacji.

@@ -6,7 +6,7 @@
 // Responsibility:   Implements footer.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Jedna stopka całej witryny: kolumna marki, cztery kolumny mapy witryny i wiersz prawny
 // z przełącznikiem animacji. Wariant `skrocona` (sam wiersz prawny) – logowanie.

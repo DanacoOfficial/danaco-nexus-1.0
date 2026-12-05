@@ -6,7 +6,7 @@
 // Responsibility:   Implements preview-www.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Podgląd WWW: strona w ramce izolowanej (sandbox bez allow-same-origin, pochodzenie „null”)
 // z paskiem adresu, historią, szerokościami urządzeń i narzędziami inspekcji pod spodem.

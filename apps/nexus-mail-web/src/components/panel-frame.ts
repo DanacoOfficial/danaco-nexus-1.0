@@ -6,7 +6,7 @@
 // Responsibility:   Implements panel-frame.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 /**
  * Frame of a panel that is either a floating window (`overlay` classes, role dialog) or a page of

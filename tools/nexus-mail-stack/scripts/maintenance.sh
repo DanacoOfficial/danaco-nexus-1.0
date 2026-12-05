@@ -7,7 +7,7 @@
 # Responsibility:   Implements maintenance.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 # Periodic maintenance calls of the control plane (nexus-mail-server README, "Zadania okresowe").
 #   maintenance.sh run <job>   one call

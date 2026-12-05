@@ -6,7 +6,7 @@
 // Responsibility:   Implements view-code.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Widok kodu z wyborem silnika (Monaco na komputerze, CodeMirror 6 na telefonie); oba ładowane na żądanie.
 

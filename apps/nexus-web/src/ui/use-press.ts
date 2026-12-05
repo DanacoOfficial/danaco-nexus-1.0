@@ -6,7 +6,7 @@
 // Responsibility:   Implements use-press.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Wciśnięcie: skala --scale-press na czas nacisku, także z klawiatury (Spacja, Enter).
 // Przy ograniczonym ruchu skala zostaje 1, stan `pressed` działa dalej.

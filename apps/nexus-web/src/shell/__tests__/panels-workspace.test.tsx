@@ -6,7 +6,7 @@
 // Responsibility:   Implements panels-workspace.test.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Okno robocze z panelami: podział z palety i skrótem, adres ?obok=, kontrakt dostawcy (otworzObok,
 // otworzTutaj, dolaczDoRozmowy, wynikiRozmowy) i zachowanie paska modułów w panelu aktywnym.

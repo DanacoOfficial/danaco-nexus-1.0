@@ -6,7 +6,7 @@
 // Responsibility:   Implements brand-assets.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 // Locates the assets of the active brand direction (@nexus-mail/brand): the set kept in git (`zasoby/<direction>/`),

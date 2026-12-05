@@ -6,7 +6,7 @@
 # Responsibility:   Implements app_events.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Zdarzenia konta Home do aplikacji platformy (Nexus, Sync, Mail), trwała kolejka i ponowienia (ADR-0011).
 

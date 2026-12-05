@@ -6,7 +6,7 @@
 // Responsibility:   Implements tools.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Narzędzia: publiczny katalog wszystkich narzędzi agenta — po to, żeby przed założeniem konta
 // dało się sprawdzić, czy Nexus robi to, czego się od niego oczekuje.

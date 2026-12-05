@@ -6,7 +6,7 @@
 # Responsibility:   Implements scene.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 
 """Torba papierowa z faldami bocznymi i uchwytami (skrecanymi albo plaskimi); dwie torby na podlodze: przodem i bokiem.

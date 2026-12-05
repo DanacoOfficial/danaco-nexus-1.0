@@ -6,7 +6,7 @@
 // Responsibility:   Implements desktop-notifications.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 /** The part of the Tauri 2 IPC bridge the desktop window exposes to the webmail. */
 interface TauriInternals {

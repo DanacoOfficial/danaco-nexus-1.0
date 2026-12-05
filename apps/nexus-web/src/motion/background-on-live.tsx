@@ -6,7 +6,7 @@
 // Responsibility:   Implements background-on-live.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Tła na żywo: warstwa światła pod sekcją, pas świtu między sekcjami, ziarno nad sekcją.
 // Pętlę wstrzymuje sam pakiet — poza ekranem, w karcie w tle i przy ograniczonym ruchu.

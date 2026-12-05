@@ -6,7 +6,7 @@
 // Responsibility:   Implements content-product.test.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Treść dla użytkownika: język polski, jedna nazwa na byt, liczby z rejestru i obietnice
 // pokrywające się z tym, co produkt robi. Testy pilnują tekstów, których nie widać w typach.

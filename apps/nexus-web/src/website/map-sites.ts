@@ -6,7 +6,7 @@
 // Responsibility:   Implements map-sites.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Mapa witryny: jedno źródło odsyłaczy paska, menu na telefonie, stopki i strony 404
 // dla strony produktu i portalu. Adresy portalu idą z trasownika (`portal/routes.ts`),

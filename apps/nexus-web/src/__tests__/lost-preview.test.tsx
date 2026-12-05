@@ -6,7 +6,7 @@
 // Responsibility:   Implements lost-preview.test.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Utrata podglądu zadania: gdy strumień zdarzeń padnie na dobre, każdy z czterech śledzących
 // (czat, rozmowa modułu twórczego, sesja modułu Kod, raport Badań) mówi o tym wprost i wczytuje stan

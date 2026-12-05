@@ -6,7 +6,7 @@
 -- Responsibility:   Implements init.
 -- Dependencies:     none
 -- Author:           Danaco Official
--- Version:          1.0.0, 2026-12-05
+-- Version:          1.0.0
 -- License:          see the LICENSE file or https://www.danaco-group.pl
 -- Databases of the Nexus services on the shared PostgreSQL instance (created once, on an empty volume).
 -- Each service connects as `nexus`; the password comes from the postgres_password secret.

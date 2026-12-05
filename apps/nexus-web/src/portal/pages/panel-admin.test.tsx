@@ -6,7 +6,7 @@
 // Responsibility:   Implements panel-admin.test.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Testy panelu administratora: obsługa zgłoszenia z formularza kontaktowego — znacznik
 // „Odpowiedziano” z datą ustawianą przez serwer i kategoria zgłoszenia.

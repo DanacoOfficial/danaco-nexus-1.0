@@ -6,7 +6,7 @@
 // Responsibility:   Implements tree-files.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Przeglądarka plików projektu Kodu: drzewo z klawiaturą (role tree), menu działań, wgrywanie
 // przeciągnięciem, znaczniki stanu git i wyszukiwanie tekstu w plikach.

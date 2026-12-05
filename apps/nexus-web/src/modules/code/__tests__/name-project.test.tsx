@@ -6,7 +6,7 @@
 // Responsibility:   Implements name-project.test.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // 11.10 planu naprawy: reguła nazwy projektu stoi pod polem (walidacja przed wysłaniem),
 // a pasek zakładek przewija się przy 320 px.

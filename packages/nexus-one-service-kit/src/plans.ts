@@ -6,7 +6,7 @@
 // Responsibility:   Implements plans.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 /**
  * Plans of Nexus Home and what they mean for Sync. Plans are defined and sold only by Nexus Home

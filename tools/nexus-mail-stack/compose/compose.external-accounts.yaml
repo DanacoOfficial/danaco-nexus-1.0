@@ -6,7 +6,7 @@
 # Responsibility:   Configures compose.external-accounts.yaml.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 # Accounts at other providers (ADR-0070): the sealing key of their credentials and the OAuth applications
 # registered with Google and Microsoft. Optional: without this file the control plane answers that the feature

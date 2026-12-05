@@ -6,7 +6,7 @@
 // Responsibility:   Implements loading-error.test.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Gdy kawałek z xterm.js nie da się pobrać (brak sieci, nowe wydanie), panel mówi o tym po polsku
 // i nie otwiera połączenia.

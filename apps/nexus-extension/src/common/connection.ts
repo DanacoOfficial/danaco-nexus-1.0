@@ -6,7 +6,7 @@
 // Responsibility:   Implements connection.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Formularz połączenia z Nexusem (adres serwera + klucz urządzenia) – wspólny dla
 // strony opcji i panelu (w przeglądarkach bez strony opcji, np. Danaco Lynx).

@@ -6,7 +6,7 @@
 // Responsibility:   Implements confirmation.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Okna potwierdzenia i wpisania nazwy w module Kod – złożone z komponentów biblioteki ui
 // (zamiast natywnych okien przeglądarki).

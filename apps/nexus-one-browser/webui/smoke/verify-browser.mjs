@@ -6,7 +6,7 @@
 // Responsibility:   Implements verify-browser.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 // Smoke test of a built Nexus One binary (F8 gate, PRD BR-01 and BR-09), driven over the

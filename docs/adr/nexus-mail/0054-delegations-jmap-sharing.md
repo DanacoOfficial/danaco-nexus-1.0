@@ -6,7 +6,7 @@
 <!-- Responsibility:   Documents 0054-delegations-jmap-sharing.md. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- Version:          1.0.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0054. Delegacje skrzynki przez JMAP Sharing i wysyłanie w imieniu właściciela
 

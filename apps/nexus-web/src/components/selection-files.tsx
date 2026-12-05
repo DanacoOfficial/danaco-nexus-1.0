@@ -6,7 +6,7 @@
 // Responsibility:   Implements selection-files.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Okno wyboru plików z Plików konta: wybrane pliki są dołączane do wiadomości przez identyfikator,
 // bez ponownego wgrania.

@@ -6,7 +6,7 @@
 // Responsibility:   Implements chat-vs-nexus.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // „Czat odpowiada – Nexus kończy plikiem”: to samo polecenie w dwóch oknach;
 // zwykły czat odpowiada strumieniem instrukcji, Nexus odhacza kroki i oddaje plik. Pętla 11 s

@@ -6,7 +6,7 @@
 # Responsibility:   Implements test_configuration_cli.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Konfiguracja Claude Code CLI agenta (plan naprawczy, część G): flagi, plik ``--settings``,
 instrukcja z granicą cache, zasady serwera, polecenia „/”, izolacja kont, przerwanie i konto rozmowy.

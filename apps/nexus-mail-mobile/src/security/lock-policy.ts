@@ -6,7 +6,7 @@
 // Responsibility:   Implements lock-policy.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 /** After this long in the background the app asks for the fingerprint or face again. */
 export const LOCK_GRACE_MS = 30_000;

@@ -7,7 +7,7 @@
 # Responsibility:   Implements publish-packages.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 # Publishes the Linux packages (.deb from przegladarka/scripts/package.sh) as an apt
 # repository signed with the OpenPGP key of the Nexus One packages (ADR-0040, ADR-0046).

@@ -6,7 +6,7 @@
 // Responsibility:   Implements queue.test.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Zadanie stojące w kolejce wygląda jak praca w toku: te same migające kropki. Gdy procesu
 // roboczego nie ma, użytkownik patrzy na nie w nieskończoność i nic mu tego nie prostuje.

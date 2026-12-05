@@ -6,7 +6,7 @@
 // Responsibility:   Implements wyglad-modules.test.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Drobne ustalenia wizualne modułów: przełącznik narzędzi w siatce 2 × 2,
 // opisowe kafle bez obrysu przycisku, krótsza podpowiedź w edytorze Stron.

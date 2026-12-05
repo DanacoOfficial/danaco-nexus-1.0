@@ -6,7 +6,7 @@
 // Responsibility:   Implements prerender.test.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Prerender i hydratacja: tekst strony z prerenderu jest równy tekstowi po hydratacji,
 // a React nie zgłasza rozjazdu HTML-u serwera z drzewem przeglądarki (w trybie deweloperskim

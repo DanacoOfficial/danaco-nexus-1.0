@@ -6,7 +6,7 @@
 // Responsibility:   Implements panel-terminal.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Panel „terminal”: powłoka w piaskownicy serwera (karty, samouczek, wykaz poleceń) w oknie roboczym.
 // Powłoka działa w katalogu projektu Kodu, więc panel bez projektu daje wybór projektu.

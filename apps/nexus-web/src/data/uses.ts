@@ -6,7 +6,7 @@
 // Responsibility:   Implements uses.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Zastosowania: konkretne sytuacje, w których Nexus zastępuje kilka programów i pół dnia pracy.
 //

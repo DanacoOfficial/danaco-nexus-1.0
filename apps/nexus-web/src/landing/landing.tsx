@@ -6,7 +6,7 @@
 // Responsibility:   Implements landing.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Publiczna strona produktu Danaco Nexus (dla odwiedzającego bez sesji).
 // Treść, układ i ruch: landing/LANDING_PAGE_SPEC.md. Wartości wizualne: design-tokens.

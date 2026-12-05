@@ -6,7 +6,7 @@
 // Responsibility:   Implements page-transition.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Przejście między widokami (motion, sekcja „Przejścia między widokami”): stara treść gaśnie, nowa wchodzi
 // kryciem i przesunięciem. Z View Transitions API — jedno przejście przeglądarki.

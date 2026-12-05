@@ -6,7 +6,7 @@
 // Responsibility:   Implements tutorial.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Samouczek terminala: krótki przewodnik krok po kroku w oknie dialogowym (ui/dialog:
 // natywny <dialog>, pułapka fokusu i Esc od przeglądarki). Pokazuje się przy pierwszym

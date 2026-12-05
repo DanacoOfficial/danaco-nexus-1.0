@@ -6,7 +6,7 @@
 // Responsibility:   Implements home-links.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 /** Anchor of the security section (password, second factor, signed-in devices) on the account page of Nexus Home. */
 export const HOME_SECURITY_ANCHOR = 'bezpieczenstwo';

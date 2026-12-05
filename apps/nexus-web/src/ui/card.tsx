@@ -6,7 +6,7 @@
 // Responsibility:   Implements card.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Karta: wspólna powierzchnia treści (ui-kit, sekcja „Karty” — część wspólna kart).
 

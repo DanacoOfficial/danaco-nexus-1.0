@@ -7,7 +7,7 @@
 # Responsibility:   Implements nexus-staging-smoke.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Live check of the Nexus contract the browser relies on (ADR-0045), against a Danaco Nexus stage.
 

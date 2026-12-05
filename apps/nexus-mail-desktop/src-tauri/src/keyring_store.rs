@@ -6,7 +6,7 @@
 // Responsibility:   Implements keyring_store.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 //! Tokens of the signed-in account in the system key store (Keychain, Credential Manager, Secret
 //! Service). The interface never names an arbitrary entry: only the fixed names below exist.

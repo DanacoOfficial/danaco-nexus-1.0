@@ -7,7 +7,7 @@
 # Responsibility:   Implements stalwart-trials.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 # Próby na API zarządzania Stalwarta etapu bez odczytu klucza API przez wywołującego (decyzja D20).
 # stalwart-trials.mjs działa w kontenerze płaszczyzny sterowania etapu z UID i GID pliku klucza

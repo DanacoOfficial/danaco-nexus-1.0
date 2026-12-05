@@ -6,7 +6,7 @@
 <!-- Responsibility:   Documents 0017-contracts-api.md. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- Version:          1.0.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0017. Kontrakty API: OpenAPI 3.1 generowane z NestJS, klienci generowani
 

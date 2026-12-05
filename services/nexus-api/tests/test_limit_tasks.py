@@ -6,7 +6,7 @@
 # Responsibility:   Implements test_limit_tasks.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Ograniczenie częstości żądań API (kryterium 6.4): 429 ponad próg, bez wpływu na inne sesje."""
 

@@ -6,7 +6,7 @@
 # Responsibility:   Implements session_help.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Sesja Nexusa w testach bez przechodzenia logowania w Home: wpis sesji i ciasteczko dla przestrzeni."""
 

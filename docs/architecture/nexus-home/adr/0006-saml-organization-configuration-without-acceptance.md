@@ -6,7 +6,7 @@
 <!-- Responsibility:   Documents 0006-saml-organization-configuration-without-acceptance.md. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- Version:          1.0.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0006: SAML organizacji — konfiguracja i metadane, odbiór odpowiedzi wyłączony
 

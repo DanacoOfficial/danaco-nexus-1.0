@@ -6,7 +6,7 @@
 // Responsibility:   Implements address-public.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Adres publiczny, z którego budujemy adresy kanoniczne i og:url.
 //

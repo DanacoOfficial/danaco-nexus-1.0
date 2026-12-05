@@ -7,7 +7,7 @@
 # Responsibility:   Implements run-web.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 # Runs perf/web.k6.js RUNS times (default 10) and prints one JSON line per run: request rate, failures,
 # median and p95 of the discovery documents and of the sign-in pages.

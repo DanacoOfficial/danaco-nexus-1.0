@@ -6,7 +6,7 @@
 // Responsibility:   Implements drawer-conversations.test.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Szuflada rozmów na telefonie: okno modalne z pułapką fokusu i Esc; menu konta na ui/menu;
 // pasek dostępu poza role=menu.

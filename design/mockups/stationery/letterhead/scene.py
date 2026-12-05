@@ -6,7 +6,7 @@
 # Responsibility:   Implements scene.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 
 """Papier firmowy A4 na biurku: arkusz z listem na drugim arkuszu, lekko uniesiony rog; opcjonalnie wizytowka.

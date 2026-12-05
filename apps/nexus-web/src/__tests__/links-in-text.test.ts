@@ -6,7 +6,7 @@
 // Responsibility:   Implements links-in-text.test.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Odsyłacze w tekście akapitu (WCAG 1.4.1): na stronie produktu i w publicznym portalu barwa
 // odsyłacza za słabo odróżnia go od tekstu obok, więc podkreślenie jest stałe (klasa

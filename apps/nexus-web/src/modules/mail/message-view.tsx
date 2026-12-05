@@ -6,7 +6,7 @@
 // Responsibility:   Implements message-view.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Czytanie wiadomości: nagłówki, załączniki i treść HTML w izolowanym drzewie (Shadow DOM).
 

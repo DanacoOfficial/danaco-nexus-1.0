@@ -6,7 +6,7 @@
 # Responsibility:   Implements product_root.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Katalog produktu Nexus w układzie repozytorium: ścieżki dawnego katalogu ``nexus/`` mapują się na nowe."""
 

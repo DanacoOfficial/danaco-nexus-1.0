@@ -6,7 +6,7 @@
 // Responsibility:   Implements one-footer.test.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Jedna stopka i jeden pasek witryny (uwaga właściciela 5): żaden plik poza `website/`
 // nie definiuje własnej stopki ani stałego paska nawigacji strony publicznej.

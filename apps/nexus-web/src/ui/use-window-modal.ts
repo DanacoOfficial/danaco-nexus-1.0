@@ -6,7 +6,7 @@
 // Responsibility:   Implements use-window-modal.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Klawiatura dla nakładek modalnych rysowanych bez elementu <dialog>: uwięzienie fokusu,
 // Esc i powrót fokusu do wyzwalacza (WCAG 2.2: 2.1.2, 2.4.3).

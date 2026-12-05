@@ -6,7 +6,7 @@
 // Responsibility:   Implements types.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Typy wspólne biblioteki (ui-kit/component-library.md, sekcja „Typy wspólne API”) i pomocniki klas.
 

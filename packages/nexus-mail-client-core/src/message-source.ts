@@ -6,7 +6,7 @@
 // Responsibility:   Implements message-source.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 /** Largest part of a message source an app shows; the whole message is available as an `.eml` file. */
 export const SOURCE_LIMIT = 200_000;

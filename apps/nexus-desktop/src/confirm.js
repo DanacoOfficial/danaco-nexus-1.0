@@ -6,7 +6,7 @@
 // Responsibility:   Implements confirm.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 'use strict';
 // Zgoda na polecenie PowerShell zmieniające system – warstwa w oknie Nexusa: pełne polecenie,

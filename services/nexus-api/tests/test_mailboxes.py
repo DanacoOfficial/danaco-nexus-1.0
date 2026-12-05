@@ -6,7 +6,7 @@
 # Responsibility:   Implements test_mailboxes.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Moduł skrzynek: odesłanie do skrzynki konta Home, limit miejsca, hasła aplikacji, usuwanie (atrapa
 Stalwarta).

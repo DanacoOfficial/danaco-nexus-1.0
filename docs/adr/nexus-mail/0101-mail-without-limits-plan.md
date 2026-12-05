@@ -6,7 +6,7 @@
 <!-- Responsibility:   Documents 0101-mail-without-limits-plan.md. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- Version:          1.0.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0101: Poczta bez limitów zależnych od planu — granica zabezpieczeń
 

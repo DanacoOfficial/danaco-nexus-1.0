@@ -7,7 +7,7 @@
 <!-- Responsibility:   Configures splash_icon.xml. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- Version:          1.0.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 <!-- Ikona ekranu startowego: sygnet Nexusa z pakietu marki (logo/pwa/android/adaptive-*.svg)
      w polu 192 dp wewnątrz kanwy 288 dp wymaganej przez Android 12+. -->

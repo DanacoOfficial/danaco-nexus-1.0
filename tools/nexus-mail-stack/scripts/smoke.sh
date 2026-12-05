@@ -7,7 +7,7 @@
 # Responsibility:   Implements smoke.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 # Infrastructure phase gate "compose healthy" on an isolated project (no published ports):
 #   1. fresh secrets and development keys,

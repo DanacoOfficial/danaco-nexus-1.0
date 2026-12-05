@@ -6,7 +6,7 @@
 <!-- Responsibility:   Documents 0095-scans-in-checks-releases.md. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- Version:          1.0.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0095: Skany bezpieczeństwa w kontroli wydań za przełącznikiem
 

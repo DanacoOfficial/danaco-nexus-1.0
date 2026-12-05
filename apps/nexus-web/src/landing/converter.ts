@@ -6,7 +6,7 @@
 // Responsibility:   Implements converter.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Przelicznik planów jako obietnica względna („5 razy więcej pracy”), nie opis rozliczeń — liczby wyłącznie
 // z cennika Nexus Home; jednostką jest plan z podstawowym zakresem pracy asystenta. Słowo „kredyt” nie

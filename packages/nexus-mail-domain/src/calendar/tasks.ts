@@ -6,7 +6,7 @@
 // Responsibility:   Implements tasks.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 import type { CalendarEvent, EventInput } from '@nexus-mail/jmap-client';
 import { addDaysLocal, dateOf, parseLocal } from './local.js';

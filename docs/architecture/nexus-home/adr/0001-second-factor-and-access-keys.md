@@ -6,7 +6,7 @@
 <!-- Responsibility:   Documents 0001-second-factor-and-access-keys.md. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- Version:          1.0.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0001: Drugi składnik logowania i klucze dostępu w Nexus Home
 

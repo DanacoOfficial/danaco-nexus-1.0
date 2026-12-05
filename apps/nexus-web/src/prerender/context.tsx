@@ -6,7 +6,7 @@
 // Responsibility:   Implements context.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Dane początkowe prerenderu: kontekst wspólny dla serwera (budowa strony) i przeglądarki
 // (hydratacja). Serwer zbiera dane strony i znaczniki nagłówka, przeglądarka odczytuje je

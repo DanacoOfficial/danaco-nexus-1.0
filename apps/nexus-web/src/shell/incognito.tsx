@@ -6,7 +6,7 @@
 // Responsibility:   Implements incognito.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Tryb incognito rozmowy: przełącznik przy nowej rozmowie i pasek, który przez cały czas mówi, w jakim
 // trybie toczy się rozmowa. Rozmowa incognito nie trafia na listę, do historii ani do bazy wiedzy, a serwer

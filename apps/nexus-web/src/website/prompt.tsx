@@ -6,7 +6,7 @@
 // Responsibility:   Implements prompt.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Wezwanie na końcu strony: panel w szkle z ruchomym znakiem, hasłem i przyciskami –
 // to samo zamknięcie na każdej stronie portalu, w duchu wezwania końcowego ze strony produktu.

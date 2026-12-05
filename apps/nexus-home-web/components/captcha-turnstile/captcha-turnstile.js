@@ -6,7 +6,7 @@
 // Responsibility:   Implements captcha-turnstile.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 const ADRES_SKRYPTU = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 const BLAD_SKRYPTU = "Nie udało się wczytać weryfikacji „nie jestem robotem”. Odśwież stronę i spróbuj ponownie.";

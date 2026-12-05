@@ -6,7 +6,7 @@
 // Responsibility:   Implements sessions-in-panels.test.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // 7.5: w oknie roboczym sesje Kodu otwierają się w panelach, a układ projektu wraca po przeładowaniu.
 

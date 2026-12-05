@@ -6,7 +6,7 @@
 // Responsibility:   Implements targets-touch.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Cel dotykowy przycisków paska narzędzi podglądu: co najmniej 44 × 44 px na ekranie dotykowym (WCAG 2.5.5, 2.5.8).
 

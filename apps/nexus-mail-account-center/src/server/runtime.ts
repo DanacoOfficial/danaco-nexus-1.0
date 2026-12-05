@@ -6,7 +6,7 @@
 // Responsibility:   Implements runtime.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 import { homeRegistrationUrl, homeSecurityUrl } from '@nexus-mail/design-system/web';
 import { type AuthContext, type KeyValue, OidcClient, SessionStore } from '@nexus-mail/bff';

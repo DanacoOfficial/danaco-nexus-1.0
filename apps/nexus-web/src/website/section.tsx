@@ -6,7 +6,7 @@
 // Responsibility:   Implements section.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Sekcja witryny: jeden rytm odstępów i opcjonalne tło z pakietu grafik. Na stronie produktu
 // sekcja idzie na całą szerokość okna z pasmem w środku (`pelna`); w portalu pasmo daje

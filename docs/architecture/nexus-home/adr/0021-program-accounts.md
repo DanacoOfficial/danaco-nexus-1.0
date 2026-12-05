@@ -6,7 +6,7 @@
 <!-- Responsibility:   Documents 0021-program-accounts.md. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- Version:          1.0.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0021: Program kont jako osobny element Nexus Home
 

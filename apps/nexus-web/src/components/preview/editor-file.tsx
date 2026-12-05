@@ -6,7 +6,7 @@
 // Responsibility:   Implements editor-file.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Edytor pliku tekstowego z zapisem: Ctrl+S, znacznik „zmieniony”, ostrzeżenie przed utratą zmian,
 // zapis z kontrolą wersji (If-Match: SHA-256 wczytanych bajtów), konflikt 412 → widok różnic.

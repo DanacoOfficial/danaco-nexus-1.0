@@ -6,7 +6,7 @@
 <!-- Responsibility:   Documents 0051-data-user-in-mailbox.md. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- Version:          1.0.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0051. Dane użytkownika webmaila przechowywane w skrzynce
 

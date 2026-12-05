@@ -6,7 +6,7 @@
 # Responsibility:   Implements schema.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Podział tabel między bazę programu kont (``nexus_accounts``) a bazę Nexus Home (``nexus_home``).
 

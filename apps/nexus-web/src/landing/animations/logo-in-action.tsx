@@ -6,7 +6,7 @@
 // Responsibility:   Implements logo-in-action.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // „Logo w akcji”: znak myśli, kończy pracę skokiem i odpoczywa, a obok wchodzą
 // kroki zadania – ten sam ruch, który gość zobaczy w aplikacji. Przy ograniczonym ruchu znak

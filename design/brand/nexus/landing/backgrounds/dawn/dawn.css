@@ -6,7 +6,7 @@
 /* Responsibility:   Configures dawn.css. */
 /* Dependencies:     none */
 /* Author:           Danaco Official */
-/* Version:          1.0.0, 2026-12-05 */
+/* Version:          1.0.0 */
 /* License:          see the LICENSE file or https://www.danaco-group.pl */
 /* Danaco Nexus — separator „świt”. Element-host wyznacza wysokość pasa; kolory sekcji: --dn-swit-od, --dn-swit-do.
    Animowane są wyłącznie transform i opacity; oś czasu to przewijanie (view-timeline), bez pętli. */

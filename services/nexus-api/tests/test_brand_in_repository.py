@@ -6,7 +6,7 @@
 # Responsibility:   Implements test_brand_in_repository.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Pakiety marki w gicie: lekkie źródła wymagane przez interfejs, bez renderów i nagrań.
 

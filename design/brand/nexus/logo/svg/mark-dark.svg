@@ -6,7 +6,7 @@
 <!-- Responsibility:   Configures mark-dark.svg. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- Version:          1.0.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 <svg xmlns="http://www.w3.org/2000/svg" width="50" height="53" viewBox="0 0 50 53" role="img" aria-label="Danaco Nexus"><title>Danaco Nexus</title><path fill="#1D1B22" d="M0 47V25A25 25 0 0 1 50 25V47A6 6 0 0 1 38 47V25A13 13 0 0 0 12 25V47A6 6 0 0 1 0 47ZM18.5 25A6.5 6.5 0 1 0 31.5 25A6.5 6.5 0 1 0 18.5 25Z"/></svg>
 

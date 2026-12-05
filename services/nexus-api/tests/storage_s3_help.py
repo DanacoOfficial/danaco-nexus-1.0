@@ -6,7 +6,7 @@
 # Responsibility:   Implements storage_s3_help.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Klient S3 w pamięci do testów magazynu plików: te same wywołania co ``boto3.client("s3")``, bez sieci."""
 

@@ -6,7 +6,7 @@
 // Responsibility:   Implements header-sections.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Nagłówek sekcji całej witryny: kreska z etykietą, tytuł, podtytuł i akapit, do lewej na całym
 // paśmie. Wejście to czysty CSS (`.naglowek-sekcji` w website.css), który bez JS kończy na

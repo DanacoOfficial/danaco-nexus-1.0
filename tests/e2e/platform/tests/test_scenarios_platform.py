@@ -6,7 +6,7 @@
 # Responsibility:   Implements test_scenarios_platform.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Scenariusze platformy (scenarios_platform.py) na mocku klienta HTTP, bez sieci i przeglądarki."""
 

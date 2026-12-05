@@ -6,7 +6,7 @@
 // Responsibility:   Implements cards.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Karty (role=tablist) z obsługą klawiatury: strzałki, Home i End; fokus podąża za wyborem.
 

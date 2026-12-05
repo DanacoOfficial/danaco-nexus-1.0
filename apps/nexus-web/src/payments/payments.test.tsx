@@ -6,7 +6,7 @@
 // Responsibility:   Implements payments.test.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Moduł „Twój plan” na fasadach Nexus Home: plan i limity, wykorzystanie dostępu, baner braku
 // środków i opisy planów z cennika Nexus Home. Zmiana planu i płatności — w panelu konta Home.

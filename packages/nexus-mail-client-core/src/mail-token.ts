@@ -6,7 +6,7 @@
 // Responsibility:   Implements mail-token.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 /** Mail-server tokens: the Home token exchanged at the control plane (ADR-0031), kept in memory only. */
 

@@ -6,7 +6,7 @@
 // Responsibility:   Implements contact-picker.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 import { useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';

@@ -6,7 +6,7 @@
 // Responsibility:   Implements seller.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Dane sprzedawcy i usługodawcy — jedno źródło dla interfejsu: stopka strony produktu i portalu
 // (także pod /portal/cennik), a dokumenty prawne i kontakt są w Nexus Home.

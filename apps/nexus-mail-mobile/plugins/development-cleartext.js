@@ -6,7 +6,7 @@
 // Responsibility:   Implements development-cleartext.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Plain HTTP only in builds for the e2e stack.
 const { withAndroidManifest } = require('expo/config-plugins');

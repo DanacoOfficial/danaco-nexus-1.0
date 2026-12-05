@@ -7,7 +7,7 @@
 # Responsibility:   Implements wordmark-curves.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 # Regenerates src/logo/wordmark-curves.json: "nexus one" set in Figtree (the Danaco Nexus
 # heading face) and converted to outlines, so the wordmark renders without the font installed.

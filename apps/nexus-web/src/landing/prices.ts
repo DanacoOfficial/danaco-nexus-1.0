@@ -6,7 +6,7 @@
 // Responsibility:   Implements prices.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Ceny planów na stronie produktu: jedno pobranie publicznego cennika dla sekcji cennika,
 // odpowiedzi „Ile kosztuje…” i jej danych strukturalnych (FAQPage).

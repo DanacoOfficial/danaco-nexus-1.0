@@ -6,7 +6,7 @@
 <!-- Responsibility:   Documents 0053-rules-sieve-v2-and-autoresponder.md. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- Version:          1.0.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0053. Reguły Sieve z wieloma warunkami i autoresponder wewnętrzny/zewnętrzny
 

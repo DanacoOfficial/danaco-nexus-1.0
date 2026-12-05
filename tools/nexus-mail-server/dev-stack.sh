@@ -7,7 +7,7 @@
 # Responsibility:   Implements dev-stack.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 # Local Nexus Mail server stack for development and integration tests: Stalwart, an authoritative DNS
 # server for the test zones, an SMTP sink for outbound mail and the ClamAV milter. Everything listens on

@@ -7,7 +7,7 @@
 // Responsibility:   Implements sync-two-browsers.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 // Live check of "one sign-in" (ADR-0045, ADR-0046) on Danaco Nexus staging: two Nexus One browsers

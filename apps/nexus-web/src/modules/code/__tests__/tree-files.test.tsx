@@ -6,7 +6,7 @@
 // Responsibility:   Implements tree-files.test.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // 8.4: drzewo plików Kodu – role, klawiatura, menu działań, wgrywanie, znaczniki git i szukanie.
 

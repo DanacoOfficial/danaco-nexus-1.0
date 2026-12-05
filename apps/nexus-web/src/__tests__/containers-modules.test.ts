@@ -6,7 +6,7 @@
 // Responsibility:   Implements containers-modules.test.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Karta 7.4: układ Strony (edytor), Poczty i Kalendarza zależy od szerokości panelu modułu,
 // nie okna. Klasy okna (`md:`, `lg:`) zastąpiły warianty kontenerowe Tailwind 4 z zachowaniem

@@ -6,7 +6,7 @@
 // Responsibility:   Implements panel.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Mostek panelu Nexusa (asystent systemowy, języczek). Panel w WebView jest oknem najwyższego poziomu,
 // więc jego komunikaty do „rodzica” (window.parent === window) trafiają tutaj i są przekazywane do aplikacji.

@@ -6,7 +6,7 @@
 // Responsibility:   Implements pricing-contract.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Cennik Nexus Home w kształcie z umowy planów platformy (07.10.2026) — wspólna atrapa testów
 // strony produktu, portalu i modułu płatności. Kwoty netto z umowy, brutto z VAT 23%.

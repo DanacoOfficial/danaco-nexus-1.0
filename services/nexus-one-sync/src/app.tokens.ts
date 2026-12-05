@@ -6,7 +6,7 @@
 // Responsibility:   Implements app.tokens.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 /** Injection token of the service logger (kept apart from app.module to avoid import cycles). */
 export const LOGGER = Symbol('LOGGER');

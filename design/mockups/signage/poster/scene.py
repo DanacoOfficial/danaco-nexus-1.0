@@ -6,7 +6,7 @@
 # Responsibility:   Implements scene.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 
 """Plakat na scianie (A3, A2, B2, B1, 50x70): w ramie z szyba, przyklejony tasma albo na klipsach; papier lekko pofalowany, cien okna.

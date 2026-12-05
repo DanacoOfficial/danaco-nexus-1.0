@@ -6,7 +6,7 @@
 // Responsibility:   Implements team.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // „Zespół”: siedem ról z akapitu sekcji 05 krąży wokół znaku, kolejno zapala się
 // i wpada w punkt, a na końcu wchodzi podtytuł sekcji. Pętla 8 s w kadrze; przy ograniczonym

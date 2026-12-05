@@ -6,7 +6,7 @@
 # Responsibility:   Implements test_common_space_assistant.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Jeden asystent na użytkownika: Nexus, Nexus One i Nexus Mail dzielą pamięć konta Home.
 

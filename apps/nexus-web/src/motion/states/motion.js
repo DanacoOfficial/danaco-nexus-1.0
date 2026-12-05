@@ -6,7 +6,7 @@
 // Responsibility:   Implements motion.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Kopia 1:1 z motion/states/code/motion.js (pakiet ruchu, specyfikacja docelowa z kodem referencyjnym).
 // Jedyna zmiana: eksport modułu na końcu. Zgodność z oryginałem pilnuje backend/tests/test_motion_backup.py.

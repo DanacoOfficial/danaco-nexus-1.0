@@ -6,7 +6,7 @@
 <!-- Responsibility:   Documents 0024-cloud-storage-encryption-and-scanning.md. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- Version:          1.0.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
 # Nexus One — Szyfrowanie i skanowanie plików w usłudze Cloud (zastąpione)

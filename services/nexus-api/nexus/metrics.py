@@ -6,7 +6,7 @@
 # Responsibility:   Implements metrics.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Metryki Prometheus: instrumenty procesu, stan systemu z bazy i punkt ``/metrics`` na porcie wewnętrznym.
 

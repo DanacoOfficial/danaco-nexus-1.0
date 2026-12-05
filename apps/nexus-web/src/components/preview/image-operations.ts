@@ -6,7 +6,7 @@
 // Responsibility:   Implements image-operations.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Czyste obliczenia edytora obrazu: wymiary, kadr, transformacje i korekta kolorów.
 // Bez canvasu i DOM – dzięki temu testują się w jsdom; płótno tylko je wykonuje.

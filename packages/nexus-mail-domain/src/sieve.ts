@@ -6,7 +6,7 @@
 // Responsibility:   Implements sieve.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 /**
  * Message rules edited in the webmail and stored on the server as one Sieve script (RFC 5228), so

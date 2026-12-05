@@ -7,7 +7,7 @@
 # Responsibility:   Implements publish-android.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 # Publishes an Android build of Nexus One (docs/android-plan.md) from the output of
 # przegladarka/scripts/package-android.sh: the APK signed with the release key goes to the repository

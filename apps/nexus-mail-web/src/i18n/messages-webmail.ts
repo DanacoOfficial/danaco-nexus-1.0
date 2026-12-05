@@ -6,7 +6,7 @@
 // Responsibility:   Implements messages-webmail.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 /** Texts of the webmail screens added with folders, categories, the editor, settings and offline use. */
 export const plWebmail = {

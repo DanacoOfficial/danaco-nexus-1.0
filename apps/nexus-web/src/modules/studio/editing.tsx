@@ -6,7 +6,7 @@
 // Responsibility:   Implements editing.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Składanie filmu z ujęć: zdjęcia i klipy + napisy + ruch kamery + podkład z biblioteki serwera.
 // Studio umiało dotąd wyłącznie przerabiać gotowe nagranie; tu powstaje nowy materiał.

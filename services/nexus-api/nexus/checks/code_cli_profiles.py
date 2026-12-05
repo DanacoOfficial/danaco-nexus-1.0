@@ -6,7 +6,7 @@
 # Responsibility:   Implements code_cli_profiles.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Kontrola profili Code CLI funkcji pomocniczych modelu: czy broker przyjmie profil i czy gniazdo istnieje.
 

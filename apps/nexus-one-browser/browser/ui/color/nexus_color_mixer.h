@@ -6,7 +6,7 @@
 // Responsibility:   Implements nexus_color_mixer.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 #ifndef NEXUS_BROWSER_UI_COLOR_NEXUS_COLOR_MIXER_H_

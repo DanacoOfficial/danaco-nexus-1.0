@@ -6,7 +6,7 @@
 // Responsibility:   Implements deletion-conversations.test.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Usuwanie rozmowy z panelu bocznego. Rozmowa z trwającym zadaniem nie blokuje już
 // usunięcia: usunięcie kończy zadanie razem z procesami w tle, więc pytanie mówi o tym

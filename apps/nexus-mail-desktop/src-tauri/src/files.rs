@@ -6,7 +6,7 @@
 // Responsibility:   Implements files.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 //! Files the interface works with: attachments to upload, attachments and messages to save. The
 //! interface never gets a path it chose itself: a file can be read only after the person picked it in

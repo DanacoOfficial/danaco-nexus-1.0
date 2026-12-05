@@ -7,7 +7,7 @@
 # Responsibility:   Implements run.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 # Testy e2e rozszerzenia na serwerze: budowa, serwer testowy Nexusa (SQLite, 127.0.0.1),
 # Chromium z rozpakowanym rozszerzeniem (Playwright).

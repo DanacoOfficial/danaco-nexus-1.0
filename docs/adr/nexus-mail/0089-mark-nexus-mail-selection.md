@@ -6,7 +6,7 @@
 <!-- Responsibility:   Documents 0089-mark-nexus-mail-selection.md. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- Version:          1.0.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0089: Znak Nexus Mail — wybór kierunku (następca ADR-0013)
 

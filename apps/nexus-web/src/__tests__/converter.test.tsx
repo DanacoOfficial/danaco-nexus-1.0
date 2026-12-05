@@ -6,7 +6,7 @@
 // Responsibility:   Implements converter.test.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Przelicznik planów i oferta z cennika Nexus Home: każdy plan z asystentem i przedłużenie dostępu ma
 // odpowiednik liczbowy z krotności pracy agenta, a kwoty (netto) zmieniają się wraz z cennikiem.

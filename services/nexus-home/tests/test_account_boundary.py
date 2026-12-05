@@ -6,7 +6,7 @@
 # Responsibility:   Implements test_account_boundary.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Granica importów między kontami a planami i płatnościami (plan wykonawczy, P1 krok 3).
 

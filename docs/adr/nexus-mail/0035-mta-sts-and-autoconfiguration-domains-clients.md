@@ -6,7 +6,7 @@
 <!-- Responsibility:   Documents 0035-mta-sts-and-autoconfiguration-domains-clients.md. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- Version:          1.0.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0035: MTA-STS i autokonfiguracja klientów dla domen klientów
 

@@ -7,7 +7,7 @@
 # Responsibility:   Implements run.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 # Sign-in E2E of Nexus Mail with a Nexus Home account, without the mail server: Nexus Home (backend on
 # SQLite and its pages behind Caddy), the control plane and admin-api on in-memory databases

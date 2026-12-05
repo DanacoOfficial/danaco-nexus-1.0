@@ -6,7 +6,7 @@
 # Responsibility:   Implements speech_client.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Klient procesu mowy: te same operacje co ``VoiceEngine``, wykonywane w osobnym procesie (STT i TTS).
 

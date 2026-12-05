@@ -6,7 +6,7 @@
 # Responsibility:   Implements test_deletion_accounts.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Usunięcie danych konta: tylko dane tego konta, razem z plikami na dysku; konto właściciela nietykalne.
 

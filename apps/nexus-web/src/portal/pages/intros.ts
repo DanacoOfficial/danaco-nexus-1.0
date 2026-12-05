@@ -6,7 +6,7 @@
 // Responsibility:   Implements intros.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Wstępy list portalu (blog, centrum wiedzy, dokumentacja): 80–120 słów, reklamowo, do osoby
 // prowadzącej sprawy domowe i jednoosobową firmę; tytuły i opisy list dla wyszukiwarki.

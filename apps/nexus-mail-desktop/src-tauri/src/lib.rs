@@ -6,7 +6,7 @@
 // Responsibility:   Implements lib.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 //! Nexus Mail desktop: the shell around the local interface (`ui/`, built to `dist/`). It adds what a
 //! web page cannot do on its own: tokens in the system key store, the tray icon with the unread counter,

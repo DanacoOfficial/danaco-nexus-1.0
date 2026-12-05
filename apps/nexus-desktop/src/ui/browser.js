@@ -6,7 +6,7 @@
 // Responsibility:   Implements browser.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 'use strict';
 // Pasek warstwy strony (np. chmura) w oknie Nexusa: powrót do aplikacji i nawigacja.

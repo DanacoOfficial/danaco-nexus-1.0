@@ -6,7 +6,7 @@
 // Responsibility:   Implements licenses-typefaces.test.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Licencja krojów pisma. Figtree, Inter i Cascadia Code są na licencji SIL Open Font License 1.1,
 // której warunek 2 wymaga, żeby każda kopia kroju szła z notą o prawach autorskich i tekstem

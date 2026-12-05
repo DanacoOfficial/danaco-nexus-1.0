@@ -6,7 +6,7 @@
 // Responsibility:   Implements attachment-to-conversations.test.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Zrzut i wycinek z panelu podglądu trafiają do rozmowy jako obraz: powłoka wgrywa go przez POST /api/files
 // i dodaje kartę pliku do pola wiadomości; błąd wgrania nie gubi tekstu.

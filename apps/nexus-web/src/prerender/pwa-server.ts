@@ -6,7 +6,7 @@
 // Responsibility:   Implements pwa-server.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Zastępnik `src/pwa.ts` w budowie serwerowej (prerender): na serwerze nie ma okna, service
 // workera ani zdarzeń instalacji, więc strona rysuje się jak dla gościa w zwykłej karcie.

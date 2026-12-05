@@ -6,7 +6,7 @@
 // Responsibility:   Implements account-home.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Konto Nexus Home przez trasy zaplecza `/api/auth/home/…`: logowanie, zakładanie konta i panel konta,
 // oraz adresy strony platformy (plany, dokumenty prawne, kontakt) — umowa planów platformy z 07.10.2026.

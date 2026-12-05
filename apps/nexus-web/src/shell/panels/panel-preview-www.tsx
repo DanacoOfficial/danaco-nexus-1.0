@@ -6,7 +6,7 @@
 // Responsibility:   Implements panel-preview-www.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Panel „podglad-www”: podgląd strony z inspekcją (szkic strony, plik HTML projektu Kodu)
 // albo przeglądarka agenta na żywo (adres z przedrostkiem `na-zywo:`, context-panels.tsx).

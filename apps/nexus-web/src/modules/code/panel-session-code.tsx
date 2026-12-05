@@ -6,7 +6,7 @@
 // Responsibility:   Implements panel-session-code.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Sesja Kodu jako zawartość panelu okna roboczego: rozmowa w trybie `code` z nazwą projektu.
 // Z identyfikatorem otwiera wskazaną sesję, bez niego – nową sesję projektu.

@@ -6,7 +6,7 @@
 # Responsibility:   Implements test_account_nexus_mail.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Konto zaczyna się w Home: adres ``@nexus.mail.pl`` ze skrzynką, rejestracja z aplikacji,
 natychmiastowe usunięcie konta ze zdarzeniami do aplikacji i zachowanie danych po braku opłaty."""

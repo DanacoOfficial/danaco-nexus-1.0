@@ -6,7 +6,7 @@
 // Responsibility:   Implements app-context.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 import { createContext, type ReactNode, type RefObject, useContext } from 'react';
 import type {

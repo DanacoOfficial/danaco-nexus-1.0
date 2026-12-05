@@ -6,7 +6,7 @@
 // Responsibility:   Implements switch.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Przełącznik ustawienia działającego natychmiast (ui-kit, sekcja „Switch”).
 // Gdy onChange zwraca obietnicę, uchwyt pokazuje zapisywanie.

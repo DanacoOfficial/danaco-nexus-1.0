@@ -6,7 +6,7 @@
 <!-- Responsibility:   Documents 0073-assistant-only-via-assistant-nexus.md. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- Version:          1.0.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0073: Asystent wyłącznie przez asystenta Nexusa — decyzja właściciela z 11.10.2026
 

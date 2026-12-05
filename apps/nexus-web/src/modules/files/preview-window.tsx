@@ -6,7 +6,7 @@
 // Responsibility:   Implements preview-window.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Podgląd pliku z przestrzeni konta w oknie na cały ekran (telefon) albo dużym oknie
 // (komputer). Zawartość pokazuje wspólny `PodgladPliku`; obrazy PNG i JPEG można otworzyć

@@ -6,7 +6,7 @@
 # Responsibility:   Implements notifications.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Wiadomości e-mail o planie i płatnościach: zakup, zapowiedź odnowienia, odnowienie, nieudana płatność,
 rezygnacja, koniec planu, dostęp bliski wyczerpania i wyczerpany dostęp.

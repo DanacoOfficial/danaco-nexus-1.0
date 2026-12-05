@@ -6,7 +6,7 @@
 // Responsibility:   Implements devices.test.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Moduł Sprzęt (urządzenia i ich klucze): teksty o kluczach urządzeń mają mówić to, co naprawdę robi serwer i aplikacje.
 // Cofnięcie klucza założonego przez okno aplikacji wylogowuje to okno; klucz z formularza

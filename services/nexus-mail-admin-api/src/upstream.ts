@@ -6,7 +6,7 @@
 // Responsibility:   Implements upstream.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 /** A failure of a service behind the portal; `status` is passed on only for 404/409/422. */
 export class UpstreamError extends Error {
