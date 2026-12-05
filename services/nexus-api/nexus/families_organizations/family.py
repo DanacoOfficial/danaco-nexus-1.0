@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/families_organizations/family.py
+# Responsibility:   Implements family.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Rodziny: rodzice, dzieci, zaproszenia i zasady profilu dziecka.
 
 Rodzic zakłada rodzinę i zaprasza kodem (15 minut): dziecko wpisuje kod na swoim koncie, drugi rodzic też.
@@ -497,3 +504,7 @@ async def opusc_konto(session: AsyncSession, konto: uuid.UUID) -> None:
         await _usun_pusta_rodzine(session, rodzina_id)
     await session.execute(delete(ZaproszenieDoRodziny).where(ZaproszenieDoRodziny.utworzyl_konto == konto))
     await dziennik.usun_konto(session, konto)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

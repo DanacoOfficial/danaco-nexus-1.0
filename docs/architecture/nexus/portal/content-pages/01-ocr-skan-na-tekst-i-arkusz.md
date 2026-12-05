@@ -10,6 +10,13 @@ zmieniono: 2026-09-30
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/nexus/portal/content-pages/01-ocr-skan-na-tekst-i-arkusz.md -->
+<!-- Responsibility:   Documents 01-ocr-skan-na-tekst-i-arkusz.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # OCR po polsku: skan na tekst i arkusz
 
 Teczka faktur, umowy z ostatnich lat, pisma z urzędu. Papier leży w szafie, a Ty szukasz jednej
@@ -75,3 +82,7 @@ plik odbierzesz w tej samej rozmowie. Ile zadań pracuje naraz i ile miejsca d
 sprawdzisz w [cenniku](/portal/cennik). Inne sytuacje, w których Nexus zastępuje pół dnia pracy,
 zebraliśmy w [zastosowaniach](/portal/zastosowania), a wszystkie programy, po które sięga agent –
 w [katalogu narzędzi](/portal/narzedzia).
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

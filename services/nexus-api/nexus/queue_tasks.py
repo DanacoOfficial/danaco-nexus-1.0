@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/queue_tasks.py
+# Responsibility:   Implements queue_tasks.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Kolejka zadań agenta: priorytety, ponowienia, zadania martwe, widok kolejki i pozycja zadania.
 
 Plany obiecują 4–8 zadań naraz na konto, a proces roboczy ma wspólną liczbę miejsc dla
@@ -245,3 +252,7 @@ async def ponow_martwe(database: Database, run_id: uuid.UUID) -> bool:
             )
         )
     return bool(wynik.rowcount)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

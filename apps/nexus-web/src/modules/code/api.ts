@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/modules/code/api.ts
+// Responsibility:   Implements api.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Zapytania modułu Kod: projekty, pliki, git i rozmowy programistyczne.
 
 import { bladOdpowiedzi, bladPolaczenia } from "../../api";
@@ -184,3 +191,7 @@ export function bladNazwyProjektu(nazwa: string): string {
   if (!NAZWA_PROJEKTU.test(nazwa)) return "Dozwolone są litery bez polskich znaków, cyfry, kropka, podkreślnik i myślnik.";
   return "";
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

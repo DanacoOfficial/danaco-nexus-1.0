@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/nexus-mail/0036-plan-host-with-one-generator.md -->
+<!-- Responsibility:   Documents 0036-plan-host-with-one-generator.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0036: Plan serwera poczty hosta z jednego generatora, dwa etapy
 
 - Status: przyjęta
@@ -34,3 +41,7 @@ Klucz API konta `administrator` powstaje w trybie recovery (`zarzadzanie.py kluc
 - Zmiana planu hosta to zmiana środowiska, `render-host-plan.sh` i commit obu repozytoriów.
 - Nazwy pól `SieveUserInterpreter` i kształt `MtaOutboundThrottle` bez klucza potwierdzono na schemacie wydania (ADR-0111); zachowanie ograniczenia na żywym serwerze wymaga próby po pierwszym nałożeniu planu.
 - Przełączenie katalogu na hoście wymaga wcześniejszego rozstrzygnięcia, kto zakłada skrzynki `@nexus.mail.pl` (rozstrzygnięte w [ADR-0100](0100-mailbox-personal-creates-home.md): zakłada Nexus Home): po przełączeniu Stalwart odmawia ustawiania poświadczeń.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

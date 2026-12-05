@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/motion/__tests__/screen-transitions.test.tsx
+// Responsibility:   Implements screen-transitions.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Domknięcie logowania: znak w ruchu, nie makieta produktu.
 //
 // Pakiet ruchu wydał na logowanie ujęcie `logowanie-ciemny`/`logowanie-jasny`, ale to
@@ -38,3 +45,7 @@ describe("ekran przejścia", () => {
     vi.useRealTimers();
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

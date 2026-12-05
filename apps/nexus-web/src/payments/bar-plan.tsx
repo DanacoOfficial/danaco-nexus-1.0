@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/payments/bar-plan.tsx
+// Responsibility:   Implements bar-plan.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Pasek nad rozmową, gdy dostęp w okresie dobiega końca albo się wyczerpał: prowadzi prosto
 // do planu w panelu konta Nexus Home. Przy dostępie „w porządku” nie zajmuje miejsca.
 // Konto bez planu z asystentem dostaje zaproszenie do wyboru planu zamiast „dostęp się wyczerpał”.
@@ -65,3 +72,7 @@ export function PasekPlanu() {
     </div>
   );
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

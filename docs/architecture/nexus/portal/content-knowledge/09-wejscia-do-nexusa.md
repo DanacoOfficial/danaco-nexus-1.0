@@ -10,6 +10,13 @@ zmieniono: 2026-10-01
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/nexus/portal/content-knowledge/09-wejscia-do-nexusa.md -->
+<!-- Responsibility:   Documents 09-wejscia-do-nexusa.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Które wejście do Nexusa wybrać
 
 Przeglądarka wystarcza do wszystkiego i od niej warto zacząć. Pozostałe wejścia – własne
@@ -71,3 +78,7 @@ urządzeniach i od razu odłącza ich klucze, a klucze rozszerzeń zostają.
 [Załóż konto Nexus Home](/api/auth/home/zaloz-konto) w przeglądarce i zleć jedno własne zadanie. Jeśli wrócisz do Nexusa
 nazajutrz, dodaj go jako własne okno – resztę wejść podłączysz z modułu Sprzęt, gdy okażą
 się potrzebne.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

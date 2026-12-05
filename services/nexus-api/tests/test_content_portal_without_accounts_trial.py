@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/tests/test_content_portal_without_accounts_trial.py
+# Responsibility:   Implements test_content_portal_without_accounts_trial.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Treści portalu (docs/architecture/nexus/portal) bez konta próbnego, rejestracji i dawnych planów.
 
 Bliźniak testu ``frontend/src/__tests__/without-accounts-trial.test.ts``: te same wzorce, bo materiały
@@ -35,3 +42,7 @@ def test_tresci_portalu_nie_wracaja_do_konta_probnego() -> None:
         if wzor.search(plik.read_text(encoding="utf-8"))
     ]
     assert naruszenia == []
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

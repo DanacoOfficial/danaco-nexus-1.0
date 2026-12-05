@@ -1,3 +1,14 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           design/mockups/packaging/bag/scene.py
+# Responsibility:   Implements scene.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
+
 """Torba papierowa z faldami bocznymi i uchwytami (skrecanymi albo plaskimi); dwie torby na podlodze: przodem i bokiem.
 
 Grafika: --nadruk = przod torby w proporcjach szer:wys (domyslnie 240x320 mm, np. 1500x2000 px); --nadruk-tyl (domyslnie
@@ -318,3 +329,7 @@ def detal():
 
 
 mk.renderuj(a, {"calosc": calosc, "detal": detal})
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/modules/registry.ts
+// Responsibility:   Implements registry.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Rejestr modułów aplikacji (Czat, Cloud, Research, Kod…).
 //
 // Każdy moduł to katalog src/modules/<id>/ z plikiem index.tsx eksportującym
@@ -110,3 +117,7 @@ export const IDENTYFIKATORY_KATALOGOW: string[] = Object.keys(ladowarki).map((kl
   const katalog = klucz.split("/")[1] ?? "";
   return Object.entries(KATALOG_MODULU).find(([, nazwa]) => nazwa === katalog)?.[0] ?? katalog;
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

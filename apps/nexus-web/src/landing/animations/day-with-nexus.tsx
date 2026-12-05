@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/landing/animations/day-with-nexus.tsx
+// Responsibility:   Implements day-with-nexus.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // „Dzień z Nexusem”: słońce-punkt wędruje po łuku dnia w miarę przewijania sekcji,
 // a przy trzech porach zapalają się zdania akapitu sekcji 03. Przy ograniczonym ruchu słońce
 // stoi w zenicie i wszystkie trzy zdania są widoczne.
@@ -49,3 +56,7 @@ export function DzienZNexusem() {
     </div>
   );
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

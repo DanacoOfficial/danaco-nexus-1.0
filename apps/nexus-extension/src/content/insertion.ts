@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-extension/src/content/insertion.ts
+// Responsibility:   Implements insertion.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Śledzenie ostatnio aktywnego pola tekstowego i wstawianie do niego odpowiedzi.
 //
 // Wstawianie najpierw próbuje document.execCommand("insertText") – działa z historią
@@ -272,3 +279,7 @@ export function wstawTekst(pole: HTMLElement, tekst: string, opcje: OpcjeWstawia
   if (pojedyncze) return wstawDoPola(pole as HTMLTextAreaElement, tekst, !!opcje.calosc);
   return korzen ? wstawDoEdytora(korzen, tekst, { ...opcje, zakres }) : false;
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/nexus-home/adr/0011-events-accounts-to-app.md -->
+<!-- Responsibility:   Documents 0011-events-accounts-to-app.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0011: Zdarzenia konta do aplikacji (webhook `zdarzeniaKonta`) z trwałą kolejką
 
 - Status: przyjęta w kodzie 12.10.2026; do zatwierdzenia przez właściciela
@@ -33,3 +40,7 @@ Usunięcie konta i koniec zachowania danych po braku opłaty muszą dojść do N
 
 - Aplikacje muszą wystawić `/wewnetrzne/zdarzenia-konta` (serwer Caddy nie wystawia jej na zewnątrz) i odpowiadać 200 po wykonaniu; zmiana nazw w umowie wymaga zmiany w `events_app.py`.
 - Tabela zachowuje wykonane wpisy 30 dni (bez danych osobowych poza `sub`).
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

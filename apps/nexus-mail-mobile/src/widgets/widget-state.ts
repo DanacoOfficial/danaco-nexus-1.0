@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-mail-mobile/src/widgets/widget-state.ts
+// Responsibility:   Implements widget-state.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 /** Name of the Android widget (`app.json`, plugin `react-native-android-widget`) and of the iOS widget kind. */
 export const ANDROID_WIDGET = 'UnreadMail';
 export const IOS_WIDGET = 'UnreadMail';
@@ -43,3 +50,7 @@ export function readWidgetState(storage: WidgetStorage, fallback: WidgetState): 
 export function writeWidgetState(storage: WidgetStorage, state: WidgetState): void {
   storage.setItem(KEY, JSON.stringify(state));
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

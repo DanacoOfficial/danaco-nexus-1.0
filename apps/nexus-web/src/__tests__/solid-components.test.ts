@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/__tests__/solid-components.test.ts
+// Responsibility:   Implements solid-components.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Jednolite komponenty: potwierdzenia, pytania, listy wyboru i pola
 // wyboru idą przez bibliotekę aplikacji, nie przez okna przeglądarki ani natywne kontrolki.
 //
@@ -110,3 +117,7 @@ describe("jednolite komponenty", () => {
     expect(wszystkie.filter(({ sciezka }) => !wylaczony(sciezka)).length).toBeGreaterThan(50);
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

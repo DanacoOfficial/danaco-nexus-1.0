@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/README.md -->
+<!-- Responsibility:   Documents README.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Dokumentacja Danaco Nexus 1.0
 
 ## Układ
@@ -20,3 +27,7 @@
 - Dokument opisuje stan działający; ograniczenia i brakujące elementy są w jego osobnej sekcji.
 - Dokumenty leżą obok kodu i są wersjonowane razem z nim; nie ma kopii dokumentów poza repozytorium.
 - Odwołania między dokumentami są względne. Zasoby hosta wskazują zmienne środowiska z `.env.example` w korzeniu.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

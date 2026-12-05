@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/tests/test_logout_backoffice.py
+# Responsibility:   Implements test_logout_backoffice.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Odbiorca wylogowania jednokrotnego z Nexus Home (back-channel logout): podpis, jednorazowość, skutek dla
 sesji."""
 
@@ -112,3 +119,7 @@ def test_odrzucone_tokeny_wylogowania(client: TestClient, home: Any, settings: A
     assert _wyslij(client, z_przyszlosci) == 400, "iat z przyszłości"
     assert _wyslij(client, _token(home, sub=sub, exp=teraz - 10)) == 400, "token wygasły"
     assert _liczba_sesji(settings) == 1
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/nexus-mail/0083-data-and-strategy-tls-sending.md -->
+<!-- Responsibility:   Documents 0083-data-and-strategy-tls-sending.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0083: Rekord DANE hosta poczty i strategia TLS przy wysyłce
 
 - Status: przyjęta
@@ -32,3 +39,7 @@ sprawdzał polityk odbiorcy przy wysyłce. DANE działa tylko w strefie podpisan
 
 - Publikacja TLSA wymaga DNSSEC strefy `danaco-nexus.pl` (zasób zewnętrzny, `dokumentacja/blokady.md`) i stałego klucza certyfikatu hosta.
 - Nazwy i typy pól strategii (`startTls`, `dane`, `mtaSts`, `allowInvalidCerts`) potwierdzono na schemacie wydania 0.16.24 (ADR-0111); zachowanie przy wysyłce do odbiorców z DANE wymaga DNSSEC i żywej wymiany poczty.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

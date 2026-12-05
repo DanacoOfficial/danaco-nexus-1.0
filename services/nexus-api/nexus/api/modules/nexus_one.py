@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/api/modules/nexus_one.py
+# Responsibility:   Implements nexus_one.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Punkty API Nexusa dla przeglądarki Nexus One (token dostępu wydany przez Nexus Home).
 
 Kolejność sprawdzeń jak w asystencie: token (401), zakres (403), aktywny plan płatny (402
@@ -285,3 +292,7 @@ async def kalendarz_nowe_wydarzenie(
         status_code=status.HTTP_201_CREATED,
         headers=BEZ_PAMIECI,
     )
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

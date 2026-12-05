@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/nexus-home/adr/0003-logout-single-backoffice.md -->
+<!-- Responsibility:   Documents 0003-logout-single-backoffice.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0003: Wylogowanie jednokrotne wywołaniem zwrotnym (back-channel logout)
 
 - Status: przyjęta w kodzie 11.10.2026; do zatwierdzenia przez właściciela
@@ -29,3 +36,7 @@ Home był jedynym dostawcą tożsamości bez nadawcy wylogowania: aplikacje dowi
 - Odpowiedź odkrywania ogłasza `backchannel_logout_supported` i `backchannel_logout_session_supported` tylko przy niepustej konfiguracji.
 - Adresy odbiorców: Nexus Mail `/v1/auth/backchannel-logout` płaszczyzny sterowania; Sync Nexus One `/nexus-one2/konto/oauth2/backchannel-logout` (production pod `api.danaco-nexus.pl`, staging pod `test.danaco-nexus.pl`); Nexus `/api/auth/home/wylogowanie-zaplecza` na hostach `app.` i `test-app.` (`aud=nexus-web`).
 - Umowa kont wymaga zmiany `x-stan` nadawcy na `zaimplementowane` (zakres W7).
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

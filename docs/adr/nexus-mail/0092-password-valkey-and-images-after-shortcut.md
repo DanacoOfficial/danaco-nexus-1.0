@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/nexus-mail/0092-password-valkey-and-images-after-shortcut.md -->
+<!-- Responsibility:   Documents 0092-password-valkey-and-images-after-shortcut.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0092: Hasło Valkey z pliku sekretu i obrazy przypięte do skrótu
 
 - Status: przyjęta
@@ -34,3 +41,7 @@ Obrazy wskazywane tagami zmieniają treść bez zmiany nazwy.
 - Skróty zapisano według stanu z 11.10.2026; ich bieżącą zgodność z rejestrem obrazów potwierdza kontrola wydania przy budowie.
 - Domyślny adres Valkey w `aplikacja/tests/e2e/stack.sh` nie ma hasła: stos E2E z tym Valkey wymaga hasła w `E2E_VALKEY_URL` (zakres klientów).
 - Nowe sekrety etapu: `valkey_password`, `web_valkey_url`, `center_valkey_url`, `admin_valkey_url` (`infrastruktura/deploy/stos/README.md`).
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

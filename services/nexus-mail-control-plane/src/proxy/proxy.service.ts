@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           services/nexus-mail-control-plane/src/proxy/proxy.service.ts
+// Responsibility:   Implements proxy.service.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { Injectable } from '@nestjs/common';
 import { DomainProblem } from '../problem.js';
 import { type AddressResolver, guardedGet as defaultGet } from './guarded-fetch.js';
@@ -109,3 +116,7 @@ export class ProxyService {
     return { contentType: 'text/calendar; charset=utf-8', body, cacheSeconds: 300 };
   }
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

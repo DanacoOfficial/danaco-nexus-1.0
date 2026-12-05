@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/agent/runner.py
+# Responsibility:   Implements runner.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Przebieg agenta przez Claude Code CLI.
 
 Każde zadanie uruchamia ``claude -p`` w trybie ``stream-json``. Narzędzia
@@ -3024,3 +3031,7 @@ async def _terminate(process: asyncio.subprocess.Process) -> None:
 def _remove_tree(path: Path) -> None:
     # Także katalogi robocze warstw overlay (prawa 000) — inaczej katalog zadania zostałby.
     piaskownica.usun_drzewo(path)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/tests/test_accounts_starter.py
+# Responsibility:   Implements test_accounts_starter.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Konta startowe wydania i plan ``pro_goscinny``.
 
 Lista kont, hasła początkowe, wymuszona zmiana hasła.
@@ -364,3 +371,7 @@ def test_nieudane_zalozenie_konta_nie_nadpisuje_pliku_hasla_i_nie_zostawia_sladu
     assert bledy == 1 and "BŁĄD" in wiersze[0]
     assert sciezka.read_text(encoding="utf-8") == "haslo-juz-istniejacego-konta\n"
     assert sorted(p.name for p in sciezka.parent.glob("*.tmp")) == []
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

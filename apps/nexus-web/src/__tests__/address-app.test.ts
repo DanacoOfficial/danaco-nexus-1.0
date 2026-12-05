@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/__tests__/address-app.test.ts
+// Responsibility:   Implements address-app.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Od 23.09.2026 „/” jest stroną produktu, a okno aplikacji stoi pod `/czat`.
 //
 // Powłoka miała kilka nawigacji w postaci `chat.currentId ? "/c/…" : "/"`: po zamknięciu
@@ -23,3 +30,7 @@ describe("okno aplikacji nie odsyła na stronę produktu", () => {
     expect(zrodlo.match(NAWIGACJA_DO_KORZENIA) ?? []).toEqual([]);
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

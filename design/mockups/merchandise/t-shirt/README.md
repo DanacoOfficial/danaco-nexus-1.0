@@ -1,3 +1,14 @@
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           design/mockups/merchandise/t-shirt/README.md -->
+<!-- Responsibility:   Documents README.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
+
 # koszulka
 
 Koszulka (t-shirt, rozmiar M: 52 cm w klatce, 72 cm długości) ułożona płasko na blacie (flat lay). Sylwetka z krzywej obrysu, siatka z triangulacji Delaunaya z gęstym wnętrzem, puchnięcie przy krawędziach, fałdy (grzbiety i doliny) oraz zagłębienie dekoltu, przez które widać tył z metką. Łamówka kolnierza jako osobna taśma z prążkiem 1×1 i ściegiem, szwy wszycia rękawów i podwójne ściegi podłożeń (rękawy, dół) jako mapa wysokości. Nadruk na piersi sitodrukiem (półmatowa farba, faktura dzianiny przebija, podąża za fałdami) albo haftem (wypukły, skośne nitki satynowe, połysk).
@@ -38,3 +49,7 @@ mockup koszulka --logo przyklady/wejscia/monogram-2048.png --kolor-koszulki '#FB
 - HDRI: Poly Haven `studio_small_08`, CC0.
 
 Ograniczenia: tylko flat lay (bez wieszaka); haft to relief przez mapę wysokości (bez przemieszczenia geometrii), nitki w jednym kierunku.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

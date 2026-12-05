@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/tests/test_thumbnails_deletion.py
+# Responsibility:   Implements test_thumbnails_deletion.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Usunięcie pliku kasuje też jego miniaturę; sprzątanie usuwa miniatury plików, których już nie ma."""
 
 from __future__ import annotations
@@ -58,3 +65,7 @@ def test_sprzatanie_usuwa_wylacznie_miniatury_bez_pliku(client: TestClient, sett
     assert asyncio.run(sprzataj()) == 1
     assert zywa.is_file()
     assert not osierocona.exists()
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

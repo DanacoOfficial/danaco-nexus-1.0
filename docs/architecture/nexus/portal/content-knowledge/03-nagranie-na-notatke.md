@@ -10,6 +10,13 @@ zmieniono: 2026-10-01
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/nexus/portal/content-knowledge/03-nagranie-na-notatke.md -->
+<!-- Responsibility:   Documents 03-nagranie-na-notatke.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Jak zrobić notatkę ze spotkania z nagrania
 
 Notatkę ze spotkania robisz jednym poleceniem: dołączasz nagranie i piszesz, co ma z niego
@@ -60,3 +67,7 @@ dostarczasz.
 [Załóż konto Nexus Home](/api/auth/home/zaloz-konto), dołącz nagranie z ostatniego spotkania i poproś
 o notatkę z listą zadań.
 Gotowe pliki znajdziesz w rozmowie i w module Pliki.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

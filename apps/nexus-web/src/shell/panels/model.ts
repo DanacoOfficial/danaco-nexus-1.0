@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/shell/panels/model.ts
+// Responsibility:   Implements model.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Model układu paneli okna roboczego: typy zawartości, stan układu i czysty reduktor.
 //
 // Okno ma jeden albo dwa panele. Każdy panel ma własną zawartość (rozmowa, moduł, plik,
@@ -247,3 +254,7 @@ export function walidujUklad(v: unknown): UkladPaneli | null {
     aktywny: v.aktywny,
   };
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

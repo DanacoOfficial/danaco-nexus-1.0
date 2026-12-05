@@ -2,6 +2,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           apps/nexus-one-browser/scripts/sign-windows.sh
+# Responsibility:   Implements sign-windows.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 # Signs a Windows executable with Authenticode (osslsigncode) and verifies the result.
 # Usage: sign-windows.sh <input.exe> <output.exe>
 # The certificate is a PKCS#12 file and its password a separate file; both are read from the
@@ -30,3 +37,7 @@ osslsigncode sign -pkcs12 "${pfx}" -readpass "${password_file}" \
   -h sha256 -ts "${timestamp_url}" -in "${input}" -out "${output}" >/dev/null
 osslsigncode verify -in "${output}" >/dev/null
 echo "signed ${output}"
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           tools/nexus-mail-server/docker/stalwart-init/create-api-key.mjs
+// Responsibility:   Implements create-api-key.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 // Creates the API key of the control plane on the server in recovery mode and writes its secret to the
 // credentials volume, which the control plane mounts read-only as STALWART_API_KEY_FILE (mode 0644 by default:
 // only the initialiser and the control plane mount that volume, and they run as different users; the host
@@ -38,3 +49,7 @@ if (!Number.isInteger(mode) || mode < 0 || mode > 0o777) {
 }
 writeFileSync(target, secret, { mode });
 process.stdout.write('stalwart-init: control plane API key written\n');
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

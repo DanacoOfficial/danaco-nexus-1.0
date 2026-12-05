@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/modules/devices/devices-page.tsx
+// Responsibility:   Implements devices-page.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Urządzenia: klucze dla rozszerzenia, Nexus Desktop i urządzeń własnych, lista i cofanie kluczy
 // (także tych, które telefon i Nexus Desktop zakładają same z sesji okna), powiadomienia push
 // na tym urządzeniu i instalatory do pobrania. Kod QR niesie adres serwera i klucz, ale dziś
@@ -440,3 +447,7 @@ export function DevicesPage() {
     </div>
   );
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

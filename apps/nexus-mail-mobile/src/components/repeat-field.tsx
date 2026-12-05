@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-mail-mobile/src/components/repeat-field.tsx
+// Responsibility:   Implements repeat-field.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { Text, View } from 'react-native';
 import { Input, type NativeTheme, Select, useStyles } from '@nexus-mail/design-system/native-ui';
 import { toLocalString } from '@nexus-mail/client-core';
@@ -123,3 +130,7 @@ export function RepeatField({ start, value, onChange }: RepeatFieldProps) {
     </View>
   );
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

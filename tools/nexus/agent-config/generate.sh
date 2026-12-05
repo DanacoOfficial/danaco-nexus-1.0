@@ -2,6 +2,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/nexus/agent-config/generate.sh
+# Responsibility:   Implements generate.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 # Konfiguracja CLI agenta Nexusa: generator wtyczki claude-code-konfiguracja → nakładki Nexusa →
 # walidator ustawień (z `claude doctor` wskazanej binarki) → lista kontrolna na poleceniu runnera.
 #
@@ -30,3 +37,7 @@ done
 PYTHON="$REPO/.venv/bin/python"
 [ -x "$PYTHON" ] || PYTHON=python3
 "$PYTHON" "$TU/kontrola.py" --wtyczka "$WTYCZKA"
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

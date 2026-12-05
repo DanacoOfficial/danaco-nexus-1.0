@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/agent/sessions_code.py
+# Responsibility:   Implements sessions_code.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Sesje Kodu w jednym projekcie: wspólne drzewo z blokadą albo osobne drzewo robocze.
 
 Dwie sesje agenta w tym samym katalogu nadpisywałyby sobie pliki, więc użytkownik wybiera przy
@@ -433,3 +440,7 @@ async def blokujaca_sesja(
 
 def komunikat_blokady(rozmowa: Conversation) -> str:
     return f"W projekcie pracuje sesja „{rozmowa.title}”. Zmiany będą możliwe po zakończeniu jej przebiegu."
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

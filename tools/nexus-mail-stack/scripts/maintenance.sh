@@ -2,6 +2,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/nexus-mail-stack/scripts/maintenance.sh
+# Responsibility:   Implements maintenance.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 # Periodic maintenance calls of the control plane (nexus-mail-server README, "Zadania okresowe").
 #   maintenance.sh run <job>   one call
 #   maintenance.sh loop        scheduler for Compose: flush-push and wake-snoozed every minute,
@@ -77,3 +84,7 @@ case "${1:-}" in
   loop) loop ;;
   *) echo "usage: $0 run <flush-push|wake-snoozed|sync-accounts|collect-reports|apply-retention|purge-trace|purge-reports|advance-dkim|reseal-credentials> | loop" >&2; exit 2 ;;
 esac
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

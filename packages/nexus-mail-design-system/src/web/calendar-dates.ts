@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/nexus-mail-design-system/src/web/calendar-dates.ts
+// Responsibility:   Implements calendar-dates.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 export type WeekStart = 0 | 1;
 
 export function startOfDay(date: Date): Date {
@@ -86,3 +93,7 @@ export function moveDate(key: string, from: Date, weekStartsOn: WeekStart): Date
       return null;
   }
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/landing/minor-fixes.test.tsx
+// Responsibility:   Implements minor-fixes.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Karta 4.15 (strona produktu): podpisy pokazu instalacji, katalog narzędzi bez identyfikatorów,
 // kalkulator grupy bez akapitu w liście opisów, cele dotykowe stopki i kropek karuzeli.
 
@@ -43,3 +50,7 @@ describe("cele dotykowe", () => {
     for (const a of odsylacze) expect(a.className).toContain("pointer-coarse:min-h-11");
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

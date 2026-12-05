@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/api/modules/commands.py
+# Responsibility:   Implements commands.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Polecenia „/” dostępne w rozmowie z agentem — lista dla menu w polu wiadomości.
 
 Źródło jest jedno: ``nexus.agent.commands`` (ta sama lista decyduje w runnerze, co trafia do CLI).
@@ -26,3 +33,7 @@ async def lista_polecen(tryb: str | None = Query(default=None, max_length=20)) -
         "grupy": [{"id": klucz, "nazwa": nazwa} for klucz, nazwa in polecenia.GRUPY.items()],
         "polecenia": polecenia.dla_menu(tryb),
     }
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

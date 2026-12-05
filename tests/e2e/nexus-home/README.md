@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           tests/e2e/nexus-home/README.md -->
+<!-- Responsibility:   Documents README.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # e2e
 
 ## Cel
@@ -21,3 +28,7 @@ Autorzy zmian w `strona/` i `backend/nexus_home/api`; uruchamiane ręcznie przed
 
 ## Sprzątanie
 Tymczasowa baza, klucze i artefakty testów są w katalogu `$TMPDIR/nexus-home-e2e.*` usuwanym przez `uruchom.sh`. Wymaga zbudowanego środowiska zaplecza w `../.venv` (`cd backend && UV_PROJECT_ENVIRONMENT=../.venv uv sync --extra test`).
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

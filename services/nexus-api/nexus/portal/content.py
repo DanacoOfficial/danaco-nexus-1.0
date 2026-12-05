@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/portal/content.py
+# Responsibility:   Implements content.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Przetwarzanie treści portalu: adresy (slug), tekst wyszukiwania, zajawka i walidacja pól.
 
 Wyszukiwanie pełnotekstowe działa na kolumnie ``search_text`` (tytuł, zajawka, znaczniki i treść
@@ -146,3 +153,7 @@ def znaczniki(wartosci: list[str] | None) -> list[str]:
         if len(wynik) == 12:
             break
     return wynik
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

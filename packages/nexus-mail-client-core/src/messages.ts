@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/nexus-mail-client-core/src/messages.ts
+// Responsibility:   Implements messages.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import {
   type Catalog,
   componentLabels,
@@ -533,3 +540,7 @@ export function uiLabels(translator: ClientTranslator) {
   // The client catalog is a superset of the shared one, so the shared label sets find all their keys in it.
   return componentLabels(translator as unknown as Translator);
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

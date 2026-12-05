@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/nexus-mail-client-core/src/external-accounts.test.ts
+// Responsibility:   Implements external-accounts.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { describe, expect, it, vi } from 'vitest';
 import { describeError, ExternalApiError, SignedOutError } from './errors.js';
 import { ExternalAccountsApi } from './external-accounts.js';
@@ -100,3 +107,7 @@ describe('ExternalAccountsApi (native clients)', () => {
     expect(describeError(gone)).toMatchObject({ key: 'errors.signedOut', signIn: true });
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/nexus-mail/0076-credential-pages-reservations.md -->
+<!-- Responsibility:   Documents 0076-credential-pages-reservations.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0076: Poświadczenie stron rezerwacji niezależne od sesji właściciela
 
 - Status: przyjęta
@@ -40,3 +47,7 @@ trwałego sekretu osoby (ADR-0031: token poczty żyje 5 minut).
 - Zgoda dotyczy skrzynki logowania osoby (pierwszej skrzynki konta).
 - Strona kliencka (`aplikacja/apps/web`) należy do zakresu klientów; zmienna `BOOKING_SERVICE_TOKEN(_FILE)` webmaila ma tę samą wartość.
 - `Principal/getAvailability` i `sendSchedulingMessages` nadal nie zostały potwierdzone na żywym Stalwarcie (`dokumentacja/blokady.md`).
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

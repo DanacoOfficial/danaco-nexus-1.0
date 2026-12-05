@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/tests/test_browser_on_live.py
+# Responsibility:   Implements test_browser_on_live.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Przeglądarka agenta na żywo: sterownik (gniazdo sesji CDP, proxy, sterowanie, bezczynność).
 
 Testy sterownika uruchamiają prawdziwy Chromium przez Node i pomijają się tam, gdzie go nie ma.
@@ -1424,3 +1431,7 @@ def test_chromium_nie_wysyla_udp_z_pominieciem_proxy() -> None:
     """Proxy sieci obejmuje tylko TCP – WebRTC musi mieć wyłączone UDP poza proxy."""
     zrodlo = (Path(__file__).parents[1] / "nexus/creative/browser.mjs").read_text(encoding="utf-8")
     assert "--force-webrtc-ip-handling-policy=disable_non_proxied_udp" in zrodlo
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/tests/test_run_error_databases.py
+# Responsibility:   Implements test_run_error_databases.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Chwilowy błąd bazy w trakcie przebiegu nie wyłącza anulowania, sygnału życia ani strażnika kredytów."""
 
 from __future__ import annotations
@@ -74,3 +81,7 @@ async def test_chwilowy_blad_bazy_nie_wylacza_straznika_kredytow(
     zatrzymanie = asyncio.Event()
     await asyncio.wait_for(AgentRunner(settings, database)._straznik(stan_przebiegu, zatrzymanie), 10)
     assert zatrzymanie.is_set() and stan_przebiegu.powod_konca == "kredyty"
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/tests/test_security.py
+# Responsibility:   Implements test_security.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Testy poprawek bezpieczeństwa nowych powierzchni publicznych: konta, chmura, krótkie odpowiedzi modelu.
 
 Każdy test opisuje jedno nadużycie, które przed poprawką było możliwe: wejście konta
@@ -569,3 +576,7 @@ def test_uszkodzony_wykaz_wlascicieli_nie_przepisuje_projektow(tmp_path: Path) -
 
     (ustawienia.kod_dir / WLASCICIELE).unlink()
     assert wlasciciel_projektu(ustawienia, "projekt") == ADMIN_OWNER
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

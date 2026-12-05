@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/voice_google.py
+# Responsibility:   Implements voice_google.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Mowa przez Google Cloud: synteza (Text-to-Speech, głosy Chirp 3 HD) i rozpoznawanie (Speech-to-Text).
 
 Uwierzytelnianie kluczem API projektu Google Cloud (plik ``voice_google_key_file``,
@@ -177,3 +184,7 @@ class GoogleSpeech:
 
     def close(self) -> None:
         self._http.close()
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

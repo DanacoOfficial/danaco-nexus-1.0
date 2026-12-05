@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/nexus-one-stack/monitoring/otel-collector.yaml
+# Responsibility:   Configures otel-collector.yaml.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 # OpenTelemetry Collector: receives OTLP/HTTP from the services (OTEL_EXPORTER_OTLP_ENDPOINT =
 # http://otel-collector:4318), exposes metrics to Prometheus and forwards traces to Tempo.
 receivers:
@@ -41,3 +48,7 @@ service:
       receivers: [otlp]
       processors: [memory_limiter, attributes/redact, batch]
       exporters: [otlphttp/tempo]
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

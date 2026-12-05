@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/checks/checksums_programs.py
+# Responsibility:   Implements checksums_programs.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Kontrola „sumy programów”: programy agenta są tymi, które zainstalowano.
 
 Katalog programów należy do konta administratora, na którym pracują też sesje zautomatyzowane —
@@ -69,3 +76,7 @@ def sprawdz(settings: Settings, rejestr: Path | None = None) -> Check:
             ostrzezenie=True,
         )
     return Check(NAZWA, True, opis)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

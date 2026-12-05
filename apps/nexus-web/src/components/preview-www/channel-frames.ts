@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/components/preview-www/channel-frames.ts
+// Responsibility:   Implements channel-frames.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Kanał postMessage między aplikacją a ramką podglądu (protokół w public/preview/tools.js, wersja 1).
 // Ramka ma pochodzenie „null” (sandbox bez allow-same-origin), więc jedyną kontrolą nadawcy jest
 // event.source === ramka.contentWindow – pochodzenia porównywać się nie da.
@@ -163,3 +170,7 @@ export function dokumentZNarzedziami(html: string, origin: string): string {
   if (glowa) return html.slice(0, glowa.index + glowa[0].length) + wstawka + html.slice(glowa.index + glowa[0].length);
   return wstawka + html;
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

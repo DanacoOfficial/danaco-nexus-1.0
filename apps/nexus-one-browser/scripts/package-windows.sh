@@ -2,6 +2,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           apps/nexus-one-browser/scripts/package-windows.sh
+# Responsibility:   Implements package-windows.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 # Packages a Windows build of Nexus One (cross-built on this host, ADR-0039, ADR-0050).
 # Usage: package-windows.sh [--require-signature] [--variant win-x64|win-arm64] [output dir]
 # Reads out/<variant> of the Chromium tree (win-x64 by default) and writes to <output dir>/windows
@@ -118,3 +125,7 @@ fi
 echo "${dest}/${installer}"
 echo "${dest}/${setup}"
 exit 0
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

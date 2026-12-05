@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           services/nexus-mail-admin-api/src/portal.service.ts
+// Responsibility:   Implements portal.service.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { randomUUID } from 'node:crypto';
 import { type Actor, authorize, authorizeGrant, type Operation, type Role } from '@nexus-mail/rbac';
 import { type AuditRecord, type AuditStore, type RoleAssignment, type RoleStore } from './stores.js';
@@ -669,3 +676,7 @@ export class PortalService {
     return mailbox;
   }
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

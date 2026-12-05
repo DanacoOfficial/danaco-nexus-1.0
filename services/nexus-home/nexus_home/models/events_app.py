@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/nexus_home/models/events_app.py
+# Responsibility:   Implements events_app.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Kolejka zdarzeń konta Home do aplikacji platformy (``nexus_accounts.app_events``).
 
 Umowa: ``umowy/konta/openapi.yaml``, webhook ``zdarzeniaKonta``. Wpis powstaje w tej samej transakcji co
@@ -58,3 +65,7 @@ class ZdarzenieAplikacji(Base):
 COLUMNS: list[tuple[str, str, str, str]] = [
     ("zdarzenia_aplikacji", "odrzucone", "BOOLEAN NOT NULL DEFAULT FALSE", "BOOLEAN NOT NULL DEFAULT 0"),
 ]
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

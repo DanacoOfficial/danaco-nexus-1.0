@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           design/mockups/nexus-home-page-reference/README.md -->
+<!-- Responsibility:   Documents README.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Wzorzec wyglądu strony produktu
 
 ## Cel
@@ -39,3 +46,7 @@ Kontrola wydania Nexusa; koordynator wydań przy odbiorze zmian strony przez wł
 Pliki wymienia się wyłącznie po odbiorze nowej wersji strony przez właściciela:
 `cd frontend && node scripts/pattern-pages.mjs zrob --dist dist` (stare części usunąć przez `rm` przed
 zapisem, gdy liczba części się zmienia), commit z wierszem `Zgoda-wlasciciela: strona-produktu`.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

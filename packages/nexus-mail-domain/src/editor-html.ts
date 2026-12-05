@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/nexus-mail-domain/src/editor-html.ts
+// Responsibility:   Implements editor-html.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import createDOMPurify, { type WindowLike } from 'dompurify';
 import { escapeHtml } from './bodies.js';
 
@@ -246,3 +253,7 @@ export function quotedReplyHtml(attribution: string, originalHtml: string): stri
 export function wrapOutgoingHtml(content: string): string {
   return `<div style="font-family: Arial, Helvetica, sans-serif; font-size: 14px">${content}</div>`;
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

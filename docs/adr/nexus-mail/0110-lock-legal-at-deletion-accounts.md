@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/nexus-mail/0110-lock-legal-at-deletion-accounts.md -->
+<!-- Responsibility:   Documents 0110-lock-legal-at-deletion-accounts.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0110: Blokada prawna przy usunięciu konta — zostaje tylko skrzynka pod blokadą
 
 - Status: przyjęta (decyzja właściciela z 12.10.2026: blokada prawna wygrywa z usunięciem konta, reszta danych znika od razu)
@@ -46,3 +53,7 @@ push, zgoda rezerwacji, grupy i domeny oraz pozostałe skrzynki konta. To było 
   które blokada ma zachować.
 - Home powtarza zdarzenie do zdjęcia blokady (ADR-0102); administrator organizacji zdejmuje blokadę w portalu (`PUT /v1/mailboxes/{id}/legal-hold`).
 - Test `service-accounts.test.ts` sprawdza usunięcie reszty, dwukrotne `409`, brak wpisu przy powtórzeniach, usunięcie po zdjęciu blokady i rezerwację adresu.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tests/e2e/platform/tests/test_e2e_platform.py
+# Responsibility:   Implements test_e2e_platform.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Logika testów E2E platformy (e2e_platform.py) na mocku Home, Nexus One Account i Sync.
 
 Mock to serwer HTTP na 127.0.0.1 z losowym portem: sprawdza to, co sprawdzają prawdziwe usługi
@@ -358,3 +365,7 @@ def test_main_pelny_przebieg_na_mocku(
     # Nexus Mail sprawdza scenariusz platformy (rejestr pusty w tym teście), więc nic nie jest pominięte.
     assert wyjscie.splitlines()[-1] == "WYNIK: OK — zielone 2, błędy 0, pominięte 0"
     assert HASLO not in wyjscie and BASIC[1] not in wyjscie
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

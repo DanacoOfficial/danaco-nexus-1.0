@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/nexus-mail-design-system/src/web/home-links.ts
+// Responsibility:   Implements home-links.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 /** Anchor of the security section (password, second factor, signed-in devices) on the account page of Nexus Home. */
 export const HOME_SECURITY_ANCHOR = 'bezpieczenstwo';
 
@@ -24,3 +31,7 @@ export const HOME_REGISTRATION_PATH = '/create-account';
 export function homeRegistrationUrl(accountUrl: string): string {
   return new URL(HOME_REGISTRATION_PATH, accountUrl).toString();
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

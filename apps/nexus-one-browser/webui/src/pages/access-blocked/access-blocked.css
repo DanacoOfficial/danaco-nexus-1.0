@@ -1,6 +1,13 @@
 /* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
 /* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
 /* https://github.com/DanacoOfficial | support@danaco-group.pl */
+/* */
+/* Module:           apps/nexus-one-browser/webui/src/pages/access-blocked/access-blocked.css */
+/* Responsibility:   Configures access-blocked.css. */
+/* Dependencies:     none */
+/* Author:           Danaco Official */
+/* Version:          1.0.0, 2026-12-05 */
+/* License:          see the LICENSE file or https://www.danaco-group.pl */
 /* Page of the closed hours of access: one calm card on the Laguna background; the time of the next
    opening is the one thing that stands out. */
 nexus-access-blocked-app {
@@ -114,3 +121,7 @@ nexus-access-blocked-app {
     animation: none;
   }
 }
+
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* Support: support@danaco-group.pl */

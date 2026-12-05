@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/migrations/versions/0002_tasks_modules_and_loss_session.py
+# Responsibility:   Implements 0002_tasks_modules_and_loss_session.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Zadania modułów w bazie (``module_jobs``) i znacznik utraty sesji CLI w przebiegu (``runs``).
 
 Rewizja wyłącznie dodająca: poprzednia wersja kodu działa na tym schemacie bez zmian.
@@ -54,3 +61,7 @@ def upgrade() -> None:
 def downgrade() -> None:
     op.drop_column("runs", "utrata_sesji")
     op.drop_table("module_jobs")
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

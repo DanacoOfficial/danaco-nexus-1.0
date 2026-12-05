@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/tests/test_logout_backoffice.py
+# Responsibility:   Implements test_logout_backoffice.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Wylogowanie jednokrotne: sesje powiązane z logowaniami aplikacji i wywołania zwrotne klientów."""
 
 from __future__ import annotations
@@ -333,3 +340,7 @@ def test_polecenie_kontroli_wylogowan_zglasza_brak_adresow_i_pusta_kolejke(
     assert kod == 0 and "oczekujące 0" in opis and "nie są ustawione" in opis
     opis, kod = asyncio.run(cli._wylogowania_zaplecza("ponow"))
     assert kod == 1 and "Wysyłka wyłączona" in opis
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

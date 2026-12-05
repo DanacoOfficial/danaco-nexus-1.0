@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/nexus_accounts/api/two_factor.py
+# Responsibility:   Implements two_factor.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Punkty drugiego składnika: aplikacja uwierzytelniająca z kodami zapasowymi i klucze dostępu (WebAuthn).
 
 Krok po haśle (``POST /api/konto/logowanie`` zwraca ``mfa: true``) kończą ``/logowanie/mfa`` i
@@ -598,3 +605,7 @@ async def logowanie_kluczem(
     await limit.sukces(adres_ip)
     user, token, czas, dalej = wynik
     return await _koniec_logowania(request, response, user, token, czas, dalej)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

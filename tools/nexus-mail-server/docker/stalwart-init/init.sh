@@ -2,6 +2,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/nexus-mail-server/docker/stalwart-init/init.sh
+# Responsibility:   Implements init.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 # Applies the Nexus plan to the Stalwart data volume before the server starts (see Dockerfile).
 # Secrets arrive as files (NEXUS_ADMIN_PASSWORD_FILE, NEXUS_SYSTEM_PASSWORD_FILE, NEXUS_WEBHOOK_KEY_FILE).
 set -eu
@@ -94,3 +101,7 @@ else
   fi
 fi
 echo 'stalwart-init: plan applied'
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/nexus_home/api/access.py
+# Responsibility:   Implements access.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Punkty dla aplikacji: ``/api/dostep/ja`` (token konta) i ``/api/dostep/konta/…`` (klucz aplikacji).
 
 Kluczem aplikacji serwer pyta o konto znane z ``sub`` i rozlicza pracę (kredyty konta). Odpowiedzi
@@ -131,3 +138,7 @@ async def obciazenie(
         return await aplikacje.obciaz(request.app.state.database, aplikacja, _konto(konto_id), zgloszenie)
     except aplikacje.KontoNiedostepne as blad:
         raise _niedostepne(blad) from None
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

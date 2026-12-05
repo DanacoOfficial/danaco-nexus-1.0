@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/vulture_exceptions.py
+# Responsibility:   Implements vulture_exceptions.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Lista wyjątków vulture: nazwy, których kod aplikacji nie woła wprost, a używa ich framework.
 
 Trasy FastAPI (dekoratory ``@router``/``@api``/``@public``), narzędzia agenta rejestrowane
@@ -302,3 +309,7 @@ site_save_version  # unused function (nexus/tools/pages.py:153)
 site_publish  # unused function (nexus/tools/pages.py:167)
 site_unpublish  # unused function (nexus/tools/pages.py:210)
 DOCUMENT_SUFFIXES  # unused variable (nexus/creative/translation.py:63)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

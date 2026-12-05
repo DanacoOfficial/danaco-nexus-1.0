@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/tests/test_alerts.py
+# Responsibility:   Implements test_alerts.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Metryki Prometheus, punkt gotowości, identyfikator żądania i alarmy progowe."""
 
 from __future__ import annotations
@@ -251,3 +258,7 @@ def test_report_counts_active_alerts_and_returns_onfailure_code(ustawienia: Sett
     assert alarm is True
     assert "ALARM  głębokość kolejki" in tekst and "Alarmy aktywne: 1 z 8." in tekst
     assert alerts.raport([r.ocen(_stan(), ustawienia) for r in alerts.REGULY])[1] is False
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

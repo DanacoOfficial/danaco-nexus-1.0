@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/nexus-mail/0060-notes-as-messages-html.md -->
+<!-- Responsibility:   Documents 0060-notes-as-messages-html.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0060. Notatki jako wiadomości HTML w folderze Notes
 
 | | |
@@ -37,3 +44,7 @@ i ma replikę offline poczty (ADR-0052).
 - Zachowanie folderu Notes i słów kluczowych w Stalwarcie 0.16.24 nie zostało potwierdzone uruchomieniem.
 - Edycja z dwóch urządzeń naraz może zostawić dwie wiadomości o tym samym `uid`; replika pokazuje jedną
   notatkę, a duplikat znika przy następnym zapisie.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

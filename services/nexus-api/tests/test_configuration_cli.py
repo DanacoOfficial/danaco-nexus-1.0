@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/tests/test_configuration_cli.py
+# Responsibility:   Implements test_configuration_cli.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Konfiguracja Claude Code CLI agenta (plan naprawczy, część G): flagi, plik ``--settings``,
 instrukcja z granicą cache, zasady serwera, polecenia „/”, izolacja kont, przerwanie i konto rozmowy.
 
@@ -470,3 +477,7 @@ def test_cli_z_dowiazania_startuje_w_piaskownicy_spod_sciezki_docelowej(tmp_path
 
     wynik = subprocess.run(polecenie, env=srodowisko, capture_output=True, text=True, timeout=60, check=False)
     assert wynik.stdout.strip() == "CLI-Z-WERSJI", wynik.stderr
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

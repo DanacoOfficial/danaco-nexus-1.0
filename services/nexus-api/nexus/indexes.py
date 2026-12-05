@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/indexes.py
+# Responsibility:   Implements indexes.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Uzgadnianie indeksów schematu z bazą — poza startem API i procesu roboczego.
 
 Migracje zakładają indeksy wyłącznie razem z nową tabelą. Tabela, która istniała, zanim
@@ -212,3 +219,7 @@ async def uzgodnij(database: Database) -> Uzgodnienie:
         finally:
             await polaczenie.execute(text("SELECT pg_advisory_unlock(:id)"), {"id": INDEKSY_LOCK_ID})
     return wynik
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

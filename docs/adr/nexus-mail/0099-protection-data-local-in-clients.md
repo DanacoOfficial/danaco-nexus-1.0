@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/nexus-mail/0099-protection-data-local-in-clients.md -->
+<!-- Responsibility:   Documents 0099-protection-data-local-in-clients.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0099: Ochrona danych lokalnych w klientach — kopia zapieczętowana at rest, polityka CSP i uprawnienia desktopu
 
 - Status: przyjęta
@@ -40,3 +47,7 @@ komputera lub kopia zapasowa telefonu ujawniała pocztę. Jednocześnie desktop 
 - Utrata klucza z magazynu systemowego (reset profilu systemu) oznacza utratę kopii lokalnej, nie poczty: serwer
   odtworzy ją przy kolejnej synchronizacji.
 - Dane w pamięci procesu w trakcie pracy są jawne; ochrona dotyczy spoczynku.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

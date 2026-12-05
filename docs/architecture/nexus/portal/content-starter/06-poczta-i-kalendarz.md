@@ -10,6 +10,13 @@ zmieniono: 2026-10-01
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/nexus/portal/content-starter/06-poczta-i-kalendarz.md -->
+<!-- Responsibility:   Documents 06-poczta-i-kalendarz.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Moduły Poczta i Kalendarz: opis ekranów
 
 Ta strona opisuje ekrany modułów. Jak przygotować hasło aplikacji i dane serwerów przed podłączeniem, podpowiada poradnik [„Jak podłączyć pocztę i kalendarz”](/portal/wiedza/poczta-i-kalendarz).
@@ -59,3 +66,7 @@ Zadanie na podstawie widocznych terminów zlecasz przyciskiem **Zaplanuj z Nexu
 ## Kalendarz w telefonie
 
 W planach Professional i Ultra AI ([porównanie planów](/portal/cennik)) przycisk **Synchronizacja z telefonem** pokazuje adres CalDAV Twojego kalendarza i nazwę Twojego konta w chmurze, a adres kopiuje przyciskiem **Kopiuj adres CalDAV**. Ten adres wpisujesz w aplikacji kalendarza na telefonie albo na komputerze. Terminy dodane tam pojawiają się w Nexusie i odwrotnie. W pozostałych planach przycisk mówi, gdzie synchronizacja jest dostępna – terminy widzisz i dodajesz wtedy w module Kalendarz.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

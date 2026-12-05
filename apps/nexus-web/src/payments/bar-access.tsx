@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/payments/bar-access.tsx
+// Responsibility:   Implements bar-access.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Pasek wykorzystania dostępu w wersji kieszonkowej — do menu konta.
 //
 // Stan dostępu był tylko w module Płatności: żeby sprawdzić, ile zostało, trzeba było
@@ -69,3 +76,7 @@ export function PasekDostepu({ onOtworz }: { onOtworz?: () => void }) {
     </button>
   );
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

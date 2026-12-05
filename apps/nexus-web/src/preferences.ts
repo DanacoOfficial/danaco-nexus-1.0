@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/preferences.ts
+// Responsibility:   Implements preferences.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Preferencje konta: ustawienia, które jadą za użytkownikiem, a nie za przeglądarką.
 //
 // Motyw i głos siedziały dotąd wyłącznie w `localStorage`. Po zalogowaniu na telefonie
@@ -118,3 +125,7 @@ export function zastosujRuch(ograniczony = ograniczonyRuch()): void {
   if (typeof document === "undefined") return;
   document.documentElement.dataset.ruch = ograniczony ? "ograniczony" : "pelny";
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

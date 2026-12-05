@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/ui/use-window-modal.ts
+// Responsibility:   Implements use-window-modal.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Klawiatura dla nakładek modalnych rysowanych bez elementu <dialog>: uwięzienie fokusu,
 // Esc i powrót fokusu do wyzwalacza (WCAG 2.2: 2.1.2, 2.4.3).
 
@@ -70,3 +77,7 @@ export function useOknoModalne(panel: RefObject<HTMLElement | null>, onZamknij: 
     };
   }, [panel]);
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

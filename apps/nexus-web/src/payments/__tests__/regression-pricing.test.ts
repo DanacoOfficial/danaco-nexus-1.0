@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/payments/__tests__/regression-pricing.test.ts
+// Responsibility:   Implements regression-pricing.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Regresje cennika portalu na planach Nexus Home (umowa planów platformy): odmiana „zadań naraz”,
 // zakres pracy asystenta z krotności planu, ceny netto i brak dawnych planów.
 
@@ -52,3 +59,7 @@ describe("regresje cennika", () => {
     expect(tekst).not.toMatch(/próbn|Osobist|Grupa|\/wyprobuj/);
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/nexus-mail/0034-without-helm-terraform-and-backup.md -->
+<!-- Responsibility:   Documents 0034-without-helm-terraform-and-backup.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0034: Bez Helm, Terraform i kopii zapasowych production
 
 - Status: przyjęta (decyzja właściciela z 12.10.2026: bez Helm i Terraform, wdrożenie Docker Compose i skrypty wydań); brak kopii zapasowych production to decyzja właściciela z 11.10.2026
@@ -35,3 +42,7 @@ bez obietnicy RPO i RTO. Dokumentacja nie opisuje już procedur odtwarzania z ko
 - Operacje nieodwracalne (retencja poczty, usunięcie skrzynki lub konta) są trwałe.
 - Zmiana decyzji wymaga zatwierdzonej przez właściciela automatyzacji kopii (osobna decyzja i ADR).
 - Rejestr: `dokumentacja/blokady.md`.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

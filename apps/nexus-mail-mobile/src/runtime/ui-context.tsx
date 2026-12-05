@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-mail-mobile/src/runtime/ui-context.tsx
+// Responsibility:   Implements ui-context.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { type ReactNode, useCallback, useMemo, useState } from 'react';
 import { useColorScheme } from 'react-native';
 import { getLocales } from 'expo-localization';
@@ -62,3 +69,7 @@ export function useUi(): UiValue {
   if (!value) throw new Error('useUi must be used inside <UiProvider>');
   return value;
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

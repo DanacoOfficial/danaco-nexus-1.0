@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/nexus_accounts/app.py
+# Responsibility:   Implements app.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Aplikacja FastAPI programu kont: konto, sesje, drugi składnik, dostawca OIDC, SSO i SAML.
 
 Punkt wejścia ``uvicorn --factory nexus_accounts.app:create_app``. Bez tras planów, płatności, ``/api/dostep``
@@ -86,3 +93,7 @@ def create_app(settings: Settings | None = None, dzienniki: bool = True) -> Fast
     for router in ROUTERY:
         app.include_router(router)
     return app
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

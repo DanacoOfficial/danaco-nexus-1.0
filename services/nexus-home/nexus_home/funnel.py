@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/nexus_home/funnel.py
+# Responsibility:   Implements funnel.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Lejek konta: zapis zdarzeń i zestawienie dla administracji Home.
 
 Zdarzenia (``models.lejek.ZdarzenieLejka``) powstają w tych samych transakcjach, w których zmienia się
@@ -278,3 +285,7 @@ def opis_tekstowy(wynik: dict[str, Any]) -> list[str]:
         for pozycja in stan["platne_wg_planu"]
     ]
     return wiersze
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/tools/office.py
+# Responsibility:   Implements office.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Narzędzia dokumentów biurowych: konwersje (LibreOffice, Inkscape), tworzenie
 dokumentów z treści przygotowanej przez agenta, korekta językowa (LanguageTool)."""
 
@@ -246,3 +253,7 @@ def check_grammar(ctx: ToolContext, args: GrammarInput) -> ToolResult:
         if truncated:
             data["corrected_text_truncated"] = True
     return ToolResult(data, f"LanguageTool: {len(issues)} uwag")
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

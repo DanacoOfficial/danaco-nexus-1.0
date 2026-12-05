@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           apps/nexus-mail-mobile/.maestro/subflows/login.yaml
+# Responsibility:   Configures login.yaml.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 # Signs in with the test account of the development stack: NEXUS_E2E_EMAIL and NEXUS_E2E_PASSWORD (maestro test -e ...).
 # The login page of Nexus Home opens in the system browser; Maestro drives it like any other screen.
 appId: pl.danacocore.nexusmail
@@ -38,3 +45,7 @@ appId: pl.danacocore.nexusmail
 - extendedWaitUntil:
     visible: 'Napisz wiadomość'
     timeout: 60000
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

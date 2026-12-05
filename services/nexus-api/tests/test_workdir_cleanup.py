@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/tests/test_workdir_cleanup.py
+# Responsibility:   Implements test_workdir_cleanup.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Tests of nexus.workdir_cleanup."""
 
 from __future__ import annotations
@@ -255,3 +262,7 @@ def test_probe_socket_distinguishes_listener(base: Path, listeners: list[socket.
 
 def test_module_exposes_logger_name() -> None:
     assert workdir_cleanup.logger.name == "nexus.workdir_cleanup"
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

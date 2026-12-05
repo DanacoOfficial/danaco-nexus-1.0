@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/__tests__/prerender-motion.test.tsx
+// Responsibility:   Implements prerender-motion.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Odwiedzający z ograniczonym ruchem w koncie (kopia w pamięci przeglądarki) i śladem logowania:
 // hydratacja strony produktu nie zgłasza rozjazdu, a napisy dopasowują się zaraz po niej.
 
@@ -55,3 +62,7 @@ describe("prerender przy ograniczonym ruchu i śladzie logowania", () => {
     expect(kontener.textContent).not.toContain("Wycisz animacje");
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-mail-desktop/src/components/task-dialog/task-dialog.test.tsx
+// Responsibility:   Implements task-dialog.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // @vitest-environment jsdom
 import type { Calendar, CalendarEvent, EventInput } from '@nexus-mail/jmap-client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -149,3 +156,7 @@ describe('existing task', () => {
     expect(document.querySelector('[role="alert"]')?.textContent).toBe(t('tasks.saveFailed'));
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

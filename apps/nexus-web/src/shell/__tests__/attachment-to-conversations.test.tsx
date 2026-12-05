@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/shell/__tests__/attachment-to-conversations.test.tsx
+// Responsibility:   Implements attachment-to-conversations.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Zrzut i wycinek z panelu podglądu trafiają do rozmowy jako obraz: powłoka wgrywa go przez POST /api/files
 // i dodaje kartę pliku do pola wiadomości; błąd wgrania nie gubi tekstu.
 
@@ -153,3 +160,7 @@ describe("nazwy i załącznik z narzędzi inspekcji", () => {
     expect(zalacznikZDolaczenia({ opis: "Zrzut ekranu podglądu", zrzut: blob }, new Date(2026, 8, 30, 1, 2, 3))?.nazwa).toBe("zrzut-podgladu-20260930-010203.png");
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/nexus_home/family_company.py
+# Responsibility:   Implements family_company.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Wywołania Nexusa (rodziny, organizacje) i serwera Sync (dane synchronizacji) w imieniu zalogowanego konta.
 
 Umowy: ``umowy/rodzina-firma/openapi.yaml`` (Nexus) i ``umowy/sync/openapi.yaml`` (Sync).
@@ -227,3 +234,7 @@ def widok_sync(tresc: Any) -> dict[str, Any]:
 def _wpisy(wartosc: Any) -> list[dict[str, Any]]:
     """Tylko obiekty z listy; brak listy albo inny kształt daje pusty wynik."""
     return [wpis for wpis in wartosc if isinstance(wpis, dict)] if isinstance(wartosc, list) else []
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

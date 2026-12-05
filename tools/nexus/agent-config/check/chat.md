@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           tools/nexus/agent-config/check/chat.md -->
+<!-- Responsibility:   Documents chat.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Lista kontrolna bezpieczeństwa — profil `usluga`
 
 Pliki: `<przebieg>/run-czat/ustawienia.json`; flagi: `tools/nexus/agent-config/check/chat.flags.txt`; zmienne: `tools/nexus/agent-config/check/chat.variables.txt`
@@ -39,3 +46,7 @@ Pliki: `<przebieg>/run-czat/ustawienia.json`; flagi: `tools/nexus/agent-config/c
 Równoważniki Nexusa (sprawdzone maszynowo w tools/nexus/agent-config/check.py): polecenia-ukosnika — lista poleceń „/” w runnerze (agent/commands.py): /config, /model, /effort… nie trafiają do CLI; --disable-slash-commands odrzucone decyzją właściciela 2026-10-02 (wyłącza też skille)
 
 Wynik: 28/28.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/nexus-one-design-system-styles/src/motion.ts
+// Responsibility:   Implements motion.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 /**
  * Motion system utilities. Choreography rules (see docs/design-system/motion.md):
  * - enter: decelerate easing, opacity + short travel towards the final position;
@@ -44,3 +51,7 @@ export const motionCss = `
 .nx-hover-lift { transition: transform var(--nx-motion-duration-fast) var(--nx-motion-easing-standard); }
 .nx-hover-lift:hover { transform: scale(var(--nx-motion-scale-hover)); }
 `;
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

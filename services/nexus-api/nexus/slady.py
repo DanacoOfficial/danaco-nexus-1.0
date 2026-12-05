@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/slady.py
+# Responsibility:   Implements slady.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Ślady OpenTelemetry: jeden ślad na przebieg, od żądania w API przez proces roboczy po serwer MCP.
 
 Identyfikatorem śladu przebiegu jest jego ``run_id`` (UUID ma 128 bitów, tyle co ``trace_id``),
@@ -124,3 +131,7 @@ def biezacy_span() -> Span:
 def oznacz_blad(aktywny: Span, opis: str) -> None:
     """Status błędu spanu bez wyjątku (przebieg zakończony ze statusem ``failed``)."""
     aktywny.set_status(Status(StatusCode.ERROR, opis))
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

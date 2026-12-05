@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/nexus/funnel/log-decisions.md -->
+<!-- Responsibility:   Documents log-decisions.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Dziennik decyzji lejka
 
 Zasady prowadzenia: [principle-ratings.md](principle-ratings.md). Wiersz dopisujemy **przed** wdrożeniem
@@ -48,3 +55,7 @@ do tabeli „Wpisy” jako nowy wiersz. Tygodnie są wstępne i przesuwają się
 | Rozszerzenie | 8 (78–90) | rozszerzenie | zapis zdarzeń lejka | 2026-W51 | |
 | Zakup i retencja po ponownym włączeniu Grupy | 8 (78–90) | zakup i retencja | ponowne włączenie Grupy | 2026-W52 | |
 | Firmy, polecenia, model wejścia | 9 (88–120) | firmy, polecenia, model wejścia | decyzje właściciela o modelu wejścia | 2027 | poza horyzontem 90 dni |
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

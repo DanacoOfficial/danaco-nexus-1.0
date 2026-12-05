@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/seo.test.ts
+// Responsibility:   Implements seo.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { beforeEach, describe, expect, it } from "vitest";
 import { STRONY_SEO } from "./data/pages-seo";
 import { applyIndexing } from "./seo";
@@ -81,3 +88,7 @@ describe("applyIndexing", () => {
     expect(meta('meta[property="og:url"]')).toBe("http://localhost:3000/zaloguj");
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

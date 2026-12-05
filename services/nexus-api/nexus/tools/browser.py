@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/tools/browser.py
+# Responsibility:   Implements browser.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Narzędzia przeglądarki: agent otwiera stronę, klika i wypełnia pola jak człowiek.
 
 Dotąd sieć była dla agenta jednostronna: ``web_search`` znajdował adresy, ``web_fetch_page``
@@ -178,3 +185,7 @@ def browser_back(ctx: ToolContext, args: WsteczInput) -> ToolResult:
 
 
 __all__ = ["browser_back", "browser_click", "browser_open", "browser_scroll", "browser_type"]
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

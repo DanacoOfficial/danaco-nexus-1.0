@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/nexus-mail-domain/src/contacts.ts
+// Responsibility:   Implements contacts.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import type { ContactCard, ContactInput, NameComponentKind } from '@nexus-mail/jmap-client';
 import { omit } from './calendar/omit.js';
 
@@ -650,3 +657,7 @@ export function letterOf(card: Pick<ContactCard, 'name' | 'emails' | 'organizati
   const first = stripMarks(displayName(card).trim().charAt(0).toLowerCase()).toUpperCase();
   return /[A-Z]/.test(first) ? first : '#';
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

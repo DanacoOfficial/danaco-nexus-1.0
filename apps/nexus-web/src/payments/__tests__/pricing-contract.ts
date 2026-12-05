@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/payments/__tests__/pricing-contract.ts
+// Responsibility:   Implements pricing-contract.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Cennik Nexus Home w kształcie z umowy planów platformy (07.10.2026) — wspólna atrapa testów
 // strony produktu, portalu i modułu płatności. Kwoty netto z umowy, brutto z VAT 23%.
 
@@ -93,3 +100,7 @@ export function cennikUmowy(pola: Partial<CennikPubliczny> = {}): CennikPubliczn
     ...pola,
   };
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

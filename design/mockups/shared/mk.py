@@ -1,3 +1,14 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           design/mockups/shared/mk.py
+# Responsibility:   Implements mk.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
+
 """Wspolna biblioteka scen mockupow (Blender 5.2, Cycles CPU).
 
 Kazda scena (<scena>/scena.py) importuje ten modul, buduje geometrie i wola mk.renderuj().
@@ -862,3 +873,7 @@ def kartka(nazwa, szer, wys, material, grubosc=0.0001, poz=(0, 0, 0), rot_z=0.0,
             so.material_offset = 1; so.material_offset_rim = 1
     ob.location = poz; ob.rotation_euler = (0, 0, rot_z)
     return ob
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 /* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
 /* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
 /* https://github.com/DanacoOfficial | support@danaco-group.pl */
+/* */
+/* Module:           apps/nexus-web/src/landing/show-installation.css */
+/* Responsibility:   Configures show-installation.css. */
+/* Dependencies:     none */
+/* Author:           Danaco Official */
+/* Version:          1.0.0, 2026-12-05 */
+/* License:          see the LICENSE file or https://www.danaco-group.pl */
 /* Pokaz instalacji (sekcja „Instalacja”). Scena rysowana w jednostkach kadru: kadr ma 64 × 42 em,
    a 1 em to 1/64 szerokości sceny — scena skaluje się jak obraz i nie zmienia kompozycji między
    telefonem a szerokim ekranem.
@@ -809,3 +816,7 @@
     color: var(--on-accent);
   }
 }
+
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* Support: support@danaco-group.pl */

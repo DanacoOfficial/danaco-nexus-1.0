@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/checks/mail.py
+# Responsibility:   Implements mail.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Kontrola poczty formularza kontaktowego: czy zgłoszenie powiadamia zespół i nadawcę."""
 
 from __future__ import annotations
@@ -30,3 +37,7 @@ def check_formularz_kontaktowy(settings: Settings) -> Check:
         )
     czas = portal.kontakt_czas_odpowiedzi or "bez deklarowanego czasu odpowiedzi"
     return Check("formularz kontaktowy", True, f"powiadomienia na {portal.kontakt_zespol}; odpowiedź: {czas}")
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/nexus-mail/0073-assistant-only-via-assistant-nexus.md -->
+<!-- Responsibility:   Documents 0073-assistant-only-via-assistant-nexus.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0073: Asystent wyłącznie przez asystenta Nexusa — decyzja właściciela z 11.10.2026
 
 - Status: przyjęta (decyzja właściciela)
@@ -83,3 +90,7 @@ W interfejsie (webmail, panel asystenta, Account Center, portal administratora) 
 - E2E stosu (`aplikacja/tests/e2e/stack.sh`) uruchamia atrapę API asystenta Nexusa zamiast Ollamy.
 - Blokada wysyłania treści szyfrowanych E2E poza urządzenie pozostaje.
 - Repozytoria i gałęzie, które odwołują się do usuniętych elementów, poprawia się przy scaleniu (lista w raporcie zadania).
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

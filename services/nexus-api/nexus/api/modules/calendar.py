@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/api/modules/calendar.py
+# Responsibility:   Implements calendar.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Moduł Kalendarz: wydarzenia z CalDAV chmury, dodawanie, zmiany i zatwierdzanie usunięć agenta."""
 
 from __future__ import annotations
@@ -261,3 +268,7 @@ async def sync_info(request: Request) -> dict[str, str]:
             "razem z synchronizacją chmury. Terminy widzisz i dodajesz w module Kalendarz.",
         )
     return {"caldav_url": caldav_url(settings), "user": konto.uid}
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

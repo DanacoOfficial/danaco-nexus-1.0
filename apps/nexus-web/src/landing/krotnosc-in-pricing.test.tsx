@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/landing/krotnosc-in-pricing.test.tsx
+// Responsibility:   Implements krotnosc-in-pricing.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Karty planów na stronie produktu: zakres pracy asystenta z krotności planu w cenniku Home,
 // cena netto z dopiskiem o VAT i wyśrodkowany niepełny ostatni rząd siatki.
 
@@ -75,3 +82,7 @@ describe("podział planów w cenniku", () => {
     expect(bezplatne.map((plan) => plan.kod)).toEqual(["free"]);
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

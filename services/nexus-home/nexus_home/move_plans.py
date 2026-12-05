@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/nexus_home/move_plans.py
+# Responsibility:   Implements move_plans.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Przejście bazy Nexus Home na plany platformy z 07.10.2026 (``nexus-home-cli plany-platformy``).
 
 Kolejno, w jednej transakcji: dawne kody planów w subskrypcjach i kontach dostają odpowiedniki
@@ -145,3 +152,7 @@ def opis_wyniku(wynik: WynikPrzeniesienia, wykonaj: bool) -> str:
     if not wykonaj:
         wiersze.append("Tryb próbny: nic nie zostało zapisane. Zapis: --wykonaj.")
     return "\n".join(wiersze)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/changelog/nexus-one-browser.md -->
+<!-- Responsibility:   Documents nexus-one-browser.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Dziennik zmian
 
 Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersjonowanie: wersja Chromium i numer wydania Nexus.
@@ -118,3 +125,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersjonowanie:
 - Sync: usunięcie konta w Home kasuje od razu konto Nexus One ze wszystkimi danymi i dziennikiem audytowym, bez wpisu
   o usunięciu ([Natychmiastowe usunięcie konta Nexus One po usunięciu konta w Nexus Home](../adr/nexus-one/0070-immediate-account-erasure.md)). Brak opłaty nie usuwa danych Sync, bo plan bezpłatny je obejmuje ([Brak opłaty subskrypcji a dane Sync](../adr/nexus-one/0071-lapse-of-payment-and-sync-data.md)).
 - [Decyzje właściciela z 30.09.2026](../adr/nexus-one/0040-owner-decisions.md): bez Helm i Terraform, wdrożenie przez Docker Compose i skrypty wydań.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

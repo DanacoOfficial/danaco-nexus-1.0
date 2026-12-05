@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/indexer_client.py
+# Responsibility:   Implements indexer_client.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Klient procesu indeksującego: operacje ``KnowledgeBase`` wykonywane w osobnym procesie.
 
 Proces, który ma ustawione ``NEXUS_INDEXER_GNIAZDO``, nie wczytuje modelu osadzeń ani nie łączy się
@@ -80,3 +87,7 @@ class ZdalnaBazaWiedzy:
             {"query": query, "limit": limit, "file_ids": file_ids, "owner_id": str(owner_id)},
         )
         return list(wynik["wyniki"])
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

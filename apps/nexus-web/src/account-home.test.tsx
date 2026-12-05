@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/account-home.test.tsx
+// Responsibility:   Implements account-home.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Logowanie kontem Nexus Home: adresy tras zaplecza, ekran logowania i komunikaty nieudanego logowania.
 
 import { cleanup, render, screen } from "@testing-library/react";
@@ -105,3 +112,7 @@ describe("ekran logowania", () => {
     expect(screen.getByText(/spraw codziennych/).textContent).toContain("plików i\u00a0spraw codziennych");
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

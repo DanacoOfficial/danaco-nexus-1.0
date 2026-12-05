@@ -1,3 +1,14 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           design/mockups/signage/poster/scene.py
+# Responsibility:   Implements scene.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
+
 """Plakat na scianie (A3, A2, B2, B1, 50x70): w ramie z szyba, przyklejony tasma albo na klipsach; papier lekko pofalowany, cien okna.
 
 Grafika: --plakat (pionowo; proporcje formatu, np. A3 297x420 mm = 1:1,414; inne proporcje sa kadrowane do srodka, bez rozciagania)
@@ -221,3 +232,7 @@ def detal():
 
 
 mk.renderuj(a, {"calosc": calosc, "detal": detal})
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

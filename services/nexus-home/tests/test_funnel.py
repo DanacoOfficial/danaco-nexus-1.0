@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/tests/test_funnel.py
+# Responsibility:   Implements test_funnel.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Lejek konta: zdarzenia, zestawienie, trasa administracji i polecenie ``nexus-home-cli lejek``."""
 
 from __future__ import annotations
@@ -297,3 +304,7 @@ def test_usuniecie_konta_nie_zmienia_zestawienia(client: TestClient, settings: S
             return int(await session.scalar(select(func.count()).select_from(CzynnoscAdministratora)) or 0)
 
     assert _wykonaj(settings, czynnosci) == 0
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

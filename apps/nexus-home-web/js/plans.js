@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-home-web/js/plans.js
+// Responsibility:   Implements plans.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { zadanie, przejdz, adresZNext } from "./api.js";
 import { formatKwoty, planyZAsystentem, wymien, zamontujCennik } from "./pricing.js";
 import { podlaczFormularz } from "./form.js";
@@ -460,3 +467,7 @@ async function wczytajStrone() {
 
 szukaj("[data-ponow]").addEventListener("click", wczytajStrone);
 wczytajStrone();
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

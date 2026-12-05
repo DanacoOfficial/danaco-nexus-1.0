@@ -2,6 +2,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           apps/nexus-android/android/app/src/main/res/values/colors.xml -->
+<!-- Responsibility:   Configures colors.xml. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 <!-- Role semantyczne motywu ciemnego z design-tokens/dist/tokens.css (.dark). -->
 <resources>
     <color name="nexus_side">#191B25</color>
@@ -19,3 +26,7 @@
     <color name="colorPrimaryDark">#0D0F17</color>
     <color name="colorAccent">#A298FE</color>
 </resources>
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

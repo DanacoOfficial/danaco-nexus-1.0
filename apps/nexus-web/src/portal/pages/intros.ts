@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/portal/pages/intros.ts
+// Responsibility:   Implements intros.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Wstępy list portalu (blog, centrum wiedzy, dokumentacja): 80–120 słów, reklamowo, do osoby
 // prowadzącej sprawy domowe i jednoosobową firmę; tytuły i opisy list dla wyszukiwarki.
 // Karta 6.9 planu naprawy – wstęp nad listą daje stronie treść także wtedy, gdy lista jeszcze się wczytuje.
@@ -37,3 +44,7 @@ export const TYTUL_SEO_DOKUMENTACJI = seoStrony("/portal/dokumentacja").tytul;
 
 /** Liczba słów tekstu (rozdzielanych białymi znakami) – do testu długości wstępów. */
 export const liczbaSlow = (tekst: string): number => tekst.split(/\s+/).filter(Boolean).length;
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

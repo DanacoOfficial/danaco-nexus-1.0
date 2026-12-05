@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/checks/waiting.py
+# Responsibility:   Implements waiting.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Kontrola czasu oczekiwania zadań na start: mediana i p90 z ostatniej doby."""
 
 from __future__ import annotations
@@ -39,3 +46,7 @@ async def check_oczekiwanie(settings: Settings) -> Check:
     if stat["p90_s"] > CEL_P90_S:
         return Check("oczekiwanie na start", True, f"{opis} — p90 ponad cel {CEL_P90_S:.0f} s", True)
     return Check("oczekiwanie na start", True, opis)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

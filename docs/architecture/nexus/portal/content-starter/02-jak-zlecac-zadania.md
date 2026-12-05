@@ -10,6 +10,13 @@ zmieniono: 2026-10-01
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/nexus/portal/content-starter/02-jak-zlecac-zadania.md -->
+<!-- Responsibility:   Documents 02-jak-zlecac-zadania.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Jak zlecać zadania
 
 Ta strona opisuje okno czatu. Jak ująć polecenie, żeby wynik był od razu dobry, podpowiada poradnik [„Jak formułować polecenia”](/portal/wiedza/jak-formulowac-polecenia).
@@ -53,3 +60,7 @@ Ikona mikrofonu przy polu wiadomości, podpisana **Dyktuj wiadomość**, zamieni
 ## Paleta poleceń
 
 Ctrl + K otwiera pole **Szukaj albo wpisz polecenie**. Stąd bez sięgania po mysz przechodzisz do modułów (także do modułu Pliki) i ostatnich rozmów oraz zaczynasz nową rozmowę. Strzałki wybierają, Enter uruchamia, Esc zamyka.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

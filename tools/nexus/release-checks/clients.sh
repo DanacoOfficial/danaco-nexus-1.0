@@ -2,6 +2,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/nexus/release-checks/clients.sh
+# Responsibility:   Implements clients.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 # Klienci natywni w wydaniu: rozszerzenie, Nexus Desktop i aplikacja Android z wersją z wydania.
 #
 #   tools/nexus/release-checks/clients.sh <katalog wyjściowy>
@@ -157,3 +164,7 @@ print(f"klienci {opis}: " + (", ".join(f"{p['nazwa']} ({p['rozmiar']} B)" for p 
 for wpis in pominiete:
     print(f"pominięty — {wpis['klient']}: {wpis['powod']}")
 PY
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

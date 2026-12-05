@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/storage.py
+# Responsibility:   Implements storage.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Magazyn plików: interfejs, implementacja dyskowa i wybór implementacji z konfiguracji."""
 
 from __future__ import annotations
@@ -328,3 +335,7 @@ def create_storage(settings: Settings) -> FileStorage:
 
         return create_s3_storage(settings)
     return DiskFileStorage(settings.files_dir, katalog_miniatur(settings.cache_dir))
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

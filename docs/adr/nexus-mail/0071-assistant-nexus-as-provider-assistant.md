@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/nexus-mail/0071-assistant-nexus-as-provider-assistant.md -->
+<!-- Responsibility:   Documents 0071-assistant-nexus-as-provider-assistant.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0071: Asystent korzysta z asystenta Nexusa, proxy modeli zostaje dla trybu lokalnego
 
 - Uwaga: rozmowy incognito i ich kasowanie zastąpił ADR-0112 (rozmowy poczty są zapisywane jak w Nexusie).
@@ -64,3 +71,7 @@ Wybrany wariant: proxy jako opakowanie asystenta Nexusa wraz z Ollamą.
 - Limity: do 55 000 znaków materiału na żądanie (API Nexusa przyjmuje 60 000 w kontekście strony), 20 żądań na minutę
   na osobę.
 - Blokada wysyłania treści szyfrowanych E2E do zewnętrznych dostawców czeka na S/MIME i OpenPGP.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

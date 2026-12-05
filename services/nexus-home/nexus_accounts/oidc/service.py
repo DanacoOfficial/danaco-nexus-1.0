@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/nexus_accounts/oidc/service.py
+# Responsibility:   Implements service.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Kody autoryzacji, urządzenia i rodziny refresh tokenów (OAuth 2.1, RFC 9700).
 
 Jednorazowość kodu i refresh tokenu rozstrzyga warunkowy ``UPDATE … WHERE uzyty_at IS NULL``,
@@ -355,3 +362,7 @@ async def sprzataj(session: AsyncSession, teraz: datetime) -> int:
     ):
         usuniete += int((await session.execute(zapytanie)).rowcount or 0)
     return usuniete
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

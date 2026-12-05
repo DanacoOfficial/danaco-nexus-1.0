@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/tests/test_integrity_releases.py
+# Responsibility:   Implements test_integrity_releases.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Integralność wersji: manifest SHA-256 budowy i kontrola cykliczna produkcji i przedsionka."""
 
 from __future__ import annotations
@@ -133,3 +140,7 @@ def test_uklad_projektu_releases_i_environments(tmp_path: Path) -> None:
     wyniki = modul.sprawdz_etapy(Settings(data_dir=tmp_path / "dane"), projekt / "releases" / "nexus")
     assert {w.name for w in wyniki} == {"integralność wersji: produkcja", "integralność wersji: przedsionek"}
     assert all(w.ok and "1 plików zgodnych" in w.detail for w in wyniki)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

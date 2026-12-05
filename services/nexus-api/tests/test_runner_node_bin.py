@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/tests/test_runner_node_bin.py
+# Responsibility:   Implements test_runner_node_bin.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Node binary selection for the MCP proxy: a closed Code CLI version store does not abort the run."""
 
 from __future__ import annotations
@@ -42,3 +49,7 @@ def test_node_bin_bare_name_without_node(tmp_path: Path, monkeypatch: pytest.Mon
     cli.write_text("#!/bin/sh\n", encoding="utf-8")
     monkeypatch.setattr(runner.shutil, "which", lambda name: str(cli) if name == "claude" else None)
     assert runner.node_bin(make_settings("claude")) == "node"
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

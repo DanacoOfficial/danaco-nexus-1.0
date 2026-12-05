@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/nexus-one-design-system-lit/src/components/overlays.ts
+// Responsibility:   Implements overlays.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { LitElement, html, nothing, type PropertyValues } from 'lit';
 import { nextIndex, type MenuItem, type StatusTone } from '@nexus/styles';
 import { componentStyles } from '../shared.js';
@@ -304,3 +311,7 @@ export class NxToast extends LitElement {
     </div>`;
   }
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

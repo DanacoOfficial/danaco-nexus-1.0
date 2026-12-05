@@ -2,6 +2,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           apps/nexus-one-browser/scripts/package.sh
+# Responsibility:   Implements package.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 # Packages a Linux build of Nexus One.
 # Usage: package.sh <variant> [output dir]
 #   variant: linux-x64 or linux-arm64 (out/<variant> must be built with build.sh).
@@ -110,3 +117,7 @@ dpkg-deb --root-owner-group --build "${work}/pkgroot" "${deb}" > /dev/null
 echo "${tarball}"
 echo "${deb}"
 [[ -z "${rpm}" ]] || echo "${rpm}"
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

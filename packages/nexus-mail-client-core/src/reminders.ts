@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/nexus-mail-client-core/src/reminders.ts
+// Responsibility:   Implements reminders.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import type { ClientMessageKey } from './messages.js';
 
 /** Minutes before the start that the reminder menus offer. */
@@ -13,3 +20,7 @@ export function reminderText(minutes: number): { key: ClientMessageKey; params?:
   if (minutes % 60 === 0) return { key: 'reminders.hoursBefore', params: { count: minutes / 60 } };
   return { key: 'reminders.minutesBefore', params: { count: minutes } };
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

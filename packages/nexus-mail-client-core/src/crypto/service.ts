@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/nexus-mail-client-core/src/crypto/service.ts
+// Responsibility:   Implements service.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { Observable } from '../collab/observable.js';
 import { autocryptHeader, type KeyDirectoryClient, lookupWkd, parseAutocrypt } from './directory.js';
 import type { KeyRing } from './keyring.js';
@@ -391,3 +398,7 @@ export class CryptoService extends Observable<KeysState> {
     return openInlinePgp(text, this.openContext(sender));
   }
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

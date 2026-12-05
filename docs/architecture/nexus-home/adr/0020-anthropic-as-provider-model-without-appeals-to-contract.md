@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/nexus-home/adr/0020-anthropic-as-provider-model-without-appeals-to-contract.md -->
+<!-- Responsibility:   Documents 0020-anthropic-as-provider-model-without-appeals-to-contract.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0020: Anthropic jako dostawca modelu, bez odwołania do standardowej umowy
 
 - Status: przyjęta w kodzie 12.10.2026 (decyzja właściciela: silnik asystenta bez zmian; dokumenty prawne nie powołują się na standardową umowę powierzenia Anthropic); do zatwierdzenia przez właściciela
@@ -23,3 +30,7 @@
 
 - Wpisy w rejestrze zgód z wersji 1.6 i 1.5 mają starsze brzmienie z czterema podmiotami; nie są zmieniane (wpisów się nie nadpisuje).
 - Powrót do odsyłacza wymaga decyzji o rodzaju konta silnika i nowej wersji dokumentów.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

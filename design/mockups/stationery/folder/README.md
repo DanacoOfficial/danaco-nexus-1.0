@@ -1,3 +1,14 @@
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           design/mockups/stationery/folder/README.md -->
+<!-- Responsibility:   Documents README.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
+
 # teczka
 
 Teczka ofertowa A4 220×310 mm z kartonu 350 g (0,5 mm) z grzbietem 4 mm: zamknięta teczka okładką do góry i obok druga, otwarta (lewa strona uniesiona o 18°), z kieszenią 105 mm na prawej stronie, dokumentami A4 w kieszeni i wizytówką wsuniętą w dwa nacięcia. Wykończenie okładki: `--wykonczenie` (domyślnie softtouch), `--folia` (maska w proporcjach okładki albo `auto`), `--kolor-folii` (domyślnie srebro), `--tloczenie`, `--lakier`. Folię oświetla blenda widoczna tylko w odbiciach, ustawiona osobno dla każdego ujęcia.
@@ -30,3 +41,7 @@ render.sh teczka teczka --okladka '$W/teczka-okladka.png' --folia '$W/teczka-fol
 ## Zasoby
 - Blat: Poly Haven `brushed_concrete` (preset `beton`), CC0.
 - HDRI: Poly Haven `studio_small_08`, CC0.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           tests/nexus-one-design-system/visual/fixture/gallery.ts
+// Responsibility:   Implements gallery.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 /**
  * One declarative description of every component state, rendered by both implementations.
  * The Playwright suite screenshots each section per theme and compares Lit and React against
@@ -149,3 +156,7 @@ export const gallery: Record<string, Sample[]> = {
     { component: 'toast', props: { tone: 'danger', message: 'Could not connect', duration: 0 } },
   ],
 };
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

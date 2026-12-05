@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/shell/panels/__tests__/panel-preview-www.test.tsx
+// Responsibility:   Implements panel-preview-www.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Panel „podglad-www”: adres strony własnej otwiera podgląd z inspekcją, a wybrany element trafia do rozmowy.
 
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -133,3 +140,7 @@ describe("PanelPodgladuWww", () => {
     expect(naZywo.props.at(-1)?.adresPoczatkowy).toBeUndefined();
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

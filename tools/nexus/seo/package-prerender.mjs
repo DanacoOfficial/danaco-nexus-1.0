@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           tools/nexus/seo/package-prerender.mjs
+// Responsibility:   Implements package-prerender.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 // Kopiuje do wydania pakiety, których potrzebuje prerender po publikacji materiału
 // (frontend/scripts/prerender.ts i pakiet dist-ssr): jsdom, react, react-dom, dompurify, marked
 // wraz z zależnościami. Wydanie nie ma pełnego node_modules (waży ok. 450 MB), a te pakiety to ok. 30 MB.
@@ -48,3 +59,7 @@ for (const katalog of zebrane) {
   cpSync(katalog, miejsce, { recursive: true, dereference: true });
 }
 console.log(`pakiet prerenderu: ${zebrane.size} pakietów -> ${cel}`);
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-extension/src/content/extractor.ts
+// Responsibility:   Implements extractor.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Ekstraktor czytelnej treści strony (w stylu Readability, bez zależności).
 //
 // Kolejność: zaznaczony tekst → główny artykuł (ocena bloków tekstu) → cała strona.
@@ -238,3 +245,7 @@ export function tytulStrony(doc: Document): string {
   if (tytul) return tytul;
   return doc.querySelector('meta[property="og:title"]')?.getAttribute("content")?.trim() ?? doc.location?.hostname ?? "";
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/motion/background-on-live.tsx
+// Responsibility:   Implements background-on-live.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Tła na żywo: warstwa światła pod sekcją, pas świtu między sekcjami, ziarno nad sekcją.
 // Pętlę wstrzymuje sam pakiet — poza ekranem, w karcie w tle i przy ograniczonym ruchu.
 // Same sceny WebGL wchodzą dopiero za kontrolami z landing/LANDING_PAGE_SPEC.md, rozdz. 9 i 11.
@@ -181,3 +188,7 @@ export function WarstwaZiarna({
     />
   );
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

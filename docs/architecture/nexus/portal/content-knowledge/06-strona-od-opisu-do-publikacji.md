@@ -10,6 +10,13 @@ zmieniono: 2026-09-30
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/nexus/portal/content-knowledge/06-strona-od-opisu-do-publikacji.md -->
+<!-- Responsibility:   Documents 06-strona-od-opisu-do-publikacji.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Jak zbudować i opublikować stronę
 
 Stronę opisujesz zdaniami, a moduł Strony składa ją na żywo: widzisz szkic obok rozmowy
@@ -72,3 +79,7 @@ zanim przeniesiesz ją na docelowy hosting.
 [Załóż konto Nexus Home](/api/auth/home/zaloz-konto), otwórz moduł Strony i opisz witrynę w pięciu
 zdaniach. Pierwszy szkic
 zobaczysz w tej samej rozmowie.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

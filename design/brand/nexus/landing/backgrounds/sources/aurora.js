@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           design/brand/nexus/landing/backgrounds/sources/aurora.js
+// Responsibility:   Implements aurora.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Tło „Aurora mesh”: cztery plamy światła w barwach przystanków Aurory, przesuwane polem
 // zawirowań (fbm), z pasmem zorzy i smugami; kursor przyciąga plamę Iris, przewijanie
 // przyspiesza przepływ (bez paralaksy położenia).
@@ -76,3 +83,7 @@ void main() {
   fragColor = vec4(srgb(tonuj(c * 1.1)), 1.0);
 }`,
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

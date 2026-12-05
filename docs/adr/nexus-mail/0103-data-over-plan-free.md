@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/nexus-mail/0103-data-over-plan-free.md -->
+<!-- Responsibility:   Documents 0103-data-over-plan-free.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0103: Dane ponad plan bezpłatny — poczta zostaje
 
 - Status: przyjęta (decyzje właściciela z 12.10.2026: dane po braku opłaty, poczta bez limitów)
@@ -35,3 +42,7 @@ chmury; asystent AI od Premium (kredyty). Aplikacje niczego nie sprzedają, a pl
 
 - Gdy cennik Home doda płatną funkcję Mail przechowującą dane (np. większe miejsce na pocztę), obsługa zdarzenia dostaje własny ADR; do tego czasu operacja jest zamierzonym brakiem skutku.
 - Wpis audytu nie ma `sub` ani adresu, więc przetrwa usunięcie konta bez danych osobowych.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

@@ -1,4 +1,15 @@
 #!/usr/bin/env node
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           tools/nexus-mail-server/dev-issuer.mjs
+// Responsibility:   Implements dev-issuer.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 // Stand-in for the control plane on its development port while no control plane runs there (dev-stack.sh up).
 //
 //   node scripts/dev-issuer.mjs <port>
@@ -55,3 +66,7 @@ const server = createServer((request, response) => {
 
 server.listen(port, '127.0.0.1');
 for (const signal of ['SIGTERM', 'SIGINT']) process.on(signal, () => server.close(() => process.exit(0)));
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

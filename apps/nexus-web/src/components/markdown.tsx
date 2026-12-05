@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/components/markdown.tsx
+// Responsibility:   Implements markdown.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Renderowanie Markdown odpowiedzi asystenta (marked + oczyszczanie DOMPurify).
 
 import DOMPurify from "dompurify";
@@ -103,3 +110,7 @@ export function Markdown({ text, proza = false, nexusOne = false }: { text: stri
   const html = useMemo(() => renderMarkdown(text, !proza, nexusOne), [text, proza, nexusOne]);
   return <div className="markdown" dangerouslySetInnerHTML={{ __html: html }} />;
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

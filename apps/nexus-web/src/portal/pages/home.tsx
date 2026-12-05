@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/portal/pages/home.tsx
+// Responsibility:   Implements home.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Strona główna portalu: czym jest Nexus, dla kogo, co zdejmuje z głowy i gdzie szukać szczegółów.
 // Ten sam wzorzec co strona produktu: nagłówek sekcji, blok medium, siatka kart z okładkami.
 
@@ -230,3 +237,7 @@ export function Glowna() {
     </>
   );
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

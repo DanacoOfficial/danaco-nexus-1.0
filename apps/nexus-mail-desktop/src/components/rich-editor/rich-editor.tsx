@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-mail-desktop/src/components/rich-editor/rich-editor.tsx
+// Responsibility:   Implements rich-editor.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { type RefObject, useRef, useState } from 'react';
 import { Button, Input, Select } from '@nexus-mail/design-system/web';
 import { CATEGORY_COLORS, SIGNATURE_CLASS } from '@nexus-mail/domain';
@@ -343,3 +350,7 @@ export function RichEditor(options: RichEditorOptions) {
     </div>
   );
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

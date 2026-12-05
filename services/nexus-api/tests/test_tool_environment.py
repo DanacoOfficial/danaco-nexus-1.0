@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/tests/test_tool_environment.py
+# Responsibility:   Implements test_tool_environment.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Narzędzie ``srodowisko`` (strefy środowisk: Windows) z atrapą usługi ``environments-broker``."""
 
 from __future__ import annotations
@@ -469,3 +476,7 @@ def test_wykaz_maszyn_serwera() -> None:
     for strefa in ("windows", "android", "linux"):
         assert f"- {strefa} — " in tekst
     assert len(tekst) * 2 < runner.LIMIT_OPISOW_MCP
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

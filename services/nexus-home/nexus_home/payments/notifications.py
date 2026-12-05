@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/nexus_home/payments/notifications.py
+# Responsibility:   Implements notifications.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Wiadomości e-mail o planie i płatnościach: zakup, zapowiedź odnowienia, odnowienie, nieudana płatność,
 rezygnacja, koniec planu, dostęp bliski wyczerpania i wyczerpany dostęp.
 
@@ -268,3 +275,7 @@ async def dostep_konczy_sie(database: Database, konto: uuid.UUID, plan_kod: str)
         wiadomosci.KOD_DOSTEP_KONCZY_SIE,
         {"nazwa_planu": nazwa_planu(plan_kod), "do_kiedy": wiadomosci.data(koniec) if koniec else ""},
     )
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

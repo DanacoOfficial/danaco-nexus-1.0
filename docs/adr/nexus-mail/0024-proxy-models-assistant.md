@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/nexus-mail/0024-proxy-models-assistant.md -->
+<!-- Responsibility:   Documents 0024-proxy-models-assistant.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0024: Uwierzytelnianie asystenta i treść poczty jako dane (pierwotnie: proxy modeli)
 
 - Status: przyjęta; tokeny wywołujących to tokeny Nexus Home (ADR-0031); proxy modeli, dostawcy i tryb lokalny (punkty 1, 2 i 6) zastąpione przez ADR-0073 — asystent odpowiada wyłącznie przez asystenta Nexusa (po ADR-0071 i ADR-0072)
@@ -44,3 +51,7 @@ Webmail trzyma tokeny po stronie serwera (BFF, ADR-0021); aplikacje natywne maj�
 - Asystent Nexusa jest jedynym źródłem odpowiedzi; jego dostępność i plan konta decydują o dostępności funkcji.
 - BFF webmaila dostaje drugi zasób (asystent) w żądaniu autoryzacji; klient `nexus-mobile` również.
 - Test E2E stosu używa atrapy API asystenta Nexusa (`aplikacja/tests/e2e/nexus-assistant-double.mjs`).
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

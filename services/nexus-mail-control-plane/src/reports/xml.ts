@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           services/nexus-mail-control-plane/src/reports/xml.ts
+// Responsibility:   Implements xml.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 /** Malformed or unacceptable report content; the message never carries the content itself. */
 export class ReportParseError extends Error {
   constructor(message: string) {
@@ -121,3 +128,7 @@ export function textAt(element: XmlElement, ...path: string[]): string | null {
   const value = current?.text.trim();
   return value ? value : null;
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/changelog/nexus-one-sync.md -->
+<!-- Responsibility:   Documents nexus-one-sync.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
 # Dziennik zmian
 
@@ -26,3 +33,7 @@ Wpisy prowadzi się ręcznie na podstawie historii commitów w konwencji Convent
 
 - Rejestracja, logowanie hasłem, MFA, tożsamości zewnętrzne, subskrypcje i portal webowy: konta prowadzi wyłącznie Nexus Home ([Konta wyłącznie w Nexus Home](../adr/nexus-one/0051-accounts-only-in-nexus-home.md)).
 - Panel rodzica i filtr treści dostarczany przez Sync: rodziny i zasady prowadzi Nexus ([Rodziny i organizacje w Nexusie, zasady jako zasady Chromium](../adr/nexus-one/0059-families-and-organisations-in-nexus.md)); stare trasy odpowiadają 410.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

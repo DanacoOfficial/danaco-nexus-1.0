@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/scripts/prerender-lib.ts
+// Responsibility:   Implements prerender-lib.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Czyste funkcje prerenderu (bez odwołań do systemu plików i sieci): składanie dokumentu,
 // zapis znaczników nagłówka, ścieżki plików wyniku. Używa ich `prerender.ts`, sprawdzają je testy.
 // Tylko składnia usuwalna przez Node (bez enum i właściwości w konstruktorach): plik działa
@@ -147,3 +154,7 @@ export function dolaczArkusze(dokument: string, arkusze: string[]): string {
   const linki = brakujace.map((arkusz) => `<link rel="stylesheet" crossorigin href="/${arkusz}">`).join("\n    ");
   return dokument.replace("</head>", () => `    ${linki}\n  </head>`);
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

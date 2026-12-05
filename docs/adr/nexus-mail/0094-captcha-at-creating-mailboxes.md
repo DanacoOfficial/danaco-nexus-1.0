@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/nexus-mail/0094-captcha-at-creating-mailboxes.md -->
+<!-- Responsibility:   Documents 0094-captcha-at-creating-mailboxes.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0094: Captcha (Turnstile) przy zakładaniu skrzynek
 
 - Status: zastąpiona przez ADR-0104 (12.10.2026): captcha jest w Nexus Home przy rejestracji konta, a skrzynki osobistej Mail nie zakłada już osoba; kod, trasa `GET /v1/me/captcha` i nakładka `compose.captcha.yaml` usunięte
@@ -35,3 +42,7 @@ klucze należą do właściciela i nie ma ich w repozytorium.
 - Do włączenia brakuje wyłącznie kluczy Turnstile (`dokumentacja/blokady.md`).
 - Widżet w Account Center został usunięty razem z formularzem zakładania skrzynki (ADR-0105): CAPTCHA jest przy rejestracji konta w Nexus Home. Kontrakt pola `captchaToken`
   serwera nie jest już używany przez żadną aplikację paneli.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

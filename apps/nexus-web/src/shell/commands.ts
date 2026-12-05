@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/shell/commands.ts
+// Responsibility:   Implements commands.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Polecenia palety (Ctrl K): jedna tablica opisuje wszystko, co paleta potrafi poza przejściem do modułu
 // i rozmowy. Nowe polecenie to nowy wpis w `POLECENIA_PALETY` i, gdy trzeba, nowa akcja w `AkcjePalety`;
 // żadnego skrótu klawiszowego nie pokazujemy bez obsługi.
@@ -146,3 +153,7 @@ export function nazwaPoPrzedrostku(zapytanie: string, przedrostek: string): stri
   const reszta = tekst.slice(przedrostek.length);
   return reszta.startsWith(" ") ? reszta.trim() : "";
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

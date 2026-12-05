@@ -10,6 +10,13 @@ zmieniono: 2026-10-01
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/nexus/portal/content-knowledge/11-agent-ai-co-to.md -->
+<!-- Responsibility:   Documents 11-agent-ai-co-to.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Agent AI – co to jest i czym różni się od czatu
 
 Agent AI to program, który na podstawie jednego polecenia wykonuje całe zadanie: dobiera
@@ -61,3 +68,7 @@ uwierzytelnionego, podpisu kwalifikowanego czy porady prawnej, za którą ktoś 
 Najprościej na własnym pliku. [Załóż konto Nexus Home](/api/auth/home/zaloz-konto), dołącz jeden
 dokument i opisz jednym zdaniem, co ma z niego powstać. Jak ująć polecenie, żeby wynik był od
 razu dobry, podpowiada poradnik [„Jak formułować polecenia”](/portal/wiedza/jak-formulowac-polecenia).
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

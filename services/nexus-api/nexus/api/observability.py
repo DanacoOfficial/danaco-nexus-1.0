@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/api/observability.py
+# Responsibility:   Implements observability.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Obserwowalność żądań API: identyfikator żądania w dzienniku, metryki HTTP i span żądania.
 
 Identyfikator żądania przychodzi od serwera Caddy w ``X-Request-ID`` (jeśli ma bezpieczną postać), a bez
@@ -81,3 +88,7 @@ async def kontekst_ze_sciezki(polaczenie: HTTPConnection) -> None:
     """Zależność aplikacji: ``run_id`` i ``conversation_id`` z trasy trafiają do dziennika."""
     parametry = polaczenie.path_params
     ustaw_kontekst(run_id=parametry.get("run_id"), conversation_id=parametry.get("conversation_id"))
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

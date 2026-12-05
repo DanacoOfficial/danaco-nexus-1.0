@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/portal/data.ts
+// Responsibility:   Implements data.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Pobieranie danych portalu: jeden hook dla wszystkich stron (stan wczytywania, błąd, odświeżenie).
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -74,3 +81,7 @@ export function useZasob<T>(pobierz: () => Promise<T>, klucz: string): Zasob<T> 
   const odswiez = useCallback(() => setLicznik((wartosc) => wartosc + 1), []);
   return { dane, blad, ladowanie, brak, odswiez };
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

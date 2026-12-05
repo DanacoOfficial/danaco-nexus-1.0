@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-one-browser/webui/src/sse.ts
+// Responsibility:   Implements sse.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 /** One server-sent event (text/event-stream, WHATWG HTML §9.2). */
 export interface SseMessage {
   id?: string;
@@ -47,3 +54,7 @@ export async function* readSse(body: ReadableStream<Uint8Array>): AsyncIterable<
   }
   if (data.length) yield { id, event, data: data.join('\n') };
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

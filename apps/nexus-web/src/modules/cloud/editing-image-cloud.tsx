@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/modules/cloud/editing-image-cloud.tsx
+// Responsibility:   Implements editing-image-cloud.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Edycja obrazu PNG i JPEG z Chmury: zapis nadpisaniem pliku (`PUT /api/cloud/plik?path=`, bajty, If-Match).
 // „Popraw z Nexusem” nie jest tu dostępne: gumka wymaga pliku rozmowy (`file_id`), a plik z chmury
 // go nie ma, dopóki nie zostanie wysłany do rozmowy.
@@ -92,3 +99,7 @@ export default function EdycjaObrazuChmury({
   const mime = mimeDlaNazwy(entry.name, entry.mime ?? "");
   return <EdytorObrazu nazwa={entry.name} mime={mime} wczytaj={wczytaj} zapisz={zapisz} naZamknij={naZamknij} />;
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

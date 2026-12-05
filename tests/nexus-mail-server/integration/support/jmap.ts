@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           tests/nexus-mail-server/integration/support/jmap.ts
+// Responsibility:   Implements jmap.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import type { Stack, TestMailbox } from './stack.js';
 
 export const MAIL = 'urn:ietf:params:jmap:mail';
@@ -117,3 +124,7 @@ export async function messageIdsInRole(
   const list = (responses[1]?.[1]['list'] as { messageId: string[] | null }[] | undefined) ?? [];
   return list.flatMap((email) => email.messageId ?? []).sort();
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

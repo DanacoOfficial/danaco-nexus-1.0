@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/nexus-one-design-system-styles/src/motion-lint.ts
+// Responsibility:   Implements motion-lint.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 /**
  * Enforces the motion rule "animate only transform and opacity": transitions must list only
  * those properties and keyframes may only set them. Anything else causes layout or paint on
@@ -73,3 +80,7 @@ export function findMotionViolations(input: string): MotionViolation[] {
   }
   return violations;
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

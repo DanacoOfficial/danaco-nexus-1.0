@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/tests/test_credits.py
+# Responsibility:   Implements test_credits.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Kredyty konta: cennik pracy w Nexusie i rozliczenie w księdze Nexus Home.
 
 Nexus liczy koszt pracy i zgłasza obciążenie do Home (``/api/dostep/konta/{id}/kredyty/…``);
@@ -435,3 +442,7 @@ def test_koszt_maszyn_liczy_rozpoczete_minuty_bez_obcinania_ulamkow(milisekundy:
     )
     stawka_minuty = kredyty.stawka("MASZYNA_LINUX", kredyty.DOMYSLNIE_MASZYNA_ZA_MINUTE["linux"])
     assert kredyty.koszt_maszyn([wywolanie]) == minuty * stawka_minuty
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

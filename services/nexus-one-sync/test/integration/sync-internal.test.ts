@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           services/nexus-one-sync/test/integration/sync-internal.test.ts
+// Responsibility:   Implements sync-internal.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { REVOKED_SESSION_PREFIX } from '@nexus/service-kit';
 import { and, eq, isNotNull } from 'drizzle-orm';
@@ -403,3 +410,7 @@ describe('Account events of Nexus Home (accounts contract, ADR-0070, ADR-0071)',
     expect(await counts(accountId)).toEqual({ stores: 1, entities: 2, syncDevices: 1, devices: 2 });
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

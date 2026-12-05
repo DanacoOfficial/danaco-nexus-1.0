@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tests/contract/assistant/test_contract_assistant.py
+# Responsibility:   Implements test_contract_assistant.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Umowa asystenta Nexusa dla Nexus Mail: poprawność specyfikacji i zgodność obu stron.
 
 Strony umowy sprawdzamy w ich źródłach: Nexus (routery rozmów i przebiegów), Nexus Home (odbiorcy tokenu)
@@ -192,3 +199,7 @@ def test_cudza_rozmowa_daje_404_z_filtrem_po_wlascicielu() -> None:
     rozmowy = _zrodlo(NEXUS / "api/conversations.py")
     assert "conversation.owner_id != owner" in rozmowy
     assert 'status.HTTP_404_NOT_FOUND, "Nie znaleziono rozmowy."' in rozmowy
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

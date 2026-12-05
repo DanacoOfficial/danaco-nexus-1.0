@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/incognito.py
+# Responsibility:   Implements incognito.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Rozmowy incognito: co je omija, kiedy znikają i jak są kasowane.
 
 Rozmowa incognito działa jak każda inna (wiadomości, przebiegi, SSE, pliki w rozmowie), ale nie
@@ -175,3 +182,7 @@ async def sprzataj_bezczynne(settings: Settings, database: Database) -> int:
         except Exception:  # noqa: BLE001 - jedna rozmowa nie wstrzymuje pozostałych
             logger.exception("Błąd kasowania rozmowy incognito %s", conversation_id)
     return usuniete
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

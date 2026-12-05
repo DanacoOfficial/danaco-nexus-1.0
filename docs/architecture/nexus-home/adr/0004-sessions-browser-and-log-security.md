@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/nexus-home/adr/0004-sessions-browser-and-log-security.md -->
+<!-- Responsibility:   Documents 0004-sessions-browser-and-log-security.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0004: Sesje w przeglądarkach i dziennik bezpieczeństwa konta
 
 - Status: przyjęta w kodzie 11.10.2026; do zatwierdzenia przez właściciela
@@ -25,3 +32,7 @@ ADR-0031 Mail i zlecenie Nexus Mail (faza „Accounts”: rejestracja, SSO, MFA,
 
 - Dziennik przechowuje adres IP i przeglądarkę 180 dni: nowa kategoria danych, polityka prywatności do zmiany (decyzja otwarta o nowych wersjach dokumentów).
 - Eksport danych konta zawiera dziennik (do 1000 wpisów).
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

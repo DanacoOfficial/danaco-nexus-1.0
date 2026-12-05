@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/components/preview-www/preview-www.tsx
+// Responsibility:   Implements preview-www.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Podgląd WWW: strona w ramce izolowanej (sandbox bez allow-same-origin, pochodzenie „null”)
 // z paskiem adresu, historią, szerokościami urządzeń i narzędziami inspekcji pod spodem.
 // Źródła: szkic strony (adres z serwera podglądu), plik HTML projektu Kodu (adres z serwera podglądu)
@@ -247,3 +254,7 @@ export function PodgladWww({ tytul, korzen, sciezka = "index.html", srcdoc, naDo
     </div>
   );
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

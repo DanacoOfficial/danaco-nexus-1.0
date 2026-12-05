@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           design/brand/nexus-mail/directions/round-2/README.md -->
+<!-- Responsibility:   Documents README.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Znak Nexus Mail: cztery pomysły w gramatyce rodziny Nexus (runda 3 litery, 2026-10)
 
 Stan: **wybrano pomysł 4 „Wysyłka” w palecie „Głębia” (12.10.2026)**: kierunek `directions/dispatch-depth.json` jest zatwierdzony i aktywny. Pozostałe trzy pomysły i pozostałe palety są odrzucone i zostają jako historia wyboru. Pierwotny stan: propozycja do wyboru przez właściciela.
@@ -152,3 +159,7 @@ python3 packages/nexus-mail-brand/scripts/build-directions.py packages/nexus-mai
 ```
 
 Plansze i SVG powstały w studiu projektowym (profil grafika) i były oglądane na arkuszu podglądu. Palety `gradient` i `gradientB` nie mają osobnych plików SVG: to ten sam rysunek z innym gradientem, a plansza pokazuje obie.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

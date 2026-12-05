@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/__tests__/co-tu-is.test.tsx
+// Responsibility:   Implements co-tu-is.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Karta „Co tu jest” na pustym czacie: jednorazowa, z modułami, odnośnikiem do Narzędzi i limitem zadań planu.
 // Dolna część pliku pilnuje drobnych poprawek układu czatu (11.10).
 
@@ -85,3 +92,7 @@ describe("czat przy małej wysokości okna i nazwa modułu na telefonie", () => 
     expect(workspaceSource).not.toContain('{module?.label ?? "Moduł"}');
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

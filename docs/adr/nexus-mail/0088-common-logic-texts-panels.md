@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/nexus-mail/0088-common-logic-texts-panels.md -->
+<!-- Responsibility:   Documents 0088-common-logic-texts-panels.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0088: Wspólna logika tekstów w Account Center i panelu administratora
 
 - Status: przyjęta
@@ -43,3 +50,7 @@ Wybrany wariant: wspólna logika w pakiecie i typowane katalogi kluczy w aplikac
 - Zależność `@nexus-mail/i18n` w `package.json` obu aplikacji wymaga uzupełnienia `aplikacja/pnpm-lock.yaml` (wykonuje zespół klientów).
 - Webmail zostaje przy własnym katalogu (zakres klientów); jego przejście na tę samą logikę jest możliwe bez zmiany kluczy.
 - Nowy tekst z liczbą w panelu: formy pl i en w `counts` danej aplikacji i test odmiany dla 1, 2, 5 i 22.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

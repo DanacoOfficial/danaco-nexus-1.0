@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/modules/files/__tests__/containers-files.test.ts
+// Responsibility:   Implements containers-files.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Karta 7.4: układ Plików zależy od szerokości panelu modułu, nie okna. Klasy okna
 // (`sm:`, `md:`, `lg:`, `xl:`) zastąpiły warianty kontenerowe z tym samym mapowaniem progów co w
 // Poczcie i Kalendarzu (`md` 48 rem → `@3xl`, `lg` 64 rem → `@5xl`, `sm` 40 rem → `@xl`).
@@ -41,3 +48,7 @@ describe("warianty kontenerowe w Plikach (7.4)", () => {
     expect(tresc).toContain("@3xl:hidden");
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

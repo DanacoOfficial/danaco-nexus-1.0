@@ -2,6 +2,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           apps/nexus-android/scripts/build-apk.sh
+# Responsibility:   Implements build-apk.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 # Odtwarzalna budowa podpisanej aplikacji Android Nexusa (APK wydania).
 #
 # Użycie:  apps/nexus-android/scripts/build-apk.sh [--tylko-narzedzia] [--bez-testow] [--nowy-klucz]
@@ -250,3 +257,7 @@ cp -f "$apk" "$WYJSCIE/nexus-android.apk"
 cp -f app/build/reports/lint-results-release.html "$WYJSCIE/lint-results.html" 2>/dev/null || true
 sha256sum "$WYJSCIE/nexus-android.apk"
 echo "Gotowe: $WYJSCIE/nexus-android.apk"
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

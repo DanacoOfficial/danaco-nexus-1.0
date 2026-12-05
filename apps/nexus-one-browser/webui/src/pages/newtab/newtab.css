@@ -1,6 +1,13 @@
 /* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
 /* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
 /* https://github.com/DanacoOfficial | support@danaco-group.pl */
+/* */
+/* Module:           apps/nexus-one-browser/webui/src/pages/newtab/newtab.css */
+/* Responsibility:   Configures newtab.css. */
+/* Dependencies:     none */
+/* Author:           Danaco Official */
+/* Version:          1.0.0, 2026-12-05 */
+/* License:          see the LICENSE file or https://www.danaco-group.pl */
 /* New tab page (ADR-0042): centred mark, conversation field, shortcuts and cards over the shared
    ambient background (page.css). Colours come from Design System tokens. */
 
@@ -623,3 +630,7 @@ nexus-newtab-app {
 .card__more {
   color: var(--nx-color-fg-muted);
 }
+
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* Support: support@danaco-group.pl */

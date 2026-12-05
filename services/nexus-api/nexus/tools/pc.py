@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/tools/pc.py
+# Responsibility:   Implements pc.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Narzędzia komputera użytkownika (Nexus Desktop dla Windows): pc_info, pc_find_files,
 pc_read_file, pc_powershell, pc_screenshot.
 
@@ -281,3 +288,7 @@ def pc_screenshot(ctx: ToolContext, args: PcScreenshotInput) -> ToolResult:
     if not tool_result.images:
         raise ToolError("Komputer nie zwrócił zrzutu ekranu.")
     return tool_result
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

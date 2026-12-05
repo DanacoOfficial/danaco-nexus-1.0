@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/nexus-home/adr/0002-messages-additional-for-switch.md -->
+<!-- Responsibility:   Documents 0002-messages-additional-for-switch.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0002: Wiadomości „plan wznowiony” i „nowe logowanie” za przełącznikiem
 
 - Status: przyjęta; decyzja właściciela z 12.10.2026 włączyła wiadomości domyślnie — `NEXUS_HOME_POCZTA_WIADOMOSCI_DODATKOWE` ma teraz wartość domyślną `true` i służy do wyłączenia na etapie testowym
@@ -27,3 +34,7 @@ Szablony, wyzwalacze i testy są w kodzie; `NEXUS_HOME_POCZTA_WIADOMOSCI_DODATKO
 
 - Włączenie wymaga decyzji właściciela i aktualizacji polityki prywatności (nowa kategoria danych: skróty urządzeń).
 - Usunięcie konta kasuje odciski (`konta.usun_konto`).
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

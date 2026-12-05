@@ -1,5 +1,6 @@
-// Copyright 2026 Danaco. All rights reserved.
-// Use of this source code is governed by the license in the LICENSE file.
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 
 #include "nexus/browser/ui/color/nexus_color_mixer.h"
 

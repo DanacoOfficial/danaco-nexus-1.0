@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/families_organizations/organizations.py
+# Responsibility:   Implements organizations.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Organizacje: administratorzy, członkowie, zaproszenia i zasady Chromium wspólne dla profili członków.
 
 Administrator zakłada organizację, zaprasza kodem (7 dni) i ustawia zasady z katalogu
@@ -398,3 +405,7 @@ async def opusc_konto(session: AsyncSession, konto: uuid.UUID) -> None:
             rola=ROLA_ADMINISTRATOR,
             powod="usuniecie_konta_ostatniego_administratora",
         )
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/tests/test_correspondence.py
+# Responsibility:   Implements test_correspondence.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Korespondencja stała Nexusa: szablony, nadawca i kolejka wysyłki.
 
 Nic nie wychodzi do sieci: nadawcę zastępuje atrapa. Wiadomości kont, płatności i grup wysyła
@@ -449,3 +456,7 @@ async def test_usuniecie_konta_zabiera_kolejke(settings_portalu: Settings, baza:
     )
     await usun_dane_konta(settings_portalu, baza, konto)
     assert [wiersz.odbiorca for wiersz in await wiersze(baza)] == ["jan@example.com"]
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

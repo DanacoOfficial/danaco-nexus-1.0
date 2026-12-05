@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/tools/environment.py
+# Responsibility:   Implements environment.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Strefy środowisk: Windows 11, Android 15, Linux (Debian 13) i studio projektowe.
 
 Maszyny stoją poza Nexusem: usługa ``environments-broker`` (konto techniczne z dostępem do Dockera
@@ -1274,3 +1281,7 @@ def _bez_sciezek(wynik: dict[str, Any]) -> dict[str, Any]:
     if isinstance(czysty.get("kolejka"), list):
         czysty["kolejka"] = len(czysty["kolejka"])
     return czysty
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

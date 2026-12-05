@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/nexus_accounts/api/internal.py
+# Responsibility:   Implements internal.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Wewnętrzne API programu kont dla Nexus Home (``nexus_home.account_directory`` w osobnych programach).
 
 Trasy ``/wewnetrzne/program-kont/…`` wymagają podpisu kluczem usługi (``nexus_home.service_auth``).
@@ -156,3 +163,7 @@ async def check_password(request: Request, konto_id: uuid.UUID, dane: Haslo) -> 
 async def notify_apps(request: Request, konto_id: uuid.UUID, dane: Zdarzenie) -> dict[str, int]:
     async with _database(request).session() as session:
         return {"liczba": await directory.notify_apps(session, dane.typ, konto_id, dane.tresc, dane.okres)}
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

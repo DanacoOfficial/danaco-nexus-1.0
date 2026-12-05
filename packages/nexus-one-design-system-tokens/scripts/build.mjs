@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/nexus-one-design-system-tokens/scripts/build.mjs
+// Responsibility:   Implements build.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 // Builds the W3C design tokens into every consumer format:
 //   dist/css/tokens.css        CSS custom properties (4 themes, prefers-color-scheme, reduced motion)
 //   dist/tailwind/theme.css    Tailwind CSS 4 @theme mapping onto the custom properties
@@ -131,3 +142,7 @@ for (const [file, content] of Object.entries(outputs)) {
   mkdirSync(target.slice(0, target.lastIndexOf('/')), { recursive: true });
   writeFileSync(target, content);
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

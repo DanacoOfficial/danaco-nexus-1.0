@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/tools/common.py
+# Responsibility:   Implements common.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Funkcje pomocnicze wspólne dla narzędzi: rodzaje plików, strony, konwersje."""
 
 from __future__ import annotations
@@ -247,3 +254,7 @@ def bezpieczna_nazwa(nazwa: str, domyslna: str) -> str:
     """Nazwa pliku wynikowego bez ścieżki i znaków spoza nazwy (``../`` odpada)."""
     czysta = re.sub(r"[^\w\- ]+", "_", nazwa).strip(" ._-")
     return czysta[:60] or domyslna
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

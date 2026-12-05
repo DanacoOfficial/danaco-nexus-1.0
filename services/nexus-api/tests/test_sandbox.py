@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/tests/test_sandbox.py
+# Responsibility:   Implements test_sandbox.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Piaskownica agenta: co proces CLI widzi, a czego nie.
 
 Instrukcja trybu Kod mówiła agentowi „nie wychodź poza katalog projektu”, ale ani Read, ani
@@ -1014,3 +1021,7 @@ def test_katalog_zapisu_z_deskryptora_nie_idzie_za_podmiana(tmp_path: Path) -> N
     assert wynik.returncode == 0, wynik.stderr
     assert (tmp_path / "przeniesiony" / "plik").is_file()
     assert not (obcy / "plik").exists()
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

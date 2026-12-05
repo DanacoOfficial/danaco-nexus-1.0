@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-one-browser/webui/src/pages/cloud/cloud-app.ts
+// Responsibility:   Implements cloud-app.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { html, LitElement, nothing } from 'lit';
 import { purchaseUrl } from '../../assistant-errors.js';
 import type { BrowserBridge, DownloadEntry, ServiceConfig } from '../../browser-bridge.js';
@@ -1038,3 +1045,7 @@ export class NexusCloudApp extends LitElement {
 export function defineCloudApp(): void {
   defineElement('nexus-cloud-app', NexusCloudApp);
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

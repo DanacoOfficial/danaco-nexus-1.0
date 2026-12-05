@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/nexus_home/payments/prices_stripe.py
+# Responsibility:   Implements prices_stripe.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Ceny brutto planów w Stripe i przeniesienie subskrypcji z cen netto z ``automatic_tax``.
 
 Polecenie ``nexus-home-cli subskrypcje-brutto`` (bez ``--wykonaj`` tylko pokazuje, co by zrobiło) i skrypt
@@ -549,3 +556,7 @@ async def przenies_na_ceny_brutto(
     if not wykonaj:
         wypisz("Tryb próbny: żadnej zmiany nie wykonano. Ponów z --wykonaj.")
     return 1 if wynik.wymaga_reki or wynik.bledy else 0
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

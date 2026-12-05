@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/nexus_home/payments/alarm_allocation.py
+# Responsibility:   Implements alarm_allocation.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Alarm: pieniądze wpłynęły, a przydziału w księdze kredytów nie ma.
 
 Opłacona faktura subskrypcji daje przydział okresu („odnowienie”), opłacona sesja doładowania —
@@ -133,3 +140,7 @@ async def platnosci_bez_przydzialu(
         )
     braki = [brak for klucz, brak in kandydaci.items() if klucz not in zaksiegowane]
     return sorted(braki, key=lambda brak: -brak.minut)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

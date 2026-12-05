@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/shell/co-tu-is.tsx
+// Responsibility:   Implements co-tu-is.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Jednorazowa karta „Co tu jest” na pustym czacie: pierwsze wejście bez zgadywania, do czego służą
 // moduły obok czatu. Znika po „Rozumiem” i nie wraca (pamięć przeglądarki, a bez niej – do końca karty).
 
@@ -103,3 +110,7 @@ export function CoTuJest({ entries, onOpenModule }: Props) {
     </section>
   );
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

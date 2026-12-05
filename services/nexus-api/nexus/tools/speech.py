@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/tools/speech.py
+# Responsibility:   Implements speech.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Transkrypcja nagrań audio i wideo (faster-whisper, model Whisper na CPU)."""
 
 from __future__ import annotations
@@ -120,3 +127,7 @@ def transcribe_audio(ctx: ToolContext, args: TranscribeInput) -> ToolResult:
     minutes = (result.get("duration") or 0) / 60
     summary = f"Transkrypcja {file.name}: {minutes:.1f} min, język {result.get('language')}"
     return ToolResult(data, f"{summary}, {len(segments)} fragmentów", files=outputs)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

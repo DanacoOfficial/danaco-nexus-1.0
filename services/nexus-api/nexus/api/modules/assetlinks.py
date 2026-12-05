@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/api/modules/assetlinks.py
+# Responsibility:   Implements assetlinks.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Digital Asset Links aplikacji Android: ``/.well-known/assetlinks.json`` (bez logowania).
 
 Android sprawdza ten plik na domenie aplikacji (``app.danaco-nexus.pl``), zanim uzna aplikację za
@@ -126,3 +133,7 @@ async def assetlinks(request: Request) -> JSONResponse:
     if not lista:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Brak powiązań aplikacji Android z tą domeną.")
     return JSONResponse(lista, headers={"Cache-Control": "public, max-age=3600"})
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

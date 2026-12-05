@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/__tests__/modules-empty-state.test.tsx
+// Responsibility:   Implements modules-empty-state.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Puste stany modułów: ekran bez danych ma mówić, co moduł potrafi, a nie tylko
 // pokazywać ramkę na plik. Testy pilnują tego, czego nie widać w typach.
 
@@ -140,3 +147,7 @@ describe("znaczniki strony dla wyszukiwarek", () => {
     expect(roboty()).toContain("noindex");
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

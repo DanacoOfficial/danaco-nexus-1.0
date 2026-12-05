@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/nexus-mail/0093-log-security-server-mail.md -->
+<!-- Responsibility:   Documents 0093-log-security-server-mail.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0093: Dziennik bezpieczeństwa serwera poczty
 
 - Status: przyjęta
@@ -31,3 +38,7 @@ i `GET /v1/platform/security-events` w portalu (prawo `audit.read`, role platfor
 
 - Nazwy pól danych zdarzeń Stalwarta (`remoteIp`, `accountName`, `protocol`) nie zostały potwierdzone na żywym serwerze; brakujące pola zostają puste.
 - Widok w interfejsie portalu należy do zakresu paneli.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

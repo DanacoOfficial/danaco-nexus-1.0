@@ -2,6 +2,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           apps/nexus-one-browser/scripts/rebrand_strings_test.py
+# Responsibility:   Implements rebrand_strings_test.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Tests of rebrand-strings.py (run: python3 scripts/rebrand_strings_test.py)."""
 
 import importlib.util
@@ -122,3 +129,7 @@ class TranslationIdsTest(unittest.TestCase):
 
 if __name__ == "__main__":
   unittest.main()
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

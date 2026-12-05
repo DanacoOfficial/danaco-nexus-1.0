@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           services/nexus-mail-control-plane/src/push/push.store.ts
+// Responsibility:   Implements push.store.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { Inject, Injectable } from '@nestjs/common';
 import { SQL_POOL, type SqlClient, type SqlPool } from '../database/database.js';
 import type { PushNotice, PushPlatform } from './adapter.js';
@@ -185,3 +192,7 @@ export class PushStore {
     ]);
   }
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

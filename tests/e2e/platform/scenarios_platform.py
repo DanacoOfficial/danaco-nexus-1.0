@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tests/e2e/platform/scenarios_platform.py
+# Responsibility:   Implements scenarios_platform.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Scenariusze E2E platformy zgodne z umową planów i dostępu: jedno konto Nexus Home, wejście do aplikacji.
 
 Moduł nie zna klasy Klient ani Wynik z e2e_platform.py: dostaje fabrykę klienta HTTP bez przekierowań
@@ -1560,3 +1567,7 @@ def uruchom(
             wynik.krok(False, f"brak połączenia: {getattr(blad, 'reason', blad)}")
             wyniki.append(wynik)
     return wyniki
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

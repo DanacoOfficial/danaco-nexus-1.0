@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/nexus-mail-client-core/src/collab/notes-controller.ts
+// Responsibility:   Implements notes-controller.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { JmapNetworkError, type Note, type NoteFolder, type NotesApi } from '@nexus-mail/jmap-client';
 import { cleanTag, noteText } from '@nexus-mail/domain';
 import type { CollectionReplica } from '@nexus-mail/sync';
@@ -157,3 +164,7 @@ export class NotesController extends Observable<NotesState> {
     return this.deps.api.findMessage(ref);
   }
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

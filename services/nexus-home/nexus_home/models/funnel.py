@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/nexus_home/models/funnel.py
+# Responsibility:   Implements funnel.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Zdarzenia lejka konta: rejestracja, aktywacja, zakup planu, zmiana planu, rezygnacja i koniec planu.
 
 Tabela zasila zestawienie w administracji Home (``nexus_home.funnel``, panel ``/administration``,
@@ -33,3 +40,7 @@ class ZdarzenieLejka(Base):
     plan_do: Mapped[str] = mapped_column(String(30), default="")
     # ``miesiac`` albo ``rok``; puste, gdy zdarzenie nie dotyczy płatnego planu.
     okres: Mapped[str] = mapped_column(String(10), default="")
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

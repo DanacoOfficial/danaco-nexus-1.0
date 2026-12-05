@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/components/preview/sources.ts
+// Responsibility:   Implements sources.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Źródła plików wspólnego podglądu: rozpoznanie typu oraz adaptery odczytu i zapisu
 // (pliki rozmów, Chmura, projekt Kodu, szkic strony).
 
@@ -477,3 +484,7 @@ export function adapterZrodla(zrodlo: ZrodloPliku): AdapterZrodla {
       return adapterSzkicuStrony(zrodlo.kontekst);
   }
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

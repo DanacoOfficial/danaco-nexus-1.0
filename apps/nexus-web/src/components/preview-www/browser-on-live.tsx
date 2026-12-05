@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/components/preview-www/browser-on-live.tsx
+// Responsibility:   Implements browser-on-live.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Przeglądarka agenta na żywo: obraz Chromium z serwera, sterowanie po „Przejmij”, narzędzia inspekcji.
 //
 // Obraz przychodzi strumieniem klatek JPEG (channel-on-live.ts) i jest rysowany na canvasie. Mysz,
@@ -571,3 +578,7 @@ function WidokZdarzen({ zrodlo }: { zrodlo: ZrodloInspekcji }) {
     </div>
   );
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

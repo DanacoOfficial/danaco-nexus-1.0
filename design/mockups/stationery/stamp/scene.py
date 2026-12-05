@@ -1,3 +1,14 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           design/mockups/stationery/stamp/scene.py
+# Responsibility:   Implements scene.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
+
 """Pieczatka z drewnianym albo akrylowym uchwytem i gumowa plyta ze znakiem, obok odcisk tuszem na dokumencie.
 
 Grafika: --logo (znak mono PNG z przezroczystoscia albo SVG, np. mark-dark-2048.png) - z niego powstaje plyta gumowa
@@ -207,3 +218,7 @@ def detal():
 
 
 mk.renderuj(a, {"calosc": calosc, "detal": detal})
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

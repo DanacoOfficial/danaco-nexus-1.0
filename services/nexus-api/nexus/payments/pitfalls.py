@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/payments/pitfalls.py
+# Responsibility:   Implements pitfalls.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Pułapy jednego zadania: ile kredytów może zużyć przebieg, niezależnie od salda konta.
 
 Bez pułapu jedno zadanie konta z dużym saldem mogło zużyć cały przydział okresu. Pułap ustawia
@@ -71,3 +78,7 @@ async def pulap_przebiegu(settings: Settings, database: Database, owner: uuid.UU
         return pulap_dla(pulapy, KLUCZ_PODSTAWY) * krotnosc
     klucz = await klucz_planu(settings, owner)
     return pulap_dla(pulapy, klucz) if klucz else 0
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

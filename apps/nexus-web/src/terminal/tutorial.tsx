@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/terminal/tutorial.tsx
+// Responsibility:   Implements tutorial.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Samouczek terminala: krótki przewodnik krok po kroku w oknie dialogowym (ui/dialog:
 // natywny <dialog>, pułapka fokusu i Esc od przeglądarki). Pokazuje się przy pierwszym
 // otwarciu terminala, potem wraca przyciskiem „Samouczek”.
@@ -71,3 +78,7 @@ export function Samouczek({ otwarty, naZmiane }: SamouczekProps) {
     </Dialog>
   );
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/tests/test_oidc.py
+# Responsibility:   Implements test_oidc.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Dostawca OIDC Nexus Home: authorize z PKCE, token z rotacją, userinfo, revoke, end-session.
 
 Testy przeniesione z Nexusa razem z dostawcą; logowanie to sesja konta Nexus Home.
@@ -836,3 +843,7 @@ def test_dziennik_dostepu_nie_zawiera_kodu_ani_tokenow() -> None:
     )
     FiltrTokenowWAdresach().filter(koniec)
     assert "eyJ" not in koniec.getMessage()
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

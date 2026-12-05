@@ -10,6 +10,13 @@ zmieniono: 2026-10-01
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/nexus/portal/content-knowledge/08-formaty-i-limity.md -->
+<!-- Responsibility:   Documents 08-formaty-i-limity.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Obsługiwane formaty i limity
 
 Nexus przyjmuje pliki, którymi pracuje się w biurze na co dzień, i oddaje wynik w postaci
@@ -83,3 +90,7 @@ gorzej niż rozmowa z komunikatora, gdzie każdy mówi do własnego urządzenia
 [Załóż konto Nexus Home](/api/auth/home/zaloz-konto) i dołącz plik w formacie, którego używasz
 najczęściej. Zobaczysz od razu,
 czy wchodzi bez konwersji, a gotowy wynik odbierzesz w module Pliki.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

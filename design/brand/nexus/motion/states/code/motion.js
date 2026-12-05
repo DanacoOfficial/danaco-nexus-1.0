@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           design/brand/nexus/motion/states/code/motion.js
+// Responsibility:   Implements motion.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // NexusRuch — rdzeń animacji stanów Danaco Nexus.
 // Web Animations API na tokenach z design-tokens/dist/tokens.css, bez zewnętrznych bibliotek.
 // Każdy komponent to zbiór animacji o wspólnym zegarze: wszystkie mają długość komponentu,
@@ -323,3 +330,7 @@ const NexusRuch = (() => {
     el, s, h, plotno, gradienty, punkt, Komponent, sprezyna, rejestr, zarejestruj, utworz, opis,
   };
 })();
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

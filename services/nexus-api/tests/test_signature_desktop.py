@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/tests/test_signature_desktop.py
+# Responsibility:   Implements test_signature_desktop.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Podpis Authenticode Nexus Desktop (desktop/podpisz.sh) na certyfikacie próbnym.
 
 Certyfikat testowy (samopodpisany, tylko do prób) i mały plik PE z kompilatora MinGW powstają
@@ -110,3 +117,7 @@ def test_budowa_instalatora_bez_certyfikatu_buduje_bez_podpisu(tmp_path: Path) -
     # Hak podpisu też przepuszcza plik bez certyfikatu zamiast przerywać budowę.
     hak = (KORZEN / "desktop" / "signature-hook.js").read_text(encoding="utf-8")
     assert "throw" not in hak.split("function decyzja", 1)[1].split("}", 1)[0]
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

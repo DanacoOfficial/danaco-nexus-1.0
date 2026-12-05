@@ -2,6 +2,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           apps/nexus-one-browser/scripts/package-android.sh
+# Responsibility:   Implements package-android.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 # Signs the Android build of Nexus One: the APK for the update server and the AAB for Google Play
 # (docs/android-plan.md, stage C).
 # Usage: package-android.sh [--require-signature] <variant> [output dir]
@@ -101,3 +108,7 @@ fi
 (cd "${dest}" && sha256sum "${apk##*/}" "${aab##*/}" > "SHA256SUMS-${variant}")
 echo "${apk}"
 echo "${aab}"
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

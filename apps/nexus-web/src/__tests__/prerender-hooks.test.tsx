@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/__tests__/prerender-hooks.test.tsx
+// Responsibility:   Implements prerender-hooks.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Zaczepy stanu zależnego od przeglądarki: startują z wartości serwera i poprawiają się po hydratacji.
 
 import { act } from "react";
@@ -156,3 +163,7 @@ describe("useZasob z danymi początkowymi", () => {
     expect(container.textContent).toBe("Z serwera");
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

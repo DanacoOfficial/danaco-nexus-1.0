@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/tests/test_migrations.py
+# Responsibility:   Implements test_migrations.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Migracje schematu (Alembic): pusta baza, baza sprzed migracji, zgodność z modelami, start procesów.
 
 Migrację wykonuje krok wdrożenia (``nexus-cli schemat --migruj``); procesy usług schematu nie zmieniają.
@@ -209,3 +216,7 @@ def test_sql_migracji_dla_postgresql_obejmuje_wszystkie_tabele_modeli() -> None:
 def test_start_procesu_nie_zmienia_schematu(sciezka: str) -> None:
     zrodlo = (NEXUS / sciezka).read_text(encoding="utf-8")
     assert "create_schema" not in zrodlo, f"{sciezka} tworzy schemat przy starcie — to robi tylko migracja"
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

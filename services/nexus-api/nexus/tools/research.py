@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/tools/research.py
+# Responsibility:   Implements research.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Narzędzia Research: strony WWW, wyszukiwanie, prace naukowe i baza wiedzy (Wisebase)."""
 
 from __future__ import annotations
@@ -466,3 +473,7 @@ def knowledge_read(ctx: ToolContext, args: KnowledgeReadInput) -> ToolResult:
 
     data, summary = _with_database(ctx, action)
     return ToolResult(data, summary)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-mail-desktop/e2e/specs/latency.e2e.ts
+// Responsibility:   Implements latency.e2e.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { execFileSync } from 'node:child_process';
 import { $, browser } from '@wdio/globals';
 
@@ -90,3 +97,7 @@ describe('Change made in another client', function () {
     if (elapsed >= BUDGET_MS) throw new Error(`latency ${String(elapsed)} ms over ${String(BUDGET_MS)} ms`);
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

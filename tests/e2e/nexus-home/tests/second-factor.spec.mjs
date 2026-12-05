@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           tests/e2e/nexus-home/tests/second-factor.spec.mjs
+// Responsibility:   Implements second-factor.spec.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 import { createHmac } from "node:crypto";
 import { test, expect, HASLO, nowyAdres, zalozKontoPrzezApi } from "./help.mjs";
 
@@ -68,3 +79,7 @@ test("wyłączone klucze dostępu nie pokazują przycisku logowania kluczem", as
   await expect(page.getByRole("button", { name: "Zaloguj się", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Zaloguj się kluczem dostępu" })).toBeHidden();
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

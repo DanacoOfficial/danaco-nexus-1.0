@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/tests/test_programs.py
+# Responsibility:   Implements test_programs.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Wszystkie programy serwera w rozmowie: spis (``server_programs``) i piaskownica (``run_program``).
 
 Każdy klient dostaje tu powłokę serwera, więc testy idą na prawdziwej piaskownicy i prawdziwych
@@ -731,3 +738,7 @@ def test_plik_bazy_w_pamieci_nie_wraca_jako_wynik(harness: ToolHarness) -> None:
     skrypt = "echo x > ':memory:.ses'; echo wynik > wynik.txt"
     wynik = wywolaj(harness, "run_program", polecenie="bash", argumenty=["-c", skrypt])
     assert [plik.name for plik in wynik.files] == ["wynik.txt"]
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

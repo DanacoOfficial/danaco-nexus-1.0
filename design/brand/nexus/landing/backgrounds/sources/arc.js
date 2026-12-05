@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           design/brand/nexus/landing/backgrounds/sources/arc.js
+// Responsibility:   Implements arc.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Tło „Łuk światła”: łuk ze znaku (proporcje sygnetu, bez punktu i kafla) jako przejście, za którym
 // stoi światło Aurory; promienie wolumetryczne z otworu łuku i drobiny pyłu unoszące się w świetle.
 // Kursor lekko przesuwa źródło światła, przewijanie „uchyla łuk” (jasność otworu).
@@ -201,3 +208,7 @@ void main() {
     };
   },
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

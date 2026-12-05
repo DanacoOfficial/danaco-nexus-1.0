@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-mail-web/src/server/assistant.test.ts
+// Responsibility:   Implements assistant.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { type OidcClient, SessionExpiredError, type SessionStore } from '@nexus-mail/bff';
 import { describe, expect, it, vi } from 'vitest';
 import { type AssistantProxyContext, proxyAssistant } from './assistant';
@@ -107,3 +114,7 @@ describe('proxyAssistant', () => {
     }
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

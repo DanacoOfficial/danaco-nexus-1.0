@@ -2,6 +2,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/nexus-home/test-postgres.sh
+# Responsibility:   Implements test-postgres.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 # Stały klaster PostgreSQL testów Nexus Home (decyzja D22): kontener Docker na 127.0.0.1:15433,
 # z którego korzystają testy (NEXUS_HOME_TEST_POSTGRES_URL) i kontrola wydań (tools/nexus/release-checks/aplikacja.sh).
 # Testy zakładają i usuwają własne bazy, więc rola testów ma CREATEDB, a nie jest superużytkownikiem.
@@ -67,3 +74,7 @@ case "${1:-}" in
   adres) echo "$ADRES" ;;
   *) uzycie ;;
 esac
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

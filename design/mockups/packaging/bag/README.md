@@ -1,3 +1,14 @@
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           design/mockups/packaging/bag/README.md -->
+<!-- Responsibility:   Documents README.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
+
 # torba
 
 Papierowa torba (domyślnie 240 × 100 × 320 mm) z fałdami bocznymi zagiętymi do środka, lekko wybrzuszonym przodem, zagięciem górnej krawędzi do wewnątrz (45 mm) i uchwytami skręcanymi (sznurek trzyżyłowy) albo płaskimi (pasek papieru), przyklejonymi od środka pod łatą wzmacniającą. Dwie torby na posadzce przy ścianie: jedna przodem, druga pod kątem z widocznym fałdem. Faktura papieru z tekstury Paper004 (ambientCG) mnoży kolor nadruku, więc farba na krafcie wygląda jak drukowana.
@@ -29,3 +40,7 @@ render.sh torba tb4 --logo '$W/mark-white-2048.png' --papier-torby kolor --kolor
 - Faktura papieru: ambientCG `Paper004` (kolor i normalne) – CC0.
 - Posadzka: Poly Haven `brushed_concrete` (preset `beton`), ściana: Poly Haven `white_plaster_02` (preset `tynk`) – CC0.
 - HDRI: Poly Haven `studio_small_08` – CC0.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

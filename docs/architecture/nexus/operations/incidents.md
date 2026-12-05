@@ -1,3 +1,14 @@
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/nexus/operations/incidents.md -->
+<!-- Responsibility:   Documents incidents.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
+
 # Incydenty, naruszenia ochrony danych i awarie
 
 | | |
@@ -146,3 +157,7 @@ Wyciek albo podejrzenie wycieku sekretu to incydent. Wymianę opisuje runbook ro
 ten dokument nie powtarza procedury. Runbook obejmuje każdy sekret z katalogów konfiguracji production
 i stagingu oraz każde konto silnika z `claude-profil/oauth-tokeny/`. W zgłoszeniach, w ewidencji
 i w dziennikach nie zapisuje się wartości sekretów — tylko nazwę pliku, datę i to, że wymiana nastąpiła.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

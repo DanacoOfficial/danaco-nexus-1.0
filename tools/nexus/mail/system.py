@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/nexus/mail/system.py
+# Responsibility:   Implements system.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """System oprawy e-mail Danaco Nexus: tokeny barw, typografia, komponenty i szkielet wiadomości.
 
 Każdy komponent zwraca parę (html, tekst). HTML to fragment szablonu Jinja2 ze stylami w wierszu,
@@ -798,3 +805,7 @@ def wiadomosc(temat: str, preheader: str, bloki: list[Blok], powod: str, dopisek
     tekst = "\n\n".join(b.tekst.strip("\n") for b in bloki if b.tekst.strip()) + "\n\n" + st.tekst
     tekst = re.sub(r"\n{3,}", "\n\n", tekst).replace(NBSP, " ")
     return head + body, tekst
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

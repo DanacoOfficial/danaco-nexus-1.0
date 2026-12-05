@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/tests/test_assetlinks.py
+# Responsibility:   Implements test_assetlinks.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """``/.well-known/assetlinks.json`` i ``/api/urzadzenia/nexus-one``: powiązania aplikacji Android z domeną."""
 
 from __future__ import annotations
@@ -141,3 +148,7 @@ def test_konto_z_nexus_one(client: TestClient, settings: Settings) -> None:
 
     asyncio.run(dodaj_haslo())
     assert client.get("/api/urzadzenia/nexus-one").json() == {"polaczony": True}
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

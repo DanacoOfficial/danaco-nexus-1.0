@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/components/preview/__tests__/editor-image.test.tsx
+// Responsibility:   Implements editor-image.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // jsdom nie ma płótna: getContext i toBlob są atrapami, które zapisują wymiary płótna
 // w chwili zapisu – dzięki temu test sprawdza wymiary pliku po każdej operacji.
 
@@ -270,3 +277,7 @@ describe("EdytorObrazu – zamykanie i błędy", () => {
     expect(screen.getByRole("radio", { name: "Popraw z Nexusem" })).toBeTruthy();
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/creative/pages.py
+# Responsibility:   Implements pages.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Magazyn stron WWW tworzonych przez asystenta (Twórca stron).
 
 Układ katalogu ``<dane>/strony``:
@@ -444,3 +451,7 @@ class SiteStore:
 def site_store(settings: Any, owner: uuid.UUID | None = None) -> SiteStore:
     """Magazyn stron według ustawień aplikacji, zawężony do konta, gdy podano ``owner``."""
     return SiteStore(settings.strony_dir, getattr(settings, "tworczy_site_max_mb", 200), owner)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

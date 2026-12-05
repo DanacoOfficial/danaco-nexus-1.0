@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/nexus-mail/0054-delegations-jmap-sharing.md -->
+<!-- Responsibility:   Documents 0054-delegations-jmap-sharing.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0054. Delegacje skrzynki przez JMAP Sharing i wysyłanie w imieniu właściciela
 
 | | |
@@ -41,3 +48,7 @@ skrzynki współdzielone organizacji; tu chodzi o delegację zarządzaną przez 
 - Obsługa `Principal/query`, `shareWith` i wysyłki z cudzej tożsamości w Stalwarcie 0.16.24 nie została
   potwierdzona uruchomieniem; do sprawdzenia w teście integracyjnym na serwerze stagingu.
 - Delegacje działają w obrębie jednego serwera poczty; skrzynki innych dostawców nie są objęte.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

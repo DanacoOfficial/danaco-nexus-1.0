@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/motion/backgrounds.ts
+// Responsibility:   Implements backgrounds.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Leniwe wczytanie teł z pakietu `landing/backgrounds`; moduły rejestrują się w `window.DanacoTla`.
 // API i opcje: landing/backgrounds/README.md, rozdz. 3.
 
@@ -115,3 +122,7 @@ export function klatkaZastepcza(nazwa: NazwaTla): CSSProperties {
     `image-set(url("/tla/${nazwa}/${nazwa}-${rozmiar}.avif") type("image/avif"), url("/tla/${nazwa}/${nazwa}-${rozmiar}.webp") type("image/webp"))`;
   return { "--klatka": zbior("1920x1080"), "--klatka-pion": zbior("1170x2532") } as CSSProperties;
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

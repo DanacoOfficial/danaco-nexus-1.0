@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/nexus-mail/0070-accounts-external-in-plane-control.md -->
+<!-- Responsibility:   Documents 0070-accounts-external-in-plane-control.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0070: Konta zewnętrzne obsługuje serwer, w tym webmail
 
 - Status: przyjęta
@@ -91,3 +98,7 @@ czasu oraz limit 20 wykryć na minutę na osobę. Połączenia nieszyfrowane nie
 - NTLM i Kerberos dla EWS nie są obsługiwane (Basic przez HTTPS); serwery wymagające NTLM pozostają poza zakresem.
 - Push (IMAP IDLE, `users.watch`, subskrypcje Graph) nie jest zaimplementowany: konta zewnętrzne odświeża się
   zapytaniem, co jest zgodne z żądaniem, nie z powiadomieniem.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

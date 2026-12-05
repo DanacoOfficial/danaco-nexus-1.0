@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/nexus_accounts/consents.py
+# Responsibility:   Implements consents.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Zapis zgód konta z wersjami dokumentów (``models.zgody.PortalZgoda``).
 
 Brzmienia poniżej są tymi samymi zdaniami, które klient widzi przy polu wyboru na stronie
@@ -108,3 +115,7 @@ async def zapisz_zgody_zakupu(
     await zapisz(session, konto, "natychmiastowe-wykonanie", TRESC_NATYCHMIASTOWE)
     if kwota_brutto_gr is not None:
         await zapisz(session, konto, "kwota-brutto", tresc_kwoty_brutto(kwota_brutto_gr))
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

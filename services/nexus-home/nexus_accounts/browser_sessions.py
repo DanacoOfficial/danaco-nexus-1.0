@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/nexus_accounts/browser_sessions.py
+# Responsibility:   Implements browser_sessions.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Sesje konta w przeglądarkach: lista, zakończenie jednej i wszystkich poza bieżącą.
 
 Publiczny identyfikator sesji to skrót skrótu tokenu (``identyfikator``): lista nie pokazuje wartości,
@@ -91,3 +98,7 @@ async def zakoncz_pozostale(session: AsyncSession, user_id: uuid.UUID, biezaca: 
         await uniewaznij_sesje(session, rekord.token_hash)
         liczba += 1
     return liczba
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

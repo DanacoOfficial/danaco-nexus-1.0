@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/nexus-mail-brand/scripts/sync-web.mjs
+// Responsibility:   Implements sync-web.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 // Copies the web assets of the active brand direction (directions/active.txt) into one web application:
 // favicon, dark favicon, pinned-tab icon and Apple icon to `public/icons/`, the mark of the `Logo` component, the image
 // for link previews (Open Graph) and the signature images of e-mail to `public/brand/`.
@@ -61,3 +72,7 @@ for (const file of EMAIL_IMAGES) copy(join('email', file), join('brand', 'email'
 console.log(
   `${direction}: ${ICONS.length + MANIFEST_ICONS.length + EMAIL_IMAGES.length + 2} files copied to ${join(target, 'public')}`,
 );
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/nexus-mail/0106-panel-admin-accounts-personal-only-management.md -->
+<!-- Responsibility:   Documents 0106-panel-admin-accounts-personal-only-management.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0106: Panel administratora — konta osobiste tylko wyszukiwane i zarządzane; skrzynki współdzielone i organizacji zostają
 
 - Status: przyjęta
@@ -26,3 +33,7 @@ Skoro osobiste konto powstaje w Nexus Home razem ze skrzynką `@nexus.mail.pl` (
 
 - Kontrakt `admin-api` dla wyszukiwania konta i założenia osobistej skrzynki nie jest już potrzebny panelowi; trasy `admin-api` zostają dla innych klientów.
 - Test proxy sprawdza, że usunięte ścieżki są niedostępne, a pozostałe operacje na skrzynce działają.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

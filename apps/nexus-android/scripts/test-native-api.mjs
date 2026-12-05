@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-android/scripts/test-native-api.mjs
+// Responsibility:   Implements test-native-api.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 // Test skryptów wstrzykiwanych do WebView (assets/nexus/native-api.js i panel.js) w Node, bez zależności:
 // atrapa window/document/fetch i mostka WebMessageListener. Uruchomienie: node android/scripts/test-native-api.mjs
 import assert from "node:assert/strict";
@@ -127,3 +138,7 @@ const flush = () => new Promise((resolve) => setTimeout(resolve, 20));
 }
 
 console.log("Skrypty mostka: wszystkie testy przeszły.");
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

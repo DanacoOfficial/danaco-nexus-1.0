@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/nexus-mail-client-core/src/message-view.test.ts
+// Responsibility:   Implements message-view.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import type { Email } from '@nexus-mail/jmap-client';
 import { describe, expect, it } from 'vitest';
 import { displayName, inlineImageSources, safeFileName, textToHtml, toMessageView } from './message-view.js';
@@ -157,3 +164,7 @@ describe('what the readers show about the sender and the request of the message'
     expect(toMessageView({ ...asked, keywords: { $seen: true, $mdnsent: true } } as Email).receiptRequested).toBe(false);
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

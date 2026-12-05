@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/nexus-home/adr/0001-second-factor-and-access-keys.md -->
+<!-- Responsibility:   Documents 0001-second-factor-and-access-keys.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0001: Drugi składnik logowania i klucze dostępu w Nexus Home
 
 | | |
@@ -49,3 +56,7 @@ Home ignorował `prompt=login`, `max_age` i `acr`, a token nie mówił, jak uży
 | liczniki prób w Valkey | brak Valkey w konfiguracji Home |
 | `acr_values` jako warunek twardy | odcina konta bez drugiego składnika od aplikacji, które o niego poproszą |
 | kod QR po stronie serwera | wymaga nowej zależności; panel pokazuje sekret i odsyłacz `otpauth://` |
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

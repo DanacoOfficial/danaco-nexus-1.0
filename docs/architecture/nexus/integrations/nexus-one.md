@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/nexus/integrations/nexus-one.md -->
+<!-- Responsibility:   Documents nexus-one.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Integracja Nexusa z przeglądarką Nexus One
 
 Stan: 12.10.2026, według kodu `main` (API przeglądarki: logowanie, rozmowy, chmura, zasady profilu, kalendarz,
@@ -557,3 +564,7 @@ ani nie zakłada kont próbnych.
   odcisk Play App Signing — Google Play Console, sekcja podpisywania aplikacji. Skrypt waliduje 64 cyfry szesnastkowe,
   zachowuje wpisane wcześniej odciski i zapisuje plik atomowo; wartości nie są wymyślane ani zapisane w repozytorium.
   Nexus łączy wpis z odciskiem `pl.danaco.nexus` w jednej odpowiedzi, a przy rotacji klucza lista ma kilka odcisków.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

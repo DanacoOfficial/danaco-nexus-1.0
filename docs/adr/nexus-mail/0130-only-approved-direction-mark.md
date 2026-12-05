@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/nexus-mail/0130-only-approved-direction-mark.md -->
+<!-- Responsibility:   Documents 0130-only-approved-direction-mark.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0130: W aplikacjach tylko zatwierdzony kierunek znaku — bez kierunku zapasowego
 
 - Status: przyjęta
@@ -34,3 +41,7 @@ Wybrany wariant: usunięcie kierunku zapasowego i statusu „tymczasowy”.
 
 - Zmiana znaku wymaga nowej decyzji właściciela i nowego kierunku o statusie „zatwierdzony”; do tego czasu `active.txt` wskazuje `dispatch-depth`.
 - Skrypty desktopu i telefonu (zakres klientów) sprawdzają status kierunku; przy statusie „zatwierdzony” działają bez zmian.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

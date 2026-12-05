@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/nexus-mail/0075-directories-texts-app.md -->
+<!-- Responsibility:   Documents 0075-directories-texts-app.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0075: Katalogi tekstów aplikacji — własne w web i panelach, wspólny pakiet w aplikacjach natywnych
 
 - Status: zastąpiona przez ADR-0088 w części dotyczącej Account Center i panelu administratora (decyzja koordynatora 15; ADR-0075 był decyzją wykonawcy, nie właściciela); webmail zostaje przy własnym katalogu do rozstrzygnięcia w zakresie klientów
@@ -33,3 +40,7 @@ osobnym ADR, gdy powstanie potrzeba wspólnych tekstów między web a natywnymi 
 
 - Nowy tekst w web lub panelu: klucz w obu językach w katalogu aplikacji (test zgodności pl/en przechodzi tylko z kompletem).
 - Komunikaty techniczne serwera nie trafiają do interfejsu: aplikacja pokazuje klucz tekstu, a szczegóły zostają w dzienniku.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

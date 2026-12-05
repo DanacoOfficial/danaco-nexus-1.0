@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/services_socket.py
+# Responsibility:   Implements services_socket.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Wspólne elementy usług wewnętrznych dostępnych przez gniazdo uniksowe (proces mowy, proces indeksujący).
 
 Gniazdo leży w katalogu uruchomieniowym jednostki (``RuntimeDirectory=``) z prawami grupy usług, więc
@@ -43,3 +50,7 @@ def uruchom_na_gniazdie(aplikacja: FastAPI, gniazdo: str, nazwa_uslugi: str) -> 
         sciezka.unlink()
     logger.info("Usługa %s nasłuchuje na gnieździe %s", nazwa_uslugi, sciezka)
     uvicorn.run(aplikacja, uds=str(sciezka), log_config=None, access_log=False)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

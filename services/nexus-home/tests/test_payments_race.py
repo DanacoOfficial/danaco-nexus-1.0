@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/tests/test_payments_race.py
+# Responsibility:   Implements test_payments_race.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Wyścig zapisu subskrypcji (V15): równoległy webhook i powrót z kasy albo dwa webhooki naraz.
 
 Odczyt wiersza subskrypcji w jednej sesji i zapis odłączonej kopii przez ``merge`` w drugiej
@@ -380,3 +387,7 @@ async def test_pomiar_wyscigu_bez_wstrzymania(  # quality-check: vacuous-test-ok
     assert (zgubione, bledy) == (0, 0), (
         f"{scenariusz.nazwa}: zgubiony stan w {zgubione}, błąd w {bledy} z {PRZEBIEGI} przebiegów"
     )
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

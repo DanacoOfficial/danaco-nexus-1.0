@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/nexus_accounts/sso.py
+# Responsibility:   Implements sso.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Logowanie zewnętrzne (Google, Microsoft) przez OpenID Connect z kodem autoryzacji i PKCE.
 
 Home jest tu klientem poufnym dostawcy: identyfikator aplikacji OAuth podaje ``NEXUS_HOME_SSO_*_CLIENT_ID``,
@@ -331,3 +338,7 @@ async def usun_konto(session: AsyncSession, user_id: uuid.UUID) -> None:
 
 async def usun_wygasle(session: AsyncSession) -> None:
     await session.execute(delete(PrzebiegSso).where(PrzebiegSso.wygasa_at < utcnow()))
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-mail-desktop/src-tauri/src/remote_image.rs
+// Responsibility:   Implements remote_image.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 //! Remote images of a message, loaded only after the person allowed them. The webmail does
 //! this through its image proxy; the desktop app has no server of its own, so the shell fetches the image
 //! without cookies and without a referrer and serves it to the message frame under the `nmimg:` scheme.
@@ -259,3 +266,7 @@ mod tests {
         assert!(requested_address("/%FF").is_none());
     }
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

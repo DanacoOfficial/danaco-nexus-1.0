@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/tests/test_keys.py
+# Responsibility:   Implements test_keys.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Klucze podpisu przeniesione z Nexusa: tokeny wydane przez Nexusa są ważne w Nexus Home."""
 
 from __future__ import annotations
@@ -139,3 +146,7 @@ def test_przenosi_tylko_brakujace_i_pomija_obce_pliki(settings: Settings, katalo
     (settings.oidc_klucze_dir / pierwszy.name).write_bytes(pierwszy.read_bytes())
     assert klucze.magazyn(settings.oidc_klucze_dir).przyjmij(katalog_nexusa) == [drugi.stem]
     assert not (settings.oidc_klucze_dir / "0-notatka.pem").exists()
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           tests/nexus-mail-client/e2e/native-account.mjs
+// Responsibility:   Implements native-account.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 // Account of the native clients on a running `tests/e2e/stack.sh up`: a new Nexus Home account with a mailbox, the
 // sign-in of the client given as the argument (`nexus-mail-desktop` by default) done as the app does it (PKCE with
 // S256 and a nonce, return to `pl.danaco-core.nexus-mail://callback`), and one message in the inbox, so the lists of
@@ -160,3 +171,7 @@ writeFileSync(
   { mode: 0o600 },
 );
 process.stdout.write(`native account for ${clientId}: .run/e2e/native.env\n`);
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-one-browser/webui/src/pages/settings/settings-app.ts
+// Responsibility:   Implements settings-app.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { html, LitElement, nothing } from 'lit';
 import type { BrowserBridge, ProfileKind, ServiceConfig } from '../../browser-bridge.js';
 import { t, type StringKey } from '../../i18n.js';
@@ -207,3 +214,7 @@ export function defineSettingsApp(): void {
   defineVersionSection();
   defineElement('nexus-settings-app', NexusSettingsApp);
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

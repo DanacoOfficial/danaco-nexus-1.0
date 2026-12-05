@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/nexus-mail/0097-protection-keys-private-in-clients.md -->
+<!-- Responsibility:   Documents 0097-protection-keys-private-in-clients.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0097: Ochrona kluczy prywatnych w klientach — hasło klucza, klucz urządzenia i wymuszona kopia
 
 - Status: przyjęta
@@ -44,3 +51,7 @@ leży w którym magazynie, kiedy pytamy o hasło i jak wymusić kopię.
   Zmiana urządzenia = import klucza z kopii.
 - Sesje uruchomione przed tą zmianą na telefonie mogą wymagać ponownego logowania, jeśli system nie odczyta wpisu
   zapisanego z innym poziomem dostępności.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

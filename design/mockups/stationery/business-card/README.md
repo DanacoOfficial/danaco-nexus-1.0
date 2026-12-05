@@ -1,3 +1,14 @@
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           design/mockups/stationery/business-card/README.md -->
+<!-- Responsibility:   Documents README.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
+
 # wizytowka
 
 Wizytówka 85×55 mm na blacie: karta przodem na wierzchu, karta tyłem obok i stosik siedmiu kart z widoczną grubością papieru. Obsługuje folię metaliczną (także holograficzną), tłoczenie wypukłe i wklęsłe, lakier wybiórczy UV, barwione krawędzie oraz gotową mapę normalnych (zgodność z pierwszą wersją sceny).
@@ -31,3 +42,7 @@ mockup wizytowka --logo $W/mark-white-2048.png --kolor '#15131A' --logo-tyl $W/l
 ## Zasoby
 
 Blat: Poly Haven `brushed_concrete` (CC0); HDRI `studio_small_08` (CC0).
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

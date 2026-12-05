@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/nexus-mail-client-core/src/messages-features.ts
+// Responsibility:   Implements messages-features.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 /**
  * Texts of the features the native clients share with the webmail: rules, automatic reply, categories, snoozing,
  * the combined inbox, accounts at other providers, delegated mailboxes and work without a connection.
@@ -474,3 +481,7 @@ export const featuresEn: Record<keyof typeof featuresPl, string> = {
   'offline.cached': 'Showing the data kept on this device.',
   'offline.needsConnection': 'This change needs a connection to the server.',
 };
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

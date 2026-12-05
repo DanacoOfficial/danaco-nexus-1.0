@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/portal/zgloszenia.py
+# Responsibility:   Implements zgloszenia.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Zgłoszenia z formularza kontaktowego: powiadomienie zespołu i potwierdzenie dla nadawcy.
 
 Formularz zapisywał zgłoszenie w bazie i odpowiadał „wysłano”, ale nikt się o nim nie
@@ -124,3 +131,7 @@ def brakujace_szablony() -> list[str]:
     """Kody wiadomości zgłoszeń, których szablonów jeszcze nie ma (dla diagnostyki)."""
     dostepne = set(korespondencja.kody())
     return [kod for kod in (KOD_ZESPOL, KOD_POTWIERDZENIE) if kod not in dostepne]
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

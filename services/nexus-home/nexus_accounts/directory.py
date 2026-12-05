@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/nexus_accounts/directory.py
+# Responsibility:   Implements directory.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Katalog kont dla planów i płatności — wykonanie na bazie programu kont (P1 krok 4e).
 
 Te same funkcje wywołuje Nexus Home: w jednym procesie bezpośrednio (``nexus_home.account_directory``),
@@ -171,3 +178,7 @@ async def notify_apps(
     session: AsyncSession, typ: str, konto_id: uuid.UUID, tresc: dict[str, Any], okres: str = ""
 ) -> int:
     return await zdarzenia_aplikacji.zglos_wszystkim(session, typ, konto_id, tresc, okres=okres)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

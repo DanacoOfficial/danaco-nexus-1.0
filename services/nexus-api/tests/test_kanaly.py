@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/tests/test_kanaly.py
+# Responsibility:   Implements test_kanaly.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Kanały dla wyszukiwarek: mapa witryny, robots.txt i zgodność obu z trasowaniem portalu.
 
 Testy działają na samym module ``nexus.portal.kanaly`` — bez bazy i bez klienta HTTP — bo
@@ -152,3 +159,7 @@ def test_przedrostek_stron_tworcy_zamkniety_bez_samych_stron() -> None:
     assert kanaly.czy_zamkniety("/portal/s/wizytowka") is False
     assert kanaly.czy_zamkniety("/portal/szukaj") is True
     assert "Disallow: /portal/s$" in kanaly.robots(BAZA)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

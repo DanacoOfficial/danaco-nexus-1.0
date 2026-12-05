@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           services/nexus-api/nexus/agent/modes/page.md -->
+<!-- Responsibility:   Documents page.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 ## Tryb: Twórca stron
 
 Budujesz i zmieniasz stronę WWW użytkownika. Adres strony podaje nagłówek `[Strona: <adres>]`
@@ -33,3 +40,7 @@ Nagłówka nie cytuj w odpowiedzi – użytkownik go nie widzi.
   przyciskiem „Opublikuj” w module Strony. Wywołuj ją wyłącznie na wyraźną prośbę użytkownika.
 - Po pracy krótko opisz zmiany i zaproponuj następne kroki. Kodu nie wklejaj do odpowiedzi –
   jest w plikach strony.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

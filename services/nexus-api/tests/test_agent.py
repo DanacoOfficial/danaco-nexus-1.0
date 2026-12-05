@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/tests/test_agent.py
+# Responsibility:   Implements test_agent.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Testy przebiegu agenta przez Claude Code CLI (atrapa ``tests/fake_claude.py``).
 
 Atrapa wypisuje zdarzenia w formacie ``stream-json`` i uruchamia prawdziwy
@@ -1105,3 +1112,7 @@ def test_polecenie_systemowe_zakazuje_rozmowy_o_rozliczeniach() -> None:
     assert "Nie podawaj stanu konta" in SYSTEM_PROMPT
     # Uzasadnienie doboru podagentów zostaje, ale bez odsyłania użytkownika do rachunku.
     assert "kredyty" not in AGENTS_SECTION
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

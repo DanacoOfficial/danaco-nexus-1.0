@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/mailboxes/client.py
+# Responsibility:   Implements client.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Kanał do serwera poczty: API zarządzania Stalwarta 0.16 (JMAP po HTTP) i jego protokół.
 
 Stalwart trzyma konta i konfigurację we własnej bazie i zmienia je wyłącznie przez API JMAP
@@ -454,3 +461,7 @@ class KlientStalwart:
 
     async def odwolaj_haslo_aplikacji(self, login: str, haslo: str, identyfikator: str) -> None:
         await self._usun("x:AppPassword", [identyfikator], self._konto_uzytkownika(login, haslo))
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

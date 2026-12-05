@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/home/logout.py
+# Responsibility:   Implements logout.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Odbiorca wylogowania jednokrotnego z Nexus Home (back-channel logout), według umowy kont.
 
 Home wywołuje adres aplikacji (``POST /api/auth/home/wylogowanie-zaplecza``, pole formularza
@@ -140,3 +147,7 @@ async def przyjmij(settings: Settings, database: Database, logout_token: str) ->
 
 def wyczysc_pamiec() -> None:
     _jti_w_pamieci.clear()
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

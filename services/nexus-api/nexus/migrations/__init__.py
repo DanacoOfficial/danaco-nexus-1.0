@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/migrations/__init__.py
+# Responsibility:   Implements __init__.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Migracje schematu bazy (Alembic): wykonanie jako krok wdrożenia i kontrola aktualności.
 
 Schemat PostgreSQL tworzą i zmieniają wyłącznie rewizje z ``versions/``. Procesy usług (API,
@@ -173,3 +180,7 @@ def sql_migracji(url: str) -> str:
     konf.output_buffer = io.StringIO()
     command.upgrade(konf, "head", sql=True)
     return konf.output_buffer.getvalue()
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

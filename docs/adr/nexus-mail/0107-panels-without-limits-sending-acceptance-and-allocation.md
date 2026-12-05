@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/nexus-mail/0107-panels-without-limits-sending-acceptance-and-allocation.md -->
+<!-- Responsibility:   Documents 0107-panels-without-limits-sending-acceptance-and-allocation.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0107: Panele bez limitów wysyłki, odbioru i przydziału zależnych od planu
 
 - Status: przyjęta
@@ -29,3 +36,7 @@ Account Center pokazywał zajęte miejsce względem limitu.
 - Interpretacja „przydziału zależnego od planu” jako także limitu miejsca skrzynki: jeśli właściciel chce nadal pokazywać zajęte miejsce względem przestrzeni planu, wystarczy przywrócić drugą liczbę
   w `MailboxList` i karcie skrzynki (pole `quotaBytes` odpowiedzi serwera nie zostało usunięte z kontraktu, tylko z typów paneli).
 - Aktualizacja `operations.md` (rozdział o limitach wysyłki w portalu) i `architecture/data.md` (`sending_limits`) należy do części serwerowej razem z usunięciem limitów po stronie serwera.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

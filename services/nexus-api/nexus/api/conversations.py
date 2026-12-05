@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/api/conversations.py
+# Responsibility:   Implements conversations.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """API rozmów: lista, tworzenie, historia w postaci tur, wysyłanie wiadomości."""
 
 from __future__ import annotations
@@ -806,3 +813,7 @@ def _title_from(text: str, records: list[StoredFile]) -> str:
     """Tytuł rozmowy z pierwszej wiadomości."""
     source = " ".join(text.split()) or (records[0].name if records else DEFAULT_TITLE)
     return source if len(source) <= 60 else source[:57].rstrip() + "…"
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

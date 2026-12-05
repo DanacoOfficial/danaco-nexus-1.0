@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/terminal/text.ts
+// Responsibility:   Implements text.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Napisy interfejsu terminala (po polsku, formy bezosobowe). Jedno miejsce, żeby lista
 // do akceptacji (wykonanie/g1/w6/bylo-jest.md) zgadzała się z tym, co widać na ekranie.
 
@@ -34,3 +41,7 @@ export const TEKSTY = {
     ponawianie: (proba: number, sekundy: number) => `Połączenie zerwane. Ponowna próba ${proba} za ${sekundy} s…`,
   },
 } as const;
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

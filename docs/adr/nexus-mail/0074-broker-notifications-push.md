@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/nexus-mail/0074-broker-notifications-push.md -->
+<!-- Responsibility:   Documents 0074-broker-notifications-push.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0074: Broker powiadomień push w płaszczyźnie sterowania
 
 - Status: przyjęta
@@ -65,3 +72,7 @@ w odpowiedziach; klient traktuje 404 weryfikacji jako „jeszcze nie ma”, a 40
 - Poświadczenia FCM (projekt Firebase) i APNs (klucz `.p8`, identyfikator zespołu) dostarcza właściciel; do tego czasu rejestracja urządzenia zwraca 503.
 - Powiadomienie ujawnia platformie tylko fakt i porę zmiany oraz jej rodzaj, nie dane poczty.
 - Tabela `push_devices` rośnie o jeden wiersz na urządzenie; wiersze znikają przy wyrejestrowaniu, odrzuceniu tokenu i wylogowaniu.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

@@ -1,3 +1,14 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           design/mockups/stationery/business-card/scene.py
+# Responsibility:   Implements scene.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
+
 """Wizytowka 85x55 mm: przod, tyl i stosik kart na blacie; folia, tloczenie, lakier, barwione krawedzie.
 
 Grafika: --front / --tyl w proporcjach 85:55 (np. 1700x1100 px) albo --logo + --kolor (sklad automatyczny).
@@ -72,3 +83,7 @@ def detal():
 
 
 mk.renderuj(a, {"calosc": calosc, "detal": detal})
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

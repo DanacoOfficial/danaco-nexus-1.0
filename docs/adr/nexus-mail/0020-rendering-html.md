@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/nexus-mail/0020-rendering-html.md -->
+<!-- Responsibility:   Documents 0020-rendering-html.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0020. Renderowanie treści HTML wiadomości
 
 | | |
@@ -55,3 +62,7 @@ wyłączonym JavaScriptem i tym samym `srcdoc`.
 - Wiadomości korzystające ze skryptów lub formularzy tracą te elementy — zgodnie z praktyką
   Outlook i Gmail.
 - Korpus złośliwych wiadomości w testach (`packages/domain/src/html.test.ts`) jest kontrolą fazy webmaila.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

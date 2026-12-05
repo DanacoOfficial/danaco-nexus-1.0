@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/portal/mail_portal.py
+# Responsibility:   Implements mail_portal.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Wysyłka korespondencji stałej: wiadomości konta, płatności i grupy (``nexus.portal.correspondence``).
 
 Domyślnie działa nadawca zapisujący w dzienniku aplikacji odbiorcę (adres zamaskowany), kod i temat
@@ -206,3 +213,6 @@ def wyslij(settings: Settings, portal: PortalSettings, odbiorca: str, wiadomosc:
         logger.warning("Wysyłka poczty portalu nie powiodła się (%s).", bez_adresow(error))
         NadawcaDoDziennika().wyslij(odbiorca, wiadomosc)
 
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

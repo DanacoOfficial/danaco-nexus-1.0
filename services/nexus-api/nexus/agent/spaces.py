@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/agent/spaces.py
+# Responsibility:   Implements spaces.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Przestrzenie projektów modułu Kod i bezpieczne ścieżki w nich.
 
 Nazwa projektu jest unikalna w obrębie konta, nie całej instalacji. Układ katalogów:
@@ -304,3 +311,7 @@ def safe_path(root: Path, relative: str) -> Path:
     if resolved != base and not resolved.is_relative_to(base):
         raise WorkspaceError("Ścieżka musi leżeć wewnątrz projektu.")
     return resolved
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

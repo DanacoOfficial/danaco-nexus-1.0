@@ -1,3 +1,14 @@
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           design/mockups/merchandise/badge/README.md -->
+<!-- Responsibility:   Documents README.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
+
 # identyfikator
 
 Identyfikator na smyczy ułożony na blacie: karta PVC 54×86 mm (CR80, grubość 0,76 mm, zaokrąglone rogi, rdzeń widoczny na krawędzi, satynowy połysk) z wyciętym otworem 13×3 mm, metalowy karabińczyk z obrotową tuleją i oczkiem, zacisk łączący oba końce taśmy oraz smycz tekstylna 20 mm z powtarzanym nadrukiem, ułożona w naturalną pętlę ze skrętem o 180°. Opcjonalnie przezroczyste etui ze zgrzewem.
@@ -37,3 +48,7 @@ mockup identyfikator --logo przyklady/wejscia/mark-dark-2048.png --kolor-smyczy 
 - Blat: Poly Haven `washed_grey_oak_veneer` (preset `dab-jasny`), CC0.
 - HDRI: Poly Haven `studio_small_08`, CC0.
 - Geometria (karta, karabińczyk, zacisk, taśma) i materiały taśmy – proceduralne w `scena.py`.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

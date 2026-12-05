@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/changelog/nexus-mail.md -->
+<!-- Responsibility:   Documents nexus-mail.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Changelog
 
 Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersjonowanie: SemVer.
@@ -36,3 +43,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersjonowanie:
   ciasteczko urządzenia i limity zakładania, ADR-0105); panel administratora nie zakłada osobistych skrzynek (zostają wyszukiwanie i zarządzanie, skrzynki współdzielone, ADR-0106); panele bez limitów
   wysyłki, odbioru i miejsca zależnych od planu — zostaje retencja poczty (ADR-0107).
 - Kierunek zapasowy `neutralny` znaku Nexus Mail; generator przyjmuje tylko kierunek zatwierdzony (ADR-0130).
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/nexus-mail/decisions.md -->
+<!-- Responsibility:   Documents decisions.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Rejestr decyzji architektonicznych
 
 Pełne zapisy: `dokumentacja/adr/`. Każdy zapis zawiera kontekst, tabelę porównania wariantów, decyzję i konsekwencje.
@@ -150,3 +157,7 @@ Pełne zapisy: `dokumentacja/adr/`. Każdy zapis zawiera kontekst, tabelę poró
 - 2026-11-15 — Plan wykonawczy Nexus 1.0, runda 2 (część serwerowa): ADR-0030 uzupełniona — `read-send` dopisuje konto grupowe do `memberGroupIds` członka, bo Stalwart 0.16.24 pozwala wysłać jako skrzynka tylko członkom grupy (pełny dostęp do folderów); ADR-0033 — decyzja właściciela D19: antywirus `clamav-milter` fail-open (`tempFailOnError: false`, `OnFail Accept`), zdarzenia `milter.*` w śladzie wiadomości, alarm `AntivirusDown`, milter na stagingu i w planie hosta; decyzja D20: próby na API zarządzania Stalwarta etapu skryptem `stalwart-trials.sh`, który sam czyta klucz API w kontenerze z kontem pliku klucza.
 - 2026-11-15 — Plan wykonawczy Nexus 1.0, runda 3 (część serwerowa): decyzja Danaco Official D28 — w Stalwarcie 0.16.24 prawo „odczyt i wysyłka” (`read-send`) skrzynki współdzielonej daje pełny dostęp do jej folderów i wysyłkę jako skrzynka; zakres przyjęty i opisany w ADR-0030 (punkt „Zakres `read-send`”), opis w `openapi.json` portalu i `dokumentacja/operations.md`.
 - 2026-11-18 — Plan wykonawczy Nexus 1.0, runda 4 (część serwerowa): decyzje Danaco Official D31 i D32 — staging: płaszczyzna sterowania łączy się z celami HTTPS przez nasłuch proxy `danaco-api-gateway egress` `172.20.0.1:18482` (zmienne `NODE_USE_ENV_PROXY`, `HTTPS_PROXY`, `NO_PROXY` i stała podsieć `172.20.0.0/16` sieci `internal` w `compose.host-staging.yaml`, reguła ufw na hoście); produkcja: usługi w sieci hosta działają jako konto serwera produkcyjnego-mail` (UID 1076, `user:` w `compose.host-mail.yaml`, wpis ACL sekretów w `uprawnienia-sekretow.sh`), bez wyjątku reguły `danaco_api_egress`, którą miał UID 1000 obrazu.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

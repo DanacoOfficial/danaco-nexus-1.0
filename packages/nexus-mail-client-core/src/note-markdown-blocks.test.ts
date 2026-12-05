@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/nexus-mail-client-core/src/note-markdown-blocks.test.ts
+// Responsibility:   Implements note-markdown-blocks.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import type { Note } from '@nexus-mail/jmap-client';
 import { describe, expect, it, vi } from 'vitest';
 import type { NotesController } from './collab/notes-controller.js';
@@ -65,3 +72,7 @@ describe('saving a note typed with marks', () => {
     expect(create).toHaveBeenCalledWith({ title: 'T', html: '<p>x</p>', tags: ['b'] }, 'f1');
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/nexus_accounts/api/oidc.py
+# Responsibility:   Implements oidc.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Punkty dostawcy OIDC: odkrywanie, JWKS, authorize, token, userinfo, revoke, end-session.
 
 Logowanie w ``/oauth/authorize`` to istniejąca sesja konta Nexus Home; bez niej
@@ -519,3 +526,7 @@ async def powrot_aplikacji(request: Request) -> Response:
     if request.query_params.get("error"):
         return _strona("Logowanie nie powiodło się", "Wróć do aplikacji Nexus One i spróbuj ponownie.")
     return _strona("Zalogowano", "Możesz wrócić do aplikacji Nexus One i zamknąć tę kartę.")
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

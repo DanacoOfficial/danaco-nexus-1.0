@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/tests/test_identifier_process_work.py
+# Responsibility:   Implements test_identifier_process_work.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Identyfikator procesu roboczego nie powtarza się, gdy nowy proces dostanie PID poprzedniego."""
 
 from __future__ import annotations
@@ -73,3 +80,7 @@ async def test_przebieg_porzucony_przez_proces_o_tym_samym_pid_wraca_do_pracy(
     finally:
         await baza.close()
     assert przebieg is not None and przebieg.status == "done" and przebieg.wznowienia == 1
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

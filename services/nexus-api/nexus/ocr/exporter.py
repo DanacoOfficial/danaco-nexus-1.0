@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/ocr/exporter.py
+# Responsibility:   Implements exporter.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Eksport wyników OCR: przeszukiwalny PDF, TXT i DOCX.
 
 Eksportery przyjmują strony strumieniowo, w kolejności dokumentu, dzięki
@@ -277,3 +284,7 @@ class SearchablePdfExporter:
         except OSError as error:
             logger.warning("Nie można zamknąć warstwy tekstowej: %s", error)
         _remove_quietly(self._layer_path)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

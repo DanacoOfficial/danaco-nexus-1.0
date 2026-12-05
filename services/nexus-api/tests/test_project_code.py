@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/tests/test_project_code.py
+# Responsibility:   Implements test_project_code.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Ikony i zestaw stron: wyszukiwanie ikon, witryny z Web Kitu, szablony i uwagi o zasobach.
 
 Kontrola kodu, audyt, zrzut i odchudzanie plików strony zniknęły 28 września 2026 razem
@@ -1174,3 +1181,7 @@ def test_podglad_z_tokenem_nie_podaje_plikow_env(client: TestClient, settings: S
     assert bez_sesji.get(adres + "index.html").status_code == 200
     for sciezka in (".env", ".env.local", "sub/.ENV"):
         assert bez_sesji.get(adres + sciezka).status_code == 404, sciezka
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

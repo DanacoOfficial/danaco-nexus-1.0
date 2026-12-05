@@ -10,6 +10,13 @@ zmieniono: 2026-09-30
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/nexus/portal/content-blog/03-katalog-narzedzi.md -->
+<!-- Responsibility:   Documents 03-katalog-narzedzi.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Katalog narzędzi agenta otwarty w portalu
 
 W [katalogu narzędzi](/portal/narzedzia) stoi pełny wykaz tego, po co Nexus sięga w Twoim
@@ -57,3 +64,7 @@ Otwórz [katalog narzędzi](/portal/narzedzia) i wpisz w wyszukiwarkę nazwę 
 „faktury”, „napisy”, „logo”. Gotowe sytuacje z poleceniem i wynikiem pokazują
 [zastosowania Nexusa](/portal/zastosowania). Potem
 [załóż konto Nexus Home](/api/auth/home/zaloz-konto) i zleć to samo zadanie na własnym pliku.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

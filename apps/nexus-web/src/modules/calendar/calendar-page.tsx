@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/modules/calendar/calendar-page.tsx
+// Responsibility:   Implements calendar-page.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Moduł Kalendarz: widok tygodnia, miesiąca i listy; dodawanie i zmiana wydarzeń; prośby asystenta
 // o usunięcie; „Zaplanuj z Nexusem”; instrukcja synchronizacji z telefonem (CalDAV).
 
@@ -649,3 +656,7 @@ function SyncDialog({ onClose }: { onClose: () => void }) {
     </Modal>
   );
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

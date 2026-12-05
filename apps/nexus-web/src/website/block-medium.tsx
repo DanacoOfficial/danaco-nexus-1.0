@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/website/block-medium.tsx
+// Responsibility:   Implements block-medium.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Blok medium: film albo pętla w kadrze z plakatem. Gra bez dźwięku tylko w polu widzenia,
 // ma przycisk „Wstrzymaj pokaz” (WCAG 2.2.2), a przy ograniczonym ruchu pokazuje sam plakat
 // (albo pierwszą klatkę z przyciskiem odtwarzania, gdy plakatu nie ma).
@@ -96,3 +103,7 @@ export function BlokMedium({
     </figure>
   );
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

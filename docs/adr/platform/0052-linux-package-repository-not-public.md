@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/platform/0052-linux-package-repository-not-public.md -->
+<!-- Responsibility:   Documents 0052-linux-package-repository-not-public.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0052: Repozytorium pakietów Linuksa Nexus One jest niepubliczne w bramie
 
 - Status: przyjęta 12.10.2026 (decyzja Danaco Official: repozytorium apt i dnf niedostępne publicznie do wydania Linuksa); strona Nexus One tej samej decyzji: ADR-0078 Nexus One (`nexus-one/docs/adr/0078-package-repository-not-public.md`)
@@ -40,3 +47,7 @@ Pierwsze wydanie to Windows x64 i Android; Linux dopiero później.
 | Brama zamyka repozytorium Linuksa | `curl -s -o /dev/null -w '%{http_code}' https://api.danaco-nexus.pl/nexus-one2/update/repo/dists/stable/InRelease` → `404` |
 | Dopasowanie jest w źródle bramy | `rg -n '@repo_linux' platforma/caddy/00-nexus-common.caddy` → 2 trafienia |
 | Wiersz tabeli domen istnieje | `rg -n 'update/repo/dists/stable/InRelease' testy-e2e/scenariusze_platformy.py` → 1 trafienie |
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

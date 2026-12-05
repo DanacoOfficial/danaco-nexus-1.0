@@ -1,3 +1,14 @@
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* https://github.com/DanacoOfficial | support@danaco-group.pl */
+/* */
+/* Module:           design/mockups/danaco-group-nexus-subpage/assets/css/styles.css */
+/* Responsibility:   Configures styles.css. */
+/* Dependencies:     none */
+/* Author:           Danaco Official */
+/* Version:          1.0.0, 2026-12-05 */
+/* License:          see the LICENSE file or https://www.danaco-group.pl */
+
 ﻿/* ═══════════════════════════════════════════════════════════════════════
    DANACO GROUP — Web Design Kit (monolityczny CSS, self-contained)
    Wersja: 4.3  ·  Aktualizacja: 2026-05-31
@@ -3288,3 +3299,7 @@ main:has(.page-head) .section--tight .hero__actions { justify-content: flex-star
 
 /* 4. Nic w treści podstron nie jest wyśrodkowane (poza panelem hero, który ma swój układ) */
 main:has(.page-head) .section .container { text-align: left; }
+
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* Support: support@danaco-group.pl */

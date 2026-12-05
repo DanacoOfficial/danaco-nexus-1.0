@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/__tests__/subagents.test.ts
+// Responsibility:   Implements subagents.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { describe, expect, it } from "vitest";
 import type { RunEvent, TurnItem } from "../api";
 import { agentInfo, agentStats, applyRunEvent, emptyAssistantTurn, isAgentItem, toolDetail } from "../run-state";
@@ -95,3 +102,7 @@ describe("podagenci w turze", () => {
     expect(toolDetail({ ...history, name: "Read", input: { file_path: "src/app.ts" } })).toBe("src/app.ts");
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

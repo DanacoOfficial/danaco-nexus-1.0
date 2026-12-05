@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/modules/likeness/consent-likeness.tsx
+// Responsibility:   Implements consent-likeness.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Zgoda na przetwarzanie wizerunku (art. 9 ust. 2 lit. a RODO): okno zgody i stan zgody konta.
 //
 // Programy do twarzy przetwarzają dane biometryczne, więc agent uruchamia je dopiero po wyraźnej zgodzie
@@ -108,3 +115,7 @@ export function OknoZgodyWizerunku({ onClose }: { onClose: () => void }) {
     </Modal>
   );
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

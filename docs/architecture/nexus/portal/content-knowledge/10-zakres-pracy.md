@@ -10,6 +10,13 @@ zmieniono: 2026-10-01
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/nexus/portal/content-knowledge/10-zakres-pracy.md -->
+<!-- Responsibility:   Documents 10-zakres-pracy.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Co Nexus robi bez pytania, co po zatwierdzeniu, a co zostaje Tobie
 
 Nexus czyta, szuka, przelicza i przygotowuje pliki. Na Twój przycisk czekają cztery
@@ -82,3 +89,7 @@ wpis [„Prywatność w Nexusie: gdzie leżą Twoje pliki”](/portal/blog/pryw
 [Załóż konto Nexus Home](/api/auth/home/zaloz-konto) i zleć zadanie, które kończy się plikiem,
 a nie wysyłką. Zobaczysz, gdzie
 Nexus pracuje samodzielnie i w którym momencie zatrzymuje się po Twoją zgodę.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

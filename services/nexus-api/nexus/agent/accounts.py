@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/agent/accounts.py
+# Responsibility:   Implements accounts.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Konta Claude, na których pracuje CLI, i przełączanie między nimi.
 
 Tokeny OAuth kont leżą w profilu CLI, po jednym w pliku: ``<profil>/oauth-tokeny/<nazwa>``
@@ -161,3 +168,7 @@ def rodzaj_bledu(tekst: str) -> str | None:
 def rodzaj_bledu_zdarzenia(blad: object) -> str | None:
     """``LIMIT`` albo ``LOGOWANIE`` z pola ``error`` wiadomości CLI; inaczej ``None``."""
     return BLEDY_KONTA.get(blad) if isinstance(blad, str) else None
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

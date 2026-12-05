@@ -1,6 +1,13 @@
 /* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
 /* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
 /* https://github.com/DanacoOfficial | support@danaco-group.pl */
+/* */
+/* Module:           apps/nexus-home-web/components/nexus-mail/nexus-mail.css */
+/* Responsibility:   Configures nexus-mail.css. */
+/* Dependencies:     none */
+/* Author:           Danaco Official */
+/* Version:          1.0.0, 2026-12-05 */
+/* License:          see the LICENSE file or https://www.danaco-group.pl */
 /* Strona produktu Nexus Mail. Klasy zaczynają się od „nexus-mail-”; kroje i neutralne kolory pochodzą ze zmiennych page.css.
    Znak „Wysyłka” w palecie „Głębia”: w treści strony (main) akcent to turkus Głębi z księgi znaku
    (skala teal 600 i 700, kontrast bieli na akcencie 5,6:1); nagłówek i stopka zostają w palecie Home. */
@@ -80,3 +87,7 @@
 .nexus-mail-plany thead th { font: 600 12px/1.3 var(--krój-tekst); letter-spacing: .06em; text-transform: uppercase; color: var(--tekst-2); background: var(--tlo-2); }
 .nexus-mail-plany tbody th { font: 600 16px/1.3 var(--krój-naglowki); }
 .nexus-mail-plany tbody tr:last-child > * { border-bottom: 0; }
+
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* Support: support@danaco-group.pl */

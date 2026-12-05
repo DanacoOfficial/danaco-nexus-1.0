@@ -10,6 +10,13 @@ zmieniono: 2026-09-30
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/nexus/portal/content-pages/03-tlumaczenie-pdf-z-zachowaniem-ukladu.md -->
+<!-- Responsibility:   Documents 03-tlumaczenie-pdf-z-zachowaniem-ukladu.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Tłumaczenie PDF z zachowaniem układu
 
 Instrukcja obsługi, umowa od zagranicznego kontrahenta, dokumentacja urządzenia. Zwykle kończy się
@@ -75,3 +82,7 @@ z zachowaniem układu”. Szczegóły dla plików PDF opisuje poradnik
 [tłumaczenie PDF z angielskiego na polski](/portal/wiedza/tlumaczenie-pdf-z-angielskiego),
 a dla umów – [tłumaczenie umów i plików DOCX](/portal/wiedza/tlumaczenie-dokumentow).
 Plany i limity są w [cenniku](/portal/cennik).
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

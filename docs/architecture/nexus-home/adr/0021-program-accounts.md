@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/nexus-home/adr/0021-program-accounts.md -->
+<!-- Responsibility:   Documents 0021-program-accounts.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0021: Program kont jako osobny element Nexus Home
 
 - Status: przyjęta 15.11.2026 (decyzje Danaco Official D3–D6 planu wykonawczego Danaco Nexus 1.0); wykonana w kodzie częściowo (P1 kroki 1–5), wdrożenie na etapach w osobnym planie
@@ -27,3 +34,7 @@ Nexus Home prowadził w jednym procesie i jednej bazie konta klientów, logowani
 - Do uruchomienia programu kont jako jedynej usługi kont potrzebne jest wewnętrzne API między programami (dane konta dla płatności, zakończenie subskrypcji przed usunięciem konta, zdarzenia lejka, organizacja konta dla SAML) i usunięcie tabel kont z bazy `nexus_home`; do tego czasu etapy obsługuje `nexus_home.api.app` z wszystkimi trasami.
 - Kopia zapasowa i odtworzenie obejmują dwie bazy (`nexus_home`, `nexus_accounts`); procedura: `deploy/program-kont.md`.
 - Decyzja o ADR-0051 Nexus One: konto klienta pozostaje kontem Nexus Home; ADR-0081 Nexus One opisuje, że jego dostawcą tożsamości jest program kont.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

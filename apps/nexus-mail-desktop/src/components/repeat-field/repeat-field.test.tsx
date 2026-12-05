@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-mail-desktop/src/components/repeat-field/repeat-field.test.tsx
+// Responsibility:   Implements repeat-field.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // @vitest-environment jsdom
 import { presetRule } from '@nexus-mail/domain';
 import type { RecurrenceRule } from '@nexus-mail/jmap-client';
@@ -104,3 +111,7 @@ describe('repeat field', () => {
     expect(has(t('repeat.count'))).toBe(false);
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

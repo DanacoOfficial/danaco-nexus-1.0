@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/nexus-mail-client-core/src/crypto/open-edges.test.ts
+// Responsibility:   Implements open-edges.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { makeIdentity, type TestIdentity } from '../test-support/certificates.js';
 import { bytesOf, textOf } from './mime.js';
@@ -76,3 +83,7 @@ describe('a signed message whose content cannot be opened', () => {
     expect(opened?.signature.state).toBe('valid');
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

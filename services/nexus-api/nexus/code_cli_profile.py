@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/code_cli_profile.py
+# Responsibility:   Implements code_cli_profile.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Polecenie funkcji pomocniczych modelu z profilu Code CLI (``nexus/<profil>``).
 
 Szybkie pytanie z rozszerzenia, tłumacz i kontrola kont uruchamiają profil przez broker
@@ -73,3 +80,7 @@ def environment(settings: Settings, directory: Path) -> dict[str, str]:
         "TMPDIR": str(directory),
         code_cli_broker.SOCKET_VARIABLE: str(settings.code_cli_socket),
     }
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

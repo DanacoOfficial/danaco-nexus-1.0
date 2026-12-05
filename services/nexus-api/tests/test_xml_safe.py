@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/tests/test_xml_safe.py
+# Responsibility:   Implements test_xml_safe.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """XML z sieci (WebDAV, CalDAV, arXiv) rozbierany przez defusedxml — bez encji i odwołań zewnętrznych."""
 
 from __future__ import annotations
@@ -47,3 +54,7 @@ def test_webdav_chmury_rozbiera_xml_przez_defusedxml() -> None:
     assert cloud_service.BezpieczneXML.__name__ == "defusedxml.ElementTree"
     with pytest.raises(DefusedXmlException):
         cloud_service.BezpieczneXML.fromstring(BOMBA.encode())
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

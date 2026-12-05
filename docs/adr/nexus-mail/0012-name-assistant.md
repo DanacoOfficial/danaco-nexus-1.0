@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/nexus-mail/0012-name-assistant.md -->
+<!-- Responsibility:   Documents 0012-name-assistant.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0012. Nazwa asystenta — identyfikator techniczny `assistant`
 
 | | |
@@ -28,3 +35,7 @@ wyłącznie z klucza i18n `assistant`.
 Decyzja właściciela z 11.10.2026 (ADR-0073) zamyka sprawę nazwy: w Nexus Mail nie ma nazwy „Copilot” ani „Nexus Mail
 Copilot”; klucz i18n `assistant` ma wartość „Nexus” (po polsku i angielsku), a asystentem Nexus Mail jest po prostu Nexus.
 Badanie zdolności rejestrowej znaku „Copilot” przed startem publicznym przestaje być potrzebne.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

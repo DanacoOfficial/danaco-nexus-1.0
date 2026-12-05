@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/platform/0053-one-assistant-per-user.md -->
+<!-- Responsibility:   Documents 0053-one-assistant-per-user.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0053: Jeden asystent na użytkownika w umowie asystenta
 
 - Status: przyjęta 12.10.2026 (decyzja Danaco Official: asystent wszędzie ten sam, z kontekstem izolowanym na pamięci konta)
@@ -38,3 +45,7 @@ znacznik `zrodlo` rozmowy (`nexus/backend/nexus/home/service.py`, funkcja `zrodl
 |---|---|
 | Umowa opisuje wspólną przestrzeń per `sub` | `rg -n 'Wspólna przestrzeń per' umowy/asystent/openapi.yaml` → co najmniej 1 trafienie |
 | Testy umowy zielone | `pytest -n 4 umowy/asystent/testy` → kod 0 |
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

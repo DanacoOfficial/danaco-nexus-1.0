@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/landing/questions-in-document.test.tsx
+// Responsibility:   Implements questions-in-document.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Karta 4.9: wszystkie pytania są w dokumencie od początku, a dane FAQPage opisują tylko
 // pytania obecne w treści strony.
 
@@ -40,3 +47,7 @@ describe("pytania strony produktu w dokumencie", () => {
     expect(container.querySelectorAll("details.pytanie.hidden")).toHaveLength(0);
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

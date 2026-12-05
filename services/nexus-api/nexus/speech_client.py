@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/speech_client.py
+# Responsibility:   Implements speech_client.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Klient procesu mowy: te same operacje co ``VoiceEngine``, wykonywane w osobnym procesie (STT i TTS).
 
 Proces API z ustawionym ``NEXUS_MOWA_GNIAZDO`` nie ładuje modeli rozpoznawania i syntezy mowy do
@@ -94,3 +101,7 @@ class MowaZdalna:
         if odpowiedz.status_code == httpx.codes.UNPROCESSABLE_ENTITY:
             raise ValueError(str(odpowiedz.json().get("detail", "Nieprawidłowe dane.")))
         odpowiedz.raise_for_status()
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

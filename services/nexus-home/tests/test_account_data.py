@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/tests/test_account_data.py
+# Responsibility:   Implements test_account_data.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Konta Nexus Home: zgody, plan w profilu, dane nabywcy, zmiana adresu, eksport, kontakt, aplikacje."""
 
 from __future__ import annotations
@@ -365,3 +372,7 @@ def test_wejscie_aplikacji_tylko_https() -> None:
 def test_nowy_uzytkownik_ma_uuid_i_pusty_nip(client: TestClient) -> None:
     konto = zarejestruj(client)
     assert uuid.UUID(konto["id"]) and konto["nip"] == "" and konto["adres_miasto"] == ""
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

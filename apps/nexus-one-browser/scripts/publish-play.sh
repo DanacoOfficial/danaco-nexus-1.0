@@ -2,6 +2,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           apps/nexus-one-browser/scripts/publish-play.sh
+# Responsibility:   Implements publish-play.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 # Uploads the signed AAB of Nexus One to Google Play (docs/android-plan.md, stage C).
 # Usage: publish-play.sh <file.aab> [track] [release status]
 #   track: internal (default), alpha, beta or production
@@ -26,3 +33,7 @@ export NEXUS_ONE_PLAY_KEY="${NEXUS_ONE_PLAY_KEY:-${NEXUS_SECRETS_DIR:?ustaw NEXU
 
 cd "$(dirname "$0")/../build/android"
 fastlane upload "aab:${aab}" "track:${track}" "release_status:${status}"
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

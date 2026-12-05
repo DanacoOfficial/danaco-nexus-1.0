@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tests/contract/sync/test_contract_sync.py
+# Responsibility:   Implements test_contract_sync.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Umowa usuwania danych Sync: poprawność specyfikacji i zgodność obu stron (klient Nexus Home, serwer Sync).
 
 Strony umowy sprawdzamy w ich źródłach w repozytoriach aplikacji projektu: klient — stałe modułu
@@ -136,3 +143,7 @@ def test_pliki_sekretow_leza_w_katalogu_sekretow_serwera(specyfikacja: dict[str,
     assert len(sciezki) == 4
     assert all(sciezka.startswith("$NEXUS_SECRETS_DIR/") for sciezka in sciezki)
     assert "/produkcja/" not in opis and "konfiguracja/sekrety" not in opis
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

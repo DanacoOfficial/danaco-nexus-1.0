@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/nexus-mail/0089-mark-nexus-mail-selection.md -->
+<!-- Responsibility:   Documents 0089-mark-nexus-mail-selection.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0089: Znak Nexus Mail — wybór kierunku (następca ADR-0013)
 
 - Status: **przyjęta** — znak Nexus Mail: „Wysyłka” w palecie „Głębia” (decyzja właściciela z 12.10.2026)
@@ -37,3 +44,7 @@ Akcent interfejsu wynika z gradientu (skala `teal` w tokenach `design-system`); 
 - Aplikacje pobierają zasoby aktywnego kierunku własnymi skryptami; komponent `Logo` przyjmuje znak jako parametr, więc nie wymaga zmian.
 - Komplet zasobów jest w `aplikacja/packages/brand/assets/dispatch-depth`; wdrożenie w webmailu, aplikacji desktopowej i mobilnej należy do prac nad tymi aplikacjami, a publikacja BIMI i grafik sklepów wymaga certyfikatu VMC i kont sklepów.
 - Znak z ADR-0013 jest zastąpiony; kierunek tymczasowy `neutralny` został usunięty.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

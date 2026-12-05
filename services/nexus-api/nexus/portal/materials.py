@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/portal/materials.py
+# Responsibility:   Implements materials.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Wczytywanie materiałów portalu z plików Markdown do bazy treści.
 
 Blog, centrum wiedzy i dokumentacja trzymają treść w bazie (``portal_content``), a nie na dysku,
@@ -288,3 +295,7 @@ async def _usun_spoza_katalogu(
             await repozytorium.usun(session, uuid.UUID(identyfikator))
             usuniete.append((f"{rodzaj}/{slug}", "usunięta"))
     return usuniete
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

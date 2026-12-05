@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           tests/e2e/nexus-home/tests/page.spec.mjs
+// Responsibility:   Implements page.spec.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 import { test, expect } from "./help.mjs";
 
 test.afterEach(async ({ bledy }) => {
@@ -52,3 +63,7 @@ test("formularz kontaktowy przyjmuje wiadomość i pokazuje potwierdzenie", asyn
   await expect(formularz.getByText("Dziękujemy, wiadomość dotarła.")).toBeVisible();
   await expect(formularz.getByLabel("Temat")).toHaveValue("");
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/mailboxes/model.py
+# Responsibility:   Implements model.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Tabele modułu skrzynek (rejestruje je ``nexus/models/mailboxes.py``; tabele zakłada rewizja Alembic).
 
 Baza Nexusa nie trzyma treści poczty (serwer poczty jest gospodarzem korespondencji): tabela skrzynek zna
@@ -88,3 +95,7 @@ class NagrobekAdresu(Base):
 
     skrot: Mapped[str] = mapped_column(String(64), primary_key=True)
     usunieta_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

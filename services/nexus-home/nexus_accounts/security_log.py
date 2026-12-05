@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/nexus_accounts/security_log.py
+# Responsibility:   Implements security_log.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Dziennik bezpieczeństwa konta: zapis zdarzeń i odczyt dla panelu.
 
 ``zapisz`` dodaje wpis do sesji bazy wywołującego, więc trafia do tej samej transakcji co zdarzenie
@@ -159,3 +166,7 @@ async def usun_stare(session: AsyncSession) -> None:
             WpisDziennikaBezpieczenstwa.created_at < utcnow() - PRZECHOWYWANIE
         )
     )
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

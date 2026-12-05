@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/terminal/session-terminal.tsx
+// Responsibility:   Implements session-terminal.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Jedna karta terminala: xterm.js (ładowany na żądanie) połączony z powłoką przez WebSocket.
 //
 // Kod xterm nie trafia do pakietu powłoki: `import()` w efekcie tworzy osobne kawałki,
@@ -333,3 +340,7 @@ function odswiezajMotyw(term: Terminal): () => void {
     term.options.theme = motywZTokenow();
   });
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/shell/sse.ts
+// Responsibility:   Implements sse.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Strumień zdarzeń (Server-Sent Events) czytany przez fetch — jedna ścieżka dla sesji
 // ciasteczkowej i dla klucza urządzenia (EventSource nie wysyła nagłówka Authorization i nie
 // mówi, dlaczego połączenie padło). Ponowienia mają rosnący odstęp i limit: po nim, albo od razu
@@ -173,3 +180,7 @@ export function fetchEventStream(url: string, options: FetchStreamOptions): () =
     controller.abort();
   };
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

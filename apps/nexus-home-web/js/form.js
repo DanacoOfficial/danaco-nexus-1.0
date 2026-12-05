@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-home-web/js/form.js
+// Responsibility:   Implements form.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 const KOMUNIKATY = {
   email: { valueMissing: "Wpisz adres e-mail.", typeMismatch: "Ten adres e-mail ma błędny format, na przykład brakuje znaku @." },
   nazwa: {
@@ -92,3 +99,7 @@ export function podlaczFormularz(formularz, obsluga) {
 
   return { wyczysc: () => { formularz.reset(); pola.forEach((pole) => pole.setAttribute("aria-invalid", "false")); } };
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

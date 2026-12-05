@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/nexus-home/adr/0013-missing-fees-30-days-behavior-data.md -->
+<!-- Responsibility:   Documents 0013-missing-fees-30-days-behavior-data.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0013: Brak opłaty — 30 dni zachowania danych, potem usunięcie danych ponad plan bezpłatny
 
 - Status: przyjęta w kodzie 12.10.2026; do zatwierdzenia przez właściciela
@@ -22,3 +29,7 @@
 
 - Odliczanie liczy się od chwili, w której Home zobaczył status `anulowana` (najwyżej godzinę po zdarzeniu), a nie od pierwszej nieudanej płatności; okres „zalegla” (ponowienia Stripe) jest więc dodatkowym czasem dla użytkownika.
 - Rezygnacja złożona przez użytkownika (plan kończy się z końcem okresu) uruchamia to samo odliczanie: dane ponad plan bezpłatny znikają 30 dni po końcu planu.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

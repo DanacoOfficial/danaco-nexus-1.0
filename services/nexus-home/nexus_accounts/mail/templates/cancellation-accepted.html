@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           services/nexus-home/nexus_accounts/mail/templates/cancellation-accepted.html -->
+<!-- Responsibility:   Configures cancellation-accepted.html. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 {% extends "_layout.html" %}
 {% from "_macros.html" import powitanie, akapit, mocno, przycisk, drobne %}
 {% block temat %}Rezygnacja z planu {{ nazwa_planu }} przyjęta{% endblock %}
@@ -9,3 +16,7 @@
 {% block tytul %}Rezygnacja przyjęta{% endblock %}
 {% block tresc %}{{ powitanie(imie) }}{% call akapit() %}Przyjęliśmy rezygnację z planu {{ mocno(nazwa_planu) }}. Plan działa{% if do_kiedy %} do {{ mocno(do_kiedy) }}{% else %} do końca opłaconego okresu{% endif %} i nie odnowi się, a kolejnej opłaty nie pobierzemy.{% endcall %}{% call akapit() %}Po tym terminie konto wróci na plan Nexus Free. Zmienisz zdanie przed końcem okresu? Plan wznowisz w portalu rozliczeniowym na stronie Plan i płatności.{% endcall %}{{ przycisk(link_planow, "Plan i płatności") }}{% call drobne() %}Jeśli rezygnacja to pomyłka albo nie pochodzi od Ciebie, napisz na {{ email_pomocy }}.{% endcall %}{% endblock %}
 {% block powod %}Ta wiadomość trafiła na adres {{ email }}, bo na koncie w Danaco Nexus przypisanym do tego adresu złożono rezygnację z planu. To wiadomość o Twoim koncie, nie reklama — przychodzi niezależnie od zgód marketingowych.{% endblock %}
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

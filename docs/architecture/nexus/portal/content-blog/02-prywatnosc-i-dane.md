@@ -10,6 +10,13 @@ zmieniono: 2026-10-01
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/nexus/portal/content-blog/02-prywatnosc-i-dane.md -->
+<!-- Responsibility:   Documents 02-prywatnosc-i-dane.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Prywatność w Nexusie: gdzie leżą Twoje pliki
 
 Konto, rozmowy, pliki i wyniki pracy leżą na serwerze w Unii Europejskiej, a na Twoim urządzeniu
@@ -87,3 +94,7 @@ na plan bezpłatny.
 
 [Załóż konto Nexus Home](/api/auth/home/zaloz-konto) i sprawdź to na własnym pliku, zanim wgrasz cokolwiek wrażliwego. Połączone
 urządzenia i ich klucze przejrzysz później w module Sprzęt, a dane konta w Ustawieniach.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

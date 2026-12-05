@@ -10,6 +10,13 @@ zmieniono: 2026-09-30
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/nexus/portal/content-starter/07-strony-www.md -->
+<!-- Responsibility:   Documents 07-strony-www.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Moduł Strony: strona WWW pod adresem Nexusa
 
 Ta strona opisuje ekrany modułu. Jak zaplanować treść i przygotować stronę do pokazania klientom, podpowiada poradnik [„Jak zbudować i opublikować stronę”](/portal/wiedza/strona-od-opisu-do-publikacji).
@@ -47,3 +54,7 @@ Stronę wystawia pod adresem publicznym przycisk **Opublikuj**. Po publikacji te
 Publikację zatwierdzasz własnym kliknięciem – tak jak wysyłkę poczty i kilka innych działań, które zbiera poradnik [„Co Nexus robi bez pytania, co po zatwierdzeniu, a co zostaje Tobie”](/portal/wiedza/zakres-pracy). Nexus może o nią poprosić, ale jej nie wykona bez Twojego kliknięcia.
 
 To, co widzą odwiedzający, pokazuje przycisk **Otwórz opublikowaną stronę**. Publikację zdejmuje przycisk **Wycofaj**: adres publiczny przestaje działać, a szkic zostaje w module.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

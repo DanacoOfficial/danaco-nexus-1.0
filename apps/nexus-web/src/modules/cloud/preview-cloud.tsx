@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/modules/cloud/preview-cloud.tsx
+// Responsibility:   Implements preview-cloud.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Podgląd pliku z Chmury na wspólnym `PodgladPliku`: HTML, Markdown, PDF, SVG, obrazy, tekst i kod, JSON,
 // audio i wideo, z edycją tekstu (nadpisanie z If-Match) i edytorem obrazów PNG/JPEG.
 // Nakładka wypełnia moduł (a nie okno przeglądarki), więc działa tak samo samodzielnie i w panelu.
@@ -188,3 +195,7 @@ function NakladkaEdytora({ entry, onClose, onChanged }: { entry: CloudEntry; onC
     </Ramka>
   );
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

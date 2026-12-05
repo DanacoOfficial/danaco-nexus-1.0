@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/portal/okladki.ts
+// Responsibility:   Implements okladki.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Okładki i pętle stron portalu: oferta, listy materiałów i artykuły dostają obraz z pakietu
 // kampanii albo nagranie stanu aplikacji (plan spójności witryny, rozdz. 4.2).
 
@@ -99,3 +106,7 @@ export const PETLA_DOKUMENTACJI: Record<string, IdStanu> = {
   "strony-www": "sukces",
   "praca-glosem": "czytanie",
 };
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

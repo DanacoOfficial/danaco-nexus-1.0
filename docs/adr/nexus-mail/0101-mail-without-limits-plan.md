@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/nexus-mail/0101-mail-without-limits-plan.md -->
+<!-- Responsibility:   Documents 0101-mail-without-limits-plan.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0101: Poczta bez limitów zależnych od planu — granica zabezpieczeń
 
 - Status: przyjęta (decyzja właściciela z 12.10.2026: poczta bez limitów)
@@ -51,3 +58,7 @@ Zostają wyłącznie zabezpieczenia, które nie ograniczają zwykłego korzystan
 - Skrzynka przejętego konta może wysyłać bez dziennego pułapu: ochroną jest wykrywanie nadużyć (spam, bany), a w razie incydentu wstrzymanie skrzynki (`suspended`) przez administratora.
 - Zdarzenia Stalwarta `queue.quota-exceeded` i `queue.rate-limit-exceeded` zostają na liście webhooka: pojawią się tylko, gdy zadziała zabezpieczenie serwera (przydziału miejsca nie ma).
 - Do usunięcia po stronie klientów: pola `probationUntil` w odpowiedziach skrzynek (usunięte z API) i formularze limitów w panelu administratora (ADR-0105 do ADR-0107).
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

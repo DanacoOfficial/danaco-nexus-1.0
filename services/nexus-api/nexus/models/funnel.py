@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/models/funnel.py
+# Responsibility:   Implements funnel.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Tabele pomiaru lejka sprzedażowego po stronie Nexusa: źródło wejścia i zdarzenia.
 
 Tabele są nowe i wyłącznie dodające (rewizja Alembic), więc cofnięcie wydania ich nie potrzebuje.
@@ -57,3 +64,7 @@ class ZdarzenieLejka(Base):
     chwila: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow, index=True)
     #: Wyłącznie pola z listy ``nexus.funnel.events.SZCZEGOLY`` (plan, okres, kwota).
     szczegoly: Mapped[dict[str, Any]] = mapped_column(JsonType, default=dict)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           apps/nexus-home-web/README.md -->
+<!-- Responsibility:   Documents README.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # strona
 
 ## Cel
@@ -60,3 +67,7 @@ Sekcja `#aplikacje` panelu bierze stan z konfiguracji etapu: `GET /api/konto/apl
 
 ## Sprzątanie
 Brak plików tymczasowych. Formularze wysyłają dane do `/api/konto/*`. Strona nie ustawia nagłówków: CSP (`default-src 'self'`, bez `unsafe-inline`) i pozostałe nagłówki ustawia serwer.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

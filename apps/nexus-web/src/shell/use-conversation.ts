@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/shell/use-conversation.ts
+// Responsibility:   Implements use-conversation.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Stan jednej rozmowy: szczegóły, trwające zadanie, śledzenie jego strumienia, wysyłanie i zatrzymywanie.
 //
 // Każdy widok rozmowy (panel okna roboczego, kompaktowy panel) tworzy własny egzemplarz, więc dwie
@@ -369,3 +376,7 @@ export function plikiRozmowy(turns: readonly Turn[]): FileInfo[] {
   }
   return wynik;
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

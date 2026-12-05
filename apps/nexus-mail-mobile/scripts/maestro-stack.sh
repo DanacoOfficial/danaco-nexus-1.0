@@ -2,6 +2,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           apps/nexus-mail-mobile/scripts/maestro-stack.sh
+# Responsibility:   Implements maestro-stack.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 # Maestro flows on an emulator against the e2e stack (tests/e2e/stack.sh, native-account.mjs).
 #   NEXUS_E2E_ADB_PORT=<adb server of the emulator> scripts/maestro-stack.sh [maestro test arguments]
 # The airplane mode of the device also cuts the stack: adb reverse ignores it, so a root loop on the device
@@ -55,3 +62,7 @@ maestro test \
   -e NEXUS_E2E_TOKENS="$NEXUS_E2E_TOKENS" \
   -e NEXUS_E2E_HOME_URL="$NEXUS_E2E_HOME_URL" \
   "${@:-.maestro/}"
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

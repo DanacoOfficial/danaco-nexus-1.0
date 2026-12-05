@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/checks/ptrace.py
+# Responsibility:   Implements ptrace.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Kontrola „ptrace”: procesy jednego konta nie czytają nawzajem swojej pamięci.
 
 Zadania agenta, API i worker działają na jednym koncie usług. Przy ``kernel.yama.ptrace_scope = 0``
@@ -47,3 +54,7 @@ def sprawdz(settings: Settings, plik: Path | None = None) -> Check:
             f"(tokeny silnika); wymagane ≥ 1 ({WDROZENIE})",
         )
     return Check(NAZWA, True, f"kernel.yama.ptrace_scope = {wartosc}")
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

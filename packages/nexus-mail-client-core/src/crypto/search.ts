@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/nexus-mail-client-core/src/crypto/search.ts
+// Responsibility:   Implements search.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import type { EmailFilterCondition, Filter } from '@nexus-mail/jmap-client';
 import type { Store } from '@nexus-mail/sync';
 
@@ -75,3 +82,7 @@ export function withoutFreeText(filter: Filter<EmailFilterCondition>): Filter<Em
   const { text: _text, body: _body, ...rest } = filter;
   return Object.keys(rest).length > 0 ? rest : null;
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/portal/seo.ts
+// Responsibility:   Implements seo.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Metadane strony portalu: tytuł, opis, Open Graph, adres kanoniczny i dane strukturalne schema.org.
 //
 // Portal jest aplikacją jednostronicową, więc znaczniki head wymieniane są przy każdej zmianie
@@ -368,3 +375,7 @@ export function usePozycjonowanie(dane: DanePozycjonowania): void {
     // Znaczniki zależą wyłącznie od wartości danych – klucz zapobiega odtwarzaniu ich co render.
   }, [klucz]); // eslint-disable-line react-hooks/exhaustive-deps
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

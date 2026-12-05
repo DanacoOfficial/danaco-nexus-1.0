@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/modules/code/__tests__/sections.test.tsx
+// Responsibility:   Implements sections.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // 4.16 planu naprawy: moduł Kod nie zagnieżdża drugiego `main` w głównym obszarze aplikacji.
 
 import { cleanup, render, screen } from "@testing-library/react";
@@ -47,3 +54,7 @@ describe("sekcje modułu Kod", () => {
     expect(container.querySelector("main")).toBeNull();
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

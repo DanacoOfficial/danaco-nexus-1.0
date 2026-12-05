@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/nexus-mail-client-core/src/messages-crypto.ts
+// Responsibility:   Implements messages-crypto.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 /** Texts of the encryption screens (OpenPGP and S/MIME) of all three clients; the webmail reads them through the translator of `client-core` too. */
 
 export const cryptoPl = {
@@ -186,3 +193,7 @@ export const cryptoEn: Record<keyof typeof cryptoPl, string> = {
   'errors.cryptoDamaged': 'The message is damaged and cannot be decrypted.',
   'errors.cryptoDirectory': 'The key directory did not answer. Try again later.',
 };
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/tests/test_events.py
+# Responsibility:   Implements test_events.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Szyna powiadomień zadań: powrót do Redisa po jego przerwie."""
 
 from __future__ import annotations
@@ -64,3 +71,7 @@ async def test_strumien_wraca_do_redisa_po_przerwie(monkeypatch: pytest.MonkeyPa
         assert klient.pubsuby[1].zamkniete
         await wait(0)
         assert klient.subskrypcje == ["kanal", "kanal"]
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/nexus-mail/0098-keys-interlocutors-and-catalog-wkd.md -->
+<!-- Responsibility:   Documents 0098-keys-interlocutors-and-catalog-wkd.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0098: Klucze rozmówców — Autocrypt, WKD i publikacja własnego klucza w katalogu serwera
 
 - Status: przyjęta
@@ -40,3 +47,7 @@ Aby zaszyfrować wiadomość, trzeba znać klucz publiczny adresata. Serwer wyst
 
 - Adres bez klucza blokuje szyfrowanie do niego i jest wymieniony w błędzie; wiadomość można wysłać bez szyfrowania.
 - Publikacja w WKD ujawnia, że adres używa OpenPGP; ekran mówi to przy przycisku publikacji.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

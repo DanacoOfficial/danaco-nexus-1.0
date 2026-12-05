@@ -1,3 +1,14 @@
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           design/mockups/stationery/notepad/README.md -->
+<!-- Responsibility:   Documents README.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
+
 # notes
 
 Notes A5 w twardej oprawie (okładka 152×214 mm, tektura 2,4 mm, blok 146×208×11 mm) z zaokrąglonymi rogami, pionową gumką zamykającą z połyskiem i splotem, tasiemką zakładki wychodzącą spod bloku i blokiem kartek widocznym z boku. Domyślnie dwa notesy w stosie: górny w kolorze `--kolor`, dolny w kolorze `--kolor-drugiego` (z gumką w kolorze okładki górnego). Wykończenie okładki przez wspólne opcje: `--wykonczenie` (domyślnie softtouch), `--tloczenie auto --tloczenie-typ wklesle`, `--folia auto`, `--lakier auto`.
@@ -31,3 +42,7 @@ render.sh notes notes --logo '$W/mark-white-2048.png' --tloczenie auto --tloczen
 - Blat: Poly Haven `white_oak_veneer` (preset `dab`), CC0.
 - HDRI: Poly Haven `studio_small_08`, CC0.
 - Materiały okładki, kartek, gumki i satyny – proceduralne (Principled BSDF).
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

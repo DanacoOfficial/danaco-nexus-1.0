@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/nexus-mail-client-core/src/pager.test.ts
+// Responsibility:   Implements pager.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import type { Email, Mailbox, PageRequest } from '@nexus-mail/jmap-client';
 import { describe, expect, it } from 'vitest';
 import { listFilter, listFilters, MessagePager } from './pager.js';
@@ -170,3 +177,7 @@ describe('pinned messages', () => {
 
 const PINNED = { hasKeyword: '$pinned' };
 const REST = { notKeyword: '$pinned' };
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

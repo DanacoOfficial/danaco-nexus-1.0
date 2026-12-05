@@ -1,6 +1,13 @@
 /* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
 /* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
 /* https://github.com/DanacoOfficial | support@danaco-group.pl */
+/* */
+/* Module:           design/brand/nexus/landing/backgrounds/seed/seed.css */
+/* Responsibility:   Configures seed.css. */
+/* Dependencies:     none */
+/* Author:           Danaco Official */
+/* Version:          1.0.0, 2026-12-05 */
+/* License:          see the LICENSE file or https://www.danaco-group.pl */
 /* Danaco Nexus — warstwa „ziarno”. Ruch wyłącznie transform w skokach 12 kl./s (warstwa kompozytora). */
 :where(.dn-ziarno) { position: relative; }
 .dn-ziarno { isolation: isolate; overflow: hidden; }
@@ -30,3 +37,7 @@
 @media (prefers-reduced-motion: reduce) {
   .dn-ziarno__warstwa { animation: none; }
 }
+
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* Support: support@danaco-group.pl */

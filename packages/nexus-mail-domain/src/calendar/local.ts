@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/nexus-mail-domain/src/calendar/local.ts
+// Responsibility:   Implements local.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 /**
  * Local date-times as JSCalendar writes them (`2026-10-12T09:30:00`): no zone, arithmetic on the
  * wall clock. Everything here treats the text as a point on a plain calendar; zones live in `zone.ts`.
@@ -147,3 +154,7 @@ export function formatDuration(totalMinutes: number): string {
   if (days === 0 && time === '') return 'PT0M';
   return `${sign}P${days ? `${String(days)}D` : ''}${time ? `T${time}` : ''}`;
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

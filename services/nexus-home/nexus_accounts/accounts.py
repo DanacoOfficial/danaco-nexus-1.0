@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/nexus_accounts/accounts.py
+# Responsibility:   Implements accounts.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Konta klientów: rejestracja, logowanie, sesje, profil, hasło, odzyskiwanie i usunięcie konta.
 
 Hasła haszuje Argon2 (``auth.hasher``), sesja to losowy token w ciasteczku ``HttpOnly``
@@ -555,3 +562,7 @@ async def usun_wygasle(session: AsyncSession) -> None:
     await dziennik_bezpieczenstwa.usun_stare(session)
     await wylogowanie_zaplecza.usun_stare(session)
     await sso.usun_wygasle(session)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

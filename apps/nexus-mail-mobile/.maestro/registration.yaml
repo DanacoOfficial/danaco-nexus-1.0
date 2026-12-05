@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           apps/nexus-mail-mobile/.maestro/registration.yaml
+# Responsibility:   Configures registration.yaml.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 # Registration from the app (decisions 33 and 34, ADR-0108): "Utwórz konto Nexus" opens the registration page of Nexus Home in
 # the system browser, Home makes the account (its address is also the mailbox), returns to the sign-in request and the app signs
 # in to the new account without a second login. Needs the development stack (tests/e2e/stack.sh up) and NEXUS_E2E_PASSWORD
@@ -42,3 +49,7 @@ tags: [konto]
 - assertVisible: 'Poczta'
 - assertVisible: 'Kalendarz'
 - takeScreenshot: skrzynka-po-rejestracji
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

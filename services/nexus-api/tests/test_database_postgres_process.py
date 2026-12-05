@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/tests/test_database_postgres_process.py
+# Responsibility:   Implements test_database_postgres_process.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Testy trybu PostgreSQL w pytest-xdist: każdy proces na własnej bazie (tests/conftest.py).
 
 CI na main od 02.10.2026: procesy xdist na jednej bazie ``nexus_test`` kasowały sobie tabele
@@ -40,3 +47,7 @@ def test_adres_bazy_procesu_zachowuje_gniazdo_i_port() -> None:
 def test_proces_xdist_pracuje_na_wlasnej_bazie() -> None:
     proces = os.environ["PYTEST_XDIST_WORKER"]
     assert os.environ["NEXUS_TEST_POSTGRES_URL"].split("?")[0].endswith(f"_{proces}")
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

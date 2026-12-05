@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/tests/test_notes_sites.py
+# Responsibility:   Implements test_notes_sites.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Uwagi o witrynie przed publikacją: zasoby z cudzych serwerów i cudze adresy kanoniczne.
 
 Kontrola działa przy publikacji (site_publish). Do 28.09.2026 mieszkała przy narzędziach
@@ -122,3 +129,7 @@ def test_canonical_nie_liczy_sie_jako_zasob_z_sieci(tmp_path: Path) -> None:
     assert "2 odwołań do zasobów z sieci" in uwagi[0]
     assert "cdn.example (2)" in uwagi[0]
     assert "autor.dev" in uwagi[1]
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

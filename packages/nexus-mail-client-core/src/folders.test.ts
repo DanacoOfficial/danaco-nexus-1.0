@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/nexus-mail-client-core/src/folders.test.ts
+// Responsibility:   Implements folders.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import type { Mailbox } from '@nexus-mail/jmap-client';
 import { describe, expect, it } from 'vitest';
 import { folderEntries, folderLabelKey, mailboxWithRole, moveTargets } from './folders.js';
@@ -84,3 +91,7 @@ describe('helpers', () => {
     expect(moveTargets(entries, ['i']).map((entry) => entry.id)).toEqual(['s', 't', 'p1', 'c', 'p2']);
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

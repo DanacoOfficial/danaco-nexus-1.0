@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-mail-desktop/e2e/specs/launch.e2e.ts
+// Responsibility:   Implements launch.e2e.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { spawn } from 'node:child_process';
 import { $, browser, expect } from '@wdio/globals';
 import { application } from '../application.js';
@@ -43,3 +50,7 @@ describe('Launch of Nexus Mail desktop', () => {
     expect(text).not.toMatch(/undefined|\[object|Error:|TypeError/);
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

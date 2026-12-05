@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/modules/images/mask-canvas.tsx
+// Responsibility:   Implements mask-canvas.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Płótno gumki: pędzel zaznacza obszar do usunięcia na obrazie (maska w rozdzielczości obrazu).
 
 import { forwardRef, useImperativeHandle, useRef, useState, type PointerEvent } from "react";
@@ -100,3 +107,7 @@ export const MaskCanvas = forwardRef<MaskHandle, { src: string; brush: number; o
     );
   },
 );
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

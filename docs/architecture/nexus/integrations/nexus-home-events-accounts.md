@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/nexus/integrations/nexus-home-events-accounts.md -->
+<!-- Responsibility:   Documents nexus-home-events-accounts.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Zdarzenia Nexus Home o koncie: usunięcie konta i dane ponad plan
 
 | | |
@@ -110,3 +117,7 @@ Testy napisane, nie uruchomione (jedno uruchomienie na końcu prac). Wyzwalacz P
 prawdziwej bazie — sprawdza go tylko treść rewizji; do wykonania na stagingu przed production: usunięcie konta
 testowego z wpisami audytu, próba `DELETE` bez zmiennej (musi się nie udać) i `UPDATE` (musi się nie udać).
 Nadawca zdarzeń w Home i plik sekretu `zdarzenia-nexus` po jego stronie to zakres zespołu Nexus Home; ten sam sekret trzeba położyć po stronie Nexusa w pliku z `NEXUS_HOME_ZDARZENIA_SEKRET_FILE` (prawa 600).
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

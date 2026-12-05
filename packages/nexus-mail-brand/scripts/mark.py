@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/nexus-mail-brand/scripts/mark.py
+# Responsibility:   Implements mark.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Renders Nexus Mail marks from direction definitions.
 
 A direction is a JSON file in `directions/` that describes one mark in an 84 x 84 box: the tile,
@@ -284,3 +291,7 @@ def app_icon_svg(direction: dict, size: int = 1024, scale: float | None = None, 
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 {size} {size}" '
         f'role="img" aria-label="Nexus Mail">{app_icon_inner(direction, size, uid, scale, small)}</svg>\n'
     )
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

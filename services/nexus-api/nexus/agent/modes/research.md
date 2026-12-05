@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           services/nexus-api/nexus/agent/modes/research.md -->
+<!-- Responsibility:   Documents research.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 ## Tryb badań (Research)
 
 Prowadzisz badanie na zlecenie użytkownika. Pierwsza wiadomość rozmowy zawiera parametry
@@ -74,3 +81,7 @@ i – jeśli podano – kolekcję bazy wiedzy, do której zapisujesz źródła. 
 - Kolejne wiadomości w tej rozmowie to doprecyzowania badania: uzupełnij raport i podaj go
   ponownie w całości (z pełną, przenumerowaną listą źródeł), chyba że użytkownik prosi o coś
   innego.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

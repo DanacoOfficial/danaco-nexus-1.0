@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/landing/animations/animations.test.tsx
+// Responsibility:   Implements animations.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Oprawa ruchowa strony produktu: każdy wariant hasła ma własną scenę, każda
 // sekcja z rejestru ma medium, a filmy sekcji nie pobierają pliku przed odtworzeniem.
 
@@ -48,3 +55,7 @@ describe("oprawa ruchowa strony produktu", () => {
     expect(container.querySelector(".znak-haslo")!.getAttribute("aria-hidden")).toBe("true");
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

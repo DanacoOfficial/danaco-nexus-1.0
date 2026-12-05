@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           contracts/schemas/accounts.spectral.yaml
+# Responsibility:   Configures accounts.spectral.yaml.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 extends: [[spectral:oas, recommended]]
 rules:
   operation-id-camel-case:
@@ -14,3 +21,7 @@ rules:
     given: "$.paths.*[get,put,post,delete,patch]"
     then: { field: summary, function: truthy }
   info-contact: off
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

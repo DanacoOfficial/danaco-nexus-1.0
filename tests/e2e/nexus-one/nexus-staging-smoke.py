@@ -2,6 +2,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tests/e2e/nexus-one/nexus-staging-smoke.py
+# Responsibility:   Implements nexus-staging-smoke.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Live check of the Nexus contract the browser relies on (ADR-0045), against a Danaco Nexus stage.
 
 Replays what Nexus One sends: Nexus Home sign-in, /oauth/authorize with the browser's parameters,
@@ -393,3 +400,7 @@ def finish(results):
 
 if __name__ == "__main__":
     main()
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

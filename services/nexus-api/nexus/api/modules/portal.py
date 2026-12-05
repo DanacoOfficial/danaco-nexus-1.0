@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/api/modules/portal.py
+# Responsibility:   Implements portal.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Portal produktowy: treści (blog, baza wiedzy, dokumentacja, strony), formularz kontaktu i kanały SEO.
 
 Część publiczna (lista i szczegóły opublikowanych treści, wyszukiwanie, Atom, mapa witryny,
@@ -565,3 +572,7 @@ async def stan_portalu(request: Request) -> dict[str, Any]:
 router = APIRouter()
 for czesc in (publiczny, kanal, admin):
     router.include_router(czesc)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

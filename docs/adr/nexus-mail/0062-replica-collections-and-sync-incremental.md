@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/nexus-mail/0062-replica-collections-and-sync-incremental.md -->
+<!-- Responsibility:   Documents 0062-replica-collections-and-sync-incremental.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0062. Replika kolekcji i synchronizacja przyrostowa modułów
 
 | | |
@@ -37,3 +44,7 @@ bez sieci, kolejki zmian i pobierania tylko tego, co się zmieniło.
 - Zachowanie `CalendarEvent/changes` i `ContactCard/changes` w Stalwarcie 0.16.24 nie zostało
   potwierdzone uruchomieniem.
 - Dane w IndexedDB są nieszyfrowane, tak jak replika poczty (ADR-0052).
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

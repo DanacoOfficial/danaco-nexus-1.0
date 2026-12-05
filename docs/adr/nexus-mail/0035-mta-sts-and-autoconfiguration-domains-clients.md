@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/nexus-mail/0035-mta-sts-and-autoconfiguration-domains-clients.md -->
+<!-- Responsibility:   Documents 0035-mta-sts-and-autoconfiguration-domains-clients.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0035: MTA-STS i autokonfiguracja klientów dla domen klientów
 
 - Status: przyjęta
@@ -34,3 +41,7 @@ gdy `OFFER_POP3` jest włączone. Generowanie rekordów `openpgpkey` usunięto: 
 
 - Produkcyjny serwer Caddy dostaje fragment `caddy-domeny-klientow.caddy` i globalną dyrektywę `on_demand_tls`; wdrożenie dopiero po uruchomieniu stosu produkcyjnego.
 - Rekordy autoryzacji raportów DMARC dla domen klientów (`<domena>._report._dmarc`) są osobnym wpisem w strefie domeny systemowej (`GET /v1/domains/report-authorizations`).
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

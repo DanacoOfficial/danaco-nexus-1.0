@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/tests/test_identity.py
+# Responsibility:   Implements test_identity.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Silnik nie wychodzi na wierzch: ani w instrukcji agenta, ani w interfejsie.
 
 Użytkownik rozlicza się z nami i widzi Danaco Nexusa. To, na czym stoi silnik i z kim się
@@ -190,3 +197,7 @@ def test_tlumacz_nie_przekazuje_stderr_ani_wyjatku_systemowego(
         uruchom(["x"], {}, tmp_path, "")
     assert str(blad.value) == tlumaczenie.KOMUNIKAT_AWARII
     assert "/danaco" not in str(blad.value)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

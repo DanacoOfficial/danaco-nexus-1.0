@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/nexus-mail/0026-deployment-compose.md -->
+<!-- Responsibility:   Documents 0026-deployment-compose.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0026: Wdrożenie jednohostowe w Docker Compose
 
 Status: przyjęta (2026-09-30); kopie zapasowe, Helm i Terraform nie obowiązują (ADR-0034, decyzja właściciela z 11.10.2026)
@@ -36,3 +43,7 @@ kopią zapasową z testem odtworzenia i monitoringiem. Stalwart 0.16 trzyma konf
   (idempotentne `apply`) — bez ręcznych zmian w panelu.
 - Klucz API płaszczyzny sterowania rotuje się przy każdym starcie inicjalizatora.
 - Wariantu Kubernetes (Helm) nie ma; obrazy, zmienne i konwencja `*_FILE` pozostają wspólne dla Compose i stosu na serwerze produkcyjnym.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

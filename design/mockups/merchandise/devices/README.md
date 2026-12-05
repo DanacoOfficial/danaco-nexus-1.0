@@ -1,3 +1,14 @@
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           design/mockups/merchandise/devices/README.md -->
+<!-- Responsibility:   Documents README.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
+
 # urzadzenia
 
 Laptop 14" (16:10) i telefon na biurku: aluminiowe obudowy z zaokrągleniami i piaskowaną fakturą, klawiatura w czarnej studni, gładzik, zawias, klapa otwarta pod zadanym kątem, ekran z ramką; telefon jako zaokrąglony prostopadłościan z ramą, szybą, wyspą dynamiczną i przyciskami (albo tyłem z wyspą aparatu). Ekrany świecą obrazem pod szybą, która odbija otoczenie. W tle ściana, roślina i kubek (oszczędnie, dla skali).
@@ -37,3 +48,7 @@ mockup urzadzenia --logo przyklady/wejscia/mark-white-2048.png --obudowa grafit 
 - Model: Poly Haven `potted_plant_02` (skalowany do 36 cm), CC0.
 - HDRI: Poly Haven `photo_studio_loft_hall`, CC0.
 - Laptop, telefon i kubek – geometria proceduralna w `scena.py`.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

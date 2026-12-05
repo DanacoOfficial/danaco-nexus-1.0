@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/landing/animations/mark-with-password.tsx
+// Responsibility:   Implements mark-with-password.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // „Z ruchu powstaje logo Nexusa” z hasłem: przy wejściu wezwania końcowego w kadr znak rysuje
 // się momentem `uruchomienie` (intro znaku, 2400 ms), potem zjeżdża w lewo, wordmark „Nexus.”
 // pisze się literą po literze, a tytuł i podtytuł wezwania końcowego (hasło wariantu 2) wchodzą kaskadą
@@ -42,3 +49,7 @@ export function ZnakZHaslem() {
     </div>
   );
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

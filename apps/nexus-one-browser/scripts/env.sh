@@ -1,3 +1,14 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           apps/nexus-one-browser/scripts/env.sh
+# Responsibility:   Implements env.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
+
 # shellcheck shell=bash
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
@@ -38,3 +49,7 @@ unset GOROOT GOTOOLCHAIN
 unset GOOGLE_API_KEY GOOGLE_DEFAULT_CLIENT_ID GOOGLE_DEFAULT_CLIENT_SECRET
 mkdir -p "${VPYTHON_VIRTUALENV_ROOT}" "${CIPD_CACHE_DIR}" "${SISO_CACHE_DIR}" "${NEXUS_CACHE_ROOT}/gsutil"
 [[ -f "${BOTO_CONFIG}" ]] || printf '[GSUtil]\nstate_dir = %s\n' "${NEXUS_CACHE_ROOT}/gsutil" > "${BOTO_CONFIG}"
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/api/modules/push.py
+# Responsibility:   Implements push.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Powiadomienia Web Push: klucz publiczny VAPID, subskrypcje przeglądarek, powiadomienie próbne.
 
 Przy starcie API (lifespan routera) powstaje klucz VAPID. Powiadomienia o zakończonych zadaniach
@@ -147,3 +154,7 @@ async def test_notification(request: Request) -> dict[str, int]:
         (await require_session(request)).owner_id,
     )
     return {"sent": report.sent, "removed": report.removed, "failed": report.failed}
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

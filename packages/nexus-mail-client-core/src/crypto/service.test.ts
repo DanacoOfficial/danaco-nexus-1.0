@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/nexus-mail-client-core/src/crypto/service.test.ts
+// Responsibility:   Implements service.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { makeIdentity, makePkcs12, type TestIdentity } from '../test-support/certificates.js';
 import { KeyDirectoryClient } from './directory.js';
@@ -485,3 +492,7 @@ describe('opening a message', () => {
     expect((await pgpSummary(kept!.publicKey)).fingerprint).toBe(kept?.fingerprint);
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

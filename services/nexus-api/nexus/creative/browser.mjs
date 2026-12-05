@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           services/nexus-api/nexus/creative/browser.mjs
+// Responsibility:   Implements browser.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 // Sterownik przeglądarki dla agenta: jedno okno Chromium na czas zadania, polecenia
 // wierszami JSON na standardowym wejściu, odpowiedzi wierszami JSON na wyjściu.
 //
@@ -393,3 +404,7 @@ for await (const wiersz of wejscie) {
   process.stdout.write(JSON.stringify(odpowiedz) + "\n");
 }
 await zamknijSesje("koniec");
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

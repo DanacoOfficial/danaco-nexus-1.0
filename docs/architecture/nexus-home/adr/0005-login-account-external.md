@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/nexus-home/adr/0005-login-account-external.md -->
+<!-- Responsibility:   Documents 0005-login-account-external.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0005: Logowanie kontem Google i Microsoft
 
 - Status: przyjęta w kodzie 11.10.2026; do zatwierdzenia przez właściciela; włączenie czeka na aplikacje OAuth
@@ -22,3 +29,7 @@
 - Wymaga aplikacji OAuth Google i Entra ID (rozdz. 14 planu) i wartości `NEXUS_HOME_SSO_*` (runbook).
 - Nowe ciasteczko wymaga wpisu w informacji o plikach cookie (decyzja otwarta o nowych wersjach dokumentów).
 - Zgoda przy zakładaniu konta idzie parametrem żądania `start` po zaznaczeniu pola na stronie; zapis w rejestrze zgód jak przy rejestracji hasłem.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

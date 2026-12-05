@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/nexus-mail/0001-server-mail-stalwart.md -->
+<!-- Responsibility:   Documents 0001-server-mail-stalwart.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0001. Serwer pocztowy: Stalwart 0.16.24, NestJS jako płaszczyzna sterowania
 
 | | |
@@ -57,3 +64,7 @@ wyłącznie przez API JMAP `x:*` i deklaratywny plan NDJSON (`stalwart-cli apply
 - Aktualizacje Stalwarta tylko świadomą decyzją po lekturze `UPGRADING` (konfiguracja zmienia się
   między wydaniami pobocznymi); testy integracyjne fazy serwera poczty są kontrolą aktualizacji.
 - Zależność od SEL w przyszłości (np. wielodzierżawność natywna) to decyzja zakupowa, nie techniczna.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

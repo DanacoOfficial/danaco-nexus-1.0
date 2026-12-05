@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/components/preview-www/address-preview.ts
+// Responsibility:   Implements address-preview.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Adresy panelu „podglad-www” dla stron własnych: rozbiór na korzeń serwera podglądu i ścieżkę
 // w jego obrębie oraz tekst dołączany do rozmowy z zaznaczonego elementu.
 
@@ -72,3 +79,7 @@ export function tekstDolaczenia(dane: DolaczenieDoRozmowy): string {
   }
   return wiersze.join("\n");
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

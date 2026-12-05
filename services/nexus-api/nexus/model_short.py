@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/model_short.py
+# Responsibility:   Implements model_short.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Jednorazowe pytanie do modelu, bez narzędzi i bez zapisu sesji (Claude Code CLI).
 
 Używa tego przybornik zaznaczenia w rozszerzeniu przeglądarki: krótka akcja na
@@ -116,3 +123,7 @@ def zapytaj_ze_zuzyciem(
     biegacz = uruchamiacz or _domyslny_uruchamiacz(settings.tworczy_translate_timeout_s)
     stdout = biegacz(polecenie_cli(polecenie, pytanie), environment(settings, katalog), katalog)
     return odczytaj_odpowiedz(stdout), odczytaj_zuzycie(stdout)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

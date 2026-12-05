@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/tests/test_internal_api.py
+# Responsibility:   Implements test_internal_api.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Wewnętrzne API Home ↔ program kont: podpis kluczem usługi, trasy obu programów, tryb osobnych programów."""
 
 from __future__ import annotations
@@ -338,3 +345,7 @@ async def _dane_konta_home(database: Database) -> None:
     assert (await aplikacje.rozliczenie(database, konto.id))["sub"] == str(konto.id)
     with pytest.raises(aplikacje.KontoNiedostepne):
         await aplikacje.rozliczenie(database, uuid.uuid4())
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

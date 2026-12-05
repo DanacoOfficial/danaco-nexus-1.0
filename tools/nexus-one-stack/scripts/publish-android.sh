@@ -2,6 +2,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/nexus-one-stack/scripts/publish-android.sh
+# Responsibility:   Implements publish-android.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 # Publishes an Android build of Nexus One (docs/android-plan.md) from the output of
 # przegladarka/scripts/package-android.sh: the APK signed with the release key goes to the repository
 # the update servers serve. The AAB is not published here: Google Play takes it from publish-play.sh.
@@ -179,3 +186,7 @@ if [[ "${stage}" == production && "${variant}" == android-arm64 ]]; then
 fi
 
 echo "published ${apk##*/} to ${stage}"
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

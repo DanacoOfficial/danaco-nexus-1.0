@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/nexus-home/adr/0010-address-accounts-is-mailbox-nexus-mail.md -->
+<!-- Responsibility:   Documents 0010-address-accounts-is-mailbox-nexus-mail.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0010: Adres konta jest skrzynką Nexus Mail (rejestracja z wyborem nazwy i planu)
 
 - Status: przyjęta w kodzie 12.10.2026; do zatwierdzenia przez właściciela
@@ -39,3 +46,7 @@ Konta zostają bez zmian (adres jest loginem, nic nie jest usuwane ani zmieniane
 
 - Wywołania Nexus Mail nie blokują bazy; rezerwacja wygasa po 2 minutach, więc przerwany proces nie blokuje nazwy.
 - Zmiana reguł nazw dotyczy tylko Nexus Mail; Home kontroluje format, więc zmiana długości lub dozwolonych znaków wymaga poprawki także w `skrzynki_kont.powod_formatu` (fałszywe odrzucenie lokalne zamiast pytania Mail).
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

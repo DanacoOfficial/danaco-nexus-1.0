@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/api/modules/clients.py
+# Responsibility:   Implements clients.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Wersje minimalne klientów: Desktop, Android i rozszerzenie pytają, czy ich wersja nadal jest obsługiwana.
 
 Punkt jest publiczny: klient sprawdza wersję przed zalogowaniem (np. przy starcie aplikacji), a odpowiedź
@@ -31,3 +38,7 @@ async def minimum_version(
     if not WZORZEC_WERSJI.fullmatch(wersja):
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Nieprawidłowy numer wersji.")
     return ocena_wersji(request.app.state.settings, klient, wersja)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

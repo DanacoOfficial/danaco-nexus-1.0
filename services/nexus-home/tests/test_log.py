@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/tests/test_log.py
+# Responsibility:   Implements test_log.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Dziennik bezpieczeństwa konta, lista i kończenie sesji przeglądarki oraz wiadomości o blokadzie konta."""
 
 from __future__ import annotations
@@ -339,3 +346,7 @@ def test_zablokowane_konto_z_poprawnym_haslem_dostaje_ogolny_blad_a_powod_trafia
     wpisy = {wpis.zdarzenie: wpis for wpis in uruchom(settings, praca)}
     assert wpisy[dziennik_bezpieczenstwa.LOGOWANIE_NIEUDANE].szczegoly == {"powod": "konto_zablokowane"}
     assert dziennik_bezpieczenstwa.KONTO_ZABLOKOWANE in wpisy
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

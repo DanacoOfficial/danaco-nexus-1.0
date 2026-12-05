@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/nexus-mail/0081-limits-pace-tasks-and-address-client.md -->
+<!-- Responsibility:   Documents 0081-limits-pace-tasks-and-address-client.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0081: Limity tempa żądań i prawdziwy adres klienta za serwerem Caddy
 
 - Status: przyjęta
@@ -40,3 +47,7 @@ Zlecenie (faza kont i faza bezpieczeństwa) wymaga ograniczania tempa żądań i
 - Nazwa pola `Http.useXForwarded` w Stalwarcie 0.16.24 nie została potwierdzona na serwerze (`dokumentacja/blokady.md`).
 - Zmiana liczby instancji usługi wymaga przeglądu limitów (albo przejścia na wspólne liczniki).
 - Trasy chronione tokenem usługi (administracja, zadania okresowe) nie mają limitów; chroni je sieć wewnętrzna i token.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

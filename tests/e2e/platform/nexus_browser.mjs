@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           tests/e2e/platform/nexus_browser.mjs
+// Responsibility:   Implements nexus_browser.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 // Nexus w przeglądarce: logowanie kontem Nexus Home, sesja aplikacji, wylogowanie z aplikacji i z Home.
 // Użycie: node nexus_browser.mjs <adres Nexusa>; dane: E2E_EMAIL, E2E_HASLO, opcjonalnie
 // E2E_BASIC_UZYTKOWNIK i E2E_BASIC_HASLO (hasło stagingu). Każdy krok to wiersz „OK …”
@@ -94,3 +105,7 @@ try {
   await przegladarka.close();
 }
 process.exit(bledy ? 1 : 0);
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

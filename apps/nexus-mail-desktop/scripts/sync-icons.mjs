@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-mail-desktop/scripts/sync-icons.mjs
+// Responsibility:   Implements sync-icons.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 // Copies the desktop assets of the active brand direction into the Tauri project: the whole set `desktop/` (ICO, ICNS,
 // PNG of the packages and the tiles of Windows) to `src-tauri/icons`, and the mark of the `Logo` component to
 // `src/brand`. The files come from @nexus-mail/brand (directions/active.txt), are never edited by hand and are not
@@ -21,3 +32,7 @@ mkdirSync(mark, { recursive: true });
 cpSync(join(dist, 'svg/logo-mark.json'), join(mark, 'logo-mark.json'));
 
 console.log(`Icons and mark of the direction "${direction}" copied to src-tauri/icons and src/brand.`);
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

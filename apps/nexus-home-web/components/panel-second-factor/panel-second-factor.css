@@ -1,6 +1,13 @@
 /* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
 /* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
 /* https://github.com/DanacoOfficial | support@danaco-group.pl */
+/* */
+/* Module:           apps/nexus-home-web/components/panel-second-factor/panel-second-factor.css */
+/* Responsibility:   Configures panel-second-factor.css. */
+/* Dependencies:     none */
+/* Author:           Danaco Official */
+/* Version:          1.0.0, 2026-12-05 */
+/* License:          see the LICENSE file or https://www.danaco-group.pl */
 /* Panel konta: sekcja „Drugi składnik logowania”. Wszystkie klasy z przedrostkiem panel-drugi-skladnik-. */
 
 .panel-drugi-skladnik-komunikat:empty { display: none; }
@@ -13,3 +20,7 @@
 .panel-drugi-skladnik-kody { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; width: 100%; }
 .panel-drugi-skladnik-kody li { padding: 10px 14px; border-radius: 12px; border: 1px solid var(--linia); background: var(--tlo-2); font: 600 17px/1.3 var(--krój-naglowki); letter-spacing: .05em; user-select: all; }
 .panel-drugi-skladnik-akcje { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* Support: support@danaco-group.pl */

@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/tests/test_resume_settlement.py
+# Responsibility:   Implements test_resume_settlement.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Wznowiony przebieg nie obciąża drugi raz za wywołania narzędzi rozliczone przed wznowieniem."""
 
 from __future__ import annotations
@@ -67,3 +74,7 @@ async def test_przebieg_doplaca_za_czas_pracy_narzedzi(
     assert wywolania, "scenariusz atrapy CLI wywołuje narzędzie"
     stawki = sum(max(kredyty.KOSZT_NARZEDZI.get(nazwa, 0), 7) for nazwa in wywolania)
     assert sum(_obciazenia(home, run_id)) == kredyty.koszt_przebiegu(przebieg.usage) + stawki
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

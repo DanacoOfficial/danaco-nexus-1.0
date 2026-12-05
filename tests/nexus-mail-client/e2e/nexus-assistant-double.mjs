@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           tests/nexus-mail-client/e2e/nexus-assistant-double.mjs
+// Responsibility:   Implements nexus-assistant-double.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 // Double of the Nexus assistant API for the E2E stack: the four calls the assistant service makes
 // (conversation, message, run events, deletion). It answers with a fixed summary and echoes none of the
 // page context, so the test can check that mail text reaches the assistant only as data.
@@ -55,3 +66,7 @@ const server = http.createServer((request, response) => {
 });
 
 server.listen(port, '127.0.0.1');
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

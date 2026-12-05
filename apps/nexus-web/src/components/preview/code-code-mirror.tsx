@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/components/preview/code-code-mirror.tsx
+// Responsibility:   Implements code-code-mirror.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Lekki widok kodu na CodeMirror 6: numeracja wierszy, wyszukiwanie Ctrl+F, zawijanie, języki na żądanie.
 // Ładowany dynamicznie (osobna paczka) przez WidokKodu.
 
@@ -177,3 +184,7 @@ export default function KodCodeMirror({
 
   return <div ref={korzen} className="podglad-kod size-full min-h-0 overflow-hidden" data-silnik="codemirror" />;
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

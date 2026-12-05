@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/nexus_one/catalog_rules.py
+# Responsibility:   Implements catalog_rules.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Katalog zasad Chromium, które organizacja może ustawić w profilach Nexus One.
 
 Nazwy i typy są nazwami zasad Chromium 1:1 (``components/policy/resources/templates/policy_definitions``),
@@ -234,3 +241,7 @@ def sprawdz_zasady(zasady: Any) -> dict[str, Any]:
     if bledy:
         raise BladZasad(bledy)
     return wynik
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

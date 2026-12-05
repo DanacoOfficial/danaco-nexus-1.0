@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/research/store.py
+# Responsibility:   Implements store.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Operacje na bazie wiedzy wspólne dla API i narzędzi agenta.
 
 Kolekcje, źródła i notatki są zapisywane w bazie danych, a ich treść indeksowana
@@ -349,3 +356,7 @@ def extract_file_text(settings: Settings, path: Path, name: str, mime: str, owne
         return normalize_text(_tika_text(context, reference))
     finally:
         context.cleanup()
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/modules/cloud/__tests__/container.test.ts
+// Responsibility:   Implements container.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Karta 7.4: układ Chmury zależy od szerokości jej kontenera (`@container`), nie okna, bo moduł działa też w panelu.
 // Warianty okna (`sm:`, `md:`, `lg:`, `xl:`) zmieniłyby układ po szerokości okna zamiast panelu.
 
@@ -33,3 +40,7 @@ describe("Chmura: układ po szerokości kontenera", () => {
     expect(strona).toContain("@3xl:flex-row");
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

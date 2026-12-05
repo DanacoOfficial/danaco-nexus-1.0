@@ -2,6 +2,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           apps/nexus-one-browser/scripts/export-patches.sh
+# Responsibility:   Implements export-patches.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 # Writes the current changes of the Chromium tree back to patches/. Each patch covers one area of
 # upstream paths (patches/areas.txt: "<patch name> <path>..."), so a rebase onto a new Chromium
 # version touches as few patches as possible (ADR-0001). Files copied from overrides/ and the
@@ -83,3 +90,7 @@ for name in "${!files_by_patch[@]}"; do
   grep -qxF "${name}" "${series}" || echo "${name}" >> "${series}"
   echo "wrote patches/${name} (${#files[@]} files)"
 done
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

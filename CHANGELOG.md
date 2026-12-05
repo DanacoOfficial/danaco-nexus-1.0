@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           CHANGELOG.md -->
+<!-- Responsibility:   Documents CHANGELOG.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Historia zmian
 
 Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersjonowanie: [Semantic Versioning](https://semver.org/lang/pl/). Szczegółowe dzienniki zmian składników leżą w `docs/changelog/`, a opisy wydań dla użytkowników w `docs/release-notes/`.
@@ -22,3 +29,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersjonowanie:
 ### Usunięte
 - Pliki zależne od konkretnego serwera: jednostki systemd, strony serwera HTTP, instalatory hosta, skrypty dotychczasowego systemu wydań, pliki ze zmiennymi etapów.
 - Dokumenty fazowe, plany wykonawcze i raporty jednorazowe.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

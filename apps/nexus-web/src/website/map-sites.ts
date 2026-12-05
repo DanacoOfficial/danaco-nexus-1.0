@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/website/map-sites.ts
+// Responsibility:   Implements map-sites.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Mapa witryny: jedno źródło odsyłaczy paska, menu na telefonie, stopki i strony 404
 // dla strony produktu i portalu. Adresy portalu idą z trasownika (`portal/routes.ts`),
 // więc zmiana ścieżki nie zostawia martwego odsyłacza w żadnym z tych miejsc.
@@ -103,3 +110,7 @@ export function kolumnyStopki(miejsce: Miejsce): { tytul: string; pozycje: Odsyl
     },
   ];
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

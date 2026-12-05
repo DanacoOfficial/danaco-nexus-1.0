@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/nexus-mail/0051-data-user-in-mailbox.md -->
+<!-- Responsibility:   Documents 0051-data-user-in-mailbox.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0051. Dane użytkownika webmaila przechowywane w skrzynce
 
 | | |
@@ -46,3 +53,7 @@ tabeli w płaszczyźnie sterowania wymagałoby nowego API dla każdego klienta.
   Koszt: jedno zapytanie o foldery do serwera poczty na skrzynkę osobistą co minutę; na żywym Stalwarcie nie sprawdzono.
 - Zmiana kolejności lub nazwy kategorii zmienia jeden dokument, bez przepisywania wiadomości.
 - Wyłączenie subskrypcji folderu przez inny klient pokazuje go w jego liście; to świadomy kompromis.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/nexus_accounts/mail/queue.py
+# Responsibility:   Implements queue.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Kolejka wiadomości systemowych: zapis w transakcji zdarzenia i wysyłka w procesie roboczym usługi.
 
 Żądanie (rejestracja, prośba o odsyłacz, zmiana hasła, usunięcie konta) zapisuje wiadomość w tabeli
@@ -340,3 +347,7 @@ async def petla(settings: Settings, database: Database, budzik: asyncio.Event) -
         ostatni_brak = brak
         if any(wartosc for klucz, wartosc in wynik.items() if klucz != "bez_konfiguracji"):
             logger.info("Wiadomości systemowe: %s", wynik)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/nexus/modules/desktop.md -->
+<!-- Responsibility:   Documents desktop.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Moduł „pulpit” – Nexus Desktop dla Windows
 
 Nexus Desktop to aplikacja Windows (Electron 44 + electron-builder, instalator NSIS), która:
@@ -232,3 +239,7 @@ pingiem co 25 s.
 * `npm run smoke` (`electron . --smoke-test`) – tworzy okno główne, języczek, panel, ustawienia i okno zgody,
   sprawdza proces pomocniczy, `pc_info`, zrzut ekranu, wyszukiwanie, odczyt pliku, PowerShell tylko-odczyt,
   rejestrację skrótów i stan agenta; kończy się kodem 0/1.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

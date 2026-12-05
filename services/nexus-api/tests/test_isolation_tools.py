@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/tests/test_isolation_tools.py
+# Responsibility:   Implements test_isolation_tools.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Izolacja narzędzi agenta domyślnie włączona: ustawienie, odmowa bez bwrap,
 kontrola.
 
@@ -58,3 +65,7 @@ def test_wylaczona_izolacja_to_ostrzezenie_bez_uruchamiania_bwrap(monkeypatch: p
     monkeypatch.setattr(piaskownica, "dostepna", nie_wolac)
     wynik = izolacja_narzedzi.sprawdz(Settings(narzedzia_izolacja="wylaczona"))
     assert wynik.ok and wynik.ostrzezenie
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

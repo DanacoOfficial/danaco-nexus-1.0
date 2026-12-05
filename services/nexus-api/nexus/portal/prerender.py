@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/portal/prerender.py
+# Responsibility:   Implements prerender.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Prerender stron portalu po publikacji materiału.
 
 Wydanie zawiera prerender budowy (``<static>/prerender``), ale materiał opublikowany po
@@ -338,3 +345,7 @@ def zaplanuj(ustawienia: Settings, baza: str | None, sciezki: Sequence[str]) -> 
     _ZADANIA.add(task)
     task.add_done_callback(_ZADANIA.discard)
     return task
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/nexus-mail/0052-work-offline.md -->
+<!-- Responsibility:   Documents 0052-work-offline.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0052. Praca offline webmaila: replika, kolejka wychodząca, service worker
 
 | | |
@@ -42,3 +49,7 @@ a dane zostawione na komputerze współdzielonym trzeba dać się usunąć.
 - Zmiany w plikach i kalendarzu offline nie są objęte: moduły dodatkowe wymagają sieci.
 - Pierwsze uruchomienie wymaga połączenia, bo powłoka trafia do pamięci dopiero po pierwszej wizycie.
 - Test przeglądarkowy (E2E) service workera i IndexedDB nie został uruchomiony w tej pracy.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

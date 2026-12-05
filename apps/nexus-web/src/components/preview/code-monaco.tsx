@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/components/preview/code-monaco.tsx
+// Responsibility:   Implements code-monaco.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Rozbudowany widok kodu na Monaco (komputer). Ładowany dynamicznie (osobna paczka) przez WidokKodu.
 // Tylko podstawowy proces roboczy edytora – bez usług językowych, więc bez dodatkowych workerów;
 // wszystko z własnych plików aplikacji (bez CDN, bez blob:).
@@ -146,3 +153,7 @@ export default function KodMonaco({ wartosc, jezyk, tylkoOdczyt, zawijanie, etyk
 
   return <div ref={korzen} className="podglad-kod size-full min-h-0" data-silnik="monaco" />;
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/tests/test_clients_updates.py
+# Responsibility:   Implements test_clients_updates.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Wersje minimalne klientów (Desktop, Android, rozszerzenie) i kanał aktualizacji Nexus Desktop."""
 
 from __future__ import annotations
@@ -115,3 +122,7 @@ def test_kanal_aktualizacji_serwuje_tylko_pliki_electron_builder(
     assert client.get("/aktualizacje/desktop/inny.txt").status_code == 404
     assert client.get("/aktualizacje/desktop/..%2Flatest.yml").status_code == 404
     assert client.get("/aktualizacje/desktop/Nexus-Desktop-Setup-9.9.9.exe").status_code == 404
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

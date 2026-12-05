@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/landing/content.ts
+// Responsibility:   Implements content.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Treść strony produktu. Źródło: landing/LANDING_PAGE_SPEC.md, rozdz. 7 (dokument wiążący).
 
 // Liczba programów pochodzi z rejestru programów serwera – wpisana ręcznie rozjechałaby się z aplikacją.
@@ -648,3 +655,7 @@ export const PYTANIA = [
       "Tak, w obie strony. Mówisz, zamiast pisać, a Nexus odpowiada głosem, po polsku. Rozmowę głosową poprowadzisz na komputerze i w telefonie: w kuchni, w samochodzie albo przy czytaniu dziecku bajki. Do wykonania zadania potrzebne jest połączenie z Nexusem.",
   },
 ];
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

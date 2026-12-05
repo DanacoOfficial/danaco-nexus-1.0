@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/checks/limit_time.py
+# Responsibility:   Implements limit_time.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Kontrola „limit czasu zadania”: wartość w konfiguracji etapu zgodna z decyzją zapisaną w repozytorium.
 
 Limit przebiegu agenta (``NEXUS_RUN_TIMEOUT_MINUTES``) ma w kodzie wartość domyślną — dobę — a na
@@ -62,3 +69,7 @@ def sprawdz(settings: Settings, katalog: Path = KATALOG_WARTOSCI) -> Check:
     if zapisany == minuty:
         return Check(NAZWA, True, f"{opis} — zgodny z decyzją")
     return Check(NAZWA, True, f"{opis} — decyzja w platforma/kontrole: {zapisany} min", ostrzezenie=True)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

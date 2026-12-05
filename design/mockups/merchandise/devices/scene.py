@@ -1,3 +1,14 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           design/mockups/merchandise/devices/scene.py
+# Responsibility:   Implements scene.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
+
 """Laptop i telefon na biurku: aluminiowe obudowy, swiecace ekrany za szyba z odbiciami otoczenia, oszczedne rekwizyty.
 
 Grafika: --ekran (laptop, 16:10, np. 2880x1800 px) i --ekran-telefonu (np. 390x844 pt = 780x1688 px);
@@ -284,3 +295,7 @@ def detal():
 
 bpy.context.view_layer.update()
 mk.renderuj(a, {"calosc": calosc, "detal": detal})
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

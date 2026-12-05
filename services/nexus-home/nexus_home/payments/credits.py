@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/nexus_home/payments/credits.py
+# Responsibility:   Implements credits.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Kredyty konta: przydział z planu, obciążenie za pracę w aplikacjach i historia zmian.
 
 Kredyt jest jednostką pracy, nie pieniądzem. Konto dostaje przydział z planu (przy zakupie
@@ -498,3 +505,7 @@ def udzial_zuzycia(stan_konta: StanKredytow) -> float:
     if stan_konta.przydzielone <= 0:
         return 0.0
     return min(1.0, stan_konta.zuzyte / stan_konta.przydzielone)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

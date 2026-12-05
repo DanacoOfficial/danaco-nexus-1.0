@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/nexus_accounts/oidc/clients.py
+# Responsibility:   Implements clients.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Klienci publiczni dostawcy OIDC i zakresy.
 
 Wykaz jest w kodzie, a nie w bazie: to aplikacje pierwszej strony. Adresy powrotu Nexus One
@@ -98,3 +105,7 @@ def odbiorcy(zakresy: set[str] | frozenset[str]) -> list[str]:
     """Odbiorcy access tokenu wynikający z zakresów (bez zasobowych — API Nexusa)."""
     wynik = [aud for aud, przyjmowane in ZASOBY.items() if przyjmowane & zakresy]
     return wynik or [AUD_API]
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-mail-account-center/src/i18n/registrars.ts
+// Responsibility:   Implements registrars.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import type { Locale } from './messages';
 
 export const REGISTRARS = ['ovh', 'cloudflare', 'home-pl', 'nazwa-pl', 'godaddy', 'other'] as const;
@@ -124,3 +131,7 @@ export function registrarHint(id: RegistrarId, locale: Locale): { name: string; 
   const hint = (locale === 'en' ? en : pl)[id];
   return { name: hint.name, steps: [...hint.steps, ...(locale === 'en' ? GENERIC_EN : GENERIC_PL)] };
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-mail-web/src/server/booking-store.test.ts
+// Responsibility:   Implements booking-store.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { describe, expect, it } from 'vitest';
 import { BookingStore, bookingStore, useBookingStore } from './booking-store';
 import { KEY, MemoryKv } from './test-support/owner-calendar';
@@ -105,3 +112,7 @@ describe('booking pages in the store', () => {
     useBookingStore(null);
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

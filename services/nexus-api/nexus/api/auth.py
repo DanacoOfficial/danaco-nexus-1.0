@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/api/auth.py
+# Responsibility:   Implements auth.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Logowanie kontem Nexus Home, sesje Nexusa w bazie, klucze urządzeń, ochrona CSRF.
 
 Konta istnieją wyłącznie w Nexus Home. Witryna loguje kodem autoryzacji z PKCE (``nexus.home.login``),
@@ -572,3 +579,7 @@ async def me(request: Request, sesja: UserSession = Depends(require_session)) ->
         "username": wpis.nazwa or wpis.email,
         "cloud_url": settings.chmura_public_url if chmura else "",
     }
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

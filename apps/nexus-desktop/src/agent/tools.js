@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-desktop/src/agent/tools.js
+// Responsibility:   Implements tools.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 'use strict';
 // Narzędzia pc_* wykonywane na komputerze użytkownika na żądanie agenta Nexusa.
 // Każde narzędzie zwraca {text?, data?, images?: base64[], file?: {name, path, data}}.
@@ -454,3 +461,7 @@ function decodeText(buffer) {
 }
 
 module.exports = { PcTools, decodeText };
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

@@ -1,3 +1,14 @@
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           design/mockups/danaco-group-nexus-subpage/README.md -->
+<!-- Responsibility:   Documents README.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
+
 # Danaco Nexus — podstrona serwisu danaco-group.pl (WERSJA PRÓBNA)
 
 Stan: 28.09.2026. Projekt do akceptacji właściciela. **Nic nie zostało wdrożone** na
@@ -158,3 +169,7 @@ strona główna produkcji w motywie jasnym na 1440 (hero nie przełącza motywu 
 6. Czy wymieniać Argon2 i HTTPS w sekcji bezpieczeństwa (tekst z witryny produktu).
 7. Dostępność wejść: czy aplikacja Windows, Android i rozszerzenie są już publicznie do pobrania
    i czy dodać do nich odnośniki.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

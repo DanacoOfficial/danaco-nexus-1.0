@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/components/preview-www/channel-on-live.ts
+// Responsibility:   Implements channel-on-live.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Kanał podglądu przeglądarki agenta na żywo: jeden WebSocket do serwera (api/modules/browser_on_live.py).
 //
 // Kanał ma jedną kopertę: każda wiadomość z serwera to obiekt z polami `typ` i `seq` (numer nadaje
@@ -572,3 +579,7 @@ function wpisSieci(w: WiadomoscSerwera): WpisSieci {
     rodzaj: (["fetch", "xhr", "zasob", "dokument"].includes(String(w.rodzaj)) ? w.rodzaj : "zasob") as WpisSieci["rodzaj"],
   };
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

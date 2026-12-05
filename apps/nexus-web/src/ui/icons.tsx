@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/ui/icons.tsx
+// Responsibility:   Implements icons.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Zestaw ikon biblioteki: obrys currentColor, siatka 24 px, tokeny --icon-*.
 // Komponenty przyjmują ikonę jako węzeł (prop `icon`), więc można podać dowolny rysunek.
 
@@ -123,3 +130,7 @@ export const ArrowDownIcon = (p: IkonaProps) => (
     <path d="M12 5v13M6.5 12.5 12 18l5.5-5.5" />
   </Ikona>
 );
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

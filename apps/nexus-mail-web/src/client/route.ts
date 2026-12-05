@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-mail-web/src/client/route.ts
+// Responsibility:   Implements route.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { CALENDAR_VIEWS, type CalendarView, type TaskView } from '@nexus-mail/domain';
 
 export const MODULES = ['mail', 'calendar', 'tasks', 'contacts', 'notes', 'settings'] as const;
@@ -127,3 +134,7 @@ export function parentRoute(route: Route): Route | null {
 export function sameRoute(a: Route, b: Route): boolean {
   return formatRoute(a) === formatRoute(b);
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

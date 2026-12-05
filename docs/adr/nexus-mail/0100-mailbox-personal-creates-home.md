@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/nexus-mail/0100-mailbox-personal-creates-home.md -->
+<!-- Responsibility:   Documents 0100-mailbox-personal-creates-home.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0100: Skrzynkę osobistą zakłada Nexus Home
 
 - Status: przyjęta (decyzje właściciela z 12.10.2026: konto zaczyna się w Nexus Home, skrzynki nie zakłada się osobno)
@@ -45,3 +52,7 @@ ADR-0022) z captchą (ADR-0094), limitem na osobę, na urządzenie i na adres si
 - Bez wywołania Home konto Home nie ma skrzynki, a `POST /v1/me/mail-token` odpowiada tak jak dotąd dla konta bez skrzynki (brak adresu).
 - Sekret `home_service_token` musi mieć tę samą wartość po stronie Home; do czasu jego wdrożenia wydanie etapu zatrzymuje kontrola sekretów (`aplikacja.sh`).
 - Zmiana nazwy loginu w Home nie zmienia adresu skrzynki (aliasy ustawia osoba w Account Center); wywołanie z inną nazwą daje `konto_ma_skrzynke`.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

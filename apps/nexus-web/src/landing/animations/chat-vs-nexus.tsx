@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/landing/animations/chat-vs-nexus.tsx
+// Responsibility:   Implements chat-vs-nexus.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // „Czat odpowiada – Nexus kończy plikiem”: to samo polecenie w dwóch oknach;
 // zwykły czat odpowiada strumieniem instrukcji, Nexus odhacza kroki i oddaje plik. Pętla 11 s
 // w kadrze; przy ograniczonym ruchu oba stany końcowe.
@@ -42,3 +49,7 @@ export function CzatVsNexus() {
     </div>
   );
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

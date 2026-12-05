@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/nexus-mail/0011-encryption.md -->
+<!-- Responsibility:   Documents 0011-encryption.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0011. Szyfrowanie at rest i end-to-end
 
 | | |
@@ -37,3 +44,7 @@ Indeks lokalny dla wiadomości E2E obejmuje wiadomości otwarte na urządzeniu (
 ## Konsekwencje
 
 Utrata klucza prywatnego = utrata dostępu do treści E2E; UI wymusza eksport kopii klucza.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

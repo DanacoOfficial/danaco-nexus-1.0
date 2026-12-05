@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/creative/tasks.py
+# Responsibility:   Implements tasks.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Zadania modułów twórczych (obróbka obrazów, tłumaczenie dokumentów) zlecane z API.
 
 Moduły wywołują te same narzędzia co agent, ale bezpośrednio – bez rozmowy i modelu. API tylko
@@ -315,3 +322,7 @@ async def usun_stare(database: Database) -> int:
             )
         )
     return usuniete.rowcount or 0
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

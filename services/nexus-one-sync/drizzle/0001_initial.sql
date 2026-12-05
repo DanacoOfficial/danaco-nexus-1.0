@@ -1,3 +1,14 @@
+-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+-- https://github.com/DanacoOfficial | support@danaco-group.pl
+--
+-- Module:           services/nexus-one-sync/drizzle/0001_initial.sql
+-- Responsibility:   Implements 0001_initial.
+-- Dependencies:     none
+-- Author:           Danaco Official
+-- Version:          1.0.0, 2026-12-05
+-- License:          see the LICENSE file or https://www.danaco-group.pl
+
 CREATE SCHEMA "account";
 --> statement-breakpoint
 CREATE SCHEMA "sync";
@@ -241,3 +252,7 @@ CREATE INDEX "sessions_account_idx" ON "account"."sessions" USING btree ("accoun
 CREATE INDEX "entities_updates_idx" ON "sync"."entities" USING btree ("account_id","data_type","version");--> statement-breakpoint
 CREATE UNIQUE INDEX "entities_client_tag_key" ON "sync"."entities" USING btree ("account_id","data_type","client_tag_hash") WHERE "sync"."entities"."client_tag_hash" is not null;--> statement-breakpoint
 CREATE INDEX "webauthn_credentials_account_idx" ON "account"."webauthn_credentials" USING btree ("account_id");
+
+-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+-- Support: support@danaco-group.pl

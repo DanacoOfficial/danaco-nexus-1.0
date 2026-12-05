@@ -2,6 +2,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/nexus-mail-brand/scripts/build-directions.py
+# Responsibility:   Implements build-directions.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Builds the direction boards for the Nexus Mail mark: one board per direction, an overview and a family sheet.
 
 Every board shows the mark on light and dark surfaces and in one colour, the horizontal lockup, a legibility test
@@ -384,3 +391,7 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

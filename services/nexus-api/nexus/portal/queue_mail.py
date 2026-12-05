@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/portal/queue_mail.py
+# Responsibility:   Implements queue_mail.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Kolejka korespondencji: zapis wiadomości w bazie i wysyłka przez proces roboczy z ponowieniami.
 
 Wiadomości ze zdarzeń Stripe, grupy, zużycia dostępu, nowego logowania i zmian dokumentów nie
@@ -285,3 +292,7 @@ async def stan(database: Database) -> dict[str, int]:
             )
         )
     return {"zalegle": int(zalegle or 0), "nieudane": int(nieudane or 0)}
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

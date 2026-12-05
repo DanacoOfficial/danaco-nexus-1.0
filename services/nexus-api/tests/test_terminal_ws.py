@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/tests/test_terminal_ws.py
+# Responsibility:   Implements test_terminal_ws.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Terminal powłoki przez WebSocket: uwierzytelnienie, ``Origin``, limity i prawdziwa powłoka.
 
 Odmowy (4401, 4403, 4404) i protokół nie potrzebują piaskownicy. Testy z uruchomioną powłoką
@@ -681,3 +688,7 @@ def test_katalog_domowy_nie_idzie_za_dowiazaniami_poza_projekt(tmp_path: Path) -
     (dom / ".bashrc").symlink_to(poza / "podlozony")
     terminal._przygotuj_dom(dom)
     assert not (poza / "podlozony").exists()
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

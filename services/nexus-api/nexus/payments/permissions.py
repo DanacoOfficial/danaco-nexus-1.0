@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/payments/permissions.py
+# Responsibility:   Implements permissions.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Egzekwowanie limitów planu po stronie serwera.
 
 Limity planu podaje Nexus Home (``/api/dostep/konta/{id}/rozliczenie``), nigdy dane przysłane przez
@@ -223,3 +230,7 @@ async def sprawdz_limit(settings: Settings, owner: uuid.UUID, rodzaj: str, warto
     limity = await limity_uzytkownika(settings, owner)
     sprawdz(limity, rodzaj, wartosc)
     return limity
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

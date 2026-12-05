@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/shell/panels/__tests__/panel-terminal.test.tsx
+// Responsibility:   Implements panel-terminal.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Panel „terminal” montuje powłokę z modułu terminal i przekazuje projekt.
 
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -64,3 +71,7 @@ describe("PanelTerminala", () => {
     expect((await screen.findByRole("alert")).textContent).toBe("Nie udało się wczytać projektów.");
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

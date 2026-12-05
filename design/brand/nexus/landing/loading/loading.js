@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           design/brand/nexus/landing/loading/loading.js
+// Responsibility:   Implements loading.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 /*! Danaco Nexus — ekran ładowania strony 1.0.0.
     Wstaw jako pierwszy element <body> (synchronicznie, najlepiej wbudowany w HTML). Znak buduje się z charakterem:
     iskra rysuje łuk pociągnięciem światła, punkt opada ze ściśnięciem, Aurora rozlewa się z punktu, po czym łuk
@@ -495,3 +502,7 @@
   sledzGotowosc();
   raf = requestAnimationFrame(petla);
 })();
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

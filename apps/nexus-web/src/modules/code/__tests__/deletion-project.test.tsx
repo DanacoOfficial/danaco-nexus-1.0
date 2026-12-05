@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/modules/code/__tests__/deletion-project.test.tsx
+// Responsibility:   Implements deletion-project.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // 11.5 planu naprawy: usunięcie projektu potwierdza okno z biblioteki, nie window.confirm.
 
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -68,3 +75,7 @@ describe("usuwanie projektu", () => {
     expect(kodApi.remove).not.toHaveBeenCalled();
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

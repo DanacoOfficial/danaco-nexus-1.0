@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/nexus_accounts/two_factor/secret.py
+# Responsibility:   Implements secret.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Szyfrowanie sekretów TOTP w bazie (AES-256-GCM, klucz z pliku konfiguracji etapu)."""
 
 from __future__ import annotations
@@ -70,3 +77,7 @@ def odszyfruj(klucz: bytes, szyfrogram: str, kontekst: str) -> str:
         )
     except (ValueError, InvalidTag) as blad:
         raise BladSzyfrogramu("Sekretu MFA nie da się odszyfrować.") from blad
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

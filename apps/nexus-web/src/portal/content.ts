@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/portal/content.ts
+// Responsibility:   Implements content.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Treść stron stałych portalu (Oferta, Funkcje, Kontakt) i pytań na stronie cennika.
 // Samych planów tu nie ma: cennik bierze je z serwera (`/api/platnosci/cennik`), bo cena,
 // dostępność i zakres planu zmieniają się w katalogu płatności, a nie w tekście strony.
@@ -309,3 +316,7 @@ export const KONTAKT = {
   adresPoczty: "support@danaco-nexus.pl",
   opis: "Odpowiadamy w dni robocze na podany adres. Napisz, co masz do zrobienia i na jakich plikach pracujesz – wskażemy plan i pierwsze zadanie.",
 };
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/tests/test_owner_required.py
+# Responsibility:   Implements test_owner_required.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Pominięte konto w usłudze plików, bazie wiedzy i kontekście narzędzia to błąd wywołania.
 
 Wcześniej brak konta dawał przestrzeń administratora (narzędzia, pliki) albo wyszukiwanie
@@ -60,3 +67,7 @@ def test_baza_wiedzy_i_kontekst_narzedzia_wymagaja_konta(tmp_path: Path, harness
             cancel=threading.Event(),
             progress=lambda _tekst: None,
         )
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -10,6 +10,13 @@ zmieniono: 2026-10-07
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/nexus/portal/content-starter/01-pierwsze-uruchomienie.md -->
+<!-- Responsibility:   Documents 01-pierwsze-uruchomienie.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Pierwsze uruchomienie
 
 Nexus działa w przeglądarce. Do pierwszego zadania nic nie instalujesz – instalacja przydaje się później, gdy chcesz mieć Nexusa w osobnym oknie i na pasku zadań.
@@ -37,3 +44,7 @@ Na komputerze wiadomość wysyła Enter, a w module **Ustawienia** możesz to 
 Na stronie produktu jest sekcja **Instalacja**. W przeglądarkach opartych na silniku Chromium instalacja pojawia się też jako ikona w pasku adresu. Po instalacji Nexus otwiera się w osobnym oknie, bez pasków przeglądarki, i ma własną ikonę.
 
 To samo robisz na telefonie. Oprócz tego są aplikacja na Androida, Nexus Desktop na Windows i dodatek do przeglądarki – opisuje je materiał [„Urządzenia i zgody”](/portal/dokumentacja/urzadzenia-i-zgody).
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

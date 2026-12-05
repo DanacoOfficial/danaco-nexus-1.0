@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/website/header-sections.tsx
+// Responsibility:   Implements header-sections.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Nagłówek sekcji całej witryny: kreska z etykietą, tytuł, podtytuł i akapit, do lewej na całym
 // paśmie. Wejście to czysty CSS (`.naglowek-sekcji` w website.css), który bez JS kończy na
 // stanie widocznym – nagłówek i opis czyta wyszukiwarka. Wariant `h1` to nagłówek strony portalu.
@@ -73,3 +80,7 @@ export function NaglowekSekcji({
     </div>
   );
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

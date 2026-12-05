@@ -2,6 +2,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           apps/nexus-one-browser/scripts/package-macos.sh
+# Responsibility:   Implements package-macos.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 # Packages a macOS build of Nexus One: signs it with the Developer ID certificate, has Apple
 # notarize it and writes the .dmg (docs/adr/0056-macos-build-and-signing.md).
 # Runs on a Mac or a macOS runner: codesign, notarytool and the DMG tools are macOS tools, and
@@ -116,3 +123,7 @@ target="NexusOne-${version}-${variant}.dmg"
 cp "${image}" "${dest}/${target}"
 (cd "${dest}" && shasum -a 256 "${target}" > "SHA256SUMS-${variant}")
 echo "${dest}/${target}"
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

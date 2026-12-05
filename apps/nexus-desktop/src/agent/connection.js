@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-desktop/src/agent/connection.js
+// Responsibility:   Implements connection.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 'use strict';
 // Połączenie lokalnego agenta z serwerem Nexusa: WebSocket /api/pulpit/ws uwierzytelniony
 // kluczem urządzenia (pierwszy komunikat), ping co 25 s, ponowne łączenie z narastającą przerwą.
@@ -164,3 +171,7 @@ class AgentConnection extends EventEmitter {
 }
 
 module.exports = { AgentConnection };
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

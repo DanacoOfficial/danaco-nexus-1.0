@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           design/brand/nexus/motion/states/code/states.js
+// Responsibility:   Implements states.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Stany aplikacji: sukces, błąd, ostrzeżenie, połączenie, synchronizacja, przesyłanie,
 // upuszczanie, pusta rozmowa, brak wyników, pierwsze uruchomienie, powiadomienie,
 // „Skopiowano”, przypięcie. Wymaga ruch.js; komponenty są od siebie niezależne.
@@ -752,3 +759,7 @@
     },
   });
 })();
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

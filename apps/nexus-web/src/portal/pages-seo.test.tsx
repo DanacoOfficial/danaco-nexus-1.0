@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/portal/pages-seo.test.tsx
+// Responsibility:   Implements pages-seo.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { render } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 
@@ -147,3 +154,7 @@ describe("dane strukturalne: jedna organizacja i oferta z cennika", () => {
     expect(ofertaAplikacji({ waluta: "pln", plany: [kwoty.plany[0]] })).toBeNull();
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

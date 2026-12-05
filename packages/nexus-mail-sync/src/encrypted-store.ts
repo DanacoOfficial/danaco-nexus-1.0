@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/nexus-mail-sync/src/encrypted-store.ts
+// Responsibility:   Implements encrypted-store.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import type { DataType, PendingOperation, Store, StoredObject } from './store.js';
 
 /** Seals and opens a text; the key lives in the key store of the system, never next to the data (ADR-0099). */
@@ -149,3 +156,7 @@ export class EncryptedStore<S extends Store = Store> implements Store {
     (this.inner as { close?: () => void }).close?.();
   }
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

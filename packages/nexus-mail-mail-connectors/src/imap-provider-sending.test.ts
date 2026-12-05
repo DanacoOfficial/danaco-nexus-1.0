@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/nexus-mail-mail-connectors/src/imap-provider-sending.test.ts
+// Responsibility:   Implements imap-provider-sending.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import type { ImapFlow, MessageStructureObject } from 'imapflow';
 import { createServer } from 'node:net';
 import { Readable } from 'node:stream';
@@ -345,3 +352,7 @@ describe('inspectStructure: parts that are neither bodies nor attachments', () =
     ).toEqual([{ part: '1', info: { name: '', contentType: 'message/rfc822', size: 7 } }]);
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

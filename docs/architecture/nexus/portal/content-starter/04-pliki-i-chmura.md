@@ -10,6 +10,13 @@ zmieniono: 2026-10-07
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/nexus/portal/content-starter/04-pliki-i-chmura.md -->
+<!-- Responsibility:   Documents 04-pliki-i-chmura.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Pliki i chmura osobista
 
 Wyniki pracy Nexusa oraz pliki dodane w rozmowie albo wgrane bezpośrednio leżą w module **Pliki**. Moduł **Chmura** to osobne miejsce na pliki, które przeglądasz jak dysk. Plik przechodzi między nimi tylko wtedy, gdy wyślesz go z **Chmury** do rozmowy albo poprosisz o to Nexusa.
@@ -41,3 +48,7 @@ Tylko Ty. Twoje pliki należą do Twojego konta i są oddzielone od plików inn
 ## Jak wyjąć plik i jak go oddać do pracy
 
 Na urządzeniu zapisujesz plik przyciskiem **Pobierz**. Do czatu plik wraca z modułu **Chmura** akcją **Wyślij do rozmowy** przy pliku; kilka zaznaczonych plików wyślesz przyciskiem **Do rozmowy**. W oknie wybierasz istniejącą rozmowę albo **Nowa rozmowa**, możesz od razu dopisać polecenie i klikasz **Wyślij do asystenta**. Jeśli chcesz tylko dołączyć plik, bez wysyłania wiadomości, odznacz **Od razu wyślij wiadomość do asystenta** i kliknij **Dołącz do rozmowy**.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

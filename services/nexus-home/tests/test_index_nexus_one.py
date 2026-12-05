@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/tests/test_index_nexus_one.py
+# Responsibility:   Implements test_index_nexus_one.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Kopiowanie wykazu pobrań Nexus One na stronę: ``deploy/wykaz-nexus-one.py``."""
 
 from __future__ import annotations
@@ -85,3 +92,7 @@ def test_sprawdzenie_wykrywa_rozbieznosc(skrypt: ModuleType, tmp_path: Path) -> 
     zrodlo.write_text(json.dumps(_wykaz([_apk()])), encoding="utf-8")
     skrypt.CEL.write_text('{"wersje": []}\n', encoding="utf-8")
     assert skrypt.main([str(zrodlo), "--sprawdz"]) == 1
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/nexus-one-design-system-styles/src/state-layer.ts
+// Responsibility:   Implements state-layer.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 /**
  * Interactive surfaces signal hover and press through a pseudo-element whose opacity animates.
  * Colour itself never transitions: the motion system only animates transform and opacity,
@@ -22,3 +29,7 @@ ${selector}::before {
 ${selector}:hover:not(:disabled, [aria-disabled='true'])::before { opacity: var(--nx-opacity-state-hover); }
 ${selector}:active:not(:disabled, [aria-disabled='true'])::before { opacity: var(--nx-opacity-state-pressed); }
 `;
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

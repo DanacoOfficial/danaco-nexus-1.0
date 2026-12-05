@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/seo.ts
+// Responsibility:   Implements seo.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Widoczność w wyszukiwarkach dla ekranów poza portalem: strona produktu.
 //
 // Aplikacja jest jednostronicowa, więc znaczniki z index.html opisują tylko pierwszy ekran.
@@ -144,3 +151,7 @@ export function applyIndexing(screen: Screen): void {
   ustawMeta("name", "twitter:image:alt", OBRAZ_OPIS);
   if (screen === "landing") dopiszOferte(numer);
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/nexus_accounts/api/auth.py
+# Responsibility:   Implements auth.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Wspólne mechanizmy uwierzytelniania: Argon2, skróty tokenów, ochrona CSRF i limity prób."""
 
 from __future__ import annotations
@@ -67,3 +74,7 @@ def grupa_adresu(ip: str) -> str:
 def klucz_konta(login: str) -> str:
     """Klucz licznika prób dla loginu; liczy się każdy login, więc blokada nie zdradza, czy konto jest."""
     return login.strip().lower()[:320]
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

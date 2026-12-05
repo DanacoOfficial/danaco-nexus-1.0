@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/nexus_home/payments/signature.py
+# Responsibility:   Implements signature.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Weryfikacja podpisu webhooka Stripe (nagłówek ``Stripe-Signature``).
 
 Podpis liczony jest z surowej treści żądania: ``HMAC-SHA256`` z sekretu ``whsec_…``
@@ -84,3 +91,7 @@ def podpisz_ladunek(ladunek: bytes, sekret: str, znacznik: int | None = None) ->
     chwila = int(time.time()) if znacznik is None else znacznik
     podpis = hmac.new(sekret.encode("utf-8"), f"{chwila}.".encode() + ladunek, hashlib.sha256).hexdigest()
     return f"t={chwila},v1={podpis}"
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/nexus-home/adr/0015-accounts-starter-and-plan-pro-guest.md -->
+<!-- Responsibility:   Documents 0015-accounts-starter-and-plan-pro-guest.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0015: Konta startowe wydania i ukryty plan Pro-gościnny
 
 - Status: przyjęta w kodzie 12.10.2026; do zatwierdzenia przez właściciela
@@ -28,3 +35,7 @@ Do wydania mają powstać trzy konta: `dnaharnowicz@nexus.mail.pl` (dostęp bez 
 
 - Hasło trafia najpierw do pliku tymczasowego 0600 obok docelowego i dopiero po założeniu konta zastępuje plik docelowy (`os.replace`); nieudane założenie usuwa plik tymczasowy, więc istniejące hasło nigdy nie jest nadpisane. Administrator przekazuje hasło właścicielowi konta bezpiecznym kanałem i nie kopiuje pliku do repozytorium.
 - Panel konta nie odróżnia planu gościnnego od Professional poza nazwą; płatności i faktur takie konto nie ma.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

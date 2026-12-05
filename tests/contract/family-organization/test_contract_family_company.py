@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tests/contract/family-organization/test_contract_family_company.py
+# Responsibility:   Implements test_contract_family_company.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Umowa rodzin, organizacji i zasad profilu: poprawność specyfikacji i zgodność trzech stron.
 
 Strony umowy sprawdzamy w ich źródłach: Nexus (trasy wewnętrzne, katalog zasad, zasady dziecka)
@@ -172,3 +179,7 @@ def test_godziny_dostepu_zgodne_z_nexusem(specyfikacja: dict[str, Any]) -> None:
         {"days": [1], "from": "08:00"},
     ):
         assert not walidator.is_valid(bledne), bledne
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

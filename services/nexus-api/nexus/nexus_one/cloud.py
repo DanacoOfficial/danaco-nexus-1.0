@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/nexus_one/cloud.py
+# Responsibility:   Implements cloud.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Hasła aplikacji Nextcloud dla urządzeń Nexus One (WebDAV w przeglądarce).
 
 Hasło wydaje ``occ user:auth-tokens:add`` na własnym koncie Nextcloud klienta
@@ -276,3 +283,7 @@ async def cofnij_bez_bledu(
         await cofnij_oznaczone(settings, database, owner, occ)
     except Exception:  # noqa: BLE001 - usunięcie haseł ponawia proces roboczy
         logger.warning("Nie udało się od razu usunąć haseł aplikacji chmury konta %s", owner, exc_info=True)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

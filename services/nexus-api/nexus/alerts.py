@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/alerts.py
+# Responsibility:   Implements alerts.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Alarmy progowe: reguły nad stanem systemu (``nexus.metrics.StanSystemu``) i kod wyjścia dla ``OnFailure=``.
 
 ``nexus-cli alerts`` ocenia reguły, wypisuje każdą z wartością i progiem, a przy choć jednym alarmie
@@ -121,3 +128,7 @@ def raport(wyniki: list[WynikReguly]) -> tuple[str, bool]:
     aktywne = sum(wynik.alarm for wynik in wyniki)
     wiersze.append(f"\nAlarmy aktywne: {aktywne} z {len(wyniki)}.")
     return "\n".join(wiersze), aktywne > 0
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

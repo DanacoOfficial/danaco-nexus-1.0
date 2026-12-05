@@ -1,3 +1,14 @@
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           design/mockups/packaging/cup/README.md -->
+<!-- Responsibility:   Documents README.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
+
 # kubek
 
 Kubek ceramiczny 330 ml (Ø82 × 95 mm, ścianka 3,5 mm, stopka bez szkliwa, ucho o przekroju zaokrąglonego prostokąta) z nadrukiem owiniętym wokół ścianki (UV cylindryczne, bez rozciągania). Obok drugi kubek obrócony uchem w lewo, w tle blat i ściana. Szkliwo zewnętrzne w kolorze `--kolor-kubka` (domyślnie `--kolor`), wnętrze osobnym kolorem, połysk jako warstwa szkliwa (coat) z pionowym refleksem softboxu.
@@ -30,3 +41,7 @@ render.sh kubek kb3w --logo '$W/logo-horizontal-on-light-2048.png' --kolor '#FBF
 - Blat: Poly Haven `washed_grey_oak_veneer` (preset `dab-jasny`), ściana: Poly Haven `white_plaster_02` (preset `tynk`) – CC0.
 - HDRI: Poly Haven `studio_small_08` – CC0.
 - Geometria kubka i ucha modelowana w scenie (profil toczony, ucho po krzywej Béziera).
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-extension/src/panel/most.ts
+// Responsibility:   Implements most.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Most do ramki Nexusa (?widok=panel) wg umowy trybu osadzonego.
 //
 // Rodzic → panel: nexus:auth, nexus:context, nexus:prompt (targetOrigin = adres serwera).
@@ -73,3 +80,7 @@ export class MostNexusa {
     if (dane.type === "nexus:copy" && tekst) this.zdarzenia.kopiuj(tekst);
   };
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

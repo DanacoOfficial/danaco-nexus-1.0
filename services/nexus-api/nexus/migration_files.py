@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/migration_files.py
+# Responsibility:   Implements migration_files.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Przeniesienie plików z magazynu dyskowego do magazynu S3 z weryfikacją SHA-256 każdego pliku.
 
 Polecenie ``nexus-cli migracja-plikow`` jest wznawialne: obiekt, który już jest w kubełku i ma sumę
@@ -113,3 +120,7 @@ async def migruj_pliki(settings: Settings, database: Database, wykonaj: bool) ->
             await asyncio.to_thread(_przenies, rekord, dysk, s3, wykonaj, wynik)
         ostatni = rekordy[-1].id
         logger.info("Migracja plików: przetworzono %d", wynik.razem)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

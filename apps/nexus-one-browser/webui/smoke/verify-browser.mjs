@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-one-browser/webui/smoke/verify-browser.mjs
+// Responsibility:   Implements verify-browser.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 // Smoke test of a built Nexus One binary (F8 gate, PRD BR-01 and BR-09), driven over the
 // DevTools protocol. Checks the version page, the user agent and the hosts contacted during an
 // idle start (net log, which also covers browser-process traffic such as GCM or updaters).
@@ -83,3 +94,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   }
   process.exit(await main(binary));
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

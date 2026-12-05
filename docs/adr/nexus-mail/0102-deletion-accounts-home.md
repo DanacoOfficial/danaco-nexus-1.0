@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/nexus-mail/0102-deletion-accounts-home.md -->
+<!-- Responsibility:   Documents 0102-deletion-accounts-home.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0102: Usunięcie konta Home — natychmiastowe usunięcie danych Nexus Mail
 
 - Status: przyjęta (decyzja właściciela z 12.10.2026: usunięcie konta usuwa dane od razu)
@@ -44,3 +51,7 @@ Umowa `umowy/konta` (webhook `zdarzeniaKonta`) każe Home wysłać zdarzenie `ko
 - Wpisy audytu i śladu dotyczące usuniętych adresów znikają także dla innych uczestników rozmów (ślad `message_trace` ma dwie strony); to zamierzona konsekwencja „wszystkich danych”.
 - Usunięcie jest nieodwracalne i bez kopii (ADR-0034). Adres usuniętego konta zostaje jako odbiorca na listach dystrybucyjnych innych osób (członkowie list żyją w Stalwarcie bez indeksu po koncie); poczta na niego nie jest doręczana.
 - Do sprawdzenia na etapie (nie uruchamiano): anulowanie wiadomości w kolejce (`x:QueuedMessage`) na Stalwarcie 0.16.24 oraz dzienniki procesów (poza bazą), które mogą zawierać adresy do czasu rotacji logów.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

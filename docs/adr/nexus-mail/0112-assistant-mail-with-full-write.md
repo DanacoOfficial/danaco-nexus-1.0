@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/nexus-mail/0112-assistant-mail-with-full-write.md -->
+<!-- Responsibility:   Documents 0112-assistant-mail-with-full-write.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0112: Asystent poczty zapisuje rozmowy jak asystent w Nexusie
 
 - Status: przyjęta (decyzja właściciela z 12.10.2026: asystent w Nexus Mail z pełnym zapisem)
@@ -30,3 +37,7 @@ Usługa asystenta otwierała w Nexusie rozmowę incognito i kasowała ją po odp
 
 - Treść wiadomości przekazana asystentowi może trafić do wiedzy i pamięci konta w Nexusie; użytkownik widzi te rozmowy w Nexusie i może je usunąć tam.
 - Usługa asystenta nie przechowuje rozmów, więc nic w niej nie rośnie.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

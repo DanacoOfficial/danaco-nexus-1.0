@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/nexus-design-tokens/build.py
+# Responsibility:   Implements build.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Buduje dist/tokens.css ze źródłowych plików tokenów (format W3C Design Tokens).
 
 Pliki *.json w tym katalogu są jedynym źródłem prawdy; tokens.css jest wynikiem
@@ -105,3 +112,7 @@ if __name__ == "__main__":
     out.parent.mkdir(exist_ok=True)
     out.write_text(build(), encoding="utf-8")
     print(f"{out} ({out.stat().st_size} B)")
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

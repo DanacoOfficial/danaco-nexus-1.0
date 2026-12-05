@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-home-web/js/api.js
+// Responsibility:   Implements api.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 const NAGLOWEK_ZADANIA = { "X-Nexus-Request": "1" };
 
 export const BLAD_SIECI = "Nie udało się połączyć z serwerem. Sprawdź połączenie i spróbuj ponownie.";
@@ -75,3 +82,7 @@ export function przejdzZatwierdzony(dalej, domyslny = "/account") {
 
 export const adresZNext = (sciezka, next) =>
   next ? `${sciezka}?next=${encodeURIComponent(next)}` : sciezka;
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

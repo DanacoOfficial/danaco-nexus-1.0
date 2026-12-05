@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/changelog/nexus.md -->
+<!-- Responsibility:   Documents nexus.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Dziennik zmian
 
 Format zgodny z [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/),
@@ -2973,3 +2980,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   obie jednostki biorą kod z tego samego wydania, a `promote.sh` i `rollback.sh` restartują
   je obie (`daemon-reload` przed restartem, bo jednostki są dowiązaniami do repozytorium;
   brakującą jednostkę skrypt pomija z komunikatem zamiast przerywać wypchnięcie).
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

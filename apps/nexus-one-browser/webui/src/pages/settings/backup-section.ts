@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-one-browser/webui/src/pages/settings/backup-section.ts
+// Responsibility:   Implements backup-section.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { html, LitElement, nothing } from 'lit';
 import type { BrowserBridge } from '../../browser-bridge.js';
 import { t } from '../../i18n.js';
@@ -186,3 +193,7 @@ export class NexusBackupSection extends LitElement {
 export function defineBackupSection(): void {
   defineElement('nexus-backup-section', NexusBackupSection);
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

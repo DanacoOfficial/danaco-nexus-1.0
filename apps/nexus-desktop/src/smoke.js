@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-desktop/src/smoke.js
+// Responsibility:   Implements smoke.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 'use strict';
 // Test uruchomienia bez udziału użytkownika (electron . --smoke-test [--smoke-out=KATALOG]):
 // tworzy wszystkie okna, sprawdza proces pomocniczy, narzędzia pc_* i okno zgody,
@@ -174,3 +181,7 @@ async function run({ app, state, initialize, createMainWindow, openSettings, reg
 }
 
 module.exports = { run };
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

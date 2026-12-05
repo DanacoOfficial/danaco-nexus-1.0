@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/nexus-mail/0121-settings-accounts-in-clients-native.md -->
+<!-- Responsibility:   Documents 0121-settings-accounts-in-clients-native.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0121: Ustawienia konta działają tak samo w desktopie i telefonie jak w webmailu
 
 - Status: przyjęta
@@ -44,3 +51,7 @@ ostrzeżenia), kalendarz używał strefy urządzenia i poniedziałku, a nowe wyd
 - Powiadomienie o przypomnieniu zawiera tytuł wydarzenia lub zadania (dane osoby, nie treść poczty); na Androidzie kanał przypomnień ukrywa treść na zablokowanym ekranie.
 - `MessageView` ma pole `size` (rozmiar całej wiadomości), potrzebne do załącznika zgłoszenia.
 - Zmiana ustawienia wymaga połączenia z serwerem; bez niego aplikacja pokazuje „Nie udało się zapisać ustawienia.” i działa na ostatnich zapamiętanych wartościach.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

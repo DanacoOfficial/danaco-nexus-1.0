@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/shell/panels/context-panels.tsx
+// Responsibility:   Implements context-panels.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Kontrakt otwierania zawartości w panelach okna roboczego.
 //
 // Dostawcę (`DostawcaPaneli`) montuje powłoka (Workspace) nad oboma panelami. Karty plików,
@@ -74,3 +81,7 @@ export function adresNaZywo(adresStrony = ""): string {
 export function czyNaZywo(adres: string): boolean {
   return adres.startsWith(PRZEDROSTEK_NA_ZYWO);
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/doctor.py
+# Responsibility:   Implements doctor.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Diagnostyka środowiska: baza, usługi pomocnicze, programy narzędziowe, Claude Code CLI.
 
 Każda kontrola zwraca wynik z opisem. Bez ``--online`` żadna nie korzysta
@@ -693,3 +700,7 @@ def run_checks(settings: Settings, online: bool = False, cykliczny: bool = False
         results.extend(outcome if isinstance(outcome, list) else [outcome])
     # Moduł kontroli, którego nie dało się wczytać, to błąd w każdym trybie — także cyklicznym.
     return results + bledy_modulow
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

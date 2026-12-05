@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/nexus-mail/0022-samoobsluga-mailboxes.md -->
+<!-- Responsibility:   Documents 0022-samoobsluga-mailboxes.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0022: Samoobsługowe zakładanie skrzynek (Account Center)
 
 - Status: zastąpiona w części zakładania skrzynki osobistej: skrzynkę zakłada Nexus Home razem z kontem (decyzje właściciela z 12.10.2026: konto zaczyna się w Nexus Home, skrzynki nie zakłada się osobno; ADR-0100 i ADR-0104 — serwer, ADR-0105 — Account Center); adres logowania i tokeny zmienione przez ADR-0031 (pierwsza skrzynka konta Home w płaszczyźnie sterowania).
@@ -33,3 +40,7 @@ a skrzynka musi istnieć przed pierwszym logowaniem (test kontraktu `oidc-direct
 - Użytkownik bez skrzynki nie dostaje tokenu poczty z adresem w domenie pocztowej — webmail kieruje go
   do Account Center.
 - Kontrola E2E fazy Account Center (rejestracja → skrzynka → wysyłka i odbiór w webmailu) korzysta z uprzęży `tests/e2e`.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

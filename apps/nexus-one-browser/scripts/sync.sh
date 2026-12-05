@@ -2,6 +2,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           apps/nexus-one-browser/scripts/sync.sh
+# Responsibility:   Implements sync.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 # Fetches the Chromium tree pinned in CHROMIUM_VERSION into ${CHROMIUM_SRC_PARENT}.
 # Shallow checkout (--no-history) keeps the tree around 60 GB instead of 130 GB;
 # GIT_CACHE_PATH must stay unset: cache mode mirrors every branch with full history.
@@ -69,3 +76,7 @@ if [[ "${actual}" != "${commit}" ]]; then
   exit 1
 fi
 echo "Chromium ${version} (${actual}) ready in ${CHROMIUM_SRC}"
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

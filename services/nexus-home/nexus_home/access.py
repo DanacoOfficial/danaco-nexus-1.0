@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/nexus_home/access.py
+# Responsibility:   Implements access.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Pytanie aplikacji o konto: kto to jest i czy ma dostęp do danej aplikacji.
 
 Dwa sposoby pytania (``api/access.py``): access tokenem konta albo kluczem serwera aplikacji
@@ -133,3 +140,7 @@ async def ocen_dostep(database: Database, owner: uuid.UUID, aplikacja: str) -> D
         name=konto.name or konto.email,
         powierzenie=powierzenie,
     )
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

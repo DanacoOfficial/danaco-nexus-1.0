@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/nexus-mail-stack/security/osv-scanner.toml
+# Responsibility:   Configures osv-scanner.toml.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 # Wyjątki osv-scanner kontroli wydań (S3, 11.10.2026). Każdy wpis: identyfikator, powód, data, po której podatność wraca do raportu.
 # Zależności aplikacji mobilnej Nexus Mail (Expo, czas budowy; apps/nexus-mail-mobile) należą do strumienia poprawki-natywne:
 # po podniesieniu wersji w apps/nexus-mail-mobile wpisy usunąć. Zależności serwerów i aplikacji webowych nie mają wyjątków.
@@ -104,3 +111,7 @@ reason = "uuid 7.0.3: zależność apps/nexus-mail-mobile (Expo, czas budowy), p
 id = "GHSA-w5hq-g745-h8pq"
 ignoreUntil = 2026-11-15
 reason = "uuid 8.3.2: zależność apps/nexus-mail-mobile (Expo, czas budowy), poza webem i serwerem; naprawa w strumieniu poprawki-natywne"
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

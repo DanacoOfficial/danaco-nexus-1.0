@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/tools/ocr.py
+# Responsibility:   Implements ocr.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Narzędzie OCR: przeszukiwalne PDF (warstwa tekstowa), TXT i DOCX."""
 
 from __future__ import annotations
@@ -141,3 +148,7 @@ def _pdf_text(paths: list[Path]) -> str:
         return "\n\n".join(
             f"--- Strona {page.number + 1} ---\n{page.get_text('text').strip()}" for page in document
         )
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

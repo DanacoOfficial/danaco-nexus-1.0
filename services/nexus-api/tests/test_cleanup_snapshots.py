@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/tests/test_cleanup_snapshots.py
+# Responsibility:   Implements test_cleanup_snapshots.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Proces porządków (zdarzenia, katalogi robocze, osierocone pliki) i migawki zapisów sesji CLI."""
 
 from __future__ import annotations
@@ -358,3 +365,7 @@ def test_usuniecie_migawki_rozmowy_i_migawek_konta(tmp_path: Path) -> None:
     assert {k for k, _ in magazyn.list_keys(f"{PREFIKS_SESJI_CLI}/")} == {
         migawki_sesji.klucz_migawki(inny, sesje[2])
     }
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

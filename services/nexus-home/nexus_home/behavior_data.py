@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/nexus_home/behavior_data.py
+# Responsibility:   Implements behavior_data.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Brak opłaty: 30 dni zachowania danych, potem usunięcie danych ponad plan bezpłatny (ADR-0013).
 
 Gdy płatny plan kończy się z powodu braku opłaty (subskrypcja ``anulowana``: Stripe wyczerpał ponowienia
@@ -152,3 +159,7 @@ async def petla(settings: Settings, database: Database) -> None:
         except Exception:  # noqa: BLE001 - jak wyżej
             logger.exception("Błąd odnowienia przydziałów planów ręcznych")
         await asyncio.sleep(ODSTEP_PRZEGLADU_S)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

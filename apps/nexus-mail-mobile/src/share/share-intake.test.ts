@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-mail-mobile/src/share/share-intake.test.ts
+// Responsibility:   Implements share-intake.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import type { Identity } from '@nexus-mail/jmap-client';
 import { describe, expect, it } from 'vitest';
 import { composeFromLink, composeFromShare } from './share-intake';
@@ -52,3 +59,7 @@ describe('composeFromLink', () => {
     expect(composeFromLink('pl.danaco-core.nexus-mail://mail', identity)).toBeNull();
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

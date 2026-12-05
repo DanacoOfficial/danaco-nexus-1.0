@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/nexus/compliance/isolation-accounts.md -->
+<!-- Responsibility:   Documents isolation-accounts.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Izolacja kont
 
 Konta, plany i konta próbne prowadzi Nexus Home. Nexus kasuje dane konta natychmiast po zdarzeniu Home o usunięciu konta.
@@ -42,3 +49,7 @@ w tym samym kroku, w którym powstają: `ctx.owner_id` w narzędziu, `owner_id` 
 (z rewizją Alembic w `backend/nexus/migrations/versions`), `require_session(...).owner_id` w API. Test
 izolacji zakłada dwa konta i sprawdza, że drugie nie widzi niczego z pierwszego —
 wzór w `backend/tests/test_isolation_accounts.py`, `test_cloud.py`, `test_research.py`.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

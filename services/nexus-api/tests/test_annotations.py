@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/tests/test_annotations.py
+# Responsibility:   Implements test_annotations.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Wiadomości dopisane w trakcie pracy agenta (``nexus.annotations``).
 
 Do 27 września 2026 każda wiadomość do rozmowy z trwającym zadaniem dostawała 409, a jedyną
@@ -255,3 +262,7 @@ async def test_stan_dopisku_nie_cofa_sie(tmp_path: Path, monkeypatch: pytest.Mon
     assert dopiski.stan(zapisane[odpowiedz["dopisek"]]) == dopiski.ODEBRANA
     assert dopiski.naprzod(dopiski.OCZEKUJE, dopiski.PRZEKAZANA)
     assert not dopiski.naprzod(dopiski.ODEBRANA, dopiski.PRZEKAZANA)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/components/preview/image-operations.ts
+// Responsibility:   Implements image-operations.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Czyste obliczenia edytora obrazu: wymiary, kadr, transformacje i korekta kolorów.
 // Bez canvasu i DOM – dzięki temu testują się w jsdom; płótno tylko je wykonuje.
 
@@ -258,3 +265,7 @@ export function formatZapisu(mime: string): FormatZapisu {
 
 /** Jakość JPEG dla ``toBlob`` (0–1) z wartości suwaka 50–100. */
 export const jakoscJpeg = (procent: number): number => ogranicz(procent, 50, 100) / 100;
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

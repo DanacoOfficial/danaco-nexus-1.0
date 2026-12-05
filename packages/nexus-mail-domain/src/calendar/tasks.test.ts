@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/nexus-mail-domain/src/calendar/tasks.test.ts
+// Responsibility:   Implements tasks.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import type { CalendarEvent } from '@nexus-mail/jmap-client';
 import { describe, expect, it } from 'vitest';
 import {
@@ -201,3 +208,7 @@ describe('creating', () => {
     expect(dueAt('2026-10-12', 545)).toBe('2026-10-12T09:05:00');
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

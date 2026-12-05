@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/nexus_accounts/mail/document_changes.py
+# Responsibility:   Implements document_changes.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Informacja o zmianie regulaminu albo polityki prywatności do wszystkich aktywnych kont.
 
 Nowa wersja dokumentu obowiązuje od publikacji (regulamin, rozdz. 14); wiadomość jest wyłącznie
@@ -124,3 +131,7 @@ async def zakolejkuj(database: Database, zapowiedz: Zapowiedz, settings: Setting
             dane = {"email": konto.email, "imie": wiadomosci.imie(konto.name), **wspolne}
             kolejka.zakolejkuj(session, KOD, konto.email, dane, konto_id=konto.id, wazna_do=wazna_do)
     return len(konta), len(nowe)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

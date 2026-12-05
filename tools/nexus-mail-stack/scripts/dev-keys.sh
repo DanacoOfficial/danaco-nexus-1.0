@@ -2,6 +2,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/nexus-mail-stack/scripts/dev-keys.sh
+# Responsibility:   Implements dev-keys.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 # Local CA, mail server certificate and DKIM keys for a development or test installation
 # (production uses a public certificate and keys from the operator). Existing files are kept.
 # Usage: scripts/dev-keys.sh <mail-hostname> <domain>...
@@ -31,3 +38,7 @@ done
 # The containers run as unprivileged users that must read the keys.
 chmod 644 "$tls"/*.crt "$tls/mail.key" compose/dkim/*/*.key
 echo "dev keys: $tls, compose/dkim"
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

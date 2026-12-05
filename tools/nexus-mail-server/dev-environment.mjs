@@ -1,4 +1,15 @@
 #!/usr/bin/env node
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           tools/nexus-mail-server/dev-environment.mjs
+// Responsibility:   Implements dev-environment.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 // Writes the Stalwart plan environment and the DNS records of the local development stack.
 // Usage: node scripts/dev-environment.mjs <run-directory>
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -127,3 +138,7 @@ const records = zoneDomains.flatMap((domain) =>
 writeFileSync(join(run, 'environment.json'), `${JSON.stringify(environment, null, 2)}\n`);
 writeFileSync(join(run, 'dns/records.json'), `${JSON.stringify(records, null, 2)}\n`);
 process.stdout.write(`environment.json and dns/records.json written (${records.length} records)\n`);
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

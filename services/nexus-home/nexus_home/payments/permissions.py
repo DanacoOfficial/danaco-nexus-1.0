@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/nexus_home/payments/permissions.py
+# Responsibility:   Implements permissions.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Plan konta, jego usługi i limity rozstrzygane po stronie serwera Nexus Home.
 
 Rozstrzyga subskrypcja konta, nigdy dane przysłane przez klienta. Konto bez opłaconego planu
@@ -92,3 +99,7 @@ async def limity_uzytkownika(database: Database, uzytkownik: str) -> Limity:
     async with database.session() as session:
         rekord = await session.scalar(select(Subskrypcja).where(Subskrypcja.uzytkownik == uzytkownik))
     return limity_subskrypcji(rekord)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

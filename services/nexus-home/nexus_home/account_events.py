@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/nexus_home/account_events.py
+# Responsibility:   Implements account_events.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Interfejs kont dla planów i płatności: moduły kont wołają zdarzenia, płatności rejestrują obsługę.
 
 Moduły kont nie importują ``platnosci``: usunięcie konta i eksport danych przechodzą przez obsługi
@@ -236,3 +243,7 @@ async def organizacja_konta(
     if funkcja is None:
         raise UslugaNiedostepna(NIEDOSTEPNE)
     return await funkcja(settings, konto_id, email, nazwa, transport)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

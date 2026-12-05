@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/api/modules/files.py
+# Responsibility:   Implements files.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Moduł Pliki: jedna przestrzeń konta na pliki własne i wytworzone przez agenta.
 
 Zastępuje podział na „chmurę” i „bazę wiedzy” jako osobne ekrany. Użytkownik widzi swoje
@@ -503,3 +510,7 @@ async def usun_pliki(
     for rekord in rekordy:
         await asyncio.to_thread(storage.delete, rekord)
     return {"ok": True, "usuniete": len(rekordy)}
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

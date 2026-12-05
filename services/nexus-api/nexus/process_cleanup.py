@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/process_cleanup.py
+# Responsibility:   Implements process_cleanup.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Proces porządków: egzekwuje cykl życia danych (ARCHITEKTURA-DOCELOWA 8.3), poza procesem API.
 
 Usuwa pełną treść starych zdarzeń przebiegów (zostają zdarzenia kluczowe), katalogi robocze narzędzi
@@ -250,3 +257,7 @@ async def main() -> None:
 
 if __name__ == "__main__":
     asyncio.run(main())
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

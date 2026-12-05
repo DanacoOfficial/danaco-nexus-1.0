@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/tests/test_saml.py
+# Responsibility:   Implements test_saml.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """SAML organizacji: konfiguracja dostawcy tożsamości przez administratora i metadane usługodawcy."""
 
 from __future__ import annotations
@@ -201,3 +208,7 @@ def test_metadane_uslugodawcy_sa_poprawnym_xml_z_adresami_etapu(client: TestClie
 def test_odbior_odpowiedzi_saml_jest_wylaczony(client: TestClient) -> None:
     odpowiedz = client.post(f"/saml/{ORGANIZACJA}/acs", data={"SAMLResponse": "x"})
     assert odpowiedz.status_code == 503
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/__tests__/advance.test.ts
+// Responsibility:   Implements advance.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Wyprzedzające pobranie pakietu okna nie obciąża strony produktu.
 //
 // Pomiar Lighthouse'em na wydaniu 21.09.2026 (`/`, profil mobilny): największym pobraniem
@@ -50,3 +57,7 @@ describe("wejście do aplikacji ze strony produktu", () => {
     expect(wejscieDoAplikacji()).toEqual({ adres: "/czat", etykieta: "Otwórz aplikację" });
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

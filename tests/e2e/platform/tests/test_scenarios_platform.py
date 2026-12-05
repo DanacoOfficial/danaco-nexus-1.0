@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tests/e2e/platform/tests/test_scenarios_platform.py
+# Responsibility:   Implements test_scenarios_platform.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Scenariusze platformy (scenarios_platform.py) na mocku klienta HTTP, bez sieci i przeglądarki."""
 
 from __future__ import annotations
@@ -681,3 +688,7 @@ def test_scenariusz_platnosci_jest_w_rejestrze_i_czeka_na_wydanie() -> None:
     assert sc.plik_sekretu_webhooka({}, "staging").endswith(
         "danaco-nexus-1.0/nexus-home/staging/secrets/stripe-webhook-secret"
     )
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tests/contract/nexus-one/test_contract_nexus_one.py
+# Responsibility:   Implements test_contract_nexus_one.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Umowa Nexus z aplikacjami (Nexus One): poprawność specyfikacji i zgodność z kodem obu stron.
 
 Strony umowy sprawdzamy w ich źródłach: Nexus (trasy, zakresy, kody odmów) i Nexus One (klient przeglądarki).
@@ -212,3 +219,7 @@ def test_godziny_dostepu_zgodne_z_nexusem_i_przegladarka(specyfikacja: dict[str,
     zrodlo_okien = _zrodlo(profile / "access_windows.cc")
     for klucz in okno["required"]:
         assert f'"{klucz}"' in zrodlo_okien, klucz
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

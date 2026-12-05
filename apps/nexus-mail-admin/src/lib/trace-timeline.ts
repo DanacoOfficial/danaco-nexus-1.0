@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-mail-admin/src/lib/trace-timeline.ts
+// Responsibility:   Implements trace-timeline.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import type { TraceEvent } from '../client/admin-client';
 
 export interface TimelineStep extends TraceEvent {
@@ -50,3 +57,7 @@ export const traceRows = (events: readonly TraceEvent[]): string[][] =>
     event.queueId ?? '',
     event.remoteHost ?? '',
   ]);
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

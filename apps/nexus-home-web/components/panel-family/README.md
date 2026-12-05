@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           apps/nexus-home-web/components/panel-family/README.md -->
+<!-- Responsibility:   Documents README.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # panel-family
 
 ## Cel
@@ -22,3 +29,7 @@ rodziny; dziecko widzi swoje ograniczenia tylko do odczytu. Dane: `/api/konto/ro
 ## Sprzątanie
 Brak plików tymczasowych. Wspólne klasy formularzy i przycisków (`pole`, `przycisk`, `wiersze`) pochodzą z `css/page.css`
 i `css/account.css`; komponent ich nie zmienia.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

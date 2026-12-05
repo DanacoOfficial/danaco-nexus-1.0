@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/nexus_home/account_tables_removal.py
+# Responsibility:   Implements account_tables_removal.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Usunięcie tabel kont z bazy Nexus Home po przeniesieniu do programu kont (P1 krok 4e, część 2c).
 
 Rewizja leży w osobnym łańcuchu Alembic (``migrations/account_tables``, tabela rewizji
@@ -161,3 +168,7 @@ def opis(raport: Raport) -> str:
     else:
         wiersze.append("Niezgodne — nic nie usunięto (świadome usunięcie: --wykonaj --mimo-roznic).")
     return "\n".join(wiersze)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

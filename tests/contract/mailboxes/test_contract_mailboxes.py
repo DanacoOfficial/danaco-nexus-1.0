@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tests/contract/mailboxes/test_contract_mailboxes.py
+# Responsibility:   Implements test_contract_mailboxes.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Umowa skrzynek: trasa usługowa Nexus Mail wołana przez Home oraz stan obecny na serwerze Stalwart.
 
 Strony umowy sprawdzamy w ich źródłach: Nexus (``backend/nexus/mailboxes``, do wycofania decyzją 34) i Nexus
@@ -209,3 +216,7 @@ def test_trasa_uslugowa_zmienia_stan_na_zaimplementowany_razem_z_kodem_nexus_mai
     w_kodzie = "service/accounts" in zrodla
     stan = specyfikacja["paths"]["/v1/service/accounts/{sub}/mailbox"]["post"]["x-stan"]
     assert stan == ("zaimplementowane" if w_kodzie else "zaproponowane")
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/models/portal.py
+# Responsibility:   Implements portal.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Tabele portalu produktowego: treści (blog, baza wiedzy, dokumentacja, strony) i wiadomości
 z formularza kontaktu. Konta klientów prowadzi Nexus Home.
 
@@ -72,3 +79,7 @@ class PortalMessage(Base):
     # (``nexus.portal.zgloszenia.KATEGORIE``) — czas pierwszej odpowiedzi i zapytania firm.
     odpowiedziano_at: Mapped[datetime | None] = mapped_column(UtcDateTime(), nullable=True)
     kategoria: Mapped[str] = mapped_column(String(40), default="")
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-mail-desktop/src-tauri/src/lib.rs
+// Responsibility:   Implements lib.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 //! Nexus Mail desktop: the shell around the local interface (`ui/`, built to `dist/`). It adds what a
 //! web page cannot do on its own: tokens in the system key store, the tray icon with the unread counter,
 //! `mailto:` and file associations, message windows, remote images without leaking the reader's address,
@@ -119,3 +126,7 @@ pub fn run() {
         }
     });
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

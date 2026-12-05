@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           tests/e2e/nexus-home/tests/plans.spec.mjs
+// Responsibility:   Implements plans.spec.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 import { test, expect, zalozKontoPrzezApi } from "./help.mjs";
 
 test.afterEach(async ({ bledy }, info) => {
@@ -70,3 +81,7 @@ test("strona planu zbiera zgody przed zakupem i pokazuje komunikat bez nich", as
   await expect(zgody.getByRole("checkbox").first()).not.toBeChecked();
   await expect(zgody.getByText("Żądam rozpoczęcia świadczenia usługi przed upływem terminu na odstąpienie od umowy")).toBeVisible();
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

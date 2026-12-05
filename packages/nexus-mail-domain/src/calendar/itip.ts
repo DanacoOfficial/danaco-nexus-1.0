@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/nexus-mail-domain/src/calendar/itip.ts
+// Responsibility:   Implements itip.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import type { CalendarEvent, Participant, ParticipationStatus } from '@nexus-mail/jmap-client';
 import { parseIcs, serializeIcs } from './ics.js';
 import { addMinutesLocal, formatDuration } from './local.js';
@@ -157,3 +164,7 @@ export function counterIcs(
 export function proposalEnd(proposal: Proposal): string {
   return addMinutesLocal(proposal.start, proposal.minutes);
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

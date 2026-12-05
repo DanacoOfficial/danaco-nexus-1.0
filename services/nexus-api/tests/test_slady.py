@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/tests/test_slady.py
+# Responsibility:   Implements test_slady.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Ślady OpenTelemetry: identyfikator śladu przebiegu to jego ``run_id``, rodzic przechodzi do serwera MCP."""
 
 from __future__ import annotations
@@ -69,3 +76,7 @@ def test_cudzy_traceparent_jest_odrzucany_na_rzecz_sladu_przebiegu() -> None:
     kontekst = slady.kontekst_z_otoczenia(run_id, cudzy)
 
     assert format(trace.get_current_span(kontekst).get_span_context().trace_id, "032x") == run_id.hex
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

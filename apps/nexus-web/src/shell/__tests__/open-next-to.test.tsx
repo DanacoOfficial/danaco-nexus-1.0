@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/shell/__tests__/open-next-to.test.tsx
+// Responsibility:   Implements open-next-to.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // „Otwórz obok”: menu i Ctrl/⌘+kliknięcie na liście rozmów, przycisk w panelu zadań, Shift+Enter w palecie;
 // pliki rozmowy w kolejności pojawienia się.
 
@@ -215,3 +222,7 @@ describe("plikiRozmowy", () => {
     expect(plikiRozmowy([])).toEqual([]);
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

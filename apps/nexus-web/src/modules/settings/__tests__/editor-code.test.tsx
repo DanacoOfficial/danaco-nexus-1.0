@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/modules/settings/__tests__/editor-code.test.tsx
+// Responsibility:   Implements editor-code.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Ustawienia: silnik edytora kodu dzieli wybór z przełącznikiem w oknie pliku (klucz nexus-silnik-kodu).
 
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
@@ -91,3 +98,7 @@ describe("Ustawienia – edytor kodu", () => {
     expect(w.getByRole("combobox", { name: "Silnik edytora kodu" }).textContent).toContain("Lekki");
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

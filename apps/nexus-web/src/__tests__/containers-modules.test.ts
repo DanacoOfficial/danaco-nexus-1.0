@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/__tests__/containers-modules.test.ts
+// Responsibility:   Implements containers-modules.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Karta 7.4: układ Strony (edytor), Poczty i Kalendarza zależy od szerokości panelu modułu,
 // nie okna. Klasy okna (`md:`, `lg:`) zastąpiły warianty kontenerowe Tailwind 4 z zachowaniem
 // progów: `sm:` (40 rem) → `@xl:` (36 rem), `md:` (48 rem) → `@3xl:` (48 rem),
@@ -82,3 +89,7 @@ describe("warianty kontenerowe w układach modułów (7.4)", () => {
     expect(screen.getByRole("button", { name: "Zaplanuj z Nexusem" })).toBeTruthy();
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/tests/test_file_service.py
+# Responsibility:   Implements test_file_service.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Pliki widziane przez narzędzia: tylko pliki konta, dla którego pracuje narzędzie."""
 
 from __future__ import annotations
@@ -124,3 +131,7 @@ def test_nieudany_zapis_rekordu_nie_zostawia_pliku_w_magazynie(tmp_path: Path) -
         await database.close()
 
     asyncio.run(run())
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

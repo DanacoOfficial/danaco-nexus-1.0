@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-mail-web/src/i18n/messages.ts
+// Responsibility:   Implements messages.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 /**
  * Interface texts of the webmail. Polish is the primary language, English the second; keys are
  * identical, so a missing translation fails type checking.
@@ -326,3 +333,7 @@ export function messages(locale: Locale): Record<MessageKey, string> {
 export function localeFromLanguage(language: string | null | undefined): Locale {
   return language?.toLowerCase().startsWith('en') ? 'en' : 'pl';
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

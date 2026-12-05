@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/tests/test_account_tables_removal.py
+# Responsibility:   Implements test_account_tables_removal.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Usunięcie tabel kont z bazy Nexus Home (krok 4e, część 2c): kontrola zgodności, osobny łańcuch, wycofanie.
 
 Wariant PostgreSQL wymaga ``NEXUS_HOME_TEST_POSTGRES_URL`` (serwer testowy z bazami próby; nigdy baza etapu).
@@ -114,3 +121,7 @@ def test_polecenie_i_start_bez_programu_kont(
 async def _start(app: object) -> None:
     async with app.router.lifespan_context(app):  # type: ignore[attr-defined]
         pass
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

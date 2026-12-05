@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/nexus_home/logging_setup.py
+# Responsibility:   Implements logging_setup.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Konfiguracja dziennika zdarzeń: konsola (journald) i plik z rotacją — bez pełnych adresów e-mail.
 
 Dziennik aplikacji czyta każdy, kto diagnozuje serwer, a pliki i journald żyją dłużej niż
@@ -133,3 +140,7 @@ def maskuj_tokeny_w_dzienniku_dostepu() -> None:
     dziennik = logging.getLogger("uvicorn.access")
     if not any(isinstance(filtr, FiltrTokenowWAdresach) for filtr in dziennik.filters):
         dziennik.addFilter(FiltrTokenowWAdresach())
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

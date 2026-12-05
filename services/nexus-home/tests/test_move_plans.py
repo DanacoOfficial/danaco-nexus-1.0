@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/tests/test_move_plans.py
+# Responsibility:   Implements test_move_plans.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Przejście bazy na plany platformy z 07.10.2026: ``nexus-home-cli plany-platformy``."""
 
 from __future__ import annotations
@@ -170,3 +177,7 @@ def test_dawne_kody_planow_maja_odpowiedniki() -> None:
         "bez_limitu",
     ]
     assert obecny_kod("business") == "" and obecny_kod("") == ""
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

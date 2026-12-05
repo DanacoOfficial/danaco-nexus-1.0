@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tests/contract/accounts/test_schemathesis.py
+# Responsibility:   Implements test_schemathesis.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Schemathesis na działającym Home: odpowiedzi na wygenerowane żądania zgodne z umową.
 
 Home startuje jako osobny proces (uvicorn) na tymczasowej bazie. Sprawdzane są status, typ treści,
@@ -112,3 +119,7 @@ def test_odpowiedzi_home_zgodne_z_umowa_dla_wygenerowanych_zadan(adres_home: str
         cwd=tmp_path,
     )
     assert wynik.returncode == 0, wynik.stdout[-4000:] + wynik.stderr[-1000:]
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

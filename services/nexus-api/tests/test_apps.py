@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/tests/test_apps.py
+# Responsibility:   Implements test_apps.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Szablony aplikacji: wykaz i założenie projektu w module Kod.
 
 Testy nie kopiują prawdziwych szablonów z ``/opt/test-programs`` (Next.js ma tysiące plików) —
@@ -243,3 +250,7 @@ def test_szablon_bez_mapy_marki_mowi_gdzie_jej_szukac(harness: ToolHarness, szab
     assert "package.json" in bez_mapy.summary
     assert bez_mapy.data["marka_do_znalezienia"] is True
     assert "marka_do_znalezienia" not in z_mapa.data
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

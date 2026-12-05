@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/terminal/terminal-shell.tsx
+// Responsibility:   Implements terminal-shell.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Terminal w panelu okna: karty z powłoką bash w piaskownicy serwera.
 //
 // Eksport dla panelu `terminal` (montaż po stronie powłoki): <TerminalPowloki projekt="nazwa" />.
@@ -265,3 +272,7 @@ export function TerminalPowloki(props: TerminalPowlokiProps) {
   // Zmiana projektu zaczyna terminal od nowa: powłoka działa w katalogu projektu.
   return <KartyTerminala key={props.projekt} {...props} />;
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

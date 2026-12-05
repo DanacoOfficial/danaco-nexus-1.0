@@ -1,3 +1,14 @@
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           design/mockups/signage/poster/README.md -->
+<!-- Responsibility:   Documents README.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
+
 # plakat
 
 Plakat na ścianie (A3, A2, A1, B2, B1, 50×70): w ramie z szybą (szyba jako warstwa coat, bez osobnej tafli), przyklejony taśmą albo na klipsach; papier lekko pofalowany, domyślnie cień okna.
@@ -13,3 +24,7 @@ Całość gotowa; renderu detalu brak (przerwany przy zatrzymaniu prac). Wszystk
 
 ## Czas renderu
 28.09.2026, 1600×1067, 160 próbek, Cycles CPU 32 wątki (serwer mocno obciążony): całość 191 s, detal —.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

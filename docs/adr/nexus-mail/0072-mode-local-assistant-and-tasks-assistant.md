@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/nexus-mail/0072-mode-local-assistant-and-tasks-assistant.md -->
+<!-- Responsibility:   Documents 0072-mode-local-assistant-and-tasks-assistant.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0072: Tryb lokalny asystenta per osoba i organizacja (zastąpiony), zadania kalendarza i produktywności
 
 - Status: zastąpiona przez ADR-0073 (11.10.2026) w części o regule trybu lokalnego i proxy modeli; zadania asystenta i korpus prompt injection obowiązują dalej
@@ -59,3 +66,7 @@ potwierdzane akcje dozwolonych rodzajów.
 - Zadanie `ask_mailbox` korzysta z wyszukiwania słów kluczowych, nie z wektorów (RAG semantyczny jest osobną pracą).
 - Zasady organizacji obejmują członków wyznaczonych przez domeny organizacji w płaszczyźnie sterowania; konto bez
   skrzynki w domenie organizacji podlega tylko własnemu wyborowi.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

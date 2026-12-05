@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/nexus-mail/0077-proxy-images-and-calendars.md -->
+<!-- Responsibility:   Documents 0077-proxy-images-and-calendars.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0077: Proxy obrazów zdalnych i kalendarzy publikowanych dla klientów natywnych
 
 - Status: przyjęta
@@ -36,3 +43,7 @@ i typ `image/*` z listy, kalendarz najwyżej 5 MiB, typ tekstowy i treść zaczy
 - Klient natywny wstawia obraz po pobraniu z nagłówkiem `Authorization` (np. jako adres danych), bo ramka wiadomości nie wysyła nagłówków.
 - Trasy nie mają jeszcze osobnych limitów tempa (część bezpieczeństwa A2).
 - Produkcyjny serwer Caddy musi przekazywać `/v1/me/proxy/*` do płaszczyzny sterowania (Compose: `infrastruktura/compose/caddy/Caddyfile`; produkcja: `platforma/caddy`).
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

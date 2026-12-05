@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/nexus-home/adr/0019-funnel-in-administration-home.md -->
+<!-- Responsibility:   Documents 0019-funnel-in-administration-home.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0019: Lejek w administracji Home
 
 - Status: przyjęta w kodzie 12.10.2026 (decyzja właściciela: zestawienia lejka jako panel w administracji Home, z danych Home, bez nowych usług); do zatwierdzenia przez właściciela
@@ -28,3 +35,7 @@ Home nie miał żadnego interfejsu administratora platformy: administracja to `n
 - Konta aktywowane przed wprowadzeniem znacznika dostają go przy następnym logowaniu do aplikacji bez zdarzenia (mają już wcześniejsze logowanie).
 - Plany nadawane ręcznie (`bez_limitu`, `pro_goscinny`) i konta startowe nie są zakupami ani rejestracjami.
 - Dostęp do panelu nie wymaga drugiego składnika; zalecane jest włączenie go na koncie administratora.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

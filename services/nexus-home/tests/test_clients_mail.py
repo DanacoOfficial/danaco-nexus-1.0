@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/tests/test_clients_mail.py
+# Responsibility:   Implements test_clients_mail.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Klienci Nexus Mail: adresy powrotu i wylogowania z konfiguracji etapu, zakres i odbiorca ``nexus-mail``."""
 
 from __future__ import annotations
@@ -314,3 +321,7 @@ def test_wykaz_klientow_ma_telefon_nexus_one_i_piec_klientow_poczty() -> None:
     }
     assert oczekiwani <= set(KLIENCI)
     assert KLIENCI["nexus-one-android"].sciezka_powrotu == "/oauth/nexus-one/android"
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

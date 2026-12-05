@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/ocr/image_processor.py
+# Responsibility:   Implements image_processor.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Wstępne przetwarzanie obrazu strony przed OCR.
 
 Obróbka dotyczy wyłącznie obrazu przekazywanego do OCR; wygląd strony
@@ -275,3 +282,7 @@ def map_points(matrix: np.ndarray, points: np.ndarray) -> np.ndarray:
     homogeneous = np.hstack([points, np.ones((points.shape[0], 1))])
     mapped = homogeneous @ matrix.T
     return mapped[:, :2]
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

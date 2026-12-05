@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/tests/test_account.py
+# Responsibility:   Implements test_account.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Ustawienia konta: profil z Nexus Home, preferencje, sesje i eksport danych.
 
 Profil, hasło, plan i płatności zmienia się w panelu konta Nexus Home; Nexus pokazuje profil
@@ -248,3 +255,7 @@ def test_katalog_kitu_podaje_sciezki_w_ukladzie_serwera(
 def test_katalog_kitu_wymaga_zalogowania(settings: Settings) -> None:
     with TestClient(create_app(settings)) as anonim:
         assert anonim.get("/api/strony/kit").status_code == 401
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

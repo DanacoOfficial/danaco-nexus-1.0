@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/tests/test_two_step.py
+# Responsibility:   Implements test_two_step.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Drugi składnik logowania: aplikacja uwierzytelniająca (TOTP), kody zapasowe, klucze dostępu (WebAuthn),
 trwałe limity prób, captcha Turnstile oraz ``prompt=login``, ``max_age``, ``acr`` i ``amr`` w OIDC."""
 
@@ -775,3 +782,7 @@ def test_acr_values_wymusza_drugi_skladnik_gdy_konto_go_ma(client: TestClient, s
     )
     po_mfa = client.get(wznowienie, follow_redirects=False)
     assert po_mfa.headers["location"].startswith(POWROT)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

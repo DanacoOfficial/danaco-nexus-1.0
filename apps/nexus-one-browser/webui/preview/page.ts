@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-one-browser/webui/preview/page.ts
+// Responsibility:   Implements page.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import type { DarkVariant, ProfileKind, SyncStatus } from '../src/browser-bridge.js';
 import { setLanguage, setStrings } from '../src/i18n.js';
 import { setPageBridge } from '../src/page.js';
@@ -49,3 +56,7 @@ globalThis.fetch = previewFetch(lang, (params.get('plan') ?? 'pro') as PlanMode)
 
 document.body.insertAdjacentHTML('afterbegin', BODIES[page] ?? BODIES['settings']!);
 await import(`../src/pages/${page}/main.ts`);
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

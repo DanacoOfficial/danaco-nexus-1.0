@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/nexus/release-checks/smoke-isolation.py
+# Responsibility:   Implements smoke-isolation.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Test dymny izolacji kont na produkcji: dwa tymczasowe konta, A tworzy, B nie widzi; oba usuwane.
 
 Do tego piaskownica terminala modułu Kod (KR-2): polecenie konta A nie dosięga usług na pętli
@@ -138,3 +145,7 @@ if __name__ == "__main__":
     API = argumenty.api.rstrip("/")
     ADRES_SERWERA = argumenty.adres_serwera
     sys.exit(asyncio.run(main()))
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

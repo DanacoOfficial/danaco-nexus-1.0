@@ -2,6 +2,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tests/e2e/platform/e2e_platform.py
+# Responsibility:   Implements e2e_platform.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Testy end-to-end platformy Nexus 1.0 na żywym etapie: jedno konto testowe Nexus Home.
 
     python3 testy-e2e/e2e_platformy.py staging|production [--tylko nazwy] [--oczekujace]
@@ -569,3 +576,7 @@ def main(argumenty: list[str], srodowisko: Mapping[str, str]) -> int:
 
 if __name__ == "__main__":
     sys.exit(main(sys.argv[1:], os.environ))
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

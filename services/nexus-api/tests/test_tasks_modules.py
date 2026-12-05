@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/tests/test_tasks_modules.py
+# Responsibility:   Implements test_tasks_modules.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Zadania modułów twórczych w bazie: kolejka, odzyskiwanie po restarcie, wykonanie w procesie media."""
 
 from __future__ import annotations
@@ -258,3 +265,7 @@ async def test_wynik_nieprzyjety_przez_baze_nie_zostawia_plikow(
     async with baza.session() as sesja:
         assert (await sesja.scalars(select(StoredFile))).all() == []
     assert [sciezka for sciezka in proces._settings.files_dir.rglob("*") if sciezka.is_file()] == []
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

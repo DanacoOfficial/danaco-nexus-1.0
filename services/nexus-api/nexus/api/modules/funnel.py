@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/api/modules/funnel.py
+# Responsibility:   Implements funnel.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Pomiar lejka: ``POST /api/lejek/zrodlo`` — źródło pierwszego wejścia konta.
 
 Interfejs wysyła je po pierwszym logowaniu. Przy wyłączonym
@@ -37,3 +44,7 @@ async def zapisz_zrodlo_wejscia(payload: ZrodloWejscia, request: Request) -> dic
     konto = (await require_session(request)).owner_id
     database: Database = request.app.state.database
     return {"zapisane": await zapisz_zrodlo(database, konto, payload.model_dump())}
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

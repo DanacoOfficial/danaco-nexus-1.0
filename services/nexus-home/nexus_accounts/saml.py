@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/nexus_accounts/saml.py
+# Responsibility:   Implements saml.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Konfiguracja dostawcy tożsamości SAML 2.0 organizacji i metadane Home jako usługodawcy (SP).
 
 Organizacja żyje w Nexusie; Home przechowuje jej dostawcę tożsamości pod identyfikatorem organizacji
@@ -190,3 +197,7 @@ def opis(wpis: OrganizacjaSaml) -> dict[str, Any]:
         "wlaczone": wpis.wlaczone,
         "zmieniono": wpis.updated_at.isoformat(),
     }
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

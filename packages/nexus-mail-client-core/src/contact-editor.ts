@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/nexus-mail-client-core/src/contact-editor.ts
+// Responsibility:   Implements contact-editor.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import type { ContactCard, ContactInput } from '@nexus-mail/jmap-client';
 import { omit } from '@nexus-mail/domain';
 
@@ -174,3 +181,7 @@ export function cardFromDraft(form: ContactDraft, existing: ContactCard | null):
 
 /** Name of the file chosen as a photo: only pictures of a size that fits in a card are accepted. */
 export const MAX_PHOTO_BYTES = 1_500_000;
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

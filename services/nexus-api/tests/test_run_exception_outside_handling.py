@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/tests/test_run_exception_outside_handling.py
+# Responsibility:   Implements test_run_exception_outside_handling.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Wyjątek przebiegu poza obsługą w ``AgentRunner.execute`` nie zostawia przebiegu w stanie „running”."""
 
 from __future__ import annotations
@@ -58,3 +65,7 @@ async def test_wyjatek_przed_obsluga_przebiegu_zamyka_przebieg_bledem(
     assert "SELECT" not in przebieg.error and str(run_id)[:8] in przebieg.error
     assert zdarzenia[-1] == "run.failed"
     assert not log.exists(), "CLI nie mogło wystartować"
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

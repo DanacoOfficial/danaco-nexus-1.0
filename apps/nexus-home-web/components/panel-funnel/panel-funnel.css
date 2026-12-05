@@ -1,6 +1,13 @@
 /* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
 /* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
 /* https://github.com/DanacoOfficial | support@danaco-group.pl */
+/* */
+/* Module:           apps/nexus-home-web/components/panel-funnel/panel-funnel.css */
+/* Responsibility:   Configures panel-funnel.css. */
+/* Dependencies:     none */
+/* Author:           Danaco Official */
+/* Version:          1.0.0, 2026-12-05 */
+/* License:          see the LICENSE file or https://www.danaco-group.pl */
 /* Administracja Home: panel „Lejek”. Wszystkie klasy z przedrostkiem panel-lejek-. */
 
 .panel-lejek-sterowanie { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 16px; }
@@ -21,3 +28,7 @@
 .panel-lejek-stan div { display: grid; gap: 4px; padding: 14px 16px; border: 1px solid var(--linia); border-radius: 16px; background: var(--karta); }
 .panel-lejek-stan dt { color: var(--tekst-2); font-size: 14px; }
 .panel-lejek-stan dd { margin: 0; font: 700 32px/1.1 var(--krój-naglowki); }
+
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* Support: support@danaco-group.pl */

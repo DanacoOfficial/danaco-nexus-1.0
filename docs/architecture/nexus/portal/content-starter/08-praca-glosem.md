@@ -10,6 +10,13 @@ zmieniono: 2026-10-01
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/nexus/portal/content-starter/08-praca-glosem.md -->
+<!-- Responsibility:   Documents 08-praca-glosem.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Praca głosem
 
 Głosem da się zrobić dwie różne rzeczy: podyktować wiadomość, którą przed wysłaniem przeczytasz, albo prowadzić rozmowę, w której Nexus odpowiada na głos. Jedno i drugie działa na komputerze i w telefonie – jak dodać Nexusa do telefonu, opisuje [pierwsze uruchomienie](/portal/dokumentacja/pierwsze-uruchomienie).
@@ -48,3 +55,7 @@ Okno rozmowy nazywa przyczynę i mówi, co poprawić:
 - **„Mikrofon działa tylko przez HTTPS…”** – nagrywanie działa tylko przez połączenie szyfrowane; otwórz Nexusa pod adresem `https://app.danaco-nexus.pl/`.
 - **„Mikrofon jest zajęty przez inny program”** – zamknij program, który trzyma mikrofon, na przykład komunikator ze spotkaniem, i naciśnij **Spróbuj ponownie**.
 - **„Nie znaleziono mikrofonu”** – podłącz mikrofon albo wybierz inne wejście w ustawieniach systemu i naciśnij **Spróbuj ponownie**.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/nexus-mail-domain/src/sieve.ts
+// Responsibility:   Implements sieve.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 /**
  * Message rules edited in the webmail and stored on the server as one Sieve script (RFC 5228), so
  * they apply to every client and to mail that arrives while nobody is signed in.
@@ -442,3 +449,7 @@ export function splitVacationRules(options: SplitVacation): Rule[] {
 export function isManagedVacation(rule: Rule): boolean {
   return rule.managed === 'vacation';
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

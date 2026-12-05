@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/nexus-mail-design-system/scripts/build-tokens.mjs
+// Responsibility:   Implements build-tokens.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 // Builds CSS custom properties, a TypeScript module and a React Native module from the DTCG
 // sources. Style Dictionary runs once per theme; the light theme also owns `:root` so pages
 // without a `data-theme` attribute render in the default appearance.
@@ -105,3 +116,7 @@ for (const [folder, data, kind] of [
   );
   await writeFile(join(dist, folder, 'tokens.d.ts'), declaration(kind));
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

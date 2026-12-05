@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/api/modules/families_organizations_internal.py
+# Responsibility:   Implements families_organizations_internal.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Wewnętrzne punkty rodzin i organizacji wołane przez Nexus Home (panel konta), nie przez przeglądarki.
 
 Umowa: ``repozytorium/umowy/rodzina-firma/openapi.yaml``. Home uwierzytelnia użytkownika ciasteczkiem panelu,
@@ -209,3 +216,7 @@ async def organizacja_rola(
 async def organizacja_usun_czlonka(request: Request, sub: uuid.UUID, czlonek: uuid.UUID) -> Response:
     await organizacje.usun_czlonka(request.app.state.database, sub, czlonek)
     return Response(status_code=204)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

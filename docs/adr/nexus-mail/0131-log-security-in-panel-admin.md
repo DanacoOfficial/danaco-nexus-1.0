@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/nexus-mail/0131-log-security-in-panel-admin.md -->
+<!-- Responsibility:   Documents 0131-log-security-in-panel-admin.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0131: Dziennik bezpieczeństwa serwera poczty w panelu administratora
 
 - Status: przyjęta
@@ -34,3 +41,7 @@ Wybrany wariant: trzeci blok sekcji Audyt.
 
 - Nazwy pól zdarzeń Stalwarta (`remoteIp`, `accountName`, `protocol`) nie zostały potwierdzone na działającym serwerze (ADR-0093); brakujące pola panel pokazuje jako „—”.
 - Okres dłuższy niż retencja daje tylko zdarzenia, które serwer jeszcze przechowuje.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

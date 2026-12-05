@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/__tests__/wyglad-modules.test.tsx
+// Responsibility:   Implements wyglad-modules.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Drobne ustalenia wizualne modułów: przełącznik narzędzi w siatce 2 × 2,
 // opisowe kafle bez obrysu przycisku, krótsza podpowiedź w edytorze Stron.
 
@@ -57,3 +64,7 @@ describe("opisowe kafle", () => {
     vi.unstubAllGlobals();
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

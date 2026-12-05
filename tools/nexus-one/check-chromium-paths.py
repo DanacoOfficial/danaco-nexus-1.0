@@ -2,6 +2,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/nexus-one/check-chromium-paths.py
+# Responsibility:   Implements check-chromium-paths.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Checks that every Chromium source path cited in docs/research exists in the pinned tree.
 
 A cited path is a backticked token whose first segment is a top-level directory of chromium/src;
@@ -28,3 +35,7 @@ print(f"chromium paths: {len(cited) - len(missing)}/{len(cited)} exist in {src}"
 for line in missing:
     print("MISSING", line)
 sys.exit(1 if missing else 0)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

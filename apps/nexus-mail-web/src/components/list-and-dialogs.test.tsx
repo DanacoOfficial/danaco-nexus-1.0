@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-mail-web/src/components/list-and-dialogs.test.tsx
+// Responsibility:   Implements list-and-dialogs.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // @vitest-environment jsdom
 import { effectiveShortcuts } from '@nexus-mail/domain';
 import { MailboxError } from '@nexus-mail/jmap-client';
@@ -620,3 +627,7 @@ async function waitForRemoval() {
   await screen.findByText('Projekty', FOLDER_NAME);
   await new Promise((resolve) => setTimeout(resolve, 0));
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

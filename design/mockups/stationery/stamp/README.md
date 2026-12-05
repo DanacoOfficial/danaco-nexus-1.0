@@ -1,3 +1,14 @@
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           design/mockups/stationery/stamp/README.md -->
+<!-- Responsibility:   Documents README.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
+
 # pieczatka
 
 Pieczątka stojąca na dokumencie obok swojego odcisku. Budowa: gumowa płyta z reliefem znaku (1,1 mm, z `--logo` przez potrace – od spodu naturalnie w lustrzanym odbiciu), warstwa pianki, uchwyt drewniany (klocek z zaokrąglonymi krawędziami i toczona gałka) albo akrylowy, na wierzchu etykieta z podglądem znaku. Odcisk generowany z maski znaku: postrzępiona krawędź, nierówny nacisk (gradient w losowym kierunku), słabiej odbite plamy, drobne niezadrukowane miejsca i tusz zebrany na krawędziach; tusz jest półprzezroczysty na papierze z fakturą.
@@ -34,3 +45,7 @@ render.sh pieczatka pieczatka --logo '$W/mark-dark-2048.png' --dokument '$W/papi
 ## Zasoby
 - Blat: Poly Haven `walnut_veneer` (preset `orzech`), CC0; uchwyt: Poly Haven `white_oak_veneer` (preset `dab`), CC0.
 - HDRI: Poly Haven `studio_small_08`, CC0.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/components/preview/json.ts
+// Responsibility:   Implements json.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Analiza JSON z dokładnym położeniem błędu (wiersz i kolumna liczone od 1).
 
 export interface BladJson {
@@ -169,3 +176,7 @@ export function analizujJson(tekst: string): WynikJson {
 export function formatujJson(wartosc: unknown): string {
   return JSON.stringify(wartosc, null, 2) ?? "";
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

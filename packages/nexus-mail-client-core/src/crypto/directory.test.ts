@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/nexus-mail-client-core/src/crypto/directory.test.ts
+// Responsibility:   Implements directory.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { KeyDirectoryClient, lookupWkd, parseAutocrypt, wkdAddresses } from './directory.js';
 import { pgpGenerate, pgpPublicBinary } from './pgp.js';
@@ -127,3 +134,7 @@ describe('publishing in the key directory of the server', () => {
     await expect(endpoint(fetchImpl as unknown as typeof fetch).withdraw('a@x.pl')).rejects.toMatchObject({ reason: 'directory', detail: ['403'] });
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

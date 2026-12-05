@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/tests/test_scaling.py
+# Responsibility:   Implements test_scaling.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Praca na wielu replikach: dzierżawa gniazda komputera, limit strumieni, pule połączeń, klienci procesów."""
 
 from __future__ import annotations
@@ -195,3 +202,7 @@ def test_baza_wiedzy_wybor_wedlug_konfiguracji(tmp_path: Path) -> None:
     assert isinstance(lokalna, KnowledgeBase)
     zdalna = baza_wiedzy(Settings(data_dir=tmp_path, indexer_gniazdo=str(tmp_path / "i.sock")))
     assert isinstance(zdalna, ZdalnaBazaWiedzy)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

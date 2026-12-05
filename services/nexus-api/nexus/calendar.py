@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/calendar.py
+# Responsibility:   Implements calendar.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Kalendarz: CalDAV chmury osobistej (Nextcloud) – kalendarze, wydarzenia, zmiany.
 
 Konto i hasło aplikacji są te same co dla plików chmury (``chmura_user``,
@@ -540,3 +547,7 @@ def caldav_url(settings: Settings) -> str:
     """Adres CalDAV do konfiguracji telefonu (DAVx5) i programów pocztowych."""
     base = settings.chmura_public_url or settings.chmura_url
     return f"{base.rstrip('/')}/remote.php/dav"
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

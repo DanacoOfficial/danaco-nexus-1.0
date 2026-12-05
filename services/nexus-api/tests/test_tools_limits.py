@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/tests/test_tools_limits.py
+# Responsibility:   Implements test_tools_limits.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Limity zasobów i izolacja plikowa programów uruchamianych przez narzędzia (kryterium 6.5).
 
 Testy sprawdzają złożone polecenie (``prlimit``, ``bwrap``), nie uruchamiają programów.
@@ -89,3 +96,7 @@ def test_sciezka_z_argumentu_rozpoznaje_opcje_z_znakiem_rownosci(tmp_path: Path)
     assert _sciezka_z_argumentu(f"--input={plik}") == plik
     assert _sciezka_z_argumentu("względna/ścieżka") is None
     assert _sciezka_z_argumentu(str(tmp_path / "brak")) is None
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

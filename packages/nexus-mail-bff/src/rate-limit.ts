@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/nexus-mail-bff/src/rate-limit.ts
+// Responsibility:   Implements rate-limit.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { clientAddress } from './client-address.js';
 
 /** Counters in Valkey (`ioredis` implements this); `ttl` lets a refusal say when the window ends. */
@@ -94,3 +101,7 @@ export async function limitRequest(
   const verdict = await check(limits.counters, limit, address, namespace);
   return verdict.allowed ? null : tooManyRequests(verdict.retryAfterSeconds);
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

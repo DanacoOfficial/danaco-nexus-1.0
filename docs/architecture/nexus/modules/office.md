@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/nexus/modules/office.md -->
+<!-- Responsibility:   Documents office.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Moduł biuro: Cloud, Poczta, Kalendarz
 
 Trzy moduły aplikacji wykrywane automatycznie przez wspólny szkielet
@@ -129,3 +136,7 @@ Atrapy: IMAP/SMTP (klasy zastępujące `imaplib.IMAP4_SSL` i `smtplib.SMTP_SSL`)
 (`httpx.MockTransport`). Testy z prawdziwym Nextcloud pracują w katalogu i wydarzeniach testowych, które
 na końcu usuwają (także z kosza). Poczty na prawdziwym serwerze testy nie używają (brak poświadczeń) –
 sprawdzono jedynie połączenia TLS bez logowania.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

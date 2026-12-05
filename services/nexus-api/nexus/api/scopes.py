@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/api/scopes.py
+# Responsibility:   Implements scopes.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Zakresy kluczy urządzeń: które części API otwiera klucz danego rodzaju.
 
 Sesja przeglądarki (ciasteczko) i token aplikacji Nexus One nie podlegają tym zakresom. Klucz
@@ -132,3 +139,7 @@ def sprawdz(request: Request, zakresy: frozenset[str]) -> None:
     if wymagany is None or wymagany in zakresy:
         return
     raise HTTPException(status.HTTP_403_FORBIDDEN, "Ten klucz urządzenia nie obejmuje tej części Nexusa.")
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

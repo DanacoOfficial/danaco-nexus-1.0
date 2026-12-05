@@ -10,6 +10,13 @@ zmieniono: 2026-10-01
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/nexus/portal/content-knowledge/04-tlumaczenie-dokumentow.md -->
+<!-- Responsibility:   Documents 04-tlumaczenie-dokumentow.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Jak przetłumaczyć umowę z zachowaniem układu
 
 Umowę tłumaczysz bez rozbierania jej na kawałki: dołączasz plik DOCX i podajesz język
@@ -63,3 +70,7 @@ zastąpi. Do negocjacji, korespondencji i pracy wewnętrznej przekład z Nexus
 docelowy. Przetłumaczony plik
 odbierzesz w tej samej rozmowie, a jego kopia trafi do modułu Pliki. Możesz też wgrać umowę
 w module Tłumacz, w zakładce „Dokumenty”.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

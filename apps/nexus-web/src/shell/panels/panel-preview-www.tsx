@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/shell/panels/panel-preview-www.tsx
+// Responsibility:   Implements panel-preview-www.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Panel „podglad-www”: podgląd strony z inspekcją (szkic strony, plik HTML projektu Kodu)
 // albo przeglądarka agenta na żywo (adres z przedrostkiem `na-zywo:`, context-panels.tsx).
 
@@ -107,3 +114,7 @@ function NaZywo({ adres }: { adres: string }) {
 export function PanelPodgladuWww({ zawartosc }: PanelPodgladuWwwProps) {
   return czyNaZywo(zawartosc.adres) ? <NaZywo adres={zawartosc.adres} /> : <PodgladStrony adres={zawartosc.adres} />;
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

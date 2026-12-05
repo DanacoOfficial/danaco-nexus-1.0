@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-mail-mobile/scripts/sanitizer-entry.mjs
+// Responsibility:   Implements sanitizer-entry.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 // Runs inside the hidden sanitizer WebView of the reader: the same sanitising as the webmail
 // (`@nexus-mail/domain`, DOMPurify) on a real DOM, which React Native itself does not have.
 import { frameDocument, imageMarker, sanitizeEmailHtml } from '@nexus-mail/domain';
@@ -24,3 +35,7 @@ window.__sanitize = (job) => {
   window.ReactNativeWebView.postMessage(JSON.stringify(answer));
 };
 window.ReactNativeWebView.postMessage(JSON.stringify({ ready: true }));
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

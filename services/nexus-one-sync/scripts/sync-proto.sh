@@ -2,6 +2,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-one-sync/scripts/sync-proto.sh
+# Responsibility:   Implements sync-proto.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 # Copies the Chromium Sync protocol definitions of the pinned Chromium version and regenerates the
 # TypeScript message classes. ADR-0005: the server speaks the upstream protocol byte for byte, so
 # the .proto files are taken verbatim; Nexus types live in proto/nexus (ADR-0013).
@@ -25,3 +32,7 @@ cd "$here"
 pnpm exec buf generate
 # The committed classes are Prettier-formatted; .prettierignore only excludes them from the lint check.
 pnpm exec prettier --ignore-path /dev/null --write src/proto/generated >/dev/null
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

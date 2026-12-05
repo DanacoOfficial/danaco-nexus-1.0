@@ -1,6 +1,13 @@
 /* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
 /* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
 /* https://github.com/DanacoOfficial | support@danaco-group.pl */
+/* */
+/* Module:           apps/nexus-one-browser/webui/src/brand.css */
+/* Responsibility:   Configures brand.css. */
+/* Dependencies:     none */
+/* Author:           Danaco Official */
+/* Version:          1.0.0, 2026-12-05 */
+/* License:          see the LICENSE file or https://www.danaco-group.pl */
 /* Brand variables of Nexus One pages: the "Laguna" gradient and the glass surface of the new tab
    (ADR-0042, docs/design/wzorzec-nowa-karta.md). Colours of text, borders and status come from
    Design System tokens; only the brand gradient is fixed. */
@@ -21,3 +28,7 @@
   --nexus-radius-card: 18px;
   --nexus-ease-rise: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
+
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* Support: support@danaco-group.pl */

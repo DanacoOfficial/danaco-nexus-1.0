@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/models/audit.py
+# Responsibility:   Implements audit.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Dziennik audytowy: ślad działań zmieniających stan poza rozmową (tylko dopisywanie)."""
 
 from __future__ import annotations
@@ -42,3 +49,7 @@ class WpisAudytu(Base):
     adres: Mapped[str] = mapped_column(String(64), default="")
     run_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, nullable=True)
     szczegoly: Mapped[dict[str, Any]] = mapped_column(JsonType, default=dict)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

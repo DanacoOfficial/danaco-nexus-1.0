@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/nexus/payments/measurement-cart.md -->
+<!-- Responsibility:   Documents measurement-cart.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Pomiar koszyka zadań wzorcowych
 
 Ile kredytów, ile kosztu silnika i ile czasu zajętego miejsca kosztuje typowa praca klienta
@@ -112,3 +119,7 @@ dla co najmniej 16 przebiegów konta testowego.
 <!-- wyniki-pomiaru:start -->
 Pomiaru jeszcze nie wykonano.
 <!-- wyniki-pomiaru:koniec -->
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

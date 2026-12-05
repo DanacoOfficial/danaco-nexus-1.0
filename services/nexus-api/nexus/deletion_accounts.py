@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/deletion_accounts.py
+# Responsibility:   Implements deletion_accounts.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Usunięcie danych konta w Nexusie: rozmowy, pliki, baza wiedzy, strony, projekty, chmura.
 
 Konto istnieje w Nexus Home; Nexus trzyma dane pracy przypięte do ``sub``. Regulamin i polityka
@@ -615,3 +622,7 @@ async def uzgodnij_konta_z_home(settings: Settings, database: Database) -> int:
     if usuniete:
         logger.info("Usunięto dane %d kont usuniętych w Nexus Home.", usuniete)
     return usuniete
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

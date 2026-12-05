@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/api/modules/desktop.py
+# Responsibility:   Implements desktop.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Nexus Desktop: połączenie WebSocket komputerów i przekaźnik narzędzi ``pc_*``.
 
 Protokół (JSON, jeden obiekt na komunikat):
@@ -333,3 +340,7 @@ async def computers(request: Request, sesja: UserSession = Depends(require_sessi
         {key: item.get(key) for key in ("id", "name", "host", "version", "platform", "connected_at")}
         for item in found
     ]
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

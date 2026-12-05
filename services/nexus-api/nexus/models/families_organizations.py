@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/models/families_organizations.py
+# Responsibility:   Implements families_organizations.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Rodziny i organizacje: członkostwo, zaproszenia i zasady profilu przeglądarki Nexus One.
 
 Konta prowadzi Nexus Home; tu leży wyłącznie przynależność konta (``sub``) do rodziny albo organizacji
@@ -140,3 +147,7 @@ class ZdarzenieNadzoru(Base):
     rodzaj: Mapped[str] = mapped_column(String(50))
     szczegoly: Mapped[dict[str, Any]] = mapped_column(JsonType, default=dict)
     utworzone_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow, index=True)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

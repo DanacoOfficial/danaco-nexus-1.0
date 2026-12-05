@@ -2,6 +2,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           apps/nexus-extension/e2e/run.sh
+# Responsibility:   Implements run.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 # Testy e2e rozszerzenia na serwerze: budowa, serwer testowy Nexusa (SQLite, 127.0.0.1),
 # Chromium z rozpakowanym rozszerzeniem (Playwright).
 #
@@ -47,3 +54,7 @@ echo "Bez klucza: HTTP $KOD (oczekiwane 401)"
 
 NEXUS_TEST_SERWER="http://127.0.0.1:$PORT" NEXUS_TEST_KLUCZ="$(cat "$DANE/klucz")" \
   node "$REPO/extension/e2e/panel.e2e.mjs" "$TEST/out/nexus-rozszerzenie"
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

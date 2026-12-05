@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-mail-web/public/sw.js
+// Responsibility:   Implements sw.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 /* Service worker of the webmail: keeps the app shell for offline start, and shows a notification
    when the mail server pushes a change while no tab is open (JMAP PushSubscription, RFC 8620 §7.2).
    The push carries no message content, so the notification is generic. */
@@ -102,3 +109,7 @@ self.addEventListener('notificationclick', (event) => {
     }),
   );
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

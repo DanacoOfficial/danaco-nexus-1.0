@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/tests/test_pitfalls.py
+# Responsibility:   Implements test_pitfalls.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Pułap kredytów jednego zadania według krotności pracy agenta z planu Nexus Home."""
 
 from __future__ import annotations
@@ -103,3 +110,7 @@ def test_pulapy_w_diagnostyce() -> None:
     z = check_pulapy(Settings(pulap_przebiegu="osobisty=300,probny=100"))
     assert z.ok and not z.ostrzezenie
     assert "osobisty=300" in z.detail and "probny=100" in z.detail
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/motion/states/tools.js
+// Responsibility:   Implements tools.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Kopia 1:1 z motion/states/code/tools.js — dziesięć animacji pracy agenta (mikro i duża).
 // Jedyna zmiana: import rdzenia. Zgodność z oryginałem pilnuje backend/tests/test_motion_backup.py.
 import { NexusRuch } from "./motion.js";
@@ -930,3 +937,7 @@ import { NexusRuch } from "./motion.js";
 
   NexusRuch.NARZEDZIA = NARZEDZIA;
 })();
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

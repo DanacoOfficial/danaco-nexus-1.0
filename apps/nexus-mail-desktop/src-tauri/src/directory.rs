@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-mail-desktop/src-tauri/src/directory.rs
+// Responsibility:   Implements directory.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 //! Lookup of OpenPGP keys in the key directories of other domains (Web Key Directory). The webview may not
 //! connect anywhere but to the shell, and the HTTP plugin reaches only the Nexus hosts, so the shell fetches the
 //! key itself: public https hosts only, nothing but a key file, at most `MAX_KEY_BYTES`.
@@ -71,3 +78,7 @@ mod tests {
         assert!(!allowed_address("https://user@example.org/.well-known/openpgpkey/hu/abc"));
     }
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

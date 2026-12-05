@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/__tests__/update.test.tsx
+// Responsibility:   Implements update.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Nowa wersja ma się zgłosić tam, gdzie użytkownik patrzy — także na telefonie.
 //
 // Do 21.09.2026 jedynym miejscem był przycisk w stopce panelu rozmów. Pomiar na zbudowanym
@@ -61,3 +68,7 @@ describe("pasek nowej wersji", () => {
     expect(klasy).not.toContain("md:flex");
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

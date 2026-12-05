@@ -2,6 +2,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           design/brand/nexus-mail/directions/round-2/sources/generate.py
+# Responsibility:   Implements generate.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Generates the four direction definitions of round 3 of the letter (decision 60) into this folder.
 
 Every mark is written in the grammar of the Nexus family: one line of constant width 12, round ends of radius 6,
@@ -245,3 +252,7 @@ def write(spec):
 if __name__ == "__main__":
     for spec in definitions():
         write(spec)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

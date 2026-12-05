@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/tests/test_space_accounts.py
+# Responsibility:   Implements test_space_accounts.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Przestrzeń konta przy przyjmowaniu plików.
 
 Wysyłka zatrzymuje się na granicy wolnego miejsca, po urwanym zapisie nie zostaje plik ani
@@ -382,3 +389,7 @@ def test_pasek_modulu_pliki_nie_liczy_poczty(
     assert odrzucony.status_code == 413, odrzucony.text
     assert "wolnego miejsca zostało 100 B" in odrzucony.json()["detail"]
     assert wyslij(client, "raport.txt", 100).status_code == 201
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

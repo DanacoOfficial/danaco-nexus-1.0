@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/nexus-mail-client-core/src/messages-parity.ts
+// Responsibility:   Implements messages-parity.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 /**
  * Texts of the functions the desktop and mobile apps share with the webmail (sender warnings, read receipts,
  * source and printing, folders, send later, search help, calendars, tasks, contacts, notes, assistant tasks).
@@ -200,3 +207,7 @@ export const parityEn: Record<keyof typeof parityPl, string> = {
   'tasks.newList': 'New list',
   'tasks.listName': 'Name of the list',
 };
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

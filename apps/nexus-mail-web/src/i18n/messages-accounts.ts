@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-mail-web/src/i18n/messages-accounts.ts
+// Responsibility:   Implements messages-accounts.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 /** Texts of the accounts at other providers, the combined inbox and the assistant tasks. */
 export const plAccounts = {
   unifiedFilterAccount: 'Konto',
@@ -240,3 +247,7 @@ export const enAccounts: Record<keyof typeof plAccounts, string> = {
   assistantInsertText: 'Insert',
   assistantDiscard: 'Discard',
 };
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

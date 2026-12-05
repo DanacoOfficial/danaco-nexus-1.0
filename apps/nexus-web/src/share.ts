@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/share.ts
+// Responsibility:   Implements share.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Odbiór plików udostępnionych do Nexusa z innych aplikacji (patrz public/share-target.js).
 
 const SHARE_CACHE = "nexus-share";
@@ -58,3 +65,7 @@ export async function takeSharedContent(): Promise<SharedContent | null> {
   await caches.delete(SHARE_CACHE);
   return files.length || text ? { files, text } : null;
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

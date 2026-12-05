@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           design/brand/nexus/landing/backgrounds/sources/night.js
+// Responsibility:   Implements night.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Tło „Siatka horyzontu / cisza nocy”: łuk horyzontu planety z chłodną poświatą atmosfery (Iris → Sky),
 // bardzo słaba siatka powierzchni płynąca ku widzowi i gwiazdy dryfujące w trzech głębokościach.
 // Najspokojniejsze z teł — przeznaczone do sekcji prywatności.
@@ -143,3 +150,7 @@ void main() {
     };
   },
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

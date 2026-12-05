@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/tests/test_isolation_accounts.py
+# Responsibility:   Implements test_isolation_accounts.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Izolacja kont: rozmowy, pliki i przebiegi widzi wyłącznie ich właściciel.
 
 Aplikacja przyjmuje logowanie administratora instalacji i kont klientów z Nexus Home.
@@ -461,3 +468,7 @@ def test_klient_z_wlasnym_kontem_chmury_wchodzi_na_nie_przez_sso(tmp_path: Path)
         # Kalendarz z telefonu łączy się z tym samym kontem Nextcloud, nie z kontem technicznym.
         kalendarz = klient.get("/api/kalendarz/synchronizacja")
         assert kalendarz.status_code == 200 and kalendarz.json()["user"] == uid_konta(owner)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

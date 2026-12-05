@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/nexus-home/adr/0016-prices-net-and-amount-gross-to-stripe.md -->
+<!-- Responsibility:   Documents 0016-prices-net-and-amount-gross-to-stripe.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0016: Ceny netto, VAT z konfiguracji i kwota brutto do Stripe
 
 - Status: przyjęta w kodzie 12.10.2026; do zatwierdzenia przez właściciela
@@ -31,3 +38,7 @@ Do tej pory VAT liczył Stripe Tax z adresu klienta (`automatic_tax`), co wymaga
 - Kod rabatowy działa na cenie brutto (procentowo bez różnicy, kwotowo — od brutto).
 - Raport marży liczy VAT zawarty w fakturach brutto ze stawki parametru `stawka_vat_proc` (domyślnie 23); przy zmianie stawki w konfiguracji parametr należy ustawić tak samo (`nexus-home-cli marza --ustaw stawka_vat_proc=…`).
 - Wymaga założenia cen brutto w Stripe (`deploy/stripe-zaloz-produkty.py`) przed wydaniem; bez nich zakup planu odpowiada komunikatem „Ten plan nie jest jeszcze w sprzedaży”.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

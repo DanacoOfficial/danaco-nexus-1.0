@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/nexus-mail-bff/src/auth.ts
+// Responsibility:   Implements auth.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { open, pkcePair, randomToken, seal } from './crypto.js';
 import { OidcError, type OidcClient } from './oidc.js';
 import { HOME_TOKEN, SessionStore } from './session.js';
@@ -151,3 +158,7 @@ export async function logout(context: AuthContext, sessionId: string | undefined
   if (!session) return home;
   return (await context.oidc.logoutUrl(session.idToken, home)) ?? home;
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

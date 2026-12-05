@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/nexus-mail/0043-limits-sending-organization-and-mailboxes.md -->
+<!-- Responsibility:   Documents 0043-limits-sending-organization-and-mailboxes.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0043: Limity wysyłki organizacji i skrzynek
 
 - Status: przyjęta; w części dotyczącej interfejsu (panel administratora) zastąpiona przez ADR-0107 (decyzja właściciela z 12.10.2026: poczta bez limitów wysyłania i odbierania); część serwerowa — część serwerowa zastąpiona przez ADR-0101
@@ -29,3 +36,7 @@ wymaga limitów wysyłki dziennej, rozmiaru wiadomości i liczby odbiorców osob
   (do potwierdzenia w teście dymnym poczty).
 - Przepustnica organizacji liczy odbiorców wszystkich domen organizacji razem; limit skrzynki działa niezależnie i obowiązuje ostrzejszy z nich.
 - Do czasu zadania `apply-limits` po dodaniu domeny organizacji nowa domena nie jest objęta limitem organizacji.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

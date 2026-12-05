@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/nexus-mail/0055-print-messages-without-scripts-in-content.md -->
+<!-- Responsibility:   Documents 0055-print-messages-without-scripts-in-content.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0055. Druk wiadomości bez skryptów w treści
 
 | | |
@@ -37,3 +44,7 @@ bo ich skrót się nie zgadza.
 - Ramka czytnika zachowuje `sandbox` i CSP bez `script-src`.
 - Język etykiet nagłówka wydruku wskazuje klient parametrem `lang` (język interfejsu); same etykiety są po stronie serwera.
 - „Pokaż źródło” i „Pobierz .eml” korzystają z osobnego odczytu surowej wiadomości (`Blob`), nie z tego dokumentu.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/creative/images.py
+# Responsibility:   Implements images.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Obróbka obrazów modułu Obrazy: wycinanie tła (rembg), nowe tło, gumka (inpainting).
 
 Funkcje działają na obrazach Pillow; kompozycja tła korzysta z kanału alfa wycinka
@@ -171,3 +178,7 @@ def has_transparency(image: Image.Image) -> bool:
     if image.mode not in ("RGBA", "LA", "PA") and not (image.mode == "P" and "transparency" in image.info):
         return False
     return image.convert("RGBA").getchannel("A").getextrema()[0] < 250
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

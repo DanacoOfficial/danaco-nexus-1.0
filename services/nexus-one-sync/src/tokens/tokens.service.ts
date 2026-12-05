@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           services/nexus-one-sync/src/tokens/tokens.service.ts
+// Responsibility:   Implements tokens.service.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { Inject, Injectable } from '@nestjs/common';
 import { randomToken, REVOKED_SESSION_PREFIX, sha256, UnauthorizedError } from '@nexus/service-kit';
 import { and, eq, isNull } from 'drizzle-orm';
@@ -173,3 +180,7 @@ export class TokensService {
     if (row) await this.revokeSession(row.sessionId);
   }
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

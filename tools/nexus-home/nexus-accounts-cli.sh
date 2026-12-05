@@ -2,6 +2,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/nexus-home/nexus-accounts-cli.sh
+# Responsibility:   Implements nexus-accounts-cli.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 # Polecenie nexus-accounts-cli wersji etapu programu kont z konfiguracją etapu (P1 krok 5).
 #
 # Użycie: tools/nexus-home/nexus-accounts-cli.sh production|staging [--wersja ZNACZNIK|KATALOG] POLECENIE [ARGUMENTY]
@@ -77,3 +84,7 @@ exec "${URUCHOM[@]}" bash -c '
   shift 2
   exec "$@"
 ' nexus-accounts-cli "$KONFIGURACJA/nexus-accounts.env" "$KONFIGURACJA/secrets.env" "$CLI" "$@"
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

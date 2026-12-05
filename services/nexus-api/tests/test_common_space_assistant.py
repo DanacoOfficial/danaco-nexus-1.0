@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/tests/test_common_space_assistant.py
+# Responsibility:   Implements test_common_space_assistant.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Jeden asystent na użytkownika: Nexus, Nexus One i Nexus Mail dzielą pamięć konta Home.
 
 Gdzie użytkownik jest, tam jest jego osobisty asystent: rozmowy, pliki i baza wiedzy należą do przestrzeni
@@ -120,3 +127,7 @@ def test_konto_wlasciciela_instalacji_ma_ta_sama_przestrzen_w_kazdym_kliencie(se
     sub = uuid.UUID(settings.admin_sub)
     assert konta.przestrzen(settings, sub) == ADMIN_OWNER
     assert konta.konto_home(settings, ADMIN_OWNER) == sub
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

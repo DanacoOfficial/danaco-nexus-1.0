@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/tools/external.py
+# Responsibility:   Implements external.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Zasoby z cudzych serwerów ściągnięte do strony użytkownika.
 
 Gotowe szablony wczytują skrypty, arkusze i zdjęcia z CDN-ów — w przeglądzie kolekcji
@@ -198,3 +205,7 @@ def site_vendor_assets(ctx: ToolContext, args: ZasobyInput) -> ToolResult:
 
 
 __all__ = ["site_vendor_assets"]
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

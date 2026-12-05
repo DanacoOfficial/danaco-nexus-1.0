@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/nexus_home/message_format.py
+# Responsibility:   Implements message_format.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Formatowanie wartości wiadomości systemowych i kody wiadomości planów i płatności.
 
 Czyste funkcje bez bazy i konfiguracji, wspólne dla płatności Nexus Home i poczty systemowej programu kont
@@ -59,3 +66,7 @@ def kwota(grosze: int, waluta: str = "pln") -> str:
     znak = "-" if grosze < 0 else ""
     jednostka = "zł" if waluta.lower() == "pln" else waluta.upper()
     return f"{znak}{zlote:,}".replace(",", NBSP) + f",{reszta:02d}{NBSP}{jednostka}"
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/website/card.tsx
+// Responsibility:   Implements card.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Karta i siatka kart całej witryny: szkło, obwódka, poświata pod kursorem i uniesienie
 // (`.landing-karta`, `.karta-akcji`), opcjonalna okładka u góry. Siatka odsłania karty kaskadą
 // po wejściu w kadr; ostatnia nieparzysta karta w dwóch kolumnach bierze całą szerokość.
@@ -88,3 +95,7 @@ export function Karta({
     </div>
   );
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

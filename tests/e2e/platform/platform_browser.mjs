@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           tests/e2e/platform/platform_browser.mjs
+// Responsibility:   Implements platform_browser.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 // Scenariusze platformy w przeglądarce (Playwright, Chromium); wywołuje je scenarios_platform.py.
 //
 //   strona <adres>                           wyrenderowana strona jako jeden wiersz JSON: {url, tekst, linki}
@@ -140,3 +151,7 @@ try {
   await przegladarka.close();
 }
 process.exit(process.exitCode || (bledy ? 1 : 0));
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

@@ -10,6 +10,13 @@ zmieniono: 2026-09-30
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/nexus/portal/content-pages/04-odnawianie-zdjec.md -->
+<!-- Responsibility:   Documents 04-odnawianie-zdjec.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Odnawianie starych zdjęć: kolory wracają, zagięcia znikają
 
 Zdjęcia z wakacji sprzed trzydziestu lat wyblakły, mają zagięcia i pomarańczowy datownik w rogu.
@@ -72,3 +79,7 @@ niż zdjęcie tylko wyblakłe, a twarze warto obejrzeć po odtworzeniu i poró
 zlecisz całe pudełko. Inne sytuacje, w których Nexus oszczędza dni pracy, znajdziesz
 w [zastosowaniach](/portal/zastosowania), a programy do zdjęć – w [katalogu narzędzi](/portal/narzedzia).
 Plany i miejsce na pliki opisuje [cennik](/portal/cennik).
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

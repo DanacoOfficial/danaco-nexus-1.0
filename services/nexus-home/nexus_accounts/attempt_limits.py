@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/nexus_accounts/attempt_limits.py
+# Responsibility:   Implements attempt_limits.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Trwałe limity nieudanych prób (logowanie, odzyskiwanie hasła, kody drugiego składnika).
 
 Każda nieudana próba to wiersz w bazie (``PortalProbaLogowania``), więc licznik jest wspólny dla wszystkich
@@ -70,3 +77,7 @@ def z_zadania(request: Request, licznik: str, prob: int | None = None) -> Trwaly
     """Limit prób ``licznik`` dla bieżącej aplikacji; domyślnie ``login_attempts_per_15_min`` z ustawień."""
     ustawienia: Settings = request.app.state.settings
     return TrwalyLimit(request.app.state.database, licznik, prob or ustawienia.login_attempts_per_15_min)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

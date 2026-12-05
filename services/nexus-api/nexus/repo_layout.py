@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/repo_layout.py
+# Responsibility:   Implements repo_layout.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Położenie plików repozytorium i wydania względem kodu usługi.
 
 Korzeń kodu to korzeń repozytorium albo katalog wydania zbudowanego z jego fragmentów
@@ -22,3 +29,7 @@ TOOLS_DIR = CODE_ROOT / "tools" / "nexus"
 DOCS_DIR = CODE_ROOT / "docs" / "architecture" / "nexus"
 #: Nowości dla klienta (plik Markdown).
 RELEASE_NOTES_FILE = CODE_ROOT / "docs" / "release-notes" / "nexus.md"
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

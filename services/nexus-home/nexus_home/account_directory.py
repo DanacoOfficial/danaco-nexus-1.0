@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/nexus_home/account_directory.py
+# Responsibility:   Implements account_directory.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Interfejs kont dla Nexus Home: dane konta, sesja, token dostępu, zgody zakupu, hasło i wiadomość.
 
 Plany, płatności i trasy Home (``platnosci``, ``lejek``, ``plany_reczne``, ``przeniesienie_planow``,
@@ -253,3 +260,7 @@ async def zglos_aplikacjom(
     dane = {"typ": typ, "tresc": tresc, "okres": okres}
     wynik = await _client.call("POST", f"{PREFIX}/konta/{konto_id}/zdarzenie", json=dane)
     return int(wynik["liczba"])
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

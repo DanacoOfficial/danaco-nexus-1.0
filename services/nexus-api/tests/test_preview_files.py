@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/tests/test_preview_files.py
+# Responsibility:   Implements test_preview_files.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Nagłówki ramek dla podglądu plików w czacie."""
 
 from __future__ import annotations
@@ -52,3 +59,7 @@ def test_dokument_html_nie_wyswietla_sie_inline(client: TestClient, settings: Se
     odpowiedz = client.get(f"/api/files/{identyfikator}/download?inline=1")
     assert odpowiedz.headers["x-frame-options"] == "DENY"
     assert odpowiedz.headers["content-type"].startswith("application/octet-stream")
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

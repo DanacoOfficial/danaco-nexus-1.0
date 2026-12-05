@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/portal/seller.ts
+// Responsibility:   Implements seller.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Dane sprzedawcy i usługodawcy — jedno źródło dla interfejsu: stopka strony produktu i portalu
 // (także pod /portal/cennik), a dokumenty prawne i kontakt są w Nexus Home.
 //
@@ -87,3 +94,7 @@ export function regonPoprawny(regon: string): boolean {
   const reszta = wagi.reduce((acc, waga, i) => acc + waga * Number(regon[i]), 0) % 11;
   return (reszta === 10 ? 0 : reszta) === Number(regon[8]);
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

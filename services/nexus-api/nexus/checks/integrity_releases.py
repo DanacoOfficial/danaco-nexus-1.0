@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/checks/integrity_releases.py
+# Responsibility:   Implements integrity_releases.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Integralność wersji produkcji i przedsionka: pliki zgodne z MANIFEST.sha256 wersji.
 
 Wersja powstaje w kontroli wydań (deploy/server-release/build.sh) z manifestem sum SHA-256 każdego pliku,
@@ -134,3 +141,7 @@ def sprawdz_etapy(settings: Settings, magazyn: Path | None) -> list[Check]:
             opis = f"{wersja.name}: {liczba} plików zgodnych z MANIFEST.sha256 (bez {KOD_BAJTOWY})"
             wyniki.append(Check(nazwa, True, opis))
     return wyniki or [Check("integralność wersji", True, "żaden etap nie wskazuje wersji")]
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

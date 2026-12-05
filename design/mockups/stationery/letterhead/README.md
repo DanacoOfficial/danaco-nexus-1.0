@@ -1,3 +1,14 @@
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           design/mockups/stationery/letterhead/README.md -->
+<!-- Responsibility:   Documents README.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
+
 # papier-firmowy
 
 Papier firmowy A4 na biurku: arkusz z listem leży na drugim arkuszu, prawy dolny róg lekko uniesiony, papier delikatnie faluje. Opcjonalnie obok wizytówka. Dobrze wygląda z cieniem okna (`--cien okno`).
@@ -28,3 +39,7 @@ mockup papier-firmowy --arkusz $W/papier-a4.png --cien okno --ujecie oba -o papi
 ## Zasoby
 
 Blat: Poly Haven `washed_grey_oak_veneer` (CC0); HDRI `studio_small_08` (CC0).
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

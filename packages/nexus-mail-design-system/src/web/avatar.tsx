@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/nexus-mail-design-system/src/web/avatar.tsx
+// Responsibility:   Implements avatar.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 /** Colours of avatar backgrounds; each pairs with white text at 4.5:1 or better (WCAG AA). */
 export const AVATAR_COLORS = [
   '#0B7378',
@@ -55,3 +62,7 @@ export function Avatar({ name, email, size = 32 }: AvatarProps) {
     </span>
   );
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

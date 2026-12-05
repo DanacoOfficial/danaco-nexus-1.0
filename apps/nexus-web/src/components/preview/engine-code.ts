@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/components/preview/engine-code.ts
+// Responsibility:   Implements engine-code.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Wybór silnika edytora kodu: na komputerze Monaco, na telefonie CodeMirror 6;
 // przełączniki w edytorze i w Ustawieniach zapamiętują wybór w localStorage (bez niego widok działa tak samo).
 
@@ -83,3 +90,7 @@ export const OPCJE_SILNIKA: Array<{ value: SilnikKodu; label: string; descriptio
   { value: "monaco", label: "Rozbudowany", description: "Jak w edytorach na komputerze. Wymaga myszy i szerokiego ekranu." },
   { value: "codemirror", label: "Lekki", description: "Szybki i oszczędny, dobry na telefonie." },
 ];
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

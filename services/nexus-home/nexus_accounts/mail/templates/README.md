@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           services/nexus-home/nexus_accounts/mail/templates/README.md -->
+<!-- Responsibility:   Documents README.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # szablony
 
 ## Cel
@@ -24,3 +31,7 @@ Moduł `mail/messages.py` (wczytanie wykazu i render Jinja2), proces roboczy wys
 ## Sprzątanie
 
 Nowa wiadomość to wpis w `wiadomosci.json` i para szablonów; usunięcie wiadomości usuwa wpis i oba pliki razem (`git rm`). Szablony nie zawierają sekretów ani danych osobowych poza zmiennymi podstawianymi przy wysyłce.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/nexus-mail/0023-accounts-external.md -->
+<!-- Responsibility:   Documents 0023-accounts-external.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0023: Konta pocztowe innych dostawców (IMAP/SMTP)
 
 - Status: unieważniona przez ADR-0070 (webmail obsługuje konta zewnętrzne przez serwer; wymóg zlecenia z fazy wielokontowości)
@@ -41,3 +48,7 @@ cudzych kont. Wspólna skrzynka odbiorcza łączy konta dostępne w danym klienc
   `@nexus-mail/domain` musi być niezależny od protokołu.
 - Użytkownik webmaila nie zobaczy kont zewnętrznych w przeglądarce — komunikowane w interfejsie
   i dokumentacji użytkownika (faza dokumentacji i walidacji końcowej).
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

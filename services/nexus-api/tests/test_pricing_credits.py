@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/tests/test_pricing_credits.py
+# Responsibility:   Implements test_pricing_credits.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Cennik kredytów (decyzja właściciela 04.10.2026): zapis do pamięci modelu, dopłata czasowa
 narzędzi i minuty maszyn wirtualnych — żadna praca nie zostaje bez ceny."""
 
@@ -63,3 +70,7 @@ def test_stawka_maszyny_ze_zmiennej_srodowiskowej(monkeypatch: pytest.MonkeyPatc
     monkeypatch.setenv("NEXUS_KREDYT_MASZYNA_WINDOWS", "7")
     wywolanie = WywolanieNarzedzia("srodowisko", 1_000, T0, {"operacja": "start", "strefa": "windows"})
     assert kredyty.koszt_narzedzi([wywolanie]) == 7
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

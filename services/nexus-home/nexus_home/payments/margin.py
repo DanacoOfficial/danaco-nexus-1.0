@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/nexus_home/payments/margin.py
+# Responsibility:   Implements margin.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Tygodniowy raport marży planów z faktur i księgi kredytów (plan lejka S36, przeniesiony z Nexusa).
 
 Wiersz na tydzień (od poniedziałku, czas polski) i plan:
@@ -345,3 +352,7 @@ def raport(wiersze: list[dict[str, Any]], wartosci: dict[str, Decimal | None], t
         + f"</tbody></table><p>Parametry: {html.escape(uzyte)}</p>"
     )
     return Raport(temat=temat, tekst=tekst, html=tresc_html)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

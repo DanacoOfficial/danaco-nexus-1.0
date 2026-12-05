@@ -1,3 +1,14 @@
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           design/mockups/packaging/box/README.md -->
+<!-- Responsibility:   Documents README.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
+
 # pudelko
 
 Składane pudełko produktowe typu tuck-end (domyślnie 80 × 80 × 160 mm) z kartonu 0,5 mm: rękaw z bigowanymi, zaokrąglonymi zagięciami, cięte krawędzie pokazują surowy karton, wnętrze ma kolor spodu kartonu. Jedno pudełko stoi zamknięte, drugie ma otwarte wieczko z językiem i rozchylone klapki przeciwpyłowe (albo leży na boku). Grafika każdej ściany osobno, wykończenie druku z biblioteki wspólnej (mat, satyna, połysk, softtouch, folia, tłoczenie, lakier wybiórczy).
@@ -27,3 +38,7 @@ render.sh pudelko pd5l --logo '$W/logo-vertical-on-light-2048.png' --kolor '#FBF
 ## Zasoby
 - Tło studyjne (`--blat studio`, `--kolor-tla`); HDRI Poly Haven `studio_small_08` – CC0.
 - Geometria pudełka modelowana w scenie; bez tekstur zewnętrznych.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

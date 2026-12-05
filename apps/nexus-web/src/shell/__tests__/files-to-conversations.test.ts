@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/shell/__tests__/files-to-conversations.test.ts
+// Responsibility:   Implements files-to-conversations.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Kontrakt przekazania plików z modułu Pliki do rozmowy: zdarzenie okna i dane przeciągania.
 
 import { describe, expect, it } from "vitest";
@@ -39,3 +46,7 @@ describe("plikiDoRozmowy", () => {
     expect(zPrzeciagania(dane({ "application/x-nexus-plik": "nie-json" }))).toBeNull();
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

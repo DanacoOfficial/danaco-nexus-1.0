@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/nexus-mail-domain/src/follow-up.ts
+// Responsibility:   Implements follow-up.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 /** Keywords that carry a follow-up date and a snooze time on the message itself, so every client sees them. */
 const DUE_PREFIX = '$due-';
 const SNOOZE_PREFIX = '$snooze-';
@@ -78,3 +85,7 @@ export function snoozeChoices(now: Date): SnoozeChoice[] {
   choices.push({ id: 'nextWeek', at: at(now, toMonday, 8) });
   return choices;
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

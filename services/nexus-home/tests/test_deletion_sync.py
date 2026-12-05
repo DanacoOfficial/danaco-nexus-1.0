@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/tests/test_deletion_sync.py
+# Responsibility:   Implements test_deletion_sync.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Usuwanie danych Sync Nexus One po usunięciu konta (``nexus_accounts.sync_deletion``).
 
 Testy jednostkowe biegną na atrapie transportu httpx, test integracyjny — na prawdziwym procesie
@@ -620,3 +627,7 @@ def test_kontrola_zglasza_wpisy_po_limicie_prob(
         assert "po 20 próbach 1" in capsys.readouterr().out
     finally:
         get_settings.cache_clear()
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

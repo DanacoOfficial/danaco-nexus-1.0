@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/nexus_home/payments/services.py
+# Responsibility:   Implements services.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Operacje sprzedaży: zakup planu, portal rozliczeniowy, subskrypcja, faktury i kupony.
 
 Klient przekazuje wyłącznie kod planu i okres rozliczeniowy; cenę Stripe wskazuje klucz
@@ -798,3 +805,7 @@ async def zsynchronizuj_po_powrocie(
     czas_stripe = czas(dane.pop(CZAS_ODPOWIEDZI, None))
     kiedy = czas_stripe - timedelta(seconds=1) if czas_stripe else teraz
     return await zapisz_subskrypcje(database, ustawienia, uzytkownik, dane, zdarzenie_at=kiedy)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

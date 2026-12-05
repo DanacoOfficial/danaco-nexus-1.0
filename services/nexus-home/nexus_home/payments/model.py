@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/nexus_home/payments/model.py
+# Responsibility:   Implements model.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Tabele modułu płatności: plany, subskrypcje, faktury, kupony i dziennik zdarzeń Stripe.
 
 Tabele rejestrują się na ``nexus_home.db.Base`` przy imporcie modułu (``nexus_home.models.payments``),
@@ -156,3 +163,7 @@ class ZdarzenieStripe(Base):
     # Stan subskrypcji sprzed pierwszej próby: ponowienie po częściowym skutku wysyła tę samą
     # wiadomość, co pierwsza próba (porównanie „przed” i „po”), zamiast żadnej.
     stan_przed: Mapped[dict[str, Any] | None] = mapped_column(JsonType, nullable=True)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

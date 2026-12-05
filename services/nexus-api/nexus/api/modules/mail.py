@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/api/modules/mail.py
+# Responsibility:   Implements mail.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Moduł Poczta: skrzynki IMAP, czytanie, szkice i wysyłanie wiadomości po zatwierdzeniu.
 
 Każda wysyłka przechodzi przez „oczekującą wiadomość”: przygotowuje ją agent
@@ -778,3 +785,7 @@ async def reply_with_nexus(payload: NexusReply, request: Request) -> dict[str, A
         conversation_id, conversations.SendMessage(text=text), request, wlasciciel_konta
     )
     return {"conversation_id": str(conversation_id), "run_id": result["run_id"]}
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

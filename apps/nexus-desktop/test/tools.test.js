@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-desktop/test/tools.test.js
+// Responsibility:   Implements tools.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -103,3 +110,7 @@ test('PowerShell zmieniający system bez zgody nie jest wykonywany', async () =>
   const { instance: disabled } = tools({ allowPowershell: false });
   await assert.rejects(disabled.powershell({ command: 'Get-Date', description: 'Test' }), /wyłączył/);
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

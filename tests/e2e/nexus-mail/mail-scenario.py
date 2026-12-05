@@ -2,6 +2,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tests/e2e/nexus-mail/mail-scenario.py
+# Responsibility:   Implements mail-scenario.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Scenariusz poczty produkcyjnej Nexus Mail dla testu dymnego wydania i E2E platformy.
 
 Sprawdza to, czego nie widzi test HTTP: nasłuchy poczty hosta (SMTP 25, 465, 587, IMAP 143 i 993, POP3S 995,
@@ -275,3 +282,7 @@ def main(argumenty: list[str]) -> int:
 
 if __name__ == "__main__":
     sys.exit(main(sys.argv[1:]))
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

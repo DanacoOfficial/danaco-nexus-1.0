@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/tests/test_documents_platform.py
+# Responsibility:   Implements test_documents_platform.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Dokumenty platformy: strony `strona/*.html` są wynikiem generatora z `deploy/documents/content.json`."""
 
 from __future__ import annotations
@@ -108,3 +115,7 @@ def test_strona_glowna_nie_ma_dawnego_cennika_ani_kont_probnych() -> None:
     tresc = _tekst(STRONA / "index.html").lower()
     for dawne in ("osobisty", "grupa", "7 dni próbnych", "wypróbuj bez konta", "wyprobuj"):
         assert dawne not in tresc, dawne
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

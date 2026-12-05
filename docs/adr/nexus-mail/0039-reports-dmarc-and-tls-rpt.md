@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/nexus-mail/0039-reports-dmarc-and-tls-rpt.md -->
+<!-- Responsibility:   Documents 0039-reports-dmarc-and-tls-rpt.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0039: Raporty zbiorcze DMARC i TLS-RPT
 
 - Status: przyjęta
@@ -33,3 +40,7 @@ zapisuje zestawienia w tabelach migracji `0006_reports` i oznacza wiadomość kl
 - Raport nieparsowalny zostaje w skrzynce nieoznaczony i trafia do dziennika zadania; nie blokuje pozostałych.
 - Wolumen raportów rośnie z liczbą domen klientów; limity paczek i załączników są konfiguracją.
 - Autoryzacja raportów dla domen klientów wymaga rekordów `_report._dmarc` w strefie domeny systemowej (ADR-0035).
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

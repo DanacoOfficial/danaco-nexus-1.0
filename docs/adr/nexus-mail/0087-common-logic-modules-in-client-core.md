@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/nexus-mail/0087-common-logic-modules-in-client-core.md -->
+<!-- Responsibility:   Documents 0087-common-logic-modules-in-client-core.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0087: Wspólna logika modułów (kalendarz, zadania, kontakty, notatki) w client-core; webmail zależy od client-core
 
 - Status: przyjęta
@@ -34,3 +41,7 @@ zadania i kontaktu były tylko w webmailu, więc desktop i mobile nie miały pe�
 - Błąd w kontrolerze poprawia się w jednym miejscu dla trzech klientów.
 - Webmail ładuje całe `client-core` (pakiet bez zależności od Reacta poza podścieżką `./react`).
 - Pozostaje w webmailu `test-support` (tylko testy) oraz `assistant.ts` (patrz ADR-0085).
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

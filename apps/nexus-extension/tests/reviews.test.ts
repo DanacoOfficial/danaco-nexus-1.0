@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-extension/tests/reviews.test.ts
+// Responsibility:   Implements reviews.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { afterEach, describe, expect, it } from "vitest";
 import { skrot, wykryjSerwis, znajdzOpinie } from "../src/content/reviews";
 
@@ -130,3 +137,7 @@ describe("wyszukiwanie opinii", () => {
     expect(JSON.parse(JSON.stringify(s))).toEqual(s);
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

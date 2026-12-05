@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/nexus/compliance/dpa.md -->
+<!-- Responsibility:   Documents dpa.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Umowy powierzenia i instrumenty przekazania poza EOG
 
 | | |
@@ -58,3 +65,7 @@ i nie jest częścią pola wyboru w Home.
 | Ocena skutków dla ochrony danych (art. 35 RODO) | Bez rozstrzygnięcia: czy przeprowadzić dla pracy agenta na materiałach użytkownika („praca agenta na materiałach”, „przekazanie treści do modelu”), wizerunku i zawartości ekranu telefonu, i kto ją wykona |
 | Umowa dla silnika (Anthropic) | Silnik bez zmian; rodzaj umowy do oceny radcy prawnego (sekcja „Silnik: rodzaj konta rozstrzyga o umowie”) |
 | Pole wyboru w Nexus Home | Do wdrożenia przez Nexus Home; Nexus potrzebuje od Home: tekstu pola z listą trzech dostawców (Google, Stripe, OVH), miejsca zapisu wersji i daty akceptacji oraz decyzji, czy Home udostępnia akceptację w odpowiedzi o dostępie konta (dziś Nexus jej nie odczytuje) |
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

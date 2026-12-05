@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/modules/files/preview-window.tsx
+// Responsibility:   Implements preview-window.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Podgląd pliku z przestrzeni konta w oknie na cały ekran (telefon) albo dużym oknie
 // (komputer). Zawartość pokazuje wspólny `PodgladPliku`; obrazy PNG i JPEG można otworzyć
 // w edytorze. Okno stoi poza kontenerem modułu, bo `container-type` zamykałby
@@ -109,3 +116,7 @@ export function PodgladOkno({ plik, wersja, naZamknij, naZapisObrazu, naNowyPlik
     </div>
   );
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

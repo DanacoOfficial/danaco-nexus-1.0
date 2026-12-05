@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/nexus-mail-bff/src/client-address.ts
+// Responsibility:   Implements client-address.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 /** Hops of reverse proxies the BFF sits behind when the setting is absent: the gateway (Caddy) alone. */
 export const DEFAULT_PROXY_HOPS = 1;
 
@@ -32,3 +39,7 @@ export function clientAddress(forwardedFor: string | null | undefined, hops: num
   // Fewer entries than proxies: the request did not pass through all of them, so only the last one is certain.
   return entries[Math.max(0, entries.length - hops)] ?? 'unknown';
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

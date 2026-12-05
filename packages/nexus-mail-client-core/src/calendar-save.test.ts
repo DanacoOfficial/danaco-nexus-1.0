@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/nexus-mail-client-core/src/calendar-save.test.ts
+// Responsibility:   Implements calendar-save.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import type { CalendarEvent, EventInput, Participant } from '@nexus-mail/jmap-client';
 import { describe, expect, it, vi } from 'vitest';
 import { saveCalendarEvent, suggestMeetingTimes } from './calendar-save.js';
@@ -123,3 +130,7 @@ describe('suggesting meeting times', () => {
     expect(result.slots.some((slot) => slot < '2026-11-09T13:00:00')).toBe(false);
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

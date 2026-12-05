@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/portal/repository.py
+# Responsibility:   Implements repository.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Repozytorium treści portalu: listowanie, odczyt, zapis, publikacja i wyszukiwanie.
 
 Wyszukiwanie: warunek ``LIKE`` na kolumnie ``search_text`` zawęża zbiór w bazie (wszystkie słowa
@@ -365,3 +372,7 @@ async def opublikowane_do_kanalu(
     if kind:
         zapytanie = zapytanie.where(PortalContent.kind == kind)
     return list((await session.scalars(_kolejnosc(zapytanie, None).limit(limit))).all())
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

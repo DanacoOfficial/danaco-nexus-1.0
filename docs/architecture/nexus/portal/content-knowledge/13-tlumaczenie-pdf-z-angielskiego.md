@@ -10,6 +10,13 @@ zmieniono: 2026-10-01
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/nexus/portal/content-knowledge/13-tlumaczenie-pdf-z-angielskiego.md -->
+<!-- Responsibility:   Documents 13-tlumaczenie-pdf-z-angielskiego.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Jak przetłumaczyć PDF z angielskiego na polski bez utraty układu
 
 PDF z angielskiego na polski tłumaczysz bez kopiowania tekstu do okna czatu: dołączasz plik,
@@ -56,3 +63,7 @@ przekład z Nexusa wystarcza. Umowy i wersje językowe opisuje poradnik
 
 [Załóż konto Nexus Home](/api/auth/home/zaloz-konto), dołącz jeden PDF i napisz: „Przetłumacz na
 polski z zachowaniem układu”. Przetłumaczony plik odbierzesz w tej samej rozmowie.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

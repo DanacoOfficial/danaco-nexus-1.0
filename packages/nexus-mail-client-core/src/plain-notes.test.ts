@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/nexus-mail-client-core/src/plain-notes.test.ts
+// Responsibility:   Implements plain-notes.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import type { Note, NoteDraft, NoteFolder, NotesApi } from '@nexus-mail/jmap-client';
 import { describe, expect, it, vi } from 'vitest';
 import { MemoryBackend, replicaOf } from './collab/test-support/replicas.js';
@@ -139,3 +146,7 @@ describe('plain notes in the offline copy', () => {
     expect(saved?.html).toBe('<p><b>Treść</b></p>');
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

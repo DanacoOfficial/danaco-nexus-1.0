@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/nexus-mail-domain/src/image-marker.ts
+// Responsibility:   Implements image-marker.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 /** Host that stands for "a remote image to be fetched by the server" in a sanitised document; it never resolves. */
 export const IMAGE_MARKER_HOST = 'nexus-image-proxy.invalid';
 
@@ -32,3 +39,7 @@ export function imageMarkers(document: string): { marker: string; address: strin
   }
   return [...found].map(([marker, address]) => ({ marker, address }));
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

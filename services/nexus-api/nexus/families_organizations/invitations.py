@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/families_organizations/invitations.py
+# Responsibility:   Implements invitations.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Jednorazowe kody zaproszeń do rodziny i organizacji; w bazie leży tylko skrót SHA-256."""
 
 from __future__ import annotations
@@ -30,3 +37,7 @@ def normalizuj_kod(kod: str) -> str:
 
 def skrot_kodu(kod: str) -> str:
     return hashlib.sha256(normalizuj_kod(kod).encode("ascii", "ignore")).hexdigest()
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

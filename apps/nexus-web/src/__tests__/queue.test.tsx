@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/__tests__/queue.test.tsx
+// Responsibility:   Implements queue.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Zadanie stojące w kolejce wygląda jak praca w toku: te same migające kropki. Gdy procesu
 // roboczego nie ma, użytkownik patrzy na nie w nieskończoność i nic mu tego nie prostuje.
 // Ten test pilnuje komunikatu, który po progu mówi wprost, że zadanie czeka.
@@ -98,3 +105,7 @@ describe("nieudany i anulowany bieg", () => {
     expect(screen.getByRole("status").textContent).toContain("Zadanie zatrzymane.");
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

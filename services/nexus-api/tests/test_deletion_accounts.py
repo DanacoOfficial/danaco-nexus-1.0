@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/tests/test_deletion_accounts.py
+# Responsibility:   Implements test_deletion_accounts.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Usunięcie danych konta: tylko dane tego konta, razem z plikami na dysku; konto właściciela nietykalne.
 
 Konto usunięte w Nexus Home traci dane w Nexusie przy uzgodnieniu kont; konto próbne — po wygaśnięciu.
@@ -229,3 +236,7 @@ def test_sprzatanie_kasuje_wygasle_sesje_i_stara_historie_dzialan(ustawienia: Se
         await database.close()
 
     asyncio.run(run())
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

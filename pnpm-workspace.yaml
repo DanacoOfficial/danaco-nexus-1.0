@@ -1,3 +1,14 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           pnpm-workspace.yaml
+# Responsibility:   Configures pnpm-workspace.yaml.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
+
 # Obszar roboczy pnpm repozytorium: składniki TypeScript Nexus Mail i Nexus One. Składniki z własnym obszarem
 # (apps/nexus-one-browser/webui, services/nexus-one-update-server, tests/e2e/nexus-one) budują się niezależnie.
 packages:
@@ -113,3 +124,7 @@ overrides:
   '@expo/router-server': 57.0.11
   expo-modules-jsi: 57.1.1
   '@expo/metro-runtime': 57.0.16
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

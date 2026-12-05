@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/tests/test_move_accounts.py
+# Responsibility:   Implements test_move_accounts.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Przeniesienie kont z bazy Nexusa do bazy Nexus Home (SQLite i PostgreSQL).
 
 Wariant PostgreSQL wymaga NEXUS_HOME_TEST_POSTGRES_URL — adresu serwera testowego, na którym
@@ -433,3 +440,7 @@ async def _zmien_adres(adres: str) -> None:
         drugi.email = "zmieniony@example.com"
         session.add(PortalUser(email="drugi@example.com", password_hash=hasher.hash(HASLO)))
     await baza.close()
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

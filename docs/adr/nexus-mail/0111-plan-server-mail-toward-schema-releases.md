@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/nexus-mail/0111-plan-server-mail-toward-schema-releases.md -->
+<!-- Responsibility:   Documents 0111-plan-server-mail-toward-schema-releases.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0111: Plan serwera poczty i klient zarządzania sprawdzone ze schematem Stalwarta 0.16.24
 
 - Status: przyjęta
@@ -53,3 +60,7 @@ na żywym serwerze. Serwer poczty hosta (0.16.24) jest uruchomiony, ale jego int
 - Do chwili nałożenia planu na host rejestr blokad nie ma już wpisu o nazwach pól i obiektów, a tylko o zachowaniu na żywym serwerze.
 - Kontrola `plan.py sprawdz --schemat` odrzuca dziś plany z `directoryId: null`, bo nie uwzględnia pola `nullable` typu `objectId` w `_typ_zgodny` (`nexus/deploy/poczta/plan.py`);
   zakres Nexusa musi to poprawić, zanim `zastosuj.sh --sprawdz` zadziała wobec schematu (zob. raport rundy).
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

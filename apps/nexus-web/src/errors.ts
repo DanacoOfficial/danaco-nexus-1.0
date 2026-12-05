@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/errors.ts
+// Responsibility:   Implements errors.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Komunikaty błędów dla klienta: po polsku, bez treści wyjątków i bez nazw narzędzi.
 //
 // Surowa treść z fetch albo z serwera („Failed to fetch”, „Błąd serwera (500)”, treść wyjątku)
@@ -62,3 +69,7 @@ export function nasluchujSieci(naZmiane: (dziala: boolean) => void): () => void 
   window.addEventListener(ZDARZENIE_SIECI, obsluga);
   return () => window.removeEventListener(ZDARZENIE_SIECI, obsluga);
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

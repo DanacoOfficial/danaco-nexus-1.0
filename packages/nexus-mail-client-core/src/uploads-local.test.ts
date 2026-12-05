@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/nexus-mail-client-core/src/uploads-local.test.ts
+// Responsibility:   Implements uploads-local.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { type JmapClient, UploadTooLargeError } from '@nexus-mail/jmap-client';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { LocalBlobs } from './local-blobs.js';
@@ -140,3 +147,7 @@ describe('uploads', () => {
     expect(listener).toHaveBeenCalledTimes(seen);
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

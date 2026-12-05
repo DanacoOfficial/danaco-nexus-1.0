@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/nexus-mail/0003-rules-sieve.md -->
+<!-- Responsibility:   Documents 0003-rules-sieve.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0003. Reguły poczty: Sieve wykonywany na serwerze
 
 | | |
@@ -36,3 +43,7 @@ wymagają potwierdzenia na żywym serwerze (`plan.py sprawdz --schemat`).
 
 Ręcznie napisane skrypty Sieve (import z innego systemu) są zachowywane i edytowane jako tekst —
 UI strukturalny obsługuje tylko skrypty wygenerowane przez siebie (znacznik w nagłówku skryptu).
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

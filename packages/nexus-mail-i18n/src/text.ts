@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/nexus-mail-i18n/src/text.ts
+// Responsibility:   Implements text.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { isPluralMessage, type PluralMessage, selectPlural } from './plural.js';
 import {
   createDefaultTranslator,
@@ -103,3 +110,7 @@ export function countText(
   if (!isPluralMessage(message)) throw new MessageError('A count text needs the forms of a plural message');
   return interpolate(selectPlural(locale, message, count), { ...params, count }, translatorFor(locale));
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

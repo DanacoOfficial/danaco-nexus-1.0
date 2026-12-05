@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/tests/test_files_database_knowledge.py
+# Responsibility:   Implements test_files_database_knowledge.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Usunięcie zaindeksowanego pliku w module Pliki usuwa też jego fragmenty z bazy wiedzy."""
 
 from __future__ import annotations
@@ -81,3 +88,7 @@ def test_plik_zostaje_gdy_baza_wiedzy_nie_usunie_jego_fragmentow(
 
     assert usuniecie.status_code == 503
     assert client.get(f"/api/files/{plik}/download").status_code == 200
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

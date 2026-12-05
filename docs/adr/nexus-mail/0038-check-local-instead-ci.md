@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/nexus-mail/0038-check-local-instead-ci.md -->
+<!-- Responsibility:   Documents 0038-check-local-instead-ci.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0038: Kontrola lokalna wydań zamiast CI
 
 - Status: przyjęta (decyzja właściciela z 12.10.2026: bez GitHub Actions, wydania przez lokalną kontrolę skryptów wydań)
@@ -32,3 +39,7 @@ cosign ani ochrony gałęzi jako kodu.
 - Pominięcie testów integracyjnych lub dymu Compose jest świadomą decyzją operatora, widoczną w wywołaniu.
 - Skanowanie bezpieczeństwa (Semgrep, Trivy, osv-scanner) nie jest częścią kontroli; wymaga osobnego uruchomienia (`dokumentacja/security/README.md`).
 - Zmiana na CI zdalne wymaga zdalnego repozytorium i osobnej decyzji.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

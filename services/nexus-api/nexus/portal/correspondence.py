@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/portal/correspondence.py
+# Responsibility:   Implements correspondence.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Korespondencja stała: szablony wiadomości (Jinja2), stałe wspólne i złożenie wiadomości.
 
 Szablony leżą w ``mail_templates/`` i są wynikiem generatora ``narzedzia/mail/build.py`` —
@@ -123,3 +130,7 @@ def zbuduj(kod: str, portal: PortalSettings, **zmienne: Any) -> Wiadomosc:
         tekst=_TEKST.get_template(f"{PLIKI_SZABLONOW.get(kod, kod)}.txt").render(tekst),
         html=_HTML.get_template(f"{PLIKI_SZABLONOW.get(kod, kod)}.html").render(html),
     )
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/nexus_accounts/api/sso.py
+# Responsibility:   Implements sso.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Logowanie zewnętrzne (Google, Microsoft): wykaz dostawców, początek i powrót logowania, powiązania konta.
 
 Przebieg opisuje ``nexus_accounts.sso``. Błędy wracają do strony jako kod w parametrze ``sso_blad``
@@ -296,3 +303,7 @@ async def _zakoncz_logowanie(request: Request, przebieg: Any, tozsamosc: sso.Toz
         )
     adres = nastepny or STRONA_KONTA
     return RedirectResponse(adres, 302, headers=BEZ_PAMIECI), token, czas
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

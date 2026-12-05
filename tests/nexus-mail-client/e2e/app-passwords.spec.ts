@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           tests/nexus-mail-client/e2e/app-passwords.spec.ts
+// Responsibility:   Implements app-passwords.spec.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { connect } from 'node:tls';
 import { expect, test } from '@playwright/test';
 import { createUser, signInToMail } from './accounts';
@@ -62,3 +69,7 @@ test('an app password from the webmail signs in over IMAP and stops working when
   await expect(panel.getByText('Klient testowy')).toHaveCount(0);
   expect(await imapLogin(user.email, secret)).toMatch(/^a1 NO/);
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

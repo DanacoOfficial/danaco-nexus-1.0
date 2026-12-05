@@ -1,4 +1,15 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           design/brand/nexus/logo/pwa/android/adaptive-monochrome.svg -->
+<!-- Responsibility:   Configures adaptive-monochrome.svg. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 <svg xmlns="http://www.w3.org/2000/svg" width="108" height="108" viewBox="0 0 108 108" role="img" aria-label="Danaco Nexus"><title>Danaco Nexus</title><defs><linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF8A5B"/><stop offset="0.38" stop-color="#F2528F"/><stop offset="0.72" stop-color="#7B5CFF"/><stop offset="1" stop-color="#3BA7FF"/></linearGradient></defs><path fill="#FFFFFF" d="M31.5 72.9V53.1A22.5 22.5 0 0 1 76.5 53.1V72.9A5.4 5.4 0 0 1 65.7 72.9V53.1A11.7 11.7 0 0 0 42.3 53.1V72.9A5.4 5.4 0 0 1 31.5 72.9ZM48.15 53.1A5.85 5.85 0 1 0 59.85 53.1A5.85 5.85 0 1 0 48.15 53.1Z"/></svg>
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

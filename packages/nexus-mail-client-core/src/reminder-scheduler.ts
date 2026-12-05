@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/nexus-mail-client-core/src/reminder-scheduler.ts
+// Responsibility:   Implements reminder-scheduler.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import type { CalendarEvent } from '@nexus-mail/jmap-client';
 import { type Reminder, remindersBetween } from '@nexus-mail/domain';
 
@@ -98,3 +105,7 @@ export function remindersToSchedule(
     .slice(0, MAX_SCHEDULED_REMINDERS)
     .map((reminder) => ({ identifier: `${reminder.key}@${reminder.at.toISOString()}`, reminder }));
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

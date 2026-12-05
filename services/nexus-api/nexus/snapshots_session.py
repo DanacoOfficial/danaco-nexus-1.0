@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/snapshots_session.py
+# Responsibility:   Implements snapshots_session.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Migawki zapisów sesji CLI w magazynie plików: sesja rozmowy przeżywa utratę maszyny procesu roboczego.
 
 Zapis sesji (``<id>.jsonl`` i katalog ``<id>/`` z zapisami podagentów) leży w profilu CLI na dysku
@@ -120,3 +127,7 @@ async def sprzataj(settings: Settings, database: Database, storage: FileStorage)
             if await asyncio.to_thread(usun_zapis_sesji, settings.claude_profile_dir, sesja):
                 usuniete += 1
     return usuniete
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/mailboxes/export.py
+# Responsibility:   Implements export.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Eksport korespondencji skrzynki do plików konta (archiwum ZIP z wiadomościami ``.eml``).
 
 Eksport idzie przez IMAP hasłem skrzynki z pliku kont modułu Poczta — tak jak czyta ją
@@ -103,3 +110,7 @@ async def eksportuj(
             rekord.eksport_plik_id = plik_id
             rekord.eksport_zlecony_at = None
     return plik_id
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

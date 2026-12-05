@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/nexus-mail-client-core/src/reminder-scheduler.test.ts
+// Responsibility:   Implements reminder-scheduler.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import type { CalendarEvent } from '@nexus-mail/jmap-client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MAX_SCHEDULED_REMINDERS, ReminderScheduler, remindersToSchedule } from './reminder-scheduler.js';
@@ -127,3 +134,7 @@ describe('reminders a phone schedules with the system', () => {
     expect(remindersToSchedule(many, new Date('2026-10-12T05:00:00Z'), 'Europe/Warsaw')).toHaveLength(MAX_SCHEDULED_REMINDERS);
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

@@ -2,6 +2,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/nexus-one/check-mermaid.py
+# Responsibility:   Implements check-mermaid.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Renders every ```mermaid block in the given Markdown files with mmdc; exits non-zero on any failure."""
 import pathlib, re, subprocess, sys, tempfile
 
@@ -21,3 +28,7 @@ with tempfile.TemporaryDirectory() as tmp:
                 print(f"FAIL {path} block {index + 1}: {(result.stderr or result.stdout).strip()[:400]}")
 print(f"mermaid: {total - failures}/{total} diagrams rendered")
 sys.exit(1 if failures else 0)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

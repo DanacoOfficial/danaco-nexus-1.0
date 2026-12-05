@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/tests/test_desktop.py
+# Responsibility:   Implements test_desktop.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Nexus Desktop: WebSocket komputerów i przekaźnik narzędzi pc_* (fałszywy komputer).
 
 Domyślnie przekaźnik działa w pamięci procesu. Z ``NEXUS_TEST_REDIS_URL`` (np. prywatny
@@ -301,3 +308,7 @@ def test_threads_do_not_leak() -> None:
     assert not MEMORY_BROKER._subscribers or all(
         not key.startswith("nexus:pc:resp:") for key in MEMORY_BROKER._subscribers
     )
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

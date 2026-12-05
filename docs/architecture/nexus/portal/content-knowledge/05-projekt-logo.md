@@ -10,6 +10,13 @@ zmieniono: 2026-09-30
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/nexus/portal/content-knowledge/05-projekt-logo.md -->
+<!-- Responsibility:   Documents 05-projekt-logo.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Jak zlecić projekt logo
 
 Logo zlecasz w rozmowie, tak jak zleciłbyś je grafikowi: piszesz, czym firma się zajmuje,
@@ -63,3 +70,7 @@ zastrzeżonymi i nie prowadzi zgłoszenia.
 
 [Załóż konto Nexus Home](/api/auth/home/zaloz-konto) i opisz firmę w trzech zdaniach: nazwa, czym się zajmuje, dla kogo
 pracuje. Pierwsze warianty zobaczysz w tej samej rozmowie, a pliki odbierzesz w module Pliki.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

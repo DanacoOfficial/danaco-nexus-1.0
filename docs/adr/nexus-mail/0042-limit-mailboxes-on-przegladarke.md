@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/nexus-mail/0042-limit-mailboxes-on-przegladarke.md -->
+<!-- Responsibility:   Documents 0042-limit-mailboxes-on-przegladarke.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0042: Limit zakładania skrzynek na przeglądarkę (urządzenie)
 
 - Status: nieaktualna — traci przedmiot, zastąpiona przez ADR-0105 (12.10.2026): Account Center nie zakłada skrzynek, więc ciasteczko urządzenia, dzienne limity zakładania, sprawdzanie dostępności adresu i CAPTCHA w tej aplikacji zostały usunięte; zapis poniżej jest historyczny
@@ -53,3 +60,7 @@ od nowa przy każdym logowaniu, więc ta sama przeglądarka, logując się kolej
    Widżet rozwiązuje się w tle i po użyciu dostaje nowy token.
 3. Polityka CSP strony zostaje ścisła; origin `https://challenges.cloudflare.com` dostaje wyłącznie `script-src`, `connect-src` i `frame-src` przez opcję `turnstile` funkcji
    `contentSecurityPolicy` z `packages/bff` (ADR-0094). Proxy Account Center włącza ją na każdej stronie, bo czy CAPTCHA jest wymagana, wie dopiero płaszczyzna sterowania.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

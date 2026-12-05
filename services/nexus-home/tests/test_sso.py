@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/tests/test_sso.py
+# Responsibility:   Implements test_sso.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Logowanie zewnętrzne (Google, Microsoft): przebieg OIDC z atrapą dostawcy, powiązania i odmowy."""
 
 from __future__ import annotations
@@ -401,3 +408,7 @@ def test_zablokowane_konto_nie_loguje_sie_przez_dostawce(
     zapytanie, _ = zacznij(client)
     assert blad(wroc(client, atrapa, zapytanie, **claims_google())) == "zablokowane"
     assert client.get("/api/konto/ja").status_code in (401, 403)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

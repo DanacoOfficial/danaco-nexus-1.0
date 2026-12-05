@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           services/nexus-mail-control-plane/src/domains/dkim.ts
+// Responsibility:   Implements dkim.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { generateKeyPairSync } from 'node:crypto';
 import type { DkimAlgorithm, DkimKeyRow } from '../database/store.js';
 
@@ -52,3 +59,7 @@ export function generateDkimPair(now: Date, sequence: number): GeneratedDkimKey[
 
 /** Retiring keys keep verifying in-flight mail for this long before they are withdrawn. */
 export const RETIRING_PERIOD_MS = 7 * 24 * 60 * 60 * 1000;
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

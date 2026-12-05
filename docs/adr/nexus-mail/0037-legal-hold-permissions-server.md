@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/nexus-mail/0037-legal-hold-permissions-server.md -->
+<!-- Responsibility:   Documents 0037-legal-hold-permissions-server.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0037: Legal hold egzekwowany uprawnieniami serwera poczty
 
 - Status: przyjęta
@@ -41,3 +48,7 @@ jest funkcją wersji Enterprise i nie jest używane. Ustawienie jest powtarzane 
 - Usunięcie skrzynki lub konta z legal hold kończy się 409 także wtedy, gdy zrobi to osoba z uprawnieniami na serwerze.
 - Przy tworzeniu skrzynki błąd po stronie serwera cofa wpis w bazie (kompensacja), żeby nie powstała skrzynka bez ograniczeń.
 - Działanie wszystkich pięciu uprawnień na Stalwarcie 0.16.24 sprawdzają testy jednostkowe klienta na atrapie; na żywym serwerze nie zostało potwierdzone.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

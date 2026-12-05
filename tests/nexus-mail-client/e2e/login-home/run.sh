@@ -2,6 +2,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tests/nexus-mail-client/e2e/login-home/run.sh
+# Responsibility:   Implements run.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 # Sign-in E2E of Nexus Mail with a Nexus Home account, without the mail server: Nexus Home (backend on
 # SQLite and its pages behind Caddy), the control plane and admin-api on in-memory databases
 # (services.mjs), a JMAP double and the three Next.js applications on one host as in production
@@ -183,3 +190,7 @@ status=0
   tail -n 20 "$DANE/$name.log" >&2 || true
 done
 exit "$status"
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

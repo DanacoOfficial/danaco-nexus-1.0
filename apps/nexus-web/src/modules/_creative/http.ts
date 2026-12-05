@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/modules/_creative/http.ts
+// Responsibility:   Implements http.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Zapytania JSON modułów twórczych (Strony, Obrazy, Tłumacz, Studio) i odpytywanie zadań w tle.
 
 import { bladOdpowiedzi, bladPolaczenia, type FileInfo } from "../../api";
@@ -69,3 +76,7 @@ export function cancelJob(base: string, jobId: string): Promise<JobState> {
 export function errorText(failure: unknown): string {
   return komunikatDlaKlienta(failure);
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

@@ -2,6 +2,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           apps/nexus-one-browser/scripts/android-icons.py
+# Responsibility:   Implements android-icons.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Writes the Android app icons of Nexus One into overrides/ from the mark of the Nexus One logo
 (direction "Satelita", gradient "Laguna", webui/src/brand-mark.ts): the legacy icon, the adaptive
 icon's background and foreground layers, and the monochrome themed icon. Needs rsvg-convert.
@@ -116,3 +123,7 @@ zapisz_tekst(RES / "drawable" / "themed_app_icon.xml", THEMED)
 (RES / "values").mkdir(parents=True, exist_ok=True)
 zapisz_tekst(RES / "values" / "channel_constants.xml", NAMES)
 print(f"wrote Android icons and names under {RES.relative_to(ROOT)}")
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

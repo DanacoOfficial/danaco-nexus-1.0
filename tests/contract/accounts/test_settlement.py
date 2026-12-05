@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tests/contract/accounts/test_settlement.py
+# Responsibility:   Implements test_settlement.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Klient OIDC witryny Nexusa i usługi rozliczenia dla serwerów aplikacji — odpowiedzi zgodne z umową."""
 
 from __future__ import annotations
@@ -149,3 +156,7 @@ def test_rozliczenie_konta_bez_planu(klient, odpowiedzi, zaloz_konto) -> None:
     odpowiedzi.sprawdz("/api/dostep/konta/{konto_id}/rozliczenie", "get", rozliczenie)
     dane = rozliczenie.json()
     assert (dane["plan"], dane["uslugi"], dane["krotnosc_agenta"], dane["status"]) == ("free", [], 0, "brak")
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

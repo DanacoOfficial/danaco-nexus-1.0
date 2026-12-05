@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/__tests__/examples.test.tsx
+// Responsibility:   Implements examples.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Karta 6.4: wynik „przed i po” w „Jak to działa”, trzy pliki do pobrania w „Zaufaniu”, blok
 // „Kto tworzy Nexusa” i teksty reklamowe „Czym to się różni”.
 
@@ -98,3 +105,7 @@ describe("„Czym to się różni” – tekst reklamowy", () => {
     expect(container.textContent).not.toMatch(/\bsam[aeiy]?\b|—|claude|anthropic|gpt|openai/i);
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

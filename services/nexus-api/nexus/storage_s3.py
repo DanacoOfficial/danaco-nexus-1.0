@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/storage_s3.py
+# Responsibility:   Implements storage_s3.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Magazyn plików w usłudze zgodnej z S3: obiekty pod tymi samymi kluczami co ścieżki na dysku."""
 
 from __future__ import annotations
@@ -272,3 +279,7 @@ def create_s3_storage(settings: Settings) -> S3FileStorage:
     return S3FileStorage(
         klient, settings.s3_bucket, f"{prefix}/" if prefix else "", settings.cache_dir / "magazyn-s3"
     )
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

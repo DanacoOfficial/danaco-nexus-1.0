@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/__tests__/cascade-content.test.tsx
+// Responsibility:   Implements cascade-content.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Kaskada wejścia obejmuje treść, która **dochodzi** po odpowiedzi serwera.
 //
 // Pomiar na wydaniu 21 września pokazał, że zmiana modułu w oknie rusza się (przejście
@@ -64,3 +71,7 @@ describe("karty stron dochodzące z serwera", () => {
     expect(opoznienia[5]).toContain("* 4");
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

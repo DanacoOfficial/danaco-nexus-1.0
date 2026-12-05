@@ -2,6 +2,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tests/e2e/nexus-home/run.sh
+# Responsibility:   Implements run.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 # Testy przeglądarkowe Nexus Home: tymczasowa baza SQLite i katalogi w $TMPDIR, serwery zatrzymywane po testach.
 # Użycie: e2e/run.sh [argumenty playwright test]
 set -euo pipefail
@@ -28,3 +35,7 @@ openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 1 -su
 NEXUS_HOME_MFA_KLUCZ_PLIK="$E2E_DANE/mfa-klucz" ../../../services/nexus-home/.venv/bin/nexus-home-cli mfa-klucz utworz >/dev/null
 export PLAYWRIGHT_BROWSERS_PATH=${NEXUS_PROGRAMS_DIR:?ustaw NEXUS_PROGRAMS_DIR}/web/playwright
 node_modules/.bin/playwright test "$@"
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

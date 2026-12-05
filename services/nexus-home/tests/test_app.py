@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/tests/test_app.py
+# Responsibility:   Implements test_app.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Konfiguracja, uruchomienie aplikacji (dzienniki) i polecenia schematu oraz kluczy."""
 
 from __future__ import annotations
@@ -131,3 +138,7 @@ def test_polecenia_rotacji_i_sprzatania_kluczy(srodowisko: Path, capsys: pytest.
     assert len(list(katalog.glob("*.pem"))) == 2
     for plik in katalog.glob("*.pem"):
         assert "BEGIN" not in wyjscie and plik.read_text().splitlines()[1] not in wyjscie
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

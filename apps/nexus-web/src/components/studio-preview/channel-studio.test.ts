@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/components/studio-preview/channel-studio.test.ts
+// Responsibility:   Implements channel-studio.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { adresStrumienia, kluczPiaskownicy, pobierzHaslo, pobierzPiaskownice } from "./channel-studio";
 
@@ -46,3 +53,7 @@ describe("zapytania do API", () => {
     await expect(pobierzHaslo({ rozmowa: ROZMOWA, rodzaj: "video" })).rejects.toThrow();
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

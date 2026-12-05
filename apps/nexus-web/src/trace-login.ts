@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/trace-login.ts
+// Responsibility:   Implements trace-login.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { adresLogowania } from "./account-home";
 import { SCIEZKA } from "./shell/route";
 
@@ -37,3 +44,7 @@ export const WEJSCIE_LOGOWANIA = { adres: adresLogowania(SCIEZKA.czat), etykieta
 export function wejscieDoAplikacji(): { adres: string; etykieta: string } {
   return bylZalogowany() ? { adres: SCIEZKA.czat, etykieta: "Otwórz aplikację" } : WEJSCIE_LOGOWANIA;
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

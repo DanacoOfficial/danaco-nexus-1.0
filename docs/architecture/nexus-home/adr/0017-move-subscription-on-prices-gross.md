@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/nexus-home/adr/0017-move-subscription-on-prices-gross.md -->
+<!-- Responsibility:   Documents 0017-move-subscription-on-prices-gross.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0017: Przeniesienie subskrypcji ze Stripe Tax na ceny brutto
 
 - Status: przyjęta w kodzie 12.10.2026 (decyzja właściciela: subskrypcje sprzed wyłączenia Stripe Tax przenieść od razu, nie przy odnowieniu); do zatwierdzenia przez właściciela
@@ -32,3 +39,7 @@
 - Polecenie wymaga klucza Stripe w pliku (`NEXUS_HOME_PLATNOSCI_STRIPE_KLUCZ_PLIK`) i uruchomienia przez administratora z uprawnieniami do plików sekretów etapu; w tej wersji nie uruchomiono go na żadnym etapie.
 - Subskrypcje odrzucone przez regułę 5 wymagają zmiany w panelu Stripe albo zmiany planu w portalu rozliczeń.
 - Cena brutto planu zmieniona w katalogu wymaga ponownego `stripe-create-products.py`; dotychczasowe subskrypcje zostają przy cenie, którą płacą.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

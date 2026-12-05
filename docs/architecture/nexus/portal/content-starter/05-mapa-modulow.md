@@ -10,6 +10,13 @@ zmieniono: 2026-10-01
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/nexus/portal/content-starter/05-mapa-modulow.md -->
+<!-- Responsibility:   Documents 05-mapa-modulow.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Co gdzie znajdziesz
 
 Pasek po lewej stronie okna prowadzi do modułów. Do pracy nie trzeba ich znać – narzędzia dobiera Nexus. Przydają się wtedy, gdy chcesz zajrzeć do wyniku albo czegoś poszukać.
@@ -56,3 +63,7 @@ Na komputerze pięć pozycji stoi pod kreską **Więcej**: Agenci, Narzędzia, S
 ## Zanim moduł pokaże dane
 
 Poczta czeka na dane skrzynki. Do tego czasu pokazuje ekran z przyciskiem **Podłącz skrzynkę**, a kroki opisuje materiał [„Moduły Poczta i Kalendarz”](/portal/dokumentacja/poczta-i-kalendarz). Kalendarz i Chmura korzystają z chmury osobistej. Gdy chmura jest chwilowo niedostępna, moduły nie pokazują pustej listy, tylko ekran z wyjaśnieniem: Kalendarz z przyciskiem **Zaplanuj w rozmowie**, a Chmura z przyciskiem **Otwórz Pliki**.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

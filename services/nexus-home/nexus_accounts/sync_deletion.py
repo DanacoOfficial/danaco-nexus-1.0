@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/nexus_accounts/sync_deletion.py
+# Responsibility:   Implements sync_deletion.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Usuwanie danych synchronizacji usuniętych kont w serwerze Sync Nexus One.
 
 Umowa: ``repozytorium/umowy/sync/openapi.yaml``. Usunięcie konta (``konta.usun_konto``) zapisuje wpis
@@ -233,3 +240,7 @@ async def petla(settings: Settings, database: Database) -> None:
             continue
         if any(wynik.values()):
             logger.info("Usuwanie danych Sync: %s", wynik)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

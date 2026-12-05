@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           services/nexus-home/nexus_accounts/mail/templates/account-blocked.html -->
+<!-- Responsibility:   Configures account-blocked.html. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 {% extends "_layout.html" %}
 {% from "_macros.html" import powitanie, akapit, mocno, pola, ramka, pomoc, odsylacz %}
 {% block temat %}Konto w Danaco Nexus zostało zablokowane{% endblock %}
@@ -9,3 +16,7 @@
 {% block tytul %}Konto zostało zablokowane{% endblock %}
 {% block tresc %}{{ powitanie(imie) }}{% call akapit() %}Konto {{ mocno(email) }} zostało zablokowane. Wszystkie sesje w przeglądarce i logowania aplikacji zostały zakończone, a zalogowanie jest niemożliwe, dopóki konto nie zostanie odblokowane.{% endcall %}{% call pola([("Kiedy", czas)]) %}Szczegóły blokady{% endcall %}{% call ramka("Uważasz, że to pomyłka?", true) %}Napisz na {{ pomoc(email_pomocy) }}&nbsp;— pomoc Danaco Nexus sprawdzi konto i wyjaśni powód blokady. Dane na koncie nie zostały usunięte.{% endcall %}{% endblock %}
 {% block powod %}Ta wiadomość trafiła na adres {{ email }}, bo to adres konta w Danaco Nexus. To wiadomość o koncie, nie reklama — przychodzi niezależnie od zgód marketingowych.{% endblock %}
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

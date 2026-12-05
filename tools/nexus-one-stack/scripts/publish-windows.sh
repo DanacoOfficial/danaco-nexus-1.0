@@ -2,6 +2,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/nexus-one-stack/scripts/publish-windows.sh
+# Responsibility:   Implements publish-windows.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 # Publishes a Windows build of Nexus One (ADR-0050) from the output of przegladarka/scripts/package-windows.sh.
 #
 # Usage: publish-windows.sh <staging|production> <windows dir> [repository dir]
@@ -125,3 +132,7 @@ fi
 /usr/bin/sg docker -c "docker kill -s HUP nexus-one-${stage}-update-server-1 || docker kill -s HUP nexus-one-${stage_legacy}-update-server-1" >/dev/null 2>&1 ||
   echo "warning: the update server of ${stage} was not signalled; restart danaco-nexus-one@${stage} to load the catalog" >&2
 echo "published ${crx_name} to ${stage}"
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

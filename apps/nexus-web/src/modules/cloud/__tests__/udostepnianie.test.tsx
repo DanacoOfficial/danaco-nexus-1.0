@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/modules/cloud/__tests__/udostepnianie.test.tsx
+// Responsibility:   Implements udostepnianie.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Okno udostępniania w Chmurze: wybór „Tylko podgląd / Może edytować” przy nowym linku (plik i folder)
 // i przełączanie prawa edycji istniejącego linku.
 
@@ -109,3 +116,7 @@ describe("link do pliku: podgląd albo edycja", () => {
     expect(screen.getByText(/wgrywać i usuwać pliki w folderze/)).toBeTruthy();
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

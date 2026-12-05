@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/typography.ts
+// Responsibility:   Implements typography.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Twarde spacje w tekstach strony produktu i portalu — te same reguły co w wiadomościach
 // (`narzedzia/mail/system.py`, funkcja `typografia`): jednoliterowy spójnik albo przyimek nie
 // zostaje na końcu wiersza, myślnik nie zaczyna wiersza, liczba nie odrywa się od jednostki,
@@ -73,3 +80,7 @@ export function useTypografia(korzen: RefObject<HTMLElement | null>): void {
     return () => obserwator.disconnect();
   }, [korzen]);
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

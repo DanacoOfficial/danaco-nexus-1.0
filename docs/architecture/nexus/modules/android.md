@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/nexus/modules/android.md -->
+<!-- Responsibility:   Documents android.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Moduł `android` – aplikacja Nexus dla Androida
 
 Natywna aplikacja Android (Capacitor 8 + moduły Kotlin) w katalogu `android/`. Główne okno to ta sama
@@ -227,3 +234,7 @@ nie da się uruchomić na serwerze). Zapisz tu wynik: data, model, wersja Androi
 - Magazyn klucza urządzenia nie używa już przestarzałej biblioteki `androidx.security:security-crypto`:
   wartości szyfruje AES-256-GCM kluczem z Android Keystore. Stary magazyn nie jest przenoszony — po
   aktualizacji aplikacja usuwa go i prosi o nowy klucz urządzenia, jak przy pierwszym uruchomieniu.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/tests/test_indexes.py
+# Responsibility:   Implements test_indexes.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Uzgadnianie indeksów schematu poza startem usług (``nexus-cli schemat --indeksy``).
 
 SQLite zawsze; PostgreSQL przy ``NEXUS_TEST_POSTGRES_URL`` (pusta baza testowa) — tam budowa
@@ -213,3 +220,7 @@ async def test_indeksy_research_powstaja_razem_ze_schematem(baza: Database) -> N
             }
         )
     assert {nazwa for nazwa, _tabela in INDEKSY_RESEARCH} <= istniejace
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

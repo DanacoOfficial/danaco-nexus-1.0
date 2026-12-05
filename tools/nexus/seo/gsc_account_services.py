@@ -2,6 +2,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/nexus/seo/gsc_account_services.py
+# Responsibility:   Implements gsc_account_services.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Google Search Console kontem usługi (Z1 planu SEO): token | weryfikuj | mapa | wlasciciel EMAIL | stan.
 
 Klucz konta usługi: GSC_KLUCZ albo $NEXUS_API_SECRETS_DIR/google-search-console.json (odczyt przez sudo). Środowisko:
@@ -38,3 +45,7 @@ else:
     print("witryny:", s.get(f"{SC}/sites").text[:600])
     r = s.get(f"{SC}/sites/sc-domain%3Adanaco-nexus.pl/sitemaps")
 print(r.status_code, r.text[:600])
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

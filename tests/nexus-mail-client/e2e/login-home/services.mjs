@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           tests/nexus-mail-client/e2e/login-home/services.mjs
+// Responsibility:   Implements services.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 // Services of the sign-in E2E without the mail server (uruchom.sh): the control plane and admin-api
 // from their builds on in-memory databases, with a mail-server double; tokens are checked for real
 // against the local Nexus Home. Next to them a JMAP double that accepts only mail tokens the control
@@ -238,3 +249,7 @@ await startControlPlane();
 await startAdminApi();
 await startJmapDouble();
 process.stdout.write('services ready\n');
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

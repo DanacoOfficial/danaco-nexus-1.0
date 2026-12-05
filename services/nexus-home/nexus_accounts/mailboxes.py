@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/nexus_accounts/mailboxes.py
+# Responsibility:   Implements mailboxes.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Adres konta jest skrzynką Nexus Mail: nazwa, dostępność, rezerwacja i założenie skrzynki (ADR-0010).
 
 Przy rejestracji użytkownik wybiera nazwę, a konto dostaje adres ``<nazwa>@<poczta_domena_kont>`` — to jego
@@ -335,3 +342,7 @@ async def zaloz_konto_ze_skrzynka(
             await usun_skrzynke(settings, sub, transport)
         if zarezerwowana:
             await zwolnij(database, nazwa, sub)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

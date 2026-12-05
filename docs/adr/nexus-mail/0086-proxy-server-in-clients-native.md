@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/nexus-mail/0086-proxy-server-in-clients-native.md -->
+<!-- Responsibility:   Documents 0086-proxy-server-in-clients-native.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0086: Klienci natywni czytają obrazy zdalne i kalendarze z adresu przez proxy serwera
 
 - Status: przyjęta
@@ -33,3 +40,7 @@ i limitami rozmiaru, czasu i przekierowań.
 - Ruch zdalny wiadomości wychodzi z serwera, nie z urządzenia; nadawca widzi adres serwera.
 - Obrazy zajmują pamięć w dokumencie wiadomości (limit rozmiaru po stronie proxy).
 - Wymaga wdrożenia tras ADR-0077; do tego czasu klienci pokazują stan „niepotwierdzone”.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

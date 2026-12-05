@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/ocr/pdf_processor.py
+# Responsibility:   Implements pdf_processor.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Operacje na dokumentach PDF.
 
 Podział odpowiedzialności bibliotek:
@@ -383,3 +390,7 @@ def apply_text_layer(base: Path, layer: Path, instructions: list[OverlayInstruct
             page.contents_add(document.make_stream(b"q\n"), prepend=True)
             page.contents_add(document.make_stream(f"\nQ\nq {operands} cm {name} Do Q\n".encode("ascii")))
         document.save(target, compress_streams=True, object_stream_mode=pikepdf.ObjectStreamMode.generate)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

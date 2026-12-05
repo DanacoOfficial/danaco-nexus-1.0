@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/tests/test_hygiene.py
+# Responsibility:   Implements test_hygiene.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Higiena komentarzy w kodzie backendu: bez kodów roboczych i bez kroniki zmian.
 
 Komentarz mówi, co kod robi i dlaczego — nie kiedy i przez kogo go zmieniono. Historia jest
@@ -72,3 +79,7 @@ def test_wzorce_lapia_kronike() -> None:
     assert not KRONIKA.search("kwota 28.50 zł")
     assert KOD_ROBOCZY.search("wyjście awaryjne KR-2")
     assert not KOD_ROBOCZY.search("KRS-0000123")
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

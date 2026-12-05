@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/landing/hero-variants.tsx
+// Responsibility:   Implements hero-variants.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Hasła pierwszego ekranu zmieniane w pętli z przenikaniem. Hasło i podhasło wariantu leżą razem
 // w jednej komórce siatki z pozostałymi wariantami, więc wysokość bloku jest stała (bez przeskoku
 // układu), a prerender ma w HTML-u pierwszy wariant widoczny i pozostałe ukryte przed czytnikami
@@ -96,3 +103,7 @@ export function HeroWarianty({ style }: { style?: React.CSSProperties }) {
     </div>
   );
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

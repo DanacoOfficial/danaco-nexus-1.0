@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/ui/menu.tsx
+// Responsibility:   Implements menu.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Menu rozwijane (ui-kit, sekcja „DropdownMenu”): role menu/menuitem, fokus na pozycjach (strzałki, Home, End,
 // litera), Esc wraca na wyzwalacz, Tab zamyka menu.
 // Wyzwalaczem jest dowolny element przycisku przekazany w `trigger`.
@@ -208,3 +215,7 @@ export function Menu({ trigger, items, align = "start", side = "bottom", label =
     </div>
   );
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/nexus/mail/content.py
+# Responsibility:   Implements content.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Treści korespondencji stałej Danaco Nexus: każda wiadomość z metadanymi, blokami i danymi przykładowymi.
 
 Zasady języka (branding/BRAND_GUIDE.md, rozdz. 3): najpierw wynik, konkret zamiast ogólnika, bez
@@ -1345,3 +1352,7 @@ def wszystkie() -> list[Wiadomosc]:
 def wdrozone() -> list[Wiadomosc]:
     """Wiadomości, których szablony trafiają do pakietu (``nexus/portal/mail_templates``)."""
     return [w for w in W if w.wdrozona]
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

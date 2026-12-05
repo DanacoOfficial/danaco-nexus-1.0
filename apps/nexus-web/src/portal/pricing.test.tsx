@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/portal/pricing.test.tsx
+// Responsibility:   Implements pricing.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Teksty sprzedażowe zgodne z cennikiem serwera: kwoty w pytaniu o cenę (także w danych FAQPage),
 // limit pliku po ludzku i brak zdań, które przeczą sobie nawzajem albo stanowi produktu.
 
@@ -160,3 +167,7 @@ describe("teksty sprzedażowe aplikacji", () => {
     expect(zrodloSekcji).not.toMatch(/plik do \{[^}]*plik_mb\} MB/);
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

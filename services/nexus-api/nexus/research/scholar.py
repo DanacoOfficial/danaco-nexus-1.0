@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/research/scholar.py
+# Responsibility:   Implements scholar.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Wyszukiwanie prac naukowych w otwartych bazach bez kluczy API.
 
 Źródła: OpenAlex, Semantic Scholar, arXiv i Crossref. Wyniki są scalane po DOI
@@ -660,3 +667,7 @@ def paper_details(
     paper.update({key: value for key, value in extra.items() if value not in (None, "", [])})
     paper["errors"] = errors
     return paper
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

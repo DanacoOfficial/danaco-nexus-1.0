@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/checks/code_cli_profiles.py
+# Responsibility:   Implements code_cli_profiles.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Kontrola profili Code CLI funkcji pomocniczych modelu: czy broker przyjmie profil i czy gniazdo istnieje.
 
 Szybkie pytanie z rozszerzenia, tłumacz i kontrola kont uruchamiają profile ``nexus/*`` przez broker
@@ -35,3 +42,7 @@ def check_profiles(settings: Settings) -> list[Check]:
             continue
         results.append(Check(name, True, f"broker {settings.code_cli_socket}, klient {command.arguments[1]}"))
     return results
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

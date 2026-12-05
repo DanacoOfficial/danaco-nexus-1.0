@@ -1,3 +1,14 @@
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           design/mockups/README.md -->
+<!-- Responsibility:   Documents README.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
+
 # mockupy-archiwum
 
 Archiwum niedokończonej biblioteki scen mockupów identyfikacji wizualnej (Blender 5.2, Cycles CPU), budowanej 28.09.2026 na serwerze. Prace zatrzymano decyzją właściciela. To **nie** jest biblioteka dla agenta Nexusa: nie trafiła do `$NEXUS_PROGRAMS_DIR` ani do rejestru programów, nie jest w gicie. Na serwer w `$NEXUS_PROGRAMS_DIR/zasoby/sceny-mockupow` i `$NEXUS_PROGRAMS_DIR/bin/mockup` została pierwsza wersja (wizytówka w BlenderProc), której ta praca nie zmieniła.
@@ -73,3 +84,7 @@ MOCKUP_KATALOG=$PWD wspolne/bin/mockup kubek --logo $W/mark-white-2048.png --kol
 - Rozszerzenia: zestaw stationery (flat lay), torba materiałowa, czapka i bluza, ekran tabletu, pojazd firmowy, flaga lub roll-up, opakowanie typu kubek na wynos.
 
 Licencja: skrypty własne (Danaco); zasoby ambientCG i Poly Haven — CC0.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

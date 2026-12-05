@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/nexus-mail-design-system/src/themes.test.ts
+// Responsibility:   Implements themes.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { describe, expect, it } from 'vitest';
 import { contrastRatio } from './contrast.js';
 import { CONTRAST_REQUIREMENTS, resolveTheme, THEME_NAMES } from './themes.js';
@@ -26,3 +33,7 @@ describe.each(THEME_NAMES)('theme %s', (name) => {
     expect(semantic(tokens)).toEqual(semantic(resolveTheme('light')));
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

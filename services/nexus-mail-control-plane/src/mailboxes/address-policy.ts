@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           services/nexus-mail-control-plane/src/mailboxes/address-policy.ts
+// Responsibility:   Implements address-policy.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 /**
  * Rules for addresses users may claim. Only a conservative subset of RFC 5321 dot-atoms is accepted
  * (lowercase letters, digits, `.`, `-`, `_`), which keeps every address typeable, unambiguous and
@@ -152,3 +159,7 @@ export const REJECTION_MESSAGES: Record<AddressRejection, string> = {
   confusable: 'This name looks like a reserved name.',
   'numeric-only': 'The name must contain a letter.',
 };
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

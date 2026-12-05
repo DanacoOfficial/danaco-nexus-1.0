@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/nexus_accounts/mail/account_notices.py
+# Responsibility:   Implements account_notices.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Wiadomości zdarzeń konta zapisywane w kolejce w transakcji zdarzenia.
 
 Odsyłacze niosą token we fragmencie adresu (``#token=…``): fragment nie trafia do dziennika serwera
@@ -187,3 +194,7 @@ def konto_usuniete(session: AsyncSession, user: PortalUser, settings: Settings) 
         {"email": user.email, "imie": wiadomosci.imie(user.name), "czas": wiadomosci.data_czas(utcnow())},
         konto_id=user.id,
     )
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

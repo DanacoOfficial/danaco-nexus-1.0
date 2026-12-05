@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/tests/test_materials_prerender.py
+# Responsibility:   Implements test_materials_prerender.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Prerender po publikacji materiału (``nexus.portal.prerender``) i kontrola ``tools/nexus/seo/raw.py``.
 
 Skryptu Node nie uruchamiamy: polecenie zastępuje atrapa w Pythonie, która zapisuje pliki tak jak
@@ -520,3 +527,7 @@ def test_niedostepna_mapa_to_kod_2(monkeypatch: pytest.MonkeyPatch) -> None:
     surowy = _surowy()
     monkeypatch.setattr(surowy, "pobierz", lambda *_a, **_k: (503, ""))
     assert surowy.main(["http://x"]) == 2
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

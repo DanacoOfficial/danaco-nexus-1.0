@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/home/login.py
+# Responsibility:   Implements login.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Logowanie kontem Nexus Home w witrynie Nexusa: kod autoryzacji z PKCE (klient ``nexus-web``).
 
 ``rozpocznij`` zapisuje logowanie w toku (skrót ``state``, weryfikator PKCE, ``nonce``, adres powrotu)
@@ -157,3 +164,7 @@ def adres_wylogowania(settings: Settings, id_token: str) -> str:
         return ""
     parametry = {"id_token_hint": id_token, "post_logout_redirect_uri": settings.public_url.rstrip("/") + "/"}
     return f"{settings.home_url.rstrip('/')}/oauth/end-session?{urlencode(parametry)}"
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/ui/use-reveal.ts
+// Responsibility:   Implements use-reveal.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Wejście przy przewijaniu z kaskadą (motion, sekcja „Choreografia”). Bez IntersectionObserver
 // i przy ograniczonym ruchu element jest widoczny od razu.
 
@@ -74,3 +81,7 @@ export function useReveal({ index = 0, threshold = 0.15, once = true }: RevealOp
     },
   };
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

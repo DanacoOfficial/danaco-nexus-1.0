@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/landing/animations/logo-in-action.tsx
+// Responsibility:   Implements logo-in-action.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // „Logo w akcji”: znak myśli, kończy pracę skokiem i odpoczywa, a obok wchodzą
 // kroki zadania – ten sam ruch, który gość zobaczy w aplikacji. Przy ograniczonym ruchu znak
 // stoi w spoczynku, a kroki są widoczne od razu.
@@ -47,3 +54,7 @@ export function LogoWAkcji() {
     </div>
   );
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

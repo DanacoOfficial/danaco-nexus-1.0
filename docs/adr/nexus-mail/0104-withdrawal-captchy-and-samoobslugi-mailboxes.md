@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/nexus-mail/0104-withdrawal-captchy-and-samoobslugi-mailboxes.md -->
+<!-- Responsibility:   Documents 0104-withdrawal-captchy-and-samoobslugi-mailboxes.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0104: Wycofanie captchy i samoobsługowego zakładania skrzynek z płaszczyzny sterowania
 
 - Status: przyjęta (decyzje właściciela z 12.10.2026: konto zaczyna się w Nexus Home, skrzynki nie zakłada się osobno)
@@ -34,3 +41,7 @@ sprawdzania dostępności ani widżetu Turnstile.
 
 - Nadużycie masową rejestracją jest zadaniem Home (captcha, limity rejestracji); Mail nie ma już własnej kontroli.
 - Klucze Turnstile Mail mogą zostać wycofane u Cloudflare po wydaniu.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/__tests__/motion-states.test.tsx
+// Responsibility:   Implements motion-states.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Animacja w karcie kroku to kod pakietu ruchu, nie nagranie planszy.
 //
 // Do 27 września 2026 karta narzędzia odtwarzała `motion/states/wideo/<id>.mp4` — plansze
@@ -54,3 +61,7 @@ describe("animacja karty kroku", () => {
     expect(animacjaNarzedzia("search_documents")).toBe("wiedza");
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

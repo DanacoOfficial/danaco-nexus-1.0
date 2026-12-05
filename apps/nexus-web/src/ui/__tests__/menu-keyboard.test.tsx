@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/ui/__tests__/menu-keyboard.test.tsx
+// Responsibility:   Implements menu-keyboard.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Menu: fokus na pozycjach (strzałki, Home, End), Esc wraca na wyzwalacz, elementy listy mają role="none".
 
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
@@ -71,3 +78,7 @@ describe("Menu – klawiatura", () => {
     expect(within(lista).getAllByRole("menuitemradio")).toHaveLength(1);
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

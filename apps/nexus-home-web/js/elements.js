@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-home-web/js/elements.js
+// Responsibility:   Implements elements.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 /**
  * Pomocnik budowy elementów DOM dla komponentów panelu: `wlasciwosci` to atrybuty; `tekst` ustawia treść,
  * klucz `on<zdarzenie>` dodaje obsługę zdarzenia, `true` daje atrybut logiczny, a `false`/`null` go pomija.
@@ -62,3 +69,7 @@ export const formatDaty = new Intl.DateTimeFormat("pl-PL", { dateStyle: "long", 
 
 /** Nazwa do wyświetlenia: imię i nazwisko albo adres e-mail. */
 export const nazwaOsoby = (osoba) => osoba.nazwa || osoba.email || "Konto bez nazwy";
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

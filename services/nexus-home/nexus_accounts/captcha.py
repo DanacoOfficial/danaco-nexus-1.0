@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/nexus_accounts/captcha.py
+# Responsibility:   Implements captcha.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Kontrola captcha Cloudflare Turnstile przy zakładaniu konta (i skrzynek w Nexus Mail).
 
 Kontrola jest wyłączona, dopóki ``NEXUS_HOME_TURNSTILE_KLUCZ_WITRYNY`` jest pusty. Po włączeniu brak pliku
@@ -68,3 +75,7 @@ async def sprawdz(
         raise BladCaptcha("Weryfikacja chwilowo nie działa. Spróbuj za kilka minut.") from blad
     if not zaliczona:
         raise BladCaptcha("Weryfikacja nie powiodła się. Odśwież stronę i spróbuj ponownie.")
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

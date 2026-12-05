@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/nexus-one-design-system-styles/src/components/choice.ts
+// Responsibility:   Implements choice.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 export const choiceCss = `
 .nx-checkbox, .nx-switch {
   display: inline-flex; align-items: center; gap: var(--nx-space-200);
@@ -42,3 +49,7 @@ export const choiceCss = `
 .nx-switch__input:checked { background: var(--nx-color-accent-default); border-color: var(--nx-color-accent-default); }
 .nx-switch__input:checked::after { transform: translateX(16px); background: var(--nx-color-fg-on-accent); }
 `;
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

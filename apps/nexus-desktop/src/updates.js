@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-desktop/src/updates.js
+// Responsibility:   Implements updates.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 'use strict';
 // Automatyczna aktualizacja (electron-updater, dostawca „generic”): kanał leży na serwerze Nexusa.
 // Włącza się tylko w kompilacji z nazwą wydawcy certyfikatu (publisherName w app-update.yml):
@@ -99,3 +106,7 @@ class Aktualizacje {
 }
 
 module.exports = { Aktualizacje, SPRAWDZANIE_CO_MS, PIERWSZE_SPRAWDZENIE_MS };
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/tools/programs.py
+# Responsibility:   Implements programs.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Wszystkie programy serwera w rozmowie: spis i uruchamianie w piaskownicy.
 
 Na serwerze stoi ponad 500 programów (katalog ``NEXUS_PROGRAMS_DIR``). Nexus ma do użycia wszystkie,
@@ -1180,3 +1187,7 @@ def run_program(ctx: ToolContext, args: UruchomInput) -> ToolResult:
 
 
 __all__ = ["program_instrukcja", "run_program", "server_programs"]
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

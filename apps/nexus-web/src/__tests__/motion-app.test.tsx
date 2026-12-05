@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/__tests__/motion-app.test.tsx
+// Responsibility:   Implements motion-app.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Ruch w samym oknie aplikacji: znak reaguje na stan, a przełącznik „ograniczony ruch” działa.
 //
 // Pakiet motion był podpięty do strony produktu i do katalogu możliwości, ale w oknie
@@ -90,3 +97,7 @@ describe("ograniczony ruch", () => {
     expect(container.querySelector('img[src="/znak/symbol.svg"]')).not.toBeNull();
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/nexus-mail/0105-account-center-without-creation-mailboxes.md -->
+<!-- Responsibility:   Documents 0105-account-center-without-creation-mailboxes.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0105: Account Center nie zakłada skrzynki — konto Nexus Home jest skrzynką
 
 - Status: przyjęta
@@ -48,3 +55,7 @@ Wybrany wariant: usunięcie formularza; Account Center pokazuje i porządkuje is
 - ADR-0094 (CAPTCHA przy zakładaniu skrzynek) dotyczy po zmianie wyłącznie serwera i Nexus Home; część o widżecie w Account Center jest nieaktualna.
 - Weryfikacja: testy komponentu (ekran bez skrzynki: odnośnik do rejestracji, brak pól tekstowych i CAPTCHA; ekran ze skrzynką: bez formularza zakładania), proxy (brak zewnętrznych źródeł i ciasteczka),
   obsługi tras (brak `create` i `availability`).
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/nexus_accounts/config.py
+# Responsibility:   Implements config.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Konfiguracja programu kont ze zmiennych ``NEXUS_ACCOUNTS_*`` (P1 krok 4e).
 
 Pola są te same co w ``nexus_home.config.Settings`` (logowanie, OIDC, poczta, drugi składnik, SSO);
@@ -29,3 +36,7 @@ class AccountsSettings(Settings):
 @lru_cache(maxsize=1)
 def get_accounts_settings() -> AccountsSettings:
     return AccountsSettings()
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

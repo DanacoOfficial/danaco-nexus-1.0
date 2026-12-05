@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/__tests__/mobile.test.tsx
+// Responsibility:   Implements mobile.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Wersja mobilna: nawigacja strony produktu i pusty ekran rozmowy na telefonie.
 //
 // Pasek strony chował wszystkie odsyłacze poniżej `lg`, a „Zaloguj się” poniżej `sm` —
@@ -152,3 +159,7 @@ describe("panel rozmów na telefonie", () => {
     expect(zrodlo).toContain("transition-[transform,visibility]");
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

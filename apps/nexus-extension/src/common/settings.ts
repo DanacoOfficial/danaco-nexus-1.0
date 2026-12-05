@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-extension/src/common/settings.ts
+// Responsibility:   Implements settings.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Ustawienia rozszerzenia: adres serwera Nexusa, klucz urządzenia, wygląd panelu.
 //
 // Podstawowym magazynem jest chrome.storage.local. Przeglądarki z niepełnym API
@@ -208,3 +215,7 @@ export function obserwuj(zmiana: (ustawienia: Ustawienia) => void): void {
     // Brak zdarzeń magazynu – zmiany zadziałają po przeładowaniu strony.
   }
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

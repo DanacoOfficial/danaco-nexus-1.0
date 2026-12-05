@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/components/commands.ts
+// Responsibility:   Implements commands.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Polecenia „/” rozmowy — lista z serwera (`GET /api/polecenia`, źródło: backend/nexus/agent/commands.py).
 // Ta sama lista decyduje na serwerze, co trafia do agenta; menu pokazuje tylko polecenia,
 // które klient może wpisać (zablokowanych serwer nie wysyła).
@@ -52,3 +59,7 @@ export function pasujace(lista: Polecenie[], fragment: string): Polecenie[] {
     (polecenie) => polecenie.nazwa.startsWith(fragment) || polecenie.aliasy.some((alias) => alias.startsWith(fragment)),
   );
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

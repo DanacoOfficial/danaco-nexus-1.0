@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/nexus-home/adr/0018-contract-processing-agreement-at-creating-accounts.md -->
+<!-- Responsibility:   Documents 0018-contract-processing-agreement-at-creating-accounts.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0018: Umowy powierzenia przyjmowane przy zakładaniu konta
 
 - Status: przyjęta w kodzie 12.10.2026 (decyzja właściciela z 12.10.2026: standardowe umowy dostawców przyjmowane polem wyboru przy zakładaniu konta); do zatwierdzenia przez właściciela
@@ -25,3 +32,7 @@ Danaco świadczy usługę z udziałem podmiotów przetwarzających: Anthropic (s
 - Konta założone przed tą wersją nie mają wpisu `powierzenie`; decyzja dotyczy zakładania konta, więc ich właściciele nie są pytani. Gdyby miało to objąć istniejące konta, potrzebna jest osobna decyzja o ekranie akceptacji przy logowaniu.
 - Dokument o umowach dostawców po stronie Nexusa (`DPA.md`, rejestr czynności) prowadzi zakres Nexusa; wykaz musi pozostać zgodny z regulaminem Home.
 - Zmiana wykazu podmiotów wymaga nowej wersji regulaminu i polityki oraz nowego brzmienia `TRESC_REJESTRACJA` i `TRESC_POWIERZENIE`.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

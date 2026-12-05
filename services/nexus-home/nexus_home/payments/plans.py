@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/nexus_home/payments/plans.py
+# Responsibility:   Implements plans.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Katalog planów platformy: jedyne miejsce, w którym opisany jest plan i jego cena.
 
 Katalog rozstrzyga nazwy, opisy, kwoty netto, usługi, krotność pracy agenta, przydział kredytów,
@@ -334,3 +341,7 @@ def do_kupienia(pozycja: PlanKatalogu, okres: str, ustawienia: UstawieniaPlatnos
     if pozycja.bezplatny or pozycja.wewnetrzny or not ustawienia.skonfigurowane:
         return False
     return pozycja.cena_gr(okres) > 0 and bool(ustawienia.klucz_ceny(pozycja.kod, okres))
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

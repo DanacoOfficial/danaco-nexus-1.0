@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/portal/settings.py
+# Responsibility:   Implements settings.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Konfiguracja portalu ze zmiennych środowiskowych ``NEXUS_PORTAL_*``.
 
 Ustawienia aplikacji (``nexus.config.Settings``) są wspólne dla API i procesu roboczego; portal
@@ -113,3 +120,7 @@ def portal_settings(settings: Settings) -> PortalSettings:
         kontakt_przechowanie_dni=_number("KONTAKT_PRZECHOWANIE_DNI", 0, 0, 3650),
         app_url=settings.public_url.strip().rstrip("/") or ADRES_APLIKACJI,
     )
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

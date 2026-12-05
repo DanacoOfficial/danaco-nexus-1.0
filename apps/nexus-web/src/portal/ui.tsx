@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/portal/ui.tsx
+// Responsibility:   Implements ui.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Wspólne elementy interfejsu portalu: nawigacja wewnętrzna, sekcje, karty, formularze i komunikaty.
 // Wszystkie barwy i obramowania pochodzą z ról semantycznych arkusza aplikacji (src/styles.css).
 
@@ -277,3 +284,7 @@ export function Znacznik({ tekst, ton = "akcent" }: { tekst: string; ton?: "akce
   }[ton];
   return <span className={`rounded-md px-2 py-0.5 text-xs font-medium ${barwy}`}>{tekst}</span>;
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-extension/tests/panel.test.ts
+// Responsibility:   Implements panel.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { MostNexusa } from "../src/panel/most";
 import { polecenie } from "../src/panel/commands";
@@ -174,3 +181,7 @@ describe("sprawdzanie połączenia", () => {
     expect((await sprawdzPolaczenie(SERWER, "k", odpowiedz(200, dane), "1.10.0")).ok).toBe(true);
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

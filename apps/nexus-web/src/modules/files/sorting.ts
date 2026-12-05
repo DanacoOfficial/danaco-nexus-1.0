@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/modules/files/sorting.ts
+// Responsibility:   Implements sorting.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Sortowanie i opis rodzaju plików w przeglądarce plików.
 
 import type { PlikPrzestrzeni } from "./api";
@@ -61,3 +68,7 @@ export function zakres<T>(lista: T[], od: number, doIndeksu: number): T[] {
   const [a, b] = od <= doIndeksu ? [od, doIndeksu] : [doIndeksu, od];
   return lista.slice(Math.max(0, a), b + 1);
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/tools/knowledge.py
+# Responsibility:   Implements knowledge.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Narzędzia bazy wiedzy (Qdrant): indeksowanie i wyszukiwanie dokumentów po treści."""
 
 from __future__ import annotations
@@ -93,3 +100,7 @@ def search_documents(ctx: ToolContext, args: SearchInput) -> ToolResult:
         for hit in hits
     ]
     return ToolResult({"query": args.query, "results": results}, f"Wyszukiwanie: {len(results)} fragmentów")
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

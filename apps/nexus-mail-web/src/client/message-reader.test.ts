@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-mail-web/src/client/message-reader.test.ts
+// Responsibility:   Implements message-reader.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { type Email, JmapNetworkError } from '@nexus-mail/jmap-client';
 import { describe, expect, it, vi } from 'vitest';
 import { MessageReader } from './message-reader';
@@ -85,3 +92,7 @@ describe('message reader', () => {
     await expect(failing.conversation('t')).rejects.toThrow('boom');
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

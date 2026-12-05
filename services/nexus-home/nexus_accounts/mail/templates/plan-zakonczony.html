@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           services/nexus-home/nexus_accounts/mail/templates/plan-zakonczony.html -->
+<!-- Responsibility:   Configures plan-zakonczony.html. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 {% extends "_layout.html" %}
 {% from "_macros.html" import powitanie, akapit, mocno, przycisk, drobne %}
 {% block temat %}Plan {{ nazwa_planu }} się zakończył{% endblock %}
@@ -9,3 +16,7 @@
 {% block tytul %}Plan się zakończył{% endblock %}
 {% block tresc %}{{ powitanie(imie) }}{% call akapit() %}Plan {{ mocno(nazwa_planu) }} na koncie {{ mocno(email) }} się zakończył. Konto działa teraz na bezpłatnym planie Nexus Free; Twoje dane i pliki zostają.{% endcall %}{% call akapit() %}Asystent Nexus i miejsce na pliki są w planach płatnych. Wybierz plan na stronie Plan i płatności, żeby do nich wrócić.{% endcall %}{{ przycisk(link_planow, "Wybierz plan") }}{% call drobne() %}Ta zmiana jest dla Ciebie zaskoczeniem? Napisz na {{ email_pomocy }}.{% endcall %}{% endblock %}
 {% block powod %}Ta wiadomość trafiła na adres {{ email }}, bo plan na koncie w Danaco Nexus przypisanym do tego adresu się zakończył. To wiadomość o Twoim koncie, nie reklama — przychodzi niezależnie od zgód marketingowych.{% endblock %}
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

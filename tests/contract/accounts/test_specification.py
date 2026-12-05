@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tests/contract/accounts/test_specification.py
+# Responsibility:   Implements test_specification.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Sama specyfikacja: poprawność OpenAPI 3.1, oznaczenie stanu wdrożenia i zgodność ze stałymi Home."""
 
 from __future__ import annotations
@@ -170,3 +177,7 @@ def test_dostep_niesie_powierzenie_a_stan_rejestracji_tresc_zgody(specyfikacja: 
     assert "zgoda_rejestracji" in stan["required"]
     assert stan["properties"]["zgoda_rejestracji"]["type"] == "string"
     assert operacja["x-stan"] == "zaimplementowane"
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

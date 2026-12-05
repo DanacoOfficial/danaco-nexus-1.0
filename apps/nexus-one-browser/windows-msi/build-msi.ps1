@@ -1,3 +1,14 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           apps/nexus-one-browser/windows-msi/build-msi.ps1
+# Responsibility:   Implements build-msi.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
+
 <#
 .SYNOPSIS
 Buduje instalator MSI Nexus One dla organizacji z instalatora przeglądarki (mini_installer.exe) i instalatora aktualizatora (UpdaterSetup.exe).
@@ -70,3 +81,7 @@ if ($OdciskCertyfikatu) {
 $skrot = (Get-FileHash -LiteralPath $sciezkaMsi -Algorithm SHA256).Hash.ToLowerInvariant()
 Set-Content -LiteralPath "$sciezkaMsi.sha256" -Value "$skrot  $(Split-Path -Leaf $sciezkaMsi)" -Encoding ascii
 Write-Output $sciezkaMsi
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

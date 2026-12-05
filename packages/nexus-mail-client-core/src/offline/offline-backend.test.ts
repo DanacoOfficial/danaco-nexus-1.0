@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/nexus-mail-client-core/src/offline/offline-backend.test.ts
+// Responsibility:   Implements offline-backend.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { JmapNetworkError } from '@nexus-mail/jmap-client';
 import { MemoryStore, SyncEngine } from '@nexus-mail/sync';
 import { describe, expect, it } from 'vitest';
@@ -31,3 +38,7 @@ describe('offlineBackend', () => {
     expect(await store.pending()).toHaveLength(1);
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

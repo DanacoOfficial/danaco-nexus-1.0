@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-one-browser/webui/smoke/measure-performance.mjs
+// Responsibility:   Implements measure-performance.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 // Performance measurements of a built browser (F11): cold start, new tab page and memory.
 //   node smoke/measure-performance.mjs <path to chrome binary> [runs=10]
 // Cold start: process launch until the first page is loaded, on a fresh profile each run.
@@ -138,3 +149,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   }
   await main(executablePath, Number(runs));
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

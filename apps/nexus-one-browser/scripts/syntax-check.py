@@ -2,6 +2,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           apps/nexus-one-browser/scripts/syntax-check.py
+# Responsibility:   Implements syntax-check.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Compiles overlay code with -fsyntax-only, without a build and without touching the Chromium
 tree: overlay files of this checkout, and upstream files as this checkout's patches change them
 (taken from git, patched in a scratch directory). The flags come from the compile commands of a
@@ -128,3 +135,7 @@ for path in options.paths:
     else:
         ok = check(overlay / path, src / 'nexus' / path) and ok
 sys.exit(0 if ok else 1)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

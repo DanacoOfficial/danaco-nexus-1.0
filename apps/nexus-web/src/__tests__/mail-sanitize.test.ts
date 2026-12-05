@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/__tests__/mail-sanitize.test.ts
+// Responsibility:   Implements mail-sanitize.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Sanitizer poczty bez polegania na CSP: każde odwołanie do zasobu zdalnego znika z treści
 // i jest liczone jako zablokowane. Przypadki 1–5 to sonda audytu (02-sonda-sanitizer-poczty),
 // dalej odmiany tych samych dróg: napis w @import, ucieczki podwójne, komentarze, multimedia.
@@ -75,3 +82,7 @@ describe("sanitizer poczty: zasoby zdalne", () => {
     expect(wynik.html).not.toContain("tracker.example");
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

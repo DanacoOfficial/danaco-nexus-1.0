@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/modules/metadata.tsx
+// Responsibility:   Implements metadata.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Metadane modułów ładowane od razu (nawigacja, paleta, ustawienia), bez kodu stron.
 //
 // Strony modułów wczytuje rejestr (registry.ts) na żądanie, dlatego to, co pasek boczny
@@ -211,3 +218,7 @@ export const METADANE_MODULOW: readonly MetadaneModulu[] = [
     order: 95,
   },
 ];
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

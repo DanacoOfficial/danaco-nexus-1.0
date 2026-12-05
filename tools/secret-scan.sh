@@ -2,6 +2,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/secret-scan.sh
+# Responsibility:   Implements secret-scan.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 # Kontrola sekretów w dodawanych wierszach (staged). Wypisuje tylko ścieżkę — nigdy wartość.
 #   tools/secret-scan.sh            sprawdza zmiany w indeksie (jedna różnica z wykrywaniem przeniesień)
 #   tools/secret-scan.sh --tree     sprawdza całe śledzone drzewo (git grep)
@@ -38,3 +45,7 @@ if [ -n "$TRAFIENIA" ]; then
 fi
 echo "kontrola sekretów (indeks): 0 trafień"
 exit 0
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

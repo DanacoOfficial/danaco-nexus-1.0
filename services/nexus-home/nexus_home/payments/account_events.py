@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/nexus_home/payments/account_events.py
+# Responsibility:   Implements account_events.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Obsługa zdarzeń konta po stronie płatności (``nexus_home.account_events``).
 
 Usunięcie konta (rozliczenia, zakończenie subskrypcji Stripe), sekcje eksportu danych (RODO art. 20), plan
@@ -194,3 +201,7 @@ async def synchronizuj_nabywce(zadanie: Any, konto_id: uuid.UUID) -> None:
     await synchronizacja_nabywcy.po_zmianie_danych(
         zadanie.app.state.database, konto_id, getattr(zadanie.app.state, "platnosci_klient", None)
     )
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

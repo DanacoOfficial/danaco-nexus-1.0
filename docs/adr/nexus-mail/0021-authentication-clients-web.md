@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/nexus-mail/0021-authentication-clients-web.md -->
+<!-- Responsibility:   Documents 0021-authentication-clients-web.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0021. Uwierzytelnianie aplikacji web: BFF z proxy JMAP
 
 | | |
@@ -54,3 +61,7 @@ wysyłają go bezpośrednio do Stalwarta.
   dodatkowo ograniczonych przez CSP (ADR-0020).
 - Proxy jest bezstanowe poza Valkey — skaluje się poziomo razem z aplikacją Next.js.
 - Limity rozmiaru uploadu obowiązują także w proxy (przekazuje strumień bez buforowania).
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

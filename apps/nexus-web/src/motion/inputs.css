@@ -1,6 +1,13 @@
 /* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
 /* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
 /* https://github.com/DanacoOfficial | support@danaco-group.pl */
+/* */
+/* Module:           apps/nexus-web/src/motion/inputs.css */
+/* Responsibility:   Configures inputs.css. */
+/* Dependencies:     none */
+/* Author:           Danaco Official */
+/* Version:          1.0.0, 2026-12-05 */
+/* License:          see the LICENSE file or https://www.danaco-group.pl */
 /* Przejścia widoków i zatrzymanie pętli ozdobnych strony produktu i portalu.
    Kaskadę wejścia prowadzi jedna klasa `.ui-ujawnij` z `ui/motion.css` — tutaj jej nie ma.
    Wytyczne: motion/motion-guidelines.md, rozdz. 5 (choreografia), 13 (przejścia widoków). */
@@ -46,3 +53,7 @@
 [data-widoczny="false"] .punkt-opada {
   animation-play-state: paused;
 }
+
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* Support: support@danaco-group.pl */

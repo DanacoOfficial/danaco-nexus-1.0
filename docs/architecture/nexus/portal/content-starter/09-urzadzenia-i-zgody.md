@@ -10,6 +10,13 @@ zmieniono: 2026-09-30
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/nexus/portal/content-starter/09-urzadzenia-i-zgody.md -->
+<!-- Responsibility:   Documents 09-urzadzenia-i-zgody.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Urządzenia i zgody
 
 Ta strona opisuje moduł Sprzęt. Które wejście wybrać i kiedy się opłaca, podpowiada poradnik [„Które wejście do Nexusa wybrać”](/portal/wiedza/wejscia-do-nexusa).
@@ -59,3 +66,7 @@ Tak samo działają pozostałe zgody. Wysłanie wiadomości e-mail, usunięcie w
 ## Co zostaje na urządzeniu
 
 Rozmowy, pliki i kalendarz leżą na serwerze w Unii Europejskiej. Wiadomości poczty zostają na serwerze Twojego dostawcy poczty, a Nexus nie trzyma ich kopii. Wyjątkiem jest załącznik, który pobierzesz do rozmowy: staje się wtedy plikiem rozmowy. Urządzenie trzyma tylko sesję logowania i klucz, którym się przedstawia. Cofnięcie klucza nie rusza danych i wyłącza to, co działa na kluczu: na telefonie rozmowę w tle, asystenta, SMS i powiadomienia o zakończonych zadaniach, a w Nexus Desktop połączenie z komputerem. Klucz, który telefon albo Nexus Desktop założył z zalogowanego okna aplikacji, ma na liście w module **Sprzęt** dopisek „wyloguje też okno aplikacji”. Cofnięcie takiego klucza kończy też logowanie w tym oknie, a bez ponownego logowania hasłem urządzenie nie założy sobie nowego klucza. Zgubiony telefon albo komputer odcinasz więc jednym przyciskiem **Cofnij**, a pozostałe urządzenia pracują dalej. Cofnięcie klucza bez dopisku, starszego albo wklejonego ręcznie, nie wylogowuje okna na tamtym urządzeniu. Wtedy najpierw w module **Ustawienia**, w sekcji **Bezpieczeństwo i dane**, kliknij **Wyloguj pozostałe przeglądarki**, a potem cofnij klucz. Możesz też zmienić hasło: to wylogowuje okna aplikacji na pozostałych urządzeniach i od razu odłącza ich klucze, a klucze rozszerzeń zostają.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/nexus-mail-design-system/src/contrast.ts
+// Responsibility:   Implements contrast.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 const HEX_COLOR = /^#([0-9a-f]{6})$/i;
 
 function channelToLinear(channel: number): number {
@@ -30,3 +37,7 @@ export function contrastRatio(foreground: string, background: string): number {
 /** WCAG 2.2 AA: 4.5:1 for body text, 3:1 for large text and non-text UI components. */
 export const WCAG_AA_TEXT = 4.5;
 export const WCAG_AA_NON_TEXT = 3;
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

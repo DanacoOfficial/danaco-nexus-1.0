@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/nexus-mail-client-core/src/note-markdown.ts
+// Responsibility:   Implements note-markdown.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { escapeHtml } from '@nexus-mail/domain';
 import type { Note } from '@nexus-mail/jmap-client';
 import type { NotesController } from './collab/notes-controller.js';
@@ -107,3 +114,7 @@ export async function saveFormattedNote(
   }
   return notes.create({ title: edit.title, html: noteHtmlFromMarks(edit.text), tags: edit.tags }, folderId);
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

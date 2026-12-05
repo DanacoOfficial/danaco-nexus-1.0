@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/home/service.py
+# Responsibility:   Implements service.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Usługa Nexus w aplikacji Nexus One: odmowa 402 i zależność sprawdzająca plan z decyzji Home.
 
 Żądania z tokenem Nexus One przechodzą przez sprawdzenie ``nexus_active`` z ``/api/dostep/ja``;
@@ -61,3 +68,7 @@ async def wymagaj_uslugi(request: Request) -> None:
     token = getattr(request.state, "token_oidc", None)
     if token is not None and not token.nexus_active:
         raise OdmowaUslugi(KOD_BRAK_USLUGI, KOMUNIKAT_BRAK_USLUGI, zakup_url(request))
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

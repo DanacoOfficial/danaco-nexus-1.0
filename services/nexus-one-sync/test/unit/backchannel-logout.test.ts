@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           services/nexus-one-sync/test/unit/backchannel-logout.test.ts
+// Responsibility:   Implements backchannel-logout.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { describe, expect, it, vi } from 'vitest';
 import { endedAtHome } from '../../src/home/home-logout';
 import { BackchannelLogoutService } from '../../src/oauth/backchannel-logout.service';
@@ -99,3 +106,7 @@ describe('back-channel logout of Nexus Home in Sync', () => {
     await expect(setup({ ...valid }).service.receive('t')).rejects.toMatchObject({ status: 400 });
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-mail-mobile/plugins/android-release-signing.js
+// Responsibility:   Implements android-release-signing.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Signs the Android release build with the upload key supplied by the build machine (Gradle properties, never
 // files of the repository). Without the properties the release build stays signed with the debug key, so
 // local builds keep working; stores accept only builds signed with the upload key.
@@ -29,3 +36,7 @@ module.exports = function withReleaseSigning(config) {
     return mod;
   });
 };
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

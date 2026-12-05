@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           tools/nexus-mail-stack/perf/web.k6.js
+// Responsibility:   Implements web.k6.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // k6: latency of the public entry points under load (no session): webmail and Account Center sign-in
 // pages, the admin portal, and the discovery and JWKS documents of the mail-token issuer (control plane).
 // docker run --rm --network host -v "$PWD/perf:/perf" grafana/k6 run /perf/web.k6.js
@@ -36,3 +43,7 @@ export default function () {
   ]);
   for (const response of responses) check(response, { 'status 200': (r) => r.status === 200 });
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

@@ -10,6 +10,13 @@ zmieniono: 2026-10-01
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/nexus/portal/content-pages/06-o-danaco-nexus.md -->
+<!-- Responsibility:   Documents 06-o-danaco-nexus.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # O Danaco Nexus: Ty mówisz, Nexus robi resztę
 
 Danaco Nexus to osobisty agent AI. Nie odpowiada tylko tekstem na czacie: wykonuje zadanie
@@ -48,3 +55,7 @@ platformy Nexus, a Nexus działa w przeglądarce bez instalacji. Asystenta obe
 Professional i Ultra AI; wszystkie plany z cenami opisuje [cennik](/portal/cennik).
 
 Produkt prowadzi Danaco Group – dane spółki są na stronie [Kontakt](https://danaco-nexus.pl/contact).
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

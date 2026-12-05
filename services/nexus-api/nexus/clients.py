@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/clients.py
+# Responsibility:   Implements clients.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Wersje minimalne klientów Nexusa (Desktop, Android, rozszerzenie przeglądarki) i porównanie wersji."""
 
 from __future__ import annotations
@@ -67,3 +74,7 @@ def ocena_wersji(settings: Settings, klient: str, wersja: str) -> dict[str, Any]
         "komunikat": komunikat,
         "adres_pobierania": f"/pobierz/{PLIKI_KLIENTOW[klient]}",
     }
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

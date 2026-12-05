@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/modules/code/__tests__/tree-files.test.tsx
+// Responsibility:   Implements tree-files.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // 8.4: drzewo plików Kodu – role, klawiatura, menu działań, wgrywanie, znaczniki git i szukanie.
 
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
@@ -308,3 +315,7 @@ describe("wgrywanie, git i szukanie", () => {
     await screen.findByText("Brak wyników.");
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

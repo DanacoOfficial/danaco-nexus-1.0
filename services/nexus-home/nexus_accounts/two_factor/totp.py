@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/nexus_accounts/two_factor/totp.py
+# Responsibility:   Implements totp.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """TOTP (RFC 6238, HMAC-SHA1, 6 cyfr, krok 30 s) — format zgodny z aplikacjami uwierzytelniającymi."""
 
 from __future__ import annotations
@@ -64,3 +71,7 @@ def uri(sekret: str, email: str) -> str:
 def sekret_do_wpisania(sekret: str) -> str:
     """Sekret w grupach po cztery znaki — czytelniej przy ręcznym przepisywaniu."""
     return " ".join(sekret[i : i + 4] for i in range(0, len(sekret), 4))
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/nexus-mail-stack/compose/compose.host-mail.yaml
+# Responsibility:   Configures compose.host-mail.yaml.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 # Nexus Mail next to the mail server of the host (the production server: the Stalwart unit danaco-poczta, ADR-0032).
 # Run by infrastruktura/deploy/stos/stack.sh produkcja (unit nexus-mail@produkcja).
 #
@@ -111,3 +118,7 @@ services:
       PORT: ${PORT_ADMIN:?}
       PUBLIC_URL: https://${PUBLIC_HOST:?}/admin
       ADMIN_API_URL: http://127.0.0.1:${PORT_ADMIN_API:?}
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

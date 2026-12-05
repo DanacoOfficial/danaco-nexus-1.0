@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/modules/files/view-files.tsx
+// Responsibility:   Implements view-files.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Lista i siatka plików: miniatury, zaznaczanie (pole, Shift+klik, Ctrl+klik), klawiatura
 // (strzałki, Enter, Spacja, F2, Delete, Ctrl+A) i przeciąganie do rozmowy w drugim panelu.
 //
@@ -279,3 +286,7 @@ export function WidokPlikow(p: WidokPlikowProps) {
     </div>
   );
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

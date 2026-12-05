@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/tests/test_account_boundary.py
+# Responsibility:   Implements test_account_boundary.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Granica importów między kontami a planami i płatnościami (plan wykonawczy, P1 krok 3).
 
 Moduły kont wołają ``nexus_home.account_events``; płatności rejestrują tam obsługę. Plany i płatności
@@ -137,3 +144,7 @@ def test_rodzina_firma_rejestruje_odczyt_organizacji() -> None:
     from nexus_home import account_events
 
     assert "organizacja" in account_events._uslugi
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

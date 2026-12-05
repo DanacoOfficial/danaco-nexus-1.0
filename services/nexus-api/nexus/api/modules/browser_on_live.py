@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-api/nexus/api/modules/browser_on_live.py
+# Responsibility:   Implements browser_on_live.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Przeglądarka agenta na żywo: obraz, wejście, konsola, sieć i inspektor przez jeden WebSocket.
 
 Chromium agenta działa na serwerze (``tworczy.przegladarka``). Ten moduł pokazuje jego kartę
@@ -1173,3 +1180,7 @@ async def _pilnuj(sesja: SesjaPodgladu, websocket: WebSocket) -> None:
             await asyncio.sleep(0.1)
             await _zamknij(websocket, KOD_BEZCZYNNOSC, "Bezczynność")
             return
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

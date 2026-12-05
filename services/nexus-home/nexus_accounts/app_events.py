@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/nexus-home/nexus_accounts/app_events.py
+# Responsibility:   Implements app_events.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Zdarzenia konta Home do aplikacji platformy (Nexus, Sync, Mail), trwała kolejka i ponowienia (ADR-0011).
 
 Umowa ``umowy/konta/openapi.yaml`` (webhook ``zdarzeniaKonta``). Dwa zdarzenia:
@@ -357,3 +364,7 @@ async def petla(settings: Settings, database: Database) -> None:
             continue
         if any(wynik.values()):
             logger.info("Zdarzenia do aplikacji: %s", wynik)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

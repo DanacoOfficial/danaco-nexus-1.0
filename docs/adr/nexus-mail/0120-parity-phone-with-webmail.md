@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/nexus-mail/0120-parity-phone-with-webmail.md -->
+<!-- Responsibility:   Documents 0120-parity-phone-with-webmail.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0120: Parytet telefonu z webmailem — okno wiadomości, źródło i druk, przesył fragmentami, pasek połączenia
 
 - Status: przyjęta
@@ -32,3 +39,7 @@ Kalendarz, Zadania, Kontakty, Notatki i „Wszystkie skrzynki”.
 - Do `apps/mobile` dochodzi zależność `expo-print` (zgodna z wersją SDK).
 - Przesył fragmentami wymaga rozszerzenia `Blob/upload`; bez niego telefon wysyła plik jednym żądaniem (`uploadFile` sprawdza to sam).
 - Drukowanie i okno źródła nie były sprawdzone na urządzeniu (rejestr blokad).
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

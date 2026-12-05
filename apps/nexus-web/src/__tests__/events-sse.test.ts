@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/nexus-web/src/__tests__/events-sse.test.ts
+// Responsibility:   Implements events-sse.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { describe, expect, it } from "vitest";
 import { EVENT_TYPES, FINAL_EVENTS } from "../api";
 import schematSurowy from "../../../../tools/nexus/events-sse/events-sse.json?raw";
@@ -25,3 +32,7 @@ describe("zdarzenia SSE ze schematu", () => {
     expect(EVENT_TYPES).toEqual(expect.arrayContaining(["dopisek", "dopisek.odebrany", "zaznaczenie"]));
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

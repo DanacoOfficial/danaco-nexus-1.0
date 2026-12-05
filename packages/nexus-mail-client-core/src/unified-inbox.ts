@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/nexus-mail-client-core/src/unified-inbox.ts
+// Responsibility:   Implements unified-inbox.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { formatAddress } from '@nexus-mail/domain';
 import type { Email, MailApi, Mailbox } from '@nexus-mail/jmap-client';
 import type { ExternalAccount, ExternalAccountsApi, ExternalAction } from './external-accounts.js';
@@ -259,3 +266,7 @@ export class UnifiedInbox {
     return { mailboxIds: { [target.id]: true } };
   }
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl
