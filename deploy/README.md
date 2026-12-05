@@ -34,6 +34,20 @@ Lista elementów jest w kluczu `ELEMENTS` pliku `release.conf`.
 | `deploy/steps/build-nexus` | `<skrypt> SOURCE OUTPUT` | `npm ci` i budowa klienta webowego, środowisko Pythona usługi (`uv sync --frozen --no-dev`), skład wydania elementu `nexus` |
 | `deploy/steps/activate-nexus` | `<skrypt> STAGE RELEASE_DIR` | migracja schematu bazy etapu do rewizji kodu wydania, przed restartem jednostek; dane bazy z pliku `DANACO_NEXUS_1_STAGE_ENV_FILE` albo ze środowiska |
 
+## Aktywacja elementu nexus (`deploy/steps/activate-nexus`)
+`danaco-release` uruchamia `activate-nexus ETAP KATALOG_WYDANIA` jako root przed restartem jednostek etapu. Skrypt migruje schemat bazy etapu
+(`nexus.cli schemat --migruj`). Środowisko bazy czyta tak jak jednostki etapu (`EnvironmentFile`), bez wykonywania treści plików
+i tylko klucze `DANACO_NEXUS_1_*`; wartości nie są wypisywane.
+
+| Zmienna | Znaczenie |
+|---|---|
+| `DANACO_NEXUS_1_SECRETS_DIR` | korzeń sekretów; skrypt czyta `<korzeń>/nexus/<etap>/nexus.env` i `<korzeń>/nexus/<etap>/<etap>.env` |
+| `DANACO_NEXUS_1_STAGE_ENV_FILE` | jeden plik środowiska zamiast katalogu sekretów (gdy `DANACO_NEXUS_1_SECRETS_DIR` nie jest ustawiona) |
+| `DANACO_NEXUS_1_SERVICE_USER` | konto usługi, na którym działa migracja, gdy skrypt ma uprawnienia roota; baza łączy się przez gniazdo unix z uwierzytelnieniem peer, więc root nie jest tam rozpoznawany |
+| `DANACO_NEXUS_1_ACTIVATE_DRY` | `1`: tylko odczyt rewizji bazy (`schemat --stan`), bez zmian |
+
+Wartości tych zmiennych pochodzą z konfiguracji serwera (środowisko procesu `danaco-release`), nie z repozytorium.
+
 ## Plik release.conf
 `release.conf` to adapter wdrożenia na serwer Danaco: program `danaco-release` czyta z niego elementy, ścieżki
 kopiowane do wydania, skrypty budowy i aktywacji, jednostki do restartu i adresy kontroli stanu. To jedyny plik
