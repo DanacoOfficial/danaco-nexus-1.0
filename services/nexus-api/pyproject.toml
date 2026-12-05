@@ -101,7 +101,8 @@ markers = [
 # Instrukcje trybów rozmów (nexus/agent/modes/<tryb>.md) w instalacji nieedytowalnej.
 [tool.setuptools.package-data]
 # Stan przeglądu programów serwera (nexus/programs_server.py).
-"nexus" = ["programy_przejrzane.json"]
+"nexus" = ["programy_przejrzane.json", "defaults.env"]
+"nexus.mailboxes" = ["defaults.env"]
 "nexus.agent" = ["tryby/*.md"]
 # Szablon rewizji Alembic (nexus/migrations); same rewizje to pakiet nexus.migracje.wersje.
 "nexus.migracje" = ["script.py.mako"]

@@ -186,10 +186,12 @@ class Settings(BaseSettings):
     """Ustawienia wspólne dla API i procesu roboczego."""
 
     model_config = SettingsConfigDict(
+        env_file=Path(__file__).with_name("defaults.env"),
+        env_file_encoding="utf-8",
         alias_generator=env_name_for("DANACO_NEXUS_1_", ENV_SUFFIXES), populate_by_name=True, extra="ignore"
     )
 
-    database_url: str = "postgresql+asyncpg://nexus@127.0.0.1:5433/nexus"
+    database_url: str = ""
     data_dir: Path = Path("dane/app")
     static_dir: Path = Path("apps/nexus-web/dist")
     # Dzienniki API, procesu roboczego i serwera MCP; bez DANACO_NEXUS_1_LOGS_DIR — ``<data_dir>/logs``.
@@ -374,7 +376,7 @@ class Settings(BaseSettings):
     alarm_limit_konta: float = 0.9
 
     redis_url: str = ""
-    qdrant_url: str = "http://127.0.0.1:6335"
+    qdrant_url: str = ""
     qdrant_collection: str = "nexus_documents"
     # Plik z kluczem API Qdranta (sam klucz, prawa 600); brak = połączenie bez klucza.
     # Qdrant dostaje ten sam klucz w zmiennej QDRANT__SERVICE__API_KEY swojej jednostki.
@@ -417,8 +419,8 @@ class Settings(BaseSettings):
     tika_url: str = ""
     tika_app_jar: Path = sciezka_programu("tika", "tika-app-4.0.0.jar")
     java_bin: str = str(sciezka_programu("java", "bin", "java"))
-    languagetool_url: str = "http://127.0.0.1:8010"
-    chmura_url: str = "http://127.0.0.1:8940"
+    languagetool_url: str = ""
+    chmura_url: str = ""
     chmura_public_url: str = ""
     chmura_user: str = "admin"
     chmura_token_file: Path = Path("dane/app/chmura-token")
@@ -640,7 +642,7 @@ class Settings(BaseSettings):
     # (ta sama kontrola co „programy narzędzi” w ``nexus-cli doctor``); wyłączone = tylko błąd w dzienniku.
     worker_wymaga_programow: bool = True
     kod_git_name: str = "Danaco Nexus"
-    kod_git_email: str = "nexus@danaco-nexus.pl"
+    kod_git_email: str = ""
     kod_clone_timeout_s: int = 600
     kod_file_preview_kb: int = 1024
     # Terminal powłoki (nexus/api/modules/terminal.py, WebSocket + PTY w piaskownicy): bezczynność

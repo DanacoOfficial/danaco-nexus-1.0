@@ -105,7 +105,7 @@ async def zapisz(database: Database, **pola: Any) -> None:
 
 #: Zmienna transakcji PostgreSQL, którą wyzwalacz ``audit_log_bez_zmian`` czyta jako zgodę na usunięcie
 # wpisów konta.
-ZMIENNA_USUWANIA_KONTA = "nexus.deletion_accounts"
+ZMIENNA_USUWANIA_KONTA = "nexus.usuwanie_konta"  # nazwa zmiennej sesji PostgreSQL z wyzwalacza rewizji 0008
 
 
 async def usun_wpisy_konta(session: AsyncSession, owner: uuid.UUID) -> int:

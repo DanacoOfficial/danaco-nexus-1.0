@@ -19,6 +19,7 @@ etapu ``environments/<etap>/nexus-accounts/{data,config}``, sekrety w
 from __future__ import annotations
 
 from functools import lru_cache
+from pathlib import Path
 
 from pydantic_settings import SettingsConfigDict
 
@@ -28,12 +29,14 @@ from nexus_home.env_names import env_name_for
 
 class AccountsSettings(Settings):
     model_config = SettingsConfigDict(
+        env_file=Path(__file__).with_name("defaults.env"),
+        env_file_encoding="utf-8",
         alias_generator=env_name_for("DANACO_NEXUS_1_ACCOUNTS_", ENV_SUFFIXES),
         populate_by_name=True,
         extra="ignore",
     )
 
-    database_url: str = "postgresql+asyncpg://nexus_accounts@127.0.0.1:5433/nexus_accounts"
+    database_url: str = ""
     #: Baza Nexus Home, z której ``nexus-accounts-cli przenies-dane`` jednorazowo kopiuje tabele kont.
     home_database_url: str = ""
 

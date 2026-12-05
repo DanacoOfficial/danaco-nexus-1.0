@@ -365,11 +365,11 @@ def test_wyzwalacz_dopuszcza_usuniecie_tylko_dla_konta_z_transakcji() -> None:
     rewizja = next(Path(wersje[0]).glob("0008_*.py")).read_text(encoding="utf-8")
     assert "CREATE OR REPLACE FUNCTION audit_log_tylko_dopisywanie()" in rewizja
     assert "TG_OP = 'DELETE'" in rewizja
-    assert "current_setting('nexus.deletion_accounts', true) = OLD.owner_id::text" in rewizja
+    assert "current_setting('nexus.usuwanie_konta', true) = OLD.owner_id::text" in rewizja
     # UPDATE nie ma wyjątku, a wyzwalacz nie jest tworzony ani usuwany ponownie.
     assert "TG_OP = 'UPDATE'" not in rewizja
     assert "CREATE TRIGGER" not in rewizja and "DROP TRIGGER" not in rewizja
-    assert audyt.ZMIENNA_USUWANIA_KONTA == "nexus.deletion_accounts"
+    assert audyt.ZMIENNA_USUWANIA_KONTA == "nexus.usuwanie_konta"
 
 
 def test_lancuch_rewizji_konczy_sie_na_0013() -> None:
