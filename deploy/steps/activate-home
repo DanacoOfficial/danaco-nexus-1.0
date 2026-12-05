@@ -39,8 +39,11 @@ load_environment() { # file required: ładuje klucze DANACO_NEXUS_1_* bez wykony
       DANACO_NEXUS_1_[A-Z0-9_]*=*)
         key="${line%%=*}"
         value="${line#*=}"
-        value="${value#\"}"
-        value="${value%\"}"
+        # Cudzysłów albo apostrof otaczający wartość zdejmuje się jak w EnvironmentFile (wartości ze znakami specjalnymi są w apostrofach).
+        case "$value" in
+          \"*\") value="${value#\"}"; value="${value%\"}" ;;
+          \'*\') value="${value#\'}"; value="${value%\'}" ;;
+        esac
         export "$key=$value"
         ;;
     esac
