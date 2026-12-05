@@ -24,9 +24,10 @@ if ! docker info > /dev/null 2>&1; then
 fi
 
 context="$(mktemp -d)"
+updates_context="$(mktemp -d)"
 finished=0
 cleanup() {
-  rm -rf "$context"
+  rm -rf "$context" "$updates_context"
   if [ "$finished" != 1 ]; then
     docker image rm "$account_image" "$updates_image" > /dev/null 2>&1 || true
   fi
@@ -42,13 +43,17 @@ for path in package.json pnpm-lock.yaml pnpm-workspace.yaml tools/workspace-conf
   mkdir -p "$context/$(dirname "$path")"
   cp -a "$zrodlo/$path" "$context/$path"
 done
+cp -a "$zrodlo/services/nexus-one-update-server/." "$updates_context/"
+
+# Pliki w obrazach muszą być czytelne dla użytkownika procesu kontenera: tryb 640 z wyewidencjonowanego źródła zostałby skopiowany do obrazu.
+chmod -R u=rwX,go=rX "$context" "$updates_context"
 
 echo "build-one: obraz ${account_image}"
 docker build --label "pl.danaco.nexus-one.release=${tag}" --label "pl.danaco.nexus-one.commit=${commit}" \
   -f "$zrodlo/services/nexus-one-sync/Dockerfile" -t "$account_image" "$context"
 echo "build-one: obraz ${updates_image}"
 docker build --label "pl.danaco.nexus-one.release=${tag}" --label "pl.danaco.nexus-one.commit=${commit}" \
-  -t "$updates_image" "$zrodlo/services/nexus-one-update-server"
+  -t "$updates_image" "$updates_context"
 
 mkdir -p "$wyjscie/deploy"
 cp -a "$zrodlo/tools/nexus-one-stack/compose.yaml" "$wyjscie/deploy/compose.yaml"
