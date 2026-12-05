@@ -1,18 +1,8 @@
-# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
-# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
-# https://github.com/DanacoOfficial | support@danaco-group.pl
-#
-# Module:           services/nexus-api/nexus/migrations/versions/0005_audit_deadline_and_scope_key.py
-# Responsibility:   Implements 0005_audit_deadline_and_scope_key.
-# Dependencies:     none
-# Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
-# License:          see the LICENSE file or https://www.danaco-group.pl
 """Dziennik audytowy oraz termin ważności i zakres klucza urządzenia.
 
 Rewizja wyłącznie dodająca: poprzednia wersja kodu działa na tym schemacie bez zmian. Klucze
 wydane przed tą rewizją dostają termin 180 dni od jej wykonania i zakresy swojego rodzaju
-(``nexus.api.scopes.ZAKRESY_RODZAJU``). Na PostgreSQL wyzwalacz odrzuca zmianę i usunięcie
+(``nexus.api.zakresy.ZAKRESY_RODZAJU``). Na PostgreSQL wyzwalacz odrzuca zmianę i usunięcie
 wpisów dziennika.
 """
 
@@ -109,7 +99,3 @@ def downgrade() -> None:
     op.drop_table("audit_log")
     op.drop_column("device_tokens", "scope")
     op.drop_column("device_tokens", "expires_at")
-
-# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
-# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
-# Support: support@danaco-group.pl

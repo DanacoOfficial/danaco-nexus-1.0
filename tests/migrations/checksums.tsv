@@ -1,0 +1,34 @@
+# plik	sha256	źródło treści (przywróconej bajt w bajt)
+services/nexus-api/nexus/migrations/versions/0001_schema_initial.py	4c7928dda6b2a19a279182d1c80004b8ed9cc96f305872574e9b2e5c89c51fd9	wydanie produkcyjne nexus nr-27 (72a7f9f4c)
+services/nexus-api/nexus/migrations/versions/0002_tasks_modules_and_loss_session.py	75799a1adde9172ff20a368f18a99db9e1cde5230d61a30246e6bf8912602d96	wydanie produkcyjne nexus nr-27 (72a7f9f4c)
+services/nexus-api/nexus/migrations/versions/0003_queue_priorities_pools.py	476fbb566d4018d914c0b37a5ab9f6448ed6142dc77509cc5723ede8549d3b90	wydanie produkcyjne nexus nr-27 (72a7f9f4c)
+services/nexus-api/nexus/migrations/versions/0004_families_organizations_supervision.py	17718804b30d417aab39730930e597aabef7d8653674c65b73d186ae5cac9d45	wydanie produkcyjne nexus nr-27 (72a7f9f4c)
+services/nexus-api/nexus/migrations/versions/0005_audit_deadline_and_scope_key.py	3e557111e8bdd5a6b984f99818ae15cd5b2d78ff354c0a9cf9cfea81e66fe3cd	wydanie produkcyjne nexus nr-27 (72a7f9f4c)
+services/nexus-api/nexus/migrations/versions/0006_keys_mode_warning.py	a4f26aae279025fc75e15fb7c32eaf71c7a22d17422aa95af63830c1268eb963	wydanie produkcyjne nexus nr-27 (72a7f9f4c)
+services/nexus-api/nexus/migrations/versions/0007_run_scopes_key.py	cd380231619e25d9dc796062cd43ec1b0ac9739f6b7ad6a009bab6447e266549	wydanie produkcyjne nexus nr-27 (72a7f9f4c)
+services/nexus-api/nexus/migrations/versions/0008_audit_deletion_accounts.py	39ece5284ee18cf6017af70ce090fee0946d849b2bea9d581dc8700057a340cc	wydanie produkcyjne nexus nr-27 (72a7f9f4c)
+services/nexus-api/nexus/migrations/versions/0009_accounts_data_paid_deleted.py	ff048cdb23f5c060db620c3f9f52eb097f98fade21b01b26e0e70ce3aed098e5	wydanie produkcyjne nexus nr-27 (72a7f9f4c)
+services/nexus-api/nexus/migrations/versions/0010_family_hours_access.py	8c3b1ddd686da173f2303a89b182cd5dfb625cb886e83d4222a0c28fbb215ef0	wydanie produkcyjne nexus nr-27 (72a7f9f4c)
+services/nexus-api/nexus/migrations/versions/0011_registry_consents.py	795814a754828732b73ee0f4f3f4baf096154ab73a92844b5b585c8db59e9e08	wydanie produkcyjne nexus nr-27 (72a7f9f4c)
+services/nexus-api/nexus/migrations/versions/0012_indexes_research.py	1d0b71f98d12649e41a2bae3868827d7cb8bb14cbbe51d61f3c0d92d8e411c8e	wydanie produkcyjne nexus nr-27 (72a7f9f4c)
+services/nexus-api/nexus/migrations/versions/0013_home_accounts_drop_trial_flag.py	ed8b0b8ca198d792f92ffa2bc5410a04a021187ee3e7ec9ff499d5abbc666395	main przed PR 1 (df5bc4e64); migracja niewydana
+services/nexus-api/nexus/migrations/versions/__init__.py	73a41230461fea9a0d687e5136dc5213ad30cd6ea3d5fe4ba6bffd286eeda46a	wydanie produkcyjne nexus nr-27 (72a7f9f4c)
+services/nexus-home/nexus_accounts/migrations/versions/0001_initial_accounts.py	578e468606f11f783aad7a9fbb5d60dbd530009dbdd8c1d1a895dc4a09f5a1e4	main przed PR 1 (df5bc4e64); migracja niewydana
+services/nexus-home/nexus_accounts/migrations/versions/__init__.py	5102daa8567896366765663fbc9491951e02a7812a9d78489df8e916fe3897d9	main przed PR 1 (df5bc4e64); migracja niewydana
+services/nexus-home/nexus_home/migrations/account_tables/0001_drop_account_tables.py	9e336cedae756344a803e70dab52c1ce707d380fab87b096a7a096770ebf5e48	main przed PR 1 (df5bc4e64); migracja niewydana
+services/nexus-home/nexus_home/migrations/account_tables/__init__.py	cdd09907e06e7dfb11a973f3a8a90588bd5d02b355def527557fdc8930dcb774	main przed PR 1 (df5bc4e64); migracja niewydana
+services/nexus-home/nexus_home/migrations/versions/0001_initial_schema.py	56c6391c28caa8c0fcd63178322d322e212f20c009ba5d46322cc4975ef8282a	main przed PR 1 (df5bc4e64); migracja niewydana
+services/nexus-home/nexus_home/migrations/versions/__init__.py	fe04828dfe65397826330de5b07c54a54f2fba6c30a92b013f2f5098cff905b0	main przed PR 1 (df5bc4e64); migracja niewydana
+services/nexus-one-sync/drizzle/0000_extensions.sql	7b5189d881cd3e3d6beb91f8165b64035e45095df0db09cea6b33ddbbc35449f	wydanie produkcyjne nexus-one nr-9 (1239ed613)
+services/nexus-one-sync/drizzle/0001_initial.sql	0e0aad6e86074cd55e7096211b9d4473db6c87c17acac7879be3273899bfbc4c	wydanie produkcyjne nexus-one nr-9 (1239ed613)
+services/nexus-one-sync/drizzle/0002_organization_domain_verification.sql	4479e504bf995bfe6946d43a228a525f08b8bf7ae26068c8a93d0773b3ce388d	wydanie produkcyjne nexus-one nr-9 (1239ed613)
+services/nexus-one-sync/drizzle/0003_sync_keystore_key.sql	113260f27d85a5310afe9ab09b524528105d622adba19b4b4237dea303e6d942	wydanie produkcyjne nexus-one nr-9 (1239ed613)
+services/nexus-one-sync/drizzle/0004_family.sql	bf00fb7b9f772af9aa69dc3c747e026c157a822c62174f7a3d44721140035e50	wydanie produkcyjne nexus-one nr-9 (1239ed613)
+services/nexus-one-sync/drizzle/0005_plans_nexus_home.sql	113d229c00f2c8dc33fa11c2b1e20e6cd9761e9c9dbead8f5c0e1afef89c4707	wydanie produkcyjne nexus-one nr-9 (1239ed613)
+services/nexus-one-sync/drizzle/meta/0000_snapshot.json	9b209ecaa9e3fe9ba6e4ac4d23e0bdc1d13d637e6b3675809c1e62b5717ebfda	wydanie produkcyjne nexus-one nr-9 (1239ed613)
+services/nexus-one-sync/drizzle/meta/0001_snapshot.json	e2a6255b347e8bd07877b5b65b2908530a680996ef5e41285d14cceaf43fd5ec	wydanie produkcyjne nexus-one nr-9 (1239ed613)
+services/nexus-one-sync/drizzle/meta/0002_snapshot.json	92f5a3683be4f7cb148be4d79cc8897950131cd44a2c236605473c6bc5a941b9	wydanie produkcyjne nexus-one nr-9 (1239ed613)
+services/nexus-one-sync/drizzle/meta/0003_snapshot.json	2fa3c14e84eddad997112b5b6a94f23d86ebf06139bb8ef14bb14b239f3def79	wydanie produkcyjne nexus-one nr-9 (1239ed613)
+services/nexus-one-sync/drizzle/meta/0004_snapshot.json	c2925178ff63cbe05c5e679744fa079c5a9261db84d97a45141765f5cb66f8e0	wydanie produkcyjne nexus-one nr-9 (1239ed613)
+services/nexus-one-sync/drizzle/meta/0005_snapshot.json	66bdb0e33504b955d877dfbcdd206b5927df374c484643d7b90fb99031653c3f	wydanie produkcyjne nexus-one nr-9 (1239ed613)
+services/nexus-one-sync/drizzle/meta/_journal.json	94f0617ec1d21aa4b09c56e7366c8381c2d1f64905e740f89548c2b83390ed39	wydanie produkcyjne nexus-one nr-9; jedyna zmiana: tag 0005 po angielsku (nazwa pliku nie jest zapisywana w bazie)

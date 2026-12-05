@@ -1,13 +1,3 @@
-# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
-# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
-# https://github.com/DanacoOfficial | support@danaco-group.pl
-#
-# Module:           services/nexus-api/nexus/migrations/versions/0011_registry_consents.py
-# Responsibility:   Implements 0011_registry_consents.
-# Dependencies:     none
-# Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
-# License:          see the LICENSE file or https://www.danaco-group.pl
 """Rejestr zgód użytkownika (zgoda na przetwarzanie wizerunku).
 
 Rewizja wyłącznie dodająca: nowa tabela ``zgody`` (konto, rodzaj zgody, wersja treści, daty udzielenia i
@@ -44,7 +34,3 @@ def downgrade() -> None:
     op.drop_index("ix_zgody_konto_rodzaj", table_name="zgody")
     op.drop_index("ix_zgody_owner_id", table_name="zgody")
     op.drop_table("zgody")
-
-# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
-# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
-# Support: support@danaco-group.pl
