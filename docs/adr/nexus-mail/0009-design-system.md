@@ -19,7 +19,7 @@
 
 Repozytorium `nexus-design-system` nie istnieje pod tą nazwą, ale Danaco Nexus ma tokeny w formacie
 W3C Design Tokens (`nexus/design-tokens/*.json`) i dokument
-`marka/design-system/design-system.md`.
+`design/brand/nexus/design-system/design-system.md`.
 
 ## Rozważone warianty
 

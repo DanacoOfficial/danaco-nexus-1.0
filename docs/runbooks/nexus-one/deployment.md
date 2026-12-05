@@ -31,9 +31,9 @@
 | **Odbiorcy** | administrator usług · wydawca przeglądarki |
 | **Przeznaczenie** | Opisuje wymagania wdrożenia usług Nexus One (fasada konta, Sync, serwer aktualizacji), monitoring i aktualizację wersji. |
 | **Zakres** | wymagania, monitoring, aktualizacja i wycofanie wersji |
-| **Poza zakresem** | polecenia i układ stosu — [Stos etapu i wydania](../deploy/stos/README.md); zdarzenia operacyjne — [Runbook usług](runbook.md) |
+| **Poza zakresem** | polecenia i układ stosu — [Stos etapu i wydania](../../../tools/nexus-one-stack/README.md); zdarzenia operacyjne — [Runbook usług](runbook.md) |
 | **Dokument nadrzędny** | [Infrastruktura Nexus One](../../../tools/nexus-one-stack/README.md) |
-| **Dokumenty powiązane** | [Stos etapu i wydania](../deploy/stos/README.md) · [Runbook usług](runbook.md) · [Kontrola wydań](check-releases.md) · [Usługi na stagingu i production Danaco Nexus oraz jedno logowanie](../../adr/nexus-one/0046-nexus-one2-staging-services.md) |
+| **Dokumenty powiązane** | [Stos etapu i wydania](../../../tools/nexus-one-stack/README.md) · [Runbook usług](runbook.md) · [Kontrola wydań](check-releases.md) · [Usługi na stagingu i production Danaco Nexus oraz jedno logowanie](../../adr/nexus-one/0046-nexus-one2-staging-services.md) |
 | **Źródła normatywne** | `infrastruktura/deploy/stos/compose.yaml` · `infrastruktura/monitoring/alerts.yaml` · `infrastruktura/monitoring/otel-collector.yaml` · `infrastruktura/scripts/host-prereqs.sh` |
 | **Zasada nadrzędna** | Wdrażane są tylko usługi przeglądarki, po jednym stosie na etap, przez systemd i Docker Compose za serwerem Caddy Nexusa. |
 
@@ -52,7 +52,7 @@
 
 Konto, asystent i pliki to usługi Danaco Nexus ([Nexus One jako część pakietu połączonych aplikacji Nexus](../../adr/nexus-one/0043-connected-nexus-suite.md)). Wdrażane są tylko usługi przeglądarki:
 fasada konta Chromium (Gaia) z wymianą tokenu Nexus Home, serwer Sync i serwer aktualizacji (lista zagrożeń, pliki wydań Windows i Androida, repozytoria apt i dnf niepubliczne do wydania Linuksa: [Repozytorium apt i dnf niedostępne publicznie do wydania Linuksa](../../adr/nexus-one/0078-package-repository-not-public.md)), na serwerze produkcyjnym przez systemd i `docker compose`, po jednym stosie na etap
-(przedsionek, produkcja), za serwerem Caddy Nexusa. Opis i polecenia: [Stos etapu i wydania](../deploy/stos/README.md). Dawne warianty (`compose/`, `nginx/`, `helm/`, `terraform/`, usługi plików i asystenta) usunięto
+(przedsionek, produkcja), za serwerem Caddy Nexusa. Opis i polecenia: [Stos etapu i wydania](../../../tools/nexus-one-stack/README.md). Dawne warianty (`compose/`, `nginx/`, `helm/`, `terraform/`, usługi plików i asystenta) usunięto
 2026-10-11; historia zostaje w git. Nexus One nie ma Helm ani Terraform ([Decyzje właściciela z 30.09.2026](../../adr/nexus-one/0040-owner-decisions.md)).
 
 ---

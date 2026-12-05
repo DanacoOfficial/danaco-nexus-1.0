@@ -37,7 +37,7 @@ Odsyłacze do plansz, podglądów, zrzutów i plików źródłowych prowadzą do
 | **Dokument nadrzędny** | [System projektowy](../design-system/design-system.md), rozdz. 14 „Ruch” |
 | **Dokumenty powiązane** | Tokeny projektowe · [System projektowy](../design-system/design-system.md) · Architektura UX · Koncepcje logo |
 | **Prototypy odniesienia** | plansza ruchu · krzywe · nagrania w `motion/przyklady/` · źródła scen w `motion/podglad/` (rozdz. 17) · animacje stanów i galeria (rozdz. 20–25) · animacja znaku i startu (rozdz. 12) |
-| **Źródła normatywne** | `design-tokens/animation.json` · `design-tokens/layout.json` · `design-tokens/dist/tokens.css` · znak z `logo/svg/` (wersja finalna) · WCAG 2.2 (2.2.2, 2.3.1, 2.3.3) |
+| **Źródła normatywne** | `packages/nexus-design-tokens/animation.json` · `packages/nexus-design-tokens/layout.json` · `packages/nexus-design-tokens/dist/tokens.css` · znak z `logo/svg/` (wersja finalna) · WCAG 2.2 (2.2.2, 2.3.1, 2.3.3) |
 | **Zasada nadrzędna** | Ruch tłumaczy zmianę stanu i nigdy nie opóźnia pracy; gdy animacja i szybkość działania stoją w sprzeczności, wygrywa szybkość. |
 
 !Plansza ruchu
@@ -148,7 +148,7 @@ Legenda: górny wiersz — rodzaj zdarzenia; środkowy — tokeny czasu i krzywe
 
 ### 3.1 Czasy
 
-Źródło: `design-tokens/animation.json`, grupa `duration`; zmienne CSS `--duration-*`.
+Źródło: `packages/nexus-design-tokens/animation.json`, grupa `duration`; zmienne CSS `--duration-*`.
 
 | Token | Zmienna CSS | Wartość | Zastosowania wiążące |
 |---|---|---|---|
@@ -218,7 +218,7 @@ wartości skali w interfejsie nie stosuje się; wyjątkiem są materiały znaku 
 
 ### 3.4 Sprężyna
 
-Źródło: `design-tokens/animation.json`, `spring.default`; w CSS `--spring-default-stiffness`
+Źródło: `packages/nexus-design-tokens/animation.json`, `spring.default`; w CSS `--spring-default-stiffness`
 380, `--spring-default-damping` 34, `--spring-default-mass` 1.
 Współczynnik tłumienia ζ = 34 / (2·√380) ≈ 0,87 — ruch jest lekko niedotłumiony, przebieg
 poniżej 0,3% drogi, niewidoczny. Czas ustalenia wynosi około 250 ms, czyli mieści się między
@@ -786,7 +786,7 @@ i podstawia skalę 1; animacje sterowane skryptem (sprężyna, przewijanie) spra
 
 ## 16. Specyfikacja przekazania
 
-Nazwy zmiennych są nazwami z `design-tokens/dist/tokens.css`. Kolumna „Opóźnienie” liczy się od
+Nazwy zmiennych są nazwami z `packages/nexus-design-tokens/dist/tokens.css`. Kolumna „Opóźnienie” liczy się od
 zdarzenia wyzwalającego wiersz. Wartości pochodzą z makiet w `motion/podglad/` — nagrania
 w `motion/przyklady/` są ich zapisem klatka po klatce.
 
@@ -852,7 +852,7 @@ w `motion/przyklady/` są ich zapisem klatka po klatce.
 Specyfikacja pomocnicza dla warstwy klienckiej (interfejsy TypeScript; implementacja poza etapem 1):
 
 ```ts
-/** Nazwy tokenów czasu i krzywej — jedno źródło z design-tokens/animation.json. */
+/** Nazwy tokenów czasu i krzywej — jedno źródło z packages/nexus-design-tokens/animation.json. */
 type CzasRuchu = "instant" | "fast" | "base" | "moderate" | "slow" | "slower" | "ambient";
 type KrzywaRuchu = "standard" | "enter" | "exit" | "emphasized" | "linear";
 type OdlegloscRuchu = "nudge" | "small" | "medium";
@@ -883,7 +883,7 @@ interface StanRuchu {
 
 ## 17. Wzorce ruchu — pliki
 
-Nagrania powstały z makiet HTML podpiętych do `design-tokens/dist/tokens.css`: silnik
+Nagrania powstały z makiet HTML podpiętych do `packages/nexus-design-tokens/dist/tokens.css`: silnik
 `motion/podglad/silnik.js` buduje oś czasu na Web Animations API, nagrywarka
 `motion/podglad/nagraj.mjs` (Playwright, Chromium bez okna) ustawia czas każdej klatki
 i zapisuje PNG, `motion/podglad/koduj.sh` koduje klatki programem FFmpeg (H.264, 60 kl./s) i gifski
@@ -917,7 +917,7 @@ rozmycie). Para przed/po ilustruje ruch porównania, nie wynik GFPGAN ani Real-E
 ## 18. Braki w tokenach i sprawy otwarte
 
 Braki zgłoszone w pierwszej wersji dokumentu zespół „Design System” zamknął w
-`design-tokens/animation.json`; makiety i nagrania przebudowano na nowe tokeny.
+`packages/nexus-design-tokens/animation.json`; makiety i nagrania przebudowano na nowe tokeny.
 
 | Brak albo sprawa | Rozstrzygnięcie | Stan |
 |---|---|---|
@@ -1300,7 +1300,7 @@ w każdym przypadku `.ruch-widok` z `data-przejscie="true"` i pełną grupą mig
 Ten sam pomiar pokazał, czego w oknie nie ma: **treść, która dociera po zmianie modułu,
 wchodzi bez ruchu**. Lista plików po odpowiedzi serwera, karty stron, gotowy obraz po
 pracy narzędzia — wszystko pojawiało się skokiem. Kaskada `Stagger` z biblioteki
-(`frontend/src/ui/stagger.tsx`) miała testy i nie była użyta w aplikacji ani razu; żyła
+(`apps/nexus-web/src/ui/stagger.tsx`) miała testy i nie była użyta w aplikacji ani razu; żyła
 tylko na stronie produktu i w portalu.
 
 Od 21 września 2026 kaskada obejmuje treść **dochodzącą**, nie treść wchodzącą razem
@@ -1354,9 +1354,9 @@ zostały z aplikacji zdjęte po obejrzeniu wyniku: pierwsze dublowało znak przy
 odpowiedzi, drugie jest ujęciem pełnoklatkowym i w pasku szerokim na 112 px czyta się jak
 ciemny prostokąt. Ujęcie ma pomagać rozumieć stan, nie zapełniać miejsce.
 
-**Ekran ładowania edytuje się w `landing/loading/`, nie w `frontend/public/`.**
-`frontend/public/loading/loading.js` i `.css` to **kopie** robione przez
-`frontend/scripts/assets.py` przy każdym `predev`/`prebuild`; katalog jest w `.gitignore`
+**Ekran ładowania edytuje się w `landing/loading/`, nie w `apps/nexus-web/public/`.**
+`apps/nexus-web/public/loading/loading.js` i `.css` to **kopie** robione przez
+`apps/nexus-web/scripts/assets.py` przy każdym `predev`/`prebuild`; katalog jest w `.gitignore`
 (wyjątkiem jest `options.js`, który jest źródłem i leży tam na stałe). Poprawka naniesiona
 na kopię znika przy najbliższej budowie — i znika po cichu, bo `git status` nic nie pokaże.
 
@@ -1372,7 +1372,7 @@ sam ruch w większej skali.
 Z tego samego wynika różnica w zwalnianiu treści: strona produktu wchodzi przy **początku**
 przelotu (znak wtapia się w łuk hero — oba ruchy mają się zazębić), a logowanie dopiero
 przy **końcu** planszy, bo nie ma w co wtapiać. Służy do tego `useOtwarcie(doKonca)`
-w `frontend/src/motion/opening.ts`.
+w `apps/nexus-web/src/motion/opening.ts`.
 
 Ruch, który nie kończy się sam, ma od 21 września 2026 **własny hamulec** — ograniczenie
 ruchu w systemie to za mało, bo dotyczy tylko tych, którzy je sobie ustawili. Dwa takie

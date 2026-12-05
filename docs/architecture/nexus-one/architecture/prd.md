@@ -74,7 +74,7 @@ Zmiany od pierwotnej wersji wymagań, wynikające z decyzji właściciela:
 | Profile służbowe i rodzinne | zasady z konta Nexus jako zasady Chromium | [Zasady profilu z konta Nexus jako zasady Chromium](../../../adr/nexus-one/0048-nexus-profile-policies.md), [Rodziny i organizacje w Nexusie, zasady jako zasady Chromium](../../../adr/nexus-one/0059-families-and-organisations-in-nexus.md) |
 | Kontrola czasu dziecka | okno godzin dostępu w filtrze nawigacji | [Kontrola czasu u dziecka](../../../adr/nexus-one/0060-child-screen-time-control.md) |
 | Platformy | Windows, Linux, macOS i Android; Linux jako `.deb` i `.rpm` z repozytoriów, bez AppImage | [Decyzje właściciela z 30.09.2026](../../../adr/nexus-one/0040-owner-decisions.md), [Brak formatu AppImage](../../../adr/nexus-one/0052-no-appimage.md) |
-| Silnik | Chromium 157 | [Raport konfliktów Chromium 157.0.8103.78](../releases/chromium-157.0.8103.78-conflicts.md) |
+| Silnik | Chromium 157 | [Raport konfliktów Chromium 157.0.8103.78](../../../runbooks/nexus-one/chromium-releases/chromium-157.0.8103.78-conflicts.md) |
 
 ---
 

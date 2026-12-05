@@ -37,7 +37,7 @@ sprawdzał polityk odbiorcy przy wysyłce. DANE działa tylko w strefie podpisan
 
 ## Konsekwencje
 
-- Publikacja TLSA wymaga DNSSEC strefy `danaco-nexus.pl` (zasób zewnętrzny, `dokumentacja/blokady.md`) i stałego klucza certyfikatu hosta.
+- Publikacja TLSA wymaga DNSSEC strefy `danaco-nexus.pl` (zasób zewnętrzny, `docs/architecture/nexus/blokady.md`) i stałego klucza certyfikatu hosta.
 - Nazwy i typy pól strategii (`startTls`, `dane`, `mtaSts`, `allowInvalidCerts`) potwierdzono na schemacie wydania 0.16.24 (ADR-0111); zachowanie przy wysyłce do odbiorców z DANE wymaga DNSSEC i żywej wymiany poczty.
 
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->

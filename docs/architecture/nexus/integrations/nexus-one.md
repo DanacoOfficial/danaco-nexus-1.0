@@ -43,7 +43,7 @@ Odkrywanie, `/oauth/authorize`, `/oauth/token`, `/oauth/revoke`, `/oauth/end-ses
 `nexus_grupa`) opisuje umowa kont Nexus Home. Wystawcą (`iss`) jest adres Home etapu (`DANACO_NEXUS_1_HOME_URL`,
 albo `DANACO_NEXUS_1_HOME_ISSUER`, gdy różni się od adresu publicznego).
 
-Nexus jako zasób (`backend/nexus/home/asset.py`) przyjmuje token dostępu typu `at+jwt` z odbiorcą
+Nexus jako zasób (`services/nexus-api/nexus/home/asset.py`) przyjmuje token dostępu typu `at+jwt` z odbiorcą
 `nexus-api` (punkty Sync — także `nexus-one-sync`): podpis ES256 sprawdza JWKS Home (pamiętany godzinę,
 pobierany ponownie przy nieznanym `kid`), potem wystawcę, odbiorcę, ważność i zakres. Decyzję o koncie
 i urządzeniu (`GET /api/access/me` w Home) Nexus pamięta na rodzinę tokenu (`sid`) przez 60 sekund, więc
@@ -379,7 +379,7 @@ asystentem konta. Przestrzeń wyznacza `sub` tokenu (albo konto sesji) przez jed
 rozmowy, pliki, wiedza i katalog sesji CLI (pamięć rozmów) są wspólne dla wszystkich klientów tej osoby. Klient przekazuje
 tylko źródło rozmowy (`zrodlo`, na przykład przeglądarka albo poczta), które służy do rozróżnienia w historii, a nie do
 rozdzielania pamięci. Inny użytkownik nie widzi cudzych rozmów (404). Osobnej pamięci modelu per klient nie ma i nie wolno
-jej dodawać; trwała pamięć asystenta, gdyby powstała, będzie per konto. Test: `backend/tests/test_common_space_assistant.py`.
+jej dodawać; trwała pamięć asystenta, gdyby powstała, będzie per konto. Test: `services/nexus-api/tests/test_common_space_assistant.py`.
 
 Zgłoszenie (umowa asystenta): umowa `/v1/assistant/*` powinna wprost stwierdzać wspólną pamięć i kontekst per `sub`
 konta Home dla wszystkich klientów (Nexus, Nexus One, Nexus Mail), rozróżnienie źródła rozmowy polem `zrodlo` oraz

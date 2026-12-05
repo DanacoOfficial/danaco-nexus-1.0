@@ -64,7 +64,7 @@ Wybrany wariant: proxy jako opakowanie asystenta Nexusa wraz z Ollamą.
 - Wymaga w Nexus Home zgody klienta `nexus-mail-web` (i mobile) na zakres `nexus.assistant` oraz tego, że token
   z zakresami `nexus.mail nexus.assistant` ma obu odbiorców (`aud` jako lista) albo osobnego tokenu dla `nexus-api`
   (`resource=nexus-api`). Jeśli Home wyda odbiorcę wyłącznie dla jednego zasobu, trzeba dodać w BFF drugą wymianę
-  tokenu — `dokumentacja/blokady.md`.
+  tokenu — `docs/architecture/nexus/blokady.md`.
 - Agent Nexusa ma własne narzędzia: rozmowa incognito ogranicza zapis wiedzy, ale nie wyłącza narzędzi po stronie Nexusa.
   Treść wiadomości w `kontekst_strony` jest oznaczona jako dane; ryzyko pozostaje po stronie asystenta Nexusa i jest
   osłonięte potwierdzaniem akcji w Nexus Mail.

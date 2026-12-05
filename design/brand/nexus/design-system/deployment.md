@@ -35,7 +35,7 @@ Odsyłacze do plansz, podglądów, zrzutów i plików źródłowych prowadzą do
 | **Zakres** | Łańcuch tokenów, przeniesienie pakietów marki, role semantyczne w kodzie, reguły Aurory, kroje, ikony, materiały ruchome, kontrole |
 | **Poza zakresem** | Znaczenie tokenów — [System projektowy](design-system.md); wartości — Tokeny projektowe; treść strony produktu — Specyfikacja strony |
 | **Dokument nadrzędny** | [System projektowy](design-system.md) |
-| **Źródła normatywne** | `design-tokens/dist/tokens.css` · `frontend/src/styles.css` · `frontend/scripts/assets.py` |
+| **Źródła normatywne** | `packages/nexus-design-tokens/dist/tokens.css` · `apps/nexus-web/src/styles.css` · `apps/nexus-web/scripts/assets.py` |
 | **Zasada nadrzędna** | W kodzie aplikacji nie ma wartości barwy, kroju ani czasu wpisanej wprost. Jest wyłącznie rola semantyczna albo token. |
 
 ## Spis treści
@@ -57,33 +57,33 @@ Odsyłacze do plansz, podglądów, zrzutów i plików źródłowych prowadzą do
 ## 1. Łańcuch tokenów
 
 ```
-design-tokens/*.json ──build.py──▶ design-tokens/dist/tokens.css
+packages/nexus-design-tokens/*.json ──build.py──▶ packages/nexus-design-tokens/dist/tokens.css
                                             │
                                    zasoby.py │ kopia
                                             ▼
-                              frontend/src/tokens.css  (wynik, bez edycji)
+                              apps/nexus-web/src/tokens.css  (wynik, bez edycji)
                                             │ @import
                                             ▼
-                              frontend/src/styles.css  (@theme inline → Tailwind 4)
+                              apps/nexus-web/src/styles.css  (@theme inline → Tailwind 4)
                                             │
                      klasy bg-app, text-muted, border-line, bg-accent-fill …
                                             ▼
                              komponenty aplikacji i strona produktu
 ```
 
-`frontend/src/tokens.css` jest wynikiem `frontend/scripts/assets.py` i nie podlega
+`apps/nexus-web/src/tokens.css` jest wynikiem `apps/nexus-web/scripts/assets.py` i nie podlega
 ręcznej edycji; plik jest pominięty w `.gitignore`. Zmiana wartości zaczyna się
-w `design-tokens/*.json`, po niej uruchamia się `python3 design-tokens/build.py`.
+w `packages/nexus-design-tokens/*.json`, po niej uruchamia się `python3 packages/nexus-design-tokens/build.py`.
 
 ## 2. Przeniesienie pakietów marki
 
-Skrypt `frontend/scripts/assets.py` przenosi gotowe pakiety do katalogu publicznego
+Skrypt `apps/nexus-web/scripts/assets.py` przenosi gotowe pakiety do katalogu publicznego
 aplikacji. Uruchamia się automatycznie przed `npm run dev` i `npm run build`
 (`predev`, `prebuild`), można też wywołać go wprost: `npm run zasoby`.
 
 | Źródło | Cel w aplikacji | Zawartość |
 |---|---|---|
-| `design-tokens/dist/tokens.css` | `frontend/src/tokens.css` | wszystkie wartości wizualne |
+| `packages/nexus-design-tokens/dist/tokens.css` | `apps/nexus-web/src/tokens.css` | wszystkie wartości wizualne |
 | `landing/page/typefaces/` | `public/typefaces/` | Figtree, Inter, Cascadia Code (WOFF2) |
 | `logo/pwa/` | `public/icons/`, `public/favicon.*`, `public/apple-touch-icon.png` | ikony aplikacji, maskowalne, jednobarwna |
 | `logo/svg/` | `public/znak/` | sygnet i logotyp poziomy w dwóch wariantach — tylko to, co aplikacja wczytuje |
@@ -98,7 +98,7 @@ Katalogi docelowe są pominięte w `.gitignore` — źródłem prawdy pozostają
 ## 3. Role semantyczne w kodzie
 
 Komponenty odwołują się wyłącznie do warstwy semantycznej. Mapowanie na klasy
-Tailwind CSS 4 powstaje w `@theme inline` w `frontend/src/styles.css`.
+Tailwind CSS 4 powstaje w `@theme inline` w `apps/nexus-web/src/styles.css`.
 
 | Rola | Klasa | Użycie |
 |---|---|---|
@@ -115,9 +115,9 @@ Tailwind CSS 4 powstaje w `@theme inline` w `frontend/src/styles.css`.
 | `--danger`, `--danger-soft`, `--success`, `--warning`, `--info` | `text-danger`, `bg-danger-soft`, … | stany |
 
 **Świadome wyjątki od zakazu odwołań do skal bazowych** (poza wymienionymi w Systemie
-projektowym, sekcja „Architektura tokenów”): podświetlanie składni w module Kod (`frontend/src/modules/code/code.css`)
+projektowym, sekcja „Architektura tokenów”): podświetlanie składni w module Kod (`apps/nexus-web/src/modules/code/code.css`)
 potrzebuje ośmiu rozróżnialnych odcieni, więc bierze stopnie 700/900 w motywie jasnym
-i 200/300/400 w ciemnym; styl treści e-maila (`frontend/src/modules/mail/sanitize.ts`)
+i 200/300/400 w ciemnym; styl treści e-maila (`apps/nexus-web/src/modules/mail/sanitize.ts`)
 wstrzykuje wartości wprost, bo działa w izolowanym drzewie bez zmiennych aplikacji.
 
 **Rozróżnienie `accent` i `accent-fill` jest wiążące.** W motywie ciemnym `--accent`
@@ -178,7 +178,7 @@ w konfiguracji PWA) — powłoka offline zostaje lekka.
 | Powłoka | Plik | Stan |
 |---|---|---|
 | Nexus Desktop | `desktop/src/ui/ui.css` | role semantyczne motywu ciemnego, kroje Inter i Cascadia Code dołączone w `desktop/assets/typefaces`, ikona i ikona zasobnika z pakietu marki |
-| Rozszerzenie przeglądarki | `extension/src/style.css` | role semantyczne w motywie ciemnym i jasnym; ikony bierze z `frontend/public/icons` przy budowie |
+| Rozszerzenie przeglądarki | `extension/src/style.css` | role semantyczne w motywie ciemnym i jasnym; ikony bierze z `apps/nexus-web/public/icons` przy budowie |
 | Android | `android/.../res/values/colors.xml`, `drawable/ic_launcher_*.xml`, `drawable/splash_icon.xml`, `drawable/ic_stat_nexus.xml` | role semantyczne, ikona adaptacyjna z gradientem Aurory i warstwą jednobarwną, sygnet marki na ekranie startowym i w powiadomieniach |
 
 ## 9. Stan wykonania w obrazach
@@ -209,7 +209,7 @@ cd frontend && npx vitest run      # testy jednostkowe
 cd frontend && npm run build       # budowa z kontrolą typów
 ```
 
-Kontrola wizualna: `npx vite build`, serwer statyczny na katalogu `frontend/dist`
+Kontrola wizualna: `npx vite build`, serwer statyczny na katalogu `apps/nexus-web/dist`
 i zrzuty ekranu w obu motywach oraz w szerokościach 390, 834 i 1440 px.
 
 ## 11. Sprawy otwarte
@@ -217,7 +217,7 @@ i zrzuty ekranu w obu motywach oraz w szerokościach 390, 834 i 1440 px.
 | Sprawa | Stan |
 |---|---|
 | Ruch sterowany przewijaniem w sekcji „Jedno zdanie. Cztery kroki.” | zrealizowany jako wejście kaskadowe; oś `view-timeline` z prototypu czeka na szerszą obsługę w przeglądarkach |
-| Paleta poleceń | podłączona (`Ctrl K`, `frontend/src/shell/palette.tsx`): moduły, rozmowy, motyw; pliki i projekty do dołożenia |
+| Paleta poleceń | podłączona (`Ctrl K`, `apps/nexus-web/src/shell/palette.tsx`): moduły, rozmowy, motyw; pliki i projekty do dołożenia |
 | Tła WebGL na żywo z `landing/backgrounds/` | w aplikacji użyte są klatki statyczne (AVIF i WebP); moduły WebGL pozostają w pakiecie |
 | Scena produktu w oknie na stronie | statyczna; pętla trzech spraw z prototypu do podpięcia |
 

@@ -25,7 +25,7 @@
 ## Cel
 
 Oglądanie stron Nexus One w zwykłej przeglądarce, bez budowy Chromium: strony działają na zastępczym moście z danymi pokazowymi i na odpowiedziach usług podstawionych w `window.fetch`. Służy do przeglądu wyglądu
-i do zrzutów w [Zrzuty stron WebUI z października 2026](../../../../docs/architecture/nexus-one/screenshots/README.md); nie jest testem ani częścią wydania.
+i do zrzutów w [Zrzuty stron WebUI z października 2026](../../../../design/mockups/nexus-one-screens/README.md); nie jest testem ani częścią wydania.
 
 ## Kto korzysta
 

@@ -46,7 +46,7 @@ trwałego sekretu osoby (ADR-0031: token poczty żyje 5 minut).
 - Przejęty token usługowy webmaila pozwala wydać token poczty każdej osobie ze zgodą; stąd osobny sekret i brak dostępu do innych tras.
 - Zgoda dotyczy skrzynki logowania osoby (pierwszej skrzynki konta).
 - Strona kliencka (`aplikacja/apps/web`) należy do zakresu klientów; zmienna `BOOKING_SERVICE_TOKEN(_FILE)` webmaila ma tę samą wartość.
-- `Principal/getAvailability` i `sendSchedulingMessages` nadal nie zostały potwierdzone na żywym Stalwarcie (`dokumentacja/blokady.md`).
+- `Principal/getAvailability` i `sendSchedulingMessages` nadal nie zostały potwierdzone na żywym Stalwarcie (`docs/architecture/nexus/blokady.md`).
 
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->

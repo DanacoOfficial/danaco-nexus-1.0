@@ -36,7 +36,7 @@ Zespół Nexusa (programiści i agenci) oraz kontrola wydań `tools/nexus/releas
 | `motion/` | przejścia i animacje widoków | zespół (git) | tak |
 | `shell/` | powłoka aplikacji: nawigacja, ekrany startu i wylogowania | zespół (git) | tak |
 | `terminal/` | terminal w przeglądarce | zespół (git) | tak |
-| `ui/` | Biblioteka komponentów — `frontend/src/ui` | zespół (git) | tak |
+| `ui/` | Biblioteka komponentów — `apps/nexus-web/src/ui` | zespół (git) | tak |
 | `voice/` | tryb głosowy i dyktowanie | zespół (git) | tak |
 | `website/` | elementy wspólne stron publicznych | zespół (git) | tak |
 | `address-public.test.ts` | test wyznaczania adresu publicznego | zespół (git) | tak |
@@ -65,7 +65,7 @@ Zespół Nexusa (programiści i agenci) oraz kontrola wydań `tools/nexus/releas
 | `nexus-one.ts`, `nexus-one.test.ts` | integracja z przeglądarką Nexus One w interfejsie i jej test | zespół (git) | tak |
 | `no-vnc.d.ts` | typy używanej części klienta noVNC | zespół (git) | tak |
 | `full-history.ts` | moduły bez przycisku „starsze wiadomości” czytają całą historię | zespół (git) | tak |
-| `events-sse.ts` | typy zdarzeń SSE generowane z `narzedzia/zdarzenia-sse` (nie edytować ręcznie) | zespół (git) | tak |
+| `events-sse.ts` | typy zdarzeń SSE generowane z `tools/nexus/zdarzenia-sse` (nie edytować ręcznie) | zespół (git) | tak |
 
 ## Sprzątanie
 

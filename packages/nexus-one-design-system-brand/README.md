@@ -24,7 +24,7 @@
 
 ## Cel
 
-Źródła znaku Nexus One (kierunek „Satelita” na gradiencie „Laguna”) i generator zasobów graficznych: favicony, ICO, ICNS, ikony systemowe, grafiki sklepów i nadpisania Chromium ([Marka](../../docs/architecture/nexus-one/design-system/brand.md)).
+Źródła znaku Nexus One (kierunek „Satelita” na gradiencie „Laguna”) i generator zasobów graficznych: favicony, ICO, ICNS, ikony systemowe, grafiki sklepów i nadpisania Chromium ([Marka](../../design/brand/nexus-one/design-system/brand.md)).
 
 ## Kto korzysta
 

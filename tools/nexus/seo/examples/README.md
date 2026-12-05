@@ -12,17 +12,17 @@
 
 Strona produktu i cztery strony zastosowań pokazują wyniki pracy Nexusa na materiałach
 przygotowanych przez zespół Danaco: bez opinii klientów, bez zmyślonych klientów
-i bez cytatów. Pliki leżą w `frontend/public/examples/` i wchodzą do gita jako gotowe, małe
+i bez cytatów. Pliki leżą w `apps/nexus-web/public/examples/` i wchodzą do gita jako gotowe, małe
 pliki (każdy do 300 kB). Wygenerowane są ręcznie skryptem z tego katalogu:
 
 ```
 .venv/bin/python tools/nexus/seo/examples/generate.py
 ```
 
-Generatora **nie** woła żaden hak `prebuild`/`pretest`: pakiet marki (`marka/`) leży poza gitem,
-a budowa ma zostawiać drzewo czyste. Ponowne uruchomienie daje te same bajty PDF (`invariant=1`); DOCX niesie znacznik czasu zapisu, więc po ponownym uruchomieniu przywróć go z gita (`git checkout -- frontend/public/examples/note-meetings.docx`), jeśli treść się nie zmieniła.
+Generatora **nie** woła żaden hak `prebuild`/`pretest`: pakiet marki (`design/brand/nexus/`) leży poza gitem,
+a budowa ma zostawiać drzewo czyste. Ponowne uruchomienie daje te same bajty PDF (`invariant=1`); DOCX niesie znacznik czasu zapisu, więc po ponownym uruchomieniu przywróć go z gita (`git checkout -- apps/nexus-web/public/examples/note-meetings.docx`), jeśli treść się nie zmieniła.
 Skrypt kończy się kodem 1, gdy któryś plik przekracza 300 kB; test
-`backend/tests/test_materials_examples.py` pilnuje tego samego limitu i istnienia każdego pliku,
+`services/nexus-api/tests/test_materials_examples.py` pilnuje tego samego limitu i istnienia każdego pliku,
 do którego prowadzi odnośnik `/przyklady/…` w treściach i w komponentach strony produktu.
 
 ## Cel
@@ -51,7 +51,7 @@ osobowych. Nie dodawaj tu materiałów klientów ani opinii bez pisemnej zgody.
 
 ## Użycie w witrynie
 
-- `frontend/src/landing/sections.tsx` – „Jak to działa” (para „przed i po”) i „Zaufanie” (trzy pliki
+- `apps/nexus-web/src/landing/sections.tsx` – „Jak to działa” (para „przed i po”) i „Zaufanie” (trzy pliki
   do pobrania); obrazy z `loading="lazy"`, `decoding="async"` i wymiarami (bez przesunięć układu).
 - `services/nexus-api/content/portal/content-pages/01–04` – przykłady na stronach zastosowań.
 - Pierwszy ekran strony nie pobiera żadnego z tych plików (kontrola: `media-przed-przewinieciem.js`
@@ -62,7 +62,7 @@ osobowych. Nie dodawaj tu materiałów klientów ani opinii bez pisemnej zgody.
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | ten opis | zespół (git) | tak |
-| `generuj.py` | generator plików z `frontend/public/examples/` | zespół (git) | tak |
+| `generuj.py` | generator plików z `apps/nexus-web/public/examples/` | zespół (git) | tak |
 
 ## Sprzątanie
 

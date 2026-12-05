@@ -13,7 +13,7 @@
 - Status: przyjęta
 - Data: 2026-10-11
 - Dotyczy: `serwer/apps/control-plane/src/rate-limit/`, `administracja/apps/admin-api/src/rate-limit.ts`, `aplikacja/packages/bff/src/{client-address,rate-limit}.ts`, `serwer/packages/stalwart-plan` (`Http.useXForwarded`)
-- Zastępuje: wpis w `dokumentacja/api.md` „płaszczyzna sterowania nie ogranicza ogólnie tempa żądań”
+- Zastępuje: wpis w `docs/architecture/nexus/api.md` „płaszczyzna sterowania nie ogranicza ogólnie tempa żądań”
 
 ## Kontekst
 
@@ -44,7 +44,7 @@ Zlecenie (faza kont i faza bezpieczeństwa) wymaga ograniczania tempa żądań i
 
 ## Konsekwencje
 
-- Nazwa pola `Http.useXForwarded` w Stalwarcie 0.16.24 nie została potwierdzona na serwerze (`dokumentacja/blokady.md`).
+- Nazwa pola `Http.useXForwarded` w Stalwarcie 0.16.24 nie została potwierdzona na serwerze (`docs/architecture/nexus/blokady.md`).
 - Zmiana liczby instancji usługi wymaga przeglądu limitów (albo przejścia na wspólne liczniki).
 - Trasy chronione tokenem usługi (administracja, zadania okresowe) nie mają limitów; chroni je sieć wewnętrzna i token.
 

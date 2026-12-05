@@ -35,7 +35,7 @@
 | **Poza zakresem** | konta w Nexus Home — [Konta wyłącznie w Nexus Home](0051-accounts-only-in-nexus-home.md); uruchomienie usług — [Usługi na stagingu Danaco Nexus](0046-nexus-one2-staging-services.md) |
 | **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
 | **Dokumenty powiązane** | [Decyzje właściciela z 30.09.2026](0040-owner-decisions.md) · [Nexus One jako część pakietu połączonych aplikacji Nexus](0043-connected-nexus-suite.md) · [Konta wyłącznie w Nexus Home](0051-accounts-only-in-nexus-home.md) · [Usługi na stagingu Danaco Nexus](0046-nexus-one2-staging-services.md) |
-| **Źródła normatywne** | kontrakt integracji w repozytorium Nexus (`dokumentacja/integrations/nexus-one.md`) · `przegladarka/browser/ui/webui/nexus_bridge_handler.cc` |
+| **Źródła normatywne** | kontrakt integracji w repozytorium Nexus (`docs/architecture/nexus/integrations/nexus-one.md`) · `przegladarka/browser/ui/webui/nexus_bridge_handler.cc` |
 | **Zasada nadrzędna** | Pliki użytkownika pochodzą z chmury Nexusa przez API plików Nexusa, a konto jest wspólne dla wszystkich aplikacji Nexus. |
 
 ---

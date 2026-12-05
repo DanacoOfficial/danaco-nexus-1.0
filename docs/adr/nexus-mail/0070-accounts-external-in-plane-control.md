@@ -94,7 +94,7 @@ czasu oraz limit 20 wykryć na minutę na osobę. Połączenia nieszyfrowane nie
 - Zmiana klucza nadrzędnego: dopisać nowy na początku listy, po `needsResealing` zaszyfrować wartości ponownie, stary
   usunąć z listy.
 - Testy kontraktowe Gmaila, Graph i EWS działają na odpowiedziach w kształcie dokumentacji dostawców; testy na żywych
-  kontach i weryfikacja aplikacji Google (CASA) oraz Entra ID — `dokumentacja/blokady.md`.
+  kontach i weryfikacja aplikacji Google (CASA) oraz Entra ID — `docs/architecture/nexus/blokady.md`.
 - NTLM i Kerberos dla EWS nie są obsługiwane (Basic przez HTTPS); serwery wymagające NTLM pozostają poza zakresem.
 - Push (IMAP IDLE, `users.watch`, subskrypcje Graph) nie jest zaimplementowany: konta zewnętrzne odświeża się
   zapytaniem, co jest zgodne z żądaniem, nie z powiadomieniem.

@@ -31,7 +31,7 @@
 | **Odbiorcy** | deweloper · projektant · właściciel produktu |
 | **Przeznaczenie** | Wymienia widoki WebUI przeglądarki, ich realizację (własna strona albo strona upstream z motywem) i stan. |
 | **Zakres** | 17 widoków, zasada doboru strony własnej i upstream, wymagania wspólne |
-| **Poza zakresem** | wygląd — [Wzorzec wizualny stron Nexus One: nowa karta](../design/pattern-new-card.md); zakres widoków i decyzja o stronach upstream — rozdz. 3 [Wymagań produktu](prd.md) |
+| **Poza zakresem** | wygląd — [Wzorzec wizualny stron Nexus One: nowa karta](../../../../design/brand/nexus-one/patterns/pattern-new-card.md); zakres widoków i decyzja o stronach upstream — rozdz. 3 [Wymagań produktu](prd.md) |
 | **Dokument nadrzędny** | [Dokumentacja Nexus One](../README.md) |
 | **Dokumenty powiązane** | [Wymagania produktu](prd.md) · [Doświadczenie użytkownika](ux.md) · [Budowa stron WebUI i panel boczny](../../../adr/nexus-one/0026-webui-build-and-side-panel.md) · [Wzorzec wizualny stron WebUI, motywy na stronach i strona ostrzeżenia ochrony](../../../adr/nexus-one/0053-webui-visual-pattern.md) |
 | **Źródła normatywne** | `przegladarka/webui/src/pages/` · `przegladarka/browser/ui/webui/nexus_panel_ui.h` · `przegladarka/patches/040-side-panel.patch` · `przegladarka/patches/045-pages.patch` |

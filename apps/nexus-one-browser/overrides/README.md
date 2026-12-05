@@ -24,7 +24,7 @@
 
 ## Cel
 Pliki kopiowane na drzewo Chromium w tych samych ścieżkach, w których leżą tutaj: ikony i znak produktu, nazwa produktu (`BRANDING`), wersja (`VERSION`), ikony wektorowe i zasoby Androida. `scripts/apply-patches.sh`, `scripts/export-patches.sh`
-i `scripts/update-chromium.py` pomijają pliki `README.md`, więc opisy katalogów nie trafiają do drzewa Chromium. Zasoby graficzne generuje `@nexus/brand` ([Marka](../../../docs/architecture/nexus-one/design-system/brand.md)).
+i `scripts/update-chromium.py` pomijają pliki `README.md`, więc opisy katalogów nie trafiają do drzewa Chromium. Zasoby graficzne generuje `@nexus/brand` ([Marka](../../../design/brand/nexus-one/design-system/brand.md)).
 
 ## Kto korzysta
 Skrypty nakładania i eksportu oraz autorzy wydań; generator marki zapisuje tu ikony (`pnpm -C system-projektowy/packages/brand build`).

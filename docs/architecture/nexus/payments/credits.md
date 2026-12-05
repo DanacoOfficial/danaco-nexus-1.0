@@ -46,7 +46,7 @@ więc zmiana cennika wymaga tylko restartu usługi.
 
 Część narzędzi kosztuje minuty procesora, a w rozmowie zostawia dwa zdania. Bez osobnej
 stawki byłyby dla użytkownika praktycznie darmowe, a dla nas najdroższe. Tabela w
-`backend/nexus/payments/credits.py` (`KOSZT_NARZEDZI`):
+`services/nexus-api/nexus/payments/credits.py` (`KOSZT_NARZEDZI`):
 
 | Narzędzie | Dopłata |
 |---|---|
@@ -97,7 +97,7 @@ Nie zwraca niczego o kontach silnika: ani ich liczby, ani limitów, ani tego, kt
 dany przebieg. Komunikat przy przeciążeniu brzmi „Usługa jest chwilowo przeciążona”, a stan
 limitów kont operatora trafia wyłącznie do dziennika (`nexus.agent.runner`).
 
-Pilnuje tego test `backend/tests/test_credits.py::test_komunikaty_bledow_nie_zdradzaja_kont_silnika`.
+Pilnuje tego test `services/nexus-api/tests/test_credits.py::test_komunikaty_bledow_nie_zdradzaja_kont_silnika`.
 
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->

@@ -28,7 +28,7 @@ Zespół Nexus Mail (programiści i agenci), Operator oraz kontrola wydań Nexus
 | `architecture/` | architektura: składniki, model danych, diagramy | zespół (git) | tak |
 | `research/` | badania: konkurencja i standardy | zespół (git) | tak |
 | `security/` | bezpieczeństwo: raport, model zagrożeń, macierz ASVS, skany | zespół (git) | tak |
-| `marka/` | księga znaku (plansze, PDF) i portfolio makiet użycia | zespół (git) | tak |
+| `design/brand/nexus/` | księga znaku (plansze, PDF) i portfolio makiet użycia | zespół (git) | tak |
 | `design-system/` | system projektowy Nexus Mail | zespół (git) | tak |
 | `wydajnosc/` | raport wydajności i pomiary | zespół (git) | tak |
 | `api.md` | API Nexus Mail | zespół (git) | tak |

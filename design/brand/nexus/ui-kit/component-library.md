@@ -37,7 +37,7 @@ Odsyłacze do plansz, podglądów, zrzutów i plików źródłowych prowadzą do
 | **Dokument nadrzędny** | [System projektowy](../design-system/design-system.md) |
 | **Dokumenty powiązane** | Tokeny projektowe · Wytyczne ikon · [Wytyczne ruchu](../motion/motion-guidelines.md) |
 | **Prototypy odniesienia** | `ui-kit/podglad/*.html` i rendery `*.png` (wykaz w sekcji „Makiety referencyjne”) |
-| **Źródła normatywne** | `design-tokens/dist/tokens.css` · `ui-kit/preview/preview.css` (realizacja referencyjna stanów) · `ui-kit/icons/manifest.json` · WAI-ARIA Authoring Practices 1.2 · WCAG 2.2 |
+| **Źródła normatywne** | `packages/nexus-design-tokens/dist/tokens.css` · `ui-kit/preview/preview.css` (realizacja referencyjna stanów) · `ui-kit/icons/manifest.json` · WAI-ARIA Authoring Practices 1.2 · WCAG 2.2 |
 | **Zasada nadrzędna** | Komponent ma jedną nazwę kanoniczną (kolumna „Komponent” w sekcji „Wykaz komponentów”); ekran, kod i rozmowa używają tej nazwy, a nowy wariant rozszerza istniejący komponent, zamiast tworzyć nowy. |
 
 ## Spis treści

@@ -11,7 +11,7 @@
 # tools/nexus/agent-config — konfiguracja Claude Code CLI agenta Nexusa
 
 Wszystko, co wiąże agenta Nexusa, trafia do CLI mechanizmami CLI: flagami runnera
-(`backend/nexus/agent/runner.py`, `build_command`), plikiem `--settings`, hookami, plikami
+(`services/nexus-api/nexus/agent/runner.py`, `build_command`), plikiem `--settings`, hookami, plikami
 instrukcji i zmiennymi procesu. Ten katalog jest częścią wydania (`wersje/<znacznik>/tools/nexus/agent-config`)
 — cofnięcie wydania cofa też konfigurację CLI. Instalacja sesji roboczych właściciela
 (`<katalog usług Code CLI>`, `~/.claude` kont) nie ma tu nic do rzeczy i odwrotnie.
@@ -22,7 +22,7 @@ Konfiguracja Claude Code CLI agenta Nexusa: pliki ustawień, zmienne procesu, ho
 
 ## Kto korzysta
 
-Zespół Nexusa i runner agenta (`backend/nexus/agent/runner.py`); administrator przy zmianie konfiguracji CLI.
+Zespół Nexusa i runner agenta (`services/nexus-api/nexus/agent/runner.py`); administrator przy zmianie konfiguracji CLI.
 
 ## Wykaz
 
@@ -68,7 +68,7 @@ dokumencie zasad serwera, rozdz. 7, pkt 2.
 1. Zmieniasz nakładkę (`overlays/<profil>.json`) albo parametry generatora w `generate.sh`.
 2. `tools/nexus/agent-config/generate.sh` (`CLAUDE_BIN=<binarka usług>` dokłada `claude doctor`) — wynik musi
    przejść walidator i listę kontrolną 28/28 (`check/`).
-3. `backend/tests/test_configuration_cli.py` sprawdza, że runner podaje wszystkie flagi i pliki.
+3. `services/nexus-api/tests/test_configuration_cli.py` sprawdza, że runner podaje wszystkie flagi i pliki.
 4. Wydanie: staging, próby, production.
 
 ## Sprzątanie

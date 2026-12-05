@@ -31,9 +31,9 @@
 | **Odbiorcy** | Operator wydań · autorzy migracji |
 | **Przeznaczenie** | Mówi, co z cofnięcia kodu wynika dla każdej aplikacji, gdy nowa wersja zdążyła zmienić schemat bazy, i jaką regułę musi spełniać migracja, żeby cofnięcie było bezpieczne |
 | **Zakres** | Nexus, Nexus Home, Nexus One, Nexus Mail: sposób zmiany schematu i skutek cofnięcia; reguła migracji; postępowanie po nieudanej promocji |
-| **Poza zakresem** | polecenia wydań — [Wydania aplikacji](../../deploy/server-release/README.md); sposób sprawdzenia cofnięcia po migracji uruchomieniem: nie wykonano (zakaz uruchamiania testów z 2026-10-11), opis wynika z kodu wskazanego w tabeli |
-| **Dokument nadrzędny** | [Wydania aplikacji](../../deploy/server-release/README.md) |
-| **Dokumenty powiązane** | [Wydania aplikacji](../../deploy/server-release/README.md) |
+| **Poza zakresem** | polecenia wydań — [Wydania aplikacji](../../deploy/README.md); sposób sprawdzenia cofnięcia po migracji uruchomieniem: nie wykonano (zakaz uruchamiania testów z 2026-10-11), opis wynika z kodu wskazanego w tabeli |
+| **Dokument nadrzędny** | [Wydania aplikacji](../../deploy/README.md) |
+| **Dokumenty powiązane** | [Wydania aplikacji](../../deploy/README.md) |
 | **Źródła normatywne** | `nexus/backend/nexus/db.py` · `nexus-home/backend/nexus_home/db.py` · `nexus-one/sync/apps/api/drizzle` · `nexus-mail/serwer/apps/control-plane/src/database/migrations.ts` |
 | **Zasada nadrzędna** | Cofnięcie przywraca kod, nie dane; migracja jest zgodna z kodem poprzedniej wersji, dopóki ta jest w `rollback/1` |
 

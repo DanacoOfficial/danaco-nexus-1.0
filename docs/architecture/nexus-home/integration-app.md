@@ -34,7 +34,7 @@
 | **Poza zakresem** | protokół logowania ([OIDC](oidc.md)), księga kredytów ([Kredyty](payments/credits.md)), plany ([Plany i płatności](payments/README.md)) |
 | **Dokument nadrzędny** | [Dokumentacja Nexus Home](README.md) |
 | **Dokumenty powiązane** | [OIDC](oidc.md) · [Plany i płatności](payments/README.md) · [Kredyty](payments/credits.md) · [Konta i sesje](accounts-and-sessions.md) · [Runbook](runbook.md) |
-| **Źródła normatywne** | `backend/nexus_home/api/access.py`, `backend/nexus_home/access.py`, `backend/nexus_home/apps.py`, `backend/nexus_accounts/app_events.py`, `backend/nexus_accounts/sync_deletion.py`, `backend/nexus_accounts/oidc/clients.py`, umowy `konta` i `sync` w repozytorium głównym platformy, [ADR-0011](adr/0011-events-accounts-to-app.md) |
+| **Źródła normatywne** | `services/nexus-api/nexus_home/api/access.py`, `services/nexus-api/nexus_home/access.py`, `services/nexus-api/nexus_home/apps.py`, `services/nexus-api/nexus_accounts/app_events.py`, `services/nexus-api/nexus_accounts/sync_deletion.py`, `services/nexus-api/nexus_accounts/oidc/clients.py`, umowy `konta` i `sync` w repozytorium głównym platformy, [ADR-0011](../../adr/nexus-home/0011-events-accounts-to-app.md) |
 | **Zasada nadrzędna** | Aplikacja nie ma własnych haseł, rejestracji ani sprzedaży; o koncie, planie i dostępie rozstrzyga Home. |
 
 ## Spis treści
@@ -98,7 +98,7 @@ Token z unieważnionej rodziny albo z konta zablokowanego daje 401.
 Pole `plan` to obowiązujący kod planu konta aktywnego (bez opłaconego planu `free`), `null` dla konta
 zablokowanego lub nieznanego; plan z asystentem rozpoznaje się po `nexus_active` i usłudze `agent` w
 `nexus_uslugi`. Plan nadawany ręcznie `pro_goscinny` występuje w nim
-jako `professional` ([ADR-0015](adr/0015-accounts-starter-and-plan-pro-guest.md)), bo umowa `konta` nie zna
+jako `professional` ([ADR-0015](../../adr/nexus-home/0015-accounts-starter-and-plan-pro-guest.md)), bo umowa `konta` nie zna
 osobnego kodu; aplikacja widzi limity i usługi planu Professional.
 
 **Wyszukanie konta po adresie** dla zaufanej usługi: `GET /api/access/search?email=<adres>` z kluczem
@@ -144,7 +144,7 @@ na „dostępna” to wpis w konfiguracji etapu i przeładowanie, bez zmiany kod
 
 ## 6. Zdarzenia konta: usunięcie i dane ponad plan
 
-Home wysyła aplikacjom dwa zdarzenia (umowa `konta`, webhook `zdarzeniaKonta`, [ADR-0011](adr/0011-events-accounts-to-app.md)).
+Home wysyła aplikacjom dwa zdarzenia (umowa `konta`, webhook `zdarzeniaKonta`, [ADR-0011](../../adr/nexus-home/0011-events-accounts-to-app.md)).
 
 | Zdarzenie | Kiedy | Co robi aplikacja |
 |---|---|---|
@@ -174,10 +174,10 @@ Aplikacja obsługuje też powody odmowy `konto_nieznane` i `konto_nieaktywne` w 
 
 | Warunek | Sposób sprawdzenia |
 |---|---|
-| Pytanie o dostęp kluczem aplikacji i tokenem daje tę samą decyzję | `backend/tests/test_access.py` |
-| Obciążenie z tym samym kluczem nie zmienia salda | `backend/tests/test_credits.py` |
-| Zdarzenie idzie na właściwą ścieżkę z osobnym sekretem, `id` stałe | `backend/tests/test_account_nexus_mail.py` |
-| Odmowa trwała kończy ponawianie, `legal-hold` jest wstrzymaniem | `backend/tests/test_account_nexus_mail.py` |
+| Pytanie o dostęp kluczem aplikacji i tokenem daje tę samą decyzję | `services/nexus-api/tests/test_access.py` |
+| Obciążenie z tym samym kluczem nie zmienia salda | `services/nexus-api/tests/test_credits.py` |
+| Zdarzenie idzie na właściwą ścieżkę z osobnym sekretem, `id` stałe | `services/nexus-api/tests/test_account_nexus_mail.py` |
+| Odmowa trwała kończy ponawianie, `legal-hold` jest wstrzymaniem | `services/nexus-api/tests/test_account_nexus_mail.py` |
 
 ---
 

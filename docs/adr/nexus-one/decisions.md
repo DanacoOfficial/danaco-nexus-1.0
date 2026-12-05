@@ -124,7 +124,7 @@ z odsyłaczem). Stany: „Przyjęta” (obowiązuje), „Przyjęta w części”
 | [Natychmiastowe usunięcie konta Nexus One po usunięciu konta w Nexus Home](0070-immediate-account-erasure.md) | Przyjęta | Ustala, że usunięcie konta w Nexus Home kasuje w Nexus One konto ze wszystkimi danymi, w tym dziennikiem audytowym, natychmiast i bez wpisu o samym usunięciu. |
 | [Brak opłaty subskrypcji a dane Sync](0071-lapse-of-payment-and-sync-data.md) | Przyjęta w części „dane po 30 dniach są usuwane, a konto zostaje” | Ustala, które dane Sync wymagają planu płatnego, i opisuje odbiornik zdarzeń konta Home w Sync. |
 | [Konto przeglądarki to konto Nexus Home z adresem @nexus.mail.pl](0072-browser-account-is-the-home-account.md) | Przyjęta | Ustala, że konto przeglądarki jest kontem Nexus Home z adresem `@nexus.mail.pl`, a rejestracja odbywa się wyłącznie w Home. |
-| [Przejście na Chromium 156.0.8078.25](0073-chromium-156.md) | Zastąpiona 2026-11-15 przejściem na 157.0.8103.78 ([Raport konfliktów Chromium 157.0.8103.78](../../architecture/nexus-one/releases/chromium-157.0.8103.78-conflicts.md)) | Ustalała przypięcie Chromium 156.0.8078.25, wykaz łatek przeniesionych i sprawdzonych oraz listę tego, czego bez budowy nie sprawdzono. |
+| [Przejście na Chromium 156.0.8078.25](0073-chromium-156.md) | Zastąpiona 2026-11-15 przejściem na 157.0.8103.78 ([Raport konfliktów Chromium 157.0.8103.78](../../runbooks/nexus-one/chromium-releases/chromium-157.0.8103.78-conflicts.md)) | Ustalała przypięcie Chromium 156.0.8078.25, wykaz łatek przeniesionych i sprawdzonych oraz listę tego, czego bez budowy nie sprawdzono. |
 | [Wydania przez lokalną kontrolę skryptów wydań, bez GitHub Actions](0074-releases-through-the-local-gate.md) | Przyjęta | Ustala, że wydania Nexus One przechodzą przez lokalną kontrolę skryptów wydań repozytorium głównego, a repozytorium nie używa GitHub Actions. |
 | [Własny klucz zasad Windows Software\Policies\Danaco\NexusOne](0075-own-windows-policy-key.md) | Przyjęta | Ustala, że przeglądarka na Windows czyta zasady komputera z własnego klucza rejestru, a nie z klucza wspólnego z innymi przeglądarkami na Chromium. |
 | [Instalator MSI instaluje też Nexus One Updater](0076-msi-with-updater.md) | Przyjęta | Ustala, że instalator MSI instaluje przeglądarkę razem z aktualizatorem, który administrator wyłącza parametrem instalatora albo zasadą grupy. |
@@ -139,7 +139,7 @@ z odsyłaczem). Stany: „Przyjęta” (obowiązuje), „Przyjęta w części”
 ## 3. Decyzje z planu wykonawczego Danaco Nexus 1.0
 
 Decyzje Danaco Official z 15.11.2026 obowiązują Nexus One bez osobnego dokumentu w `docs/adr/`. Źródło:
-`dokumentacja/plan-wykonawczy/README.md`
+`docs/architecture/nexus/plan-wykonawczy/README.md`
 (rozdz. 2).
 
 | Decyzja | Skutek dla Nexus One |
@@ -149,7 +149,7 @@ Decyzje Danaco Official z 15.11.2026 obowiązują Nexus One bez osobnego dokumen
 | Konta klientów prowadzi program kont Nexus Home | konto przeglądarki pozostaje kontem Nexus Home; wystawca tokenów jest konfigurowalny (`DANACO_NEXUS_1_HOME_ISSUER`, `DANACO_NEXUS_1_HOME_JWKS_URL`, `DANACO_NEXUS_1_HOME_API_URL` w `sync/apps/api/src/config.ts`); [Program kont Nexus Home jako dostawca tożsamości](0081-home-accounts-program.md) |
 | Jednostki systemd i strony Caddy usług Nexus mają źródło w `platforma` repozytorium głównego | kopie jednostek w `infrastruktura/deploy/stos/` zastępuje odwołanie do szablonów platformy po ich scaleniu |
 | macOS po wersji 1.0 | bez zmian wobec [Platformy i formaty pierwszego wydania](0057-first-release-platforms.md) |
-| Przejście na bieżącą wersję stabilną Chromium przed budową, w planie tylko łatki i konfiguracja | pin 157.0.8103.78 (`przegladarka/CHROMIUM_VERSION`) i 22 łatki przeniesione 2026-11-15 bez kompilacji ([Raport konfliktów Chromium 157.0.8103.78](../../architecture/nexus-one/releases/chromium-157.0.8103.78-conflicts.md)); definicje protokołu Sync odświeżone do 157.0.8103.78; [Przejście na Chromium 156.0.8078.25](0073-chromium-156.md) opisuje stan poprzedni |
+| Przejście na bieżącą wersję stabilną Chromium przed budową, w planie tylko łatki i konfiguracja | pin 157.0.8103.78 (`przegladarka/CHROMIUM_VERSION`) i 22 łatki przeniesione 2026-11-15 bez kompilacji ([Raport konfliktów Chromium 157.0.8103.78](../../runbooks/nexus-one/chromium-releases/chromium-157.0.8103.78-conflicts.md)); definicje protokołu Sync odświeżone do 157.0.8103.78; [Przejście na Chromium 156.0.8078.25](0073-chromium-156.md) opisuje stan poprzedni |
 | Klucze Androida wygenerowane, konto Google Play zakłada Danaco Official | Blokady, wiersz „Android: konto Google Play, klucze i assetlinks” |
 | Gałęzie zamknięte usuwa się lokalnie i zdalnie | gałęzie `bezpieczenstwo`, `caddy-niezawodnosc`, `jednostki/prefiks-danaco` i `archiwum/infrastruktura/jednostki/{prefiks-danaco,working-directory}` (bez treści do przeniesienia) usunięte 2026-11-15; repozytorium nie ma zdalnych |
 | `system-projektowy` wchodzi do 1.0 | lint, typy i testy z progiem pokrycia 95% zielone i objęte kontrolą wydań (`infrastruktura/tools/nexus/release-checks/aplikacja.sh`, [Kontrola wydań](../../runbooks/nexus-one/check-releases.md)) |

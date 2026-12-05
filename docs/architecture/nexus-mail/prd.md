@@ -89,7 +89,7 @@ Nexus One jednocześnie. Nexus Mail nie ma własnej rejestracji ani własnego za
 | Asystent | streszczenia, szkice odpowiedzi, ton, tłumaczenie, szybkie odpowiedzi, klasyfikacja, wydarzenia i zadania z poczty, pytania do skrzynki, pomoc w redaktorze; wyłącznie przez asystenta Nexusa, akcje po potwierdzeniu | [ADR-0073](../../adr/nexus-mail/0073-assistant-only-via-assistant-nexus.md) |
 | Administracja | cztery role, domeny, użytkownicy, audyt, ślad wiadomości | [ADR-0025](../../adr/nexus-mail/0025-panel-admin-rbac.md) |
 | Aplikacje | komputer: Windows, macOS, Linux (Tauri); telefon: Android i iOS (Expo) | `aplikacja/apps/desktop`, `aplikacja/apps/mobile` |
-| Marka i wygląd | cztery motywy (Light, Dark, AMOLED, Midnight), WCAG 2.2 AA; znak Nexus Mail „Wysyłka” w palecie „Głębia” zatwierdzony przez właściciela (12.10.2026), zasady w [księdze znaku](design-system/brand-book.md) | [system projektowy](design-system/README.md), [ADR-0089](../../adr/nexus-mail/0089-mark-nexus-mail-selection.md) |
+| Marka i wygląd | cztery motywy (Light, Dark, AMOLED, Midnight), WCAG 2.2 AA; znak Nexus Mail „Wysyłka” w palecie „Głębia” zatwierdzony przez właściciela (12.10.2026), zasady w [księdze znaku](../../../design/brand/nexus-mail/design-system/brand-book.md) | [system projektowy](../../../design/brand/nexus-mail/design-system/README.md), [ADR-0089](../../adr/nexus-mail/0089-mark-nexus-mail-selection.md) |
 
 ---
 
@@ -103,7 +103,7 @@ Nexus One jednocześnie. Nexus Mail nie ma własnej rejestracji ani własnego za
 | Jakość | pokrycie co najmniej 95 % linii i gałęzi; testy end-to-end na działającym stosie | lokalna kontrola wydań ([ADR-0038](../../adr/nexus-mail/0038-check-local-instead-ci.md)), [testy end-to-end](tests-e2e.md) |
 | Wydajność | przyjęcie poczty co najmniej 30 wiadomości na sekundę na hoście; 95. percentyl stron poniżej 500 ms | raport wydajności: 39,9 wiadomości na sekundę, 95. percentyl 35 ms |
 | Ciągłość | production bez kopii zapasowych; powrót do poprzedniej wersji aplikacji jednym poleceniem | [powrót wersji i skutki braku kopii](dr.md) |
-| Dostępność cyfrowa | WCAG 2.2 AA: kontrast sprawdzany automatycznie, nawigacja klawiaturą | [system projektowy](design-system/README.md) |
+| Dostępność cyfrowa | WCAG 2.2 AA: kontrast sprawdzany automatycznie, nawigacja klawiaturą | [system projektowy](../../../design/brand/nexus-mail/design-system/README.md) |
 | Limity poczty | brak limitów wysyłania, odbierania i korzystania ze skrzynki, także w planie bezpłatnym; zostają zabezpieczenia API i limity protokołu | [ADR-0101](../../adr/nexus-mail/0101-mail-without-limits-plan.md) |
 
 ---
@@ -133,8 +133,8 @@ Nexus One jednocześnie. Nexus Mail nie ma własnej rejestracji ani własnego za
 
 | Wykaz | Adnotacja |
 |---|---|
-| Etykiety, komunikaty, stany kontrolek, punkty łamania, skróty klawiszowe | nie dotyczy: opisuje je [interfejs użytkownika](ux.md) i [system projektowy](design-system/README.md) |
-| Żetony i komponenty | nie dotyczy: [system projektowy](design-system/README.md) |
+| Etykiety, komunikaty, stany kontrolek, punkty łamania, skróty klawiszowe | nie dotyczy: opisuje je [interfejs użytkownika](ux.md) i [system projektowy](../../../design/brand/nexus-mail/design-system/README.md) |
+| Żetony i komponenty | nie dotyczy: [system projektowy](../../../design/brand/nexus-mail/design-system/README.md) |
 | Trasy i kody błędów | nie dotyczy: [API](api.md) |
 
 ---

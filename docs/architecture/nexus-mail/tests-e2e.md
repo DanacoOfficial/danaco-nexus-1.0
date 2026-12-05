@@ -93,7 +93,7 @@ Raport HTML: `aplikacja/.run/e2e/report`, ślady nieudanych testów: `.run/e2e/r
 | admin-api, portal | `127.0.0.1:13004`, `127.0.0.1:13102` | baza `nexus_e2e_admin`, Valkey DB 8 |
 | asystent | `127.0.0.1:13003` | mock API asystenta Nexusa (`127.0.0.1:13005`, `aplikacja/tests/e2e/nexus-assistant-double.mjs`) |
 
-`DANACO_NEXUS_1_HOME_CODE=<checkout nexus-home z .venv> stack.sh up` (`.venv` z `uv sync --extra test` w `backend/` checkoutu; dane Home stosu leżą w SQLite, sterownik `aiosqlite`) wykonuje po kolei:
+`DANACO_NEXUS_1_HOME_CODE=<checkout nexus-home z .venv> stack.sh up` (`.venv` z `uv sync --extra test` w `services/nexus-api/` checkoutu; dane Home stosu leżą w SQLite, sterownik `aiosqlite`) wykonuje po kolei:
 
 1. uruchamia Home z ustawieniami domeny kont (`DANACO_NEXUS_1_HOME_MAIL_DOMAIN_ACCOUNTS`), adresu płaszczyzny sterowania (`DANACO_NEXUS_1_HOME_MAIL_URL`) i dwóch osobnych sekretów: tokenu trasy skrzynki (`DANACO_NEXUS_1_HOME_MAIL_SECRET_FILE`, po stronie płaszczyzny `HOME_SERVICE_TOKENS`) i sekretu zdarzeń konta (`DANACO_NEXUS_1_HOME_EVENTS_MAIL_SECRET_FILE`, po stronie płaszczyzny `HOME_EVENT_SECRETS`);
 2. zakłada rolę `nexus_e2e` i bazy stosu, zatrzymuje zastępczego wystawcę tokenów `serwer/scripts/dev-issuer.mjs` (`dev-stack.sh up` zostawia go na porcie płaszczyzny sterowania 13002) i uruchamia płaszczyznę sterowania, asystenta, admin-api i aplikacje;

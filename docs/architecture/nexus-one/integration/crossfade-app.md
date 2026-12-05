@@ -31,10 +31,10 @@
 | **Odbiorcy** | deweloper · zespół Nexusa · właściciel produktu |
 | **Przeznaczenie** | Zbiera akcje, którymi użytkownik przechodzi między przeglądarką a aplikacją Nexus, z rozdziałem na to, co wykonuje Nexus One, i zadania dla repozytorium Nexusa. |
 | **Zakres** | zasady integracji, akcje z Nexus One do Nexusa, akcje z Nexusa do Nexus One, zadania dla Nexusa, propozycje dla poczty, badań i szybkich akcji rozszerzenia |
-| **Poza zakresem** | kontrakt punktów API — repozytorium Nexus (`dokumentacja/integrations/nexus-one.md`); decyzja o pakiecie aplikacji — [Nexus One jako część pakietu połączonych aplikacji Nexus](../../../adr/nexus-one/0043-connected-nexus-suite.md) |
+| **Poza zakresem** | kontrakt punktów API — repozytorium Nexus (`docs/architecture/nexus/integrations/nexus-one.md`); decyzja o pakiecie aplikacji — [Nexus One jako część pakietu połączonych aplikacji Nexus](../../../adr/nexus-one/0043-connected-nexus-suite.md) |
 | **Dokument nadrzędny** | [Integracje Nexus One z innymi aplikacjami](README.md) |
 | **Dokumenty powiązane** | [Nexus One jako część pakietu połączonych aplikacji Nexus](../../../adr/nexus-one/0043-connected-nexus-suite.md) · [„@nexus” w pasku adresu zamiast „@gemini”](../../../adr/nexus-one/0049-nexus-keyword-in-address-bar.md) · [Zapis pobranych plików do Nexus Cloud](../../../adr/nexus-one/0032-save-downloads-to-cloud.md) · [Usługi Danaco Nexus dla Nexus One](nexus-staging.md) |
-| **Źródła normatywne** | `przegladarka/webui/src/pages/assistant/` · `przegladarka/patches/020-url-scheme.patch` · `przegladarka/patches/045-pages.patch` · `przegladarka/windows-msi/nexus-one.wxs` · aplikacja Nexus (`frontend/src/shell/route.ts`) |
+| **Źródła normatywne** | `przegladarka/webui/src/pages/assistant/` · `przegladarka/patches/020-url-scheme.patch` · `przegladarka/patches/045-pages.patch` · `przegladarka/windows-msi/nexus-one.wxs` · aplikacja Nexus (`apps/nexus-web/src/shell/route.ts`) |
 | **Zasada nadrzędna** | Przeglądarka nie dostaje nowych uprawnień do API Nexusa; treść strony trafia do Nexusa wyłącznie na jawną akcję użytkownika. |
 
 ---
@@ -51,7 +51,7 @@
 
 ## 1. Zasady
 
-- Przeglądarka używa tokenu OIDC z zakresami z kontraktu Nexusa (`dokumentacja/integrations/nexus-one.md`, rozdział „Punkty dla przeglądarki”); punkt spoza tabeli kontraktu odpowiada kodem 401.
+- Przeglądarka używa tokenu OIDC z zakresami z kontraktu Nexusa (`docs/architecture/nexus/integrations/nexus-one.md`, rozdział „Punkty dla przeglądarki”); punkt spoza tabeli kontraktu odpowiada kodem 401.
 - Adres aplikacji Nexus to `ServiceConfig.issuer` (ta sama domena co API). Trasy aplikacji: `/c/<uuid rozmowy>`, `/m/<moduł>` (`/m/cloud`, `/m/kalendarz`)
   i `/share-target`.
 - Treść strony trafia do Nexusa tylko na jawną akcję użytkownika; rozmowa incognito nie zapisuje stron w bazie wiedzy (Nexus odrzuca `knowledge_save`).

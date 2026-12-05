@@ -31,7 +31,7 @@
 | **Przeznaczenie** | Wskazuje, skąd pochodzą twierdzenia o przetwarzaniu danych w Nexusie i które z nich leżą w Nexus Home. |
 | **Zakres** | Rejestr czynności przetwarzania, mapa danych w kodzie Nexusa, umowy powierzenia, dostępność |
 | **Poza zakresem** | Treść regulaminu, polityki prywatności i informacji o plikach cookie, konta, zgody, grupy, płatności — należą do Nexus Home |
-| **Źródła normatywne** | `backend/nexus/models/**` · `backend/nexus/api/auth.py` · `backend/nexus/home/**` · `backend/nexus/payments/**` |
+| **Źródła normatywne** | `services/nexus-api/nexus/models/**` · `services/nexus-api/nexus/api/auth.py` · `services/nexus-api/nexus/home/**` · `services/nexus-api/nexus/payments/**` |
 | **Zasada nadrzędna** | Dokument opisuje stan faktyczny produktu. Każda wymieniona kategoria danych ma odpowiednik w kodzie; kategoria bez pokrycia w kodzie jest usterką dokumentu, nie kodu. |
 
 **Stan po przeniesieniu (11.10.2026).** Dokumenty prawne (regulamin, polityka prywatności, informacja o plikach
@@ -96,27 +96,27 @@ Najważniejsze zależności po stronie Nexusa:
 
 | Twierdzenie | Źródło |
 |---|---|
-| Ciasteczka Nexusa: sesji (`nexus_session`) i początku logowania w Home (`nexus_logowanie_home`, 10 minut, ścieżka `/api/auth/home`) | `backend/nexus/api/auth.py` (`COOKIE_NAME`, `CIASTECZKO_LOGOWANIA`, `SCIEZKA_LOGOWANIA`), `backend/nexus/home/login.py` (`CZAS_LOGOWANIA`) |
-| Flagi `HttpOnly`, `SameSite=Lax`; `Secure` z ustawienia | wywołania `set_cookie` w `api/auth.py`; `settings.cookie_secure` w `backend/nexus/config.py` |
-| Zasięg `nexus_session` obejmuje poddomeny | `domain=settings.cookie_domain or None` — `backend/nexus/api/auth.py` (`_ciasteczko_sesji`), `DANACO_NEXUS_1_COOKIE_DOMAIN` |
-| Sesja aplikacji: 30 dni | `backend/nexus/config.py` (`session_days`) |
-| Nexus nie przechowuje haseł kont; loguje przez OIDC | `backend/nexus/home/login.py` |
-| Hasło podłączonej skrzynki i hasło do chmury przechowywane czytelnie, bo serwer loguje się nimi w imieniu użytkownika | `backend/nexus/mail.py` (`config_path`, `save_accounts`), `settings.chmura_token_file` |
-| Każde konto ma własną przestrzeń; limit pliku i przestrzeni | `owner_id` w `backend/nexus/db.py` i `models/research.py`, `auth.wlasciciel`, `backend/nexus/api/files.py` |
-| Kredyty konta i księga ich zmian w Home; naliczenia z Nexusa | `backend/nexus/home/settlement.py` (`ObciazenieHome`), `backend/nexus/payments/credits.py`, `GET /api/payments/credits` |
-| Usunięcie konta w Home jest nieodwracalne, a Nexus kasuje natychmiast po zdarzeniu Home dane konta, także jego wpisy dziennika audytowego; dobowe uzgodnienie zostaje zabezpieczeniem | `backend/nexus/api/modules/accounts_internal.py`, `backend/nexus/deletion_accounts.py` (`usun_dane_konta`, `uzgodnij_konta_z_home`) |
-| Po 30 dniach braku opłaty Nexus usuwa dane funkcji płatnych ponad plan bezpłatny (rozmowy asystenta, zadania, baza wiedzy, pliki ponad przydział); konto zostaje | `backend/nexus/api/modules/accounts_internal.py`, `backend/nexus/deletion_accounts.py` (`usun_dane_ponad_plan`) |
-| Klucze pamięci lokalnej i wpis pamięci sesji `dn-ladowanie` | `frontend/src/theme.ts`, `frontend/src/voice/voice-mode.tsx`, `frontend/src/modules/research/index.tsx`, `frontend/public/loading/loading.js` |
-| Zasobnik `nexus-share` z plikami przekazanymi przez „Udostępnij” | `frontend/public/share-target.js`, `frontend/src/share.ts` |
-| Brak analityki i ciasteczek podmiotów trzecich | brak skryptów zewnętrznych w `frontend/index.html` |
-| Co trafia do silnika (Claude) | `backend/nexus/agent/runner.py`, `backend/nexus/agent/prompt.py`, `backend/nexus/config.py` |
-| Wyszukiwanie i odczyt stron po stronie Anthropic | `backend/nexus/agent/runner.py` (`WEB_TOOLS`) |
-| Rozmowa głosowa przez Google Cloud | `backend/nexus/voice.py`, `backend/nexus/voice_google.py`, `settings.voice_google_key_file` |
-| Serwer poczty jako odbiorca: wiadomości portalu (formularz kontaktu, wycofanie stron) i wysyłka zlecona agentowi | `backend/nexus/portal/mail_portal.py` (`NadawcaSmtp`), `backend/nexus/mail.py` |
-| Poczta, kalendarz i chmura osobista jako kategorie danych | `backend/nexus/mail.py`, `backend/nexus/calendar.py`, `backend/nexus/cloud_service.py` |
-| Strony użytkownika pod `/s/<adres>` mogą wczytywać skrypty zewnętrzne | `backend/nexus/api/modules/pages.py` (`SITE_CSP`) |
+| Ciasteczka Nexusa: sesji (`nexus_session`) i początku logowania w Home (`nexus_logowanie_home`, 10 minut, ścieżka `/api/auth/home`) | `services/nexus-api/nexus/api/auth.py` (`COOKIE_NAME`, `CIASTECZKO_LOGOWANIA`, `SCIEZKA_LOGOWANIA`), `services/nexus-api/nexus/home/login.py` (`CZAS_LOGOWANIA`) |
+| Flagi `HttpOnly`, `SameSite=Lax`; `Secure` z ustawienia | wywołania `set_cookie` w `api/auth.py`; `settings.cookie_secure` w `services/nexus-api/nexus/config.py` |
+| Zasięg `nexus_session` obejmuje poddomeny | `domain=settings.cookie_domain or None` — `services/nexus-api/nexus/api/auth.py` (`_ciasteczko_sesji`), `DANACO_NEXUS_1_COOKIE_DOMAIN` |
+| Sesja aplikacji: 30 dni | `services/nexus-api/nexus/config.py` (`session_days`) |
+| Nexus nie przechowuje haseł kont; loguje przez OIDC | `services/nexus-api/nexus/home/login.py` |
+| Hasło podłączonej skrzynki i hasło do chmury przechowywane czytelnie, bo serwer loguje się nimi w imieniu użytkownika | `services/nexus-api/nexus/mail.py` (`config_path`, `save_accounts`), `settings.chmura_token_file` |
+| Każde konto ma własną przestrzeń; limit pliku i przestrzeni | `owner_id` w `services/nexus-api/nexus/db.py` i `models/research.py`, `auth.wlasciciel`, `services/nexus-api/nexus/api/files.py` |
+| Kredyty konta i księga ich zmian w Home; naliczenia z Nexusa | `services/nexus-api/nexus/home/settlement.py` (`ObciazenieHome`), `services/nexus-api/nexus/payments/credits.py`, `GET /api/payments/credits` |
+| Usunięcie konta w Home jest nieodwracalne, a Nexus kasuje natychmiast po zdarzeniu Home dane konta, także jego wpisy dziennika audytowego; dobowe uzgodnienie zostaje zabezpieczeniem | `services/nexus-api/nexus/api/modules/accounts_internal.py`, `services/nexus-api/nexus/deletion_accounts.py` (`usun_dane_konta`, `uzgodnij_konta_z_home`) |
+| Po 30 dniach braku opłaty Nexus usuwa dane funkcji płatnych ponad plan bezpłatny (rozmowy asystenta, zadania, baza wiedzy, pliki ponad przydział); konto zostaje | `services/nexus-api/nexus/api/modules/accounts_internal.py`, `services/nexus-api/nexus/deletion_accounts.py` (`usun_dane_ponad_plan`) |
+| Klucze pamięci lokalnej i wpis pamięci sesji `dn-ladowanie` | `apps/nexus-web/src/theme.ts`, `apps/nexus-web/src/voice/voice-mode.tsx`, `apps/nexus-web/src/modules/research/index.tsx`, `apps/nexus-web/public/loading/loading.js` |
+| Zasobnik `nexus-share` z plikami przekazanymi przez „Udostępnij” | `apps/nexus-web/public/share-target.js`, `apps/nexus-web/src/share.ts` |
+| Brak analityki i ciasteczek podmiotów trzecich | brak skryptów zewnętrznych w `apps/nexus-web/index.html` |
+| Co trafia do silnika (Claude) | `services/nexus-api/nexus/agent/runner.py`, `services/nexus-api/nexus/agent/prompt.py`, `services/nexus-api/nexus/config.py` |
+| Wyszukiwanie i odczyt stron po stronie Anthropic | `services/nexus-api/nexus/agent/runner.py` (`WEB_TOOLS`) |
+| Rozmowa głosowa przez Google Cloud | `services/nexus-api/nexus/voice.py`, `services/nexus-api/nexus/voice_google.py`, `settings.voice_google_key_file` |
+| Serwer poczty jako odbiorca: wiadomości portalu (formularz kontaktu, wycofanie stron) i wysyłka zlecona agentowi | `services/nexus-api/nexus/portal/mail_portal.py` (`NadawcaSmtp`), `services/nexus-api/nexus/mail.py` |
+| Poczta, kalendarz i chmura osobista jako kategorie danych | `services/nexus-api/nexus/mail.py`, `services/nexus-api/nexus/calendar.py`, `services/nexus-api/nexus/cloud_service.py` |
+| Strony użytkownika pod `/s/<adres>` mogą wczytywać skrypty zewnętrzne | `services/nexus-api/nexus/api/modules/pages.py` (`SITE_CSP`) |
 | Plany, cennik, Stripe, faktury | Nexus Home; w Nexusie [płatności](../payments/README.md) |
-| Działania poza Nexusem dopiero po zatwierdzeniu | `backend/nexus/models/office.py` (`PendingAction`), `desktop/src/agent/powershell-policy.js` |
+| Działania poza Nexusem dopiero po zatwierdzeniu | `services/nexus-api/nexus/models/office.py` (`PendingAction`), `desktop/src/agent/powershell-policy.js` |
 
 ## 3. Dokumenty prawne
 
@@ -127,7 +127,7 @@ która dotyka ich treści, wymaga zmiany tam; Nexus nie ma własnej kopii tych t
 
 | Zmiana w kodzie | Co poprawić |
 |---|---|
-| Nowa tabela w `backend/nexus/models/**` albo nowa kolumna z danymi osobowymi | rejestr czynności, mapa danych; polityka w Nexus Home |
+| Nowa tabela w `services/nexus-api/nexus/models/**` albo nowa kolumna z danymi osobowymi | rejestr czynności, mapa danych; polityka w Nexus Home |
 | Nowe ciasteczko albo zmiana czasu życia sesji | mapa danych; informacja o cookie w Nexus Home |
 | Nowy klucz w `localStorage`, `sessionStorage` albo nowy zasobnik `Cache Storage` | mapa danych; informacja o cookie w Nexus Home |
 | Zmiana cennika kredytów | [KREDYTY.md](../payments/credits.md), rejestr; regulamin i polityka w Nexus Home |

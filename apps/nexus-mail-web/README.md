@@ -56,7 +56,7 @@ pnpm --filter @nexus-mail/web build
 pnpm --filter @nexus-mail/web typecheck
 ```
 
-Scenariusze end-to-end: [dokumentacja/testy-e2e.md](../../docs/architecture/nexus-mail/tests-e2e.md).
+Scenariusze end-to-end: [docs/architecture/nexus/testy-e2e.md](../../docs/architecture/nexus-mail/tests-e2e.md).
 
 ## Sprzątanie
 

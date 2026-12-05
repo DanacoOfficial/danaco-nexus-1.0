@@ -61,7 +61,7 @@ coverage/
 /.danaco/
 .venv
 dist/
-!design/brand/nexus/design-tokens
+!packages/nexus-design-tokens
 !packages/nexus-design-tokens/dist/
 /apps/nexus-web/dist/
 /apps/nexus-web/pnpm-lock.yaml

@@ -31,9 +31,9 @@
 | **Odbiorcy** | deweloper komponentów web i React Native, deweloper aplikacji korzystających z komponentów, projektant interfejsu |
 | **Przeznaczenie** | Opisuje zawartość pakietu design-system, jego eksporty i polecenia, aby deweloper zbudował tokeny, uruchomił Storybook i testy. |
 | **Zakres** | tokeny, komponenty web i React Native, katalog Storybook, testy wizualne, polecenia, wykaz plików, sprzątanie |
-| **Poza zakresem** | reguły systemu (kolor, typografia, komponenty, wzorce, dostępność) w [Księdze systemu projektowego](../../docs/architecture/nexus-mail/design-system/README.md), znak ([Pakiet brand](../nexus-mail-brand/README.md)), teksty ([Pakiet i18n](../nexus-mail-i18n/README.md)) |
+| **Poza zakresem** | reguły systemu (kolor, typografia, komponenty, wzorce, dostępność) w [Księdze systemu projektowego](../../design/brand/nexus-mail/design-system/README.md), znak ([Pakiet brand](../nexus-mail-brand/README.md)), teksty ([Pakiet i18n](../nexus-mail-i18n/README.md)) |
 | **Dokument nadrzędny** | Pakiety klienckie |
-| **Dokumenty powiązane** | [Księga systemu projektowego](../../docs/architecture/nexus-mail/design-system/README.md) · [Katalog komponentów](../../docs/architecture/nexus-mail/design-system/components.md) · [Pakiet i18n](../nexus-mail-i18n/README.md) · [Pakiet brand](../nexus-mail-brand/README.md) |
+| **Dokumenty powiązane** | [Księga systemu projektowego](../../design/brand/nexus-mail/design-system/README.md) · [Katalog komponentów](../../design/brand/nexus-mail/design-system/components.md) · [Pakiet i18n](../nexus-mail-i18n/README.md) · [Pakiet brand](../nexus-mail-brand/README.md) |
 | **Źródła normatywne** | `aplikacja/packages/nexus-mail-design-system/tokens/` · `aplikacja/packages/nexus-mail-design-system/src/` · `aplikacja/packages/nexus-mail-design-system/package.json` |
 | **Zasada nadrzędna** | Gdy opis w tym dokumencie i kod pakietu różnią się, rozstrzyga kod pakietu. |
 
@@ -55,7 +55,7 @@
 
 Tokeny w formacie W3C Design Tokens (DTCG), komponenty web (React) i React Native oraz katalog
 Storybook. Księga systemu:
-[Księga systemu projektowego](../../docs/architecture/nexus-mail/design-system/README.md) w korzeniu
+[Księga systemu projektowego](../../design/brand/nexus-mail/design-system/README.md) w korzeniu
 repozytorium Nexus Mail.
 
 Eksporty pakietu:

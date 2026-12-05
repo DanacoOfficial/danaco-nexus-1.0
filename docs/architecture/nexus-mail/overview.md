@@ -14,7 +14,7 @@
 
 Poczta Nexus: aplikacje klienckie (web, desktop, mobile, centrum konta, panel administratora), serwer poczty
 Stalwart z płaszczyzną sterowania, asystent, API administracji i infrastruktura etapów na serwerze produkcyjnym.
-Zasady obszaru i składniki: `CLAUDE.md`; rejestr decyzji: `DECYZJE.md`; dokumentacja: `dokumentacja/`.
+Zasady obszaru i składniki: `CLAUDE.md`; rejestr decyzji: `DECYZJE.md`; dokumentacja: `docs/architecture/nexus/`.
 
 ## Kto korzysta
 
@@ -29,7 +29,7 @@ Repozytorium wewnętrzne: drzewo `main` trafia do katalogu `nexus-mail/` monorep
 |---|---|---|---|
 | `README.md` | ten opis | admin | tak |
 | `CLAUDE.md` | zasady obszaru, składniki, porty, polecenia | admin | tak |
-| `DECYZJE.md` | rejestr decyzji (ADR w `dokumentacja/adr/`) | admin | tak |
+| `DECYZJE.md` | rejestr decyzji (ADR w `docs/architecture/nexus/adr/`) | admin | tak |
 | `LICENSE` | licencja | admin | tak |
 | `env.sh` | środowisko budowy (wspólne pamięci podręczne, magazyn pnpm) | admin | tak |
 | `aplikacja/` | aplikacje klienckie i pakiety (pnpm). Zawartość zarządzana przez git. | admin | tak |
@@ -37,7 +37,7 @@ Repozytorium wewnętrzne: drzewo `main` trafia do katalogu `nexus-mail/` monorep
 | `asystent/` | usługa asystenta. Zawartość zarządzana przez git. | admin | tak |
 | `administracja/` | API portalu administratora i macierz ról. Zawartość zarządzana przez git. | admin | tak |
 | `infrastruktura/` | Docker Compose, stos etapów, haki wydań, Caddy, monitoring. Zawartość zarządzana przez git. | admin | tak |
-| `dokumentacja/` | badania, architektura, ADR, bezpieczeństwo, wydajność. Zawartość zarządzana przez git. | admin | tak |
+| `docs/architecture/nexus/` | badania, architektura, ADR, bezpieczeństwo, wydajność. Zawartość zarządzana przez git. | admin | tak |
 | `.gitignore`, `.gitleaksignore` | reguły pomijania (wzorzec template-monorepo) i wyjątki gitleaks (atrapy) | admin | tak |
 | `logs/`, `.logs/`, `.run/`, `.tmp/` | dzienniki i pliki robocze; poza git | programy | nie |
 

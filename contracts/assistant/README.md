@@ -133,7 +133,7 @@ kodu wskazać w `DANACO_NEXUS_1_MAIL_CODE`. Zmianę łamiącą sprawdza `oasdiff
 |---|---|
 | Trzy strony umowy są zgodne | testy w `testy/` |
 | Specyfikacja przechodzi lint | `spectral lint openapi.yaml --fail-severity=warn` |
-| Umowa stwierdza wspólną przestrzeń per `sub`, pole `zrodlo` i izolację, a kod Nexusa to potwierdza | `testy/test_umowa_asystent.py` (testy `jednego_asystenta`, `przestrzen_z_sub`, `zrodlo_rozmowy`, `404`) oraz `backend/tests/test_common_space_assistant.py` w repozytorium Nexusa |
+| Umowa stwierdza wspólną przestrzeń per `sub`, pole `zrodlo` i izolację, a kod Nexusa to potwierdza | `testy/test_umowa_asystent.py` (testy `jednego_asystenta`, `przestrzen_z_sub`, `zrodlo_rozmowy`, `404`) oraz `services/nexus-api/tests/test_common_space_assistant.py` w repozytorium Nexusa |
 
 ---
 

@@ -23,7 +23,7 @@ Zespół Nexusa (programiści i agenci) oraz kontrola wydań `tools/nexus/releas
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | ten opis | zespół (git) | tak |
-| `ikony.py` | Ikony aplikacji Android z pakietu marki (marka/logo/pwa) | zespół (git) | tak |
+| `ikony.py` | Ikony aplikacji Android z pakietu marki (design/brand/nexus/logo/pwa) | zespół (git) | tak |
 | `test-native-api.mjs` | Test skryptów wstrzykiwanych do WebView (assets/nexus/native-api.js i panel.js) w Node, bez zależności: | zespół (git) | tak |
 
 ## Sprzątanie

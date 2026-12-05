@@ -24,7 +24,7 @@
 
 ## Cel
 
-Tokeny W3C (prymitywy, semantyczne wspólne i semantyczne motywu) oraz ich budowa do CSS, Tailwind 4, TypeScript i nagłówka C++ dla Chromium; kontrola kontrastu WCAG ([Tokeny](../../docs/architecture/nexus-one/design-system/tokens.md)).
+Tokeny W3C (prymitywy, semantyczne wspólne i semantyczne motywu) oraz ich budowa do CSS, Tailwind 4, TypeScript i nagłówka C++ dla Chromium; kontrola kontrastu WCAG ([Tokeny](../../design/brand/nexus-one/design-system/tokens.md)).
 
 ## Kto korzysta
 

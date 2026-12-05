@@ -79,7 +79,7 @@ flowchart LR
   api --> cloud[(Pliki konta)]
 ```
 
-Legenda: ramki to usługi, nawiasy okrągłe to magazyny, strzałki opisują protokoły. Szczegóły kontraktów: [Kontrakty API](api-contracts.md) oraz kontrakt `dokumentacja/integrations/nexus-one.md` w repozytorium Nexusa;
+Legenda: ramki to usługi, nawiasy okrągłe to magazyny, strzałki opisują protokoły. Szczegóły kontraktów: [Kontrakty API](api-contracts.md) oraz kontrakt `docs/architecture/nexus/integrations/nexus-one.md` w repozytorium Nexusa;
 przepływy przeglądarki: [Logowanie przeglądarki kontem Nexus (OIDC)](../../../adr/nexus-one/0045-nexus-oidc-in-the-browser.md), [Zasady profilu z konta Nexus jako zasady Chromium](../../../adr/nexus-one/0048-nexus-profile-policies.md),
 [„@nexus” w pasku adresu zamiast „@gemini”](../../../adr/nexus-one/0049-nexus-keyword-in-address-bar.md).
 

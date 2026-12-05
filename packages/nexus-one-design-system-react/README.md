@@ -24,7 +24,7 @@
 
 ## Cel
 
-Komponenty React z tym samym wyglądem i interfejsem co komponenty Lit, dla portali ([Komponenty](../../docs/architecture/nexus-one/design-system/components.md)). Wariant React jest używany poza przeglądarką.
+Komponenty React z tym samym wyglądem i interfejsem co komponenty Lit, dla portali ([Komponenty](../../design/brand/nexus-one/design-system/components.md)). Wariant React jest używany poza przeglądarką.
 
 ## Kto korzysta
 

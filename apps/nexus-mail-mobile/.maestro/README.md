@@ -18,7 +18,7 @@ Pełny przebieg jednym poleceniem (w `aplikacja`, przy działającym `tests/e2e/
 
 ## Kto korzysta
 
-Programiści i agenci Nexus Mail oraz kontrola wydań Nexus Mail. Opis całości testów: [dokumentacja/testy-e2e.md](../../../docs/architecture/nexus-mail/tests-e2e.md).
+Programiści i agenci Nexus Mail oraz kontrola wydań Nexus Mail. Opis całości testów: [docs/architecture/nexus/testy-e2e.md](../../../docs/architecture/nexus-mail/tests-e2e.md).
 
 ## Wykaz
 

@@ -31,9 +31,9 @@
 | **Odbiorcy** | właściciel produktu (wybór kierunku), projektant marki |
 | **Przeznaczenie** | Przedstawia pięć kierunków znaku z kartą strategii i rekomendacją roboczą, aby właściciel mógł wybrać kierunek lub zlecić kolejną rundę. |
 | **Zakres** | powód zestawu, karta strategii, pięć kierunków i ich plansze, rekomendacja robocza, decyzje potrzebne od właściciela, odtworzenie planszy |
-| **Poza zakresem** | pomiary czytelności i test rodziny ([Kierunki znaku](../../../../../docs/architecture/nexus-mail/design-system/mark-directions.md)), reguły użycia znaku ([Księga znaku](../../../../../docs/architecture/nexus-mail/design-system/brand-book.md)), polecenia generatora ([Pakiet brand](../../../../../packages/nexus-mail-brand/README.md)) |
+| **Poza zakresem** | pomiary czytelności i test rodziny ([Kierunki znaku](../../../../../design/brand/nexus-mail/design-system/mark-directions.md)), reguły użycia znaku ([Księga znaku](../../../../../design/brand/nexus-mail/design-system/brand-book.md)), polecenia generatora ([Pakiet brand](../../../../../packages/nexus-mail-brand/README.md)) |
 | **Dokument nadrzędny** | [Pakiet brand](../../../../../packages/nexus-mail-brand/README.md) |
-| **Dokumenty powiązane** | [Pakiet brand](../../../../../packages/nexus-mail-brand/README.md) · [Wykaz zasobów marki](../../../../../packages/nexus-mail-brand/documentation/assets.md) · [Kierunki znaku](../../../../../docs/architecture/nexus-mail/design-system/mark-directions.md) · [Wybór znaku Nexus Mail](../../../../../docs/adr/nexus-mail/0089-mark-nexus-mail-selection.md) |
+| **Dokumenty powiązane** | [Pakiet brand](../../../../../packages/nexus-mail-brand/README.md) · [Wykaz zasobów marki](../../../../../packages/nexus-mail-brand/documentation/assets.md) · [Kierunki znaku](../../../../../design/brand/nexus-mail/design-system/mark-directions.md) · [Wybór znaku Nexus Mail](../../../../../docs/adr/nexus-mail/0089-mark-nexus-mail-selection.md) |
 | **Źródła normatywne** | `aplikacja/packages/nexus-mail-brand/directions/` · `aplikacja/packages/nexus-mail-brand/scripts/build-directions.py` · Zlecenie Nexus Mail |
 | **Zasada nadrzędna** | Decyzję o znaku podejmuje wyłącznie właściciel; rekomendacja robocza nie jest decyzją. |
 
@@ -144,7 +144,7 @@ python3 packages/nexus-mail-brand/scripts/build-directions.py packages/nexus-mai
 
 Plansze i SVG powstały w studiu projektowym (profil grafika) i były oglądane na arkuszu podglądu.
 Wynik maszynowy arkusza dla 16 px i 32 px podaje
-[Kierunki znaku](../../../../../docs/architecture/nexus-mail/design-system/mark-directions.md) w korzeniu
+[Kierunki znaku](../../../../../design/brand/nexus-mail/design-system/mark-directions.md) w korzeniu
 repozytorium Nexus Mail.
 
 ---

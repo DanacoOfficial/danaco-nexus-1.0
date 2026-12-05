@@ -31,9 +31,9 @@
 | **Odbiorcy** | projektant, deweloper aplikacji web, desktop i mobile, osoba przygotowująca materiały z logo |
 | **Przeznaczenie** | Wskazuje plansze księgi znaku i portfolio makiet użycia, aby odbiorca znalazł rysunek właściwy dla swojego zadania. |
 | **Zakres** | katalogi `brand-book/` i `portfolio/` oraz sposób ich odtworzenia |
-| **Poza zakresem** | tekst księgi znaku ([Księga znaku](../../../docs/architecture/nexus-mail/design-system/brand-book.md)), definicja znaku i zasoby (`aplikacja/packages/brand/`) |
+| **Poza zakresem** | tekst księgi znaku ([Księga znaku](../../../design/brand/nexus-mail/design-system/brand-book.md)), definicja znaku i zasoby (`aplikacja/packages/brand/`) |
 | **Dokument nadrzędny** | [Dokumentacja Nexus Mail](../../../docs/architecture/nexus-mail/README.md) |
-| **Dokumenty powiązane** | [Księga znaku](../../../docs/architecture/nexus-mail/design-system/brand-book.md) · [Plansze księgi znaku](brand-book/README.md) · [Portfolio](portfolio/README.md) · [Pakiet brand](../../../packages/nexus-mail-brand/README.md) |
+| **Dokumenty powiązane** | [Księga znaku](../../../design/brand/nexus-mail/design-system/brand-book.md) · [Plansze księgi znaku](brand-book/README.md) · [Portfolio](portfolio/README.md) · [Pakiet brand](../../../packages/nexus-mail-brand/README.md) |
 | **Źródła normatywne** | `aplikacja/packages/brand/scripts/build-book.py` · `aplikacja/packages/brand/scripts/build-portfolio.py` |
 | **Zasada nadrzędna** | Gdy plansza i tekst księgi znaku różnią się, rozstrzyga tekst księgi, a plansze buduje się ponownie. |
 
@@ -81,7 +81,7 @@ Plansze powstają z generatorów, więc ręcznie ich nie poprawia się. Plików 
 
 | Warunek | Sposób sprawdzenia |
 |---|---|
-| Każdy katalog wykazu istnieje i ma własny opis | `ls dokumentacja/marka` |
+| Każdy katalog wykazu istnieje i ma własny opis | `ls docs/architecture/nexus/marka` |
 | Plansze odpowiadają aktywnemu kierunkowi | porównanie z `aplikacja/packages/brand/directions/active.txt` |
 
 ---

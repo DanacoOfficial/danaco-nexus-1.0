@@ -34,7 +34,7 @@
 | **Poza zakresem** | księga kredytów ([Kredyty](credits.md)), wiadomości ([Poczta systemowa](../mail-system.md)), konta ([Konta i sesje](../accounts-and-sessions.md)) |
 | **Dokument nadrzędny** | [Plany i płatności — katalog](README.md) |
 | **Dokumenty powiązane** | [Kredyty](credits.md) · [Integracja aplikacji](../integration-app.md) · [Poczta systemowa](../mail-system.md) · [Runbook](../runbook.md) |
-| **Źródła normatywne** | `backend/nexus_home/payments/` (w tym `plans.py` — `KATALOG` jest jedynym źródłem nazw, kwot, krotności pracy asystenta, przydziałów kredytów i limitów), `backend/nexus_home/models/payments.py`, `backend/nexus_home/api/payments.py`, `backend/nexus_accounts/oidc/roszczenia.py`, `deploy/stripe-zaloz-produkty.py`, [ADR-0007](../adr/0007-events-stripe-only-after-uuid-and-client.md), [ADR-0012](../adr/0012-immediate-deletion-accounts.md), [ADR-0013](../adr/0013-missing-fees-30-days-behavior-data.md), [ADR-0015](../adr/0015-accounts-starter-and-plan-pro-guest.md) |
+| **Źródła normatywne** | `services/nexus-api/nexus_home/payments/` (w tym `plans.py` — `KATALOG` jest jedynym źródłem nazw, kwot, krotności pracy asystenta, przydziałów kredytów i limitów), `services/nexus-api/nexus_home/models/payments.py`, `services/nexus-api/nexus_home/api/payments.py`, `services/nexus-api/nexus_accounts/oidc/roszczenia.py`, `deploy/stripe-zaloz-produkty.py`, [ADR-0007](../../../adr/nexus-home/0007-events-stripe-only-after-uuid-and-client.md), [ADR-0012](../../../adr/nexus-home/0012-immediate-deletion-accounts.md), [ADR-0013](../../../adr/nexus-home/0013-missing-fees-30-days-behavior-data.md), [ADR-0015](../../../adr/nexus-home/0015-accounts-starter-and-plan-pro-guest.md) |
 | **Zasada nadrzędna** | Stan wdrożenia po stronie Stripe (klucze i ceny, adres i zdarzenia webhooka, zakup próbny) potwierdza właściciel w panelu Stripe; dokument nie deklaruje go jako faktu. |
 
 ## Spis treści
@@ -69,8 +69,8 @@ przeniesionego z historią git do Nexus Home 07.10.2026.
 ## 2. Decyzja: bez biblioteki stripe
 
 Nexus Home rozmawia ze Stripe przez publiczne API REST na `httpx` (zależność projektu,
-`backend/pyproject.toml`). Dostęp opisuje protokół `KlientStripe`
-(`backend/nexus_home/payments/client.py`) z implementacją `KlientHttpStripe`.
+`services/nexus-api/pyproject.toml`). Dostęp opisuje protokół `KlientStripe`
+(`services/nexus-api/nexus_home/payments/client.py`) z implementacją `KlientHttpStripe`.
 
 - Testy podstawiają atrapę protokołu (kształt odpowiedzi jak w oficjalnym API Stripe) i nie dotykają
   sieci; obiekt przypisany do `app.state.platnosci_klient` ma pierwszeństwo przed implementacją HTTP.
@@ -142,7 +142,7 @@ okres, kwota spoza cennika, nieważny kupon, zły podpis webhooka.
 Cennik jest jeden: katalog `KATALOG` z `plans.py`; publiczny cennik i ekran planów konta biorą z niego
 nazwy, zakresy i kwoty. Kwoty w katalogu i w cenniku są netto (małym drukiem „+ VAT”); brutto liczy się ze
 stawki VAT z konfiguracji (`DANACO_NEXUS_1_HOME_PAYMENTS_RATE_VAT`, domyślnie 23 %), a rok to 11 × cena
-miesięczna. Stripe Tax jest wyłączony ([ADR-0016](../adr/0016-prices-net-and-amount-gross-to-stripe.md)):
+miesięczna. Stripe Tax jest wyłączony ([ADR-0016](../../../adr/nexus-home/0016-prices-net-and-amount-gross-to-stripe.md)):
 kasa nie zależy od rejestracji VAT w Stripe, a do Stripe idzie kwota brutto. Ekran planów konta to `/account/plans` (`konfiguracja.EKRAN_PLANOW`): tam wraca kasa Stripe
 (`?zakup=udany&sesja=…`, `?zakup=anulowany`) i portal rozliczeniowy (`?powrot=rozliczenia`); ten sam
 ekran przyjmuje `?plan=…&okres=…` z rejestracji i podświetla wybrany plan.
@@ -162,7 +162,7 @@ Plany nadawane ręcznie przez administratora nie występują w cenniku, w Stripe
 | Kod | Nazwa | Zasada |
 |---|---|---|
 | `bez_limitu` | Właściciel | konto właściciela instalacji; limity tak wysokie, że o pracy rozstrzyga pojemność serwera; jeden przydział kredytów przy nadaniu |
-| `pro_goscinny` | Pro-gościnny | uprawnienia i limity jak Professional, bez płatności i bez daty końca; kredyty planu Professional dopisywane co miesiąc ([ADR-0015](../adr/0015-accounts-starter-and-plan-pro-guest.md)); aplikacje widzą go jako `professional` |
+| `pro_goscinny` | Pro-gościnny | uprawnienia i limity jak Professional, bez płatności i bez daty końca; kredyty planu Professional dopisywane co miesiąc ([ADR-0015](../../../adr/nexus-home/0015-accounts-starter-and-plan-pro-guest.md)); aplikacje widzą go jako `professional` |
 
 Plany płatne (wszystkie poza `free`) kupuje się w Stripe po cenie wskazanej kluczem wyszukiwania
 (`konfiguracja.KLUCZE_CEN`); kwota ceny w Stripe musi zgadzać się z kwotą z katalogu, inaczej kasa
@@ -222,7 +222,7 @@ Konto Stripe jest wspólne z innymi produktami Danaco. Konto wskazuje wyłączni
 (UUID z łącznikami) istniejącego konta Home w `metadata.uzytkownik`, `client_reference_id` albo w
 metadanych subskrypcji na fakturze; adres e-mail konta nie wskazuje. Konto z zapisanym klientem Stripe
 przyjmuje tylko jego zdarzenia, a konto bez zapisanego klienta przyjmuje klienta ze zdarzenia, o ile nie
-jest on zapisany przy innym koncie Home ([ADR-0007](../adr/0007-events-stripe-only-after-uuid-and-client.md)).
+jest on zapisany przy innym koncie Home ([ADR-0007](../../../adr/nexus-home/0007-events-stripe-only-after-uuid-and-client.md)).
 Zdarzenie bez konta dostaje stan `pominiete` i niczego nie zmienia; obce zdarzenie traci zapisany ładunek.
 
 Zdarzenie z błędem (`blad`) albo przerwane (`przyjete`, `w_toku` dłużej niż 10 minut) przejmuje ponowne
@@ -238,8 +238,8 @@ uwagi. Cyklicznie uruchamia ją, razem z pozostałymi kontrolami, `nexus-home-cl
 
 ## 7. Brak opłaty i usunięcie konta
 
-Zasady usunięcia konta, zachowania danych po braku opłaty i poczty bez limitów ([ADR-0012](../adr/0012-immediate-deletion-accounts.md),
-[ADR-0013](../adr/0013-missing-fees-30-days-behavior-data.md)).
+Zasady usunięcia konta, zachowania danych po braku opłaty i poczty bez limitów ([ADR-0012](../../../adr/nexus-home/0012-immediate-deletion-accounts.md),
+[ADR-0013](../../../adr/nexus-home/0013-missing-fees-30-days-behavior-data.md)).
 
 | Sytuacja | Skutek |
 |---|---|
@@ -279,7 +279,7 @@ ustawiony w `.env`.
    przechodzi na nową (`transfer_lookup_key`). Stripe Tax nie jest włączany, a rejestracja VAT w Stripe nie jest
    potrzebna. Subskrypcje założone, gdy Stripe liczył VAT (cena netto z `automatic_tax`), przenosi na ceny brutto
    bez Stripe Tax od razu polecenie `nexus-home-cli subskrypcje-brutto` (tryb próbny, `--wykonaj` wykonuje zmiany;
-   opis i kolejność w [runbooku](../runbook.md), rozdz. „Przeniesienie subskrypcji na ceny brutto bez Stripe Tax”, oraz w [ADR-0017](../adr/0017-move-subscription-on-prices-gross.md)).
+   opis i kolejność w [runbooku](../runbook.md), rozdz. „Przeniesienie subskrypcji na ceny brutto bez Stripe Tax”, oraz w [ADR-0017](../../../adr/nexus-home/0017-move-subscription-on-prices-gross.md)).
    Skrypt `deploy/stripe-zaloz-produkty.py` zakłada same ceny, tą samą funkcją; opcja `--na-sucho` pokazuje plan bez zmian.
 2. **Portal rozliczeniowy** (Settings prowadzi do Billing prowadzi do Customer portal): zmiana metody płatności, rezygnacja,
    faktury, język polski. **Faktury**: automatyczne wystawianie i PDF.

@@ -34,7 +34,7 @@
 | **Poza zakresem** | pytanie aplikacji o dostęp ([Integracja aplikacji](integration-app.md)), drugi składnik ([Drugi składnik](second-factor.md)), konta i sesje przeglądarki ([Konta i sesje](accounts-and-sessions.md)) |
 | **Dokument nadrzędny** | [Dokumentacja Nexus Home](README.md) |
 | **Dokumenty powiązane** | [Konta i sesje](accounts-and-sessions.md) · [Integracja aplikacji](integration-app.md) · [Drugi składnik](second-factor.md) · [Runbook](runbook.md) |
-| **Źródła normatywne** | `backend/nexus_accounts/api/oidc.py`, `backend/nexus_accounts/oidc/`, `backend/nexus_home/models/oidc.py`, `backend/nexus_accounts/backchannel_logout.py`, umowa `umowy/konta/openapi.yaml` w repozytorium głównym platformy, ADR-0003 |
+| **Źródła normatywne** | `services/nexus-api/nexus_accounts/api/oidc.py`, `services/nexus-api/nexus_accounts/oidc/`, `services/nexus-api/nexus_home/models/oidc.py`, `services/nexus-api/nexus_accounts/backchannel_logout.py`, umowa `umowy/konta/openapi.yaml` w repozytorium głównym platformy, ADR-0003 |
 | **Zasada nadrzędna** | Gdy dokument i kod różnią się, obowiązuje kod; operacje umowy o stanie `zaimplementowane` mają odpowiedniki w kodzie. |
 
 ## Spis treści
@@ -124,7 +124,7 @@ Asystent w Nexus Mail działa wyłącznie przez asystenta Nexusa: klient `nexus-
 planu aplikacja odczytuje z `/api/access` (`nexus_uslugi`); jest tylko w planach z asystentem, bez niej
 Nexus odpowiada 402. Zakresy nie
 są ograniczone do klienta: każdy klient z wykazu może poprosić o każdy, a o zakresie decyduje aplikacja
-(test `backend/tests/test_clients_mail.py`).
+(test `services/nexus-api/tests/test_clients_mail.py`).
 
 Oświadczenia konta w `id_token` i `userinfo` są wyłącznie tożsamością konta (decyzja Danaco Official z
 15.11.2026). Plan, usługi, limity i dostęp do aplikacji nie trafiają do tokenów: aplikacja odczytuje je z
@@ -234,9 +234,9 @@ Klient może też użyć wprost `/create-account?next=…`. Szczegóły drugiego
 
 | Czego nie robi | Powód |
 |---|---|
-| nie sprawdza atestacji producenta kluczy dostępu | decyzja [ADR-0001](adr/0001-second-factor-and-access-keys.md) |
+| nie sprawdza atestacji producenta kluczy dostępu | decyzja [ADR-0001](../../adr/nexus-home/0001-second-factor-and-access-keys.md) |
 | nie wysyła wylogowania jednokrotnego do klienta bez wpisu w `DANACO_NEXUS_1_HOME_OIDC_LOGOUT_BACKEND` | klient nie ma adresu odbiorcy |
-| nie przyjmuje odpowiedzi SAML [BRAK] | brak zatwierdzonej biblioteki podpisu XML ([ADR-0006](adr/0006-saml-organization-configuration-without-acceptance.md)) |
+| nie przyjmuje odpowiedzi SAML [BRAK] | brak zatwierdzonej biblioteki podpisu XML ([ADR-0006](../../adr/nexus-home/0006-saml-organization-configuration-without-acceptance.md)) |
 
 ---
 
@@ -244,10 +244,10 @@ Klient może też użyć wprost `/create-account?next=…`. Szczegóły drugiego
 
 | Warunek | Sposób sprawdzenia |
 |---|---|
-| PKCE `S256` jest obowiązkowe, a kod jednorazowy | `backend/tests/test_oidc.py` |
-| Wylogowanie jednokrotne trafia do klientów z adresem, z ponowieniami 1, 10 i 60 minut | `backend/tests/test_logout_backoffice.py` |
-| `prompt=create` kieruje na formularz rejestracji z powrotem do `/oauth/authorize` | `backend/tests/test_account_nexus_mail.py` |
-| `amr` i `acr` odpowiadają sposobowi logowania | `backend/tests/test_two_step.py` |
+| PKCE `S256` jest obowiązkowe, a kod jednorazowy | `services/nexus-api/tests/test_oidc.py` |
+| Wylogowanie jednokrotne trafia do klientów z adresem, z ponowieniami 1, 10 i 60 minut | `services/nexus-api/tests/test_logout_backoffice.py` |
+| `prompt=create` kieruje na formularz rejestracji z powrotem do `/oauth/authorize` | `services/nexus-api/tests/test_account_nexus_mail.py` |
+| `amr` i `acr` odpowiadają sposobowi logowania | `services/nexus-api/tests/test_two_step.py` |
 
 ---
 

@@ -34,7 +34,7 @@
 | **Poza zakresem** | logika rodzin i organizacji (leży w Nexusie), schemat danych Sync (umowa `sync`), wygląd komponentów panelu |
 | **Dokument nadrzędny** | [Dokumentacja Nexus Home](README.md) |
 | **Dokumenty powiązane** | [Konta i sesje](accounts-and-sessions.md) · [Integracja aplikacji](integration-app.md) · [Runbook](runbook.md) |
-| **Źródła normatywne** | `backend/nexus_home/family_company.py`, `backend/nexus_home/api/family_company.py`, `strona/components/panel-family`, `strona/components/panel-organization`, `strona/components/panel-data-sync`; umowy `rodzina-firma` i `sync` w repozytorium głównym platformy |
+| **Źródła normatywne** | `services/nexus-api/nexus_home/family_company.py`, `services/nexus-api/nexus_home/api/family_company.py`, `strona/components/panel-family`, `strona/components/panel-organization`, `strona/components/panel-data-sync`; umowy `rodzina-firma` i `sync` w repozytorium głównym platformy |
 | **Zasada nadrzędna** | Przeglądarka rozmawia wyłącznie z Nexus Home; konto, w którego imieniu Home działa, pochodzi z sesji, nigdy z żądania. |
 
 ## Spis treści
@@ -127,10 +127,10 @@ rodzinach i organizacjach znikają razem z danymi konta w Nexusie. Szczegóły:
 
 | Warunek | Sposób sprawdzenia |
 |---|---|
-| Przeglądarka nie zna `sub` ani sekretów usług | test `backend/tests/test_family_company.py` |
-| Brak adresu lub sekretu daje 200 z `wylaczone` | test `backend/tests/test_family_company.py` |
-| Awaria usługi daje 503 z kodem `usluga_niedostepna` | test `backend/tests/test_family_company.py` |
-| Czyszczenie danych Sync wymaga hasła | test `backend/tests/test_family_company.py` |
+| Przeglądarka nie zna `sub` ani sekretów usług | test `services/nexus-api/tests/test_family_company.py` |
+| Brak adresu lub sekretu daje 200 z `wylaczone` | test `services/nexus-api/tests/test_family_company.py` |
+| Awaria usługi daje 503 z kodem `usluga_niedostepna` | test `services/nexus-api/tests/test_family_company.py` |
+| Czyszczenie danych Sync wymaga hasła | test `services/nexus-api/tests/test_family_company.py` |
 
 ---
 

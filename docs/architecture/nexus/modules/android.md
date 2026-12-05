@@ -45,7 +45,7 @@ szkice odpowiedzi na SMS i lokalne powiadomienia.
 ```
 android/
 ├── package.json, capacitor.config.json, www/       projekt Capacitor (server.url = https://app.danaco-nexus.pl)
-├── scripts/icons.py                                ikony mipmap z marka/logo/pwa
+├── scripts/icons.py                                ikony mipmap z design/brand/nexus/logo/pwa
 ├── scripts/test-native-api.mjs                         testy skryptów wstrzykiwanych do WebView (Node)
 └── android/app/src/main/
     ├── assets/nexus/native-api.js                        mostek okna głównego (klucz, zadania, window.nexusAndroid)
@@ -170,7 +170,7 @@ instalację aktualizacji o tym samym albo niższym `versionCode`, a komunikat sy
 wygląda to jak zepsuta paczka.
 
 Numer produktu jest od 21 września 2026 wspólny dla wszystkich składników: **1.0.0**
-w `backend/nexus/__init__.py`, `backend/pyproject.toml`, `frontend/package.json`,
+w `services/nexus-api/nexus/__init__.py`, `services/nexus-api/pyproject.toml`, `apps/nexus-web/package.json`,
 `desktop/package.json`, `extension/manifest.json` i tutaj. `versionCode` biegnie osobno,
 bo Android wymaga liczby rosnącej przy każdej paczce.
 

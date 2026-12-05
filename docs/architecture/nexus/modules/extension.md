@@ -97,7 +97,7 @@ Nexusa w panelu. Test e2e w Chromium potwierdził, że **Chromium sprawdza `fram
 przodków ramki – także dla strony, na której działa rozszerzenie**. Dlatego nie wystarcza
 `frame-ancestors chrome-extension://<id>` ani `'self' chrome-extension:`.
 
-Dla odpowiedzi `/?widok=panel` (i tylko dla niej) serwer wysyła (`backend/nexus/api/modules/embedding.py`, lista rodziców z `DANACO_NEXUS_1_PANEL_FRAME_ANCESTORS`):
+Dla odpowiedzi `/?widok=panel` (i tylko dla niej) serwer wysyła (`services/nexus-api/nexus/api/modules/embedding.py`, lista rodziców z `DANACO_NEXUS_1_PANEL_FRAME_ANCESTORS`):
 
 ```
 Content-Security-Policy: … frame-ancestors * chrome-extension: moz-extension: safari-web-extension: file:
@@ -199,7 +199,7 @@ Test sprawdza wstrzyknięcie panelu, `nexus:auth`, kontekst strony i opinii, pol
 (textarea, contenteditable, zastąpienie treści), zrzut karty, akcję z menu kontekstowego, izolację
 od skryptów strony, skróty, nagłówki `frame-ancestors` oraz ekran opcji z prawdziwym serwerem.
 
-Wersja rozszerzenia pochodzi z `extension/manifest.json`; ikony z pakietu marki (`marka/logo/pwa`).
+Wersja rozszerzenia pochodzi z `extension/manifest.json`; ikony z pakietu marki (`design/brand/nexus/logo/pwa`).
 
 ## Pliki
 
@@ -215,7 +215,7 @@ Wersja rozszerzenia pochodzi z `extension/manifest.json`; ikony z pakietu marki 
 | `extension/buduj.mjs`, `buduj.sh` | budowa (esbuild) i paczka ZIP |
 | `extension/testy/` | testy vitest |
 | `extension/e2e/` | test Playwright i skrypt uruchomienia |
-| `backend/nexus/api/modules/extension.py` | `GET /api/extension/configuration` |
+| `services/nexus-api/nexus/api/modules/extension.py` | `GET /api/extension/configuration` |
 
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->

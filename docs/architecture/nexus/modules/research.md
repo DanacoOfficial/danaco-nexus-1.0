@@ -25,14 +25,14 @@ Moduł łączy badanie tematu w wielu źródłach (Deep Research i Scholar) z ba
 
 | Warstwa | Pliki |
 |---|---|
-| Pobieranie stron, SSRF, wyszukiwarka | `backend/nexus/research/web.py` |
-| Bazy prac naukowych, cytowania APA | `backend/nexus/research/scholar.py` |
-| Zapis i indeksowanie (wspólne dla API i narzędzi) | `backend/nexus/research/store.py` |
-| Tabele | `backend/nexus/models/research.py` |
-| API `/api/research` | `backend/nexus/api/modules/research.py` |
-| Narzędzia agenta | `backend/nexus/tools/research.py` |
-| Instrukcja trybu `research` | `backend/nexus/agent/modes/research.md` |
-| Interfejs | `frontend/src/modules/research/`, `frontend/src/modules/knowledge/` |
+| Pobieranie stron, SSRF, wyszukiwarka | `services/nexus-api/nexus/research/web.py` |
+| Bazy prac naukowych, cytowania APA | `services/nexus-api/nexus/research/scholar.py` |
+| Zapis i indeksowanie (wspólne dla API i narzędzi) | `services/nexus-api/nexus/research/store.py` |
+| Tabele | `services/nexus-api/nexus/models/research.py` |
+| API `/api/research` | `services/nexus-api/nexus/api/modules/research.py` |
+| Narzędzia agenta | `services/nexus-api/nexus/tools/research.py` |
+| Instrukcja trybu `research` | `services/nexus-api/nexus/agent/modes/research.md` |
+| Interfejs | `apps/nexus-web/src/modules/research/`, `apps/nexus-web/src/modules/knowledge/` |
 
 ### Tabele
 
@@ -95,7 +95,7 @@ odpowiedzią 429 – narzędzie ponawia raz i zwraca wyniki pozostałych baz). Z
 
 ## Zależności od innych modułów
 
-- **agenci**: dołącza `backend/nexus/agent/modes/research.md` do promptu rozmów z `meta.mode == "research"`
+- **agenci**: dołącza `services/nexus-api/nexus/agent/modes/research.md` do promptu rozmów z `meta.mode == "research"`
   i włącza WebSearch/WebFetch CLI. Parametry badania i najważniejsze zasady raportu
   są w samej pierwszej wiadomości, a agent ma zapasowe `web_search` i `web_fetch_page`.
 - **start**: powłoka z nawigacją modułów wyświetla `/m/research` i `/m/wiedza`; `openConversation`

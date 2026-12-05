@@ -15,7 +15,7 @@ aplikacji) i kanałami dla wyszukiwarek. Działa w tej samej aplikacji co Danaco
 oddzielony: własne trasy i własna nawigacja. **Konta klientów, logowanie, rejestracja, odzyskiwanie hasła,
 zgody i dokumenty prawne prowadzi Nexus Home** — portal w Nexusie nie ma kont klientów ani ich sesji
 (stan po przeniesieniu z 11.10.2026); zalogowanie i założenie konta prowadzą do Home
-(`/api/auth/home/…`, `frontend/src/account-home.ts`).
+(`/api/auth/home/…`, `apps/nexus-web/src/account-home.ts`).
 
 ## Cel
 
@@ -39,17 +39,17 @@ Zespół Nexusa i administrator treści; polecenie materialy-portalu wczytuje pl
 
 | Warstwa | Pliki | Zadanie |
 |---|---|---|
-| Model danych | `backend/nexus/models/portal.py` | Tabele treści i wiadomości z formularza kontaktowego |
-| Logika treści | `backend/nexus/portal/content.py`, `repository.py` | Adresy, zajawki, indeks wyszukiwania, zapis i odczyt |
-| Materiały | `backend/nexus/portal/materials.py` | Wczytywanie plików Markdown do bazy (`nexus-cli materialy-portalu`) |
-| Poczta | `backend/nexus/portal/mail_portal.py`, `queue_mail.py`, `korespondencja.py`, `formats_mail.py`, `zgloszenia.py` | Nadawca, kolejka, szablony i treści wiadomości portalu |
-| Kanały SEO | `backend/nexus/portal/kanaly.py`, `prerender.py` | Atom 1.0, RSS, `sitemap.xml`, `robots.txt`, `llms.txt`, strony wstępnie wyrenderowane |
-| Konfiguracja | `backend/nexus/portal/settings.py` | Zmienne `DANACO_NEXUS_1_PORTAL_*` |
-| API | `backend/nexus/api/modules/portal.py` | Routery: publiczny, kanały, administrator |
-| Interfejs | `frontend/src/portal/**` | Strony portalu, trasowanie, metadane |
+| Model danych | `services/nexus-api/nexus/models/portal.py` | Tabele treści i wiadomości z formularza kontaktowego |
+| Logika treści | `services/nexus-api/nexus/portal/content.py`, `repository.py` | Adresy, zajawki, indeks wyszukiwania, zapis i odczyt |
+| Materiały | `services/nexus-api/nexus/portal/materials.py` | Wczytywanie plików Markdown do bazy (`nexus-cli materialy-portalu`) |
+| Poczta | `services/nexus-api/nexus/portal/mail_portal.py`, `queue_mail.py`, `korespondencja.py`, `formats_mail.py`, `zgloszenia.py` | Nadawca, kolejka, szablony i treści wiadomości portalu |
+| Kanały SEO | `services/nexus-api/nexus/portal/kanaly.py`, `prerender.py` | Atom 1.0, RSS, `sitemap.xml`, `robots.txt`, `llms.txt`, strony wstępnie wyrenderowane |
+| Konfiguracja | `services/nexus-api/nexus/portal/settings.py` | Zmienne `DANACO_NEXUS_1_PORTAL_*` |
+| API | `services/nexus-api/nexus/api/modules/portal.py` | Routery: publiczny, kanały, administrator |
+| Interfejs | `apps/nexus-web/src/portal/**` | Strony portalu, trasowanie, metadane |
 
 Tabele portalu (`portal_content`, `portal_messages`) są w `nexus/models/portal.py`; schemat zakłada rewizja Alembic
-(`backend/nexus/migrations`), a procesy usług sprawdzają tylko jego rewizję.
+(`services/nexus-api/nexus/migrations`), a procesy usług sprawdzają tylko jego rewizję.
 
 ## Model danych
 
@@ -115,7 +115,7 @@ administratora w interfejsie odsyła do zwykłego logowania aplikacji (`/zaloguj
 Konto klienta, nawet z ważną sesją aplikacji, panelu redakcyjnego nie dostaje.
 
 Formularz kontaktowy ma ograniczenie tempa (`DANACO_NEXUS_1_PORTAL_CONTACT_ATTEMPTS_15MIN`, okno 15 minut, osobne
-dla adresu klienta): nieudane próby liczy Valkey (`backend/nexus/counter_attempts.py`, klucz
+dla adresu klienta): nieudane próby liczy Valkey (`services/nexus-api/nexus/counter_attempts.py`, klucz
 `nexus:proby:kontakt:<adres>`, okno 15 minut), więc licznik przeżywa restart i jest wspólny dla replik. Bez
 Valkey formularz liczy w pamięci procesu (`auth.LoginThrottle`) — wtedy limit mnoży się przez liczbę replik,
 a restart zeruje zliczenia.
@@ -128,33 +128,33 @@ przysyła klient. Usługa API startuje z `--proxy-headers --forwarded-allow-ips 
 (definicja procesu należy do konfiguracji środowiska).
 Warunek wdrożeniowy: API stoi za Caddy na `127.0.0.1:8930` i nie jest wystawione innym portem; przed
 Caddy nie może stanąć proxy, które dopisuje zamiast nadpisywać `X-Forwarded-For`.
-Test: `backend/tests/test_security.py`.
+Test: `services/nexus-api/tests/test_security.py`.
 
 ## Konta klientów — poza Nexusem
 
 Rejestrację, logowanie, odzyskiwanie i zmianę hasła, potwierdzenie adresu, usunięcie konta i dokumenty
 prawne (regulamin, polityka prywatności, cookies) prowadzi Nexus Home; adresy `/portal/regulamin` i pokrewne
 przekierowują do Home (301). Usunięcie konta w Home wysyła do Nexusa zdarzenie, po którym Nexus od razu kasuje dane
-aplikacji tego konta (`backend/nexus/deletion_accounts.py`: rozmowy z przebiegami, pliki, baza wiedzy z indeksem
+aplikacji tego konta (`services/nexus-api/nexus/deletion_accounts.py`: rozmowy z przebiegami, pliki, baza wiedzy z indeksem
 wektorowym, strony, projekty modułu Kod, zadania modułów twórczych, konfiguracja poczty, kalendarze, pliki w chmurze,
 sesje i klucze urządzeń, wpisy dziennika audytowego); brak opłaty przez 30 dni usuwa tylko dane funkcji płatnych
-Opis: [zdarzenia Home o koncie](../integrations/nexus-home-events-accounts.md). Zostają dokumenty rozliczeniowe w Home.
+Opis: [zdarzenia Home o koncie](../../../../docs/architecture/nexus/integrations/nexus-home-events-accounts.md). Zostają dokumenty rozliczeniowe w Home.
 
 ## Wysyłka poczty
 
 Wiadomości, które Nexus wysyła sam (korespondencja stała portalu), mają jeden system. Każda wiadomość to
-szablon HTML i tekstowy w `backend/nexus/portal/mail_templates/` z tematem w `wiadomosci.json`;
-katalog jest wynikiem generatora `narzedzia/mail/build.py` (oprawa `system.py`, treści `content.py`),
+szablon HTML i tekstowy w `services/nexus-api/nexus/portal/mail_templates/` z tematem w `wiadomosci.json`;
+katalog jest wynikiem generatora `tools/nexus/mail/build.py` (oprawa `system.py`, treści `content.py`),
 więc zmienia się źródła generatora, a test pilnuje, że pakiet się z nimi nie rozjechał.
 `nexus.portal.korespondencja` składa wiadomość rendererem Jinja2 (`autoescape` w HTML,
 `StrictUndefined` — brak zmiennej albo zmienna spoza zestawu to błąd, a nie pusty tekst),
 `nexus.portal.formaty_poczty` formatuje wartości (daty w czasie polskim, kwoty). Obrazy i kroje wiadomości
-leżą pod `/brand/e-mail/v1/` (`frontend/public`).
+leżą pod `/brand/e-mail/v1/` (`apps/nexus-web/public`).
 
 | Droga | Wiadomości |
 |---|---|
 | kolejka `poczta_kolejka` prowadzi do proces roboczy (`nexus.portal.kolejka_poczty`) | formularz kontaktowy (`nexus.portal.zgloszenia`): `kontakt-zespol` na adres `DANACO_NEXUS_1_PORTAL_CONTACT_TEAM` (pusty = adres pomocy) z Reply-To nadawcy, `kontakt-potwierdzenie` na adres z formularza; `strony-wycofanie` — zapowiedź wycofania publikacji stron ponad limit planu |
-| Nexus Home (`nexus_home/poczta`) | wiadomości kont, płatności i dokumentów; stan w `dokumentacja/mail/list-control.md` |
+| Nexus Home (`nexus_home/poczta`) | wiadomości kont, płatności i dokumentów; stan w `docs/architecture/nexus/mail/list-control.md` |
 
 Kolejka ma klucz jednoznaczności (dwa zdarzenia o tym samym fakcie dają jedną wiadomość),
 ponowienia co 1, 5, 15, 60, 180, 360 i 720 minut (osiem prób, potem stan `blad`) i paczki po 20
@@ -222,7 +222,7 @@ otworzyć część produktową i zamknąć aplikację jedną regułą.
 | `/portal` | Strona główna portalu |
 | `/portal/oferta` | Oferta |
 | `/portal/funkcje` | Funkcje |
-| `/portal/narzedzia` | Narzędzia agenta (dane z `frontend/src/data/tools.ts`) |
+| `/portal/narzedzia` | Narzędzia agenta (dane z `apps/nexus-web/src/data/tools.ts`) |
 | `/portal/zastosowania` | Zastosowania |
 | `/portal/cennik` | Cennik (kwoty netto z Home) i najczęstsze pytania |
 | `/portal/dokumentacja`, `/portal/dokumentacja/<slug>` | Dokumentacja ze spisem treści |
@@ -232,14 +232,14 @@ otworzyć część produktową i zamknąć aplikację jedną regułą.
 | `/portal/szukaj?q=` | Wyszukiwanie |
 | `/portal/admin` | Panel administratora (redagowanie treści i odczyt wiadomości z formularza) |
 
-Trasowanie portalu jest wewnętrzne (`frontend/src/portal/routes.ts`). W trasowaniu aplikacji
-(`frontend/src/shell/route.ts`) dopisana jest jedna trasa `portal`, a `frontend/src/app.tsx` podpina
+Trasowanie portalu jest wewnętrzne (`apps/nexus-web/src/portal/routes.ts`). W trasowaniu aplikacji
+(`apps/nexus-web/src/shell/route.ts`) dopisana jest jedna trasa `portal`, a `apps/nexus-web/src/app.tsx` podpina
 ekran przez `React.lazy`. Każda strona portalu jest osobnym pakietem ładowanym na żądanie. Konto, rejestracja
 i panel klienta leżą w Nexus Home.
 
 ## Pozycjonowanie i wydajność
 
-- `frontend/src/portal/seo.ts` ustawia na każdej stronie tytuł, opis, Open Graph, adres kanoniczny,
+- `apps/nexus-web/src/portal/seo.ts` ustawia na każdej stronie tytuł, opis, Open Graph, adres kanoniczny,
   `robots: noindex` tam, gdzie treść nie należy do indeksu (panel administratora, wyszukiwarka) oraz dane
   strukturalne schema.org: `Organization` i `WebSite` na stronie głównej, `BlogPosting`, `Article`
   i `TechArticle` w pozycjach treści, `BreadcrumbList` w ścieżce nawigacji, `FAQPage` w cenniku.
@@ -255,10 +255,10 @@ i panel klienta leżą w Nexus Home.
   `X-Robots-Tag: noindex`. Strony artykułów deklarują „noindex” wyłącznie po 404 z serwera
   (`useZasob().brak`), nie w trakcie ładowania ani po błędzie sieci.
 - `/wyprobuj` jest poza mapą witryny i ma „noindex” (otwarcie adresu prowadzi do założenia konta próbnego
-  w Nexus Home: `backend/nexus/portal/kanaly.py`), ale nie jest zamknięty w `robots.txt` — robot ma odczytać regułę.
+  w Nexus Home: `services/nexus-api/nexus/portal/kanaly.py`), ale nie jest zamknięty w `robots.txt` — robot ma odczytać regułę.
 - Host samej aplikacji (`app.…`, `test-app.…`) dostaje `X-Robots-Tag: noindex` na każdej odpowiedzi
   i `robots.txt` bez `Sitemap`; adresy kanoniczne wskazują stronę produktu `https://nexus.danaco-nexus.pl`
-  (`DANACO_NEXUS_1_PORTAL_PUBLIC_URL`, domyślnie `ADRES_STRONY` w `backend/nexus/portal/settings.py`).
+  (`DANACO_NEXUS_1_PORTAL_PUBLIC_URL`, domyślnie `ADRES_STRONY` w `services/nexus-api/nexus/portal/settings.py`).
 
 ## Dostępność (WCAG 2.2 AA)
 
@@ -269,7 +269,7 @@ i panel klienta leżą w Nexus Home.
   przez `aria-describedby` i `aria-invalid`; komunikaty błędów mają rolę `alert`, potwierdzenia `status`.
 - Bieżąca pozycja nawigacji i okruszków jest oznaczona `aria-current`, przyciski filtrów mają
   `aria-pressed`, menu na telefonie `aria-expanded` i `aria-controls`.
-- Barwy pochodzą wyłącznie z ról semantycznych arkusza aplikacji (`frontend/src/styles.css`),
+- Barwy pochodzą wyłącznie z ról semantycznych arkusza aplikacji (`apps/nexus-web/src/styles.css`),
   które spełniają progi kontrastu w obu motywach. Widoczny pierścień fokusu na wszystkich kontrolkach.
 
 ## Konfiguracja wdrożenia
@@ -293,7 +293,7 @@ Zmienne środowiskowe (sekcja „moduł portal” w `.env.example`):
 | `DANACO_NEXUS_1_PORTAL_CONTACT_RETENTION_DAYS` | `0` | Po ilu dniach od odpowiedzi zgłoszenie znika z bazy; 0 = zostaje (bez decyzji niczego się nie kasuje) |
 
 Wartości w konfiguracji production i stagingu mają być takie same jak dane sprzedawcy w interfejsie
-(`frontend/src/portal/seller.ts`: stopki strony produktu i portalu, strona kontaktu). Czas sesji,
+(`apps/nexus-web/src/portal/seller.ts`: stopki strony produktu i portalu, strona kontaktu). Czas sesji,
 odzyskiwanie hasła, rejestrację, zgody i limity logowania ustawia Nexus Home.
 
 Kroki wdrożeniowe:
@@ -308,12 +308,12 @@ Kroki wdrożeniowe:
 
 ## Testy
 
-- `backend/tests/test_portal.py` — przetwarzanie treści, ochrona punktów edycyjnych (sesja i CSRF),
+- `services/nexus-api/tests/test_portal.py` — przetwarzanie treści, ochrona punktów edycyjnych (sesja i CSRF),
   publikacja, unikalność adresów, wyszukiwanie, kanały SEO, formularz kontaktowy, limity tempa,
   wysyłka poczty poza pętlą zdarzeń oraz awaryjny zapis wiadomości w dzienniku.
-- `frontend/src/portal/portal.test.tsx` — trasowanie portalu i aplikacji, metadane head, dane
+- `apps/nexus-web/src/portal/portal.test.tsx` — trasowanie portalu i aplikacji, metadane head, dane
   strukturalne, dostępność pól formularza i okruszków.
-- `frontend/src/portal/pages/panel-admin.test.tsx` — panel administratora.
+- `apps/nexus-web/src/portal/pages/panel-admin.test.tsx` — panel administratora.
 
 ## Sprawy otwarte
 
@@ -344,7 +344,7 @@ administratora). Powtórne wczytanie nadpisuje pozycję o tym samym adresie, wi�
 plik wystarczy podać ponownie. Pozycja, której treść się nie zmieniła, zostaje „bez zmian”
 i zachowuje datę zmiany — `lastmod` w mapie witryny mówi o zmianie treści, nie o imporcie.
 
-Plik może zaczynać się blokiem metadanych (`backend/nexus/portal/materials.py`,
+Plik może zaczynać się blokiem metadanych (`services/nexus-api/nexus/portal/materials.py`,
 `POLA_METADANYCH`); nieznane pole przerywa wczytanie z nazwą pliku:
 
 ```
@@ -369,15 +369,15 @@ w bazie, choć w repozytorium już go nie ma.
 
 ## Szerokość na telefonie
 
-`frontend/scripts/width.mjs` przechodzi publiczne trasy w oknie 390 px i wskazuje
+`apps/nexus-web/scripts/width.mjs` przechodzi publiczne trasy w oknie 390 px i wskazuje
 strony, które da się przewinąć w bok, wraz z elementem, który je rozpycha:
 
 ```
-node frontend/scripts/width.mjs http://127.0.0.1:8992
+node apps/nexus-web/scripts/width.mjs http://127.0.0.1:8992
 ```
 
 Kod wyjścia 1 oznacza, że któraś trasa się przelewa. Pomiar wymaga wystawionego
-`frontend/dist` (dowolny serwer plików) i przeglądarki z `playwright` — dlatego nie
+`apps/nexus-web/dist` (dowolny serwer plików) i przeglądarki z `playwright` — dlatego nie
 wchodzi do kontroli wydania, a uruchamia się po zmianach w układzie stron.
 
 ## Sprzątanie

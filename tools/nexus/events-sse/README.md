@@ -26,14 +26,14 @@ Zespół Nexusa i kontrola wydań (`tools/nexus/release-checks/aplikacja.sh`, kr
 |---|---|---|---|
 | `README.md` | ten opis | zespół (git) | tak |
 | `events-sse.json` | schemat zdarzeń: typy, pola, zdarzenia końcowe i kluczowe | zespół (git) | tak |
-| `generuj.py` | generator `backend/nexus/events_sse.py`, `frontend/src/events-sse.ts` i `android/…/api/EventsSse.kt`; `--sprawdz` porównuje bez zapisu | zespół (git) | tak |
+| `generuj.py` | generator `services/nexus-api/nexus/events_sse.py`, `apps/nexus-web/src/events-sse.ts` i `android/…/api/EventsSse.kt`; `--sprawdz` porównuje bez zapisu | zespół (git) | tak |
 
 ## Zmiana zdarzenia
 
 1. Zmień `events-sse.json` (nowe zdarzenie albo pole).
-2. Uruchom `python3 narzedzia/events-sse/generate.py` i zatwierdź wygenerowane pliki razem ze schematem.
+2. Uruchom `python3 tools/nexus/events-sse/generate.py` i zatwierdź wygenerowane pliki razem ze schematem.
 3. Serwer odrzuca w `emit` typ spoza schematu (`ValueError`), więc zdarzenie bez wpisu w schemacie nie wyjdzie z serwera.
-4. Tabela zdarzeń w `dokumentacja/integrations/nexus-one.md` (sekcja „Strumień zdarzeń zadania (SSE)”) opisuje je dla integratorów; aktualizuj ją razem ze schematem.
+4. Tabela zdarzeń w `docs/architecture/nexus/integrations/nexus-one.md` (sekcja „Strumień zdarzeń zadania (SSE)”) opisuje je dla integratorów; aktualizuj ją razem ze schematem.
 
 ## Sprzątanie
 

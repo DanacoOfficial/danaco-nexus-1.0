@@ -31,9 +31,9 @@
 | **Odbiorcy** | wydawca przeglądarki · administrator serwera budującego · deweloper |
 | **Przeznaczenie** | Opisuje lokalną kontrolę skryptów wydań, przez którą przechodzi wydanie Nexus One, jej zakres, część Chromium poza kontrolą, maszyny budujące i sekrety podpisu. |
 | **Zakres** | kroki kontroli, część sprawdzana na maszynach budujących, maszyny budujące, sekrety podpisu |
-| **Poza zakresem** | decyzja o braku GitHub Actions — [Wydania Nexus One przez lokalną kontrolę skryptów wydań](../../adr/nexus-one/0074-releases-through-the-local-gate.md); stos i wersje — [Stos etapu i wydania](../deploy/stos/README.md) |
+| **Poza zakresem** | decyzja o braku GitHub Actions — [Wydania Nexus One przez lokalną kontrolę skryptów wydań](../../adr/nexus-one/0074-releases-through-the-local-gate.md); stos i wersje — [Stos etapu i wydania](../../../tools/nexus-one-stack/README.md) |
 | **Dokument nadrzędny** | [Infrastruktura Nexus One](../../../tools/nexus-one-stack/README.md) |
-| **Dokumenty powiązane** | [Wydania Nexus One przez lokalną kontrolę skryptów wydań](../../adr/nexus-one/0074-releases-through-the-local-gate.md) · [Stos etapu i wydania](../deploy/stos/README.md) · [Stan weryfikacji](../../architecture/nexus-one/validation/gates.md) · Blokady |
+| **Dokumenty powiązane** | [Wydania Nexus One przez lokalną kontrolę skryptów wydań](../../adr/nexus-one/0074-releases-through-the-local-gate.md) · [Stos etapu i wydania](../../../tools/nexus-one-stack/README.md) · [Stan weryfikacji](../../architecture/nexus-one/validation/gates.md) · Blokady |
 | **Źródła normatywne** | `infrastruktura/tools/nexus/release-checks/aplikacja.sh` · wspólne skrypty wydań repozytorium głównego (`repozytorium/wydania`, `deploy/server-release/nexus-one.conf`, `build.sh nexus-one`) |
 | **Zasada nadrzędna** | Nexus One nie używa GitHub Actions ani innego CI w chmurze; wydanie przechodzi przez kontrolę lokalną, a Chromium sprawdzają maszyny budujące. |
 

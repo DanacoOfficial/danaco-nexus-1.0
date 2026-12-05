@@ -31,10 +31,10 @@
 | **Odbiorcy** | programista Nexus Home, administrator Nexus Home |
 | **Przeznaczenie** | Opisuje aplikację uwierzytelniającą, kody zapasowe, klucze dostępu, limity prób i captcha, żeby zmieniać je bez naruszania bezpieczeństwa logowania. |
 | **Zakres** | tabele drugiego składnika, TOTP i kody zapasowe, WebAuthn, przebieg logowania, trasy, parametry OIDC, trwałe limity prób, Cloudflare Turnstile, konfiguracja, administracja |
-| **Poza zakresem** | pozostałe trasy konta ([Konta i sesje](accounts-and-sessions.md)), logowanie kontem zewnętrznym ([ADR-0005](adr/0005-login-account-external.md)) |
+| **Poza zakresem** | pozostałe trasy konta ([Konta i sesje](accounts-and-sessions.md)), logowanie kontem zewnętrznym ([ADR-0005](../../adr/nexus-home/0005-login-account-external.md)) |
 | **Dokument nadrzędny** | [Dokumentacja Nexus Home](README.md) |
 | **Dokumenty powiązane** | [Konta i sesje](accounts-and-sessions.md) · [OIDC](oidc.md) · [Runbook](runbook.md) |
-| **Źródła normatywne** | `backend/nexus_accounts/two_factor/`, `backend/nexus_accounts/api/two_factor.py`, `backend/nexus_accounts/attempt_limits.py`, `backend/nexus_accounts/captcha.py`, `backend/nexus_accounts/login_events.py`, `backend/nexus_accounts/oidc/reauthentication.py`, `backend/nexus_home/models/login_two_step.py`, `strona/komponenty/{logowanie-drugi-skladnik,logowanie-kluczem,panel-drugi-skladnik,panel-klucze-dostepu,captcha-turnstile}`, [ADR-0001](adr/0001-second-factor-and-access-keys.md) |
+| **Źródła normatywne** | `services/nexus-api/nexus_accounts/two_factor/`, `services/nexus-api/nexus_accounts/api/two_factor.py`, `services/nexus-api/nexus_accounts/attempt_limits.py`, `services/nexus-api/nexus_accounts/captcha.py`, `services/nexus-api/nexus_accounts/login_events.py`, `services/nexus-api/nexus_accounts/oidc/reauthentication.py`, `services/nexus-api/nexus_home/models/login_two_step.py`, `strona/komponenty/{logowanie-drugi-skladnik,logowanie-kluczem,panel-drugi-skladnik,panel-klucze-dostepu,captcha-turnstile}`, [ADR-0001](../../adr/nexus-home/0001-second-factor-and-access-keys.md) |
 | **Zasada nadrzędna** | Drugi składnik nigdy nie zostaje obniżony przez ponowienie, równoległe żądanie ani logowanie kontem zewnętrznym. |
 
 ## Spis treści
@@ -64,7 +64,7 @@
 | `portal_wyzwania_logowania` | skrót tokenu wyzwania, rodzaj (`drugi-skladnik`, `klucz-logowanie`, `klucz-rejestracja`), wyzwanie WebAuthn, adres powrotu, pozostałe próby, ważność |
 | `portal_proby_logowania` | jedna nieudana próba na wiersz: nazwa licznika, skrót klucza (adres IP albo login), czas |
 
-Schemat PostgreSQL prowadzą migracje Alembic (`backend/nexus_home/migrations/versions/`, rewizja `0001`
+Schemat PostgreSQL prowadzą migracje Alembic (`services/nexus-api/nexus_home/migrations/versions/`, rewizja `0001`
 obejmuje te tabele); w SQLite testów tabele zakłada `Database.create_schema()`. Kolumna `amr`
 (`VARCHAR(60)`, domyślnie `pwd`) leży w tabelach `portal_sessions`, `oidc_kody` i `oidc_rodziny`.
 
@@ -230,8 +230,8 @@ wpis w `administracja_czynnosci`. `konto pokaz` podaje stan drugiego składnika.
 
 | Granica | Skutek |
 |---|---|
-| Dziennik bezpieczeństwa | zdarzenia przechodzą przez `zdarzenia_logowania.zapisz` do dziennika konta ([ADR-0004](adr/0004-sessions-browser-and-log-security.md)); zdarzenie bez rozpoznanego konta trafia tylko do dziennika aplikacji |
-| Logowanie kontem zewnętrznym | konto z włączoną aplikacją dostaje po powrocie to samo wyzwanie co po haśle (`/zaloguj#mfa=…`), a `amr` sesji zaczyna się od `fed` ([ADR-0005](adr/0005-login-account-external.md)) |
+| Dziennik bezpieczeństwa | zdarzenia przechodzą przez `zdarzenia_logowania.zapisz` do dziennika konta ([ADR-0004](../../adr/nexus-home/0004-sessions-browser-and-log-security.md)); zdarzenie bez rozpoznanego konta trafia tylko do dziennika aplikacji |
+| Logowanie kontem zewnętrznym | konto z włączoną aplikacją dostaje po powrocie to samo wyzwanie co po haśle (`/zaloguj#mfa=…`), a `amr` sesji zaczyna się od `fed` ([ADR-0005](../../adr/nexus-home/0005-login-account-external.md)) |
 | Brak kodu QR | panel pokazuje sekret do wpisania i odsyłacz `otpauth://` |
 | Atestacja producenta kluczy | nie jest sprawdzana, nie ma listy dopuszczonych modeli kluczy |
 | Konto z samymi kluczami dostępu | loguje się hasłem jednoskładnikowo; drugi składnik po haśle wymusza dopiero włączona aplikacja |
@@ -243,10 +243,10 @@ wpis w `administracja_czynnosci`. `konto pokaz` podaje stan drugiego składnika.
 
 | Warunek | Sposób sprawdzenia |
 |---|---|
-| Kod z aplikacji i kod zapasowy działają raz | `backend/tests/test_two_step.py` |
-| Klucz bez weryfikacji użytkownika i cofnięty licznik są odrzucane | `backend/tests/test_two_step.py` |
-| Limity prób przeżywają restart i są wspólne dla procesów | `backend/tests/test_two_step.py` |
-| Rejestracja bez poprawnej odpowiedzi widżetu jest odrzucana | `backend/tests/test_two_step.py` |
+| Kod z aplikacji i kod zapasowy działają raz | `services/nexus-api/tests/test_two_step.py` |
+| Klucz bez weryfikacji użytkownika i cofnięty licznik są odrzucane | `services/nexus-api/tests/test_two_step.py` |
+| Limity prób przeżywają restart i są wspólne dla procesów | `services/nexus-api/tests/test_two_step.py` |
+| Rejestracja bez poprawnej odpowiedzi widżetu jest odrzucana | `services/nexus-api/tests/test_two_step.py` |
 
 ---
 

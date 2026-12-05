@@ -16,7 +16,7 @@ Wersjonowane zasoby wiadomości e-mail Nexus Home. Wysłane wiadomości wskazuj�
 
 ## Kto korzysta
 
-Szablony wiadomości w `backend/nexus_accounts/mail/templates/` (stała `ZASOBY` w `mail/messages.py`); skrzynki odbiorców, które pobierają obrazy z adresu witryny.
+Szablony wiadomości w `services/nexus-api/nexus_accounts/mail/templates/` (stała `ZASOBY` w `mail/messages.py`); skrzynki odbiorców, które pobierają obrazy z adresu witryny.
 
 ## Wykaz
 

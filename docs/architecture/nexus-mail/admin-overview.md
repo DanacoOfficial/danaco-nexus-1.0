@@ -65,7 +65,7 @@ Użytkownicy tego katalogu to zespół Nexus Mail (programiści i agenci) oraz k
 | `README.md` | ten opis | zespół (git) | tak |
 | `packages/rbac` | macierz ról (`owner`, `admin`, `helpdesk`, `auditor`) i operacji portalu, granica organizacji, nadawanie ról bez eskalacji | zespół (git) | tak |
 | `apps/admin-api` | API portalu (NestJS, 127.0.0.1:13004): tokeny Nexus Home klienta `nexus-mail-admin` (odbiorca `nexus-mail`, zakres `nexus.mail`), role i audyt w PostgreSQL, operacje w płaszczyźnie sterowania tokenem usługi, profile kont z Nexus Home kluczem aplikacji | zespół (git) | tak |
-| `dokumentacja/` | model uprawnień i odesłania | zespół (git) | tak |
+| `docs/architecture/nexus/` | model uprawnień i odesłania | zespół (git) | tak |
 | `CHANGELOG.md`, `LICENSE` | historia zmian i licencja | zespół (git) | tak |
 | `.github/CODEOWNERS`, `.dockerignore`, `.editorconfig`, `.gitignore`, `.prettierignore`, `.prettierrc.json`, `.release-please-manifest.json` | właściciele kodu, wzorce ignorowanych plików, styl i manifest wersji | zespół (git) | tak |
 | `Dockerfile`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `eslint.config.mjs`, `tsconfig.base.json`, `tsconfig.json`, `vitest.config.ts`, `release-please-config.json` | obraz, zależności i konfiguracja narzędzi | zespół (git) i pnpm | tak |

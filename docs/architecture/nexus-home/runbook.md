@@ -34,7 +34,7 @@
 | **Poza zakresem** | awarie serwera Caddy, bazy i wydań (dokumentacja platformy `danaco-nexus-1.0`), wdrożenie etapu (Wdrożenie) |
 | **Dokument nadrzędny** | [Dokumentacja Nexus Home](README.md) |
 | **Dokumenty powiązane** | [Konta i sesje](accounts-and-sessions.md) · [OIDC](oidc.md) · [Poczta systemowa](mail-system.md) · [Plany i płatności](payments/README.md) · Wdrożenie |
-| **Źródła normatywne** | `backend/nexus_home/cli.py`, `tools/nexus-home/nexus-home-cli.sh`, `deploy/wdrozenie.md` |
+| **Źródła normatywne** | `services/nexus-api/nexus_home/cli.py`, `tools/nexus-home/nexus-home-cli.sh`, `deploy/wdrozenie.md` |
 | **Zasada nadrzędna** | Wartości sekretów nie pojawiają się w poleceniach, wynikach ani plikach spoza katalogu sekretów (0600). |
 
 W przykładach `CLI` oznacza `sudo tools/nexus-home/nexus-home-cli.sh production` uruchomione z katalogu aktualnej
@@ -199,7 +199,7 @@ Wdrożenie, rozdz. „Usuwanie danych Sync Nexus One”.
 `CLI zdarzenia-aplikacji kontrola` zgłasza kodem 1 zdarzenie zaległe ponad 48 godzin, po 20 próbach albo
 odrzucone na stałe, i wypisuje aplikacje bez adresu lub sekretu. `CLI zdarzenia-aplikacji ponow`
 wysyła wszystkie oczekujące od razu, także odrzucone. Zdarzenia: `konto_usuniete` (Nexus, Mail) i
-`dane_ponad_plan_do_usuniecia` (Nexus, Sync, Mail), [ADR-0011](adr/0011-events-accounts-to-app.md).
+`dane_ponad_plan_do_usuniecia` (Nexus, Sync, Mail), [ADR-0011](../../adr/nexus-home/0011-events-accounts-to-app.md).
 
 | Aplikacja | Adres (zmienna) | Ścieżka | Sekret odbioru (plik) |
 |---|---|---|---|
@@ -221,7 +221,7 @@ ma te same bajty, co ma odbiorca, i jest inny niż sekrety pozostałych tras.
 
 `CLI zachowanie-danych kontrola` zgłasza kodem 1 konta po terminie bez zgłoszenia, a
 `CLI zachowanie-danych wykonaj` robi przegląd od razu (okres: `DANACO_NEXUS_1_HOME_RETENTION_DATA_DAYS`, 30;
-[ADR-0013](adr/0013-missing-fees-30-days-behavior-data.md)) i dopisuje miesięczne przydziały planów
+[ADR-0013](../../adr/nexus-home/0013-missing-fees-30-days-behavior-data.md)) i dopisuje miesięczne przydziały planów
 ręcznych.
 
 ### 6.3 Rejestracja z adresem w domenie kont
@@ -231,7 +231,7 @@ adres Nexus Mail dopisuje tak samo (`DANACO_NEXUS_1_HOME_MAIL_URL`: `http://127.
 `http://127.0.0.1:8903` w stagingu; nadpisanie opcją `--mail`, Wdrożenie). Rejestracja wymaga
 `DANACO_NEXUS_1_HOME_MAIL_DOMAIN_ACCOUNTS`, `DANACO_NEXUS_1_HOME_MAIL_URL` i pliku `DANACO_NEXUS_1_HOME_MAIL_SECRET_FILE` (klucz
 usługi Home dla płaszczyzny sterowania Nexus Mail). Bez Mail rejestracja odpowiada 503
-`poczta_niedostepna` i nie zakłada konta ([ADR-0010](adr/0010-address-accounts-is-mailbox-nexus-mail.md)).
+`poczta_niedostepna` i nie zakłada konta ([ADR-0010](../../adr/nexus-home/0010-address-accounts-is-mailbox-nexus-mail.md)).
 Osierocona skrzynka (konto nie powstało po założeniu skrzynki) znika od razu, a w razie błędu — w
 uzgodnieniu Mail (`konto_nieznane`).
 
@@ -259,7 +259,7 @@ decyzji właściciela — Home nie ma polecenia zmiany adresu za użytkownika.
 
 ## 8. Konta startowe wydania
 
-Dotyczy kont startowych i planu Pro-gościnnego ([ADR-0015](adr/0015-accounts-starter-and-plan-pro-guest.md)). **Krok wykonuje się
+Dotyczy kont startowych i planu Pro-gościnnego ([ADR-0015](../../adr/nexus-home/0015-accounts-starter-and-plan-pro-guest.md)). **Krok wykonuje się
 przy budowie wydania, w sesji z prawami roota.**
 
 1. Skopiuj `deploy/konta-startowe.json.wzor` do pliku konfiguracji etapu (`Settings.konta_startowe_plik`,
@@ -279,7 +279,7 @@ przy budowie wydania, w sesji z prawami roota.**
 Nowa wersja dokumentu obowiązuje od publikacji; zasady zapowiedzi z wyprzedzeniem nie ma.
 
 1. Edycja `deploy/documents/content.json` (nowa `wersja`, `obowiazuje_od`).
-2. `python3 deploy/documents/generate.py` — strony oraz `backend/nexus_home/documents_versions.json` (nowe
+2. `python3 deploy/documents/generate.py` — strony oraz `services/nexus-api/nexus_home/documents_versions.json` (nowe
    zgody zapisują nową wersję); `--sprawdz` w kontroli pilnuje zgodności.
 3. Wydanie wersji ze zmienionymi stronami.
 4. Informacja do kont (opcjonalna, informacyjna):
@@ -324,7 +324,7 @@ usuwa się przez `--usun nazwa`.
 
 ## 12. Schemat bazy
 
-Schemat PostgreSQL prowadzą migracje Alembic (`backend/nexus_home/migrations/versions/`). Start usługi i
+Schemat PostgreSQL prowadzą migracje Alembic (`services/nexus-api/nexus_home/migrations/versions/`). Start usługi i
 pozostałe polecenia CLI schematu nie zmieniają: na bazie w starszej rewizji kończą się błędem
 `SchematNieaktualny` z poleceniem migracji. Haki wydania (`tools/nexus/release-checks/aplikacja.sh`) migrują bazę
 kodem nowej wersji przed przełączeniem stagingu i produkcji.
@@ -350,9 +350,9 @@ do rewizji `0001` tym samym `--migruj`: istniejące tabele zostają, brakujące 
 | Logowanie Google i Microsoft | `DANACO_NEXUS_1_HOME_SSO_GOOGLE_CLIENT_ID`, `DANACO_NEXUS_1_HOME_SSO_MICROSOFT_CLIENT_ID` (+ `…_DZIERZAWA`) i pliki sekretów `sekrety/sso-google-sekret`, `sekrety/sso-microsoft-sekret` (0600); adres powrotu u dostawcy: `<DANACO_NEXUS_1_HOME_PUBLIC_URL>/api/account/sso/<google\|microsoft>/powrot`. Bez wartości przycisków nie ma |
 | Captcha Turnstile | `DANACO_NEXUS_1_HOME_TURNSTILE_KEY_SITES` i plik `sekrety/turnstile-sekret`; serwer Caddy dopuszcza `challenges.cloudflare.com` w CSP. Pusty klucz wyłącza kontrolę |
 | Klucze dostępu | `DANACO_NEXUS_1_HOME_WEBAUTHN_RP_ID` i `DANACO_NEXUS_1_HOME_WEBAUTHN_ORIGINS` (domyślnie z `PUBLIC_URL`); etap pod adresem IP ich nie oferuje |
-| SAML | konfiguracja i metadane działają, odbiór odpowiedzi jest wyłączony [BRAK] do zatwierdzenia biblioteki podpisu XML ([ADR-0006](adr/0006-saml-organization-configuration-without-acceptance.md)) |
-| Wiadomości o blokadzie i odblokowaniu | włączone zawsze ([ADR-0014](adr/0014-messages-about-lock-default-enabled.md)) |
-| Nowe logowanie i wznowienie planu | wychodzą domyślnie; `DANACO_NEXUS_1_HOME_MAIL_MESSAGES_ADDITIONAL=false` wyłącza je na etapie testowym ([ADR-0002](adr/0002-messages-additional-for-switch.md)) |
+| SAML | konfiguracja i metadane działają, odbiór odpowiedzi jest wyłączony [BRAK] do zatwierdzenia biblioteki podpisu XML ([ADR-0006](../../adr/nexus-home/0006-saml-organization-configuration-without-acceptance.md)) |
+| Wiadomości o blokadzie i odblokowaniu | włączone zawsze ([ADR-0014](../../adr/nexus-home/0014-messages-about-lock-default-enabled.md)) |
+| Nowe logowanie i wznowienie planu | wychodzą domyślnie; `DANACO_NEXUS_1_HOME_MAIL_MESSAGES_ADDITIONAL=false` wyłącza je na etapie testowym ([ADR-0002](../../adr/nexus-home/0002-messages-additional-for-switch.md)) |
 
 ---
 

@@ -28,12 +28,12 @@ Background Changer, Tłumacz): **Strony**, **Obrazy**, **Tłumacz**, **Studio**.
 
 | Warstwa | Pliki |
 |---|---|
-| Logika | `backend/nexus/creative/pages.py` (magazyn stron), `obrazy.py` (tło, gumka), `translation.py` (tłumacz i dokumenty), `tasks.py` (zadania w bazie), `backend/nexus/process_media.py` (wykonawca) |
-| Narzędzia agenta | `backend/nexus/tools/pages.py`, `obrazy.py`, `tlumacz.py` |
-| API | `backend/nexus/api/modules/pages.py` (też `/s/…`), `obrazy.py`, `tlumacz.py` |
-| Tryb rozmowy | `backend/nexus/agent/modes/page.md` |
-| Interfejs | `frontend/src/modules/pages/`, `obrazy/`, `tlumacz/`, `studio/`, wspólne: `frontend/src/modules/_creative/` (bez `index.tsx`, więc nie jest modułem) |
-| Testy | `backend/tests/test_creative.py`, `frontend/src/__tests__/creative.test.tsx` |
+| Logika | `services/nexus-api/nexus/creative/pages.py` (magazyn stron), `obrazy.py` (tło, gumka), `translation.py` (tłumacz i dokumenty), `tasks.py` (zadania w bazie), `services/nexus-api/nexus/process_media.py` (wykonawca) |
+| Narzędzia agenta | `services/nexus-api/nexus/tools/pages.py`, `obrazy.py`, `tlumacz.py` |
+| API | `services/nexus-api/nexus/api/modules/pages.py` (też `/s/…`), `obrazy.py`, `tlumacz.py` |
+| Tryb rozmowy | `services/nexus-api/nexus/agent/modes/page.md` |
+| Interfejs | `apps/nexus-web/src/modules/pages/`, `obrazy/`, `tlumacz/`, `studio/`, wspólne: `apps/nexus-web/src/modules/_creative/` (bez `index.tsx`, więc nie jest modułem) |
+| Testy | `services/nexus-api/tests/test_creative.py`, `apps/nexus-web/src/__tests__/creative.test.tsx` |
 
 ## Strony – Twórca stron
 
