@@ -14,7 +14,7 @@
 ## Cel
 Definicja pakietu MSI do wdrożeń firmowych (GPO, Intune, SCCM). MSI osadza instalator przeglądarki (`mini_installer.exe` z budowy `win-x64`) i uruchamia go dla całego komputera (`--system-level`); potem instaluje Nexus One
 Updater (osadzony `UpdaterSetup.exe`, `--install --system --silent`), który prowadzi kolejne aktualizacje ([Instalator MSI instaluje też Nexus One Updater](../../../docs/adr/nexus-one/0076-msi-with-updater.md)). Pakiet nie jest zbudowany
-ani podpisany: budowę wykonuje runner Windows z WiX Toolset 4 i certyfikatem podpisu (wiersz „certyfikat Authenticode” w [Blokady](../../BLOCKERS.md)); na hoście Linux nie da się go zbudować.
+ani podpisany: budowę wykonuje runner Windows z WiX Toolset 4 i certyfikatem podpisu (wiersz „certyfikat Authenticode” w Blokady); na hoście Linux nie da się go zbudować.
 
 ## Kto korzysta
 Zespół wydań (budowa na runnerze Windows) i administratorzy IT organizacji (wdrożenie: [Wdrożenie Nexus One w organizacji](../docs/wdrozenie-firmowe.md)).
@@ -49,4 +49,4 @@ Pliki `.msi`, `.wixpdb` i `.sha256` powstają w katalogu wyjściowym budowy, nie
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
 *© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
-*Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*
+*Warunki korzystania: [Licencja produktu](../../../LICENSE). Kontakt: support@danaco-group.pl*

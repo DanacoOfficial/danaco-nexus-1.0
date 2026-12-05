@@ -12,7 +12,7 @@
 | **Data** | 2026-10-12 |
 
 ## Cel
-Kod Javy konta Nexus, logowania, asystenta, plików i skrótów na Androidzie ([Plan wersji Android](../../../../../../../../../../docs/android-plan.md)).
+Kod Javy konta Nexus, logowania, asystenta, plików i skrótów na Androidzie (Plan wersji Android).
 
 ## Kto korzysta
 Budowa Androida.
@@ -41,4 +41,4 @@ Katalog nie zawiera plików tymczasowych.
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
 *© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
-*Warunki korzystania: [Licencja produktu](../../../../../../../../../../LICENSE). Kontakt: support@danaco-group.pl*
+*Warunki korzystania: [Licencja produktu](../../../../../../../../../../../LICENSE). Kontakt: support@danaco-group.pl*

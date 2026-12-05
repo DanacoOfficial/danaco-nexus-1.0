@@ -22,7 +22,7 @@
 | **Zakres** | wynik nakładania 22 łatek przed przeniesieniem, nadpisania z `overrides/`, stan AccountManagerDelegate na Androidzie, wynik przeniesienia |
 | **Poza zakresem** | opis przeniesienia i wykaz poprawek interfejsu — [Przejście na Chromium 156](../../../../adr/nexus-one/0073-chromium-156.md) |
 | **Dokument nadrzędny** | [Wydania Nexus One](README.md) |
-| **Dokumenty powiązane** | [Przejście na Chromium 156](../../../../adr/nexus-one/0073-chromium-156.md) · [Raport konfliktów łatek: Chromium 155.0.8059.39](chromium-155.0.8059.39-konflikty.md) · [Procedura przejścia na nową wersję Chromium](../../../../adr/nexus-one/0058-chromium-update-procedure.md) · [Android — plan](../android-plan.md) |
+| **Dokumenty powiązane** | [Przejście na Chromium 156](../../../../adr/nexus-one/0073-chromium-156.md) · [Raport konfliktów łatek: Chromium 155.0.8059.39](chromium-155.0.8059.39-konflikty.md) · [Procedura przejścia na nową wersję Chromium](../../../../adr/nexus-one/0058-chromium-update-procedure.md) · Android — plan |
 | **Źródła normatywne** | `przegladarka/scripts/update-chromium.py` · `przegladarka/patches/series` |
 | **Zasada nadrzędna** | Tabela łatek opisuje stan sprzed przeniesienia; po przeniesieniu każdy hunk wszystkich łatek jest dopasowany do plików 156, niepotwierdzone budową. |
 
@@ -87,7 +87,7 @@ Brak zmian.
 | `kMigrateAccountManagerDelegate` (nowa 156.0.8078.25) | `base::FEATURE_DISABLED_BY_DEFAULT` |
 | `AccountManagerDelegate.java` | bez zmian |
 
-Zmiana domyślnej wartości funkcji albo kształtu interfejsu wymaga poprawki `NexusAccountManagerDelegate` (sekcja „Ryzyka” w [Android — plan](../android-plan.md)).
+Zmiana domyślnej wartości funkcji albo kształtu interfejsu wymaga poprawki `NexusAccountManagerDelegate` (sekcja „Ryzyka” w Android — plan).
 Obrazy (ikony, grafiki) nie są porównywane. Łatka z wynikiem CONFLICT albo MISSING wymaga ręcznego przeniesienia; po jej poprawie `scripts/export-patches.sh --check` w drzewie
 z nową wersją sprawdza, że każdy zmieniony plik należy do obszaru z `patches/areas.txt`.
 
@@ -106,4 +106,4 @@ czytaniem kontekstu i poprawki interfejsów: [Przejście na Chromium 156](../../
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
 *© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
-*Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*
+*Warunki korzystania: [Licencja produktu](../../../../../LICENSE). Kontakt: support@danaco-group.pl*

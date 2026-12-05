@@ -68,7 +68,7 @@ błędy kompilacji widać w minutę, także w trakcie budowy.
 Testy UI (`browser_tests`, `interactive_ui_tests`) kodu Nexus: filtr `--gtest_filter='Nexus*'`, każdy test w osobnym procesie pod `xvfb-run -a`. Filtr stron dziecka to zasady Chromium z Nexusa
 ([Rodziny i organizacje w Nexusie](../../docs/adr/nexus-one/0059-families-and-organisations-in-nexus.md)), więc przeglądarka nie ma osobnego testu dostarczania prefów rodzinnych przez Sync.
 
-WebUI (`webui/`, Lit) korzysta z sąsiedniego katalogu `../nexus-one-design-system-storybook` (zbudowany: `pnpm install && pnpm build`); bez niego `pnpm -C webui build` nie rozwiąże importów. Asystent, pliki i kalendarz to API Danaco Nexus
+WebUI (`webui/`, Lit) korzysta z sąsiedniego katalogu `../system-projektowy` (zbudowany: `pnpm install && pnpm build`); bez niego `pnpm -C webui build` nie rozwiąże importów. Asystent, pliki i kalendarz to API Danaco Nexus
 ([Część pakietu połączonych aplikacji Nexus](../../docs/adr/nexus-one/0043-connected-nexus-suite.md), [Logowanie przeglądarki kontem Nexus (OIDC) i dostęp stron do API Nexusa](../../docs/adr/nexus-one/0045-nexus-oidc-in-the-browser.md)), konto i Sync to Nexus One Account
 ([Usługi na stagingu i production Danaco Nexus oraz jedno logowanie](../../docs/adr/nexus-one/0046-nexus-one2-staging-services.md)). `pnpm -C webui test` (Vitest w Chromium, axe, pokrycie co najmniej 95%). GRIT pakuje `webui/dist`, więc po zmianach
 najpierw `pnpm -C webui build`, potem cel `chrome` (nie tylko `browser_tests`), inaczej binarka ma stare strony.
@@ -103,4 +103,4 @@ Wyniki budowy i pakowania (`out/`, `../dist`, `node_modules/`, `webui/dist`) są
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
 *© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
-*Warunki korzystania: [Licencja produktu](../LICENSE). Kontakt: support@danaco-group.pl*
+*Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*

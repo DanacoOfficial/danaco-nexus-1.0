@@ -23,7 +23,7 @@
 | **Zakres** | instalator online, rejestracja przeglądarki w aktualizatorze, identyfikatory COM, serwer i pakiety, sprawdzenie |
 | **Poza zakresem** | instalator MSI dla organizacji — [Instalator MSI instaluje też Nexus One Updater](0076-msi-with-updater.md); mechanizm ogólny — [Nexus Updater](0007-updater.md) |
 | **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
-| **Dokumenty powiązane** | [Nexus Updater](0007-updater.md) · [Serwer aktualizacji](0029-update-server.md) · [Instalator MSI instaluje też Nexus One Updater](0076-msi-with-updater.md) · [Budowa Windows na serwerze Linux i maszyna testowa Windows](0039-windows-cross-build-and-test-machine.md) · [Blokady](../../BLOCKERS.md) |
+| **Dokumenty powiązane** | [Nexus Updater](0007-updater.md) · [Serwer aktualizacji](0029-update-server.md) · [Instalator MSI instaluje też Nexus One Updater](0076-msi-with-updater.md) · [Budowa Windows na serwerze Linux i maszyna testowa Windows](0039-windows-cross-build-and-test-machine.md) · Blokady |
 | **Źródła normatywne** | `przegladarka/patches/080-updater.patch` · `przegladarka/patches/120-windows-install-identity.patch` · `przegladarka/patches/180-updater-registration.patch` · `przegladarka/scripts/package-windows.sh` · `infrastruktura/deploy/publish-windows.sh` |
 | **Zasada nadrzędna** | Aktualizator rozpoznaje przeglądarkę po własnym identyfikatorze aplikacji `{8a4e2b91-5c3d-4f76-a1e8-6b9d0c2f4e37}` i nie koliduje z innymi przeglądarkami na Chromium. |
 
@@ -65,7 +65,7 @@ tylko na Linuksie.
 
 - Jeden plik instalacyjny dla Windows i aktualizacje bez udziału użytkownika.
 - Podpis Authenticode dotyczy dwóch plików: metainstalatora i instalatora przeglądarki; bez certyfikatu SmartScreen ostrzega przy
-  pierwszej instalacji ([Blokady](../../BLOCKERS.md)).
+  pierwszej instalacji (Blokady).
 - Instalator MSI dla organizacji instaluje aktualizator razem z przeglądarką i ma wyłączenie przez zasadę grupy
   ([Instalator MSI instaluje też Nexus One Updater](0076-msi-with-updater.md)).
 
@@ -76,4 +76,4 @@ tylko na Linuksie.
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
 *© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
-*Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*
+*Warunki korzystania: [Licencja produktu](../../../LICENSE). Kontakt: support@danaco-group.pl*

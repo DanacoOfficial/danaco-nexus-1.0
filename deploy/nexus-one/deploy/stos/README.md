@@ -143,7 +143,7 @@ Wycofanie wydania Windows: w katalogu etapu ustaw `"pulled": true` we wpisie (po
 
 Jednorazowo klucz wydań CRX ([Automatyczne aktualizacje w Windows](../../../../docs/adr/nexus-one/0050-windows-auto-update.md)):
 `openssl genrsa 4096 | openssl pkcs8 -topk8 -nocrypt -outform DER -out $NEXUS_SECRETS_DIR/nexus-one/crx-wydania.der` (`root:danaco-official 0640`). Podpis Authenticode: certyfikat PKCS#12
-`authenticode.pfx` i plik hasła `authenticode-haslo` w tym samym katalogu sekretów (`root:danaco-official 0640`), opcjonalnie, gdy właściciel dostarczy certyfikat (wiersz „certyfikat Authenticode” w [Blokady](../../../BLOCKERS.md)).
+`authenticode.pfx` i plik hasła `authenticode-haslo` w tym samym katalogu sekretów (`root:danaco-official 0640`), opcjonalnie, gdy właściciel dostarczy certyfikat (wiersz „certyfikat Authenticode” w Blokady).
 
 ## 6. Konta w Nexus Home
 
@@ -181,4 +181,4 @@ właściciela; kopii zapasowych nie ma ([Runbook usług](../../docs/runbook.md))
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
 *© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
-*Warunki korzystania: [Licencja produktu](../../../LICENSE). Kontakt: support@danaco-group.pl*
+*Warunki korzystania: [Licencja produktu](../../../../LICENSE). Kontakt: support@danaco-group.pl*

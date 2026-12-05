@@ -12,7 +12,7 @@
 | **Data** | 2026-10-12 |
 
 ## Cel
-Konfiguracja wysyłki aplikacji Android do Google Play ([Plan wersji Android](../../../docs/android-plan.md)).
+Konfiguracja wysyłki aplikacji Android do Google Play (Plan wersji Android).
 
 ## Kto korzysta
 `scripts/publish-play.sh`.
@@ -33,4 +33,4 @@ Katalog nie zawiera plików tymczasowych.
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
 *© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
-*Warunki korzystania: [Licencja produktu](../../../LICENSE). Kontakt: support@danaco-group.pl*
+*Warunki korzystania: [Licencja produktu](../../../../LICENSE). Kontakt: support@danaco-group.pl*

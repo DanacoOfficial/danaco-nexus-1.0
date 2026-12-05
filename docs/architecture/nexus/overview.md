@@ -9,7 +9,7 @@ Prywatny asystent AI działający na serwerze Danaco. Użytkownik przesyła wiad
 i pliki, a Claude analizuje zadanie, planuje wykonanie, sam dobiera narzędzia
 serwera i ich parametry, wykonuje operacje na plikach i zwraca gotowe wyniki do
 pobrania. Wygląd i zachowanie interfejsu rozstrzyga
-[system projektowy Danaco Nexus](marka/design-system/DESIGN_SYSTEM.md).
+[system projektowy Danaco Nexus](../../../design/brand/nexus/design-system/DESIGN_SYSTEM.md).
 
 ## Cel
 
@@ -17,7 +17,7 @@ Repozytorium aplikacji Danaco Nexus: serwer (`backend/`), interfejs WWW i aplika
 na komputer (`desktop/`), aplikacja na Androida (`android/`), rozszerzenie przeglądarki (`extension/`), skrypty
 wdrożenia i wydań (`deploy/`), źródła marki i tokeny projektowe (`marka/`, `design-tokens/`) oraz dokumentacja
 (`dokumentacja/`). Ten plik opisuje stan wdrożenia aplikacji na `main`; kierunek rozwoju opisuje
-[Architektura docelowa](dokumentacja/architektura/README.md).
+[Architektura docelowa](architektura/README.md).
 
 ## Kto korzysta
 
@@ -132,10 +132,10 @@ rejestracji albo kupuje w Home (Stripe). Nexus nie zakłada kont ani skrzynek po
 pomijającego płatność; konto testowe zakłada się w Home tak samo jak konto klienta. Usunięcie konta w Home
 kasuje od razu wszystkie dane konta w Nexusie, także wpisy jego dziennika audytowego,
 a brak opłaty przez 30 dni usuwa dane funkcji płatnych ponad plan bezpłatny, zostawiając konto;
-oba zdarzenia opisuje [nexus-home-zdarzenia-konta.md](dokumentacja/integracje/nexus-home-zdarzenia-konta.md).
+oba zdarzenia opisuje [nexus-home-zdarzenia-konta.md](integracje/nexus-home-zdarzenia-konta.md).
 
 Rozdzielenie sprawdza `backend/tests/test_izolacja_kont.py`. Rozliczenie pracy opisuje
-[`dokumentacja/platnosci/KREDYTY.md`](dokumentacja/platnosci/KREDYTY.md); silnik, jego konta i limity nie
+[`dokumentacja/platnosci/KREDYTY.md`](platnosci/KREDYTY.md); silnik, jego konta i limity nie
 pojawiają się nigdzie w interfejsie ani w komunikatach dla użytkownika.
 
 ## Wydania: strefa robocza → staging → production
@@ -160,7 +160,7 @@ Kontrola sprawdza zależności (dryf `node_modules`, blokada Pythona i jej podat
 (`gitleaks`), `ruff`, martwy kod (`vulture`), `pytest`, testy interfejsu, pulpitu i rozszerzenia,
 komentarze z historią i programy narzędzi, potem buduje interfejs i porównuje odcisk źródeł.
 Pełna lista kroków (haki `deploy/wydania/aplikacja.sh`), z tym, co każdy robi przy błędzie i przy
-`--bez-kontroli`, jest w tabeli „Kroki budowy” w [`deploy/wydania/README.md`](deploy/wydania/README.md)
+`--bez-kontroli`, jest w tabeli „Kroki budowy” w [`deploy/wydania/README.md`](../../../deploy/nexus/wydania/README.md)
 (zgodność tabeli ze skryptem sprawdza `backend/tests/test_wydania.py`). Odcisk źródeł porównuje
 sumę kontrolną plików źródłowych ze stanem sprzed biegu: kontrola liczy kilkanaście minut i czyta
 drzewo robocze w kilku momentach, więc bez tego wydanie potrafiło powstać z kodu, którego testy
@@ -170,7 +170,7 @@ Układ aplikacji (`deploy/server-release/nexus.conf`): niezmienne wersje z włas
 dowiązania `przedsionek/wersja`, `produkcja/biezaca`, punkty przywracania `przywracanie/1…20`
 i `przywracanie/bazowa`; `rollback.sh nexus N` wraca do `przywracanie/N`.
 
-Szczegóły, w tym cofanie i hasło do stagingu: [`deploy/wydania/README.md`](deploy/wydania/README.md).
+Szczegóły, w tym cofanie i hasło do stagingu: [`deploy/wydania/README.md`](../../../deploy/nexus/wydania/README.md).
 
 ## Narzędzia agenta
 
@@ -197,7 +197,7 @@ w aplikacji. Nowe narzędzie bez dziedziny i polskiej nazwy zatrzymuje budowę.
 
 Tabele niżej wymieniają narzędzia rdzenia i integracji. Pozostałe — m.in. `srodowisko` (strefy
 środowisk), narzędzia przeglądarki agenta (`browser_*`), ikon, zestawów interfejsu i stron — opisują
-moduły w [`dokumentacja/moduly/`](dokumentacja/moduly/); kompletny wykaz agenta daje
+moduły w `dokumentacja/moduly/`; kompletny wykaz agenta daje
 `registry.agent_names()` (`backend/nexus/tools`).
 
 ### Rdzeń: pliki, programy, chmura, wiedza
@@ -278,7 +278,7 @@ wydanie przez kontrolę (tylko na świeżej maszynie) i uruchamia usługi:
 | `danaco-nexus-media`, `danaco-nexus-media-staging` | zadania modułów twórczych poza API (szablony w `platforma/jednostki/szablony`, instalacja jednostek wraz z platformą) |
 | `danaco-nexus-notify`, `danaco-nexus-notify-staging` | Web Push o zakończonych zadaniach poza API (szablony w `platforma/jednostki/szablony`) |
 | `danaco-nexus-cleanup`, `danaco-nexus-cleanup-staging` | porządki: stare zdarzenia przebiegów, katalogi robocze, osierocone pliki i `data/tmp` (szablony w `platforma/jednostki/szablony`) |
-| `danaco-nexus-alerts.timer` | `nexus-cli alerts` co dwie minuty; alarm kończy usługę kodem 1, a `OnFailure=` wysyła e-mail (szablony w `platforma/jednostki/szablony`, [alarmy](dokumentacja/eksploatacja/ALERTS.md)) |
+| `danaco-nexus-alerts.timer` | `nexus-cli alerts` co dwie minuty; alarm kończy usługę kodem 1, a `OnFailure=` wysyła e-mail (szablony w `platforma/jednostki/szablony`, [alarmy](eksploatacja/ALERTS.md)) |
 | `danaco-nexus-cloud` | chmura osobista Nextcloud (127.0.0.1:8940) |
 | `danaco-nexus-cloud-cron.timer` | zadania w tle Nextcloud co 5 minut |
 | `danaco-nexus-kontrola.timer` | `doctor --cykliczny` dwa razy dziennie, 06:00 i 18:00 czasu polskiego |
@@ -327,9 +327,9 @@ Kroki administratora po instalacji (skrypty bez parametrów biorą konto i ście
 claude setup-token                                   # na każdym koncie Claude właściciela
 sudo -u danaco-nexus-agent deploy/zapisz-token.sh --konto account-1   # wklejenie tokenu (bez echa); tak samo account-2, account-3
 deploy/nexus-cli.sh doctor --online
-deploy/nexus-cli.sh materialy-portalu --katalog dokumentacja/portal/tresci-startowe --rodzaj dokumentacja
-deploy/nexus-cli.sh materialy-portalu --katalog dokumentacja/portal/tresci-wiedza   --rodzaj wiedza
-deploy/nexus-cli.sh materialy-portalu --katalog dokumentacja/portal/tresci-blog     --rodzaj blog
+deploy/nexus-cli.sh materialy-portalu --katalog docs/architecture/nexus/portal/tresci-startowe --rodzaj dokumentacja
+deploy/nexus-cli.sh materialy-portalu --katalog docs/architecture/nexus/portal/tresci-wiedza   --rodzaj wiedza
+deploy/nexus-cli.sh materialy-portalu --katalog docs/architecture/nexus/portal/tresci-blog     --rodzaj blog
 ```
 
 Trzy ostatnie polecenia zapisują materiały jako szkice; `--opublikuj` wystawia je od razu,
@@ -445,7 +445,7 @@ z `/api/voice/config`, a wybór zapamiętuje się w ustawieniach.
 | Rozpoznawanie mowy — zapas | Whisper large-v3-turbo (faster-whisper, CTranslate2, int8, CPU) | `programy/models/whisper-large-v3-turbo` |
 | Synteza mowy — pierwsza | Google Chirp3-HD, 30 głosów polskich | klucz `google-api-key` (katalog sekretów etapu) |
 | Synteza mowy — zapas | Piper, polskie głosy gosia, mc_speech, darkman (Gosia, Magda, Marek) | `programy/models/piper` |
-| API | `/api/voice/config`, `/api/voice/transcribe`, `/api/voice/speak` | proces `mowa` (`backend/nexus/proces_mowy.py`, gniazdo `NEXUS_MOWA_GNIAZDO`; bez ustawionego gniazda modele ładuje proces API) — [SKALOWANIE.md](dokumentacja/eksploatacja/SKALOWANIE.md) |
+| API | `/api/voice/config`, `/api/voice/transcribe`, `/api/voice/speak` | proces `mowa` (`backend/nexus/proces_mowy.py`, gniazdo `NEXUS_MOWA_GNIAZDO`; bez ustawionego gniazda modele ładuje proces API) — [SKALOWANIE.md](eksploatacja/SKALOWANIE.md) |
 
 Wypowiedzi z rozmowy głosowej trafiają do tej samej rozmowy co tekst; Claude
 dostaje wtedy wskazówkę, by odpowiadać zwięźle i bez formatowania, oraz niższy
@@ -539,7 +539,7 @@ zostają w katalogu danych:
 
 Moduły dołożone później mają własne rodziny zmiennych — opisy i wartości domyślne
 są w `.env.example` oraz w dokumentacji modułu: `NEXUS_PORTAL_*`
-([portal](dokumentacja/portal/README.md)) i `NEXUS_PLATNOSCI_*` ([płatności](dokumentacja/platnosci/README.md)).
+(portal) i `NEXUS_PLATNOSCI_*` ([płatności](platnosci/README.md)).
 Obserwowalność i procesy dodatkowe: `NEXUS_DZIENNIK_JSON`, `NEXUS_METRYKI_ADRES`, `NEXUS_METRYKI_PORT`,
 `NEXUS_SLADY_WLACZONE`, `NEXUS_SLADY_OTLP_ADRES`, `NEXUS_SLADY_PROBKA`, `NEXUS_MEDIA_WSPOLBIEZNOSC` oraz progi
 alarmów `NEXUS_ALARM_KOLEJKA_GLEBOKOSC`, `NEXUS_ALARM_KOLEJKA_WIEK_S`, `NEXUS_ALARM_UDZIAL_BLEDOW`,
@@ -547,7 +547,7 @@ alarmów `NEXUS_ALARM_KOLEJKA_GLEBOKOSC`, `NEXUS_ALARM_KOLEJKA_WIEK_S`, `NEXUS_A
 procesy wydzielone (`NEXUS_STORAGE_BACKEND`, `NEXUS_S3_*`, `NEXUS_PULA_ROBOCZA`, `NEXUS_MIGAWKI_SESJI`,
 `NEXUS_KOLEJKA_*`, `NEXUS_PONOWIENIA_*`, `NEXUS_STRUMIENIE_*`, `NEXUS_BAZA_*`, `NEXUS_MOWA_GNIAZDO`,
 `NEXUS_INDEXER_GNIAZDO`, `NEXUS_PORZADKI_*`, `NEXUS_*_WERSJA_MINIMALNA`) opisuje
-[SKALOWANIE.md](dokumentacja/eksploatacja/SKALOWANIE.md). Modułu „Piaskownica” (pokazu
+[SKALOWANIE.md](eksploatacja/SKALOWANIE.md). Modułu „Piaskownica” (pokazu
 bez konta) w Nexusie nie ma; `/wyprobuj` zakłada konto próbne w Nexus Home.
 
 Zabezpieczenia (domyślne wartości: `backend/nexus/config.py`, opis: `dokumentacja/architektura/ARCHITEKTURA-DOCELOWA.md`,
@@ -558,7 +558,7 @@ adresu klienta, `600` i `3000`, `0` = bez limitu), `NEXUS_NARZEDZIA_LIMIT_PAMIEC
 `NEXUS_NARZEDZIA_LIMIT_PLIKOW`, `NEXUS_NARZEDZIA_CPU_MNOZNIK` (limity `prlimit` programów zewnętrznych narzędzi),
 `NEXUS_NARZEDZIA_IZOLACJA` (domyślnie `wlaczona`: programy narzędzi pracują w `bwrap`, a bez
 działającego `bwrap` narzędzie odmawia uruchomienia; opis i lista do potwierdzenia na stagingu:
-[Izolacja narzędzi](dokumentacja/eksploatacja/IZOLACJA-NARZEDZI.md)) i `NEXUS_NARZEDZIA_SIEC`. Szyfrowania dysku
+[Izolacja narzędzi](eksploatacja/IZOLACJA-NARZEDZI.md)) i `NEXUS_NARZEDZIA_SIEC`. Szyfrowania dysku
 serwera nie ma.
 
 ## Obserwowalność
@@ -570,7 +570,7 @@ serwera nie ma.
 | Metryki | Prometheus na porcie wewnętrznym każdego procesu (`NEXUS_METRYKI_ADRES`, `NEXUS_METRYKI_PORT`; port 0 wyłącza): przebiegi wg statusu i trybu, czas, tokeny, narzędzia (liczba, czas, pliki), strumienie SSE, żądania HTTP wg wzorca trasy, kolejka, zadania modułów, limit konta Claude, usługi pomocnicze, **utrata sesji CLI** | `backend/nexus/metryki.py` |
 | Ślady | OpenTelemetry; identyfikator śladu to `run_id`, więc API, proces roboczy, `media` i serwer MCP składają się w jeden ślad; eksport OTLP/HTTP po ustawieniu `NEXUS_SLADY_OTLP_ADRES` (kolektora kod nie stawia) | `backend/nexus/slady.py` |
 | Gotowość | `GET /api/ready` — PostgreSQL i Valkey (503, gdy nie odpowiadają); `GET /api/health` bez zależności | `backend/nexus/api/app.py` |
-| Alarmy | reguły progowe nad stanem systemu; kod 1 przy alarmie | `backend/nexus/alerts.py`, [opis](dokumentacja/eksploatacja/ALERTS.md) |
+| Alarmy | reguły progowe nad stanem systemu; kod 1 przy alarmie | `backend/nexus/alerts.py`, [opis](eksploatacja/ALERTS.md) |
 
 Utrata sesji CLI (przebieg dostał streszczenie rozmowy zamiast wznowionej sesji) jest zapisana
 w `runs.utrata_sesji`, liczona w `nexus_utrata_sesji_cli_total` i objęta alarmem — wcześniej przechodziła bez śladu.
@@ -613,11 +613,11 @@ są pomijane w repozytorium — źródłem prawdy pozostają pakiety marki.
 
 | Dokument | Zakres |
 |---|---|
-| [System projektowy](marka/design-system/DESIGN_SYSTEM.md) | zasady, role, kontrast, typografia, stany |
-| [Wdrożenie systemu](marka/design-system/WDROZENIE.md) | jak tokeny i pakiety są użyte w kodzie |
-| [Tokeny projektowe](design-tokens/README.md) | architektura tokenów i generator |
-| [Biblioteka komponentów](marka/ui-kit/COMPONENT_LIBRARY.md) | specyfikacja komponentów |
-| [Wytyczne ruchu](marka/motion/MOTION_GUIDELINES.md) | czasy, krzywe, choreografia |
+| [System projektowy](../../../design/brand/nexus/design-system/DESIGN_SYSTEM.md) | zasady, role, kontrast, typografia, stany |
+| [Wdrożenie systemu](../../../design/brand/nexus/design-system/WDROZENIE.md) | jak tokeny i pakiety są użyte w kodzie |
+| [Tokeny projektowe](../../../packages/nexus-design-tokens/README.md) | architektura tokenów i generator |
+| [Biblioteka komponentów](../../../design/brand/nexus/ui-kit/COMPONENT_LIBRARY.md) | specyfikacja komponentów |
+| [Wytyczne ruchu](../../../design/brand/nexus/motion/MOTION_GUIDELINES.md) | czasy, krzywe, choreografia |
 | Znak i logotyp (`marka/logo/LOGO_CONCEPTS.md`) · wytyczne ikon (`marka/logo/ICON_GUIDELINES.md`) | marka i ikony (pliki tylko w drzewie głównym na serwerze, poza gitem — wykaz w `marka/README.md`) |
 | Strona produktu (`marka/landing/LANDING_PAGE_SPEC.md`) | treść i zachowanie strony produktu (plik tylko w drzewie głównym na serwerze) |
 
@@ -625,14 +625,14 @@ Dokumentacja techniczna poza warstwą projektową:
 
 | Dokument | Zakres |
 |---|---|
-| [Architektura](dokumentacja/architektura/README.md) | architektura docelowa, roadmapa, backlog |
-| [Moduły](dokumentacja/moduly/) | opisy poszczególnych modułów aplikacji i klientów |
-| [Portal produktowy](dokumentacja/portal/README.md) | witryna `/portal`: treść, konta, kanały dla wyszukiwarek |
-| [Płatności](dokumentacja/platnosci/README.md) | co zostało w Nexusie po przeniesieniu płatności do Nexus Home: kredyty, uprawnienia planu, publikacja stron |
-| [Alarmy](dokumentacja/eksploatacja/ALERTS.md) | reguły alarmowe, progi i powiadomienia |
+| [Architektura](architektura/README.md) | architektura docelowa, roadmapa, backlog |
+| Moduły | opisy poszczególnych modułów aplikacji i klientów |
+| Portal produktowy | witryna `/portal`: treść, konta, kanały dla wyszukiwarek |
+| [Płatności](platnosci/README.md) | co zostało w Nexusie po przeniesieniu płatności do Nexus Home: kredyty, uprawnienia planu, publikacja stron |
+| [Alarmy](eksploatacja/ALERTS.md) | reguły alarmowe, progi i powiadomienia |
 | Kampania promocyjna (`marka/promocja/kampania/README.md`) | filmy i animacje kampanii, odtworzenie renderu (plik tylko w drzewie głównym na serwerze) |
-| [Izolacja narzędzi](dokumentacja/eksploatacja/IZOLACJA-NARZEDZI.md) | izolacja programów narzędzi, kontrola i lista do potwierdzenia na stagingu |
-| [Zdarzenia Nexus Home o koncie](dokumentacja/integracje/nexus-home-zdarzenia-konta.md) | usunięcie konta, dane ponad plan, odesłanie do skrzynki konta |
+| [Izolacja narzędzi](eksploatacja/IZOLACJA-NARZEDZI.md) | izolacja programów narzędzi, kontrola i lista do potwierdzenia na stagingu |
+| [Zdarzenia Nexus Home o koncie](integracje/nexus-home-zdarzenia-konta.md) | usunięcie konta, dane ponad plan, odesłanie do skrzynki konta |
 
 ## Bezpieczeństwo
 

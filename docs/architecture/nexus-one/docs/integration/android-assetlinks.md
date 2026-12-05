@@ -20,9 +20,9 @@
 | **Odbiorcy** | zespół Nexusa i Nexus Home · właściciel produktu |
 | **Przeznaczenie** | Opisuje plik Digital Asset Links, który domena wystawcy musi publikować, żeby powrót logowania aplikacji Android trafiał do aplikacji Nexus One. |
 | **Zakres** | cel pliku, adres, zawartość, uwagi, sprawdzenie po wdrożeniu |
-| **Poza zakresem** | budowa i dystrybucja aplikacji Android — [Android — plan](../android-plan.md); edycja pliku w repozytorium Nexus Home — wykonuje ją zespół tego repozytorium |
+| **Poza zakresem** | budowa i dystrybucja aplikacji Android — Android — plan; edycja pliku w repozytorium Nexus Home — wykonuje ją zespół tego repozytorium |
 | **Dokument nadrzędny** | [Integracje Nexus One z innymi aplikacjami](README.md) |
-| **Dokumenty powiązane** | [Android — plan](../android-plan.md) · [Usługi Danaco Nexus dla Nexus One](nexus-staging.md) · [Blokady](../../BLOCKERS.md) |
+| **Dokumenty powiązane** | Android — plan · [Usługi Danaco Nexus dla Nexus One](nexus-staging.md) · Blokady |
 | **Źródła normatywne** | `przegladarka/browser/android/` (`NexusSignInCallbackActivity`) · `przegladarka/patches/200-android-account.patch` · kontrakt Nexusa (`dokumentacja/integracje/nexus-one.md`) |
 | **Zasada nadrzędna** | Plik zawiera wyłącznie odciski certyfikatów podpisu aplikacji, nigdy klucze, i jest publiczny. |
 
@@ -65,7 +65,7 @@ Adres: `https://danaco-nexus.pl/.well-known/assetlinks.json`; nagłówek `Conten
 ]
 ```
 
-Odciski dostarcza właściciel po założeniu konta Google Play i wygenerowaniu kluczy ([Android — plan](../android-plan.md), etap dystrybucji).
+Odciski dostarcza właściciel po założeniu konta Google Play i wygenerowaniu kluczy (Android — plan, etap dystrybucji).
 Plik jest publiczny; zawiera tylko odciski certyfikatów.
 
 ---
@@ -85,4 +85,4 @@ Plik jest publiczny; zawiera tylko odciski certyfikatów.
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
 *© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
-*Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*
+*Warunki korzystania: [Licencja produktu](../../../../../LICENSE). Kontakt: support@danaco-group.pl*

@@ -23,7 +23,7 @@
 | **Zakres** | stan repozytorium, warianty budowy, aktualizacje na macOS, lista niesprawdzonych elementów |
 | **Poza zakresem** | platformy pierwszego wydania — [Decyzje właściciela z 30.09.2026](0040-owner-decisions-2026-09-30.md); formaty — [Platformy i formaty pierwszego wydania](0057-first-release-platforms.md) |
 | **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
-| **Dokumenty powiązane** | [Decyzje właściciela z 30.09.2026](0040-owner-decisions-2026-09-30.md) · [Nexus Updater](0007-updater.md) · [Dostęp do modułów panelu bocznego z menu i klawiatury](0038-sidebar-module-access.md) · [Blokady](../../BLOCKERS.md) |
+| **Dokumenty powiązane** | [Decyzje właściciela z 30.09.2026](0040-owner-decisions-2026-09-30.md) · [Nexus Updater](0007-updater.md) · [Dostęp do modułów panelu bocznego z menu i klawiatury](0038-sidebar-module-access.md) · Blokady |
 | **Źródła normatywne** | `przegladarka/build/args/mac-arm64.gn` · `przegladarka/build/args/mac-x64.gn` · `przegladarka/build/args/mac.gni` · `przegladarka/patches/210-mac-bundle.patch` · `przegladarka/scripts/package-macos.sh` |
 | **Zasada nadrzędna** | Sposób budowy macOS wymaga decyzji właściciela i zasobów zewnętrznych: sprzętu albo runnera macOS i konta Apple Developer. |
 
@@ -104,7 +104,7 @@ na macOS i otwarcia `nexus://` z systemu.
 ## 7. Do właściciela
 
 Wybór wariantu, konto Apple Developer (certyfikat Developer ID Application i klucz App Store Connect do `notarytool`) oraz, dla
-wariantu „Własny Mac z Apple silicon”, zakup Maca ([Blokady](../../BLOCKERS.md)).
+wariantu „Własny Mac z Apple silicon”, zakup Maca (Blokady).
 
 ---
 
@@ -113,4 +113,4 @@ wariantu „Własny Mac z Apple silicon”, zakup Maca ([Blokady](../../BLOCKERS
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
 *© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
-*Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*
+*Warunki korzystania: [Licencja produktu](../../../LICENSE). Kontakt: support@danaco-group.pl*

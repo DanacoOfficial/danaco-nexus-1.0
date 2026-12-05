@@ -406,8 +406,8 @@ def main(argv: list[str] | None = None) -> int:
     )
     materialy.add_argument(
         "--katalog",
-        default="dokumentacja/portal/tresci-startowe",
-        help="Katalog z plikami „NN-adres.md” (domyślnie dokumentacja/portal/tresci-startowe)",
+        default="docs/architecture/nexus/portal/tresci-startowe",
+        help="Katalog z plikami „NN-adres.md” (domyślnie docs/architecture/nexus/portal/tresci-startowe)",
     )
     materialy.add_argument("--rodzaj", default="dokumentacja", help="blog | wiedza | dokumentacja | strona")
     materialy.add_argument("--autor", default="", help="Podpis pod pozycją (domyślnie bez podpisu)")

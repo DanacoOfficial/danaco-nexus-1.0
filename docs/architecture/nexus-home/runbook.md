@@ -20,9 +20,9 @@
 | **Odbiorcy** | administrator (konto `danaco-official`, `sudo`) |
 | **Przeznaczenie** | Wskazuje czynności administratora na działającym etapie Nexus Home: klucze, kolejki, konta, dokumenty, raporty i kontrole. |
 | **Zakres** | polecenia `nexus-home-cli` i skutki każdego z nich |
-| **Poza zakresem** | awarie serwera Caddy, bazy i wydań (dokumentacja platformy `danaco-nexus-1.0`), wdrożenie etapu ([Wdrożenie](../deploy/wdrozenie.md)) |
+| **Poza zakresem** | awarie serwera Caddy, bazy i wydań (dokumentacja platformy `danaco-nexus-1.0`), wdrożenie etapu (Wdrożenie) |
 | **Dokument nadrzędny** | [Dokumentacja Nexus Home](README.md) |
-| **Dokumenty powiązane** | [Konta i sesje](konta-i-sesje.md) · [OIDC](oidc.md) · [Poczta systemowa](poczta-systemowa.md) · [Plany i płatności](platnosci/README.md) · [Wdrożenie](../deploy/wdrozenie.md) |
+| **Dokumenty powiązane** | [Konta i sesje](konta-i-sesje.md) · [OIDC](oidc.md) · [Poczta systemowa](poczta-systemowa.md) · [Plany i płatności](platnosci/README.md) · Wdrożenie |
 | **Źródła normatywne** | `backend/nexus_home/cli.py`, `deploy/nexus-home-cli.sh`, `deploy/wdrozenie.md` |
 | **Zasada nadrzędna** | Wartości sekretów nie pojawiają się w poleceniach, wynikach ani plikach spoza katalogu sekretów (0600). |
 
@@ -184,7 +184,7 @@ wersji z lejkiem; pole „zdarzenia zapisujemy od” podaje początek danych.
 
 `CLI usuwanie-sync kontrola` zgłasza kodem 1 wpis zaległy ponad 48 godzin albo po 20 próbach i podaje
 stan serwera Sync; `CLI usuwanie-sync ponow` wysyła wszystkie oczekujące od razu. Konfiguracja:
-[Wdrożenie](../deploy/wdrozenie.md), rozdz. „Usuwanie danych Sync Nexus One”.
+Wdrożenie, rozdz. „Usuwanie danych Sync Nexus One”.
 
 ### 6.1 Zdarzenia konta do aplikacji
 
@@ -220,7 +220,7 @@ ręcznych.
 
 Domenę `nexus.mail.pl` na obu etapach dopisuje `install-stage.sh` (`NEXUS_HOME_POCZTA_DOMENA_KONT`);
 adres Nexus Mail dopisuje tak samo (`NEXUS_HOME_MAIL_URL`: `http://127.0.0.1:8913` na production,
-`http://127.0.0.1:8903` w stagingu; nadpisanie opcją `--mail`, [Wdrożenie](../deploy/wdrozenie.md)). Rejestracja wymaga
+`http://127.0.0.1:8903` w stagingu; nadpisanie opcją `--mail`, Wdrożenie). Rejestracja wymaga
 `NEXUS_HOME_POCZTA_DOMENA_KONT`, `NEXUS_HOME_MAIL_URL` i pliku `NEXUS_HOME_MAIL_SEKRET_PLIK` (klucz
 usługi Home dla płaszczyzny sterowania Nexus Mail). Bez Mail rejestracja odpowiada 503
 `poczta_niedostepna` i nie zakłada konta ([ADR-0010](adr/0010-adres-konta-jest-skrzynka-nexus-mail.md)).

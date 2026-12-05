@@ -56,11 +56,11 @@ _KORZEN_KODU = CODE_ROOT
 def katalogi_frontendu(static: Path) -> tuple[Path, ...]:
     """Miejsca, w których może leżeć środowisko prerenderu, od najbardziej prawdopodobnego.
 
-    Korzeń wydania (albo repozytorium) wynika z ``static_dir`` (``<korzeń>/frontend/dist``), a nie
+    Korzeń wydania (albo repozytorium) wynika z ``static_dir`` (``<korzeń>/apps/nexus-web/dist``), a nie
     z położenia tego pliku: polecenie administracyjne uruchamia ``nexus`` z ``site-packages`` wydania,
     gdzie ``__file__`` nie leży obok ``zrodla``.
     """
-    korzenie = (static.resolve().parent.parent, _KORZEN_KODU)
+    korzenie = (static.resolve().parent.parent.parent, _KORZEN_KODU)
     return tuple(
         dict.fromkeys(
             k / podkatalog for k in korzenie for podkatalog in ("zrodla/apps/nexus-web", "apps/nexus-web")

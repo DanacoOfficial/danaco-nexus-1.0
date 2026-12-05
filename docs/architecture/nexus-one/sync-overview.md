@@ -19,7 +19,7 @@ Dane przeglądarki Nexus One przypięte do konta Nexus Home: fasada OAuth/Gaia d
 
 ## Kto korzysta
 
-Dewelopersi usług konta i Sync, administrator usług (obraz `nexus-account-api` uruchamiany w stosie etapu) oraz kontrola wydań. Opis serwera Sync: [Serwer Sync](docs/sync.md); uruchomienie na etapie:
+Dewelopersi usług konta i Sync, administrator usług (obraz `nexus-account-api` uruchamiany w stosie etapu) oraz kontrola wydań. Opis serwera Sync: [Serwer Sync](sync.md); uruchomienie na etapie:
 [Stos etapu i wydania](../../../deploy/nexus-one/deploy/stos/README.md).
 
 ## Wykaz
@@ -84,4 +84,4 @@ _Koniec dokumentu. sync — Konto i Sync Nexus One — Nawigacja, wersja 1.0, 20
 
 _Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski_
 _© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz._
-_Warunki korzystania: [Licencja produktu](../LICENSE). Kontakt: support@danaco-group.pl_
+_Warunki korzystania: [Licencja produktu](../../../LICENSE). Kontakt: support@danaco-group.pl_

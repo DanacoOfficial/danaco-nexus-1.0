@@ -12,7 +12,7 @@
 | **Data** | 2026-10-12 |
 
 ## Cel
-Konto Nexus na Androidzie: most JNI, usługa konta, szyfrowanie tokenów w Keystore, ograniczenie wbudowanego logowania oraz kod Javy z aktywnościami asystenta i plików ([Plan wersji Android](../../../docs/android-plan.md)).
+Konto Nexus na Androidzie: most JNI, usługa konta, szyfrowanie tokenów w Keystore, ograniczenie wbudowanego logowania oraz kod Javy z aktywnościami asystenta i plików (Plan wersji Android).
 
 ## Kto korzysta
 Budowa Androida i dewelopersi konta (łatka `200-android-account.patch`).
@@ -38,4 +38,4 @@ Katalog nie zawiera plików tymczasowych.
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
 *© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
-*Warunki korzystania: [Licencja produktu](../../../LICENSE). Kontakt: support@danaco-group.pl*
+*Warunki korzystania: [Licencja produktu](../../../../LICENSE). Kontakt: support@danaco-group.pl*

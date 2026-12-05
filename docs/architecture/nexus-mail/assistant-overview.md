@@ -20,9 +20,9 @@
 | **Odbiorcy** | deweloper · Operator |
 | **Przeznaczenie** | Opisuje usługę asystenta Nexus Mail: proxy do asystenta Nexusa, jego zasady działania, odmowy i polecenia pracy. |
 | **Zakres** | wykaz katalogu, zasady działania, mapowanie odmów Nexusa, polecenia |
-| **Poza zakresem** | asystent Nexusa jako usługa — repozytorium Nexusa; połączenie i ochrona treści — [Dokumentacja asystenta](dokumentacja/README.md) |
+| **Poza zakresem** | asystent Nexusa jako usługa — repozytorium Nexusa; połączenie i ochrona treści — Dokumentacja asystenta |
 | **Dokument nadrzędny** | [Spis dokumentacji](README.md) |
-| **Dokumenty powiązane** | [Dokumentacja asystenta](dokumentacja/README.md) · [API](api.md) · [Architektura](architektura/README.md) |
+| **Dokumenty powiązane** | Dokumentacja asystenta · [API](api.md) · [Architektura](architektura/README.md) |
 | **Źródła normatywne** | `apps/assistant/src` · `apps/assistant/openapi.json` · [ADR-0073](../../adr/nexus-mail/0073-asystent-wylacznie-przez-asystenta-nexusa.md) |
 | **Zasada nadrzędna** | Gdy opis i kod różnią się, rozstrzyga kod, a opis poprawia się razem z nim. |
 
@@ -95,4 +95,4 @@ Zmiany wyłącznie commitem w tym repozytorium; zbędny plik usuwa się `git rm`
 ---
 *Nexus Mail — poczta platformy Nexus 1.0 · status Deweloperski*
 *© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.*
-*Warunki korzystania: [Licencja produktu](LICENSE). Kontakt: support@danaco-group.pl*
+*Warunki korzystania: [Licencja produktu](../../../LICENSE). Kontakt: support@danaco-group.pl*

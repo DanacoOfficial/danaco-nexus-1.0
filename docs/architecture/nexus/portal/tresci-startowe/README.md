@@ -4,7 +4,7 @@
 # Materiały dokumentacji portalu
 
 Dokumentacja opisuje ekrany i moduły Nexusa – „gdzie to jest i co robi”. Poradniki
-mieszkają osobno, w `dokumentacja/portal/tresci-wiedza`, a zmiany w produkcie w `tresci-blog`;
+mieszkają osobno, w `docs/architecture/nexus/portal/tresci-wiedza`, a zmiany w produkcie w `tresci-blog`;
 te trzy działy nie mogą powtarzać tych samych pozycji.
 
 Te pliki są **materiałami źródłowymi**: treść mieszka w bazie (`portal_content`), bo to
@@ -24,7 +24,7 @@ Zespół Nexusa; pliki wczytuje polecenie materialy-portalu.
 Poleceniem – wczytuje cały katalog za jednym razem:
 
 ```
-deploy/nexus-cli.sh materialy-portalu --katalog dokumentacja/portal/tresci-startowe
+deploy/nexus-cli.sh materialy-portalu --katalog docs/architecture/nexus/portal/tresci-startowe
 ```
 
 Domyślnie pozycje lądują jako **szkice**: nie widać ich w portalu, dopóki ktoś ich nie

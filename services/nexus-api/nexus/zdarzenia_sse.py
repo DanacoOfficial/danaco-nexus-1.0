@@ -1,6 +1,6 @@
 """Typy zdarzeń strumienia zadania (SSE).
 
-Wygenerowano przez narzedzia/zdarzenia-sse/generuj.py ze zdarzenia-sse.json; nie edytować ręcznie.
+Wygenerowano przez tools/nexus/zdarzenia-sse/generuj.py ze zdarzenia-sse.json; nie edytować ręcznie.
 """
 
 from __future__ import annotations

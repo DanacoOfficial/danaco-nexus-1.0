@@ -22,7 +22,7 @@
 | **Zakres** | pakiety Linux, instalator Windows, Windows ARM64, Linux arm64, macOS, Android, nowa wersja Chromium, instalator MSI |
 | **Poza zakresem** | publikacja wydań na etapy — [Stos etapu i wydania](../../../deploy/nexus-one/deploy/stos/README.md); decyzje o platformach — [Platformy i formaty pierwszego wydania](../../../docs/adr/nexus-one/0057-first-release-platforms.md) |
 | **Dokument nadrzędny** | [Przeglądarka Nexus One](../README.md) |
-| **Dokumenty powiązane** | [Kontrola wydań](../../../deploy/nexus-one/docs/kontrola-wydan.md) · [Budowa, podpis i notaryzacja na macOS](../../../docs/adr/nexus-one/0056-macos-build-and-signing.md) · [Automatyczne aktualizacje na Windows](../../../docs/adr/nexus-one/0050-windows-auto-update.md) · [Plan wersji Android](../../docs/android-plan.md) · [Blokady](../../BLOCKERS.md) |
+| **Dokumenty powiązane** | [Kontrola wydań](../../../deploy/nexus-one/docs/kontrola-wydan.md) · [Budowa, podpis i notaryzacja na macOS](../../../docs/adr/nexus-one/0056-macos-build-and-signing.md) · [Automatyczne aktualizacje na Windows](../../../docs/adr/nexus-one/0050-windows-auto-update.md) · Plan wersji Android · Blokady |
 | **Źródła normatywne** | `przegladarka/scripts/package.sh` · `przegladarka/scripts/package-windows.sh` · `przegladarka/scripts/package-macos.sh` · `przegladarka/scripts/package-android.sh` · `przegladarka/scripts/sign-windows.sh` |
 | **Zasada nadrzędna** | Wersja pakietu wynika z wersji Chromium i numeru wydania Nexus, a każdy instalator Windows ma wyższą wersję niż zainstalowana. |
 
@@ -82,7 +82,7 @@ Wynik w `../dist/windows`:
 
 Podpis Authenticode wykonuje `scripts/sign-windows.sh` (`osslsigncode`, certyfikat PKCS#12 i plik hasła ze ścieżek `NEXUS_ONE_AUTHENTICODE_PFX` i `NEXUS_ONE_AUTHENTICODE_PASSWORD_FILE`, domyślnie w
 `$NEXUS_SECRETS_DIR/nexus-one/`). Certyfikat jest opcjonalny ([Windows bez podpisu Authenticode do czasu certyfikatu](../../../docs/adr/nexus-one/0080-windows-unsigned-release.md)): bez niego pakiet powstaje niepodpisany z ostrzeżeniem, a metainstalator dostaje podpis nośnikowy tylko na oznaczenie (certyfikat jednorazowy, niezaufany); `--require-signature` wymusza prawdziwy podpis. Oznaczenie metainstalatora jest zapisywane po podpisie. Pliki wewnątrz
-archiwum metainstalatora (aktualizator) ten skrypt nie podpisuje; to ograniczenie opisuje wiersz „certyfikat Authenticode” w [Blokady](../../BLOCKERS.md).
+archiwum metainstalatora (aktualizator) ten skrypt nie podpisuje; to ograniczenie opisuje wiersz „certyfikat Authenticode” w Blokady.
 
 ---
 
@@ -110,13 +110,13 @@ scripts/package-macos.sh [--require-signature] mac-arm64 ../dist
 
 Wynik w `../dist/macos`: `NexusOne-<wersja>-mac-arm64.dmg` i `SHA256SUMS-mac-arm64`. Podpis Developer ID i notaryzację robi potok Chromium (`chrome/installer/mac/sign_chrome.py`); sekrety to pliki
 (`apple-developer-id.p12`, `apple-developer-id-haslo`, `apple-notary.p8`, `apple-notary.env` albo ścieżki `NEXUS_ONE_APPLE_*`). Bez certyfikatu powstaje podpis ad hoc (tylko dla tego Maca). Wymaga komputera z macOS i konta
-Apple Developer (wiersz „komputer Mac i konto Apple Developer” w [Blokady](../../BLOCKERS.md)). Nie zbudowano.
+Apple Developer (wiersz „komputer Mac i konto Apple Developer” w Blokady). Nie zbudowano.
 
 ---
 
 ## 6. Android
 
-Plan: [Decyzje właściciela z 30.09.2026](../../../docs/adr/nexus-one/0040-owner-decisions-2026-09-30.md) i [Plan wersji Android](../../docs/android-plan.md).
+Plan: [Decyzje właściciela z 30.09.2026](../../../docs/adr/nexus-one/0040-owner-decisions-2026-09-30.md) i Plan wersji Android.
 
 ```bash
 scripts/build.sh android-arm64 chrome_public_apk chrome_public_bundle
@@ -127,7 +127,7 @@ scripts/publish-play.sh ../dist/android/NexusOne-<wersja>-android-arm64.aab   # 
 
 Wynik w `../dist/android`: APK (klucz wydania), AAB (klucz wysyłkowy) i `SHA256SUMS-android-arm64`. APK na serwer publikuje `infrastruktura/deploy/publish-android.sh`
 ([Publikacja pliku APK Androida na serwer i wpis w wykazie pobrań](../../../docs/adr/nexus-one/0077-android-apk-publication.md)); AAB trafia do Google Play przez `publish-play.sh`. Klucze i konto usługi Google Play to pliki (`NEXUS_ONE_ANDROID_*`, `NEXUS_ONE_PLAY_KEY`). Nie zbudowano
-(pierwszy etap planu Androida niewykonany; wiersz „Android” w [Blokady](../../BLOCKERS.md)).
+(pierwszy etap planu Androida niewykonany; wiersz „Android” w Blokady).
 
 ---
 
@@ -149,4 +149,4 @@ Definicja i skrypt budowy w [Instalator MSI Nexus One](../windows-msi/README.md)
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
 *© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
-*Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*
+*Warunki korzystania: [Licencja produktu](../../../LICENSE). Kontakt: support@danaco-group.pl*

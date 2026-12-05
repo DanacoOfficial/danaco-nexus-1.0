@@ -35,7 +35,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersjonowanie:
 - Strona ostrzeżenia ochrony ma okrojony most (tylko `getDarkVariant`) i `connect-src 'self'`; wyjście, przejście
   mimo ostrzeżenia i zgłoszenie błędu obsługuje własny moduł obsługi strony.
 - Safe Browsing Google: klucz wchodzi do budowy tylko przez `NEXUS_GOOGLE_API_KEY_FILE` (plik poza repozytorium);
-  bez klucza stan „włączone” nie jest nigdy zgłaszany (wiersz „klucz Google API” w [Blokady](../BLOCKERS.md)).
+  bez klucza stan „włączone” nie jest nigdy zgłaszany (wiersz „klucz Google API” w Blokady).
 - Sync: token odrzucony przez Nexus Home (401 przy odczycie planu) dostaje w Sync 401 `token_revoked`, a nie plan
   „free”; w stosie kontenery konta i Sync mają kontrolę zdrowia.
 - Sync przyjmuje back-channel logout Nexus Home (`POST /oauth2/backchannel-logout`, [Odbiorca wylogowania jednokrotnego](../adr/nexus-one/0063-backchannel-logout-receiver-in-sync.md)): podpis JWKS Home, `iss`,

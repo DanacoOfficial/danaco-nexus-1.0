@@ -17,7 +17,7 @@ Monorepo klientów Nexus Mail (pnpm workspaces, TypeScript w trybie ścisłym): 
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | ten opis | zespół (git) | tak |
-| `packages/` | pakiety wspólne; opis w [packages/README.md](packages/README.md) | zespół (git) | tak |
+| `packages/` | pakiety wspólne; opis w packages/README.md | zespół (git) | tak |
 | `packages/brand` | znak Nexus Mail: pięć kierunków do wyboru przez właściciela, generator zasobów dla wskazanego kierunku (ikony platform, BIMI, stopka) | zespół (git) | tak |
 | `packages/design-system` | tokeny W3C (DTCG) → CSS, TS i React Native, motywy jasny, ciemny, AMOLED i północ, test kontrastu WCAG 2.2 AA, komponenty web i React Native, Storybook | zespół (git) | tak |
 | `packages/i18n` | teksty pl i en, odmiana przez liczebnik, formatowanie dat i liczb, etykiety komponentów | zespół (git) | tak |
@@ -26,14 +26,14 @@ Monorepo klientów Nexus Mail (pnpm workspaces, TypeScript w trybie ścisłym): 
 | `packages/sync` | kopia lokalna i kolejka zmian bez połączenia | zespół (git) | tak |
 | `packages/client-core` | logika wspólna desktopu i aplikacji mobilnej | zespół (git) | tak |
 | `packages/bff` | wspólny serwer aplikacji Next.js: logowanie kontem Nexus Home (OIDC z PKCE), token serwera poczty z płaszczyzny sterowania, sesje AES-256-GCM w Valkey, ochrona CSRF | zespół (git) | tak |
-| `apps/` | aplikacje; opis w [apps/README.md](apps/README.md) | zespół (git) | tak |
+| `apps/` | aplikacje; opis w apps/README.md | zespół (git) | tak |
 | `apps/web` | webmail (Next.js, port 13100) z asystentem Nexus | zespół (git) | tak |
 | `apps/account-center` | Account Center (13101): widok skrzynki, aliasy, grupy, domeny własne; nie zakłada skrzynek; bezpieczeństwo konta w panelu Nexus Home | zespół (git) | tak |
 | `apps/admin` | portal administratora (13102) nad `admin-api` | zespół (git) | tak |
 | `apps/desktop` | aplikacja desktopowa (Tauri 2) | zespół (git) | tak |
 | `apps/mobile` | aplikacja mobilna (Expo) | zespół (git) | tak |
-| `tests/` | Playwright: E2E na żywym stosie, pomiary wydajności; test integracyjny; opis w [tests/README.md](tests/README.md) | zespół (git) | tak |
-| `dokumentacja/` | odsyłacze do dokumentacji; opis w [dokumentacja/README.md](dokumentacja/README.md) | zespół (git) | tak |
+| `tests/` | Playwright: E2E na żywym stosie, pomiary wydajności; test integracyjny; opis w [tests/README.md](../../../tests/nexus-mail-client/README.md) | zespół (git) | tak |
+| `dokumentacja/` | odsyłacze do dokumentacji; opis w dokumentacja/README.md | zespół (git) | tak |
 | `package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml` | polecenia i zależności monorepo | zespół (git) | tak |
 | `tsconfig.base.json`, `tsconfig.json` | ustawienia TypeScript | zespół (git) | tak |
 | `eslint.config.mjs`, `.prettierrc.json`, `.prettierignore`, `.editorconfig` | reguły kodu i formatowania | zespół (git) | tak |
@@ -45,7 +45,7 @@ Monorepo klientów Nexus Mail (pnpm workspaces, TypeScript w trybie ścisłym): 
 | `LICENSE` | warunki korzystania | zespół (git) | tak |
 | `node_modules/`, `.run/` | zależności i wyniki uruchomień | `pnpm`, `stack.sh` | nie, nie wchodzą do gita |
 
-Funkcje, których działania nie potwierdzono na działającym serwerze (przesył fragmentami `Blob/upload`, potwierdzenie odczytu `MDN/send`, `Principal/*`, `CalendarEvent/changes`, folder `Notes`, `PushSubscription`), są w README klientów oznaczone jako „niepotwierdzone uruchomieniem”. Zestawienie z miejscami w kodzie jest w [packages/client-core/README.md](packages/client-core/README.md).
+Funkcje, których działania nie potwierdzono na działającym serwerze (przesył fragmentami `Blob/upload`, potwierdzenie odczytu `MDN/send`, `Principal/*`, `CalendarEvent/changes`, folder `Notes`, `PushSubscription`), są w README klientów oznaczone jako „niepotwierdzone uruchomieniem”. Zestawienie z miejscami w kodzie jest w [packages/client-core/README.md](../../../packages/nexus-mail-client-core/README.md).
 
 ## Polecenia
 
@@ -60,7 +60,7 @@ python3 packages/brand/scripts/build-logos.py   # SVG logo aktywnego kierunku (-
 python3 packages/brand/scripts/build-assets.py  # komplet zasobów do packages/brand/dist/<kierunek> (wymaga rsvg-convert)
 ```
 
-Scenariusze E2E i pomiary (stos serwera uruchomiony: `../../../tools/nexus-mail-server/dev-stack.sh up`; wykaz scenariuszy: [tests/e2e/README.md](tests/e2e/README.md)):
+Scenariusze E2E i pomiary (stos serwera uruchomiony: `../../../tools/nexus-mail-server/dev-stack.sh up`; wykaz scenariuszy: [tests/e2e/README.md](../../../tests/nexus-mail-client/e2e/README.md)):
 
 ```bash
 tests/e2e/stack.sh up          # Nexus Home, płaszczyzna sterowania, asystent, admin-api, aplikacje

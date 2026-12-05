@@ -4,7 +4,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { createElement, type ComponentType, type JSX } from 'react';
 import * as Nx from '@nexus/react';
-import { gallery, type Sample } from '../tests/visual/fixture/gallery';
+import { gallery, type Sample } from '../../../tests/nexus-one-design-system/visual/fixture/gallery';
 
 /**
  * Every component state from the shared gallery, rendered by both libraries side by side.

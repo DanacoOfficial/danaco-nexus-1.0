@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { localeFromAcceptLanguage } from '@nexus-mail/i18n';
 import { messages } from '../i18n/messages';
 import { MailboxManager } from './mailbox-manager';
-import { accessibilityViolations } from '../../../../tests/setup/accessibility';
+import { accessibilityViolations } from '../../../../tests/nexus-mail-client/setup/accessibility';
 
 const t = messages('pl');
 const REGISTRATION = 'https://home.example.com/zaloz-konto';

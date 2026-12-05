@@ -101,7 +101,7 @@ argon2, SQLAlchemy i aiosqlite; bez niego testy konta są pomijane z podaniem po
 ```bash
 cd umowy/konta
 uv venv .venv
-uv pip install --python .venv/bin/python -e ../../services/nexus-home aiosqlite -r pyproject.toml
+uv pip install --python .venv/bin/python -e ../../nexus-home/backend aiosqlite -r pyproject.toml
 .venv/bin/pytest
 ```
 

@@ -6,7 +6,7 @@
 Część publiczna (lista i szczegóły opublikowanych treści, wyszukiwanie, Atom, mapa witryny,
 ``robots.txt``) działa bez logowania. Redagowanie treści wymaga sesji administratora
 (``nexus.api.auth.require_admin``). Konta klientów prowadzi Nexus Home.
-Ścieżki stron i model danych: ``dokumentacja/portal/README.md``.
+Ścieżki stron i model danych: ``docs/architecture/nexus/portal/README.md``.
 """
 
 from __future__ import annotations

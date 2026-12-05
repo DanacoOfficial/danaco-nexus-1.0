@@ -5,7 +5,7 @@
 // (także pod /portal/cennik), a dokumenty prawne i kontakt są w Nexus Home.
 //
 // Wiadomości e-mail składa serwer i bierze te same dane z konfiguracji: `NEXUS_PORTAL_FIRMA_NAZWA`,
-// `NEXUS_PORTAL_FIRMA_ADRES` i `NEXUS_PORTAL_FIRMA_REJESTR` (dokumentacja/portal/README.md). Zmiana tutaj
+// `NEXUS_PORTAL_FIRMA_ADRES` i `NEXUS_PORTAL_FIRMA_REJESTR` (docs/architecture/nexus/portal/README.md). Zmiana tutaj
 // wymaga tej samej zmiany w konfiguracji produkcji i przedsionka — inaczej stopka wiadomości
 // i stopka strony powiedzą co innego.
 

@@ -57,7 +57,7 @@ class Settings(BaseSettings):
 
     database_url: str = "postgresql+asyncpg://nexus@127.0.0.1:5433/nexus"
     data_dir: Path = Path("dane/app")
-    static_dir: Path = Path("frontend/dist")
+    static_dir: Path = Path("apps/nexus-web/dist")
     # Dzienniki API, procesu roboczego i serwera MCP; bez NEXUS_LOGI_DIR — ``<data_dir>/logs``.
     logi_dir: Path = Field(default_factory=lambda pola: pola["data_dir"] / "logs")
 

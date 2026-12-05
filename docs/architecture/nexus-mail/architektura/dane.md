@@ -121,4 +121,4 @@ oraz członkostwo adresu na cudzych listach dystrybucyjnych.
 ---
 *Nexus Mail — poczta platformy Nexus 1.0 · status Deweloperski*
 *© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.*
-*Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*
+*Warunki korzystania: [Licencja produktu](../../../../LICENSE). Kontakt: support@danaco-group.pl*

@@ -14,7 +14,7 @@
 ## Cel
 
 Strony Nexus One w Lit budowane przez Vite do `dist` i pakowane przez GRIT: nowa karta, ustawienia, powitanie, panele boczne (asystent, Cloud, kolekcje, notatki, historia), ostrzeżenie ochrony i blokada dostępu
-([Budowa stron WebUI i panel boczny](../../../docs/adr/nexus-one/0026-webui-build-and-side-panel.md)). Strony korzystają z systemu projektowego (`../../nexus-one-design-system-storybook`).
+([Budowa stron WebUI i panel boczny](../../../docs/adr/nexus-one/0026-webui-build-and-side-panel.md)). Strony korzystają z systemu projektowego (`../../system-projektowy`).
 
 ## Kto korzysta
 
@@ -46,4 +46,4 @@ _Koniec dokumentu. przegladarka/webui — Strony WebUI przeglądarki — Nawigac
 
 _Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski_
 _© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz._
-_Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl_
+_Warunki korzystania: [Licencja produktu](../../../LICENSE). Kontakt: support@danaco-group.pl_

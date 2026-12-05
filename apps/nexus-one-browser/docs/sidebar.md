@@ -51,7 +51,7 @@
 | Zakładki | Chromium | panel zakładek Chromium | `IDC_SHOW_BOOKMARK_SIDE_PANEL` |
 
 Skróty `Alt+Shift+1…5` (Windows i Linux) wynikają z decyzji [Dostęp do modułów panelu bocznego z menu i klawiatury](../../../docs/adr/nexus-one/0038-sidebar-module-access.md); na macOS skróty `Cmd+Option+1…5` wymagają osobnej tabeli
-(`global_keyboard_shortcuts_mac.mm`) i budowy na Macu, więc czekają na komputer Mac ([Blokady](../../BLOCKERS.md)). W pasku adresu strony wewnętrzne wyświetlają się jako `nexus://`
+(`global_keyboard_shortcuts_mac.mm`) i budowy na Macu, więc czekają na komputer Mac (Blokady). W pasku adresu strony wewnętrzne wyświetlają się jako `nexus://`
 ([Schemat nexus:// dla stron wewnętrznych](../../../docs/adr/nexus-one/0011-nexus-url-scheme.md)).
 
 ---
@@ -100,4 +100,4 @@ Strony budowane są przez Vite do `webui/dist` i pakowane przez GRIT. Po zmianie
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
 *© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
-*Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*
+*Warunki korzystania: [Licencja produktu](../../../LICENSE). Kontakt: support@danaco-group.pl*

@@ -3,7 +3,7 @@
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 // Wejście bez konta i własne dokumenty prawne portalu zostały usunięte (umowa planów platformy):
 // regulamin, prywatność, cookies i kontakt są w Nexus Home, a jedynym śladem „/wyprobuj” jest
-// przekierowanie na zakładanie konta w kontoHome.ts. Treści portalu (dokumentacja/portal) pilnuje
+// przekierowanie na zakładanie konta w kontoHome.ts. Treści portalu (docs/architecture/nexus/portal) pilnuje
 // backend/tests/test_tresci_portalu_bez_konta_probnego.py.
 
 import { describe, expect, it } from "vitest";

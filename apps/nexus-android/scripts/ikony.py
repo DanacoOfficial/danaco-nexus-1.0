@@ -17,10 +17,10 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 REPO = Path(__file__).resolve().parents[2]
-SOURCE = REPO / "marka" / "logo" / "pwa" / "icon-1024.png"
+SOURCE = REPO / "design" / "brand" / "nexus" / "logo" / "pwa" / "icon-1024.png"
 # Ikona okrągła powstaje z wariantu maskowalnego: ma zapas przy krawędzi, więc znak nie jest ścinany.
-SOURCE_ROUND = REPO / "marka" / "logo" / "pwa" / "icon-maskable-1024.png"
-RES = REPO / "android" / "android" / "app" / "src" / "main" / "res"
+SOURCE_ROUND = REPO / "design" / "brand" / "nexus" / "logo" / "pwa" / "icon-maskable-1024.png"
+RES = REPO / "apps" / "nexus-android" / "android" / "app" / "src" / "main" / "res"
 DENSITIES = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
 
 

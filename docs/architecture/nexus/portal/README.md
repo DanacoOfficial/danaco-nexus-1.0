@@ -322,14 +322,14 @@ Kroki wdrożeniowe:
 
 ## Pierwsze materiały
 
-Materiały mieszkają w trzech katalogach repozytorium: `dokumentacja/portal/tresci-startowe`
-(dokumentacja), `dokumentacja/portal/tresci-wiedza` (centrum wiedzy) i `dokumentacja/portal/tresci-blog`
+Materiały mieszkają w trzech katalogach repozytorium: `docs/architecture/nexus/portal/tresci-startowe`
+(dokumentacja), `docs/architecture/nexus/portal/tresci-wiedza` (centrum wiedzy) i `docs/architecture/nexus/portal/tresci-blog`
 (blog). Treść docelowo mieszka w bazie — adres, zajawkę i indeks wyszukiwania tworzy
 dopiero zapis — a pliki są jej wersją źródłową, którą widać w historii zmian. Wczytuje
 je polecenie:
 
 ```
-deploy/nexus-cli.sh materialy-portalu --katalog dokumentacja/portal/tresci-startowe
+deploy/nexus-cli.sh materialy-portalu --katalog docs/architecture/nexus/portal/tresci-startowe
 ```
 
 Domyślnie powstają szkice; publikacja zostaje osobną decyzją (`--opublikuj` albo panel

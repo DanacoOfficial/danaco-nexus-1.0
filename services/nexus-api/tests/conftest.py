@@ -30,6 +30,10 @@ for _variable, _value in {
     "NEXUS_RULES_DIR": "/opt/test-rules",
     "NEXUS_API_KEYS_DIR": "/opt/test-api-keys",
     "NEXUS_RUNTIME_DIR": "/opt/test-runtime",
+    "NEXUS_AGENT_STREAM_ROOTS": (
+        "/opt/test-project/environments/production/nexus/data:"
+        "/opt/test-project/environments/staging/nexus/data"
+    ),
 }.items():
     os.environ.setdefault(_variable, _value)
 

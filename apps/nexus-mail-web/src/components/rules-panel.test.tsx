@@ -8,7 +8,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { messages } from '../i18n/messages';
 import { blankAction, RULES_SCRIPT, RulesPanel, withDay } from './rules-panel';
-import { accessibilityViolations } from '../../../../tests/setup/accessibility';
+import { accessibilityViolations } from '../../../../tests/nexus-mail-client/setup/accessibility';
 
 const t = messages('pl');
 afterEach(cleanup);

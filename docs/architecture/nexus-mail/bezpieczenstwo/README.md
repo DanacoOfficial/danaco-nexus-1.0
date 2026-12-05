@@ -22,7 +22,7 @@
 | **Zakres** | stan i wyniki skanów, łańcuch dostaw, zasady w kodzie, szyfrowanie poczty |
 | **Poza zakresem** | model zagrożeń — [STRIDE](stride.md); macierz wymagań — [ASVS](asvs-5.0-l2.md); konta, drugi składnik i captcha — Nexus Home |
 | **Dokument nadrzędny** | [Spis dokumentacji](../README.md) |
-| **Dokumenty powiązane** | [STRIDE](stride.md) · [ASVS](asvs-5.0-l2.md) · [Rejestr blokad](../blokady.md) · [Architektura](../architektura/README.md) |
+| **Dokumenty powiązane** | [STRIDE](stride.md) · [ASVS](asvs-5.0-l2.md) · Rejestr blokad · [Architektura](../architektura/README.md) |
 | **Źródła normatywne** | `skany/` · [ADR-0095](../../../adr/nexus-mail/0095-skany-w-kontroli-wydan.md) · kod w `serwer/`, `asystent/`, `administracja/`, `aplikacja/` |
 | **Zasada nadrzędna** | Wynik skanu sprzed zmiany kodu nie dowodzi stanu obecnego. |
 
@@ -101,4 +101,4 @@ Semgrep (`--config auto`) na kodzie zasad organizacji (`admin-api`, portal) 2026
 ---
 *Nexus Mail — poczta platformy Nexus 1.0 · status Deweloperski*
 *© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.*
-*Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*
+*Warunki korzystania: [Licencja produktu](../../../../LICENSE). Kontakt: support@danaco-group.pl*

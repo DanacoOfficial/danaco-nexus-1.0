@@ -36,7 +36,7 @@ zapisanej na komputerze (IndexedDB widoku WebView, `@nexus-mail/sync`), którą 
 Aplikacja jest publicznym klientem OIDC Nexus Home `nexus-mail-desktop`: logowanie kontem Nexus w przeglądarce systemowej
 z PKCE, powrót na schemat `pl.danaco-core.nexus-mail://callback` (RFC 8252; adres musi być wpisany w
 `NEXUS_HOME_OIDC_ADRESY_KLIENTOW` etapu Home), tokeny Home w pęku kluczy (Secret Service, Keychain, Menedżer
-poświadczeń; `src-tauri/src/secrets.rs`; dozwolone wpisy: `tokens`, `key-wrap` (klucz urządzenia pieczętujący klucze prywatne szyfrowania) i `local-key` (klucz kopii lokalnej), ADR-0097 i ADR-0099). Klucze rozmówców z katalogów WKD pobiera powłoka (`src-tauri/src/directory.rs`, tylko publiczne `https`). Token serwera poczty wymienia aplikacja za token Home w płaszczyźnie sterowania
+poświadczeń; `src-tauri/src/keyring_store.rs`; dozwolone wpisy: `tokens`, `key-wrap` (klucz urządzenia pieczętujący klucze prywatne szyfrowania) i `local-key` (klucz kopii lokalnej), ADR-0097 i ADR-0099). Klucze rozmówców z katalogów WKD pobiera powłoka (`src-tauri/src/directory.rs`, tylko publiczne `https`). Token serwera poczty wymienia aplikacja za token Home w płaszczyźnie sterowania
 (`POST /v1/me/mail-token`, ADR-0031) i trzyma tylko w pamięci. Odnawianie tokenów działa w jednym oknie naraz.
 
 Adresy produkcyjne są domyślne; stos deweloperski podaje `VITE_NEXUS_URL`, `VITE_NEXUS_ISSUER`,

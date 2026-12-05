@@ -63,7 +63,7 @@ plików sterowany klawiaturą.
 - Windows i Linux: pięć wpisów `Alt+Shift+1…5` w tabeli skrótów łatki, test `ModuleShortcutsOpenModules` w
   `nexus_interactive_uitest.cc` napisany i nieuruchomiony.
 - macOS: skróty `Cmd+Option+1…5` mają osobną tabelę (`global_keyboard_shortcuts_mac.mm`) i czekają na budowę na Macu
-  ([Blokady](../../BLOCKERS.md)).
+  (Blokady).
 
 ---
 
@@ -79,4 +79,4 @@ plików sterowany klawiaturą.
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
 *© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
-*Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*
+*Warunki korzystania: [Licencja produktu](../../../LICENSE). Kontakt: support@danaco-group.pl*

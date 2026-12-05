@@ -6,7 +6,7 @@
 Pliki `NN-adres.md`; tytuł bierze się z nagłówka `# `, reszta jest treścią. Wczytanie:
 
 ```
-deploy/nexus-cli.sh materialy-portalu --katalog dokumentacja/portal/tresci-blog --rodzaj blog --opublikuj
+deploy/nexus-cli.sh materialy-portalu --katalog docs/architecture/nexus/portal/tresci-blog --rodzaj blog --opublikuj
 ```
 
 Bez `--opublikuj` pozycje lądują jako szkice do przejrzenia na `/portal/admin`.
@@ -19,8 +19,8 @@ w bazie, choć w repozytorium już go nie ma.
 Blog opisuje **pracę z Nexusem i zmiany w produkcie** (tak brzmi podpis sekcji w portalu):
 co się zmieniło, co stanęło w portalu i dlaczego produkt jest zbudowany tak, a nie inaczej.
 Instrukcji „jak to zrobić dobrze” tu nie piszemy – te idą do centrum wiedzy.
-Dokumentacja modułów mieszka osobno, w `dokumentacja/portal/tresci-startowe`, a poradniki
-i odpowiedzi na częste pytania w `dokumentacja/portal/tresci-wiedza` – te trzy działy nie mogą
+Dokumentacja modułów mieszka osobno, w `docs/architecture/nexus/portal/tresci-startowe`, a poradniki
+i odpowiedzi na częste pytania w `docs/architecture/nexus/portal/tresci-wiedza` – te trzy działy nie mogą
 powtarzać tych samych pozycji, bo czytelnik trafia wtedy trzy razy na to samo.
 
 ## Cel

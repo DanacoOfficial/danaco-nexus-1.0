@@ -19,7 +19,7 @@ import {
   t,
 } from '../../test-support/dom.js';
 import { EventDialog, type EventDialogProps } from './event-dialog.js';
-import { accessibilityViolations } from '../../../../../tests/setup/accessibility.js';
+import { accessibilityViolations } from '../../../../../tests/nexus-mail-client/setup/accessibility.js';
 
 const DEFAULTS: EventDraftDefaults = {
   calendarId: 'c1',

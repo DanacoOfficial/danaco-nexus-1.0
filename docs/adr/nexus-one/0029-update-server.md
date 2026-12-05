@@ -23,7 +23,7 @@
 | **Zakres** | wybór technologii serwera, podpis CUP, wybór klucza po stronie klienta, format pakietów |
 | **Poza zakresem** | mechanizm aktualizacji na platformach — [Nexus Updater](0007-updater.md); eksploatacja serwera — [Serwer aktualizacji Nexus One](../../../services/nexus-one-update-server/README.md) |
 | **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
-| **Dokumenty powiązane** | [Nexus Updater](0007-updater.md) · [Warstwa serwerowa: NestJS, PostgreSQL, Valkey](0006-backend-nestjs-postgres-redis.md) · [Serwer aktualizacji Nexus One](../../../services/nexus-one-update-server/README.md) · [Blokady](../../BLOCKERS.md) |
+| **Dokumenty powiązane** | [Nexus Updater](0007-updater.md) · [Warstwa serwerowa: NestJS, PostgreSQL, Valkey](0006-backend-nestjs-postgres-redis.md) · [Serwer aktualizacji Nexus One](../../../services/nexus-one-update-server/README.md) · Blokady |
 | **Źródła normatywne** | `infrastruktura/update-server/src/` · `przegladarka/patches/080-updater.patch` · `przegladarka/build/config/nexus_services.gni` |
 | **Zasada nadrzędna** | Odpowiedzi serwera aktualizacji są podpisane CUP, a klient wybiera klucz według hosta serwera. |
 
@@ -64,7 +64,7 @@ klucz nie może zostać podmieniony globalnie.
 - Wydanie publikuje CRX3 i łatki w katalogu wydań serwera i dopisuje wpis do katalogu Omaha
   ([Serwer aktualizacji Nexus One](../../../services/nexus-one-update-server/README.md)).
 - Klucz produkcyjny CUP powstał w magazynie sekretów serwera; klucz deweloperski leży lokalnie poza repozytorium
-  ([Blokady](../../BLOCKERS.md)).
+  (Blokady).
 - Raporty awarii i dzienniki zdarzeń trafiają na wolumen; dalsze przetwarzanie należy do platformy.
 
 ---
@@ -74,4 +74,4 @@ klucz nie może zostać podmieniony globalnie.
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
 *© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
-*Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*
+*Warunki korzystania: [Licencja produktu](../../../LICENSE). Kontakt: support@danaco-group.pl*

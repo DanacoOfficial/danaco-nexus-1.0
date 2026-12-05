@@ -12,7 +12,7 @@ Wpisy prowadzi się ręcznie na podstawie historii commitów w konwencji Convent
 
 - Fasada OAuth/Gaia dla Chromium z wymianą tokenu Nexus Home (RFC 8693) i odnowieniem tokenu; punkt JWKS z kluczami Ed25519 ([Uwierzytelnianie przeglądarki przez punkty zgodne z Gaia](../adr/nexus-one/0019-browser-authentication.md)).
 - Serwer protokołu Chromium Sync z szyfrowaniem end-to-end hasłem synchronizacji ([Serwer protokołu Chromium Sync z szyfrowaniem end-to-end](../adr/nexus-one/0005-sync-protocol-server.md)).
-- Plan konta odczytywany z Nexus Home i limity Sync ([Serwer Sync](docs/sync.md)).
+- Plan konta odczytywany z Nexus Home i limity Sync ([Serwer Sync](../architecture/nexus-one/sync.md)).
 - Natychmiastowe usunięcie konta Nexus One po usunięciu konta w Nexus Home ([Natychmiastowe usunięcie konta Nexus One po usunięciu konta w Nexus Home](../adr/nexus-one/0070-immediate-account-erasure.md)) oraz odbiór wylogowania kanałem zwrotnym
   ([Odbiorca wylogowania jednokrotnego (back-channel logout) w Sync](../adr/nexus-one/0063-backchannel-logout-receiver-in-sync.md)).
 

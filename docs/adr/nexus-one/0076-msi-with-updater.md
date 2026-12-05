@@ -60,7 +60,7 @@ razem z przeglądarką. Właściciel zdecydował: tak, z możliwością wyłącz
 
 - Niesprawdzone: parametry wiersza poleceń `UpdaterSetup.exe` (zgodne z kodem 156 i 157.0.8103.78, `chrome/updater/constants.h`: `install`, `system`, `silent`), zachowanie `Return="check"` przy zainstalowanym już
   aktualizatorze, samoodinstalowanie aktualizatora po usunięciu MSI i działanie zasad aktualizatora (Chromium Updater stosuje zasady komputera tylko na komputerach
-  domenowych lub zarządzanych). Sprawdzenie wymaga budowy na maszynie Windows i podpisu `UpdaterSetup.exe` ([Blokady](../../BLOCKERS.md)).
+  domenowych lub zarządzanych). Sprawdzenie wymaga budowy na maszynie Windows i podpisu `UpdaterSetup.exe` (Blokady).
 - Aktualizator opiera się na łatkach `080` i `180` (własne identyfikatory COM, rejestracja aplikacji; [Automatyczne aktualizacje Nexus One na Windows](0050-windows-auto-update.md)),
   także niezbudowanych.
 
@@ -71,4 +71,4 @@ razem z przeglądarką. Właściciel zdecydował: tak, z możliwością wyłącz
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
 *© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
-*Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*
+*Warunki korzystania: [Licencja produktu](../../../LICENSE). Kontakt: support@danaco-group.pl*

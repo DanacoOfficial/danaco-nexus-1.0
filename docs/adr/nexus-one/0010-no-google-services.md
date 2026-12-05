@@ -21,7 +21,7 @@
 | **Odbiorcy** | deweloper · administrator IT · osoba odpowiedzialna za prywatność |
 | **Przeznaczenie** | Ustala, które usługi Google przeglądarka wyłącza lub zastępuje, i jakie połączenia z Google zostają. |
 | **Zakres** | klucze API, Sync, logowanie, metryki, Safe Browsing, wyszukiwarka, tłumaczenie, powiadomienia push, aktualizacje komponentów, sklep z rozszerzeniami |
-| **Poza zakresem** | ochrona z otwartych list — [Ochrona przed niebezpiecznymi stronami z otwartych list zagrożeń](0044-protection-open-threat-lists.md); opcjonalny klucz Google dla Safe Browsing — [Blokady](../../BLOCKERS.md) |
+| **Poza zakresem** | ochrona z otwartych list — [Ochrona przed niebezpiecznymi stronami z otwartych list zagrożeń](0044-protection-open-threat-lists.md); opcjonalny klucz Google dla Safe Browsing — Blokady |
 | **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
 | **Dokumenty powiązane** | [Rozszerzenia Manifest V3 z Chrome Web Store](0008-extensions-mv3-cws.md) · [Serwer protokołu Chromium Sync](0005-sync-protocol-server.md) · [Ochrona przed niebezpiecznymi stronami z otwartych list zagrożeń](0044-protection-open-threat-lists.md) · [Domknięcie luk z decyzji właściciela](0047-closing-owner-gaps.md) |
 | **Źródła normatywne** | `przegladarka/patches/030-services.patch` · `przegladarka/patches/060-privacy-defaults.patch` · `przegladarka/patches/110-no-api-keys-infobar.patch` · `przegladarka/build/args/` |
@@ -53,7 +53,7 @@ kluczy Google API i nie przekazuje danych użytkowników Google poza jawnie wybr
 | Sync | przekierowany na serwer Nexus | [Serwer protokołu Chromium Sync](0005-sync-protocol-server.md) |
 | Logowanie Google w przeglądarce | zastąpione kontem Nexus Home | [Logowanie przeglądarki kontem Nexus](0045-nexus-oidc-in-the-browser.md) |
 | Metryki UMA i raporty awarii | zgoda domyślnie wyłączona; adres serwera metryk pusty, więc po zgodzie nic nie jest wysyłane; raporty awarii zapisują się lokalnie | łatka `060-privacy-defaults.patch` |
-| Safe Browsing | domyślnie wyłączony (`safebrowsing.enabled=false`); ochronę zapewnia lista z otwartych źródeł; przełącznik Google Safe Browsing jest nieaktywny bez klucza Google API | [Ochrona przed niebezpiecznymi stronami z otwartych list zagrożeń](0044-protection-open-threat-lists.md), [Blokady](../../BLOCKERS.md) |
+| Safe Browsing | domyślnie wyłączony (`safebrowsing.enabled=false`); ochronę zapewnia lista z otwartych źródeł; przełącznik Google Safe Browsing jest nieaktywny bez klucza Google API | [Ochrona przed niebezpiecznymi stronami z otwartych list zagrożeń](0044-protection-open-threat-lists.md), Blokady |
 | Podpowiedzi wyszukiwania i wyszukiwarka domyślna | lista wyszukiwarek bez Google jako domyślnej, Google dostępny do wyboru | łatka `060-privacy-defaults.patch` (`template_url_prepopulate_data.cc`) |
 | Tłumaczenie stron | wyłączone domyślnie (usługa Google) | preferencja `translate.enabled` |
 | Powiadomienia push | działają przez FCM tylko na żądanie strony i wymagają Google, więc są wyłączone | `components/gcm_driver` (łatka `060`) |
@@ -76,4 +76,4 @@ kluczy Google API i nie przekazuje danych użytkowników Google poza jawnie wybr
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
 *© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
-*Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*
+*Warunki korzystania: [Licencja produktu](../../../LICENSE). Kontakt: support@danaco-group.pl*

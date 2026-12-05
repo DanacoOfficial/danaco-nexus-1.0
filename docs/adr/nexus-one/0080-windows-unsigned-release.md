@@ -23,7 +23,7 @@
 | **Zakres** | `package-windows.sh`, `publish-windows.sh`, oznaczenie `tag_exe`, ostrzeżenie w dzienniku, instrukcja użytkownika |
 | **Poza zakresem** | aktualizacje (CRX3 podpisany kluczem wydań) — [Automatyczne aktualizacje Nexus One na Windows](0050-windows-auto-update.md); podpis Androida — [Publikacja pliku APK Androida na serwer i wpis w wykazie pobrań](0077-android-apk-publication.md) |
 | **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
-| **Dokumenty powiązane** | [Automatyczne aktualizacje Nexus One na Windows](0050-windows-auto-update.md) · [Platformy i formaty pierwszego wydania](0057-first-release-platforms.md) · [Blokady](../../BLOCKERS.md) · [Instalacja i pierwsze uruchomienie](../../architecture/nexus-one/docs/instalacja-uzytkownik.md) |
+| **Dokumenty powiązane** | [Automatyczne aktualizacje Nexus One na Windows](0050-windows-auto-update.md) · [Platformy i formaty pierwszego wydania](0057-first-release-platforms.md) · Blokady · [Instalacja i pierwsze uruchomienie](../../architecture/nexus-one/docs/instalacja-uzytkownik.md) |
 | **Źródła normatywne** | `przegladarka/scripts/package-windows.sh` · `przegladarka/scripts/sign-windows.sh` · `infrastruktura/deploy/publish-windows.sh` · `chrome/updater/tools/tag_main.cc` i `chrome/updater/tag.cc` (Chromium 156.0.8078.25) |
 | **Zasada nadrzędna** | Brak certyfikatu Authenticode nie blokuje wydania Windows; prawdziwy podpis pojawia się sam, gdy certyfikat trafi do katalogu sekretów. |
 
@@ -51,7 +51,7 @@ dojść automatycznie, gdy certyfikat trafi do katalogu sekretów.
 
 | Obszar | Rozstrzygnięcie |
 |---|---|
-| Certyfikat | opcjonalny; wiersz „certyfikat Authenticode” w [Blokady](../../BLOCKERS.md) nie blokuje wydania |
+| Certyfikat | opcjonalny; wiersz „certyfikat Authenticode” w Blokady nie blokuje wydania |
 | Instalator przeglądarki | bez certyfikatu `NexusOne-<wersja>-win-x64.exe` jest kopią niepodpisaną, z ostrzeżeniem w dzienniku pakowania |
 | Metainstalator | bez certyfikatu `package-windows.sh` podpisuje `UpdaterSetup.exe` podpisem nośnikowym: certyfikatem samopodpisanym, tworzonym przy tym uruchomieniu w katalogu roboczym (`openssl`, podmiot „Nexus One - carrier of the tag, not a publisher signature”, ważny 30 dni, klucz nigdzie nie zapisywany), i `osslsigncode`; potem `tag_exe` zapisuje oznaczenie jak przy prawdziwym podpisie, a odczyt (`--get-tag`) potwierdza zapis |
 | Co to znaczy dla użytkownika | podpis nośnikowy nie jest podpisem wydawcy: żaden urząd go nie poświadcza, Windows pokazuje „nieznany wydawca” i SmartScreen ostrzega tak samo jak przy pliku niepodpisanym; aktualizator czyta oznaczenie z własnego obrazu i nie sprawdza tego podpisu |
@@ -88,4 +88,4 @@ uruchomienia z parametrem albo dodatkowego programu uruchamiającego; plik o sta
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
 *© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
-*Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*
+*Warunki korzystania: [Licencja produktu](../../../LICENSE). Kontakt: support@danaco-group.pl*

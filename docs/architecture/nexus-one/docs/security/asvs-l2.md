@@ -59,7 +59,7 @@ Nexus Home i tam wymagają osobnych dowodów.
 | V8 Autoryzacja | zakresy tokenów Home (`nexus.sync`), konto lokalne przypięte do `sub` Home | testy integracyjne `sync/` | dowód z 2026-10-10 |
 | V9 Tokeny samowystarczalne | weryfikacja JWT Home przez JWKS (ES256, `sync/apps/api/src/home/home.client.ts`), `aud` równe `nexus-one-sync` | testy tokenów Home | dowód z 2026-10-10 |
 | V10 OAuth i OIDC | przeglądarka jako klient publiczny Home (`nexus-one-desktop`): PKCE S256, `state`, rotacja tokenu odświeżania, szyfrowanie `OSCrypt`, wymiana tokenu RFC 8693 w `sync/`; `nonce` wysyłany i sprawdzany w `id_token` po wymianie kodu (`nexus_oidc.cc`, `nexus_account_core.cc`) | `nexus_oidc_unittest`, `nexus_account_core_unittest`, `NexusAccountBrowserTest` (napisane, nieuruchomione po zmianie); `nexus-staging-smoke.py` dotyczył stanu sprzed przejścia na Home | otwarte: uruchomienie testów i sprawdzenie na żywo po przejściu na Home |
-| V11 Kryptografia | klucz KEK dla sekretów w bazie, TLS 1.3, CUP P-256 (klucz 2), podpis pakietów OpenPGP, token odświeżania w `OSCrypt` | konfiguracja serwera Caddy, testy CUP, `apt` i `dnf` z weryfikacją podpisu (2026-10-01) | dowód z 2026-10-01; otwarte: podpis kodu Authenticode i Developer ID ([Blokady](../../BLOCKERS.md)) |
+| V11 Kryptografia | klucz KEK dla sekretów w bazie, TLS 1.3, CUP P-256 (klucz 2), podpis pakietów OpenPGP, token odświeżania w `OSCrypt` | konfiguracja serwera Caddy, testy CUP, `apt` i `dnf` z weryfikacją podpisu (2026-10-01) | dowód z 2026-10-01; otwarte: podpis kodu Authenticode i Developer ID (Blokady) |
 | V12 Komunikacja | TLS 1.3 na brzegu, HSTS preload | serwer Caddy (repozytorium platformy) | poza zakresem tego repozytorium |
 | V13 Konfiguracja | zmienne walidowane przy starcie, sekrety poza repozytorium, obrazy bez menedżerów pakietów, użytkownik nie root | gitleaks: 0, Trivy: 0 wyników wysokich i krytycznych (2026-09-30) | dowód z 2026-09-30; Helm nieużywany |
 | V14 Ochrona danych | usunięcie konta w Home kasuje od razu konto Nexus One ze wszystkimi danymi i dziennikiem audytowym ([Natychmiastowe usunięcie konta Nexus One](../../../../adr/nexus-one/0070-immediate-account-erasure.md)); hasła w Sync tylko zaszyfrowane end-to-end | testy Sync; przebieg Home do Sync na stagingu niesprawdzony | otwarte: przebieg na żywo; eksport danych w Nexus Home |
@@ -93,4 +93,4 @@ Nexus Home i tam wymagają osobnych dowodów.
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
 *© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
-*Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*
+*Warunki korzystania: [Licencja produktu](../../../../../LICENSE). Kontakt: support@danaco-group.pl*

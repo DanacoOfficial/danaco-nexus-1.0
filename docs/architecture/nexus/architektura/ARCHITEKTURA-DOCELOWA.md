@@ -18,10 +18,10 @@
 | **Tytuł** | Architektura docelowa — warstwy, skalowanie poziome, kolejka zadań, magazyn plików, obserwowalność, wdrożenia, zabezpieczenia |
 | **Klasa dokumentu** | Specyfikacja docelowa |
 | **Odbiorcy** | architekt · zespół warstwy serwerowej · administrator serwera · osoba decydująca o kosztach |
-| **Przeznaczenie** | Rozstrzyga, jak system ma być zbudowany, żeby dało się go utrzymywać, skalować i odtwarzać. Z tego dokumentu wynikają etapy [Roadmapy](ROADMAPA.md) i pozycje [Backlogu](BACKLOG.md). |
+| **Przeznaczenie** | Rozstrzyga, jak system ma być zbudowany, żeby dało się go utrzymywać, skalować i odtwarzać. Z tego dokumentu wynikają etapy Roadmapy i pozycje Backlogu. |
 | **Zakres** | Warstwy i granice, model wykonania zadań, trwałość, magazyn plików, tożsamość i uprawnienia, obserwowalność, strategia wdrożeń, zabezpieczenia, koszty i wybory technologiczne |
-| **Poza zakresem** | Kolejność prac — [Roadmapa](ROADMAPA.md); wycena zadań — [Backlog](BACKLOG.md); warstwa projektowa — [System projektowy](../../../../design/brand/nexus/design-system/DESIGN_SYSTEM.md) |
-| **Dokumenty powiązane** | [Roadmapa](ROADMAPA.md) · [Backlog](BACKLOG.md) · [README pakietu](README.md) |
+| **Poza zakresem** | Kolejność prac — Roadmapa; wycena zadań — Backlog; warstwa projektowa — [System projektowy](../../../../design/brand/nexus/design-system/DESIGN_SYSTEM.md) |
+| **Dokumenty powiązane** | Roadmapa · Backlog · [README pakietu](README.md) |
 | **Źródła normatywne** | kod repozytorium; odsyłacze wskazują pliki, których dotyczy zmiana (numerów wierszy nie podajemy: starzeją się z każdym commitem) |
 | **Zasada nadrzędna** | Każda zmiana architektury ma nazwane ograniczenie, które usuwa. Bez takiego ograniczenia zmiana nie wchodzi do dokumentu. |
 | **Zakres wydania 1.0** | Decyzja Danaco Official z 15.11.2026: praca wielomaszynowa (etap 7 roadmapy; pule sesji, migawki sesji CLI w magazynie wspólnym, wdrożenie kroczące wielu maszyn) i magazyn obiektowy S3 z migracją plików (rozdz. 7) są poza 1.0 — serwer nie ma lustra. W 1.0: skalowanie na jednej maszynie (rozdz. 4, 15), kolejka z priorytetami (rozdz. 6), zabezpieczenia i audyt (rozdz. 10, 11). |

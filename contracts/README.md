@@ -22,7 +22,7 @@
 | **Zakres** | wykaz umów, plany i uprawnienia, wspólne pliki umowy, uruchomienie testów umów |
 | **Poza zakresem** | treść poszczególnych umów — dokumenty z pola „Dokumenty powiązane” |
 | **Dokument nadrzędny** | [Repozytorium główne Danaco Nexus 1.0](../README.md) |
-| **Dokumenty powiązane** | [Umowa kont Nexus Home](konta/README.md) · [Umowa usuwania i widoku danych Sync](sync/README.md) · [Umowa rodzin i organizacji](rodzina-firma/README.md) · [Umowa Nexus z aplikacjami](nexus-one/README.md) · [Umowa asystenta](asystent/README.md) · [Umowa skrzynek](skrzynki/README.md) · [Platforma Nexus 1.0](../docs/architecture/platform/overview.md) |
+| **Dokumenty powiązane** | [Umowa kont Nexus Home](accounts/README.md) · [Umowa usuwania i widoku danych Sync](sync/README.md) · [Umowa rodzin i organizacji](family-organization/README.md) · [Umowa Nexus z aplikacjami](nexus-one/README.md) · [Umowa asystenta](assistant/README.md) · [Umowa skrzynek](mailboxes/README.md) · [Platforma Nexus 1.0](../docs/architecture/platform/overview.md) |
 | **Źródła normatywne** | `umowy/*/openapi.yaml` · `umowy/*/testy/` |
 | **Zasada nadrzędna** | Aplikacja udostępniająca API sprawdza w kontroli, że zmiana nie łamie umowy; aplikacje korzystające sprawdzają, że działają z wersją z produkcji |
 

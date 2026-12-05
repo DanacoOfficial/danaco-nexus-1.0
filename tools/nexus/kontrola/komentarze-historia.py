@@ -24,7 +24,7 @@ import re
 import sys
 from pathlib import Path
 
-KORZEN = Path(__file__).resolve().parents[2]
+KORZEN = Path(__file__).resolve().parents[3]
 PLIK_PROGU = Path(__file__).with_suffix(".prog")
 DOMYSLNE = ("frontend/src", "desktop/src", "extension/src", "android/android/app/src")
 ROZSZERZENIA = {".ts", ".tsx", ".js", ".mjs", ".cjs", ".jsx", ".kt", ".java"}

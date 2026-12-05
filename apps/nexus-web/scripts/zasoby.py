@@ -31,10 +31,10 @@ import subprocess
 import sys
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parents[2]
-PUBLIC = REPO / "frontend" / "public"
+REPO = Path(__file__).resolve().parents[3]
+PUBLIC = REPO / "apps" / "nexus-web" / "public"
 #: Lekkie źródła marki w gicie (źródła wymagane); ścieżki źródeł niżej są względem `marka/`.
-MARKA = REPO / "marka"
+MARKA = REPO / "design" / "brand" / "nexus"
 
 
 def katalog_mediow() -> Path:
@@ -352,7 +352,7 @@ PLAKATY_NAGRAN: list[tuple[str, str, str]] = [
 def program_serwera(pozycja: str, *czesci: str) -> Path:
     """Ścieżka programu serwera (backend/nexus/sciezki_programow.py)."""
     spec = importlib.util.spec_from_file_location(
-        "sciezki_programow", REPO / "backend" / "nexus" / "sciezki_programow.py"
+        "sciezki_programow", REPO / "services" / "nexus-api" / "nexus" / "sciezki_programow.py"
     )
     assert spec is not None and spec.loader is not None
     modul = importlib.util.module_from_spec(spec)
@@ -473,7 +473,7 @@ def scena_hero() -> int:
         cel.stat().st_mtime >= film.stat().st_mtime
     ):
         return 0
-    spec = importlib.util.spec_from_file_location("scena_hero", REPO / "frontend" / "scripts" / "scena-hero.py")
+    spec = importlib.util.spec_from_file_location("scena_hero", REPO / "apps" / "nexus-web" / "scripts" / "scena-hero.py")
     assert spec is not None and spec.loader is not None
     modul = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(modul)
@@ -635,7 +635,7 @@ def katalog_ruchu() -> int:
         "// Spis materiałów ruchomych. Wynik frontend/scripts/zasoby.py — nie edytować ręcznie.\n"
         "// Źródła: promocja/film, promocja/kampania, motion/stany, motion/start.\n\n"
     )
-    media = REPO / "frontend" / "src" / "media"
+    media = REPO / "apps" / "nexus-web" / "src" / "media"
     media.mkdir(parents=True, exist_ok=True)
     zapisz_gdy_inny(
         media / "katalog-typy.ts",
@@ -730,10 +730,10 @@ def main(argumenty: list[str] | None = None) -> int:
     braki += katalog_ruchu()
     plakaty_nagran()
 
-    tokeny = REPO / "design-tokens" / "dist" / "tokens.css"
+    tokeny = REPO / "packages" / "nexus-design-tokens" / "dist" / "tokens.css"
     if tokeny.is_file():
         naglowek = "/* Kopia design-tokens/dist/tokens.css. Wynik frontend/scripts/zasoby.py — nie edytować. */\n"
-        zapisz_gdy_inny(REPO / "frontend" / "src" / "tokens.css", naglowek + tokeny.read_text(encoding="utf-8"))
+        zapisz_gdy_inny(REPO / "apps" / "nexus-web" / "src" / "tokens.css", naglowek + tokeny.read_text(encoding="utf-8"))
     else:
         print("brak design-tokens/dist/tokens.css", file=sys.stderr)
         braki_wymagane += 1

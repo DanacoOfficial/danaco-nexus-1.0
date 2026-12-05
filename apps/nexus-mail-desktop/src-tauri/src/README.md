@@ -18,7 +18,7 @@ Programiści i agenci Nexus Mail.
 | `README.md` | ten opis | zespół (git) | tak |
 | `main.rs` | punkt wejścia programu | zespół (git) | tak |
 | `lib.rs` | złożenie powłoki: wtyczki, polecenia, jedna instancja programu | zespół (git) | tak |
-| `secrets.rs` | tokeny konta w pęku kluczy systemu (Secret Service, Keychain, Menedżer poświadczeń); istnieją tylko stałe nazwy wpisów | zespół (git) | tak |
+| `keyring_store.rs` | tokeny konta w pęku kluczy systemu (Secret Service, Keychain, Menedżer poświadczeń); istnieją tylko stałe nazwy wpisów | zespół (git) | tak |
 | `incoming.rs` | to, co system przekazuje z zewnątrz: `mailto:`, adres powrotu logowania w przeglądarce, pliki `.eml` i `.ics` | zespół (git) | tak |
 | `files.rs` | pliki, z którymi pracuje interfejs: załączniki do wysłania i do zapisu; odczyt tylko pliku wybranego przez osobę | zespół (git) | tak |
 | `windows.rs` | okno główne i okna wiadomości z nasieniem otwarcia przechowywanym do czasu odbioru | zespół (git) | tak |

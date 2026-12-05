@@ -69,7 +69,7 @@ punkt 5 obowiązuje dla instalatora przeglądarki.
 
 - Szablonów i MSI nie sprawdzono na Windowsie ani macOS: generator uruchomiono na przykładowym katalogu, MSI nie jest zbudowany,
   a `nexus://policy` po zbudowaniu pokaże, czy zasady z rejestru są czytane z `Software\Policies\Danaco\NexusOne`.
-- Podpis Authenticode jest potrzebny do instalacji bez ostrzeżenia SmartScreen ([Blokady](../../BLOCKERS.md)).
+- Podpis Authenticode jest potrzebny do instalacji bez ostrzeżenia SmartScreen (Blokady).
 - Nazwa klucza odinstalowania (`Uninstall\Nexus One`) wynika z `base_app_name` łatki `120-windows-install-identity.patch` i wymaga potwierdzenia
   na pierwszej instalacji.
 
@@ -80,4 +80,4 @@ punkt 5 obowiązuje dla instalatora przeglądarki.
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
 *© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
-*Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*
+*Warunki korzystania: [Licencja produktu](../../../LICENSE). Kontakt: support@danaco-group.pl*

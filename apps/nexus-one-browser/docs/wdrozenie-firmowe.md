@@ -121,7 +121,7 @@ msiexec /x nexus-one-156.4.8078-x64.msi /qn
 ```
 
 Można go wdrożyć przez GPO (Instalacja oprogramowania), Intune lub SCCM. MSI instaluje przeglądarkę i Nexus One Updater ([Instalator MSI instaluje też Nexus One Updater](../../../docs/adr/nexus-one/0076-msi-with-updater.md)), który prowadzi
-aktualizacje; nowe MSI służy do ponownego wdrożenia. Pakiet buduje runner Windows z WiX 4 i podpisem Authenticode (wiersz „certyfikat Authenticode” w [Blokady](../../BLOCKERS.md)); bez podpisu SmartScreen ostrzega przy ręcznej instalacji.
+aktualizacje; nowe MSI służy do ponownego wdrożenia. Pakiet buduje runner Windows z WiX 4 i podpisem Authenticode (wiersz „certyfikat Authenticode” w Blokady); bez podpisu SmartScreen ostrzega przy ręcznej instalacji.
 
 ---
 
@@ -147,4 +147,4 @@ Instalator PKG dla macOS (budowa i notaryzacja na maszynie macOS) oraz zarządza
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
 *© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
-*Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*
+*Warunki korzystania: [Licencja produktu](../../../LICENSE). Kontakt: support@danaco-group.pl*

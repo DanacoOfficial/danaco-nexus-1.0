@@ -18,7 +18,7 @@ Aplikacja NestJS (Fastify) w dwóch procesach: fasada Gaia dla Chromium z wymian
 
 ## Kto korzysta
 
-Dewelopersi usług konta i Sync oraz kontrola wydań. Opis serwera Sync: [Serwer Sync](../../docs/architecture/nexus-one/sync.md); polecenia: [Konto i Sync Nexus One](../README.md).
+Dewelopersi usług konta i Sync oraz kontrola wydań. Opis serwera Sync: [Serwer Sync](../../docs/architecture/nexus-one/sync.md); polecenia: Konto i Sync Nexus One.
 
 ## Wykaz
 
@@ -48,4 +48,4 @@ _Koniec dokumentu. sync/services/nexus-one-sync — Fasada konta Chromium i serw
 
 _Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski_
 _© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz._
-_Warunki korzystania: [Licencja produktu](../../../LICENSE). Kontakt: support@danaco-group.pl_
+_Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl_

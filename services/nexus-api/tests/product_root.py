@@ -11,6 +11,10 @@ REPOSITORY = Path(__file__).resolve().parents[3]
 #: Pierwszy segment ścieżki dawnego katalogu produktu → ścieżka w repozytorium.
 SEGMENTS = {
     "frontend": "apps/nexus-web",
+    "desktop": "apps/nexus-desktop",
+    "android": "apps/nexus-android",
+    "extension": "apps/nexus-extension",
+    "design-tokens": "packages/nexus-design-tokens",
     "deploy": "deploy/nexus",
     "dokumentacja": "docs/architecture/nexus",
     "marka": "design/brand/nexus",

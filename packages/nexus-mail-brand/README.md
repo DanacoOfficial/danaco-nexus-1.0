@@ -21,7 +21,7 @@
 | **Przeznaczenie** | Opisuje zawartość pakietu znaku i generatora zasobów oraz polecenia, aby deweloper zbudował zasoby wskazanego kierunku i dodał nowy kierunek. |
 | **Zakres** | stan wyboru znaku, wykaz plików pakietu, polecenia generatora, pobieranie zasobów przez aplikacje, dodanie lub zmiana kierunku, sprzątanie |
 | **Poza zakresem** | reguły użycia znaku ([Księga znaku](../../docs/architecture/nexus-mail/system-projektowy/ksiega-znaku.md)), ocena kierunków ([Kierunki znaku](../../docs/architecture/nexus-mail/system-projektowy/znak-kierunki.md)), komponent `Logo` ([Pakiet design-system](../nexus-mail-design-system/README.md)) |
-| **Dokument nadrzędny** | [Pakiety klienckie](../README.md) |
+| **Dokument nadrzędny** | Pakiety klienckie |
 | **Dokumenty powiązane** | [Wykaz zasobów marki](dokumentacja/zasoby.md) · [Pięć kierunków do wyboru](dokumentacja/kierunki-2026-10/README.md) · [Cztery pomysły w gramatyce rodziny](dokumentacja/kierunki-2026-10-m3/README.md) · [Kierunki znaku](../../docs/architecture/nexus-mail/system-projektowy/znak-kierunki.md) · [Księga znaku](../../docs/architecture/nexus-mail/system-projektowy/ksiega-znaku.md) · [Pakiet design-system](../nexus-mail-design-system/README.md) |
 | **Źródła normatywne** | `aplikacja/packages/nexus-mail-brand/directions/` · `aplikacja/packages/nexus-mail-brand/scripts/` · [Logotyp Nexus Mail](../../docs/adr/nexus-mail/0013-logo.md) · [Wybór znaku Nexus Mail](../../docs/adr/nexus-mail/0089-znak-nexus-mail-wybor.md) |
 | **Zasada nadrzędna** | Znak wybrał właściciel (12.10.2026); w użyciu jest wyłącznie kierunek `wysylka-glebia`, a zmiana znaku wymaga nowej decyzji właściciela. |

@@ -47,10 +47,10 @@ REGISTRY ?= nexus-mail
 TAG ?= dev
 BUILD := DOCKER_BUILDKIT=0 docker build -q
 images:
-	$(BUILD) -t $(REGISTRY)/control-plane:$(TAG) ../nexus-mail-server
-	$(BUILD) -t $(REGISTRY)/stalwart-init:$(TAG) -f ../nexus-mail-server/docker/stalwart-init/Dockerfile ../nexus-mail-server
-	$(BUILD) -t $(REGISTRY)/assistant:$(TAG) ../../tools/workspace-config/nexus-mail-assistant
-	$(BUILD) -t $(REGISTRY)/admin-api:$(TAG) ../../tools/workspace-config/nexus-mail-admin
+	$(BUILD) -t $(REGISTRY)/control-plane:$(TAG) ../serwer
+	$(BUILD) -t $(REGISTRY)/stalwart-init:$(TAG) -f ../nexus-mail-server/docker/stalwart-init/Dockerfile ../serwer
+	$(BUILD) -t $(REGISTRY)/assistant:$(TAG) ../asystent
+	$(BUILD) -t $(REGISTRY)/admin-api:$(TAG) ../administracja
 	for app in web account-center admin; do \
-	  $(BUILD) --build-arg APP=$$app -t $(REGISTRY)/$$app:$(TAG) ../../tests/nexus-mail-client || exit 1; \
+	  $(BUILD) --build-arg APP=$$app -t $(REGISTRY)/$$app:$(TAG) ../aplikacja || exit 1; \
 	done

@@ -23,8 +23,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import system  # noqa: E402
 from tresci import WSPOLNE, Wiadomosc, wdrozone  # noqa: E402
 
-KORZEN = Path(__file__).resolve().parents[2]
-CEL = KORZEN / "backend" / "nexus" / "portal" / "szablony_poczty"
+KORZEN = Path(__file__).resolve().parents[3]
+CEL = KORZEN / "services" / "nexus-api" / "nexus" / "portal" / "szablony_poczty"
 METADANE = "wiadomosci.json"
 
 _ZMIENNA = re.compile(r"\{\{\s*([a-z_][a-z0-9_]*)")

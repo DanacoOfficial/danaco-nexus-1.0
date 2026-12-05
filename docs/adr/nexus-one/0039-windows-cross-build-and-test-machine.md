@@ -23,7 +23,7 @@
 | **Zakres** | pakiet narzędzi Microsoftu na serwerze, konfiguracja `.gclient`, maszyna testowa Windows 11, ograniczenia budowy krzyżowej |
 | **Poza zakresem** | aktualizacje na Windows — [Automatyczne aktualizacje Nexus One na Windows](0050-windows-auto-update.md); instalator MSI — [Szablony zasad i instalator MSI dla administratorów IT](0061-enterprise-deployment-templates.md) |
 | **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
-| **Dokumenty powiązane** | [Automatyczne aktualizacje Nexus One na Windows](0050-windows-auto-update.md) · [Szablony zasad i instalator MSI dla administratorów IT](0061-enterprise-deployment-templates.md) · [Blokady](../../BLOCKERS.md) |
+| **Dokumenty powiązane** | [Automatyczne aktualizacje Nexus One na Windows](0050-windows-auto-update.md) · [Szablony zasad i instalator MSI dla administratorów IT](0061-enterprise-deployment-templates.md) · Blokady |
 | **Źródła normatywne** | `przegladarka/scripts/env.sh` · `przegladarka/scripts/sync.sh` · `przegladarka/scripts/package-windows.sh` · programy serwera `msvc` i `maszyna-windows` |
 | **Zasada nadrzędna** | Narzędzia Microsoftu są zasobem serwera poza repozytorium; repozytorium zawiera tylko skrypty ich użycia. |
 
@@ -63,7 +63,7 @@ i obsługi aplikacji wymaga ekranu Windows.
 - Budowa `out/win-x64` (`chrome`, `mini_installer`) odbywa się na tym samym hoście co budowa Linuksa.
 - Testy `browser_tests` dla Windows buduje się na serwerze, a uruchamia w maszynie testowej.
 - W budowie krzyżowej Crashpad nie wysyła raportów (pliki `.asm` zastąpione); dla wydania dla klientów trzeba to rozwiązać osobno.
-- Bez certyfikatu Authenticode SmartScreen ostrzega przy instalacji ([Blokady](../../BLOCKERS.md)).
+- Bez certyfikatu Authenticode SmartScreen ostrzega przy instalacji (Blokady).
 - Wersja ewaluacyjna Windows wygasa po 90 dniach; odnowienie to ponowna instalacja maszyny (robi to skrypt) albo klucz licencyjny właściciela.
 
 ---
@@ -73,4 +73,4 @@ i obsługi aplikacji wymaga ekranu Windows.
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
 *© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
-*Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*
+*Warunki korzystania: [Licencja produktu](../../../LICENSE). Kontakt: support@danaco-group.pl*

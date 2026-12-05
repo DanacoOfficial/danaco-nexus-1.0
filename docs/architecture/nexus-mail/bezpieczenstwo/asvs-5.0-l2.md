@@ -22,7 +22,7 @@
 | **Zakres** | ocena rozdziałów V1 do V17 z dowodem w kodzie i testach, braki do zamknięcia |
 | **Poza zakresem** | model zagrożeń — [STRIDE](stride.md); wyniki skanów — [Bezpieczeństwo](README.md); konta i drugi składnik — Nexus Home |
 | **Dokument nadrzędny** | [Bezpieczeństwo](README.md) |
-| **Dokumenty powiązane** | [Bezpieczeństwo](README.md) · [STRIDE](stride.md) · [Rejestr blokad](../blokady.md) |
+| **Dokumenty powiązane** | [Bezpieczeństwo](README.md) · [STRIDE](stride.md) · Rejestr blokad |
 | **Źródła normatywne** | kod w `serwer/`, `asystent/`, `administracja/`, `aplikacja/` · [Rejestr decyzji](../../../adr/nexus-mail/README.md) |
 | **Zasada nadrzędna** | Rozdział bez dowodu w kodzie albo testach nie jest oceniony jako spełniony. |
 
@@ -86,4 +86,4 @@ Oznaczenia: **spełnione** (dowód w kodzie i testach), **częściowo**, **nie d
 ---
 *Nexus Mail — poczta platformy Nexus 1.0 · status Deweloperski*
 *© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.*
-*Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*
+*Warunki korzystania: [Licencja produktu](../../../../LICENSE). Kontakt: support@danaco-group.pl*

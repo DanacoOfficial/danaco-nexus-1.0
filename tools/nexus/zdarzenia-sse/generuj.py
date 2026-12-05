@@ -18,12 +18,12 @@ import sys
 from pathlib import Path
 
 KATALOG = Path(__file__).resolve().parent
-KORZEN = KATALOG.parents[1]
+KORZEN = KATALOG.parents[2]
 SCHEMAT = KATALOG / "zdarzenia-sse.json"
-CEL_PYTHON = KORZEN / "backend/nexus/zdarzenia_sse.py"
-CEL_TYPESCRIPT = KORZEN / "frontend/src/zdarzeniaSse.ts"
-CEL_KOTLIN = KORZEN / "android/android/app/src/main/java/pl/danaco/nexus/api/ZdarzeniaSse.kt"
-NAGLOWEK = "Wygenerowano przez narzedzia/zdarzenia-sse/generuj.py ze zdarzenia-sse.json; nie edytować ręcznie."
+CEL_PYTHON = KORZEN / "services/nexus-api/nexus/zdarzenia_sse.py"
+CEL_TYPESCRIPT = KORZEN / "apps/nexus-web/src/zdarzeniaSse.ts"
+CEL_KOTLIN = KORZEN / "apps/nexus-android/android/app/src/main/java/pl/danaco/nexus/api/ZdarzeniaSse.kt"
+NAGLOWEK = "Wygenerowano przez tools/nexus/zdarzenia-sse/generuj.py ze zdarzenia-sse.json; nie edytować ręcznie."
 
 TYPY_PYTHON = {
     "string": "str",

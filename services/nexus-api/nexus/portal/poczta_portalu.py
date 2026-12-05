@@ -10,7 +10,8 @@ hasła albo potwierdzenia adresu) nie trafia do dziennika, bo kto go czyta, prze
 ``NEXUS_PORTAL_MAIL_KONTO`` z osobnego pliku albo – bez tego ustawienia – domyślną skrzynkę
 administratora. Wiadomość to ``multipart/alternative`` (tekst i HTML) z Reply-To do pomocy
 i nagłówkami poczty automatycznej. Wiadomość przyjęta przez serwer SMTP zostawia w dzienniku wpis
-z kodem, zamaskowanym odbiorcą i Message-ID (bez treści). Szczegóły: ``dokumentacja/portal/README.md``.
+z kodem, zamaskowanym odbiorcą i Message-ID (bez treści).
+Szczegóły: ``docs/architecture/nexus/portal/README.md``.
 """
 
 from __future__ import annotations

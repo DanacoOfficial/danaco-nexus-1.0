@@ -25,8 +25,8 @@ import re
 import sys
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO / "backend"))
+REPO = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(REPO / "services" / "nexus-api"))
 
 # Dziedziny opisują, co człowiek chce zrobić, a nie jak to jest zbudowane.
 # Kolejność jest kolejnością prezentacji.
@@ -615,7 +615,7 @@ def main() -> int:
         print(f"katalog narzędzi: narzędzia bez dziedziny: {braki}", file=sys.stderr)
         return 1
 
-    cel = REPO / "frontend" / "src" / "dane" / "narzedzia.ts"
+    cel = REPO / "apps" / "nexus-web" / "src" / "dane" / "narzedzia.ts"
     try:
         na_serwerze = liczba_wpisow_rejestru(rejestr_programow())
         dziedzin = liczba_dziedzin_rejestru(rejestr_programow())

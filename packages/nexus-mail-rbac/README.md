@@ -5,7 +5,7 @@
 
 ## Cel
 
-Macierz czterech ról (`owner`, `admin`, `helpdesk`, `auditor`) i 22 operacji portalu, granica organizacji oraz zasady nadawania ról bez eskalacji. Opis modelu: [dokumentacja administracji](../../dokumentacja/README.md).
+Macierz czterech ról (`owner`, `admin`, `helpdesk`, `auditor`) i 22 operacji portalu, granica organizacji oraz zasady nadawania ról bez eskalacji. Opis modelu: dokumentacja administracji.
 
 ## Kto korzysta
 

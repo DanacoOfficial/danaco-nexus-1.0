@@ -4,7 +4,7 @@
 import type { SecureStore } from '@nexus-mail/client-core';
 import type { Shell } from './shell.js';
 
-/** Name of the single entry the shell keeps in the system key store (`secrets.rs` allows nothing else). */
+/** Name of the single entry the shell keeps in the system key store (`keyring_store.rs` allows nothing else). */
 export const TOKENS_ENTRY = 'tokens';
 
 /** The session keeps one record of tokens; whatever key it asks for, it lands in that entry. */

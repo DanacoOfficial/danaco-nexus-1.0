@@ -390,7 +390,7 @@ W.append(Wiadomosc(
     odbiorca="Adres usuniętego konta (zapamiętany przed usunięciem).",
     cel="Potwierdzić nieodwracalną operację i powiedzieć, co zostaje.",
     bezpieczenstwo="Bez odsyłaczy do konta (konta już nie ma). Ścieżka „to nie Ty” prowadzi do pomocy.",
-    prawne_uwagi="Informacja o tym, co zostaje: dokumenty rozliczeniowe (dokumentacja/portal/README.md) i kopie zapasowe do 14 dni (polityka prywatności, okresy przechowywania). Ostatnia wiadomość do tego adresu.",
+    prawne_uwagi="Informacja o tym, co zostaje: dokumenty rozliczeniowe (docs/architecture/nexus/portal/README.md) i kopie zapasowe do 14 dni (polityka prywatności, okresy przechowywania). Ostatnia wiadomość do tego adresu.",
     temat="Konto w Danaco Nexus zostało usunięte",
     preheader="Rozmowy, pliki i dane konta zostały usunięte. Tej operacji nie da się cofnąć.",
     powod="konto w Danaco Nexus przypisane do tego adresu zostało usunięte",

@@ -74,7 +74,7 @@ Dokument aktualizuje się razem ze zmianą w katalogu; nieaktualny fragment popr
 | [REJESTR-CZYNNOSCI.md](REJESTR-CZYNNOSCI.md) | rejestr czynności przetwarzania |
 | [DANE-W-KODZIE.md](DANE-W-KODZIE.md) | mapa danych w kodzie |
 | [DPA.md](DPA.md) | umowy powierzenia i instrumenty przekazania poza EOG |
-| [LOKALIZACJA-SERWERA.md](LOKALIZACJA-SERWERA.md) | lokalizacja serwera (dowód) |
+| LOKALIZACJA-SERWERA.md | lokalizacja serwera (dowód) |
 | [DOSTEPNOSC.md](DOSTEPNOSC.md) | dostępność usługi dla osób z niepełnosprawnościami (projekt do akceptacji) |
 | [IZOLACJA-KONT.md](IZOLACJA-KONT.md) | rozdzielenie danych kont |
 

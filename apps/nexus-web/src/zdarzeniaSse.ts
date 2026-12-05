@@ -1,4 +1,4 @@
-// Wygenerowano przez narzedzia/zdarzenia-sse/generuj.py ze zdarzenia-sse.json; nie edytować ręcznie.
+// Wygenerowano przez tools/nexus/zdarzenia-sse/generuj.py ze zdarzenia-sse.json; nie edytować ręcznie.
 
 export const EVENT_TYPES = [
   "run.started",

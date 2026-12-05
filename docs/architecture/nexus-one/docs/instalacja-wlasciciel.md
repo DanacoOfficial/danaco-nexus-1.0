@@ -22,7 +22,7 @@
 | **Zakres** | instalacja na Windows i Linuksie, funkcje do sprawdzenia po zalogowaniu, znane problemy, czego jeszcze nie ma |
 | **Poza zakresem** | instrukcja użytkownika — [Instalacja i pierwsze uruchomienie](instalacja-uzytkownik.md); instalator MSI dla organizacji — [Wdrożenie firmowe](../../../../apps/nexus-one-browser/docs/wdrozenie-firmowe.md) |
 | **Dokument nadrzędny** | [Dokumentacja Nexus One](README.md) |
-| **Dokumenty powiązane** | [Instalacja i pierwsze uruchomienie](instalacja-uzytkownik.md) · [Wdrożenie firmowe](../../../../apps/nexus-one-browser/docs/wdrozenie-firmowe.md) · [Stan weryfikacji](validation/gates.md) · [Blokady](../BLOCKERS.md) |
+| **Dokumenty powiązane** | [Instalacja i pierwsze uruchomienie](instalacja-uzytkownik.md) · [Wdrożenie firmowe](../../../../apps/nexus-one-browser/docs/wdrozenie-firmowe.md) · [Stan weryfikacji](validation/gates.md) · Blokady |
 | **Źródła normatywne** | `przegladarka/scripts/package-windows.sh` · `infrastruktura/update-server/README.md` · `infrastruktura/deploy/publish-packages.sh` |
 | **Zasada nadrzędna** | Instalacja na Windows jest niepodpisana do czasu dostarczenia certyfikatu Authenticode (opcjonalnego); SmartScreen pokazuje wtedy ostrzeżenie. |
 
@@ -41,8 +41,8 @@
 ## 1. Windows
 
 1. Uruchom `dist/windows/NexusOneSetup.exe` (wynik `przegladarka/scripts/package-windows.sh`; instalacja dla bieżącego użytkownika, bez uprawnień administratora; instaluje aktualizator i pobiera przeglądarkę
-   z serwera aktualizacji, więc wymaga opublikowanego wydania) albo pełny instalator `NexusOne-<wersja>-win-x64.exe`. Bez certyfikatu Authenticode ([Blokady](../BLOCKERS.md)) pakowanie też tworzy
-   `NexusOneSetup.exe`: oznaczenie aplikacji dostaje on w podpisie nośnikowym ([Windows bez podpisu Authenticode do czasu certyfikatu](adr/0080-windows-unsigned-release.md); działanie niesprawdzone w maszynie Windows). Instalator nie jest jeszcze podpisany,
+   z serwera aktualizacji, więc wymaga opublikowanego wydania) albo pełny instalator `NexusOne-<wersja>-win-x64.exe`. Bez certyfikatu Authenticode (Blokady) pakowanie też tworzy
+   `NexusOneSetup.exe`: oznaczenie aplikacji dostaje on w podpisie nośnikowym ([Windows bez podpisu Authenticode do czasu certyfikatu](../../../adr/nexus-one/0080-windows-unsigned-release.md); działanie niesprawdzone w maszynie Windows). Instalator nie jest jeszcze podpisany,
    więc SmartScreen pokaże ostrzeżenie: „Więcej informacji”, potem „Uruchom mimo to”. Stare pliki wydań 1001–1004 nazywają się `NexusOne2-…`.
 2. Przeglądarka instaluje się w `%LOCALAPPDATA%\Danaco\Nexus One`; skrót „Nexus One” pojawia się w menu Start i na pulpicie. Nowsza wersja instaluje się na starszą, a dane profilu zostają.
 3. Pierwsze uruchomienie: strona powitalna, „Zaloguj się”, logowanie kontem Nexus Home (konto z adresem `@nexus.mail.pl`, to samo co w aplikacji Nexus), „Zalogowano”. Od tej chwili działają:
@@ -62,7 +62,7 @@
 ## 2. Linux (Debian, Ubuntu)
 
 Linux nie należy do pierwszego wydania, a repozytorium apt i dnf nie jest dostępne publicznie do jego wydania: serwer Caddy odpowiada 404 na ścieżki Linuksa pod `/nexus-one2/update/repo/`
-([Repozytorium apt i dnf niedostępne publicznie do wydania Linuksa](adr/0078-package-repository-not-public.md)); polecenia poniżej zadziałają po wydaniu Linuksa i zdjęciu reguły serwera Caddy. Pakiety leżą na serwerze.
+([Repozytorium apt i dnf niedostępne publicznie do wydania Linuksa](../../../adr/nexus-one/0078-package-repository-not-public.md)); polecenia poniżej zadziałają po wydaniu Linuksa i zdjęciu reguły serwera Caddy. Pakiety leżą na serwerze.
 Repozytorium apt podpisane kluczem pakietów Nexus One:
 
 ```bash
@@ -98,12 +98,12 @@ sudo dnf install nexus-one
 
 | Platforma lub funkcja | Stan |
 |---|---|
-| macOS | kod i skrypty są; brak Maca i konta Apple ([Budowa, podpis i notaryzacja na macOS](adr/0056-macos-build-and-signing.md), [Blokady](../BLOCKERS.md)) |
-| Android | kod i skrypty są (w tym `publish-android.sh`, [Publikacja pliku APK Androida na serwer i wpis w wykazie pobrań](adr/0077-android-apk-publication.md)); nie zbudowano ([Android — plan](android-plan.md)) |
-| Windows ARM64 i Linux arm64 | poza pierwszym wydaniem (Windows x64 i Android); zostają w kodzie ([Platformy i formaty pierwszego wydania](adr/0057-first-release-platforms.md)) |
-| Podpis instalatora Windows | opcjonalny; dodaje się sam po dostarczeniu certyfikatu ([Blokady](../BLOCKERS.md)) |
+| macOS | kod i skrypty są; brak Maca i konta Apple ([Budowa, podpis i notaryzacja na macOS](../../../adr/nexus-one/0056-macos-build-and-signing.md), Blokady) |
+| Android | kod i skrypty są (w tym `publish-android.sh`, [Publikacja pliku APK Androida na serwer i wpis w wykazie pobrań](../../../adr/nexus-one/0077-android-apk-publication.md)); nie zbudowano (Android — plan) |
+| Windows ARM64 i Linux arm64 | poza pierwszym wydaniem (Windows x64 i Android); zostają w kodzie ([Platformy i formaty pierwszego wydania](../../../adr/nexus-one/0057-first-release-platforms.md)) |
+| Podpis instalatora Windows | opcjonalny; dodaje się sam po dostarczeniu certyfikatu (Blokady) |
 | Google Safe Browsing | wymaga klucza Google w konfiguracji budowy |
-| Aktualizacje automatyczne Windows | kod i skrypty są ([Automatyczne aktualizacje Nexus One na Windows](adr/0050-windows-auto-update.md)), nie zostały zbudowane ani sprawdzone w maszynie Windows; do tego czasu nowszą wersję instaluje się ręcznie pełnym instalatorem |
+| Aktualizacje automatyczne Windows | kod i skrypty są ([Automatyczne aktualizacje Nexus One na Windows](../../../adr/nexus-one/0050-windows-auto-update.md)), nie zostały zbudowane ani sprawdzone w maszynie Windows; do tego czasu nowszą wersję instaluje się ręcznie pełnym instalatorem |
 | Aktualizacje Linuksa | `apt upgrade` i `dnf upgrade` po wydaniu Linuksa; do tego czasu repozytorium nie jest publiczne |
 | Instrukcja dla użytkowników | strona produktu `danaco-nexus.pl/nexus-one` oraz [Instalacja i pierwsze uruchomienie](instalacja-uzytkownik.md) |
 
@@ -114,4 +114,4 @@ sudo dnf install nexus-one
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
 *© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
-*Warunki korzystania: [Licencja produktu](../LICENSE). Kontakt: support@danaco-group.pl*
+*Warunki korzystania: [Licencja produktu](../../../../LICENSE). Kontakt: support@danaco-group.pl*

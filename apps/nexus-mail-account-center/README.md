@@ -21,7 +21,7 @@
 | **Przeznaczenie** | Opisuje przeznaczenie, konfigurację, trasy, zabezpieczenia i polecenia aplikacji Account Center, aby deweloper mógł ją uruchomić i rozwijać. |
 | **Zakres** | przeznaczenie aplikacji, konfiguracja, trasy, zabezpieczenia, polecenia, wykaz plików, sprzątanie |
 | **Poza zakresem** | zakładanie konta i hasło (Nexus Home), skrzynki i limity poczty (płaszczyzna sterowania poczty), portal administratora ([Panel administratora](../nexus-mail-admin/README.md)) |
-| **Dokument nadrzędny** | [Aplikacje klienckie](../README.md) |
+| **Dokument nadrzędny** | Aplikacje klienckie |
 | **Dokumenty powiązane** | [Panel administratora](../nexus-mail-admin/README.md) · [Pakiet design-system](../../packages/nexus-mail-design-system/README.md) · [Pakiet i18n](../../packages/nexus-mail-i18n/README.md) · [Pakiet brand](../../packages/nexus-mail-brand/README.md) |
 | **Źródła normatywne** | `aplikacja/apps/nexus-mail-account-center/src/server/config.ts` · `aplikacja/apps/nexus-mail-account-center/src/proxy.ts` · [Account Center bez zakładania skrzynki](../../docs/adr/nexus-mail/0105-account-center-bez-zakladania-skrzynki.md) |
 | **Zasada nadrzędna** | Gdy opis w tym dokumencie i kod aplikacji różnią się, rozstrzyga kod aplikacji. |

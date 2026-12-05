@@ -8,7 +8,7 @@ import { AdminError } from '../client/admin-client';
 import { messages } from '../i18n/messages';
 import { fakeClient, ORG } from '../test-support/fake-client';
 import { AdminApp } from './admin-app';
-import { accessibilityViolations } from '../../../../tests/setup/accessibility';
+import { accessibilityViolations } from '../../../../tests/nexus-mail-client/setup/accessibility';
 
 const t = messages('pl');
 const HOME = 'https://home.example.com/konto';

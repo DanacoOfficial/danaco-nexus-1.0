@@ -21,7 +21,7 @@
 | **Przeznaczenie** | Opisuje zasady, użycie i polecenia pakietu tekstów, aby deweloper dodawał teksty, liczebniki i formatowanie zgodnie z jedną logiką. |
 | **Zakres** | klucze i języki `pl` oraz `en`, odmiana przez liczebnik, formatowanie dat i liczb, użycie w aplikacjach z własnymi kluczami i w React, polecenia, wykaz, sprzątanie |
 | **Poza zakresem** | katalogi kluczy Account Center i panelu administratora (`src/` każdej aplikacji), etykiety komponentów poza `componentLabels` ([Katalog komponentów](../../docs/architecture/nexus-mail/system-projektowy/komponenty.md)) |
-| **Dokument nadrzędny** | [Pakiety klienckie](../README.md) |
+| **Dokument nadrzędny** | Pakiety klienckie |
 | **Dokumenty powiązane** | [Pakiet design-system](../nexus-mail-design-system/README.md) · [Account Center](../../apps/nexus-mail-account-center/README.md) · [Panel administratora](../../apps/nexus-mail-admin/README.md) · [Wzorce](../../docs/architecture/nexus-mail/system-projektowy/wzorce.md) |
 | **Źródła normatywne** | `aplikacja/packages/nexus-mail-i18n/src/` · [Wspólna logika tekstów paneli](../../docs/adr/nexus-mail/0088-wspolna-logika-tekstow-paneli.md) |
 | **Zasada nadrzędna** | Gdy opis w tym dokumencie i kod pakietu różnią się, rozstrzyga kod pakietu. |

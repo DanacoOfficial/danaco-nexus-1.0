@@ -22,9 +22,9 @@ Odsyłacze do plansz, podglądów, zrzutów i plików źródłowych prowadzą do
 | **Odbiorcy** | deweloper warstwy klienckiej · projektant · zespół „Produkt i UX” |
 | **Przeznaczenie** | Wiążąca specyfikacja każdego komponentu interfejsu Danaco Nexus; z niej powstają komponenty React i ekrany. |
 | **Zakres** | Przyciski, pola, pole wiadomości, karty, tabela plików, okna dialogowe, menu, dymki, powiadomienia, znaczniki, awatary, zakładki, postęp, szkielet, pusty stan, nawigacja, paleta poleceń, komponenty czatu i pracy agenta |
-| **Poza zakresem** | Wartości i reguły ogólne — [System projektowy](../design-system/DESIGN_SYSTEM.md); tokeny — [Tokeny projektowe](../design-tokens/README.md); rysunek ikon — `ui-kit/ikony/`; pełne ekrany i przepływy — zespół „Produkt i UX” |
+| **Poza zakresem** | Wartości i reguły ogólne — [System projektowy](../design-system/DESIGN_SYSTEM.md); tokeny — Tokeny projektowe; rysunek ikon — `ui-kit/ikony/`; pełne ekrany i przepływy — zespół „Produkt i UX” |
 | **Dokument nadrzędny** | [System projektowy](../design-system/DESIGN_SYSTEM.md) |
-| **Dokumenty powiązane** | [Tokeny projektowe](../design-tokens/README.md) · [Wytyczne ikon](../logo/ICON_GUIDELINES.md) · [Wytyczne ruchu](../motion/MOTION_GUIDELINES.md) |
+| **Dokumenty powiązane** | Tokeny projektowe · Wytyczne ikon · [Wytyczne ruchu](../motion/MOTION_GUIDELINES.md) |
 | **Prototypy odniesienia** | `ui-kit/podglad/*.html` i rendery `*.png` (wykaz w sekcji „Makiety referencyjne”) |
 | **Źródła normatywne** | `design-tokens/dist/tokens.css` · `ui-kit/podglad/podglad.css` (realizacja referencyjna stanów) · `ui-kit/ikony/manifest.json` · WAI-ARIA Authoring Practices 1.2 · WCAG 2.2 |
 | **Zasada nadrzędna** | Komponent ma jedną nazwę kanoniczną (kolumna „Komponent” w sekcji „Wykaz komponentów”); ekran, kod i rozmowa używają tej nazwy, a nowy wariant rozszerza istniejący komponent, zamiast tworzyć nowy. |
@@ -176,17 +176,17 @@ używa symboli `icon-*` z `ui-kit/ikony/sprite.svg`.
 
 | Render | Źródło |
 |---|---|
-| [przyciski.png](podglad/przyciski.png) | [przyciski.html](podglad/przyciski.html) |
-| [pola.png](podglad/pola.png) | [pola.html](podglad/pola.html) |
-| [karty.png](podglad/karty.png) | [karty.html](podglad/karty.html) |
-| [tabela.png](podglad/tabela.png) | [tabela.html](podglad/tabela.html) |
-| [dialogi-menu.png](podglad/dialogi-menu.png) | [dialogi-menu.html](podglad/dialogi-menu.html) |
-| [elementy.png](podglad/elementy.png) | [elementy.html](podglad/elementy.html) |
-| [powiadomienia.png](podglad/powiadomienia.png) | [powiadomienia.html](podglad/powiadomienia.html) |
-| [paleta-polecen.png](podglad/paleta-polecen.png) | [paleta-polecen.html](podglad/paleta-polecen.html) |
-| [nawigacja.png](podglad/nawigacja.png) | [nawigacja.html](podglad/nawigacja.html) |
-| [czat.png](podglad/czat.png) | [czat.html](podglad/czat.html) |
-| [czat-agent.png](podglad/czat-agent.png) | [czat-agent.html](podglad/czat-agent.html) |
+| przyciski.png | przyciski.html |
+| pola.png | pola.html |
+| karty.png | karty.html |
+| tabela.png | tabela.html |
+| dialogi-menu.png | dialogi-menu.html |
+| elementy.png | elementy.html |
+| powiadomienia.png | powiadomienia.html |
+| paleta-polecen.png | paleta-polecen.html |
+| nawigacja.png | nawigacja.html |
+| czat.png | czat.html |
+| czat-agent.png | czat-agent.html |
 
 Render makiety:
 

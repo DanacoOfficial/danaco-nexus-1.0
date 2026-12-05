@@ -22,7 +22,7 @@
 | **Zakres** | wybór wersji, wynik nakładania 22 łatek przed przeniesieniem, nadpisania z `overrides/`, stan AccountManagerDelegate na Androidzie, przeniesienie łatek, nowy cel `//nexus:chrome_browser_ui`, konfiguracja budowy trzech wariantów, przygotowanie drzewa |
 | **Poza zakresem** | kompilacja i testy przeglądarki (plan wykonawczy Nexus 1.0, decyzja D10: tylko łatki i konfiguracja) |
 | **Dokument nadrzędny** | [Wydania Nexus One](README.md) |
-| **Dokumenty powiązane** | [Raport konfliktów łatek: Chromium 156.0.8078.25](chromium-156.0.8078.25-konflikty.md) · [Procedura przejścia na nową wersję Chromium](../../../../adr/nexus-one/0058-chromium-update-procedure.md) · [Android — plan](../android-plan.md) |
+| **Dokumenty powiązane** | [Raport konfliktów łatek: Chromium 156.0.8078.25](chromium-156.0.8078.25-konflikty.md) · [Procedura przejścia na nową wersję Chromium](../../../../adr/nexus-one/0058-chromium-update-procedure.md) · Android — plan |
 | **Źródła normatywne** | `przegladarka/scripts/update-chromium.py` · `przegladarka/patches/series` · `przegladarka/patches/areas.txt` · `przegladarka/BUILD.gn` |
 | **Zasada nadrzędna** | Tabela łatek w rozdziale 3 opisuje stan sprzed przeniesienia; po przeniesieniu wszystkie 22 łatki nakładają się na drzewo 157.0.8103.78, a `gn gen` i `gn check '//nexus/*'` kończą się kodem 0 dla `linux-x64`, `win-x64` i `android-arm64`; kodu nie skompilowano. |
 
@@ -103,7 +103,7 @@ Brak zmian.
 | `kMigrateAccountManagerDelegate` (nowa 157.0.8103.78) | `base::FEATURE_DISABLED_BY_DEFAULT` |
 | `AccountManagerDelegate.java` | bez zmian |
 
-`NexusAccountManagerDelegate` nie wymaga poprawki (sekcja „Ryzyka” w [Android — plan](../android-plan.md)).
+`NexusAccountManagerDelegate` nie wymaga poprawki (sekcja „Ryzyka” w Android — plan).
 
 ---
 
@@ -152,4 +152,4 @@ Po przeniesieniu `scripts/apply-patches.sh` nałożył 22 z 22 łatek, a `script
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
 *© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
-*Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*
+*Warunki korzystania: [Licencja produktu](../../../../../LICENSE). Kontakt: support@danaco-group.pl*

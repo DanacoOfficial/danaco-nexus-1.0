@@ -63,7 +63,7 @@ zostawia poprzednie zasady, a punkt nie zwraca kodu 402.
 ## 3. Konsekwencje
 
 - Zasady organizacji i rodzica działają w przeglądarce bez własnego serwera zasad (DM Server).
-- Zasady inne niż puste wymagają sprawdzenia na żywo po stronie Nexusa; stan tej zależności opisują [Blokady](../../BLOCKERS.md).
+- Zasady inne niż puste wymagają sprawdzenia na żywo po stronie Nexusa; stan tej zależności opisują Blokady.
 - Do odpowiedzi dołączono pole `access_windows` z godzinami dostępu dziecka ([Kontrola czasu u dziecka](0060-child-screen-time-control.md)).
 
 ---
@@ -73,4 +73,4 @@ zostawia poprzednie zasady, a punkt nie zwraca kodu 402.
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
 *© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
-*Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*
+*Warunki korzystania: [Licencja produktu](../../../LICENSE). Kontakt: support@danaco-group.pl*

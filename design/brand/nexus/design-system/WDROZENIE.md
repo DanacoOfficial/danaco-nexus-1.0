@@ -22,7 +22,7 @@ Odsyłacze do plansz, podglądów, zrzutów i plików źródłowych prowadzą do
 | **Odbiorcy** | deweloper warstwy klienckiej · projektant · osoba wdrażająca |
 | **Przeznaczenie** | Opisuje, w jaki sposób system projektowy, pakiet marki i materiały ruchome są faktycznie użyte w aplikacji, powłoce Nexus Desktop, rozszerzeniu przeglądarki i aplikacji Android. |
 | **Zakres** | Łańcuch tokenów, przeniesienie pakietów marki, role semantyczne w kodzie, reguły Aurory, kroje, ikony, materiały ruchome, kontrole |
-| **Poza zakresem** | Znaczenie tokenów — [System projektowy](DESIGN_SYSTEM.md); wartości — [Tokeny projektowe](../design-tokens/README.md); treść strony produktu — [Specyfikacja strony](../landing/LANDING_PAGE_SPEC.md) |
+| **Poza zakresem** | Znaczenie tokenów — [System projektowy](DESIGN_SYSTEM.md); wartości — Tokeny projektowe; treść strony produktu — Specyfikacja strony |
 | **Dokument nadrzędny** | [System projektowy](DESIGN_SYSTEM.md) |
 | **Źródła normatywne** | `design-tokens/dist/tokens.css` · `frontend/src/styles.css` · `frontend/scripts/zasoby.py` |
 | **Zasada nadrzędna** | W kodzie aplikacji nie ma wartości barwy, kroju ani czasu wpisanej wprost. Jest wyłącznie rola semantyczna albo token. |
@@ -176,18 +176,18 @@ Zrzuty z budowy produkcyjnej, szerokość 1440 px, motyw ciemny (o ile nie zapis
 
 | Zrzut | Co pokazuje |
 |---|---|
-| [hero](wdrozenie/zrzuty/01-hero.png) | nagłówek strony produktu, Aurora w drugim zdaniu, tło `aurora-mgla` |
-| [funkcje](wdrozenie/zrzuty/02-funkcje.png) | siatka bento z kropką rodzaju i nazwami narzędzi |
-| [ruch](wdrozenie/zrzuty/03-ruch.png) | nagrania z `motion/przyklady/` odtwarzane w polu widzenia |
-| [prywatność](wdrozenie/zrzuty/04-prywatnosc.png) | schemat drogi danych i cztery gwarancje na tle `noc-horyzont` |
-| [powłoka, motyw ciemny](wdrozenie/zrzuty/05-powloka-ciemna.png) | ekran powitalny aplikacji z podpowiedzią palety poleceń |
-| [praca agenta](wdrozenie/zrzuty/06-rozmowa-agent.png) | obrys Aurory i poświata na wykonywanym kroku, czasy po polsku |
-| [paleta poleceń](wdrozenie/zrzuty/07-paleta-polecen.png) | `Ctrl K`: moduły, rozmowy, skróty klawiszowe |
-| [powłoka, motyw jasny](wdrozenie/zrzuty/08-powloka-jasna.png) | te same role semantyczne w motywie jasnym |
-| [cennik](wdrozenie/zrzuty/09-cennik.png) | plan dostępny z obrysem akcentu i poświatą, plany „Wkrótce” bez ceny |
-| [wezwanie końcowe](wdrozenie/zrzuty/10-okno.png) | wezwanie końcowe na tle `luk-okno` |
-| [portal](wdrozenie/zrzuty/11-portal.png) · [cennik portalu](wdrozenie/zrzuty/12-portal-cennik.png) | witryna produktowa na tych samych rolach |
-| [stopka](wdrozenie/zrzuty/13-stopka.png) | spięcie strony produktu, portalu i piaskownicy |
+| hero | nagłówek strony produktu, Aurora w drugim zdaniu, tło `aurora-mgla` |
+| funkcje | siatka bento z kropką rodzaju i nazwami narzędzi |
+| ruch | nagrania z `motion/przyklady/` odtwarzane w polu widzenia |
+| prywatność | schemat drogi danych i cztery gwarancje na tle `noc-horyzont` |
+| powłoka, motyw ciemny | ekran powitalny aplikacji z podpowiedzią palety poleceń |
+| praca agenta | obrys Aurory i poświata na wykonywanym kroku, czasy po polsku |
+| paleta poleceń | `Ctrl K`: moduły, rozmowy, skróty klawiszowe |
+| powłoka, motyw jasny | te same role semantyczne w motywie jasnym |
+| cennik | plan dostępny z obrysem akcentu i poświatą, plany „Wkrótce” bez ceny |
+| wezwanie końcowe | wezwanie końcowe na tle `luk-okno` |
+| portal · cennik portalu | witryna produktowa na tych samych rolach |
+| stopka | spięcie strony produktu, portalu i piaskownicy |
 
 ## 10. Kontrole
 

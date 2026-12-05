@@ -11,7 +11,7 @@ mod directory;
 mod files;
 mod incoming;
 mod remote_image;
-mod secrets;
+mod keyring_store;
 mod tray;
 mod windows;
 
@@ -65,9 +65,9 @@ pub fn run() {
         )
         .invoke_handler(tauri::generate_handler![
             incoming::ui_ready,
-            secrets::secret_get,
-            secrets::secret_set,
-            secrets::secret_delete,
+            keyring_store::secret_get,
+            keyring_store::secret_set,
+            keyring_store::secret_delete,
             directory::directory_key,
             files::pick_files,
             files::read_file,

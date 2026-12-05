@@ -14,7 +14,7 @@ import zrodloGlowna from "../portal/strony/Glowna.tsx?raw";
 import zrodloOferta from "../portal/strony/Oferta.tsx?raw";
 
 const spokojnie = (tekst: string) => tekst.replace(/ /g, " ");
-const PORADNIK = "../dokumentacja/portal/tresci-blog/02-prywatnosc-i-dane.md";
+const PORADNIK = "../docs/architecture/nexus/portal/tresci-blog/02-prywatnosc-i-dane.md";
 
 /** Poradnik czytany z dysku: vite nie podaje plików spoza katalogu aplikacji, a tsconfig nie ma typów Node. */
 async function wczytajPoradnik(): Promise<string> {

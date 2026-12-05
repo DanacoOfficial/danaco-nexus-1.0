@@ -22,7 +22,7 @@
 | **Zakres** | kroki kontroli, część sprawdzana na maszynach budujących, maszyny budujące, sekrety podpisu |
 | **Poza zakresem** | decyzja o braku GitHub Actions — [Wydania Nexus One przez lokalną kontrolę skryptów wydań](../../../docs/adr/nexus-one/0074-releases-through-the-local-gate.md); stos i wersje — [Stos etapu i wydania](../deploy/stos/README.md) |
 | **Dokument nadrzędny** | [Infrastruktura Nexus One](../README.md) |
-| **Dokumenty powiązane** | [Wydania Nexus One przez lokalną kontrolę skryptów wydań](../../../docs/adr/nexus-one/0074-releases-through-the-local-gate.md) · [Stos etapu i wydania](../deploy/stos/README.md) · [Stan weryfikacji](../../../docs/architecture/nexus-one/docs/validation/gates.md) · [Blokady](../../BLOCKERS.md) |
+| **Dokumenty powiązane** | [Wydania Nexus One przez lokalną kontrolę skryptów wydań](../../../docs/adr/nexus-one/0074-releases-through-the-local-gate.md) · [Stos etapu i wydania](../deploy/stos/README.md) · [Stan weryfikacji](../../../docs/architecture/nexus-one/docs/validation/gates.md) · Blokady |
 | **Źródła normatywne** | `infrastruktura/deploy/wydania/aplikacja.sh` · wspólne skrypty wydań repozytorium głównego (`repozytorium/wydania`, `deploy/server-release/nexus-one.conf`, `build.sh nexus-one`) |
 | **Zasada nadrzędna** | Nexus One nie używa GitHub Actions ani innego CI w chmurze; wydanie przechodzi przez kontrolę lokalną, a Chromium sprawdzają maszyny budujące. |
 
@@ -69,7 +69,7 @@ Budowa Chromium potrzebuje około 100 GB drzewa źródeł, ciepłej pamięci pod
 | Maszyna | System | Warianty |
 |---|---|---|
 | host `danaco-nexus` | Linux x64 | `linux-x64`, `linux-x64-testing`, `linux-arm64` (kompilacja skrośna), `win-x64` i `win-arm64` (kompilacja skrośna, [Budowa Windows na serwerze Linux i maszyna testowa Windows](../../../docs/adr/nexus-one/0039-windows-cross-build-and-test-machine.md)) |
-| Mac z Apple Silicon (brak, [Blokady](../../BLOCKERS.md)) | macOS 15, Xcode | `mac-x64`, `mac-arm64` |
+| Mac z Apple Silicon (brak, Blokady) | macOS 15, Xcode | `mac-x64`, `mac-arm64` |
 | maszyna `windows` (KVM) | Windows 11 | próby instalatora i MSI (WiX 4 z podpisem) |
 
 Wymagania maszyny Linux: co najmniej 32 rdzenie, 64 GB RAM i 500 GB SSD; zmienna `CHROMIUM_SRC_PARENT` stała między przebiegami, żeby `scripts/sync.sh` pobierał tylko różnice; pakiety z
@@ -80,7 +80,7 @@ Wymagania maszyny Linux: co najmniej 32 rdzenie, 64 GB RAM i 500 GB SSD; zmienna
 ## 4. Sekrety podpisu
 
 Podpis Windows (Authenticode) wykonuje `przegladarka/scripts/sign-windows.sh` z certyfikatem w katalogu sekretów `$NEXUS_SECRETS_DIR/nexus-one/`; podpis macOS (Developer ID,
-notaryzacja) wymaga konta Apple i maszyny macOS ([Blokady](../../BLOCKERS.md)). Do czasu ich otrzymania binarki powstają bez podpisu.
+notaryzacja) wymaga konta Apple i maszyny macOS (Blokady). Do czasu ich otrzymania binarki powstają bez podpisu.
 
 ---
 
@@ -89,4 +89,4 @@ notaryzacja) wymaga konta Apple i maszyny macOS ([Blokady](../../BLOCKERS.md)). 
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
 *© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
-*Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*
+*Warunki korzystania: [Licencja produktu](../../../LICENSE). Kontakt: support@danaco-group.pl*

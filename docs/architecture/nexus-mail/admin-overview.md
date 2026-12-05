@@ -20,9 +20,9 @@
 | **Odbiorcy** | deweloper · Operator |
 | **Przeznaczenie** | Opisuje API panelu administratora Nexus Mail, macierz ról portalu, konfigurację i polecenia pracy. |
 | **Zakres** | wykaz katalogu, operacje i trasy portalu, zasady, konfiguracja admin-api, polecenia |
-| **Poza zakresem** | interfejs portalu — `aplikacja/apps/admin`; model uprawnień — [Dokumentacja administracji](dokumentacja/README.md); decyzja o rolach — [ADR-0025](../../adr/nexus-mail/0025-panel-administratora-rbac.md) |
+| **Poza zakresem** | interfejs portalu — `aplikacja/apps/admin`; model uprawnień — Dokumentacja administracji; decyzja o rolach — [ADR-0025](../../adr/nexus-mail/0025-panel-administratora-rbac.md) |
 | **Dokument nadrzędny** | [Spis dokumentacji](README.md) |
-| **Dokumenty powiązane** | [Dokumentacja administracji](dokumentacja/README.md) · [API](api.md) · [Architektura](architektura/README.md) |
+| **Dokumenty powiązane** | Dokumentacja administracji · [API](api.md) · [Architektura](architektura/README.md) |
 | **Źródła normatywne** | `packages/rbac/src/rbac.ts` · `apps/admin-api/openapi.json` · `apps/admin-api/src` |
 | **Zasada nadrzędna** | Gdy opis i kod różnią się, rozstrzyga kod, a opis poprawia się razem z nim. |
 
@@ -129,4 +129,4 @@ Zmiany wyłącznie commitem w tym repozytorium; zbędny plik usuwa się `git rm`
 ---
 *Nexus Mail — poczta platformy Nexus 1.0 · status Deweloperski*
 *© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.*
-*Warunki korzystania: [Licencja produktu](LICENSE). Kontakt: support@danaco-group.pl*
+*Warunki korzystania: [Licencja produktu](../../../LICENSE). Kontakt: support@danaco-group.pl*

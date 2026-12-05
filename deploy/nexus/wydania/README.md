@@ -699,8 +699,8 @@ przeżywają wymianę wydania. Materiały przygotowane w repozytorium wczytuje o
 polecenie — uruchamiane w środowisku, którego dotyczy:
 
 ```
-deploy/nexus-cli.sh materialy-portalu --katalog dokumentacja/portal/tresci-startowe                 # production
-deploy/nexus-cli.sh --przedsionek materialy-portalu --katalog dokumentacja/portal/tresci-startowe   # przedsionek
+deploy/nexus-cli.sh materialy-portalu --katalog docs/architecture/nexus/portal/tresci-startowe                 # production
+deploy/nexus-cli.sh --przedsionek materialy-portalu --katalog docs/architecture/nexus/portal/tresci-startowe   # przedsionek
 ```
 
 `nexus-cli.sh` uruchamia kod wersji, na której stoi etap (`produkcja/biezaca` albo
@@ -709,10 +709,10 @@ roboczego, bo polecenia zakładają schemat bazy. Gdy etap nie ma wersji, polece
 błędem. Ścieżki w argumentach (`--katalog dokumentacja/...`) liczą się od korzenia repozytorium.
 
 Domyślnie powstają szkice, `--opublikuj` publikuje od razu, a powtórne wczytanie nadpisuje
-pozycję o tym samym adresie. Szczegóły: `dokumentacja/portal/tresci-startowe/README.md`.
+pozycję o tym samym adresie. Szczegóły: `docs/architecture/nexus/portal/tresci-startowe/README.md`.
 
 **Poprawka w pliku sama nie dochodzi do klienta.** Wydanie jej nie wnosi, a portal czyta
 bazę — dopóki nikt nie uruchomi polecenia powyżej, na stronie stoi poprzednia wersja
-tekstu. Po każdej zmianie w `dokumentacja/portal/tresci-startowe` wczytaj materiały ponownie
+tekstu. Po każdej zmianie w `docs/architecture/nexus/portal/tresci-startowe` wczytaj materiały ponownie
 w obu środowiskach. Uwaga: wczytanie nadpisuje pozycję o tym samym adresie, więc zabierze
 też poprawki naniesione wcześniej w panelu portalu.

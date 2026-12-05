@@ -161,7 +161,7 @@ flowchart TB
   profiles --> account
 ```
 
-Legenda: `browser/android` zawiera rdzeń konta, aktywności i skróty Androida ([Android — plan](../android-plan.md)); `app/` zawiera teksty i ikony wektorowe; `overrides/` i `patches/` zmieniają drzewo Chromium
+Legenda: `browser/android` zawiera rdzeń konta, aktywności i skróty Androida (Android — plan); `app/` zawiera teksty i ikony wektorowe; `overrides/` i `patches/` zmieniają drzewo Chromium
 ([Model nakładki na Chromium](../../../../adr/nexus-one/0001-chromium-overlay-model.md)).
 
 ---
@@ -195,4 +195,4 @@ Punkty konta mają prefiks `/v1` tam, gdzie wymaga tego protokół; punkty OAuth
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
 *© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
-*Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*
+*Warunki korzystania: [Licencja produktu](../../../../../LICENSE). Kontakt: support@danaco-group.pl*

@@ -22,8 +22,8 @@
 | **Zakres** | zabezpieczenia production, scenariusze awarii, zmiana decyzji o kopiach, test stosu |
 | **Poza zakresem** | codzienna obsługa — [Runbook operacyjny](operations.md); wdrożenie — [Wdrożenie](deployment.md) |
 | **Dokument nadrzędny** | [Spis dokumentacji](README.md) |
-| **Dokumenty powiązane** | [Runbook operacyjny](operations.md) · [Wdrożenie](deployment.md) · [Rejestr blokad](blokady.md) |
-| **Źródła normatywne** | [ADR-0034](adr/0034-bez-helm-terraform-i-kopii.md) · `infrastruktura/deploy/wydania` · `infrastruktura/scripts/smoke.sh` |
+| **Dokumenty powiązane** | [Runbook operacyjny](operations.md) · [Wdrożenie](deployment.md) · Rejestr blokad |
+| **Źródła normatywne** | [ADR-0034](../../adr/nexus-mail/0034-bez-helm-terraform-i-kopii.md) · `infrastruktura/deploy/wydania` · `infrastruktura/scripts/smoke.sh` |
 | **Zasada nadrzędna** | Production nie ma kopii zapasowych, a powrót wersji nie przywraca danych. |
 
 ---
@@ -39,9 +39,9 @@
 
 ## 1. Stan
 
-Production Nexus Mail nie ma kopii zapasowych ([ADR-0034](adr/0034-bez-helm-terraform-i-kopii.md)). Nie ma więc celu punktu odtworzenia ani celu czasu odtworzenia z kopii: po utracie
+Production Nexus Mail nie ma kopii zapasowych ([ADR-0034](../../adr/nexus-mail/0034-bez-helm-terraform-i-kopii.md)). Nie ma więc celu punktu odtworzenia ani celu czasu odtworzenia z kopii: po utracie
 danych production odtworzenie z kopii nie jest możliwe. Powrót do poprzedniej wersji aplikacji zapewnia punkt przywracania wydań (`rollback.sh nexus-mail 1`), a nie dane.
-Dysk serwera nie jest szyfrowany ([ADR-0082](adr/0082-szyfrowanie-poczty-na-zyczenie-osoby.md)).
+Dysk serwera nie jest szyfrowany ([ADR-0082](../../adr/nexus-mail/0082-szyfrowanie-poczty-na-zyczenie-osoby.md)).
 
 | Co | Zabezpieczenie | Czego nie chroni |
 |---|---|---|
@@ -81,4 +81,4 @@ Wynik z 30.09.2026: [start stosu](wydajnosc/start-stosu.md).
 ---
 *Nexus Mail — poczta platformy Nexus 1.0 · status Deweloperski*
 *© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.*
-*Warunki korzystania: [Licencja produktu](../LICENSE). Kontakt: support@danaco-group.pl*
+*Warunki korzystania: [Licencja produktu](../../../LICENSE). Kontakt: support@danaco-group.pl*

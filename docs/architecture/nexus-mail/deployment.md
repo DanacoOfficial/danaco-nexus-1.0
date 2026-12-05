@@ -44,10 +44,10 @@
 
 Dwa sposoby uruchomienia, oba z tych samych obrazów, zmiennych i sekretów:
 
-- **danaco-nexus (produkcja Danaco)** — stos etapu z serwerem poczty hosta `danaco-poczta` ([ADR-0032](adr/0032-jeden-adres-i-serwer-poczty-hosta.md)). Kolejność kroków,
+- **danaco-nexus (produkcja Danaco)** — stos etapu z serwerem poczty hosta `danaco-poczta` ([ADR-0032](../../adr/nexus-mail/0032-jeden-adres-i-serwer-poczty-hosta.md)). Kolejność kroków,
   sekrety i wpisy w Nexus Home: [stos etapu](../../../deploy/nexus-mail/deploy/stos/README.md). Plan serwera poczty: `nexus/deploy/poczta` (repozytorium
   `nexus`), generowany z `serwer/stalwart/environments/host-production.json`.
-- **Samodzielny host Docker Compose** (ADR-0026) — własny Stalwart w stosie, opisany niżej. Helm i Terraform nie są używane ([ADR-0034](adr/0034-bez-helm-terraform-i-kopii.md)); wdrożenie to Docker Compose i skrypty wydań.
+- **Samodzielny host Docker Compose** (ADR-0026) — własny Stalwart w stosie, opisany niżej. Helm i Terraform nie są używane ([ADR-0034](../../adr/nexus-mail/0034-bez-helm-terraform-i-kopii.md)); wdrożenie to Docker Compose i skrypty wydań.
 
 ---
 
@@ -136,7 +136,7 @@ OpenTelemetry) i Grafana z pulpitem „Nexus Mail — stan usług” (ADR-0027).
 
 Nowy adres nie ma reputacji; duże serwisy ograniczają pocztę z niego. Dobowy limit całego serwera ustawia `limits.warmupMessagesPerDay`
 w środowisku hosta (w kontenerze zmienna `WARMUP_DAILY_LIMIT`); plan nakłada go jako ogólny limit wysyłki, a po rozgrzaniu pole usuwa się
-z planu i nakłada plan ponownie. Limitów na konto i progu nowych kont plan nie ma ([ADR-0101](adr/0101-poczta-bez-limitow-planu.md)); ten pułap całego serwera jest jedynym i decyzją operacyjną hosta, domyślnie wyłączony. Kształt obiektu `MtaOutboundThrottle` bez klucza zgadza się ze schematem wydania ([ADR-0111](adr/0111-plan-serwera-poczty-wobec-schematu-wydania.md)); jego działanie na żywym serwerze
+z planu i nakłada plan ponownie. Limitów na konto i progu nowych kont plan nie ma ([ADR-0101](../../adr/nexus-mail/0101-poczta-bez-limitow-planu.md)); ten pułap całego serwera jest jedynym i decyzją operacyjną hosta, domyślnie wyłączony. Kształt obiektu `MtaOutboundThrottle` bez klucza zgadza się ze schematem wydania ([ADR-0111](../../adr/nexus-mail/0111-plan-serwera-poczty-wobec-schematu-wydania.md)); jego działanie na żywym serwerze
 trzeba sprawdzić po pierwszym nałożeniu planu próbą wysyłki ponad limit.
 
 | Tydzień | Limit dzienny | Działania |
@@ -173,4 +173,4 @@ danaco-nexus: `build.sh nexus-mail`, `promote.sh nexus-mail przedsionek`, `promo
 ---
 *Nexus Mail — poczta platformy Nexus 1.0 · status Deweloperski*
 *© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone.*
-*Warunki korzystania: [Licencja produktu](../LICENSE). Kontakt: support@danaco-group.pl*
+*Warunki korzystania: [Licencja produktu](../../../LICENSE). Kontakt: support@danaco-group.pl*

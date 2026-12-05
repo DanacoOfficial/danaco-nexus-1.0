@@ -5,7 +5,7 @@
 
 ## Cel
 
-Pliki środowisk, z których generator planu tworzy konfigurację Stalwarta ([generator planu](../../packages/nexus-mail-stalwart-plan/README.md)).
+Pliki środowisk, z których generator planu tworzy konfigurację Stalwarta (generator planu).
 
 ## Kto korzysta
 

@@ -22,7 +22,7 @@
 | **Zakres** | etapy, wersja i wydania, instalacja etapu, sekrety etapu, wpisy w Nexus Home, kolejność uruchomienia production, sondy i alarmy, wykaz katalogu |
 | **Poza zakresem** | pliki Compose i polecenia — [Infrastruktura](../../README.md); wdrożenie samodzielnego hosta — [Wdrożenie](../../../../docs/architecture/nexus-mail/deployment.md) |
 | **Dokument nadrzędny** | [Infrastruktura](../../README.md) |
-| **Dokumenty powiązane** | [Infrastruktura](../../README.md) · [Wdrożenie](../../../../docs/architecture/nexus-mail/deployment.md) · [Rejestr blokad](../../../dokumentacja/blokady.md) · [Runbook operacyjny](../../../../docs/architecture/nexus-mail/operations.md) |
+| **Dokumenty powiązane** | [Infrastruktura](../../README.md) · [Wdrożenie](../../../../docs/architecture/nexus-mail/deployment.md) · Rejestr blokad · [Runbook operacyjny](../../../../docs/architecture/nexus-mail/operations.md) |
 | **Źródła normatywne** | `stack.sh` · `zaloz-etap.sh` · `uprawnienia-sekretow.sh` · `production.env` · `staging.env` · `../wydania/aplikacja.sh` |
 | **Zasada nadrzędna** | W opisie są tylko nazwy i ścieżki sekretów, nigdy wartości. |
 
@@ -201,7 +201,7 @@ Nexus Mail przy najbliższej wymianie tokenu albo pętli `sync-accounts`.
 ## 5. Uruchomienie production — lista kontrolna
 
 Wszystko poniżej wykonuje administrator; nic z tego nie jest uruchamiane przez repozytorium. production nie zatrzymuje żaden
-element zewnętrzny poza pozycjami z [rejestru blokad](../../../dokumentacja/blokady.md). Skróty ścieżek:
+element zewnętrzny poza pozycjami z rejestru blokad. Skróty ścieżek:
 `MONO=<korzeń repozytorium>`,
 `STOS=$MONO/nexus-mail/infrastruktura/deploy/stos`, `POCZTA=$MONO/nexus/deploy/poczta`,
 `SEK=$NEXUS_SECRETS_DIR/nexus-mail/production`. Jednostek nie włącza się poleceniem `systemctl enable`:
@@ -210,7 +210,7 @@ stan włączenia prowadzi `konfiguracja serwera`, a pliki wdraża
 
 | Nr | Krok | Polecenia (w tej kolejności) | Kontrola przed przejściem dalej |
 |---|---|---|---|
-| 1 | Decyzje przed pracą | POP3S 995, ManageSieve 4190 i IMAP 143 są w planie hosta (Definicja Ukończenia); antywirus (decyzja D19, fail-open): milter `127.0.0.1:7357` jest w planie hosta, a na hoście potrzebne są usługi `clamav-milter` (`MilterSocket inet:7357@127.0.0.1`, `OnInfected Reject`, `OnFail Accept`) i `clamav-freshclam` (wiersze `enabled.tsv` i plik ustawień w repozytorium konfiguracji serwera); drugi składnik logowania, klucze dostępu i captcha należą do Nexus Home | wpisy [rejestru blokad](../../../dokumentacja/blokady.md) rozstrzygnięte albo przyjęte jako ograniczenie |
+| 1 | Decyzje przed pracą | POP3S 995, ManageSieve 4190 i IMAP 143 są w planie hosta (Definicja Ukończenia); antywirus (decyzja D19, fail-open): milter `127.0.0.1:7357` jest w planie hosta, a na hoście potrzebne są usługi `clamav-milter` (`MilterSocket inet:7357@127.0.0.1`, `OnInfected Reject`, `OnFail Accept`) i `clamav-freshclam` (wiersze `enabled.tsv` i plik ustawień w repozytorium konfiguracji serwera); drugi składnik logowania, klucze dostępu i captcha należą do Nexus Home | wpisy rejestru blokad rozstrzygnięte albo przyjęte jako ograniczenie |
 | 2 | Nexus Home produkcyjny | `sudo -u danaco-nexus nexus-home-cli klucz-aplikacji nexus-mail` (klucz drukowany raz → plik `$SEK/home_app_key`, skrót do `NEXUS_HOME_KLUCZE_APLIKACJI`); w pliku środowiska Home (rozdz. 4.2) `NEXUS_HOME_OIDC_ADRESY_KLIENTOW` i `NEXUS_HOME_OIDC_WYLOGOWANIE_ZAPLECZA` (`{"nexus-mail-web": "https://poczta.danaco-nexus.pl/v1/auth/backchannel-logout", …}`); `sudo systemctl restart danaco-nexus-home.service` | `curl -s -o /dev/null -w '%{http_code}\n' 'https://danaco-nexus.pl/oauth/authorize?client_id=nexus-mail-web&response_type=code&scope=openid&redirect_uri=https%3A%2F%2Fpoczta.danaco-nexus.pl%2Fauth%2Fcallback'` ≠ `400`; `curl -s https://danaco-nexus.pl/.well-known/openid-configuration` ma `"backchannel_logout_session_supported": true` |
 | 3 | Sekrety i dane | `sudo $STOS/zaloz-etap.sh production --sprawdz`, potem `sudo $STOS/zaloz-etap.sh production --wlasciciele <sub>[,<sub>…]` (lista plików: rozdz. 4.1) | `sudo $STOS/zaloz-etap.sh production --sprawdz` wypisuje tylko `present:` i `later: …/stalwart/stalwart_api_key` |
 | 4 | Serwer poczty hosta, etap pierwszy | `$MONO/nexus-mail/serwer/scripts/render-host-plan.sh --check $POCZTA`; `sudo $POCZTA/instaluj.sh`; `sudo $POCZTA/zastosuj.sh --sprawdz --start`; `sudo $POCZTA/zastosuj.sh --recovery --start` (tryb recovery kończy restart usługi; klucz API konta `administrator` w `$SEK/stalwart/stalwart_api_key`; webhook, uwierzytelnianie nadawców, nasłuchy 143/995/4190, limity Sieve); `sudo ufw allow 143/tcp`, `sudo ufw allow 995/tcp`, `sudo ufw allow 4190/tcp` | `render-host-plan.sh --check` kod 0; `zastosuj.sh --sprawdz --start` kod 0; `ss -ltn` pokazuje 143, 995 i 4190; `sudo test -s $SEK/stalwart/stalwart_api_key` kod 0 |

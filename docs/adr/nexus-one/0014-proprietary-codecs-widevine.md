@@ -21,9 +21,9 @@
 | **Odbiorcy** | deweloper · wydawca przeglądarki · właściciel produktu |
 | **Przeznaczenie** | Ustala, że budowa domyślna nie zawiera kodeków własnościowych ani Widevine, i opisuje procedurę ich włączenia po uzyskaniu licencji. |
 | **Zakres** | argumenty budowy kodeków i Widevine, procedura włączenia, konsekwencje dla odtwarzania wideo |
-| **Poza zakresem** | pozyskanie licencji kodeków i umowy Widevine — [Blokady](../../BLOCKERS.md) |
+| **Poza zakresem** | pozyskanie licencji kodeków i umowy Widevine — Blokady |
 | **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
-| **Dokumenty powiązane** | [Blokady](../../BLOCKERS.md) · [Przeglądarka](../../../apps/nexus-one-browser/README.md) |
+| **Dokumenty powiązane** | Blokady · [Przeglądarka](../../../apps/nexus-one-browser/README.md) |
 | **Źródła normatywne** | `przegladarka/build/args/` · `przegladarka/build/args/common.gni` |
 | **Zasada nadrzędna** | Do czasu uzyskania licencji budowa nie zawiera kodeków własnościowych ani modułu Widevine. |
 
@@ -58,7 +58,7 @@ Procedura włączenia po uzyskaniu licencji:
 | 2 | Widevine: `enable_widevine=true`; `bundle_widevine_cdm=false` (moduł pobiera aktualizator komponentów z serwerów Google na podstawie umowy) albo `bundle_widevine_cdm=true` z modułem dostarczonym przez Google w `third_party/widevine/cdm/<platforma>` |
 | 3 | podpis Verified Media Path na Windows i macOS: `third_party/widevine/scripts/signature_generator.py` z certyfikatem wydanym przez Google, krok wydania parametryzowany sekretem `WIDEVINE_VMP_CERT` |
 
-Brak licencji jest zapisany w [Blokady](../../BLOCKERS.md) jako zasób dostarczany przez właściciela.
+Brak licencji jest zapisany w Blokady jako zasób dostarczany przez właściciela.
 
 ---
 
@@ -74,4 +74,4 @@ Brak licencji jest zapisany w [Blokady](../../BLOCKERS.md) jako zasób dostarcza
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
 *© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
-*Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*
+*Warunki korzystania: [Licencja produktu](../../../LICENSE). Kontakt: support@danaco-group.pl*

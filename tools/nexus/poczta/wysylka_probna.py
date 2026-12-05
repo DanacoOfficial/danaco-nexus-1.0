@@ -31,8 +31,8 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
-KORZEN = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(KORZEN / "backend"))
+KORZEN = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(KORZEN / "services" / "nexus-api"))
 
 from nexus.portal import korespondencja  # noqa: E402 - pakiet backendu po dopisaniu ścieżki
 from nexus.portal.korespondencja import Wiadomosc  # noqa: E402

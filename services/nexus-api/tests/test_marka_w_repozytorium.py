@@ -26,7 +26,7 @@ KORZEN = product_root()
 
 
 def _sledzone() -> list[str]:
-    polecenie = ["git", "-C", str(KORZEN), "ls-files", "-z", "--", "marka"]
+    polecenie = ["git", "-C", str(KORZEN), "ls-files", "-z", "--", "design/brand/nexus"]
     wynik = subprocess.run(polecenie, capture_output=True, text=True, check=False)
     if wynik.returncode != 0:
         pytest.skip("poza repozytorium git (np. źródła w wersji wydania)")
@@ -44,7 +44,7 @@ def _zasoby() -> ModuleType:
 
 def test_marka_w_gicie_bez_plikow_ponad_1_mb() -> None:
     sledzone = _sledzone()
-    assert "marka/landing/ladowanie/ladowanie.js" in sledzone
+    assert "design/brand/nexus/landing/ladowanie/ladowanie.js" in sledzone
     ciezkie = [sciezka for sciezka in sledzone if (KORZEN / sciezka).stat().st_size > 1_000_000]
     assert not ciezkie, f"pliki powyżej 1 MB w marka/ (render albo nagranie?): {ciezkie}"
     # Kroje na licencji OFL 1.1: warunek 2 — licencja z notami autorów obok każdej kopii krojów.
@@ -55,7 +55,7 @@ def test_marka_w_gicie_bez_plikow_ponad_1_mb() -> None:
 
 
 def test_wymagane_zrodla_zasobow_sa_w_gicie() -> None:
-    sledzone = {sciezka.removeprefix("marka/") for sciezka in _sledzone()}
+    sledzone = {sciezka.removeprefix("design/brand/nexus/") for sciezka in _sledzone()}
     zasoby = _zasoby()
     wymagane = {zrodlo for zrodlo, _ in zasoby.PLIKI if zasoby.wymagane(zrodlo)}
     kod_i_znak = {"landing/ladowanie/ladowanie.js", "landing/tla/aurora/aurora.js", "logo/svg/symbol.svg"}
@@ -72,22 +72,22 @@ def test_zasoby_bez_mediow_i_bez_zrodel_wymaganych(
     """Świeży klon: brak mediów liczony bez błędu (--media-opcjonalne); brak kodu ładowania — błąd."""
     zasoby = _zasoby()
     repo = tmp_path / "repo"
-    (repo / "frontend" / "src").mkdir(parents=True)
+    (repo / "apps" / "nexus-web" / "src").mkdir(parents=True)
     # Tokeny i ścieżki programów serwera (ffmpeg dla zajawek) — z repozytorium.
     for katalog in ("design-tokens", "backend"):
         (repo / katalog).symlink_to(KORZEN / katalog)
-    publiczny = repo / "frontend" / "public"
+    publiczny = repo / "apps" / "nexus-web" / "public"
     monkeypatch.setattr(zasoby, "REPO", repo)
     monkeypatch.setattr(zasoby, "PUBLIC", publiczny)
     monkeypatch.setattr(zasoby, "MEDIA", tmp_path / "bez-mediow")
-    marka = tmp_path / "marka"
+    marka = tmp_path / "design" / "brand" / "nexus"
     for sciezka in _sledzone():
         (tmp_path / sciezka).parent.mkdir(parents=True, exist_ok=True)
         # Dowiązania (marka/design-tokens → ../design-tokens) kopiujemy jako dowiązania, nie jako katalogi.
         shutil.copy2(KORZEN / sciezka, tmp_path / sciezka, follow_symlinks=False)
     monkeypatch.setattr(zasoby, "MARKA", marka)
     # Spis nagrań jest śledzony przez gita — bez mediów zostaje taki, jak zatwierdzony.
-    spis = repo / "frontend" / "src" / "media" / "katalog-filmy.ts"
+    spis = repo / "apps" / "nexus-web" / "src" / "media" / "katalog-filmy.ts"
     spis.parent.mkdir(parents=True)
     spis.write_text("// spis zatwierdzony\n", encoding="utf-8")
 

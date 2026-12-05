@@ -32,8 +32,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parents[2]
-DOMYSLNY_FILM = REPO / "frontend" / "public" / "film" / "nexus-praca-60s.mp4"
+REPO = Path(__file__).resolve().parents[3]
+DOMYSLNY_FILM = REPO / "apps" / "nexus-web" / "public" / "film" / "nexus-praca-60s.mp4"
 NAZWA = "scena-hero"
 KLATKA_PLAKATU_S = 9.5
 
@@ -175,7 +175,7 @@ def main() -> int:
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     parser.add_argument("--film", type=Path, default=DOMYSLNY_FILM)
-    parser.add_argument("--wyjscie", type=Path, default=REPO / "frontend" / "public" / "film")
+    parser.add_argument("--wyjscie", type=Path, default=REPO / "apps" / "nexus-web" / "public" / "film")
     opcje = parser.parse_args()
     if not opcje.film.is_file():
         sys.exit(f"Brak filmu: {opcje.film}")

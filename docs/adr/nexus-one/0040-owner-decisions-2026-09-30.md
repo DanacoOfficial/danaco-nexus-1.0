@@ -23,7 +23,7 @@
 | **Zakres** | platformy, hosting usług, ochrona, klucze kryptograficzne, zakres Androida, konta, skutki dla macOS i Androida |
 | **Poza zakresem** | konta — [Jedno konto z Danaco Nexus i usługi w domenie danaco-nexus.pl](0041-single-account-with-danaco-nexus.md) i [Konta wyłącznie w Nexus Home](0051-accounts-only-in-nexus-home.md); ochrona — [Ochrona przed niebezpiecznymi stronami z otwartych list zagrożeń](0044-protection-open-threat-lists.md) |
 | **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
-| **Dokumenty powiązane** | [Usługi na stagingu Danaco Nexus](0046-nexus-one2-staging-services.md) · [Wydania Nexus One przez lokalną kontrolę skryptów wydań](0074-releases-through-the-local-gate.md) · [Budowa, podpis i notaryzacja na macOS](0056-macos-build-and-signing.md) · [Android — plan](../android-plan.md) |
+| **Dokumenty powiązane** | [Usługi na stagingu Danaco Nexus](0046-nexus-one2-staging-services.md) · [Wydania Nexus One przez lokalną kontrolę skryptów wydań](0074-releases-through-the-local-gate.md) · [Budowa, podpis i notaryzacja na macOS](0056-macos-build-and-signing.md) · Android — plan |
 | **Źródła normatywne** | `infrastruktura/deploy/stos/` · `przegladarka/build/args/` · `przegladarka/browser/android/` |
 | **Zasada nadrzędna** | Usługi Nexus One działają na serwerze Danaco Nexus przez Docker Compose i skrypty wydań, bez Helm i Terraform. |
 
@@ -57,7 +57,7 @@ W dawniejszej wersji punktu o hostingu wymieniono konta, Sync, pliki, asystenta 
 - macOS: Chromium nie ma oficjalnej budowy macOS z Linuksa, więc sposób budowy i podpisu wymaga maszyny macOS albo zewnętrznego
   runnera ([Budowa, podpis i notaryzacja na macOS](0056-macos-build-and-signing.md)).
 - Android wymaga zależności Androida w checkoutcie Chromium (około 40 GB) i celu `chrome_public_apk`
-  ([Android — plan](../android-plan.md)).
+  (Android — plan).
 - Serwer aktualizacji i repozytoria pakietów działają pod `danaco-nexus.pl` zamiast pierwotnej domeny; adresy wkompilowuje łatka
   `080-updater.patch`.
 
@@ -68,4 +68,4 @@ W dawniejszej wersji punktu o hostingu wymieniono konta, Sync, pliki, asystenta 
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
 *© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
-*Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*
+*Warunki korzystania: [Licencja produktu](../../../LICENSE). Kontakt: support@danaco-group.pl*

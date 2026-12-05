@@ -22,7 +22,7 @@
 | **Zakres** | instalacja na Windows i Androidzie, stan Linuksa i macOS, pierwsze uruchomienie, problem z logowaniem |
 | **Poza zakresem** | instalacja dla właściciela i administratora — [Instalacja i sprawdzenie](instalacja-wlasciciel.md); wdrożenie firmowe — [Wdrożenie firmowe](../../../../apps/nexus-one-browser/docs/wdrozenie-firmowe.md) |
 | **Dokument nadrzędny** | [Dokumentacja Nexus One](README.md) |
-| **Dokumenty powiązane** | [Instalacja i sprawdzenie](instalacja-wlasciciel.md) · [Konto przeglądarki to konto Nexus Home](adr/0072-browser-account-is-the-home-account.md) · [Platformy i formaty pierwszego wydania](adr/0057-first-release-platforms.md) · [Android: plan i stan](android-plan.md) |
+| **Dokumenty powiązane** | [Instalacja i sprawdzenie](instalacja-wlasciciel.md) · [Konto przeglądarki to konto Nexus Home](../../../adr/nexus-one/0072-browser-account-is-the-home-account.md) · [Platformy i formaty pierwszego wydania](../../../adr/nexus-one/0057-first-release-platforms.md) · Android: plan i stan |
 | **Źródła normatywne** | `infrastruktura/update-server/README.md` · `przegladarka/scripts/package-windows.sh` · `infrastruktura/deploy/publish-android.sh` |
 | **Zasada nadrzędna** | Pliki instalacyjne pojawiają się na stronie produktu w Nexus Home po opublikowaniu wydania; instrukcja nie podaje adresów plików ani repozytoriów, których strona jeszcze nie oferuje. |
 
@@ -50,7 +50,7 @@ Nexus z adresem `@nexus.mail.pl`, które zakłada się w Nexus Home.
 
 1. Pobierz instalator ze strony produktu i sprawdź jego sumę SHA-256 z wykazu na stronie.
 2. Uruchom instalator. Instalacja jest dla bieżącego użytkownika i nie wymaga uprawnień administratora; skrót „Nexus One” pojawi się w menu Start.
-3. Instalator nie jest jeszcze podpisany certyfikatem wydawcy, więc Windows SmartScreen pokaże ostrzeżenie „system Windows ochronił ten komputer”. Sprawdź, czy suma SHA-256 pliku zgadza się z wykazem na stronie, wybierz „Więcej informacji”, a potem „Uruchom mimo to” ([Windows bez podpisu Authenticode do czasu certyfikatu](adr/0080-windows-unsigned-release.md)).
+3. Instalator nie jest jeszcze podpisany certyfikatem wydawcy, więc Windows SmartScreen pokaże ostrzeżenie „system Windows ochronił ten komputer”. Sprawdź, czy suma SHA-256 pliku zgadza się z wykazem na stronie, wybierz „Więcej informacji”, a potem „Uruchom mimo to” ([Windows bez podpisu Authenticode do czasu certyfikatu](../../../adr/nexus-one/0080-windows-unsigned-release.md)).
 4. Po instalacji przeglądarka aktualizuje się sama.
 
 ---
@@ -66,9 +66,9 @@ Nexus z adresem `@nexus.mail.pl`, które zakłada się w Nexus Home.
 
 ## 4. Linux i macOS
 
-Linux i macOS nie należą do pierwszego wydania (Windows x64 i Android, [Platformy i formaty pierwszego wydania](adr/0057-first-release-platforms.md)); pakiety Linuksa (`.deb`, `.rpm`, archiwum `.tar.xz`) pojawią się
-na stronie produktu z jego wydaniem, razem z poleceniem dodającym repozytorium. Repozytorium apt i dnf nie jest dostępne publicznie do tego czasu ([Repozytorium apt i dnf niedostępne publicznie do wydania Linuksa](adr/0078-package-repository-not-public.md)).
-Format AppImage nie jest dostarczany ([Brak formatu AppImage](adr/0052-no-appimage.md)).
+Linux i macOS nie należą do pierwszego wydania (Windows x64 i Android, [Platformy i formaty pierwszego wydania](../../../adr/nexus-one/0057-first-release-platforms.md)); pakiety Linuksa (`.deb`, `.rpm`, archiwum `.tar.xz`) pojawią się
+na stronie produktu z jego wydaniem, razem z poleceniem dodającym repozytorium. Repozytorium apt i dnf nie jest dostępne publicznie do tego czasu ([Repozytorium apt i dnf niedostępne publicznie do wydania Linuksa](../../../adr/nexus-one/0078-package-repository-not-public.md)).
+Format AppImage nie jest dostarczany ([Brak formatu AppImage](../../../adr/nexus-one/0052-no-appimage.md)).
 
 ---
 
@@ -93,4 +93,4 @@ Jeśli po wyborze „Zaloguj się” widzisz stronę „Błąd 404” na adresie
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
 *© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
-*Warunki korzystania: [Licencja produktu](../LICENSE). Kontakt: support@danaco-group.pl*
+*Warunki korzystania: [Licencja produktu](../../../../LICENSE). Kontakt: support@danaco-group.pl*

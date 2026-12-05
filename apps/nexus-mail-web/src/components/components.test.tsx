@@ -11,7 +11,7 @@ import { ReaderPane, type ReaderActions } from './reader-pane';
 import { Sidebar, type SidebarProps } from './sidebar';
 import { email, mailbox } from './test-support/fixtures';
 import { applyTheme, ThemeSwitcher } from '@nexus-mail/design-system/web';
-import { accessibilityViolations } from '../../../../tests/setup/accessibility';
+import { accessibilityViolations } from '../../../../tests/nexus-mail-client/setup/accessibility';
 
 const themeLabels = (t: ReturnType<typeof messages>) => ({
   theme: t.theme,

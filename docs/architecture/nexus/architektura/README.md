@@ -68,8 +68,8 @@ Dokument aktualizuje się razem ze zmianą w katalogu; nieaktualny fragment popr
 | Dokument | Klasa | Odpowiada na pytanie |
 |---|---|---|
 | [ARCHITEKTURA-DOCELOWA.md](ARCHITEKTURA-DOCELOWA.md) | specyfikacja docelowa | Jak ma być zbudowany i dlaczego właśnie tak? |
-| [ROADMAPA.md](ROADMAPA.md) | plan wdrożenia | W jakiej kolejności przejść z pierwszego do drugiego i kiedy etap jest zamknięty? |
-| [BACKLOG.md](BACKLOG.md) | rejestr zadań | Co konkretnie trzeba zrobić, w jakich plikach i jakim nakładem? |
+| ROADMAPA.md | plan wdrożenia | W jakiej kolejności przejść z pierwszego do drugiego i kiedy etap jest zamknięty? |
+| BACKLOG.md | rejestr zadań | Co konkretnie trzeba zrobić, w jakich plikach i jakim nakładem? |
 
 Pakiet nie opisuje funkcji produktu. Te opisują [`dokumentacja/moduly/`](../moduly/) i
 [`README.md`](../overview.md) repozytorium.
@@ -108,8 +108,8 @@ Kto czyta pierwszy raz — po kolei. Kto szuka konkretu — przez tabelę w sekc
 | Dlaczego rozmowa musi trafiać do tego samego procesu roboczego? | [Architektura docelowa, rozdz. 5](ARCHITEKTURA-DOCELOWA.md#5-warstwa-wykonawcza-i-powinowactwo-sesji) |
 | Jak mierzyć, że system działa? | [Architektura docelowa, rozdz. 12](ARCHITEKTURA-DOCELOWA.md#12-obserwowalność) |
 | Jak mierzyć, że system działa i kiedy ostrzega? | [Architektura docelowa, rozdz. 12](ARCHITEKTURA-DOCELOWA.md#12-obserwowalność) i [alarmy](../eksploatacja/ALERTS.md) |
-| Od czego zacząć? | [Roadmapa, etap 1](ROADMAPA.md#3-etap-1--fundament-jakości-i-migracje) |
-| Które zadanie wziąć teraz? | [Backlog, rozdz. 2](BACKLOG.md#2-grupa-fundament-jakości-i-migracje) — pozycje o priorytecie krytycznym |
+| Od czego zacząć? | Roadmapa, etap 1 |
+| Które zadanie wziąć teraz? | Backlog, rozdz. 2 — pozycje o priorytecie krytycznym |
 
 ---
 
@@ -118,7 +118,7 @@ Kto czyta pierwszy raz — po kolei. Kto szuka konkretu — przez tabelę w sekc
 | Zmiana | Skutek dla pakietu |
 |---|---|
 | Zmiana decyzji architektonicznej | wpis w sekcji „Decyzje i odrzucone warianty” [Architektury docelowej](ARCHITEKTURA-DOCELOWA.md) z wariantem odrzuconym |
-| Zamknięcie etapu | przegląd priorytetów w [Backlogu](BACKLOG.md) |
+| Zamknięcie etapu | przegląd priorytetów w Backlogu |
 
 ---
 
@@ -193,7 +193,7 @@ od tej wielkości.
 
 | Zdarzenie | Działanie |
 |---|---|
-| Zamknięcie etapu roadmapy | przegląd priorytetów w [Backlogu](BACKLOG.md) |
+| Zamknięcie etapu roadmapy | przegląd priorytetów w Backlogu |
 | Decyzja architektoniczna | wpis w sekcji „Decyzje i odrzucone warianty” [Architektury docelowej](ARCHITEKTURA-DOCELOWA.md) |
 | Wersja pakietu | wersję podnosi się wspólnie dla wszystkich trzech dokumentów |
 

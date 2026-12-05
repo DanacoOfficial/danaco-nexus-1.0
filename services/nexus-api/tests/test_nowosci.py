@@ -151,17 +151,18 @@ ZLY_DZIENNIK = """# Dziennik zmian
 
 
 def _wydanie(tmp_path: Path, *, nowosci: str | None, dziennik: str | None = None) -> TestClient:
-    """Układ wydania: <wydanie>/frontend/dist obok <wydanie>/NOWOSCI.md i CHANGELOG.md."""
+    """Układ wydania: <wydanie>/apps/nexus-web/dist obok <wydanie>/docs/release-notes/nexus.md."""
     korzen = tmp_path / "wydanie"
-    (korzen / "frontend" / "dist").mkdir(parents=True)
+    (korzen / "apps" / "nexus-web" / "dist").mkdir(parents=True)
     if nowosci is not None:
-        (korzen / "NOWOSCI.md").write_text(nowosci, encoding="utf-8")
+        (korzen / "docs" / "release-notes").mkdir(parents=True)
+        (korzen / "docs" / "release-notes" / "nexus.md").write_text(nowosci, encoding="utf-8")
     if dziennik is not None:
         (korzen / "CHANGELOG.md").write_text(dziennik, encoding="utf-8")
     aplikacja = FastAPI()
     aplikacja.include_router(modul.router)
     aplikacja.dependency_overrides[require_session] = lambda: None
-    aplikacja.state.settings = SimpleNamespace(static_dir=korzen / "frontend" / "dist")
+    aplikacja.state.settings = SimpleNamespace(static_dir=korzen / "apps" / "nexus-web" / "dist")
     return TestClient(aplikacja)
 
 
@@ -217,7 +218,7 @@ def test_odpowiedz_nie_ma_sciezek_serwerow_ani_numerow_zadan(tmp_path: Path) -> 
 def test_plik_nowosci_z_repozytorium_jest_czysty_dla_klienta() -> None:
     """Pierwszy wpis (szkic zmian etapu 0) przechodzi filtr w całości."""
     korzen = product_root()
-    tresc = (korzen / "NOWOSCI.md").read_text(encoding="utf-8")
+    tresc = (korzen / "docs" / "release-notes" / "nexus.md").read_text(encoding="utf-8")
 
     dane = czytaj_nowosci(tresc)
 

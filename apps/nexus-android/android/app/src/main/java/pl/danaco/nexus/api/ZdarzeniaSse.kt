@@ -1,4 +1,4 @@
-// Wygenerowano przez narzedzia/zdarzenia-sse/generuj.py ze zdarzenia-sse.json; nie edytować ręcznie.
+// Wygenerowano przez tools/nexus/zdarzenia-sse/generuj.py ze zdarzenia-sse.json; nie edytować ręcznie.
 package pl.danaco.nexus.api
 
 /** Typy zdarzeń strumienia zadania (SSE). */

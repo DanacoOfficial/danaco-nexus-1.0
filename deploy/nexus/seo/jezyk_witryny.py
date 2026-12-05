@@ -10,7 +10,7 @@ Sprawdza teksty dla klienta strony produktu i portalu. Dwa tryby:
         Kontrola źródeł (bez sieci): formy „sam/sama/sami/…”, pauza „—” zamiast półpauzy „–”,
         kropka na końcu nagłówka (h1–h4 w TSX, nagłówki Markdown, pola `tytul`/`naglowek`),
         tytuł poradnika bez cudzysłowu, „funkcjonalności”, „Login” w tekście, odmiana „Danaco Nexus”.
-        Zakres: frontend/src/landing, frontend/src/portal, frontend/src/dane, dokumentacja/portal,
+        Zakres: frontend/src/landing, frontend/src/portal, frontend/src/dane, docs/architecture/nexus/portal,
         frontend/index.html (bez plików testowych i komentarzy).
 
     python3 deploy/seo/jezyk_witryny.py lt PLIK.txt [PLIK.txt …] [--adres http://127.0.0.1:8010]
@@ -33,7 +33,7 @@ Zamiana pauzy na półpauzę:
     python3 deploy/seo/jezyk_witryny.py zamien-kreski              # tylko liczby zamian na plik
     python3 deploy/seo/jezyk_witryny.py zamien-kreski --zastosuj   # zapisuje zmiany
     python3 deploy/seo/jezyk_witryny.py zamien-kreski PLIK …       # tylko podane pliki
-Zakres jak w `zrodla`, bez komentarzy, bloków kodu i testów; po zamianie materiałów `dokumentacja/portal`
+Zakres jak w `zrodla`, bez komentarzy, bloków kodu i testów; po zamianie materiałów `docs/architecture/nexus/portal`
 trzeba je wczytać ponownie (`python -m nexus.cli materialy-portalu … --opublikuj`).
 """
 
@@ -54,7 +54,7 @@ ZAKRES_ZRODEL = (
     "frontend/src/landing",
     "frontend/src/portal",
     "frontend/src/dane",
-    "dokumentacja/portal",
+    "docs/architecture/nexus/portal",
     "frontend/index.html",
 )
 ROZSZERZENIA = {".ts", ".tsx", ".md", ".html", ".json"}
@@ -98,7 +98,7 @@ def pliki_zrodel() -> list[Path]:
                 continue
             czesci = plik.relative_to(REPO).parts
             if czesci[:2] == ("dokumentacja", "portal") and not czesci[2].startswith("tresci-"):
-                continue  # README i szkice w dokumentacja/portal nie trafiają do klienta
+                continue  # README i szkice w docs/architecture/nexus/portal nie trafiają do klienta
             if "__tests__" in czesci or ".test." in plik.name or plik.name.endswith(".test.ts"):
                 continue
             wynik.append(plik)

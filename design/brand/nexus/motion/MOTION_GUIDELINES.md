@@ -22,14 +22,14 @@ Odsyłacze do plansz, podglądów, zrzutów i plików źródłowych prowadzą do
 | **Odbiorcy** | projektant · deweloper warstwy klienckiej · zespół „Design System” · zespół „Produkt i UX” |
 | **Przeznaczenie** | Jedno źródło reguł ruchu Danaco Nexus; na jego podstawie warstwa kliencka implementuje przejścia, a projektanci oceniają makiety ruchome. |
 | **Zakres** | Charakter ruchu, krzywe i czasy z tokenów, choreografia, pasek boczny, przesyłanie plików, rozmowa i strumieniowanie, praca agenta (`AgentStatus`), wczytywanie, mikrointerakcje, animacja znaku, uruchomienia i logowania, przejścia między widokami, `prefers-reduced-motion`, wydajność, tabela przekazania; etap 1B: praca agenta według narzędzia, stany aplikacji, przejścia widoków z elementem współdzielonym (rozdz. 20–25), mapa miejsc w aplikacji (rozdz. 26) |
-| **Poza zakresem** | Wartości tokenów i ich budowanie — [Tokeny projektowe](../design-tokens/README.md); kolor, typografia i stany komponentów — [System projektowy](../design-system/DESIGN_SYSTEM.md); przepływy i maszyna stanów `AgentStatus` — [Architektura UX](../product/UX_ARCHITECTURE.md); geometria znaku — [Koncepcje logo](../logo/LOGO_CONCEPTS.md) |
+| **Poza zakresem** | Wartości tokenów i ich budowanie — Tokeny projektowe; kolor, typografia i stany komponentów — [System projektowy](../design-system/DESIGN_SYSTEM.md); przepływy i maszyna stanów `AgentStatus` — Architektura UX; geometria znaku — Koncepcje logo |
 | **Dokument nadrzędny** | [System projektowy](../design-system/DESIGN_SYSTEM.md), rozdz. 14 „Ruch” |
-| **Dokumenty powiązane** | [Tokeny projektowe](../design-tokens/README.md) · [System projektowy](../design-system/DESIGN_SYSTEM.md) · [Architektura UX](../product/UX_ARCHITECTURE.md) · [Koncepcje logo](../logo/LOGO_CONCEPTS.md) |
-| **Prototypy odniesienia** | [plansza ruchu](plansza-ruchu.png) · [krzywe](przyklady/krzywe-easing.png) · nagrania w `motion/przyklady/` · źródła scen w `motion/podglad/` (rozdz. 17) · [animacje stanów](stany/README.md) i [galeria](stany/kod/galeria.html) (rozdz. 20–25) · [animacja znaku i startu](start/README.md) (rozdz. 12) |
+| **Dokumenty powiązane** | Tokeny projektowe · [System projektowy](../design-system/DESIGN_SYSTEM.md) · Architektura UX · Koncepcje logo |
+| **Prototypy odniesienia** | plansza ruchu · krzywe · nagrania w `motion/przyklady/` · źródła scen w `motion/podglad/` (rozdz. 17) · animacje stanów i galeria (rozdz. 20–25) · animacja znaku i startu (rozdz. 12) |
 | **Źródła normatywne** | `design-tokens/animation.json` · `design-tokens/layout.json` · `design-tokens/dist/tokens.css` · znak z `logo/svg/` (wersja finalna) · WCAG 2.2 (2.2.2, 2.3.1, 2.3.3) |
 | **Zasada nadrzędna** | Ruch tłumaczy zmianę stanu i nigdy nie opóźnia pracy; gdy animacja i szybkość działania stoją w sprzeczności, wygrywa szybkość. |
 
-![Plansza ruchu](plansza-ruchu.png)
+!Plansza ruchu
 
 ## Spis treści
 
@@ -229,7 +229,7 @@ Warstwa kliencka czyta trzy zmienne sprężyny z `getComputedStyle` i liczy ruch
 
 ### 4.1 Pięć krzywych
 
-![Krzywe ruchu](przyklady/krzywe-easing.png)
+!Krzywe ruchu
 
 Wykres każdej krzywej pokazuje postęp w czasie (oś pozioma — czas, oś pionowa — postęp) oraz pas
 położeń w równych odstępach czasu: gęste punkty oznaczają wolny ruch, rzadkie — szybki.
@@ -334,7 +334,7 @@ czasem i krzywą co pasek.
 
 ### 6.2 Telefon: szuflada z gestem i sprężyną
 
-![Szuflada na telefonie — klatka z nagrania](przyklady/pasek-telefon.gif)
+!Szuflada na telefonie — klatka z nagrania
 
 ```
             dotknięcie krawędzi (≤ 16 px)
@@ -484,7 +484,7 @@ pozycji — ruch nie zatrzymuje się i nie szarpie.
 
 Wzorce: `przyklady/agent-status-zdjecie.mp4` (osobisty: „Odnawiam stare zdjęcie…” → „Rekonstruuję
 twarze…” → „Powiększam 4×…” → wynik z porównaniem przed/po), `przyklady/agent-status.mp4` (dokument:
-analiza, OCR, Real-ESRGAN) i `przyklady/agent-status-blad.mp4` (błąd w kroku trzecim). Maszyna stanów karty jest opisana w [Architekturze UX](../product/UX_ARCHITECTURE.md),
+analiza, OCR, Real-ESRGAN) i `przyklady/agent-status-blad.mp4` (błąd w kroku trzecim). Maszyna stanów karty jest opisana w Architekturze UX,
 rozdz. 5.6; ten rozdział ustala ruch przejść.
 
 ```
@@ -620,7 +620,7 @@ Wzorzec: `przyklady/mikrointerakcje.mp4` (pętla zamknięta 3,6 s, osiem komóre
 
 > Rozdział zastępuje dotychczasową sekcję „Znak i ekran startowy” (intro znaku z etapu 1, odrzucone przez właściciela).
 > Pełna specyfikacja, storyboardy klatka po klatce, kod referencyjny i rendery:
-> [Animacja znaku i startu](start/README.md).
+> Animacja znaku i startu.
 
 Znak porusza się jak przedmiot z ciężarem. Łuk jest dachem i drzwiami, punkt — Twoją AI. Każdy
 gest znaku opowiada to znaczenie: iskra rysuje dach, wraca do środka i zapala w nim lampę; po
@@ -881,20 +881,20 @@ otwarty w przeglądarce odtwarza scenę w pętli; parametr `?t=ms` zatrzymuje j�
 
 | Wzorzec | Źródło | Nagranie | Wymiary · czas |
 |---|---|---|---|
-| intro znaku | [znak-intro.html](podglad/znak-intro.html) | [MP4](przyklady/znak-intro.mp4) · [GIF](przyklady/znak-intro.gif) · [WebM z przezroczystością](przyklady/znak-intro-alfa.webm) | 1920 × 1080 · 5,2 s |
-| ekran startowy PWA | [znak-pwa.html](podglad/znak-pwa.html) | [MP4](przyklady/znak-pwa.mp4) · [GIF](przyklady/znak-pwa.gif) | 786 × 1704 · 6,2 s |
-| wskaźnik pracy agenta (pętla zamknięta) | [wskaznik-pracy.html](podglad/wskaznik-pracy.html) | [MP4](przyklady/wskaznik-pracy.mp4) · [GIF](przyklady/wskaznik-pracy.gif) | 1280 × 800 · 4,8 s |
-| `AgentStatus` — odnowienie starego zdjęcia (wariant osobisty) | [agent-status.html](podglad/agent-status.html) `?wariant=zdjecie` | [MP4](przyklady/agent-status-zdjecie.mp4) · [GIF](przyklady/agent-status-zdjecie.gif) | 1280 × 800 · 12,0 s |
-| `AgentStatus` — dokument: analiza, OCR, Real-ESRGAN | [agent-status.html](podglad/agent-status.html) | [MP4](przyklady/agent-status.mp4) · [GIF](przyklady/agent-status.gif) | 1280 × 800 · 10,8 s |
-| `AgentStatus` — błąd w kroku trzecim | [agent-status.html](podglad/agent-status.html) `?wariant=blad` | [MP4](przyklady/agent-status-blad.mp4) · [GIF](przyklady/agent-status-blad.gif) | 1280 × 800 · 9,6 s |
-| wiadomość i strumieniowanie — plan weekendu | [czat-strumien.html](podglad/czat-strumien.html) | [MP4](przyklady/czat-strumien.mp4) · [GIF](przyklady/czat-strumien.gif) | 1280 × 800 · 10,7 s |
-| wiadomość i strumieniowanie — blok kodu | [czat-strumien.html](podglad/czat-strumien.html) `?wariant=kod` | [MP4](przyklady/czat-strumien-kod.mp4) · [GIF](przyklady/czat-strumien-kod.gif) | 1280 × 800 · 11,0 s |
-| upuszczanie pliku, postęp, sukces, błąd | [upuszczanie-pliku.html](podglad/upuszczanie-pliku.html) | [MP4](przyklady/upuszczanie-pliku.mp4) · [GIF](przyklady/upuszczanie-pliku.gif) | 1280 × 800 · 10,6 s |
-| pasek boczny i paleta poleceń | [pasek-paleta.html](podglad/pasek-paleta.html) | [MP4](przyklady/pasek-paleta.mp4) · [GIF](przyklady/pasek-paleta.gif) | 1280 × 800 · 9,9 s |
-| szuflada na telefonie (gest, sprężyna, progi) | [pasek-telefon.html](podglad/pasek-telefon.html) | [MP4](przyklady/pasek-telefon.mp4) · [GIF](przyklady/pasek-telefon.gif) | 1280 × 800 · 7,0 s |
-| mikrointerakcje (pętla zamknięta) | [mikrointerakcje.html](podglad/mikrointerakcje.html) | [MP4](przyklady/mikrointerakcje.mp4) · [GIF](przyklady/mikrointerakcje.gif) | 1280 × 800 · 3,6 s |
-| wykresy krzywych | [krzywe.py](podglad/krzywe.py) | [SVG](przyklady/krzywe-easing.svg) · [PNG](przyklady/krzywe-easing.png) | 1840 × 1100 |
-| plansza ruchu | [plansza.html](podglad/plansza.html) | [PNG](plansza-ruchu.png) | 2560 × 3488 |
+| intro znaku | znak-intro.html | MP4 · GIF · WebM z przezroczystością | 1920 × 1080 · 5,2 s |
+| ekran startowy PWA | znak-pwa.html | MP4 · GIF | 786 × 1704 · 6,2 s |
+| wskaźnik pracy agenta (pętla zamknięta) | wskaznik-pracy.html | MP4 · GIF | 1280 × 800 · 4,8 s |
+| `AgentStatus` — odnowienie starego zdjęcia (wariant osobisty) | agent-status.html `?wariant=zdjecie` | MP4 · GIF | 1280 × 800 · 12,0 s |
+| `AgentStatus` — dokument: analiza, OCR, Real-ESRGAN | agent-status.html | MP4 · GIF | 1280 × 800 · 10,8 s |
+| `AgentStatus` — błąd w kroku trzecim | agent-status.html `?wariant=blad` | MP4 · GIF | 1280 × 800 · 9,6 s |
+| wiadomość i strumieniowanie — plan weekendu | czat-strumien.html | MP4 · GIF | 1280 × 800 · 10,7 s |
+| wiadomość i strumieniowanie — blok kodu | czat-strumien.html `?wariant=kod` | MP4 · GIF | 1280 × 800 · 11,0 s |
+| upuszczanie pliku, postęp, sukces, błąd | upuszczanie-pliku.html | MP4 · GIF | 1280 × 800 · 10,6 s |
+| pasek boczny i paleta poleceń | pasek-paleta.html | MP4 · GIF | 1280 × 800 · 9,9 s |
+| szuflada na telefonie (gest, sprężyna, progi) | pasek-telefon.html | MP4 · GIF | 1280 × 800 · 7,0 s |
+| mikrointerakcje (pętla zamknięta) | mikrointerakcje.html | MP4 · GIF | 1280 × 800 · 3,6 s |
+| wykresy krzywych | krzywe.py | SVG · PNG | 1840 × 1100 |
+| plansza ruchu | plansza.html | PNG | 2560 × 3488 |
 
 Kursor strzałki i wskazanie klawiszy w nagraniach są elementami demonstracyjnymi, nie częścią
 interfejsu. Zdjęcie ślubne w wariancie osobistym (`podglad/zasoby/zdjecie-po.jpg`) wygenerował
@@ -916,7 +916,7 @@ Braki zgłoszone w pierwszej wersji dokumentu zespół „Design System” zamkn
 | brak zwłoki dymka podpowiedzi | `--delay-tooltip` 500 ms, `--delay-tooltip-skip` 300 ms (nie `--duration-slow`) | zamknięte |
 | brak progów gestu | `--gesture-drawer-distance` 0,4, `--gesture-drawer-velocity` 500 px/s | zamknięte |
 | `emphasized` z przebiegiem 0,65% | `cubic-bezier(0.2, 0, 0, 1.25)`, przebieg ok. 3,3%; tylko znak, dymek powiadomienia, elementy pracy AI | zamknięte |
-| wejście wiadomości: `slow` + `emphasized` czy `base` + `enter` | `base` + `enter`, zgodnie z [Architekturą UX](../product/UX_ARCHITECTURE.md) rozdz. 8.4; `slow` — zmiana widoku i ekran powitalny | zamknięte |
+| wejście wiadomości: `slow` + `emphasized` czy `base` + `enter` | `base` + `enter`, zgodnie z Architekturą UX rozdz. 8.4; `slow` — zmiana widoku i ekran powitalny | zamknięte |
 | czas pokazu dymka powiadomienia i stanu „Skopiowano” | `--delay-toast` 5000 ms, `--delay-toast-long` 8000 ms, `--delay-copied` 2000 ms | zamknięte |
 | skala oddechu znaku (1–1,12 w intro, 1–1,14 na ekranie startowym) poza `--scale-dot-min` | wyjątek materiału marki — do potwierdzenia przez zespół „Design System” | otwarte |
 | wersja 3D intro znaku | nie wykonano (opcjonalna; serwer bez GPU); etap 2, po zatwierdzeniu intro 2D | otwarte |
@@ -942,7 +942,7 @@ Braki zgłoszone w pierwszej wersji dokumentu zespół „Design System” zamkn
 
 ## 20. Praca agenta według narzędzia
 
-Pakiet etapu 1B: [Animacje stanów aplikacji](stany/README.md), kod `motion/stany/kod/narzedzia.js`,
+Pakiet etapu 1B: Animacje stanów aplikacji, kod `motion/stany/kod/narzedzia.js`,
 nagrania `motion/stany/wideo/<id>.mp4`, plansze 01–02. Rozdział uzupełnia sekcje „Praca agenta — AgentStatus” i „Wczytywanie”:
 wskaźnik pracy (oddychający punkt) zostaje wskaźnikiem ogólnym („Myślę…”, „Planuję kolejne
 kroki…”), a gdy krok ma narzędzie, głowa `AgentStatus` pokazuje mikroanimację tego narzędzia.
@@ -1216,12 +1216,12 @@ krycia w `--duration-fast`. Pętle nie startują; tekst statusu, procent i komun
 
 | Wzorzec | Źródło | Nagranie i plansza |
 |---|---|---|
-| praca agenta (10 narzędzi) | [narzedzia.js](stany/kod/narzedzia.js) | `stany/wideo/<id>.mp4` · `.gif` · [plansza 01](stany/plansze/plansza-01.png), [02](stany/plansze/plansza-02.png) |
-| stany (13) | [stany.js](stany/kod/stany.js) | jak wyżej · [plansze 03–07](stany/plansze/plansza-03.png) |
-| przejścia widoków (3) | [przejscia.js](stany/kod/przejscia.js) | jak wyżej · [plansze 08–09](stany/plansze/plansza-08.png) |
-| galeria na żywo | [galeria.html](stany/kod/galeria.html) | — |
-| showreel 45–75 s | [showreel.py](stany/zrodla/showreel.py) | [showreel.mp4](stany/wideo/showreel.mp4) · [showreel.webm](stany/wideo/showreel.webm) |
-| znak, start, logowanie | [Animacja znaku i startu](start/README.md) | `start/wideo/` |
+| praca agenta (10 narzędzi) | [narzedzia.js](stany/kod/narzedzia.js) | `stany/wideo/<id>.mp4` · `.gif` · plansza 01, 02 |
+| stany (13) | [stany.js](stany/kod/stany.js) | jak wyżej · plansze 03–07 |
+| przejścia widoków (3) | [przejscia.js](stany/kod/przejscia.js) | jak wyżej · plansze 08–09 |
+| galeria na żywo | galeria.html | — |
+| showreel 45–75 s | showreel.py | showreel.mp4 · showreel.webm |
+| znak, start, logowanie | Animacja znaku i startu | `start/wideo/` |
 
 ---
 

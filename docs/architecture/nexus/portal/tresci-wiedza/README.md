@@ -6,7 +6,7 @@
 Pliki `NN-adres.md`; tytuł bierze się z nagłówka `# `, reszta jest treścią. Wczytanie:
 
 ```
-deploy/nexus-cli.sh materialy-portalu --katalog dokumentacja/portal/tresci-wiedza --rodzaj wiedza --opublikuj
+deploy/nexus-cli.sh materialy-portalu --katalog docs/architecture/nexus/portal/tresci-wiedza --rodzaj wiedza --opublikuj
 ```
 
 Bez `--opublikuj` pozycje lądują jako szkice do przejrzenia na `/portal/admin`.
@@ -32,9 +32,9 @@ Podział działów, żeby się nie dublowały:
 
 | Dział | Czym jest | Katalog |
 |---|---|---|
-| Dokumentacja | opis ekranów i modułów – „gdzie to jest i co robi” | `dokumentacja/portal/tresci-startowe` |
-| Centrum wiedzy | poradniki i odpowiedzi – „jak to zrobić dobrze” | `dokumentacja/portal/tresci-wiedza` |
-| Blog | praca z Nexusem i zmiany w produkcie – „co nowego i po co” | `dokumentacja/portal/tresci-blog` |
+| Dokumentacja | opis ekranów i modułów – „gdzie to jest i co robi” | `docs/architecture/nexus/portal/tresci-startowe` |
+| Centrum wiedzy | poradniki i odpowiedzi – „jak to zrobić dobrze” | `docs/architecture/nexus/portal/tresci-wiedza` |
+| Blog | praca z Nexusem i zmiany w produkcie – „co nowego i po co” | `docs/architecture/nexus/portal/tresci-blog` |
 
 ## Cel
 

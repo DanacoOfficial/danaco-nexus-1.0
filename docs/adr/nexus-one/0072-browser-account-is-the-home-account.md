@@ -62,7 +62,7 @@ o „koncie Nexus” bez wskazania, gdzie je założyć.
 
 - Nowe teksty: `IDS_NEXUS_WELCOME_ACCOUNT_NOTE` i `IDS_NEXUS_WELCOME_CREATE_ACCOUNT` (polski i angielski), pliki generowane przez `generate-strings.py`.
 - Android: ekran logowania (`NexusSignInActivity`) nie ma wejścia do rejestracji; tekst „Zaloguj się na konto Nexus” zostaje, a rejestracja przez
-  Home w przeglądarce telefonu czeka na budowę Androida ([Blokady](../../BLOCKERS.md)).
+  Home w przeglądarce telefonu czeka na budowę Androida (Blokady).
 - Strona `zaloz-konto` i wybór planu należą do repozytorium Nexus Home; jej adres jest stałym elementem kontraktu przeglądarki.
 
 ---
@@ -72,4 +72,4 @@ o „koncie Nexus” bez wskazania, gdzie je założyć.
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
 *© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
-*Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*
+*Warunki korzystania: [Licencja produktu](../../../LICENSE). Kontakt: support@danaco-group.pl*

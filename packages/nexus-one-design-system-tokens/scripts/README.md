@@ -40,4 +40,4 @@ _Koniec dokumentu. system-projektowy/packages/nexus-one-design-system-tokens/scr
 
 _Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski_
 _© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz._
-_Warunki korzystania: [Licencja produktu](../../../../LICENSE). Kontakt: support@danaco-group.pl_
+_Warunki korzystania: [Licencja produktu](../../../LICENSE). Kontakt: support@danaco-group.pl_

@@ -158,15 +158,15 @@ def test_srodowisko_wynika_z_static_dir_a_nie_z_polozenia_modulu(
     """Polecenie administracyjne działa z ``site-packages`` wydania: ``__file__`` nie wskazuje wydania."""
     monkeypatch.setattr(prerender, "_KORZEN_KODU", tmp_path / "site-packages" / "daleko")
     wydanie = tmp_path / "wydanie"
-    frontend = wydanie / "zrodla" / "frontend"
+    frontend = wydanie / "zrodla" / "apps" / "nexus-web"
     (frontend / "scripts").mkdir(parents=True)
     (frontend / "scripts" / "prerender.ts").write_text("", encoding="utf-8")
     (frontend / "dist-ssr").mkdir()
     (frontend / "dist-ssr" / "entry-server.js").write_text("", encoding="utf-8")
     (frontend / "node_modules" / "jsdom").mkdir(parents=True)
-    (wydanie / "frontend" / "dist").mkdir(parents=True)
+    (wydanie / "apps" / "nexus-web" / "dist").mkdir(parents=True)
 
-    kandydaci = prerender.katalogi_frontendu(wydanie / "frontend" / "dist")
+    kandydaci = prerender.katalogi_frontendu(wydanie / "apps" / "nexus-web" / "dist")
 
     assert kandydaci[0] == frontend
     assert prerender._frontend(kandydaci) == frontend

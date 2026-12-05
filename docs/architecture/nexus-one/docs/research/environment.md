@@ -22,7 +22,7 @@
 | **Zakres** | sprzęt i system, narzędzia i ich wersje, przypięta wersja 154.0.8037.57 użyta w badaniach, wniosek o wymaganiach budowy |
 | **Poza zakresem** | bieżąca przypięta wersja 157 — [Raport konfliktów Chromium 157.0.8103.78](../wydania/chromium-157.0.8103.78-konflikty.md); procedura przejścia — [Procedura przejścia na nową wersję Chromium](../../../../adr/nexus-one/0058-chromium-update-procedure.md) |
 | **Dokument nadrzędny** | [Badania kodu Chromium](README.md) |
-| **Dokumenty powiązane** | [Raport konfliktów Chromium 157.0.8103.78](../wydania/chromium-157.0.8103.78-konflikty.md) · [Przejście na Chromium 156](../../../../adr/nexus-one/0073-chromium-156.md) · [System budowy](build-system.md) · [Blokady](../../BLOCKERS.md) |
+| **Dokumenty powiązane** | [Raport konfliktów Chromium 157.0.8103.78](../wydania/chromium-157.0.8103.78-konflikty.md) · [Przejście na Chromium 156](../../../../adr/nexus-one/0073-chromium-156.md) · [System budowy](build-system.md) · Blokady |
 | **Źródła normatywne** | `przegladarka/CHROMIUM_VERSION` · `przegladarka/CHROMIUM_REVISION` · `przegladarka/scripts/env.sh` |
 | **Zasada nadrzędna** | Dane tego dokumentu pochodzą z weryfikacji 2026-09-29; przypięta wersja Chromium jest od 2026-11-15 inna (157.0.8103.78). |
 
@@ -76,7 +76,7 @@ Kompilacja Nexus One jest uruchamiana z `nice` i `ionice`, a czasy kompilacji w 
 | Chrome for Testing | 153.0.8010.36 | przeglądarka referencyjna testów WebUI |
 | Inkscape 1.4.3, rsvg-convert 2.61.3, ImageMagick 7.1.2 | | generowanie zasobów z SVG |
 | docker | 29.1.3 z Compose 2.40 (data-root w katalogu cache serwera) | testy integracyjne i stos Compose |
-| Microsoft Edge | brak | porównanie wydajności wymaga zewnętrznego zasobu ([Blokady](../../BLOCKERS.md)) |
+| Microsoft Edge | brak | porównanie wydajności wymaga zewnętrznego zasobu (Blokady) |
 | ClamAV | brak | nie jest już potrzebny: usługa plików Nexus One została wycofana |
 
 ---
@@ -114,4 +114,4 @@ Host spełnia wymagania budowy Chromium dla Linux x64. Docker jest dostępny (te
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*
 *© 2025–2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
-*Warunki korzystania: [Licencja produktu](../../LICENSE). Kontakt: support@danaco-group.pl*
+*Warunki korzystania: [Licencja produktu](../../../../../LICENSE). Kontakt: support@danaco-group.pl*

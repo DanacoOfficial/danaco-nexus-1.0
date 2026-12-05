@@ -233,8 +233,8 @@ def test_plik_json_znaleziony_takze_w_ukladzie_wersji_wydania(tmp_path: Path) ->
 def test_kandydaci_pliku_json_obejmuja_repozytorium_i_wersje_wydania() -> None:
     korzen = product_root()
     assert znaczniki.KANDYDACI_STRON_SEO == (
-        korzen / "frontend" / "src" / "dane" / "strony-seo.json",
-        korzen / "zrodla" / "frontend" / "src" / "dane" / "strony-seo.json",
+        korzen / "apps" / "nexus-web" / "src" / "dane" / "strony-seo.json",
+        korzen / "zrodla" / "apps" / "nexus-web" / "src" / "dane" / "strony-seo.json",
     )
 
 

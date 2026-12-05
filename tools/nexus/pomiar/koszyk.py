@@ -39,10 +39,10 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-REPO = Path(__file__).resolve().parents[2]
+REPO = Path(__file__).resolve().parents[3]
 KOSZYK = Path(__file__).with_name("koszyk.json")
-PRZYKLADY = REPO / "backend" / "nexus" / "demo" / "przyklady"
-DOKUMENT = REPO / "dokumentacja" / "platnosci" / "pomiar-koszyka.md"
+PRZYKLADY = REPO / "services" / "nexus-api" / "nexus" / "demo" / "przyklady"
+DOKUMENT = REPO / "docs" / "architecture" / "nexus" / "platnosci" / "pomiar-koszyka.md"
 TRYBY = ("agent", "tlumacz")
 KONCOWE_PRZEBIEGU = frozenset({"done", "failed", "cancelled"})
 ZNACZNIK_START = "<!-- wyniki-pomiaru:start -->"
@@ -64,7 +64,7 @@ def _nexus() -> None:
     try:
         import nexus  # noqa: F401
     except ImportError:
-        sys.path.insert(0, str(REPO / "backend"))
+        sys.path.insert(0, str(REPO / "services" / "nexus-api"))
 
 
 def _teraz() -> str:

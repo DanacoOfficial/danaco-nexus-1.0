@@ -33,4 +33,4 @@ właściciela. Właściciel rozstrzygnął ją 12.10.2026: dysk serwera nie jest
 - Ochrona przed odczytem nośnika dotyczy wyłącznie poczty osób, które włączyły szyfrowanie kluczem własnym; reszta poczty leży bez szyfrowania.
 - Wiadomości zaszyfrowanych kluczem osoby serwer nie przeszuka; wyszukiwanie dla nich działa w kliencie (ADR-0011).
 - Interfejs wyboru klucza należy do zakresu klientów.
-- Nazwa pola `Email.encryptAtRest` nie została potwierdzona na serwerze ([rejestr blokad](../blokady.md)).
+- Nazwa pola `Email.encryptAtRest` nie została potwierdzona na serwerze (rejestr blokad).

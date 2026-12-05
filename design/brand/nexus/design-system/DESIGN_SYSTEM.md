@@ -22,14 +22,14 @@ Odsyłacze do plansz, podglądów, zrzutów i plików źródłowych prowadzą do
 | **Odbiorcy** | projektant · deweloper warstwy klienckiej · zespół „Produkt i UX” |
 | **Przeznaczenie** | Kanoniczna księga projektowa Danaco Nexus; na jej podstawie powstają komponenty, ekrany, strona produktu i materiały marki. |
 | **Zakres** | Zasady projektowe, architektura tokenów, kolory z kontrolą kontrastu, typografia, odstępy, promienie, cienie, siatki i układ, stany interakcji, dostępność, motywy, ton komunikatów |
-| **Poza zakresem** | Specyfikacja poszczególnych komponentów — [Biblioteka komponentów](../ui-kit/COMPONENT_LIBRARY.md); budowanie tokenów — [Tokeny projektowe](../design-tokens/README.md); rysunek ikon — [Wytyczne ikon](../logo/ICON_GUIDELINES.md); choreografia ruchu — [Wytyczne ruchu](../motion/MOTION_GUIDELINES.md); pełne ekrany — zespół „Produkt i UX” |
+| **Poza zakresem** | Specyfikacja poszczególnych komponentów — [Biblioteka komponentów](../ui-kit/COMPONENT_LIBRARY.md); budowanie tokenów — Tokeny projektowe; rysunek ikon — Wytyczne ikon; choreografia ruchu — [Wytyczne ruchu](../motion/MOTION_GUIDELINES.md); pełne ekrany — zespół „Produkt i UX” |
 | **Dokument nadrzędny** | brief etapu 1 (decyzje wiążące: koncepcja marki „Przestrzeń” (Personal AI OS, zespół C, wybrana w zerowym etapie prac projektowych), dark first, Iris jako jedyny akcent) |
-| **Dokumenty powiązane** | [Tokeny projektowe](../design-tokens/README.md) · [Biblioteka komponentów](../ui-kit/COMPONENT_LIBRARY.md) · [Wytyczne ikon](../logo/ICON_GUIDELINES.md) · [Wytyczne ruchu](../motion/MOTION_GUIDELINES.md) |
-| **Prototypy odniesienia** | [plansza systemu](plansza-design-system.png) · makiety w `ui-kit/podglad/` (sekcja „Pliki systemu i makiety”) |
+| **Dokumenty powiązane** | Tokeny projektowe · [Biblioteka komponentów](../ui-kit/COMPONENT_LIBRARY.md) · Wytyczne ikon · [Wytyczne ruchu](../motion/MOTION_GUIDELINES.md) |
+| **Prototypy odniesienia** | plansza systemu · makiety w `ui-kit/podglad/` (sekcja „Pliki systemu i makiety”) |
 | **Źródła normatywne** | `design-tokens/*.json` · `design-tokens/dist/tokens.css` · `frontend/src/styles.css` (nazwy ról) · WCAG 2.2 |
 | **Zasada nadrzędna** | Gdy reguła tego dokumentu i wygląd makiety się rozchodzą, rozstrzyga token i reguła; makietę poprawia się. |
 
-![Plansza systemu projektowego](plansza-design-system.png)
+!Plansza systemu projektowego
 
 ## Spis treści
 
@@ -104,7 +104,7 @@ produktu.
 Trzy warstwy: bazowa (skale), marka (Aurora i kolory znaku), semantyczna (role zależne od
 motywu). Komponenty sięgają wyłącznie do warstwy semantycznej i do skal niekolorystycznych.
 Pełny opis, konwencja nazw, budowanie i mapowanie na `@theme` Tailwind CSS 4:
-[Tokeny projektowe](../design-tokens/README.md).
+Tokeny projektowe.
 
 | Warstwa | Przykład | Kto używa |
 |---|---|---|
@@ -668,7 +668,7 @@ zaokrąglone, kolor `currentColor`. Rozmiary `--icon-size-xs/sm/md/lg/xl` = 14/1
 Obrys: 2 px przy 24 i 32 px (`--icon-stroke-md`, `--icon-stroke-lg`), 1,67 px przy 20 px
 (`--icon-stroke-at-md`, skalowanie wektorowe), 1,5 px przy 14–16 px (`--icon-stroke-sm`).
 Zestaw produkcyjny: `ui-kit/ikony/` (plik `sprite.svg`, symbole `icon-*`, opis w
-`manifest.json`). Rysunek, siatka i zakazy: [Wytyczne ikon](../logo/ICON_GUIDELINES.md).
+`manifest.json`). Rysunek, siatka i zakazy: Wytyczne ikon.
 
 | Kontekst | Rozmiar | Kolor |
 |---|---|---|
@@ -735,35 +735,35 @@ bezosobowo w etykietach.
 
 | Plik | Zawartość |
 |---|---|
-| [`design-tokens/colors.json`](../design-tokens/colors.json) | skale, marka, role obu motywów |
-| [`design-tokens/typography.json`](../design-tokens/typography.json) | kroje, skala, style tekstu |
-| [`design-tokens/spacing.json`](../design-tokens/spacing.json) | odstępy i role odstępów |
-| [`design-tokens/radius.json`](../design-tokens/radius.json) | promienie |
-| [`design-tokens/shadows.json`](../design-tokens/shadows.json) | cienie obu motywów |
-| [`design-tokens/animation.json`](../design-tokens/animation.json) | czasy, krzywe, dystanse, sprężyna, opóźnienia |
-| [`design-tokens/icons.json`](../design-tokens/icons.json) | rozmiary i obrys ikon |
-| [`design-tokens/layout.json`](../design-tokens/layout.json) | progi, szerokości, kontrolki, warstwy |
-| [`design-tokens/effects.json`](../design-tokens/effects.json) | krycie, rozmycie, obrysy |
-| [`design-tokens/dist/tokens.css`](../design-tokens/dist/tokens.css) | wynik generatora |
-| [`design-tokens/README.md`](../design-tokens/README.md) | architektura, budowanie, Tailwind 4 |
+| `design-tokens/colors.json` | skale, marka, role obu motywów |
+| `design-tokens/typography.json` | kroje, skala, style tekstu |
+| `design-tokens/spacing.json` | odstępy i role odstępów |
+| `design-tokens/radius.json` | promienie |
+| `design-tokens/shadows.json` | cienie obu motywów |
+| `design-tokens/animation.json` | czasy, krzywe, dystanse, sprężyna, opóźnienia |
+| `design-tokens/icons.json` | rozmiary i obrys ikon |
+| `design-tokens/layout.json` | progi, szerokości, kontrolki, warstwy |
+| `design-tokens/effects.json` | krycie, rozmycie, obrysy |
+| `design-tokens/dist/tokens.css` | wynik generatora |
+| `design-tokens/README.md` | architektura, budowanie, Tailwind 4 |
 | [`ui-kit/COMPONENT_LIBRARY.md`](../ui-kit/COMPONENT_LIBRARY.md) | biblioteka komponentów |
-| [`plansza-design-system.png`](plansza-design-system.png) · [`podglad/plansza.html`](podglad/plansza.html) | plansza 1920 × 1080 |
+| `plansza-design-system.png` · `podglad/plansza.html` | plansza 1920 × 1080 |
 
 Makiety referencyjne (HTML podpięty do `tokens.css`, render 2×, oba motywy w jednym pliku):
 
 | Makieta | Grupa |
 |---|---|
-| [przyciski](../ui-kit/podglad/przyciski.png) | warianty × stany, rozmiary, przyciski-ikony, grupy |
-| [pola](../ui-kit/podglad/pola.png) | pola, lista wyboru, pole wyboru, opcje, przełącznik, pole wiadomości |
-| [karty](../ui-kit/podglad/karty.png) | karta pliku, przesyłania, rozmowy, projektu |
-| [tabela](../ui-kit/podglad/tabela.png) | tabela plików, zaznaczanie, ładowanie, pusty stan |
-| [dialogi-menu](../ui-kit/podglad/dialogi-menu.png) | okna dialogowe, menu rozwijane i kontekstowe, dymek podpowiedzi |
-| [elementy](../ui-kit/podglad/elementy.png) | znaczniki, etykiety, awatary, zakładki, postęp, szkielet, pusty stan |
-| [powiadomienia](../ui-kit/podglad/powiadomienia.png) | dymki powiadomień, centrum powiadomień |
-| [paleta-polecen](../ui-kit/podglad/paleta-polecen.png) | paleta poleceń: tryby, podgląd, brak wyników |
-| [nawigacja](../ui-kit/podglad/nawigacja.png) | pasek boczny, pasek górny, ekran powitalny |
-| [czat](../ui-kit/podglad/czat.png) | wiadomości, markdown, kod, tabela, źródła |
-| [czat-agent](../ui-kit/podglad/czat-agent.png) | stan pracy agenta, strefa upuszczania, wynik narzędzia |
+| przyciski | warianty × stany, rozmiary, przyciski-ikony, grupy |
+| pola | pola, lista wyboru, pole wyboru, opcje, przełącznik, pole wiadomości |
+| karty | karta pliku, przesyłania, rozmowy, projektu |
+| tabela | tabela plików, zaznaczanie, ładowanie, pusty stan |
+| dialogi-menu | okna dialogowe, menu rozwijane i kontekstowe, dymek podpowiedzi |
+| elementy | znaczniki, etykiety, awatary, zakładki, postęp, szkielet, pusty stan |
+| powiadomienia | dymki powiadomień, centrum powiadomień |
+| paleta-polecen | paleta poleceń: tryby, podgląd, brak wyników |
+| nawigacja | pasek boczny, pasek górny, ekran powitalny |
+| czat | wiadomości, markdown, kod, tabela, źródła |
+| czat-agent | stan pracy agenta, strefa upuszczania, wynik narzędzia |
 
 ---
 
