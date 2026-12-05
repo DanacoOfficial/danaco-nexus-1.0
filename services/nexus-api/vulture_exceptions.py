@@ -8,7 +8,7 @@
 # Author:           Danaco Official
 # Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
-"""Lista wyjątków vulture: nazwy, których kod aplikacji nie woła wprost, a używa ich framework.
+"""Lista wyjątków vulture (auto-generated): nazwy, których kod aplikacji nie woła wprost, a używa ich framework.
 
 Trasy FastAPI (dekoratory ``@router``/``@api``/``@public``), narzędzia agenta rejestrowane
 ``@registry.register``, kontrole diagnostyki ``@kontrola``, walidatory pydantic, kolumny modeli
