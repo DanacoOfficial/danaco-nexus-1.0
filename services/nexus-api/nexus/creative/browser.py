@@ -68,10 +68,10 @@ NAZWA_GNIAZDA = "s.sock"
 #: ``<identyfikator konta>/s.sock`` — sterownik w piaskownicy widzi tylko katalog swojego konta.
 DLUGOSC_NAZWY_GNIAZDA = 32 + 1 + len(NAZWA_GNIAZDA)
 ZMIENNE_STEROWNIKA = (
-    "NEXUS_CZAS_AKCJI_MS",
-    "NEXUS_BEZCZYNNOSC_MS",
-    "NEXUS_BEZCZYNNOSC_KROK_MS",
-    "NEXUS_CZEKANIE_NA_ODDANIE_MS",
+    "DANACO_NEXUS_1_TIME_ACTION_MS",
+    "DANACO_NEXUS_1_IDLE_MS",
+    "DANACO_NEXUS_1_IDLE_STEP_MS",
+    "DANACO_NEXUS_1_WAIT_FOR_RETURN_MS",
 )
 
 _ostrzezono_o_tmp = False
@@ -145,10 +145,10 @@ class Przegladarka:
 
     @property
     def wlasciciel(self) -> uuid.UUID:
-        """Konto sesji: jawne albo z ``NEXUS_OWNER_ID`` serwera MCP zadania."""
+        """Konto sesji: jawne albo z ``DANACO_NEXUS_1_OWNER_ID`` serwera MCP zadania."""
         if self._wlasciciel is not None:
             return self._wlasciciel
-        tekst = os.environ.get("NEXUS_OWNER_ID", "")
+        tekst = os.environ.get("DANACO_NEXUS_1_OWNER_ID", "")
         try:
             return uuid.UUID(tekst) if tekst else ADMIN_OWNER
         except ValueError:
@@ -160,14 +160,14 @@ class Przegladarka:
         zmienne.update(
             {
                 "NODE_PATH": MODULY_NODE,
-                "NEXUS_PLAYWRIGHT": f"{MODULY_NODE}/playwright",
+                "DANACO_NEXUS_1_PLAYWRIGHT": f"{MODULY_NODE}/playwright",
                 "PLAYWRIGHT_BROWSERS_PATH": PRZEGLADARKI,
-                "NEXUS_GNIAZDO_NA_ZYWO": str(gniazdo_konta(self.wlasciciel)),
-                "NEXUS_PROXY_URL": self._adres_proxy,
+                "DANACO_NEXUS_1_SOCKET_FOR_LIVE": str(gniazdo_konta(self.wlasciciel)),
+                "DANACO_NEXUS_1_PROXY_URL": self._adres_proxy,
             }
         )
         if w_piaskownicy:
-            zmienne.update({"HOME": "/tmp", "TMPDIR": "/tmp", "NEXUS_PRZEGLADARKA_W_PIASKOWNICY": "1"})
+            zmienne.update({"HOME": "/tmp", "TMPDIR": "/tmp", "DANACO_NEXUS_1_BROWSER_W_SANDBOX": "1"})
         return piaskownica.srodowisko(zmienne)
 
     def _uruchom_proxy(self) -> None:

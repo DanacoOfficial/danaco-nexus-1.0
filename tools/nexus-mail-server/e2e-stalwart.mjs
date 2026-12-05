@@ -23,7 +23,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { StalwartAdminClient } from '@nexus-mail/stalwart-client';
 
-const run = process.env.NEXUS_STACK_RUN ?? new URL('../.run', import.meta.url).pathname;
+const run = process.env.DANACO_NEXUS_1_STACK_RUN ?? new URL('../.run', import.meta.url).pathname;
 const ports = JSON.parse(
   readFileSync(new URL('./stalwart/environments/dev-ports.json', import.meta.url), 'utf8'),
 );

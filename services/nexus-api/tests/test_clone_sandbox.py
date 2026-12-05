@@ -49,7 +49,7 @@ def test_klon_repozytorium_w_piaskownicy(
     monkeypatch.setattr(kod, "siec_hosta", lambda _ustawienia: False)
     monkeypatch.setattr(kod, "znajdz_bwrap", lambda: str(atrapa))
     # Zmienne procesu API, których klon nie może zobaczyć: adres bazy i ścieżki sekretów.
-    monkeypatch.setenv("NEXUS_PLATNOSCI_STRIPE_KLUCZ", "sk_test_tajny")
+    monkeypatch.setenv("DANACO_NEXUS_1_PAYMENTS_STRIPE_KEY", "sk_test_tajny")
     przygotuj_baze(settings)
     zaloguj_administratora(client)
 

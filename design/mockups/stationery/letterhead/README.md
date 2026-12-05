@@ -23,7 +23,7 @@ Papier firmowy A4 na biurku: arkusz z listem leży na drugim arkuszu, prawy doln
 ## Przykład
 
 ```bash
-W=$NEXUS_PROGRAMS_DIR/zasoby/sceny-mockupow/przyklady/wejscia
+W=$DANACO_NEXUS_1_PROGRAMS_DIR/zasoby/sceny-mockupow/przyklady/wejscia
 mockup papier-firmowy --arkusz $W/papier-a4.png --cien okno --ujecie oba -o papier-firmowy.png
 ```
 

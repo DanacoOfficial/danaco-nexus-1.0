@@ -21,7 +21,7 @@ export interface AccountAppOptions {
 
 export async function createAccountApp(
   config: AccountConfig,
-  logger: Logger = createLogger('account-api', config.NEXUS_REGION, config.LOG_LEVEL),
+  logger: Logger = createLogger('account-api', config.DANACO_NEXUS_1_REGION, config.LOG_LEVEL),
   options: AccountAppOptions = {},
 ): Promise<NestFastifyApplication> {
   return createService(AppModule.register(config, logger, options.clock), {

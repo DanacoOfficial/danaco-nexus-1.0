@@ -12,7 +12,7 @@
 
 Formularz zapisywał zgłoszenie w bazie i odpowiadał „wysłano”, ale nikt się o nim nie
 dowiadywał, dopóki nie zajrzał do panelu. Teraz po zapisie trafiają do kolejki poczty dwie
-wiadomości: do zespołu (``NEXUS_PORTAL_KONTAKT_ZESPOL``, domyślnie adres pomocy) z Reply-To
+wiadomości: do zespołu (``DANACO_NEXUS_1_PORTAL_CONTACT_TEAM``, domyślnie adres pomocy) z Reply-To
 nadawcy — odpowiedź w programie pocztowym idzie wprost do niego — i potwierdzenie dla nadawcy.
 
 Potwierdzenie nie powtarza niczego, co wpisał nadawca (imienia, tematu, treści): formularz jest
@@ -104,7 +104,7 @@ async def po_zgloszeniu(settings: Settings, database: Database, zgloszenie: Port
 
 
 async def usun_obsluzone(settings: Settings, database: Database, teraz: datetime | None = None) -> int:
-    """Usuwa zgłoszenia obsłużone dawniej niż ``NEXUS_PORTAL_KONTAKT_PRZECHOWANIE_DNI`` dni.
+    """Usuwa zgłoszenia obsłużone dawniej niż ``DANACO_NEXUS_1_PORTAL_CONTACT_RETENTION_DAYS`` dni.
 
     Krok pętli procesu roboczego tylko na produkcji (wspólna baza z przedsionkiem). Liczy się
     data odpowiedzi (bez niej — data zgłoszenia); zgłoszenie bez odpowiedzi zostaje, dopóki ktoś

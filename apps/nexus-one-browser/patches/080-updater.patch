@@ -252,15 +252,15 @@ index f5df951a95834fb75da4650bfa74d414fb251a16..76a7e8752480bb58d5be2d7dab31ff9d
 +// every other server (Chrome Web Store, components) keeps the upstream key.
 +std::unique_ptr<client_update_protocol::Cup> BuildNexusSigner() {
 +  std::string spki;
-+  if (!base::Base64Decode(BUILDFLAG(NEXUS_CUP_PUBLIC_KEY), &spki)) {
++  if (!base::Base64Decode(BUILDFLAG(DANACO_NEXUS_1_CUP_PUBLIC_KEY), &spki)) {
 +    return nullptr;
 +  }
 +  return std::make_unique<client_update_protocol::Cup>(
-+      BUILDFLAG(NEXUS_CUP_KEY_VERSION), base::as_byte_span(spki));
++      BUILDFLAG(DANACO_NEXUS_1_CUP_KEY_VERSION), base::as_byte_span(spki));
 +}
 +
 +bool IsNexusUpdateServer(const GURL& url) {
-+  const GURL nexus(BUILDFLAG(NEXUS_UPDATE_CHECK_URL));
++  const GURL nexus(BUILDFLAG(DANACO_NEXUS_1_UPDATE_CHECK_URL));
 +  return url.SchemeIs(url::kHttpsScheme) && url.host() == nexus.host() &&
 +         url.EffectiveIntPort() == nexus.EffectiveIntPort();
 +}

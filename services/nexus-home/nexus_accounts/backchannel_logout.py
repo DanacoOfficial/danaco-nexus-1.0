@@ -14,7 +14,7 @@ Gdy sesja albo logowanie aplikacji kończy się poza aplikacją (zakończenie se
 blokada, zmiana adresu, usunięcie konta, cofnięcie urządzenia), ``oidc.serwis`` zapisuje wpis w kolejce
 ``wylogowania_zaplecza`` w tej samej transakcji. Proces roboczy usługi (``petla``, start w ``api.app``)
 wysyła ``POST`` z polem formularza ``logout_token`` pod adres klienta z
-``NEXUS_HOME_OIDC_WYLOGOWANIE_ZAPLECZA``.
+``DANACO_NEXUS_1_HOME_OIDC_LOGOUT_BACKEND``.
 
 Zasady zgodne z odbiorcą Nexus Mail (ADR-0040 w repozytorium Nexus Mail):
 

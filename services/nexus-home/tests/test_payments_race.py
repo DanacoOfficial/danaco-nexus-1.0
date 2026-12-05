@@ -17,13 +17,13 @@ przywraca pola, które między odczytem a zapisem zmienił równoległy zapis �
 Testy wymuszają tę kolejność bez losowania: zapis A zatrzymuje się po pierwszym odczycie wiersza
 subskrypcji w obsłudze zdarzenia i czeka, aż zapis B się zakończy (najdłużej ``CZEKANIE_S``).
 Bez blokady wiersza B zdąży zapisać swoje, a A zapisuje potem stan sprzed B. Na PostgreSQL
-(``NEXUS_HOME_TEST_POSTGRES_URL``, własna baza tymczasowa) A trzyma blokadę wiersza
+(``DANACO_NEXUS_1_HOME_TEST_POSTGRES_URL``, własna baza tymczasowa) A trzyma blokadę wiersza
 (``SELECT … FOR UPDATE``), więc B czeka na A.
 SQLite nie ma blokady wiersza: tam biegną scenariusze, które chroni sam zapis tylko zmienionych pól;
 kolejność zdarzeń pod blokadą sprawdza wyłącznie wariant PostgreSQL.
 
 Pomiar bez wstrzymania (liczba przebiegów, w których zginął stan) uruchamia
-``NEXUS_HOME_TEST_WYSCIG_PRZEBIEGI`` (np. 300) razem z ``NEXUS_HOME_TEST_POSTGRES_URL``.
+``DANACO_NEXUS_1_HOME_TEST_RACE_RUNS`` (np. 300) razem z ``DANACO_NEXUS_1_HOME_TEST_POSTGRES_URL``.
 """
 
 from __future__ import annotations
@@ -64,8 +64,8 @@ from nexus_home.payments.configuration import ustawienia_platnosci
 from nexus_home.payments.model import Subskrypcja
 from nexus_home.payments.plans import PLAN_DOMYSLNY
 
-POSTGRES_URL = os.environ.get("NEXUS_HOME_TEST_POSTGRES_URL", "")
-PRZEBIEGI = int(os.environ.get("NEXUS_HOME_TEST_WYSCIG_PRZEBIEGI", "0") or 0)
+POSTGRES_URL = os.environ.get("DANACO_NEXUS_1_HOME_TEST_POSTGRES_URL", "")
+PRZEBIEGI = int(os.environ.get("DANACO_NEXUS_1_HOME_TEST_RACE_RUNS", "0") or 0)
 #: Jak długo zapis A czeka po odczycie na koniec zapisu B (bez blokady B kończy w ułamku sekundy).
 #: Z blokadą wiersza B nie skończy przed A, więc na PostgreSQL A czeka tyle w każdym scenariuszu z blokadą.
 CZEKANIE_S = 2.0
@@ -270,12 +270,12 @@ class Wstrzymanie:
 @pytest.fixture(params=["sqlite", "postgres"])
 async def baza(request: pytest.FixtureRequest, tmp_path: Path) -> AsyncIterator[tuple[str, Database]]:
     """Baza z tabelami Nexus Home i kontem ``KONTO_TESTOWE``: SQLite w katalogu testu albo tymczasowa
-    baza na serwerze ``NEXUS_HOME_TEST_POSTGRES_URL``."""
+    baza na serwerze ``DANACO_NEXUS_1_HOME_TEST_POSTGRES_URL``."""
     rodzaj = str(request.param)
     tymczasowa = ""
     if rodzaj == "postgres":
         if not POSTGRES_URL:
-            pytest.skip("Brak NEXUS_HOME_TEST_POSTGRES_URL")
+            pytest.skip("Brak DANACO_NEXUS_1_HOME_TEST_POSTGRES_URL")
         tymczasowa = f"wyscig_{secrets.token_hex(4)}"
         await _wykonaj_bez_transakcji(POSTGRES_URL, f"CREATE DATABASE {tymczasowa}")
         database = Database(
@@ -355,7 +355,7 @@ async def test_rownolegle_zapisy_subskrypcji_nie_gubia_stanu(  # quality-check: 
 
 @pytest.mark.skipif(
     not PRZEBIEGI,
-    reason="Pomiar wyścigu: ustaw NEXUS_HOME_TEST_WYSCIG_PRZEBIEGI i NEXUS_HOME_TEST_POSTGRES_URL",
+    reason="Pomiar wyścigu: ustaw DANACO_NEXUS_1_HOME_TEST_RACE_RUNS i DANACO_NEXUS_1_HOME_TEST_POSTGRES_URL",
 )
 @pytest.mark.parametrize("scenariusz", SCENARIUSZE, ids=NAZWY)
 async def test_pomiar_wyscigu_bez_wstrzymania(  # quality-check: vacuous-test-ok — pomiar ręczny, tylko PG

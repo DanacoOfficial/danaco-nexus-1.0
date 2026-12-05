@@ -11,7 +11,7 @@
 """Migracje schematu Nexus Home (Alembic): pusta baza i baza obecna dochodzą do tej samej rewizji.
 
 Migrację wykonuje hak wydania (``nexus-home-cli schemat --migruj``); start usługi i CLI schematu
-PostgreSQL nie zmieniają. Wariant PostgreSQL wymaga ``NEXUS_HOME_TEST_POSTGRES_URL`` (serwer testowy,
+PostgreSQL nie zmieniają. Wariant PostgreSQL wymaga ``DANACO_NEXUS_1_HOME_TEST_POSTGRES_URL`` (serwer testowy,
 na którym test zakłada i usuwa własne bazy; nigdy baza etapu).
 """
 
@@ -38,9 +38,9 @@ from nexus_home.db import Base, Database
 from nexus_home.models import extra_columns
 from nexus_home.models.accounts import PortalUser
 
-POSTGRES_URL = os.environ.get("NEXUS_HOME_TEST_POSTGRES_URL", "")
+POSTGRES_URL = os.environ.get("DANACO_NEXUS_1_HOME_TEST_POSTGRES_URL", "")
 INDEKSY_SPOZA_MODELI = {"ix_oidc_rodziny_sesja_hash", "ux_poczta_kolejka_klucz"}
-NEXUS_HOME = Path(migracje.__file__).resolve().parents[1]
+DANACO_NEXUS_1_HOME = Path(migracje.__file__).resolve().parents[1]
 
 
 async def _wykonaj_bez_transakcji(adres: str, polecenie: str) -> None:
@@ -67,7 +67,7 @@ def _usun_baze_postgres(adres: str) -> None:
         pytest.param(
             "postgresql",
             # quality-check: vacuous-test-ok — wariant PostgreSQL wymaga serwera testowego
-            marks=pytest.mark.skipif(not POSTGRES_URL, reason="Brak NEXUS_HOME_TEST_POSTGRES_URL"),
+            marks=pytest.mark.skipif(not POSTGRES_URL, reason="Brak DANACO_NEXUS_1_HOME_TEST_POSTGRES_URL"),
         ),
     ]
 )
@@ -186,6 +186,7 @@ async def test_wycofanie_rewizji_poczatkowej_wymaga_jawnej_zgody(
         konf.attributes["connection"] = polaczenie
         command.downgrade(konf, "base")
 
+    # Migracje zachowują treść z wydań (tests/migrations), więc czytają dotychczasową nazwę zmiennej.
     monkeypatch.delenv("NEXUS_HOME_ZGODA_NA_USUNIECIE_TABEL", raising=False)
     with pytest.raises(RuntimeError, match="NEXUS_HOME_ZGODA_NA_USUNIECIE_TABEL"):
         async with baza.engine.begin() as polaczenie:
@@ -226,8 +227,10 @@ def test_polecenie_schemat_stan_i_migruj(
 ) -> None:
     from nexus_home.config import get_settings
 
-    monkeypatch.setenv("NEXUS_HOME_DATABASE_URL", f"sqlite+aiosqlite:///{(tmp_path / 'cli.db').as_posix()}")
-    monkeypatch.setenv("NEXUS_HOME_DATA_DIR", str(tmp_path / "dane"))
+    monkeypatch.setenv(
+        "DANACO_NEXUS_1_HOME_DATABASE_URL", f"sqlite+aiosqlite:///{(tmp_path / 'cli.db').as_posix()}"
+    )
+    monkeypatch.setenv("DANACO_NEXUS_1_HOME_DATA_DIR", str(tmp_path / "dane"))
     get_settings.cache_clear()
     try:
         assert cli.main(["schemat", "--stan"]) == 1
@@ -243,7 +246,7 @@ def test_polecenie_schemat_stan_i_migruj(
     "sciezka", ["api/app.py", "cli.py", "../nexus_accounts/account_migration.py", "../nexus_accounts/app.py"]
 )
 def test_start_procesu_nie_zmienia_schematu(sciezka: str) -> None:
-    assert "create_schema()" not in (NEXUS_HOME / sciezka).read_text(encoding="utf-8")
+    assert "create_schema()" not in (DANACO_NEXUS_1_HOME / sciezka).read_text(encoding="utf-8")
 
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl

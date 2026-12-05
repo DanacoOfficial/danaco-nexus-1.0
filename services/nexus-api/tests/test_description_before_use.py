@@ -179,8 +179,10 @@ def test_serwer_narzedzi_wymaga_opisu_i_podaje_dziedziny(
     (rejestr.parent / "categories.json").write_text(
         json.dumps({"dzwiek": "Audio i muzyka."}), encoding="utf-8"
     )
-    monkeypatch.setenv("NEXUS_RUN_ID", str(uuid.uuid4()))
-    monkeypatch.setenv("NEXUS_DATABASE_URL", f"sqlite+aiosqlite:///{(tmp_path / 'mcp.db').as_posix()}")
+    monkeypatch.setenv("DANACO_NEXUS_1_RUN_ID", str(uuid.uuid4()))
+    monkeypatch.setenv(
+        "DANACO_NEXUS_1_DATABASE_URL", f"sqlite+aiosqlite:///{(tmp_path / 'mcp.db').as_posix()}"
+    )
     serwer = mcp_server.ToolServer()
     kontekst = serwer._context(asyncio.new_event_loop(), "run_program")
     assert kontekst.opis_przed_uzyciem

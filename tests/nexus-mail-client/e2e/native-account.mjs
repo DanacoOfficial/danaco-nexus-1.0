@@ -13,8 +13,8 @@
 // sign-in of the client given as the argument (`nexus-mail-desktop` by default) done as the app does it (PKCE with
 // S256 and a nonce, return to `pl.danaco-core.nexus-mail://callback`), and one message in the inbox, so the lists of
 // the scenarios are not empty. The result goes to .run/e2e/native.env (mode 0600) for `set -a; . native.env`:
-// NEXUS_E2E_EMAIL, NEXUS_E2E_PASSWORD (Maestro), NEXUS_E2E_TOKENS (the key store entry of the desktop app),
-// NEXUS_E2E_HOME_URL and NEXUS_E2E_ACCOUNT_DOMAIN. Values are never printed.
+// DANACO_NEXUS_1_E2E_EMAIL, DANACO_NEXUS_1_E2E_PASSWORD (Maestro), DANACO_NEXUS_1_E2E_TOKENS (the key store entry of the desktop app),
+// DANACO_NEXUS_1_E2E_HOME_URL and DANACO_NEXUS_1_E2E_ACCOUNT_DOMAIN. Values are never printed.
 //
 //   node tests/e2e/native-account.mjs [client-id]
 import { createHash, randomBytes } from 'node:crypto';
@@ -161,11 +161,11 @@ const quoted = (value) => `'${String(value).replaceAll("'", '')}'`;
 writeFileSync(
   new URL('native.env', RUN),
   [
-    `NEXUS_E2E_EMAIL=${quoted(account.email)}`,
-    `NEXUS_E2E_PASSWORD=${quoted(account.password)}`,
-    `NEXUS_E2E_TOKENS=${quoted(JSON.stringify(tokens))}`,
-    `NEXUS_E2E_HOME_URL=${quoted(home)}`,
-    `NEXUS_E2E_ACCOUNT_DOMAIN=${quoted(domain)}`,
+    `DANACO_NEXUS_1_E2E_EMAIL=${quoted(account.email)}`,
+    `DANACO_NEXUS_1_E2E_PASSWORD=${quoted(account.password)}`,
+    `DANACO_NEXUS_1_E2E_TOKENS=${quoted(JSON.stringify(tokens))}`,
+    `DANACO_NEXUS_1_E2E_HOME_URL=${quoted(home)}`,
+    `DANACO_NEXUS_1_E2E_ACCOUNT_DOMAIN=${quoted(domain)}`,
     '',
   ].join('\n'),
   { mode: 0o600 },

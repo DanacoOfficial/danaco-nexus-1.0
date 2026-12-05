@@ -98,6 +98,7 @@ async def test_wycofanie_rewizji_poczatkowej_wymaga_jawnej_zgody(
         konf.attributes["connection"] = polaczenie
         command.downgrade(konf, "base")
 
+    # Migracje zachowują treść z wydań (tests/migrations), więc czytają dotychczasową nazwę zmiennej.
     monkeypatch.delenv("NEXUS_ZGODA_NA_USUNIECIE_TABEL", raising=False)
     with pytest.raises(RuntimeError, match="NEXUS_ZGODA_NA_USUNIECIE_TABEL"):
         async with baza.engine.begin() as polaczenie:

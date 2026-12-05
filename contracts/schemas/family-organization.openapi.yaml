@@ -32,8 +32,8 @@ info:
     Każda operacja ma pole `x-stan`: `zaimplementowane` (kod Nexusa i Home, testy zgodności) albo `zaproponowane`.
 
     ## Sekret
-    Plik sekretu po stronie Nexusa: `NEXUS_HOME_SEKRET_WEWNETRZNY_FILE` (domyślnie `home-sekret-wewnetrzny` w katalogu konfiguracji
-    etapu); po stronie Home: `NEXUS_HOME_NEXUS_SEKRET_PLIK` (domyślnie `sekrety/nexus-sekret-wewnetrzny`). Obie strony mają te same
+    Plik sekretu po stronie Nexusa: `DANACO_NEXUS_1_HOME_SECRET_INTERNAL_FILE` (domyślnie `home-sekret-wewnetrzny` w katalogu konfiguracji
+    etapu); po stronie Home: `DANACO_NEXUS_1_HOME_NEXUS_SECRET_FILE` (domyślnie `sekrety/nexus-sekret-wewnetrzny`). Obie strony mają te same
     bajty (jedna linia znaków URL-safe, co najmniej 32). Brak pliku, pusty plik albo zły sekret w nagłówku: Nexus odpowiada 401 z kodem
     `sekret_niezgodny`, a Home zamienia dokładnie ten kod na 503 i pokazuje sekcje panelu jako niedostępne. Odpowiedź 403
     (`brak_uprawnien`) dotyczy roli w rodzinie lub organizacji i Home pokazuje ją jako odmowę.

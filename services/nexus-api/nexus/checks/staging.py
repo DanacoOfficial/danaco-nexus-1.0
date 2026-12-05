@@ -11,7 +11,7 @@
 """Kontrola „ścieżki etapu”: etap nie wskazuje w zmiennych środowiska plików innego etapu.
 
 Przedsionek i produkcja stoją obok siebie w
-``<NEXUS_PROJECT_DIR>/environments/<etap>/nexus`` (układ etapu:
+``<DANACO_NEXUS_1_PROJECT_DIR>/environments/<etap>/nexus`` (układ etapu:
 ``nexus.layout``). Do pełnego oddzielenia przedsionek dzieli z produkcją wyłącznie gniazda bazy i Valkey
 w ``data/run`` produkcji. Każde inne wskazanie produkcji w zmiennych przedsionka — katalog danych,
 ``TMPDIR``, pamięć podręczna, plik klucza aplikacji Home, token chmury — znaczy, że test na przedsionku
@@ -35,7 +35,7 @@ if TYPE_CHECKING:
 NAZWA = "ścieżki etapu"
 ETAPY = ("produkcja", "przedsionek")
 #: Jedyne zmienne, którym wolno wskazywać inny etap — i to tylko jego gniazda w ``dane/run``.
-GNIAZDA = frozenset({"NEXUS_DATABASE_URL", "NEXUS_REDIS_URL"})
+GNIAZDA = frozenset({"DANACO_NEXUS_1_DATABASE_URL", "DANACO_NEXUS_1_REDIS_URL"})
 #: Ślady wywołania, nie konfiguracja etapu. ``nexus-cli.sh --przedsionek doctor`` uruchomiony z wersji
 #: produkcji robi ``cd`` do swojego drzewa (PWD) i zostawia polecenie w SUDO_COMMAND — obie wskazują
 #: produkcję, choć przedsionek niczego z niej nie czyta. W usłudze PWD to katalog roboczy jednostki.

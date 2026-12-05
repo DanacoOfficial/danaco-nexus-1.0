@@ -12,10 +12,10 @@ import { execFileSync } from 'node:child_process';
 import { $, $$, browser, expect } from '@wdio/globals';
 
 /**
- * Signed-in flow on `tests/e2e/stack.sh up`: `NEXUS_E2E_TOKENS` (from `tests/e2e/native-account.mjs`) is the key
+ * Signed-in flow on `tests/e2e/stack.sh up`: `DANACO_NEXUS_1_E2E_TOKENS` (from `tests/e2e/native-account.mjs`) is the key
  * store entry of the app, written before it starts, so the sign-in screen is skipped. Without it the spec is skipped.
  */
-const tokens = process.env['NEXUS_E2E_TOKENS'];
+const tokens = process.env['DANACO_NEXUS_1_E2E_TOKENS'];
 
 describe('Signed-in mailbox of the desktop app', function () {
   before(function () {

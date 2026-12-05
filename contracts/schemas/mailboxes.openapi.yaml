@@ -50,8 +50,8 @@ info:
 
     | Strona | Klient | Uwierzytelnienie administracyjne | Klucz |
     |---|---|---|---|
-    | Nexus | `KlientStalwart` (`mailboxes/client.py`), ustawienia `NEXUS_SKRZYNKI_*` | `Bearer` - klucz API konta `administrator` | plik wskazany `NEXUS_SKRZYNKI_STALWART_KLUCZ_PLIK` (prawa 600); bez adresu API i klucza moduł skrzynek jest wyłączony |
-    | Nexus Mail | `@nexus-mail/stalwart-client` (`serwer/packages/stalwart-client`) | `Bearer` - klucz API konta `administrator` | `${NEXUS_SECRETS_DIR:?ustaw NEXUS_SECRETS_DIR}/nexus-mail/<etap>/stalwart/stalwart_api_key` (produkcja: tworzy go `nexus/deploy/poczta/zastosuj.sh --recovery`) |
+    | Nexus | `KlientStalwart` (`mailboxes/client.py`), ustawienia `DANACO_NEXUS_1_MAILBOXES_*` | `Bearer` - klucz API konta `administrator` | plik wskazany `DANACO_NEXUS_1_MAILBOXES_STALWART_KEY_FILE` (prawa 600); bez adresu API i klucza moduł skrzynek jest wyłączony |
+    | Nexus Mail | `@nexus-mail/stalwart-client` (`serwer/packages/stalwart-client`) | `Bearer` - klucz API konta `administrator` | `${DANACO_NEXUS_1_SECRETS_DIR:?ustaw DANACO_NEXUS_1_SECRETS_DIR}/nexus-mail/<etap>/stalwart/stalwart_api_key` (produkcja: tworzy go `nexus/deploy/poczta/zastosuj.sh --recovery`) |
 
     Hasła aplikacji (`x:AppPassword`) zakłada wyłącznie samo konto skrzynki (uwierzytelnienie `Basic` jego hasłem): administrator Stalwarta może je
     przeglądać i odwoływać, ale nie zakładać. Dlatego Nexus zna hasło skrzynki (generuje je i zapisuje w pliku kont modułu Poczta, prawa 600),
@@ -60,14 +60,14 @@ info:
     ## Co robi każda ze stron
     | Zagadnienie | Nexus | Nexus Mail (Account Center) |
     |---|---|---|
-    | Kto może założyć | konto, którego `Limity.skrzynki` z Home jest dodatnie, oraz konto otwarte kontrolą `NEXUS_SKRZYNKI_KONTA` (pusta - nikt, adresy lub identyfikatory - wskazane konta, `*` - każde); katalog planów Home podaje `skrzynki: 1` także dla planu `free`, więc wymóg „tylko plan płatny” z komentarzy kodu nie wynika z samych limitów | wyłącznie Nexus Home na żądanie rejestracji konta (trasa usługowa); bez limitu liczby skrzynek na osobę i bez wymogu planu (decyzja 37: poczta bez limitów) |
-    | Domena | `nexus.mail.pl` (`NEXUS_SKRZYNKI_DOMENA`) | domeny z `SELF_SERVICE_DOMAINS` (produkcja i przedsionek: `nexus.mail.pl`) oraz własne domeny osoby |
+    | Kto może założyć | konto, którego `Limity.skrzynki` z Home jest dodatnie, oraz konto otwarte kontrolą `DANACO_NEXUS_1_MAILBOXES_ACCOUNTS` (pusta - nikt, adresy lub identyfikatory - wskazane konta, `*` - każde); katalog planów Home podaje `skrzynki: 1` także dla planu `free`, więc wymóg „tylko plan płatny” z komentarzy kodu nie wynika z samych limitów | wyłącznie Nexus Home na żądanie rejestracji konta (trasa usługowa); bez limitu liczby skrzynek na osobę i bez wymogu planu (decyzja 37: poczta bez limitów) |
+    | Domena | `nexus.mail.pl` (`DANACO_NEXUS_1_MAILBOXES_DOMAIN`) | domeny z `SELF_SERVICE_DOMAINS` (produkcja i przedsionek: `nexus.mail.pl`) oraz własne domeny osoby |
     | Nazwa (część przed `@`) | 3-30 znaków `[a-z0-9.-]`, początek i koniec literą lub cyfrą, bez dwóch kropek pod rząd, nazwy z RFC 2142 i technicznych oraz każda z członem „nexus” lub „danaco” zastrzeżone | 3-40 znaków `[a-z0-9._-]`, własny zestaw nazw zastrzeżonych (`address-policy.ts`), kontrola łudząco podobnych nazw |
     | Rejestr nazw | tabele Nexusa (skrzynki, nagrobki adresów) | tabele płaszczyzny sterowania (adres wraca do puli po `ADDRESS_GRACE_DAYS`, domyślnie 365) |
     | Limit miejsca | cała przestrzeń planu (`przestrzen_mb`), współdzielona z plikami konta | bez limitu miejsca zależnego od planu (decyzja 37); skrzynka nie ma limitu poczty |
     | Wstrzymanie | brak uprawnienia z planu: odebrane nadawanie, przyjmowanie i zmiany treści (lista `UPRAWNIENIA_WSTRZYMANEJ`), po 30 dniach eksport do plików konta i skasowanie | `suspended` / `legalHold` ustawiane przez administratora, kasowanie po usunięciu konta Home (zadanie `sync-accounts`) |
     | Uzgodnienie | raz na dobę ze stanem planu w Home i z serwerem poczty (tylko skrzynki w tabelach Nexusa) | zadanie `sync-accounts` co `ACCOUNT_SYNC_INTERVAL_HOURS` (tylko skrzynki w tabelach płaszczyzny sterowania) |
-    | Niski próg wysyłki nowych adresów | lista Stalwarta `nowe-skrzynki` (`NEXUS_SKRZYNKI_LISTA_NOWYCH`) przez `NEXUS_SKRZYNKI_NOWE_GODZIN` (72) | brak: Nexus Mail nie obniża limitów wysyłki nowych adresów (decyzja 37), plan hosta nie ma już ustawienia listy nowych kont |
+    | Niski próg wysyłki nowych adresów | lista Stalwarta `nowe-skrzynki` (`DANACO_NEXUS_1_MAILBOXES_LIST_NEW`) przez `DANACO_NEXUS_1_MAILBOXES_NEW_HOURS` (72) | brak: Nexus Mail nie obniża limitów wysyłki nowych adresów (decyzja 37), plan hosta nie ma już ustawienia listy nowych kont |
 
     Żadna ze stron nie widzi skrzynek drugiej: uzgodnienia przechodzą wyłącznie po własnych rekordach, a o kolizji nazwy dowiaduje się dopiero Stalwart
     (błąd zapisu `primaryKeyViolation` albo `alreadyExists`, odwzorowany na 409). Wspólne są: domena, serwer poczty, lista `nowe-skrzynki`
@@ -265,7 +265,7 @@ components:
     kluczUslugiHome:
       type: http
       scheme: bearer
-      description: Klucz usługi Nexus Home dla płaszczyzny sterowania Nexus Mail (plik o prawach 600 w `${NEXUS_SECRETS_DIR:?ustaw NEXUS_SECRETS_DIR}/…`; wartości nigdy w repozytorium ani w dziennikach).
+      description: Klucz usługi Nexus Home dla płaszczyzny sterowania Nexus Mail (plik o prawach 600 w `${DANACO_NEXUS_1_SECRETS_DIR:?ustaw DANACO_NEXUS_1_SECRETS_DIR}/…`; wartości nigdy w repozytorium ani w dziennikach).
     kontoSkrzynki:
       type: http
       scheme: basic

@@ -13,7 +13,7 @@
 Żądanie (rejestracja, prośba o odsyłacz, zmiana hasła, usunięcie konta) zapisuje wiadomość w tabeli
 ``poczta_kolejka`` razem ze zdarzeniem i budzi proces roboczy (``app.state.poczta_budzik``), więc nie czeka
 na serwer poczty, a awaria serwera poczty nie cofa zdarzenia. Proces roboczy (``petla``, start w ``api.app``)
-wysyła wiadomości co ``NEXUS_HOME_POCZTA_ODSTEP_S`` albo zaraz po przebudzeniu. Nieudana próba wraca
+wysyła wiadomości co ``DANACO_NEXUS_1_HOME_MAIL_INTERVAL_S`` albo zaraz po przebudzeniu. Nieudana próba wraca
 po 1, 2, 5, 15, 30, 60, 120 minutach; po ``MAKS_PROB`` próbach wiadomość dostaje stan błędu, a dziennik —
 wpis. Wiadomość po terminie ważności (np. odsyłacz odzyskiwania hasła, który już wygasł) nie wychodzi.
 Kilka procesów uvicorn przejmuje wiadomość warunkową zmianą terminu, więc nie wychodzi ona dwa razy.
@@ -341,7 +341,7 @@ async def petla(settings: Settings, database: Database, budzik: asyncio.Event) -
         brak = "bez_konfiguracji" in wynik
         if brak and not ostatni_brak:
             logger.warning(
-                "Wiadomości systemowe czekają (%d): brak konta SMTP w pliku NEXUS_HOME_POCZTA_PLIK.",
+                "Wiadomości systemowe czekają (%d): brak konta SMTP w pliku DANACO_NEXUS_1_HOME_MAIL_FILE.",
                 wynik["bez_konfiguracji"],
             )
         ostatni_brak = brak

@@ -58,7 +58,8 @@ def _wpis(session: AsyncSession, konto: uuid.UUID, czynnosc: str, szczegoly: dic
 def _powiadom(session: AsyncSession, konto: PortalUser, kod: str) -> None:
     """Wiadomość do właściciela konta o blokadzie albo odblokowaniu; powodu czynności w niej nie ma.
 
-    Wychodzi zawsze, bez przełącznika; ``NEXUS_HOME_POCZTA_WIADOMOSCI_DODATKOWE`` dotyczy tylko wiadomości
+    Wychodzi zawsze, bez przełącznika; ``DANACO_NEXUS_1_HOME_MAIL_MESSAGES_ADDITIONAL`` dotyczy tylko
+    wiadomości
     „plan wznowiony” i „nowe logowanie” (domyślnie włączone).
     """
     kolejka.zakolejkuj(

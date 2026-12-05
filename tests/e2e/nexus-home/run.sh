@@ -32,8 +32,8 @@ openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 1 -su
     "$E2E_PORT_SMTP" >"$E2E_DANE/poczta-systemowa.json"
 )
 # Klucz szyfrujący sekrety aplikacji uwierzytelniających (drugi składnik logowania), tylko na czas testów.
-NEXUS_HOME_MFA_KLUCZ_PLIK="$E2E_DANE/mfa-klucz" ../../../services/nexus-home/.venv/bin/nexus-home-cli mfa-klucz utworz >/dev/null
-export PLAYWRIGHT_BROWSERS_PATH=${NEXUS_PROGRAMS_DIR:?ustaw NEXUS_PROGRAMS_DIR}/web/playwright
+DANACO_NEXUS_1_HOME_MFA_KEY_FILE="$E2E_DANE/mfa-klucz" ../../../services/nexus-home/.venv/bin/nexus-home-cli mfa-klucz utworz >/dev/null
+export PLAYWRIGHT_BROWSERS_PATH=${DANACO_NEXUS_1_PROGRAMS_DIR:?ustaw DANACO_NEXUS_1_PROGRAMS_DIR}/web/playwright
 node_modules/.bin/playwright test "$@"
 
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.

@@ -51,12 +51,12 @@ class WorkspaceError(ValueError):
 
 #: Zmienna środowiska serwera MCP z katalogiem roboczym sesji modułu Kod. Ustawia ją wyłącznie runner
 #: (``mcp_config``, ``srodowisko_mcp``); narzędzie ``srodowisko`` bierze z niej projekt sesji.
-ZMIENNA_KATALOG_PROJEKTU = "NEXUS_KATALOG_PROJEKTU"
+ZMIENNA_KATALOG_PROJEKTU = "DANACO_NEXUS_1_DIRECTORY_PROJECT"
 #: Zmienna środowiska serwera MCP z zakresami klucza urządzenia, którym zlecono przebieg (spacje); serwer
 # pokazuje
 #: i wykonuje wyłącznie narzędzia z tych zakresów (``nexus.api.scopes.narzedzie_dozwolone``). Pusta — bez
 # ograniczenia.
-ZMIENNA_ZAKRESY_KLUCZA = "NEXUS_ZAKRESY_KLUCZA"
+ZMIENNA_ZAKRESY_KLUCZA = "DANACO_NEXUS_1_SCOPES_KEY"
 
 
 def valid_project_name(name: str) -> bool:

@@ -30,7 +30,7 @@ i ochronie gałęzi, których nie ma. Wydania prowadzą skrypty `repozytorium/wy
 ## Decyzja
 
 `aplikacja.sh` jest kontrolą: `test:cov` w `aplikacja`, `serwer` i `administracja` (próg 95% linii i gałęzi), `make -C infrastruktura check`, testy integracyjne
-serwera na stosie lokalnym (pomija je `NEXUS_MAIL_BEZ_INTEGRACYJNYCH=1`), test dymny Compose na obrazach wersji (pomija go `NEXUS_MAIL_BEZ_DYMU_COMPOSE=1`)
+serwera na stosie lokalnym (pomija je `DANACO_NEXUS_1_MAIL_WITHOUT_INTEGRATION=1`), test dymny Compose na obrazach wersji (pomija go `DANACO_NEXUS_1_MAIL_WITHOUT_SMOKE_COMPOSE=1`)
 i, po wypchnięciu do etapu, dym production `mail-scenario.py --dym` (porty, przekaźnik, klienci Home, obieg z kontem próbnym). Dokumentacja nie opisuje CI,
 cosign ani ochrony gałęzi jako kodu.
 

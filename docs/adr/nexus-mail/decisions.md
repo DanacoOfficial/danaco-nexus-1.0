@@ -92,7 +92,7 @@ Pełne zapisy: `dokumentacja/adr/`. Każdy zapis zawiera kontekst, tabelę poró
 | [0092](0092-password-valkey-and-images-after-shortcut.md) | Hasło Valkey z pliku sekretu (nie w argumentach procesu) i obrazy przypięte do skrótu. |
 | [0093](0093-log-security-server-mail.md) | Dziennik zdarzeń `auth.*` i `security.*` serwera poczty w osobnej tabeli; zmienia ADR-0019. |
 | [0094](0094-captcha-at-creating-mailboxes.md) | Turnstile weryfikowany w płaszczyźnie sterowania przy zakładaniu skrzynki. Zastąpiona przez ADR-0104 (captcha jest w Nexus Home przy rejestracji konta). |
-| [0095](0095-scans-in-checks-releases.md) | Skany gitleaks, osv-scanner i trivy w kontroli wydań za przełącznikiem `NEXUS_MAIL_BEZ_SKANOW`, nieuruchamiane w etapach realizacji. |
+| [0095](0095-scans-in-checks-releases.md) | Skany gitleaks, osv-scanner i trivy w kontroli wydań za przełącznikiem `DANACO_NEXUS_1_MAIL_WITHOUT_SCANS`, nieuruchamiane w etapach realizacji. |
 | [0096](0096-encryption-messages-in-clients.md) | Szyfrowanie wiadomości w klientach (OpenPGP i S/MIME) przez `client-core`; licencja biblioteki openpgp. |
 | [0097](0097-protection-keys-private-in-clients.md) | Ochrona kluczy prywatnych w klientach: hasło klucza, klucz urządzenia i wymuszona kopia. |
 | [0098](0098-keys-interlocutors-and-catalog-wkd.md) | Klucze rozmówców: Autocrypt, WKD i publikacja własnego klucza w katalogu serwera. |

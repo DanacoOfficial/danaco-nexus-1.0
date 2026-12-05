@@ -65,7 +65,7 @@ Testy end-to-end uruchamia lokalna kontrola wydań (`infrastruktura/tools/nexus/
 
 ```bash
 cd serwer && scripts/dev-stack.sh up
-cd ../aplikacja && NEXUS_HOME_KOD=<checkout nexus-home> tests/e2e/stack.sh up && pnpm test:e2e
+cd ../aplikacja && DANACO_NEXUS_1_HOME_CODE=<checkout nexus-home> tests/e2e/stack.sh up && pnpm test:e2e
 node tests/e2e/native-account.mjs    # konto scenariuszy natywnych (rozdział 3), przed rozdziałem 5
 tests/e2e/stack.sh down
 ```
@@ -93,9 +93,9 @@ Raport HTML: `aplikacja/.run/e2e/report`, ślady nieudanych testów: `.run/e2e/r
 | admin-api, portal | `127.0.0.1:13004`, `127.0.0.1:13102` | baza `nexus_e2e_admin`, Valkey DB 8 |
 | asystent | `127.0.0.1:13003` | mock API asystenta Nexusa (`127.0.0.1:13005`, `aplikacja/tests/e2e/nexus-assistant-double.mjs`) |
 
-`NEXUS_HOME_KOD=<checkout nexus-home z .venv> stack.sh up` (`.venv` z `uv sync --extra test` w `backend/` checkoutu; dane Home stosu leżą w SQLite, sterownik `aiosqlite`) wykonuje po kolei:
+`DANACO_NEXUS_1_HOME_CODE=<checkout nexus-home z .venv> stack.sh up` (`.venv` z `uv sync --extra test` w `backend/` checkoutu; dane Home stosu leżą w SQLite, sterownik `aiosqlite`) wykonuje po kolei:
 
-1. uruchamia Home z ustawieniami domeny kont (`NEXUS_HOME_POCZTA_DOMENA_KONT`), adresu płaszczyzny sterowania (`NEXUS_HOME_MAIL_URL`) i dwóch osobnych sekretów: tokenu trasy skrzynki (`NEXUS_HOME_MAIL_SEKRET_PLIK`, po stronie płaszczyzny `HOME_SERVICE_TOKENS`) i sekretu zdarzeń konta (`NEXUS_HOME_ZDARZENIA_MAIL_SEKRET_PLIK`, po stronie płaszczyzny `HOME_EVENT_SECRETS`);
+1. uruchamia Home z ustawieniami domeny kont (`DANACO_NEXUS_1_HOME_MAIL_DOMAIN_ACCOUNTS`), adresu płaszczyzny sterowania (`DANACO_NEXUS_1_HOME_MAIL_URL`) i dwóch osobnych sekretów: tokenu trasy skrzynki (`DANACO_NEXUS_1_HOME_MAIL_SECRET_FILE`, po stronie płaszczyzny `HOME_SERVICE_TOKENS`) i sekretu zdarzeń konta (`DANACO_NEXUS_1_HOME_EVENTS_MAIL_SECRET_FILE`, po stronie płaszczyzny `HOME_EVENT_SECRETS`);
 2. zakłada rolę `nexus_e2e` i bazy stosu, zatrzymuje zastępczego wystawcę tokenów `serwer/scripts/dev-issuer.mjs` (`dev-stack.sh up` zostawia go na porcie płaszczyzny sterowania 13002) i uruchamia płaszczyznę sterowania, asystenta, admin-api i aplikacje;
 3. ponownie stosuje plan Stalwarta (Stalwart sprawdza discovery OIDC przy przeładowaniu, dlatego płaszczyzna sterowania działa już wtedy);
 4. ustawia katalog tokenów poczty jako domyślny (tokeny Bearer weryfikuje tylko katalog domyślny);
@@ -114,7 +114,7 @@ Konta powstają przez publiczne API rejestracji Nexus Home (`POST /api/konto/rej
 - skrzynkę zakłada Home trasą usługową Mail (`POST /v1/service/accounts/<sub>/mailbox`, token `HOME_SERVICE_TOKENS`), więc każde konto ma skrzynkę, a opcja `withMailbox` w `createUser` nic już nie zmienia ;
 - konto właściciela platformy rejestruje `stack.sh` po przełączeniu katalogu Stalwarta, bo wcześniej płaszczyzna sterowania nie ma klucza Stalwarta;
 - logowanie w testach to formularz Home (`signInAtHome`);
-- konto scenariuszy natywnych zakłada `node tests/e2e/native-account.mjs [client-id]` na działającym stosie: rejestracja w Home, logowanie klienta (domyślnie `nexus-mail-desktop`) tak jak aplikacja (PKCE z S256 i `nonce`, powrót na `pl.danaco-core.nexus-mail://callback`) i jedna wiadomość w Odebranych; wynik trafia do `.run/e2e/native.env` (prawa 0600, do `set -a; . .run/e2e/native.env`): `NEXUS_E2E_EMAIL`, `NEXUS_E2E_PASSWORD` (Maestro), `NEXUS_E2E_TOKENS` (wpis magazynu kluczy desktopu), `NEXUS_E2E_HOME_URL`, `NEXUS_E2E_ACCOUNT_DOMAIN`; wartości nie są wypisywane, a `stack.sh down` usuwa plik.
+- konto scenariuszy natywnych zakłada `node tests/e2e/native-account.mjs [client-id]` na działającym stosie: rejestracja w Home, logowanie klienta (domyślnie `nexus-mail-desktop`) tak jak aplikacja (PKCE z S256 i `nonce`, powrót na `pl.danaco-core.nexus-mail://callback`) i jedna wiadomość w Odebranych; wynik trafia do `.run/e2e/native.env` (prawa 0600, do `set -a; . .run/e2e/native.env`): `DANACO_NEXUS_1_E2E_EMAIL`, `DANACO_NEXUS_1_E2E_PASSWORD` (Maestro), `DANACO_NEXUS_1_E2E_TOKENS` (wpis magazynu kluczy desktopu), `DANACO_NEXUS_1_E2E_HOME_URL`, `DANACO_NEXUS_1_E2E_ACCOUNT_DOMAIN`; wartości nie są wypisywane, a `stack.sh down` usuwa plik.
 
 Wyszukiwanie obejmuje wszystkie foldery, więc wiadomość wysłana do siebie ma w wynikach dwie kopie (Wysłane i Odebrane).
 
@@ -177,16 +177,16 @@ Pola odbiorców mają podpowiedzi z kontaktów (`datalist`), więc w oknie wiado
 
 ## 5. Klienci natywni (desktop i mobile)
 
-Scenariusze aplikacji natywnych nie używają Playwrighta. Desktop: WebdriverIO przez `tauri-driver` (`aplikacja/apps/desktop/e2e/specs`), mobile: Maestro (`aplikacja/apps/mobile/.maestro`). Wszystkie wymagają stosu deweloperskiego, a scenariusze desktopu tokenów w `NEXUS_E2E_TOKENS`; bez nich są pomijane. Konto, hasło i tokeny daje `node tests/e2e/native-account.mjs` (rozdział 3); przepływy telefonu dostają konto przez `maestro test -e NEXUS_E2E_EMAIL=… -e NEXUS_E2E_PASSWORD=…` (konto klienta `nexus-mail-mobile`).
+Scenariusze aplikacji natywnych nie używają Playwrighta. Desktop: WebdriverIO przez `tauri-driver` (`aplikacja/apps/desktop/e2e/specs`), mobile: Maestro (`aplikacja/apps/mobile/.maestro`). Wszystkie wymagają stosu deweloperskiego, a scenariusze desktopu tokenów w `DANACO_NEXUS_1_E2E_TOKENS`; bez nich są pomijane. Konto, hasło i tokeny daje `node tests/e2e/native-account.mjs` (rozdział 3); przepływy telefonu dostają konto przez `maestro test -e DANACO_NEXUS_1_E2E_EMAIL=… -e DANACO_NEXUS_1_E2E_PASSWORD=…` (konto klienta `nexus-mail-mobile`).
 
 | Plik | Co sprawdza |
 |---|---|
 | `launch.e2e.ts` (desktop) | okno, ekran logowania, motyw, język, jedna instancja przy `mailto:` |
-| `registration.e2e.ts` (desktop) | rejestracja z aplikacji: „Utwórz konto Nexus” otwiera stronę rejestracji Home z `next` wskazującym żądanie logowania; rejestracja w Home, powrót na schemat `pl.danaco-core.nexus-mail://callback` i zalogowanie na nowe konto. Przeglądarki systemowej nie da się sterować, więc scenariusz odczytuje adres otwarty przez zastępczy `e2e/bin/xdg-open` (zapis do pliku `NEXUS_E2E_OPENED`), wykonuje rejestrację jak strona Home i przekazuje adres powrotu działającej aplikacji. Wymaga `NEXUS_E2E_HOME_URL` i `NEXUS_E2E_ACCOUNT_DOMAIN` (zaliczony 15.11.2026, 2 z 2) |
+| `registration.e2e.ts` (desktop) | rejestracja z aplikacji: „Utwórz konto Nexus” otwiera stronę rejestracji Home z `next` wskazującym żądanie logowania; rejestracja w Home, powrót na schemat `pl.danaco-core.nexus-mail://callback` i zalogowanie na nowe konto. Przeglądarki systemowej nie da się sterować, więc scenariusz odczytuje adres otwarty przez zastępczy `e2e/bin/xdg-open` (zapis do pliku `DANACO_NEXUS_1_E2E_OPENED`), wykonuje rejestrację jak strona Home i przekazuje adres powrotu działającej aplikacji. Wymaga `DANACO_NEXUS_1_E2E_HOME_URL` i `DANACO_NEXUS_1_E2E_ACCOUNT_DOMAIN` (zaliczony 15.11.2026, 2 z 2) |
 | `mailbox.e2e.ts` (desktop) | skrzynka z kopii, lista i czytnik |
 | `new-features.e2e.ts` (desktop) | działy ustawień (reguły, odpowiedź automatyczna, kategorie, konta zewnętrzne), skrzynka zbiorcza, przypięcie i odkładanie |
 | `mail-desktop.e2e.ts` (desktop) | skróty klawiszowe i ich pomoc, tożsamości, szablony, ustawienia „Wysyłanie” i „Kalendarz”, kontakty (karta, import, eksport, duplikaty), notatki (etykieta, przypięcie, wyszukiwanie), widoki kalendarza i zadań, zadania asystenta |
-| `registration.yaml` (mobile) | rejestracja z aplikacji: „Utwórz konto Nexus” → strona rejestracji Home w przeglądarce → powrót → zalogowanie na nowe konto → skrzynka; wymaga `NEXUS_E2E_PASSWORD` (nieuruchomiony: emulator bez dostępu do stosu) |
+| `registration.yaml` (mobile) | rejestracja z aplikacji: „Utwórz konto Nexus” → strona rejestracji Home w przeglądarce → powrót → zalogowanie na nowe konto → skrzynka; wymaga `DANACO_NEXUS_1_E2E_PASSWORD` (nieuruchomiony: emulator bez dostępu do stosu) |
 | `launch.yaml`, `logowanie.yaml`, `list-and-reader.yaml`, `dispatch.yaml`, `search-and-selection.yaml`, `offline.yaml`, `settings.yaml` (mobile) | uruchomienie, logowanie PKCE, lista i czytnik, wysyłka, wyszukiwanie, praca bez połączenia, ustawienia |
 | `modules.yaml`, `contacts-and-notes.yaml`, `calendar-and-tasks.yaml` (mobile) | zakładki i pełne moduły: karta kontaktu, grupy, import i eksport; notatki z folderami, etykietami i przypięciem; widoki kalendarza i zadań |
 | `assistant.yaml`, `assistant-tasks.yaml` (mobile) | asystent: zadania wiadomości, skrzynki, kalendarza i zmiany tekstu; propozycje wymagają stuknięcia |
@@ -200,7 +200,7 @@ Rejestracja z desktopu i aplikacji mobilnej („Utwórz konto Nexus”) ma włas
 
 | Klient | Uruchomienie | Wynik |
 |---|---|---|
-| desktop, Linux | `pnpm run build:e2e` ze zmiennymi `VITE_NEXUS_*` wskazującymi stos; w `dbus-run-session`: `gnome-keyring-daemon --unlock --components=secrets` (magazyn kluczy Secret Service), `set -a; . .run/e2e/native.env`, `xvfb-run -a -s "-screen 0 1920x1080x24" pnpm exec wdio run e2e/wdio.conf.ts` ze świeżym `XDG_DATA_HOME`; binarka z `NEXUS_E2E_APPLICATION`, port sterownika z `NEXUS_E2E_DRIVER_PORT` | 26 z 27: `launch` 5/5, `mailbox` 3/4, `nowe-funkcje` 5/5, `poczta-desktop` 11/11, `rejestracja` 2/2; niezaliczony `mailbox.e2e.ts` „writes a message in a separate window” — osobne okno wiadomości (`compose-*`) otwiera się, ale `#root` zostaje pusty |
+| desktop, Linux | `pnpm run build:e2e` ze zmiennymi `VITE_NEXUS_*` wskazującymi stos; w `dbus-run-session`: `gnome-keyring-daemon --unlock --components=secrets` (magazyn kluczy Secret Service), `set -a; . .run/e2e/native.env`, `xvfb-run -a -s "-screen 0 1920x1080x24" pnpm exec wdio run e2e/wdio.conf.ts` ze świeżym `XDG_DATA_HOME`; binarka z `DANACO_NEXUS_1_E2E_APPLICATION`, port sterownika z `DANACO_NEXUS_1_E2E_DRIVER_PORT` | 26 z 27: `launch` 5/5, `mailbox` 3/4, `nowe-funkcje` 5/5, `poczta-desktop` 11/11, `rejestracja` 2/2; niezaliczony `mailbox.e2e.ts` „writes a message in a separate window” — osobne okno wiadomości (`compose-*`) otwiera się, ale `#root` zostaje pusty |
 | desktop, Windows | — | nieuruchomiony: budowa wymaga maszyny Windows |
 | telefon, Android 15 (emulator, APK release `x86_64`) | `maestro test .maestro/launch.yaml`; Maestro łączy się z serwerem adb na `127.0.0.1:5037`, więc na czas testu `socat TCP-LISTEN:5037,bind=127.0.0.1,reuseaddr,fork TCP:127.0.0.1:<port adb emulatora>` (`ANDROID_ADB_SERVER_PORT` Maestro pomija) | `launch.yaml` zaliczony (1/1) |
 | telefon, przepływy z kontem (16 z 17) | — | nieuruchomione: usługi stosu słuchają na `127.0.0.1` serwera, a `10.0.2.2` emulatora to pętla jego kontenera (`adb reverse` też kończy się w kontenerze); czekają na przekazanie portów 13002, 13200, 12080 i 13003 do kontenera emulatora (decyzja Danaco Official D24 z 15.11.2026); razem z nimi `react-native-quick-crypto` na urządzeniu i pomiar z rozdziału 6 |

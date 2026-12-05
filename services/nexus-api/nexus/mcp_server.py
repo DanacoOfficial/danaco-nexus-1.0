@@ -11,7 +11,7 @@
 """Serwer MCP (stdio) udostępniający narzędzia Nexusa sesji Claude Code CLI.
 
 Proces uruchamia CLI na czas jednego zadania (``--mcp-config``). Zadanie
-i rozmowę wskazują zmienne ``NEXUS_RUN_ID`` i ``NEXUS_CONVERSATION_ID``.
+i rozmowę wskazują zmienne ``DANACO_NEXUS_1_RUN_ID`` i ``DANACO_NEXUS_1_CONVERSATION_ID``.
 Narzędzia działają w puli wątków; pliki wynikowe trafiają do magazynu,
 a postęp – do zdarzeń zadania odczytywanych przez interfejs.
 """
@@ -90,11 +90,11 @@ class ToolServer:
             self._settings.database_url, **parametry_puli(self._settings, ROLA_MCP)
         )
         self._executor = ThreadPoolExecutor(max_workers=max(2, self._settings.tool_threads))
-        self._run_id = uuid.UUID(os.environ["NEXUS_RUN_ID"])
+        self._run_id = uuid.UUID(os.environ["DANACO_NEXUS_1_RUN_ID"])
         self._rodzic = slady.kontekst_z_otoczenia(self._run_id)
-        conversation = os.environ.get("NEXUS_CONVERSATION_ID", "")
+        conversation = os.environ.get("DANACO_NEXUS_1_CONVERSATION_ID", "")
         self._conversation_id = uuid.UUID(conversation) if conversation else None
-        wlasciciel = os.environ.get("NEXUS_OWNER_ID", "")
+        wlasciciel = os.environ.get("DANACO_NEXUS_1_OWNER_ID", "")
         self._owner_id = uuid.UUID(wlasciciel) if wlasciciel else ADMIN_OWNER
         # Zakresy klucza urządzenia, którym zlecono przebieg; puste — bez ograniczenia narzędzi.
         self._zakresy_klucza = os.environ.get(ZMIENNA_ZAKRESY_KLUCZA, "")
@@ -296,7 +296,7 @@ def main() -> None:
     """Punkt wejścia serwera MCP."""
     settings = get_settings()
     # Jeden proces na zadanie agenta: plik dobowy zamiast rotacji, starsze pliki znikają po
-    # NEXUS_LOGI_MCP_DNI dniach (retencja dzienników — decyzja właściciela).
+    # DANACO_NEXUS_1_LOGS_MCP_DAYS dniach (retencja dzienników — decyzja właściciela).
     configure_logging(
         settings.logi_dir,
         "mcp",
@@ -307,7 +307,10 @@ def main() -> None:
         json_format=settings.dziennik_json,
     )
     # Proces żyje tyle, co zadanie agenta, więc kontekst dziennika jest jeden na cały proces.
-    ustaw_kontekst(run_id=os.environ["NEXUS_RUN_ID"], conversation_id=os.environ.get("NEXUS_CONVERSATION_ID"))
+    ustaw_kontekst(
+        run_id=os.environ["DANACO_NEXUS_1_RUN_ID"],
+        conversation_id=os.environ.get("DANACO_NEXUS_1_CONVERSATION_ID"),
+    )
     slady.skonfiguruj(settings, "mcp")
     asyncio.run(ToolServer().serve())
 

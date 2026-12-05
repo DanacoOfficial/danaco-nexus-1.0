@@ -11,7 +11,7 @@
 """Środowisko Alembic programu kont: metadane tabel kont i połączenie z ``nexus_accounts.migrations``.
 
 Połączenie przychodzi w ``config.attributes["connection"]``; bez niego środowisko łączy się z bazą
-z ``sqlalchemy.url`` albo z ustawień programu kont (``NEXUS_ACCOUNTS_DATABASE_URL``). Tryb offline
+z ``sqlalchemy.url`` albo z ustawień programu kont (``DANACO_NEXUS_1_ACCOUNTS_DATABASE_URL``). Tryb offline
 (``--sql``) tylko wypisuje instrukcje.
 """
 

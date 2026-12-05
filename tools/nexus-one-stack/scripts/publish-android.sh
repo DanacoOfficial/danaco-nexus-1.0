@@ -38,12 +38,12 @@
 # tree, or with another key, is refused. staging accepts any valid signature and warns.
 #
 # Needs: apksigner and keytool, python3, read access to the release keystore and its password file
-# (NEXUS_ONE_ANDROID_APK_KEYSTORE, NEXUS_ONE_ANDROID_APK_PASSWORD_FILE as in package-android.sh).
+# (DANACO_NEXUS_1_ONE_ANDROID_APK_KEYSTORE, DANACO_NEXUS_1_ONE_ANDROID_APK_PASSWORD_FILE as in package-android.sh).
 set -euo pipefail
 
 workspace="$(cd "$(dirname "$0")/../.." && pwd)"
-project=${NEXUS_PROJECT_DIR:?ustaw NEXUS_PROJECT_DIR}
-secrets=${NEXUS_SECRETS_DIR:?ustaw NEXUS_SECRETS_DIR}/nexus-one
+project=${DANACO_NEXUS_1_PROJECT_DIR:?ustaw DANACO_NEXUS_1_PROJECT_DIR}
+secrets=${DANACO_NEXUS_1_SECRETS_DIR:?ustaw DANACO_NEXUS_1_SECRETS_DIR}/nexus-one
 public_base='https://api.danaco-nexus.pl/nexus-one2/update/repo'
 store_page='https://play.google.com/store/apps/details?id=pl.danaco.nexusone'
 alias=nexusone
@@ -69,7 +69,7 @@ done
 
 stage_arg="${1:?stage: staging or production (the former przedsionek or produkcja is accepted too)}"
 android_dir="$(realpath "${2:?directory with the output of package-android.sh}")"
-repo="$(realpath -m "${3:-${NEXUS_ONE_REPO_DIR:-${project}/releases/nexus-one/repo}}")"
+repo="$(realpath -m "${3:-${DANACO_NEXUS_1_ONE_REPO_DIR:-${project}/releases/nexus-one/repo}}")"
 
 # stage is the canonical name (directory, URL); stage_legacy is the former Polish name of the same stage.
 case "${stage_arg}" in
@@ -141,8 +141,8 @@ apk_certificate="$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' <<<"${s
   echo "no signer certificate in ${apk##*/}" >&2
   exit 3
 }
-keystore="${NEXUS_ONE_ANDROID_APK_KEYSTORE:-${secrets}/android-apk.p12}"
-password="${NEXUS_ONE_ANDROID_APK_PASSWORD_FILE:-${secrets}/android-apk-haslo}"
+keystore="${DANACO_NEXUS_1_ONE_ANDROID_APK_KEYSTORE:-${secrets}/android-apk.p12}"
+password="${DANACO_NEXUS_1_ONE_ANDROID_APK_PASSWORD_FILE:-${secrets}/android-apk-haslo}"
 release_certificate=
 if [[ -r "${keystore}" && -r "${password}" ]]; then
   # A keytool error (wrong alias or password) leaves the fingerprint empty, which the checks below treat as unreadable.

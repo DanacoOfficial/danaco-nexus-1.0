@@ -78,7 +78,7 @@ def test_przegladarka_bez_okna_nie_dziedziczy_ekranu(monkeypatch: pytest.MonkeyP
 
 
 @pytest.mark.skipif(
-    not Path(NODE).exists() or os.environ.get("NEXUS_BEZ_SIECI") == "1",
+    not Path(NODE).exists() or os.environ.get("DANACO_NEXUS_1_WITHOUT_NETWORK") == "1",
     reason="brak Node albo test bez sieci",
 )
 def test_sterownik_otwiera_strone_i_klika(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -86,7 +86,7 @@ def test_sterownik_otwiera_strone_i_klika(monkeypatch: pytest.MonkeyPatch) -> No
     # procesów tego użytkownika (inne pliki testów, praca agenta), więc pod równoległym
     # uruchomieniem „na koncie działa już przeglądarka” kończyło test. Luźniejsze limity czasu
     # sterownika – start Chromium i ładowanie strony pod obciążeniem trwają dłużej niż 20 s.
-    monkeypatch.setenv("NEXUS_CZAS_AKCJI_MS", "60000")
+    monkeypatch.setenv("DANACO_NEXUS_1_TIME_ACTION_MS", "60000")
     okno = Przegladarka(uuid.uuid4())
     try:
         stan = okno.polecenie({"akcja": "otworz", "adres": "https://example.com"})
@@ -151,11 +151,11 @@ def test_narzedzia_przegladarki_wolaja_sterownik(
 
 def test_sterownik_nie_dostaje_konfiguracji_serwera(monkeypatch: pytest.MonkeyPatch) -> None:
     """Proces serwera MCP ma adres bazy i ścieżki kluczy; sterownik i Chromium ich nie widzą."""
-    monkeypatch.setenv("NEXUS_DATABASE_URL", "postgresql://nexus@127.0.0.1/baza")
-    monkeypatch.setenv("NEXUS_STRIPE_KEY_FILE", "/opt/test-host-config/stripe")
+    monkeypatch.setenv("DANACO_NEXUS_1_DATABASE_URL", "postgresql://nexus@127.0.0.1/baza")
+    monkeypatch.setenv("DANACO_NEXUS_1_STRIPE_KEY_FILE", "/opt/test-host-config/stripe")
     srodowisko = Przegladarka(uuid.uuid4())._srodowisko()
-    assert "NEXUS_DATABASE_URL" not in srodowisko
-    assert "NEXUS_STRIPE_KEY_FILE" not in srodowisko
+    assert "DANACO_NEXUS_1_DATABASE_URL" not in srodowisko
+    assert "DANACO_NEXUS_1_STRIPE_KEY_FILE" not in srodowisko
 
 
 def test_sterownik_nie_wylacza_izolacji_chromium_na_stale() -> None:
@@ -163,7 +163,7 @@ def test_sterownik_nie_wylacza_izolacji_chromium_na_stale() -> None:
 
 
 @pytest.mark.skipif(
-    not Path(NODE).exists() or os.environ.get("NEXUS_BEZ_SIECI") == "1",
+    not Path(NODE).exists() or os.environ.get("DANACO_NEXUS_1_WITHOUT_NETWORK") == "1",
     reason="brak Node albo test bez sieci",
 )
 def test_sterownik_dziala_w_piaskownicy(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -172,7 +172,7 @@ def test_sterownik_dziala_w_piaskownicy(monkeypatch: pytest.MonkeyPatch) -> None
 
     if not piaskownica_wlaczona():
         pytest.skip("bwrap niedostępny")
-    monkeypatch.setenv("NEXUS_CZAS_AKCJI_MS", "60000")
+    monkeypatch.setenv("DANACO_NEXUS_1_TIME_ACTION_MS", "60000")
     okno = Przegladarka(uuid.uuid4())
     try:
         stan = okno.polecenie({"akcja": "otworz", "adres": "https://example.com"})

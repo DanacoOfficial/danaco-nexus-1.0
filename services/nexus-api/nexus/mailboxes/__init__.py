@@ -16,7 +16,7 @@ moduł
 Poczta widzi je jak każde inne konto IMAP/SMTP, tylko poświadczenia wygenerował Nexus. Poczta nie ma limitów
 zależnych od planu ani od stażu konta, więc moduł niczego nie wstrzymuje ani nie ogranicza.
 
-Moduł jest wyłączony, dopóki nie ma ustawień serwera poczty (``NEXUS_SKRZYNKI_*``,
+Moduł jest wyłączony, dopóki nie ma ustawień serwera poczty (``DANACO_NEXUS_1_MAILBOXES_*``,
 ``nexus.mailboxes.configuration``): na serwerze bez Stalwarta nic się wtedy nie zmienia.
 """
 

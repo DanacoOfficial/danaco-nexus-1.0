@@ -57,7 +57,7 @@ class NewDevice(BaseModel):
     # wklejany w Nexus Desktop) — sesji przeglądarki, która go wydała, nie wiążemy, bo jego
     # cofnięcie wylogowałoby tę przeglądarkę. Okno aplikacji pola nie wysyła.
     dla_innego_urzadzenia: bool = False
-    # Ważność w dniach; pominięta — wartość instalacji (``NEXUS_KLUCZ_URZADZENIA_WAZNOSC_DNI``).
+    # Ważność w dniach; pominięta — wartość instalacji (``DANACO_NEXUS_1_KEY_DEVICES_VALIDITY_DAYS``).
     waznosc_dni: int | None = Field(default=None, ge=1, le=730)
 
 

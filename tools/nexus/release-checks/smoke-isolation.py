@@ -25,9 +25,9 @@ import sys
 
 import httpx
 
-API = os.environ.get("NEXUS_PUBLIC_URL", "")
+API = os.environ.get("DANACO_NEXUS_1_PUBLIC_URL", "")
 #: Publiczny adres serwera, na którym działa sprawdzana instalacja (opcja `--adres-serwera`).
-ADRES_SERWERA = os.environ.get("NEXUS_SERVER_ADDRESS", "")
+ADRES_SERWERA = os.environ.get("DANACO_NEXUS_1_SERVER_ADDRESS", "")
 H = {"X-Nexus-Request": "1"}
 #: Usługi serwera na pętli zwrotnej: API Nexusa, Qdrant, serwer chmury.
 USLUGI_SERWERA = (8930, 6335, 8940)
@@ -135,13 +135,13 @@ async def main() -> int:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--api", default=API, help="adres instalacji (domyślnie NEXUS_PUBLIC_URL)")
+    parser.add_argument("--api", default=API, help="adres instalacji (domyślnie DANACO_NEXUS_1_PUBLIC_URL)")
     parser.add_argument(
-        "--adres-serwera", default=ADRES_SERWERA, help="publiczny adres serwera (domyślnie NEXUS_SERVER_ADDRESS)"
+        "--adres-serwera", default=ADRES_SERWERA, help="publiczny adres serwera (domyślnie DANACO_NEXUS_1_SERVER_ADDRESS)"
     )
     argumenty = parser.parse_args()
     if not argumenty.api or not argumenty.adres_serwera:
-        parser.error("brak adresu instalacji lub serwera: opcje --api i --adres-serwera albo NEXUS_PUBLIC_URL i NEXUS_SERVER_ADDRESS")
+        parser.error("brak adresu instalacji lub serwera: opcje --api i --adres-serwera albo DANACO_NEXUS_1_PUBLIC_URL i DANACO_NEXUS_1_SERVER_ADDRESS")
     API = argumenty.api.rstrip("/")
     ADRES_SERWERA = argumenty.adres_serwera
     sys.exit(asyncio.run(main()))

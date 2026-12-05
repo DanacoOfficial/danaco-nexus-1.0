@@ -102,7 +102,7 @@ strona główna produkcji w motywie jasnym na 1440 (hero nie przełącza motywu 
   błąd ma żywa `danaco-console.html`. Błąd żywego serwisu z nawiasami `[]` w adresie Fontshare
   poprawiony tu przez zakodowanie (`f%5B%5D=`).
 - **Przewijanie w poziomie na 390 px**: brak (`scrollWidth = clientWidth = 390`; także 1440).
-- **axe** (`$NEXUS_PROGRAMS_DIR/bin/axe`, WCAG 2.0–2.2 A/AA, lokalny podgląd): 0 naruszeń.
+- **axe** (`$DANACO_NEXUS_1_PROGRAMS_DIR/bin/axe`, WCAG 2.0–2.2 A/AA, lokalny podgląd): 0 naruszeń.
   Dodatkowo axe-core wstrzyknięty po przewinięciu całej strony (odsłonięte sekcje `.reveal`, tagi
   WCAG + best-practice): na 1440 tylko `heading-order` (stopka), na 390 dodatkowo `color-contrast`
   przełącznika „EN” w nagłówku — oba występują identycznie na żywej `danaco-console.html`.

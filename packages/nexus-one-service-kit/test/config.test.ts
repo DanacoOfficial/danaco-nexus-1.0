@@ -12,15 +12,15 @@ import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { base64Key, baseEnv, ConfigError, loadConfig } from '../src/config';
 
-const schema = z.object({ ...baseEnv, NEXUS_KEK: base64Key });
+const schema = z.object({ ...baseEnv, DANACO_NEXUS_1_KEK: base64Key });
 const valid = {
   PORT: '8080',
-  NEXUS_REGION: 'eu-central-1',
+  DANACO_NEXUS_1_REGION: 'eu-central-1',
   DATABASE_URL: 'postgres://u:p@db:5432/nexus',
   VALKEY_URL: 'redis://cache:6379',
   PUBLIC_ORIGIN: 'https://account.nexus.test',
   CORS_ORIGINS: 'https://a.test, https://b.test,',
-  NEXUS_KEK: Buffer.alloc(32, 1).toString('base64'),
+  DANACO_NEXUS_1_KEK: Buffer.alloc(32, 1).toString('base64'),
 };
 
 describe('loadConfig', () => {
@@ -37,18 +37,18 @@ describe('loadConfig', () => {
       loadConfig(schema, {
         ...valid,
         PORT: '0',
-        NEXUS_REGION: 'europe',
+        DANACO_NEXUS_1_REGION: 'europe',
         DATABASE_URL: 'mysql://x',
-        NEXUS_KEK: 'c2hvcnQ=',
+        DANACO_NEXUS_1_KEK: 'c2hvcnQ=',
       });
       expect.unreachable();
     } catch (error) {
       expect(error).toBeInstanceOf(ConfigError);
       const issues = (error as ConfigError).issues.join('\n');
       expect(issues).toContain('PORT');
-      expect(issues).toContain('NEXUS_REGION: expected a region id');
+      expect(issues).toContain('DANACO_NEXUS_1_REGION: expected a region id');
       expect(issues).toContain('DATABASE_URL');
-      expect(issues).toContain('NEXUS_KEK: must be 32 bytes');
+      expect(issues).toContain('DANACO_NEXUS_1_KEK: must be 32 bytes');
       expect((error as ConfigError).message).toMatch(/^Invalid configuration:\n {2}- /);
     }
   });
@@ -58,7 +58,7 @@ describe('loadConfig', () => {
   });
 
   it('reads process.env by default', () => {
-    expect(() => loadConfig(z.object({ NEXUS_TEST_ONLY_VARIABLE: z.string() }))).toThrow(
+    expect(() => loadConfig(z.object({ DANACO_NEXUS_1_TEST_ONLY_VARIABLE: z.string() }))).toThrow(
       ConfigError,
     );
   });

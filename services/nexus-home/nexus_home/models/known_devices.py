@@ -10,7 +10,7 @@
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Odciski przeglądarek i sieci, z których konto się logowało (wiadomość „nowe logowanie”).
 
-Tabela jest zapisywana, dopóki ``NEXUS_HOME_POCZTA_WIADOMOSCI_DODATKOWE`` jest włączone (domyślnie).
+Tabela jest zapisywana, dopóki ``DANACO_NEXUS_1_HOME_MAIL_MESSAGES_ADDITIONAL`` jest włączone (domyślnie).
 Odcisk to skrót SHA-256 nazwy przeglądarki z systemem i sieci adresu IP (IPv6 do /64), więc nie przechowuje
 adresu ani nagłówka.
 """

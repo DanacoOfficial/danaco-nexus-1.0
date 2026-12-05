@@ -105,7 +105,7 @@ GitHub Actions ani CI zdalnego; wydania i kontrole wykonuje lokalna kontrola wyd
 | 4 | `stalwart`, `admin-api`, aplikacje Next.js, `caddy` | — |
 
 Konta są wyłącznie w Nexus Home (`HOME_URL`): aplikacje logują klientami OIDC Home (`nexus-mail-web`, `nexus-mail-account-center`, `nexus-mail-admin`, `nexus-mail-mobile`, `nexus-mail-desktop`),
-których adresy powrotu i wylogowania (`https://mail.<domena>/auth/callback`, `https://mail.<domena>/` itd.) wpisuje się w konfiguracji etapu Home (`NEXUS_HOME_OIDC_ADRESY_KLIENTOW`).
+których adresy powrotu i wylogowania (`https://mail.<domena>/auth/callback`, `https://mail.<domena>/` itd.) wpisuje się w konfiguracji etapu Home (`DANACO_NEXUS_1_HOME_OIDC_ADDRESSES_CLIENTS`).
 Skrzynkę osobistą zakłada Home trasą usługową control-plane (token `home_service_token`), a usunięcie konta zgłasza zdarzeniem (sekret `home_event_secret`); domena adresów to `PERSONAL_MAIL_DOMAIN`.
 
 ---
@@ -129,7 +129,7 @@ Skrzynkę osobistą zakłada Home trasą usługową control-plane (token `home_s
 |---|---|
 | `compose/tls/mail.crt`, `mail.key`, `ca.crt` | certyfikat serwera poczty (SMTP i IMAP; HTTPS robi Caddy) |
 | `compose/dkim/<domena>/rsa.key` i `ed25519.key` | klucze DKIM; rekordy DNS podaje płaszczyzna sterowania |
-| `compose/secrets/home_app_key` | klucz aplikacji Nexus Mail w Nexus Home (`nexus-home-cli klucz-aplikacji nexus-mail`; Home trzyma tylko jego skrót w `NEXUS_HOME_KLUCZE_APLIKACJI`); `make secrets` go nie tworzy |
+| `compose/secrets/home_app_key` | klucz aplikacji Nexus Mail w Nexus Home (`nexus-home-cli klucz-aplikacji nexus-mail`; Home trzyma tylko jego skrót w `DANACO_NEXUS_1_HOME_KEYS_APP`); `make secrets` go nie tworzy |
 | `compose/secrets/mail_token_signing_key` | klucz ES256 tokenów serwera poczty; tworzy go `make secrets` |
 | `compose/secrets/home_service_token`, `home_event_secret` | token trasy skrzynki i sekret zdarzeń konta dla Nexus Home; tworzy je `make secrets`, te same wartości musi mieć Home |
 
@@ -143,8 +143,8 @@ Sekrety trafiają do usług wyłącznie jako pliki (`*_FILE`, `/run/secrets`); `
 |---|---|
 | `compose.dev.yaml` | porty na 127.0.0.1 (tabela w `CLAUDE.md`), bez Caddy |
 | `compose.test.yaml` | bez portów i bez Caddy — test dymny obok innych usług hosta |
-| `compose.assistant.yaml` | asystent (wyłącznie asystent Nexusa, `NEXUS_API_URL`); ustawia `ASSISTANT_URL` webmaila |
-| `compose.host-assistant.yaml` | asystent w etapie na serwerze produkcyjnym ([ADR-0073](../../docs/adr/nexus-mail/0073-assistant-only-via-assistant-nexus.md)); włącza go `NEXUS_API_URL` w `<etap>.env` |
+| `compose.assistant.yaml` | asystent (wyłącznie asystent Nexusa, `DANACO_NEXUS_1_API_URL`); ustawia `ASSISTANT_URL` webmaila |
+| `compose.host-assistant.yaml` | asystent w etapie na serwerze produkcyjnym ([ADR-0073](../../docs/adr/nexus-mail/0073-assistant-only-via-assistant-nexus.md)); włącza go `DANACO_NEXUS_1_API_URL` w `<etap>.env` |
 | `compose.external-accounts.yaml` | konta zewnętrzne ([ADR-0070](../../docs/adr/nexus-mail/0070-accounts-external-in-plane-control.md)): klucz nadrzędny i aplikacje OAuth; włącza je plik `connector_kek` w sekretach etapu |
 | `compose.push.yaml` | broker powiadomień push ([ADR-0074](../../docs/adr/nexus-mail/0074-broker-notifications-push.md)): ścieżki sekretów FCM i APNs; włączają ją pliki `fcm_service_account` i `apns_key` w sekretach etapu |
 | `compose.observability.yaml` | Prometheus, blackbox, alerty, Loki, Alloy, Grafana (`grafana.<domena>` w Caddy) |

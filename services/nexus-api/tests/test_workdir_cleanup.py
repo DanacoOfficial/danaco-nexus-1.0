@@ -235,11 +235,11 @@ def test_refuses_root_and_missing_directory(tmp_path: Path) -> None:
 
 
 def test_default_directory_comes_from_environment(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    monkeypatch.setenv("NEXUS_TMP_DIR", str(tmp_path))
+    monkeypatch.setenv("DANACO_NEXUS_1_TMP_DIR", str(tmp_path))
     assert default_tmp_dir() == tmp_path
-    monkeypatch.setenv("NEXUS_TMP_DIR", "")
+    monkeypatch.setenv("DANACO_NEXUS_1_TMP_DIR", "")
     assert default_tmp_dir() == Path(tempfile.gettempdir())
-    monkeypatch.delenv("NEXUS_TMP_DIR")
+    monkeypatch.delenv("DANACO_NEXUS_1_TMP_DIR")
     assert default_tmp_dir() == Path(tempfile.gettempdir())
 
 
@@ -247,7 +247,7 @@ def test_cleanup_default_counts_removed_entries(base: Path, monkeypatch: pytest.
     for name in ("run_a", "run_b"):
         (base / name).mkdir()
         age(base / name, 2 * DAY)
-    monkeypatch.setenv("NEXUS_TMP_DIR", str(base))
+    monkeypatch.setenv("DANACO_NEXUS_1_TMP_DIR", str(base))
     assert cleanup_default() == 2
     assert cleanup_default() == 0
 

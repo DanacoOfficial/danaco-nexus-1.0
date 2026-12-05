@@ -46,8 +46,8 @@ zadanie to osobna sesja konta Claude, a każda może uruchomić podagentów – 
   ostrzeżenie; moduł Agenci pokazuje paski wykorzystania,
 - instrukcja systemowa każe zlecać podagentom tylko zadania dzielące się na niezależne
   części i ogranicza ich liczbę naraz (`agenci_max_podagentow`),
-- `NEXUS_CLAUDE_SUBAGENT_MODEL=claude-sonnet-5` przenosi pracę podagentów na tańszy model,
-- `NEXUS_WORKER_CONCURRENCY` można w każdej chwili zmniejszyć (restart procesu roboczego).
+- `DANACO_NEXUS_1_CLAUDE_SUBAGENT_MODEL=claude-sonnet-5` przenosi pracę podagentów na tańszy model,
+- `DANACO_NEXUS_1_WORKER_CONCURRENCY` można w każdej chwili zmniejszyć (restart procesu roboczego).
 
 ## Podagenci
 
@@ -159,16 +159,16 @@ Blok `# --- moduł agenci ---` w `backend/nexus/config.py` i `.env.example`:
 
 | Zmienna | Domyślnie | Znaczenie |
 |---|---|---|
-| `NEXUS_WORKER_CONCURRENCY` | `24` | liczba zadań wykonywanych naraz |
-| `NEXUS_CLAUDE_SUBAGENTS` | `true` | narzędzie Agent i podagent `pomocnik` |
-| `NEXUS_CLAUDE_WEB_TOOLS` | `true` | WebSearch i WebFetch |
-| `NEXUS_CLAUDE_SUBAGENT_MODEL` | pusty | model podagentów (pusty = główny) |
-| `NEXUS_AGENCI_MAX_PODAGENTOW` | `15` | liczba podagentów naraz podawana w instrukcji |
-| `NEXUS_RUN_TIMEOUT_RESEARCH_MINUTES` | `360` | limit czasu trybu `research` |
-| `NEXUS_WORKER_STOP_GRACE_S` | `90` | czas na dokończenie zadań przy zatrzymaniu |
-| `NEXUS_KOD_GIT_NAME`, `NEXUS_KOD_GIT_EMAIL` | `Danaco Nexus`, `nexus@danaco-nexus.pl` | autor commitów w projektach |
-| `NEXUS_KOD_CLONE_TIMEOUT_S` | `600` | limit czasu klonowania |
-| `NEXUS_KOD_FILE_PREVIEW_KB` | `1024` | największy podgląd pliku |
+| `DANACO_NEXUS_1_WORKER_CONCURRENCY` | `24` | liczba zadań wykonywanych naraz |
+| `DANACO_NEXUS_1_CLAUDE_SUBAGENTS` | `true` | narzędzie Agent i podagent `pomocnik` |
+| `DANACO_NEXUS_1_CLAUDE_WEB_TOOLS` | `true` | WebSearch i WebFetch |
+| `DANACO_NEXUS_1_CLAUDE_SUBAGENT_MODEL` | pusty | model podagentów (pusty = główny) |
+| `DANACO_NEXUS_1_AGENTS_MAX_SUBAGENTS` | `15` | liczba podagentów naraz podawana w instrukcji |
+| `DANACO_NEXUS_1_RUN_TIMEOUT_RESEARCH_MINUTES` | `360` | limit czasu trybu `research` |
+| `DANACO_NEXUS_1_WORKER_STOP_GRACE_S` | `90` | czas na dokończenie zadań przy zatrzymaniu |
+| `DANACO_NEXUS_1_CODE_GIT_NAME`, `DANACO_NEXUS_1_CODE_GIT_EMAIL` | `Danaco Nexus`, `nexus@danaco-nexus.pl` | autor commitów w projektach |
+| `DANACO_NEXUS_1_CODE_CLONE_TIMEOUT_S` | `600` | limit czasu klonowania |
+| `DANACO_NEXUS_1_CODE_FILE_PREVIEW_KB` | `1024` | największy podgląd pliku |
 
 ## Bezpieczeństwo i ryzyko
 
@@ -187,7 +187,7 @@ Tryb `code` daje agentowi Bash. Ograniczenia:
 
 **To już nie jest ograniczenie „w dobrej wierze”.** Od 20 września 2026 proces CLI startuje
 w osobnej przestrzeni montowań (`bwrap`, `backend/nexus/agent/sandbox.py`): widzi katalog
-projektu, profil sesji, katalog roboczy zadania i łańcuch narzędzi `$NEXUS_PROGRAMS_DIR`
+projektu, profil sesji, katalog roboczy zadania i łańcuch narzędzi `$DANACO_NEXUS_1_PROGRAMS_DIR`
 do odczytu — i nic poza tym. Kodu Nexusa, pozostałych projektów, katalogu producenta i kluczy
 w tej przestrzeni po prostu nie ma, więc `Read` i `Bash` nie mają skąd ich wziąć. Serwer
 narzędzi MCP potrzebuje kodu i bazy, więc stoi **poza** piaskownicą i rozmawia z CLI przez

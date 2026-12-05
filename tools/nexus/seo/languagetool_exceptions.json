@@ -311,11 +311,11 @@
    "powod": "Nazwa ciasteczka, wpisu pamięci przeglądarki albo ustawienia serwera w tabeli cookies (identyfikator pokazywany dosłownie)."
   },
   {
-   "slowo": "NEXUS_COOKIE_DOMAIN",
+   "slowo": "DANACO_NEXUS_1_COOKIE_DOMAIN",
    "powod": "Nazwa ciasteczka, wpisu pamięci przeglądarki albo ustawienia serwera w tabeli cookies (identyfikator pokazywany dosłownie)."
   },
   {
-   "slowo": "NEXUS_COOKIE_SECURE",
+   "slowo": "DANACO_NEXUS_1_COOKIE_SECURE",
    "powod": "Nazwa ciasteczka, wpisu pamięci przeglądarki albo ustawienia serwera w tabeli cookies (identyfikator pokazywany dosłownie)."
   },
   {
@@ -379,11 +379,11 @@
    "powod": "Nazwa ciasteczka, wpisu pamięci przeglądarki albo ustawienia serwera w tabeli cookies (identyfikator pokazywany dosłownie)."
   },
   {
-   "slowo": "NEXUS_HOME_COOKIE_DOMAIN",
+   "slowo": "DANACO_NEXUS_1_HOME_COOKIE_DOMAIN",
    "powod": "Nazwa ciasteczka, wpisu pamięci przeglądarki albo ustawienia serwera w tabeli cookies (identyfikator pokazywany dosłownie)."
   },
   {
-   "slowo": "NEXUS_HOME_COOKIE_SECURE",
+   "slowo": "DANACO_NEXUS_1_HOME_COOKIE_SECURE",
    "powod": "Nazwa ciasteczka, wpisu pamięci przeglądarki albo ustawienia serwera w tabeli cookies (identyfikator pokazywany dosłownie)."
   },
   {

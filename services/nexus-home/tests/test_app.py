@@ -32,8 +32,10 @@ from nexus_home.logging_setup import FiltrTokenowWAdresach
 
 @pytest.fixture
 def srodowisko(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Path]:
-    monkeypatch.setenv("NEXUS_HOME_DATA_DIR", str(tmp_path / "etap" / "dane"))
-    monkeypatch.setenv("NEXUS_HOME_DATABASE_URL", f"sqlite+aiosqlite:///{(tmp_path / 'home.db').as_posix()}")
+    monkeypatch.setenv("DANACO_NEXUS_1_HOME_DATA_DIR", str(tmp_path / "etap" / "dane"))
+    monkeypatch.setenv(
+        "DANACO_NEXUS_1_HOME_DATABASE_URL", f"sqlite+aiosqlite:///{(tmp_path / 'home.db').as_posix()}"
+    )
     get_settings.cache_clear()
     yield tmp_path
     get_settings.cache_clear()

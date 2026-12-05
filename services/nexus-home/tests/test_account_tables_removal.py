@@ -10,7 +10,8 @@
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Usunięcie tabel kont z bazy Nexus Home (krok 4e, część 2c): kontrola zgodności, osobny łańcuch, wycofanie.
 
-Wariant PostgreSQL wymaga ``NEXUS_HOME_TEST_POSTGRES_URL`` (serwer testowy z bazami próby; nigdy baza etapu).
+Wariant PostgreSQL wymaga ``DANACO_NEXUS_1_HOME_TEST_POSTGRES_URL`` (serwer testowy z bazami próby; nigdy baza
+etapu).
 """
 
 from __future__ import annotations
@@ -111,7 +112,7 @@ def test_polecenie_i_start_bez_programu_kont(
     assert cli.main(["schemat", "--usun-tabele-kont", "--baza-kont", konta, "--wykonaj"]) == 0
     assert "Usunięto" in capsys.readouterr().out
 
-    with pytest.raises(RuntimeError, match="NEXUS_HOME_ACCOUNTS_URL"):
+    with pytest.raises(RuntimeError, match="DANACO_NEXUS_1_HOME_ACCOUNTS_URL"):
         asyncio.run(_start(create_app(settings, dzienniki=False)))
     assert BEZ_PROGRAMU_KONT.startswith("Tabele kont")
     assert cli.main(["schemat", "--odtworz-tabele-kont", "--wykonaj"]) == 0

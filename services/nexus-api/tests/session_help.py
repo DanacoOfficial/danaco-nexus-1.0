@@ -56,7 +56,8 @@ def zaloguj(client: Any, owner: uuid.UUID = ADMIN_OWNER, **pola: Any) -> str:
 
 
 def zaloguj_administratora(client: Any) -> str:
-    """Sesja właściciela instalacji (konto Home ``NEXUS_ADMIN_SUB`` pracuje w przestrzeni ``ADMIN_OWNER``)."""
+    """Sesja właściciela instalacji (konto Home ``DANACO_NEXUS_1_ADMIN_SUB`` pracuje w przestrzeni
+    ``ADMIN_OWNER``)."""
     return zaloguj(client, ADMIN_OWNER)
 
 

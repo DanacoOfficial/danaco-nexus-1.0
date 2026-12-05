@@ -12,8 +12,8 @@
 
 Wykaz jest w kodzie, a nie w bazie: to aplikacje pierwszej strony. Adresy powrotu Nexus One
 wynikają z wystawcy etapu (produkcja, przedsionek); witryna Nexusa liczy je od adresu aplikacji
-etapu (``NEXUS_HOME_ADRESY_APLIKACJI``); Nexus Mail działa pod własnymi adresami, więc jego adresy
-powrotu i wylogowania podaje konfiguracja etapu (``NEXUS_HOME_OIDC_ADRESY_KLIENTOW``).
+etapu (``DANACO_NEXUS_1_HOME_ADDRESSES_APP``); Nexus Mail działa pod własnymi adresami, więc jego adresy
+powrotu i wylogowania podaje konfiguracja etapu (``DANACO_NEXUS_1_HOME_OIDC_ADDRESSES_CLIENTS``).
 """
 
 from __future__ import annotations
@@ -54,7 +54,7 @@ class Klient:
     #: Ścieżka powrotu względem wystawcy (albo adresu ``aplikacja``); ``None`` — adresy powrotu
     #: i wylogowania z konfiguracji etapu.
     sciezka_powrotu: str | None = None
-    #: Aplikacja z ``NEXUS_HOME_ADRESY_APLIKACJI``, od której adresu liczą się ścieżki klienta.
+    #: Aplikacja z ``DANACO_NEXUS_1_HOME_ADDRESSES_APP``, od której adresu liczą się ścieżki klienta.
     aplikacja: str = ""
     #: Dodatkowa ścieżka powrotu po wylogowaniu (obok ścieżki powrotu).
     sciezka_po_wylogowaniu: str = ""

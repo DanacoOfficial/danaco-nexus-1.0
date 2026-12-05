@@ -8,7 +8,7 @@
 # Author:           Danaco Official
 # Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
-"""Konfiguracja Nexus Home ze zmiennych środowiskowych ``NEXUS_HOME_*``."""
+"""Konfiguracja Nexus Home ze zmiennych środowiskowych ``DANACO_NEXUS_1_HOME_*``."""
 
 from __future__ import annotations
 
@@ -24,6 +24,7 @@ from pydantic import Field, ValidationInfo, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from nexus_accounts.oidc.clients import APLIKACJE, KLIENCI, AdresyKlienta
+from nexus_home.env_names import env_name_for
 
 
 def _adres_klienta(adres: str) -> bool:
@@ -43,7 +44,7 @@ def _adres_klienta(adres: str) -> bool:
     return "." in czesci.scheme and bool(czesci.netloc or czesci.path)
 
 
-KORZEN_SEKRETOW = Path(os.environ.get("NEXUS_HOME_KORZEN_SEKRETOW") or "$NEXUS_SECRETS_DIR")
+KORZEN_SEKRETOW = Path(os.environ.get("DANACO_NEXUS_1_HOME_ROOT_SECRETS") or "$DANACO_NEXUS_1_SECRETS_DIR")
 ETAPY_SRODOWISK = ("production", "staging")
 
 
@@ -62,8 +63,59 @@ def _w_konfiguracji(nazwa: str) -> Callable[[dict[str, Any]], Path]:
     return domyslna
 
 
+# Nazwy zmiennych środowiska: DANACO_NEXUS_1_HOME_<NAZWA>. Pole bez wpisu w ENV_SUFFIXES ma nazwę zmiennej
+# równą nazwie
+# pola wielkimi literami; pozostałe mają jawną angielską nazwę (spis: .env.example składnika).
+ENV_SUFFIXES = {
+    "adresy_aplikacji": "ADDRESSES_APP",
+    "aplikacje_wejscia": "APPS_INPUTS",
+    "klucze_aplikacji": "KEYS_APP",
+    "konta_startowe_plik": "ACCOUNTS_STARTUP_FILE",
+    "mail_sekret_plik": "MAIL_SECRET_FILE",
+    "mfa_klucz_plik": "MFA_KEY_FILE",
+    "mfa_wyzwanie_minuty": "MFA_CHALLENGE_MINUTES",
+    "nexus_sekret_plik": "NEXUS_SECRET_FILE",
+    "odzyskiwanie_minuty": "RECOVERY_MINUTES",
+    "oidc_adresy_klientow": "OIDC_ADDRESSES_CLIENTS",
+    "oidc_klucze_dir": "OIDC_KEYS_DIR",
+    "oidc_wylogowanie_zaplecza": "OIDC_LOGOUT_BACKEND",
+    "oidc_wystawca": "OIDC_ISSUER",
+    "poczta_adres_dokumentow": "MAIL_ADDRESS_DOCUMENTS",
+    "poczta_adres_witryny": "MAIL_ADDRESS_SITES",
+    "poczta_czas_polaczenia_s": "MAIL_TIME_CONNECTIONS_S",
+    "poczta_domena_kont": "MAIL_DOMAIN_ACCOUNTS",
+    "poczta_firma_adres": "MAIL_COMPANY_ADDRESS",
+    "poczta_firma_nazwa": "MAIL_COMPANY_NAME",
+    "poczta_firma_rejestr": "MAIL_COMPANY_REGISTRY",
+    "poczta_nadawca": "MAIL_SENDER",
+    "poczta_odpowiedz_do": "MAIL_REPLY_DO",
+    "poczta_odstep_s": "MAIL_INTERVAL_S",
+    "poczta_plik": "MAIL_FILE",
+    "poczta_wiadomosci_dodatkowe": "MAIL_MESSAGES_ADDITIONAL",
+    "powrot_dozwolone": "RETURN_ALLOWED",
+    "raport_marzy_do": "REPORT_MARGIN_DO",
+    "sso_google_sekret_plik": "SSO_GOOGLE_SECRET_FILE",
+    "sso_microsoft_dzierzawa": "SSO_MICROSOFT_LEASE",
+    "sso_microsoft_sekret_plik": "SSO_MICROSOFT_SECRET_FILE",
+    "sync_odstep_s": "SYNC_INTERVAL_S",
+    "sync_sekret_plik": "SYNC_SECRET_FILE",
+    "turnstile_klucz_witryny": "TURNSTILE_KEY_SITES",
+    "turnstile_sekret_plik": "TURNSTILE_SECRET_FILE",
+    "wylogowanie_odstep_s": "LOGOUT_INTERVAL_S",
+    "zachowanie_danych_dni": "RETENTION_DATA_DAYS",
+    "zdarzenia_mail_sekret_plik": "EVENTS_MAIL_SECRET_FILE",
+    "zdarzenia_nexus_sekret_plik": "EVENTS_NEXUS_SECRET_FILE",
+    "zdarzenia_odstep_s": "EVENTS_INTERVAL_S",
+    "zdarzenia_sync_sekret_plik": "EVENTS_SYNC_SECRET_FILE",
+}
+
+
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_prefix="NEXUS_HOME_", extra="ignore")
+    model_config = SettingsConfigDict(
+        alias_generator=env_name_for("DANACO_NEXUS_1_HOME_", ENV_SUFFIXES),
+        populate_by_name=True,
+        extra="ignore",
+    )
 
     database_url: str = "postgresql+asyncpg://nexus_home@127.0.0.1:5433/nexus_home"
     data_dir: Path = Path("dane/app")
@@ -92,7 +144,7 @@ class Settings(BaseSettings):
                 r"https://[a-z0-9.-]+(:\d+)?|http://(127\.0\.0\.1|localhost)(:\d+)?", poczatek
             ):
                 raise ValueError(
-                    f"NEXUS_HOME_POWROT_DOZWOLONE: {adres!r} — początek adresu https bez ścieżki"
+                    f"DANACO_NEXUS_1_HOME_RETURN_ALLOWED: {adres!r} — początek adresu https bez ścieżki"
                 )
             wynik.append(poczatek)
         return wynik
@@ -112,9 +164,11 @@ class Settings(BaseSettings):
         wynik: dict[str, str] = {}
         for aplikacja, adres in wartosc.items():
             if aplikacja not in APLIKACJE:
-                raise ValueError(f"NEXUS_HOME_ADRESY_APLIKACJI: nieznana aplikacja {aplikacja!r}")
+                raise ValueError(f"DANACO_NEXUS_1_HOME_ADDRESSES_APP: nieznana aplikacja {aplikacja!r}")
             if not re.fullmatch(r"https://[a-z0-9.-]+(:\d+)?|http://(127\.0\.0\.1|localhost)(:\d+)?", adres):
-                raise ValueError(f"NEXUS_HOME_ADRESY_APLIKACJI: {aplikacja!r} — adres https bez ścieżki")
+                raise ValueError(
+                    f"DANACO_NEXUS_1_HOME_ADDRESSES_APP: {aplikacja!r} — adres https bez ścieżki"
+                )
             wynik[aplikacja] = adres
         return wynik
 
@@ -127,10 +181,12 @@ class Settings(BaseSettings):
         wynik: dict[str, str] = {}
         for aplikacja, adres in wartosc.items():
             if aplikacja not in APLIKACJE:
-                raise ValueError(f"NEXUS_HOME_APLIKACJE_WEJSCIA: nieznana aplikacja {aplikacja!r}")
+                raise ValueError(f"DANACO_NEXUS_1_HOME_APPS_INPUTS: nieznana aplikacja {aplikacja!r}")
             czesci = urlsplit(adres)
             if czesci.scheme != "https" or not czesci.hostname or czesci.query or czesci.fragment:
-                raise ValueError(f"NEXUS_HOME_APLIKACJE_WEJSCIA: {aplikacja!r} — adres https bez zapytania")
+                raise ValueError(
+                    f"DANACO_NEXUS_1_HOME_APPS_INPUTS: {aplikacja!r} — adres https bez zapytania"
+                )
             wynik[aplikacja] = adres
         return wynik
 
@@ -220,7 +276,7 @@ class Settings(BaseSettings):
     def _adres_witryny(cls, wartosc: str) -> str:
         adres = wartosc.strip().rstrip("/")
         if not re.fullmatch(r"https://[a-z0-9.-]+(:\d+)?|http://(127\.0\.0\.1|localhost)(:\d+)?", adres):
-            raise ValueError(f"NEXUS_HOME_POCZTA_ADRES_*: {wartosc!r} — adres https bez ścieżki")
+            raise ValueError(f"DANACO_NEXUS_1_HOME_MAIL_ADDRESS_*: {wartosc!r} — adres https bez ścieżki")
         return adres
 
     @field_validator("klucze_aplikacji")
@@ -228,9 +284,9 @@ class Settings(BaseSettings):
     def _klucze_aplikacji(cls, wartosc: dict[str, str]) -> dict[str, str]:
         for aplikacja, skrot in wartosc.items():
             if aplikacja not in APLIKACJE:
-                raise ValueError(f"NEXUS_HOME_KLUCZE_APLIKACJI: nieznana aplikacja {aplikacja!r}")
+                raise ValueError(f"DANACO_NEXUS_1_HOME_KEYS_APP: nieznana aplikacja {aplikacja!r}")
             if not re.fullmatch(r"[0-9a-f]{64}", skrot):
-                raise ValueError(f"NEXUS_HOME_KLUCZE_APLIKACJI: skrót {aplikacja!r} to nie SHA-256 hex")
+                raise ValueError(f"DANACO_NEXUS_1_HOME_KEYS_APP: skrót {aplikacja!r} to nie SHA-256 hex")
         return wartosc
 
     # Adresy klientów bez ścieżki powrotu w wykazie (Nexus Mail), JSON:
@@ -243,12 +299,18 @@ class Settings(BaseSettings):
         for klient_id, adresy in wartosc.items():
             klient = KLIENCI.get(klient_id)
             if klient is None or klient.sciezka_powrotu is not None:
-                raise ValueError(f"NEXUS_HOME_OIDC_ADRESY_KLIENTOW: {klient_id!r} nie przyjmuje adresów")
+                raise ValueError(
+                    f"DANACO_NEXUS_1_HOME_OIDC_ADDRESSES_CLIENTS: {klient_id!r} nie przyjmuje adresów"
+                )
             if not adresy.powrot:
-                raise ValueError(f"NEXUS_HOME_OIDC_ADRESY_KLIENTOW: {klient_id!r} bez adresu powrotu")
+                raise ValueError(
+                    f"DANACO_NEXUS_1_HOME_OIDC_ADDRESSES_CLIENTS: {klient_id!r} bez adresu powrotu"
+                )
             for adres in (*adresy.powrot, *adresy.wylogowanie):
                 if not _adres_klienta(adres):
-                    raise ValueError(f"NEXUS_HOME_OIDC_ADRESY_KLIENTOW: niedozwolony adres {adres!r}")
+                    raise ValueError(
+                        f"DANACO_NEXUS_1_HOME_OIDC_ADDRESSES_CLIENTS: niedozwolony adres {adres!r}"
+                    )
         return wartosc
 
     # Adresy wylogowania zaplecza klientów (``backchannel_logout_uri``): {"nexus-mail-web": "https://…"}.
@@ -261,9 +323,9 @@ class Settings(BaseSettings):
     def _wylogowanie_zaplecza(cls, wartosc: dict[str, str]) -> dict[str, str]:
         for klient_id, adres in wartosc.items():
             if klient_id not in KLIENCI:
-                raise ValueError(f"NEXUS_HOME_OIDC_WYLOGOWANIE_ZAPLECZA: nieznany klient {klient_id!r}")
+                raise ValueError(f"DANACO_NEXUS_1_HOME_OIDC_LOGOUT_BACKEND: nieznany klient {klient_id!r}")
             if urlsplit(adres).scheme not in ("http", "https") or not _adres_klienta(adres):
-                raise ValueError(f"NEXUS_HOME_OIDC_WYLOGOWANIE_ZAPLECZA: niedozwolony adres {adres!r}")
+                raise ValueError(f"DANACO_NEXUS_1_HOME_OIDC_LOGOUT_BACKEND: niedozwolony adres {adres!r}")
         return wartosc
 
     # Logowanie zewnętrzne (``nexus_accounts.sso``): identyfikator aplikacji OAuth i plik z jej sekretem.
@@ -279,7 +341,7 @@ class Settings(BaseSettings):
     @classmethod
     def _dzierzawa(cls, wartosc: str) -> str:
         if not re.fullmatch(r"common|organizations|consumers|[0-9a-f]{8}-[0-9a-f-]{27}", wartosc):
-            raise ValueError(f"NEXUS_HOME_SSO_MICROSOFT_DZIERZAWA: niedozwolona wartość {wartosc!r}")
+            raise ValueError(f"DANACO_NEXUS_1_HOME_SSO_MICROSOFT_LEASE: niedozwolona wartość {wartosc!r}")
         return wartosc
 
     @property
@@ -292,7 +354,7 @@ class Settings(BaseSettings):
     def _domena_kont(cls, wartosc: str) -> str:
         domena = wartosc.strip().lower().lstrip("@")
         if domena and not re.fullmatch(r"[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9-]+)+", domena):
-            raise ValueError(f"NEXUS_HOME_POCZTA_DOMENA_KONT: niedozwolona domena {wartosc!r}")
+            raise ValueError(f"DANACO_NEXUS_1_HOME_MAIL_DOMAIN_ACCOUNTS: niedozwolona domena {wartosc!r}")
         return domena
 
     @field_validator("sync_url", "nexus_url", "mail_url", "accounts_url", "home_url")
@@ -302,7 +364,9 @@ class Settings(BaseSettings):
         if adres:
             czesci = urlsplit(adres)
             if czesci.scheme not in ("http", "https") or not czesci.hostname or czesci.query:
-                raise ValueError(f"NEXUS_HOME_{informacje.field_name.upper()}: niedozwolony adres {adres!r}")
+                raise ValueError(
+                    f"DANACO_NEXUS_1_HOME_{informacje.field_name.upper()}: niedozwolony adres {adres!r}"
+                )
         return adres
 
     @field_validator("cookie_name")
@@ -310,13 +374,14 @@ class Settings(BaseSettings):
     def _nazwa_ciasteczka(cls, wartosc: str) -> str:
         nazwa = wartosc.strip() or "nexus_home"
         if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", nazwa):
-            raise ValueError(f"NEXUS_HOME_COOKIE_NAME: niedozwolona nazwa ciasteczka {nazwa!r}")
+            raise ValueError(f"DANACO_NEXUS_1_HOME_COOKIE_NAME: niedozwolona nazwa ciasteczka {nazwa!r}")
         return nazwa
 
 
 @lru_cache
 def get_settings() -> Settings:
     return Settings()
+
 
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl

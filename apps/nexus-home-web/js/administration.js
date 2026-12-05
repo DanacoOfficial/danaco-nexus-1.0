@@ -11,7 +11,7 @@
 import { przejdz, adresZNext } from "./api.js";
 import { zamontuj as zamontujLejek } from "../components/panel-funnel/panel-funnel.js";
 
-// Panel administracji Home (`/administration`): dostęp ma konto z `NEXUS_HOME_ADMINISTRATORZY`, resztę odsyła zaplecze (403, 404).
+// Panel administracji Home (`/administration`): dostęp ma konto z `DANACO_NEXUS_1_HOME_ADMINISTRATORZY`, resztę odsyła zaplecze (403, 404).
 zamontujLejek(document.querySelector('[data-komponent="panel-funnel"]'), {
   wylogowano: () => przejdz(adresZNext("/login", "/administration"), "/login"),
 }).odswiez();

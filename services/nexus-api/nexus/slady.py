@@ -14,7 +14,7 @@ Identyfikatorem śladu przebiegu jest jego ``run_id`` (UUID ma 128 bitów, tyle 
 więc każdy proces łączy się ze śladem bez przekazywania czegokolwiek przez bazę: ślad
 ``<run_id bez myślników>`` zawiera spany API (kolejkowanie), procesu roboczego (przebieg, tury,
 narzędzia) i serwera MCP (wywołanie narzędzia). Rodzica serwera MCP przenosi zmienna
-``TRACEPARENT``. Eksport OTLP/HTTP włącza ``NEXUS_SLADY_OTLP_ADRES``; bez niego spany powstają
+``TRACEPARENT``. Eksport OTLP/HTTP włącza ``DANACO_NEXUS_1_TRACES_OTLP_ADDRESS``; bez niego spany powstają
 (identyfikator śladu trafia do dziennika), ale nigdzie nie wychodzą — kolektora nie stawia ten kod.
 """
 

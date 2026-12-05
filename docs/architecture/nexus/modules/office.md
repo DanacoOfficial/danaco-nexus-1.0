@@ -40,7 +40,7 @@ IMAP APPEND) agent zapisuje sam – niczego nie wysyła.
 ## Cloud
 
 Nexus pośredniczy w dostępie do Nextcloud hasłem aplikacji konta właściciela
-(`NEXUS_CHMURA_TOKEN_FILE`); przeglądarka nie łączy się z chmurą bezpośrednio. Klient:
+(`DANACO_NEXUS_1_CLOUD_TOKEN_FILE`); przeglądarka nie łączy się z chmurą bezpośrednio. Klient:
 `nexus/cloud_service.py` (httpx, asynchroniczny; ścieżki normalizuje ta sama funkcja co w narzędziach).
 
 | Funkcja | Adres API | Nextcloud |
@@ -59,7 +59,7 @@ Nexus pośredniczy w dostępie do Nextcloud hasłem aplikacji konta właściciel
 Przeglądarka dzieli pliki większe niż 10 MB na kawałki po 10 MB (ponawia kawałek przy błędzie sieci
 lub 5xx, na końcu składa plik; anulowanie usuwa kawałki). Nadpisanie pliku tworzy w Nextcloud nową
 wersję – interfejs pyta o zgodę przy konflikcie nazw. Adres linku publicznego budowany jest z
-`NEXUS_CHMURA_PUBLIC_URL` (np. `https://cloud.danaco-nexus.pl/s/<token>`), a nie z adresu wewnętrznego.
+`DANACO_NEXUS_1_CLOUD_PUBLIC_URL` (np. `https://cloud.danaco-nexus.pl/s/<token>`), a nie z adresu wewnętrznego.
 
 ## Poczta
 
@@ -71,10 +71,10 @@ Konto zapisuje administrator (hasło czytane bez echa, plik 600 tylko dla konta 
 
 ```bash
 sudo -u <konto-usług> deploy/zapisz-poczte.sh      # zapis produkcja/dane/poczta.json + test logowania IMAP i SMTP
-sudo -u <konto-usług> $NEXUS_PROJECT_DIR/environments/production/nexus/current/.venv/bin/python -m nexus.mail sprawdz   # ponowny test
+sudo -u <konto-usług> $DANACO_NEXUS_1_PROJECT_DIR/environments/production/nexus/current/.venv/bin/python -m nexus.mail sprawdz   # ponowny test
 ```
 
-Format pliku (`NEXUS_POCZTA_CONFIG_FILE`, domyślnie `poczta.json` w katalogu danych):
+Format pliku (`DANACO_NEXUS_1_MAIL_CONFIG_FILE`, domyślnie `poczta.json` w katalogu danych):
 `{"login", "password", "address", "name", "imap_host", "imap_port", "smtp_host", "smtp_port",
 "smtp_security": "ssl" | "starttls"}`. Zmiana konta nie wymaga restartu usług.
 
@@ -98,7 +98,7 @@ wiadomość i przygotowuje odpowiedź narzędziem `mail_send` – trafia ona do 
 
 CalDAV Nextcloud (to samo konto i hasło aplikacji co pliki). Kod: `nexus/calendar.py` (httpx + icalendar;
 wystąpienia serii rozwija serwer przez `<C:expand>`). Identyfikator wydarzenia: `<kalendarz>/<plik>.ics`.
-Czasy bez strefy są czasem `NEXUS_KALENDARZ_TIMEZONE` (Europe/Warsaw); zapis dołącza definicję strefy
+Czasy bez strefy są czasem `DANACO_NEXUS_1_CALENDAR_TIMEZONE` (Europe/Warsaw); zapis dołącza definicję strefy
 (VTIMEZONE). Zmiana czasu wystąpienia serii przesuwa całą serię o tę samą różnicę; usunięcie dotyczy
 całej serii (Nextcloud przenosi je do kosza kalendarza). Zapis używa `If-Match` (ETag) – równoległa zmiana
 w telefonie daje komunikat „Wydarzenie zmieniło się w międzyczasie”.
@@ -114,11 +114,11 @@ i dodaje wydarzenia) oraz instrukcja synchronizacji: Android przez DAVx⁵ (lub 
 
 | Zmienna | Domyślnie | Znaczenie |
 |---|---|---|
-| `NEXUS_POCZTA_CONFIG_FILE` | `poczta.json` (w `NEXUS_DATA_DIR`) | konto pocztowe |
-| `NEXUS_POCZTA_TIMEOUT_S` | `30` | limit czasu IMAP/SMTP |
-| `NEXUS_POCZTA_ATTACHMENTS_LIMIT_MB` | `25` | łączny rozmiar załączników wysyłanej wiadomości |
-| `NEXUS_KALENDARZ_DEFAULT` | `personal` | kalendarz dla nowych wydarzeń |
-| `NEXUS_KALENDARZ_TIMEZONE` | `Europe/Warsaw` | strefa czasów bez strefy |
+| `DANACO_NEXUS_1_MAIL_CONFIG_FILE` | `poczta.json` (w `DANACO_NEXUS_1_DATA_DIR`) | konto pocztowe |
+| `DANACO_NEXUS_1_MAIL_TIMEOUT_S` | `30` | limit czasu IMAP/SMTP |
+| `DANACO_NEXUS_1_MAIL_ATTACHMENTS_LIMIT_MB` | `25` | łączny rozmiar załączników wysyłanej wiadomości |
+| `DANACO_NEXUS_1_CALENDAR_DEFAULT` | `personal` | kalendarz dla nowych wydarzeń |
+| `DANACO_NEXUS_1_CALENDAR_TIMEZONE` | `Europe/Warsaw` | strefa czasów bez strefy |
 
 Zależności Pythona: `icalendar`, `segno`. Tabelę `biuro_oczekujace` zakłada rewizja Alembic `0001` (`nexus-cli schemat --migruj`).
 
@@ -128,7 +128,7 @@ Zależności Pythona: `icalendar`, `segno`. Tabelę `biuro_oczekujace` zakłada 
 cd backend
 python -m pytest tests/test_office_cloud.py tests/test_office_mail.py tests/test_office_calendar.py
 # z prawdziwym Nextcloud (na serwerze, jako serwer produkcyjny):
-NEXUS_TEST_CHMURA_TOKEN_FILE=$NEXUS_SECRETS_DIR/nexus/production/cloud-token python -m pytest tests/test_biuro_*.py
+DANACO_NEXUS_1_TEST_CLOUD_TOKEN_FILE=$DANACO_NEXUS_1_SECRETS_DIR/nexus/production/cloud-token python -m pytest tests/test_biuro_*.py
 cd ../frontend && npx vitest run src/__tests__/office.test.tsx
 ```
 

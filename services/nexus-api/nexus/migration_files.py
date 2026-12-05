@@ -12,7 +12,7 @@
 
 Polecenie ``nexus-cli migracja-plikow`` jest wznawialne: obiekt, który już jest w kubełku i ma sumę
 z bazy (zapisaną w jego metadanych albo policzoną z treści), zostaje pominięty. Pliki na dysku nie są
-usuwane żadną opcją polecenia — o przełączeniu (``NEXUS_STORAGE_BACKEND=s3``) i o dalszych losach
+usuwane żadną opcją polecenia — o przełączeniu (``DANACO_NEXUS_1_STORAGE_BACKEND=s3``) i o dalszych losach
 katalogu na dysku rozstrzyga operator po sprawdzeniu raportu.
 """
 

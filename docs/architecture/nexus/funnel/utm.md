@@ -42,7 +42,7 @@ Odsyłacz kampanii prowadzi na stronę produktu albo wprost na `/wyprobuj`, np.
   `POST /api/lejek/zrodlo`. Serwer zapisuje pierwsze wejście konta (`lejek_zrodla_wejscia`):
   parametry `utm_*`, ścieżkę strony wejścia bez zapytania, **samą domenę** odsyłającą (bez
   ścieżki; adresy IP i własna domena odpadają) i znacznik `z`. Późniejsze wejścia go nie nadpisują.
-- **Włącznik.** Zapis działa wyłącznie przy `NEXUS_LEJEK_ZRODLO_WEJSCIA=1` — włączany dopiero
+- **Włącznik.** Zapis działa wyłącznie przy `DANACO_NEXUS_1_FUNNEL_SOURCE_INPUTS=1` — włączany dopiero
   po wejściu w życie polityki prywatności 1.4, która go opisuje. Domyślnie wyłączony:
   punkt odpowiada `{"zapisane": false}` i niczego nie zapisuje.
 
@@ -77,7 +77,7 @@ Konto testowe albo wewnętrzne nie wchodziło do żadnego zestawienia. Było nim
 
 - założone poleceniem `nexus-cli konto-testowe` (przydział „konto-testowe” w księdze),
 - oznaczone ręcznie: `nexus-cli lejek oznacz-testowe --email <adres>` (`odznacz-testowe` zdejmuje),
-- z adresu wewnętrznego (`NEXUS_LEJEK_ADRESY_WEWNETRZNE`, domyślnie domeny firmy i domeny
+- z adresu wewnętrznego (`DANACO_NEXUS_1_FUNNEL_ADDRESSES_INTERNAL`, domyślnie domeny firmy i domeny
   testowe `example.*`) — oznacza je `nexus-cli lejek testowe-wstecz`. Widok nie zna tej listy
   (żyje w konfiguracji), więc polecenie trzeba powtórzyć po założeniu każdego konta wewnętrznego
   albo uruchamiać cyklicznie.

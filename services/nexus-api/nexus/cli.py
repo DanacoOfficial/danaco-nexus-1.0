@@ -50,7 +50,8 @@ async def _eksport_tresci_portalu() -> dict[str, Any]:
 async def _prerender_po_publikacji() -> str:
     """Odświeża prerender wszystkich stron z mapy witryny po wczytaniu opublikowanych materiałów.
 
-    Dane skrypt czyta z działającej instancji (``NEXUS_PRERENDER_BAZA``, domyślnie 127.0.0.1:8930),
+    Dane skrypt czyta z działającej instancji (``DANACO_NEXUS_1_PRERENDER_DATABASE``, domyślnie
+    127.0.0.1:8930),
     a wynik zapisuje w katalogu danych, z którego serwer podaje go z pierwszeństwem.
     Brak środowiska albo błąd skryptu to ostrzeżenie: materiały są już w bazie i opublikowane.
     """
@@ -301,7 +302,7 @@ async def _poczta_testowa(adres: str) -> str:
     nadawca = poczta_portalu.nadawca(settings, portal)
     if isinstance(nadawca, poczta_portalu.NadawcaDoDziennika):
         raise ValueError(
-            "Poczta systemowa nie wysyła (NEXUS_PORTAL_MAIL_NADAWCA albo konto SMTP) — wiadomość "
+            "Poczta systemowa nie wysyła (DANACO_NEXUS_1_PORTAL_MAIL_SENDER albo konto SMTP) — wiadomość "
             "trafiłaby wyłącznie do dziennika."
         )
     from nexus.db import utcnow

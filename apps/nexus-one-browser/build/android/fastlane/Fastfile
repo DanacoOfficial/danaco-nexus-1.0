@@ -7,7 +7,7 @@ platform :android do
   lane :upload do |options|
     aab = File.expand_path(options[:aab].to_s)
     UI.user_error!("The bundle does not exist: #{aab}") unless File.file?(aab)
-    key = ENV.fetch("NEXUS_ONE_PLAY_KEY")
+    key = ENV.fetch("DANACO_NEXUS_1_ONE_PLAY_KEY")
     UI.user_error!("The service account key is not readable: #{key}") unless File.readable?(key)
 
     track = options[:track] || "internal"

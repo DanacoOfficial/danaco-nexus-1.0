@@ -134,7 +134,7 @@ def test_srodowisko_cli_bez_wbudowanych_agentow_i_z_limitami(tmp_path: Path) -> 
 
 
 def test_effort_jawny_wedlug_trybu() -> None:
-    """G4: effort ustawiony jawnie; NEXUS_CLAUDE_EFFORT wygrywa, głos ma swój."""
+    """G4: effort ustawiony jawnie; DANACO_NEXUS_1_CLAUDE_EFFORT wygrywa, głos ma swój."""
     assert effort_przebiegu(Settings(), RunOptions(mode="research")) == "xhigh"
     assert effort_przebiegu(Settings(), RunOptions(mode="chat", voice=True)) == "low"
     assert effort_przebiegu(Settings(claude_effort="medium"), RunOptions(mode="code")) == "medium"
@@ -443,7 +443,7 @@ def test_kopia_hookow_z_wydania_tylko_do_odczytu_daje_sie_usunac(tmp_path: Path)
 
 
 def test_cli_z_dowiazania_startuje_w_piaskownicy_spod_sciezki_docelowej(tmp_path: Path) -> None:
-    """NEXUS_CLAUDE_BIN jako dowiązanie (instalacja usługowa ``bin/claude-uslugi``): do piaskownicy
+    """DANACO_NEXUS_1_CLAUDE_BIN jako dowiązanie (instalacja usługowa ``bin/claude-uslugi``): do piaskownicy
     wchodzi katalog wersji, więc polecenie musi wskazywać binarkę pod ścieżką docelową (G6)."""
     from nexus.agent import sandbox as piaskownica
 

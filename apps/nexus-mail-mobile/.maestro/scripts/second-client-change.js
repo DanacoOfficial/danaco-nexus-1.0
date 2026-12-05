@@ -9,12 +9,12 @@
 // Version:          1.0.0, 2026-12-05
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // A change made by a second client of the same account: a new message in the inbox, created over JMAP with the
-// tokens of native-account.mjs (NEXUS_E2E_TOKENS). output.subject is the subject, output.changedAt the time of the change.
-const homeUrl = typeof NEXUS_E2E_HOME_URL === 'undefined' ? 'http://127.0.0.1:13200' : NEXUS_E2E_HOME_URL;
+// tokens of native-account.mjs (DANACO_NEXUS_1_E2E_TOKENS). output.subject is the subject, output.changedAt the time of the change.
+const homeUrl = typeof DANACO_NEXUS_1_E2E_HOME_URL === 'undefined' ? 'http://127.0.0.1:13200' : DANACO_NEXUS_1_E2E_HOME_URL;
 const controlPlane =
-  typeof NEXUS_E2E_CONTROL_PLANE_URL === 'undefined' ? 'http://127.0.0.1:13002' : NEXUS_E2E_CONTROL_PLANE_URL;
-const mailUrl = typeof NEXUS_E2E_MAIL_URL === 'undefined' ? 'http://127.0.0.1:12080' : NEXUS_E2E_MAIL_URL;
-const clientId = typeof NEXUS_E2E_CLIENT_ID === 'undefined' ? 'nexus-mail-desktop' : NEXUS_E2E_CLIENT_ID;
+  typeof DANACO_NEXUS_1_E2E_CONTROL_PLANE_URL === 'undefined' ? 'http://127.0.0.1:13002' : DANACO_NEXUS_1_E2E_CONTROL_PLANE_URL;
+const mailUrl = typeof DANACO_NEXUS_1_E2E_MAIL_URL === 'undefined' ? 'http://127.0.0.1:12080' : DANACO_NEXUS_1_E2E_MAIL_URL;
+const clientId = typeof DANACO_NEXUS_1_E2E_CLIENT_ID === 'undefined' ? 'nexus-mail-desktop' : DANACO_NEXUS_1_E2E_CLIENT_ID;
 
 function answer(response, what) {
   if (response.status < 200 || response.status > 299) throw new Error(what + ': HTTP ' + response.status);
@@ -32,7 +32,7 @@ const home = answer(
     headers: { 'content-type': 'application/x-www-form-urlencoded' },
     body: form({
       grant_type: 'refresh_token',
-      refresh_token: JSON.parse(NEXUS_E2E_TOKENS).refreshToken,
+      refresh_token: JSON.parse(DANACO_NEXUS_1_E2E_TOKENS).refreshToken,
       client_id: clientId,
     }),
   }),
@@ -81,7 +81,7 @@ const result = jmap([
         change: {
           mailboxIds: { [inbox.id]: true },
           from: [{ name: 'Drugi klient', email: 'drugi-klient@example.edu' }],
-          to: [{ email: NEXUS_E2E_EMAIL }],
+          to: [{ email: DANACO_NEXUS_1_E2E_EMAIL }],
           subject,
           receivedAt: new Date().toISOString(),
           bodyValues: { body: { value: 'Zmiana wykonana w drugim kliencie.' } },

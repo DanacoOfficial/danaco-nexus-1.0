@@ -42,7 +42,7 @@ zapisanej na komputerze (IndexedDB widoku WebView, `@nexus-mail/sync`), którą 
 
 Aplikacja jest publicznym klientem OIDC Nexus Home `nexus-mail-desktop`: logowanie kontem Nexus w przeglądarce systemowej
 z PKCE, powrót na schemat `pl.danaco-core.nexus-mail://callback` (RFC 8252; adres musi być wpisany w
-`NEXUS_HOME_OIDC_ADRESY_KLIENTOW` etapu Home), tokeny Home w pęku kluczy (Secret Service, Keychain, Menedżer
+`DANACO_NEXUS_1_HOME_OIDC_ADDRESSES_CLIENTS` etapu Home), tokeny Home w pęku kluczy (Secret Service, Keychain, Menedżer
 poświadczeń; `src-tauri/src/keyring_store.rs`; dozwolone wpisy: `tokens`, `key-wrap` (klucz urządzenia pieczętujący klucze prywatne szyfrowania) i `local-key` (klucz kopii lokalnej), ADR-0097 i ADR-0099). Klucze rozmówców z katalogów WKD pobiera powłoka (`src-tauri/src/directory.rs`, tylko publiczne `https`). Token serwera poczty wymienia aplikacja za token Home w płaszczyźnie sterowania
 (`POST /v1/me/mail-token`, ADR-0031) i trzyma tylko w pamięci. Odnawianie tokenów działa w jednym oknie naraz.
 
@@ -89,11 +89,11 @@ przez kolegę; kalendarz i kontakty zostają własne.
 
 ## Polecenia
 
-Magazyn pakietów Rust (crate) w `$NEXUS_PROGRAMS_DIR/code/rust` jest tylko do odczytu, więc `CARGO_HOME` wskazuje
+Magazyn pakietów Rust (crate) w `$DANACO_NEXUS_1_PROGRAMS_DIR/code/rust` jest tylko do odczytu, więc `CARGO_HOME` wskazuje
 pamięć podręczną konta:
 
 ```bash
-export PATH=$NEXUS_PROGRAMS_DIR/code/rust/cargo/bin:$PATH CARGO_HOME=$NEXUS_HOST_CACHE_DIR/accounts/$USER/cargo
+export PATH=$DANACO_NEXUS_1_PROGRAMS_DIR/code/rust/cargo/bin:$PATH CARGO_HOME=$DANACO_NEXUS_1_HOST_CACHE_DIR/accounts/$USER/cargo
 cd apps/nexus-mail-desktop
 pnpm run typecheck                # interfejs i testy E2E
 pnpm run check                    # ikony marki i cargo check
@@ -141,8 +141,8 @@ przy następnej budowie należy je usunąć (polecenie `rm` przenosi je do kosza
 
 Podpisy kodu są przygotowane, ale bez certyfikatów pakiety zostają niepodpisane:
 
-- Windows: `scripts/sign-windows.mjs` (Authenticode, `signtool`) czyta `NEXUS_MAIL_CODESIGN_PFX_FILE`,
-  `NEXUS_MAIL_CODESIGN_PASSWORD_FILE`, opcjonalnie `NEXUS_MAIL_CODESIGN_TIMESTAMP_URL`; bez nich zostawia plik
+- Windows: `scripts/sign-windows.mjs` (Authenticode, `signtool`) czyta `DANACO_NEXUS_1_MAIL_CODESIGN_PFX_FILE`,
+  `DANACO_NEXUS_1_MAIL_CODESIGN_PASSWORD_FILE`, opcjonalnie `DANACO_NEXUS_1_MAIL_CODESIGN_TIMESTAMP_URL`; bez nich zostawia plik
   niepodpisany i mówi o tym.
 - macOS: tryb ograniczonych uprawnień programu (`hardenedRuntime`) jest włączony; podpis i notaryzację (certyfikat Developer ID, `APPLE_*`) robi job macOS.
 
@@ -153,12 +153,12 @@ Testy jednostkowe: `pnpm exec vitest run --project unit apps/nexus-mail-desktop`
 Testy E2E (`e2e/`, WebdriverIO przez `tauri-driver`): `launch.e2e.ts` sprawdza okno, ekran logowania, motyw, język i jedną
 instancję przy `mailto:`; `mailbox.e2e.ts`, `new-features.e2e.ts` i `mail-desktop.e2e.ts` (skróty i ich pomoc, tożsamości,
 szablony, kontakty, notatki, widoki kalendarza i zadań, zadania asystenta) wymagają stosu deweloperskiego i tokenów w
-`NEXUS_E2E_TOKENS` (wpisują je do pęku kluczy przed startem). Uruchomienie: `pnpm run test:e2e` po `pnpm run build:e2e` (budowa z uprawnieniami stosu deweloperskiego z `src-tauri/tauri.dev.conf.json`; wydanie ich nie ma), na maszynie z
-`WebKitWebDriver` i `tauri-driver`, bez ekranu pod `xvfb-run`. Zmienne przebiegu: `NEXUS_E2E_APPLICATION` (ścieżka
-binarki, gdy `CARGO_TARGET_DIR` wskazuje inny katalog niż `src-tauri/target`), `NEXUS_E2E_DRIVER_PORT` (port mostu,
+`DANACO_NEXUS_1_E2E_TOKENS` (wpisują je do pęku kluczy przed startem). Uruchomienie: `pnpm run test:e2e` po `pnpm run build:e2e` (budowa z uprawnieniami stosu deweloperskiego z `src-tauri/tauri.dev.conf.json`; wydanie ich nie ma), na maszynie z
+`WebKitWebDriver` i `tauri-driver`, bez ekranu pod `xvfb-run`. Zmienne przebiegu: `DANACO_NEXUS_1_E2E_APPLICATION` (ścieżka
+binarki, gdy `CARGO_TARGET_DIR` wskazuje inny katalog niż `src-tauri/target`), `DANACO_NEXUS_1_E2E_DRIVER_PORT` (port mostu,
 domyślnie 4444; sterownik natywny dostaje następny), `TAURI_DRIVER` (ścieżka mostu; domyślnie `~/.cargo/bin/tauri-driver`,
 a bez niego `tauri-driver` z `PATH`), osobne `XDG_DATA_HOME` dla każdego przebiegu. Przykład:
-`NEXUS_E2E_APPLICATION=$CARGO_TARGET_DIR/release/nexus-mail-desktop NEXUS_E2E_DRIVER_PORT=24561 XDG_DATA_HOME=$(mktemp -d) xvfb-run -a pnpm run test:e2e`.
+`DANACO_NEXUS_1_E2E_APPLICATION=$CARGO_TARGET_DIR/release/nexus-mail-desktop DANACO_NEXUS_1_E2E_DRIVER_PORT=24561 XDG_DATA_HOME=$(mktemp -d) xvfb-run -a pnpm run test:e2e`.
 
 ## Sprzątanie
 

@@ -42,11 +42,11 @@ NODE = shutil.which("node")
 def _srodowisko(tmp_path: Path) -> dict[str, str]:
     return {
         **os.environ,
-        "NEXUS_DATABASE_URL": f"sqlite+aiosqlite:///{(tmp_path / 'most.db').as_posix()}",
-        "NEXUS_DATA_DIR": str(tmp_path / "dane"),
-        "NEXUS_RUN_ID": str(uuid.uuid4()),
-        "NEXUS_CONVERSATION_ID": str(uuid.uuid4()),
-        "NEXUS_OWNER_ID": str(uuid.uuid4()),
+        "DANACO_NEXUS_1_DATABASE_URL": f"sqlite+aiosqlite:///{(tmp_path / 'most.db').as_posix()}",
+        "DANACO_NEXUS_1_DATA_DIR": str(tmp_path / "dane"),
+        "DANACO_NEXUS_1_RUN_ID": str(uuid.uuid4()),
+        "DANACO_NEXUS_1_CONVERSATION_ID": str(uuid.uuid4()),
+        "DANACO_NEXUS_1_OWNER_ID": str(uuid.uuid4()),
     }
 
 

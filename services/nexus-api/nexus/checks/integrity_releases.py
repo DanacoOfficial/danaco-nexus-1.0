@@ -22,7 +22,7 @@ proces bez PYTHONDONTWRITEBYTECODE=1 ma prawo zapisu w wersji, a o wykonywanym k
 źródła `.py`, które kontrola sprawdza.
 
 Magazyn wersji wynika z położenia tego modułu (…/releases/nexus/<znacznik>/backend/nexus/kontrole,
-w poprzednim układzie …/nexus/wersje/<znacznik>/…) — nie z ustawień: NEXUS_WERSJE_DIR ma domyślnie
+w poprzednim układzie …/nexus/wersje/<znacznik>/…) — nie z ustawień: DANACO_NEXUS_1_VERSIONS_DIR ma domyślnie
 katalog serwera i kontrola w testach sięgałaby do prawdziwych wersji. Poza magazynem wersji
 (repozytorium, testy) nie dotyczy.
 """

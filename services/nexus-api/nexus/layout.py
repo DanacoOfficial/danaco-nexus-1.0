@@ -14,9 +14,10 @@ Układ projektu: ``<projekt>/environments/<production|staging>/nexus`` z ``app``
 ``config/`` i ``data/``, wersje w ``<projekt>/releases/nexus``, repozytorium w ``<projekt>/repository``.
 Poprzedni układ ``<projekt>/nexus/<produkcja|przedsionek>`` z ``biezaca``/``wersja``, ``konfiguracja/``
 i ``dane/`` oraz ``<projekt>/nexus/wersje`` jest rozpoznawany, dopóki serwer stoi na nim.
-Etap wynika z katalogu danych (``NEXUS_DATA_DIR``). Zmienne ``NEXUS_PROJEKT_DIR``,
-``NEXUS_KONFIGURACJA_DIR``, ``NEXUS_SEKRETY_DIR``, ``NEXUS_PRODUKCJA_DIR``, ``NEXUS_PLATFORMA_DIR``
-i ``NEXUS_WERSJE_DIR`` nadpisują wartości wyznaczone z układu.
+Etap wynika z katalogu danych (``DANACO_NEXUS_1_DATA_DIR``). Zmienne ``DANACO_NEXUS_1_PROJECT_DIR``,
+``DANACO_NEXUS_1_CONFIGURATION_DIR``, ``DANACO_NEXUS_1_SECRETS_DIR``, ``DANACO_NEXUS_1_PRODUCTION_DIR``,
+``DANACO_NEXUS_1_PLATFORMA_DIR``
+i ``DANACO_NEXUS_1_VERSIONS_DIR`` nadpisują wartości wyznaczone z układu.
 """
 
 from __future__ import annotations
@@ -27,10 +28,11 @@ from pathlib import Path
 
 from nexus.host_paths import host_dir
 
-PROJEKT_DIR = Path(os.environ.get("NEXUS_PROJEKT_DIR") or host_dir("NEXUS_PROJECT_DIR"))
+PROJEKT_DIR = Path(os.environ.get("DANACO_NEXUS_1_PROJECT_DIR") or host_dir("DANACO_NEXUS_1_PROJECT_DIR"))
 ELEMENT = "nexus"
-#: korzeń sekretów Nexusa na serwerze (``<korzeń>/<production|staging>``); ``NEXUS_SEKRETY_DIR`` go zmienia
-KORZEN_SEKRETOW = str(host_dir("NEXUS_SECRETS_DIR") / "nexus")
+#: korzeń sekretów Nexusa na serwerze (``<korzeń>/<production|staging>``); ``DANACO_NEXUS_1_SECRETS_DIR`` go
+#: zmienia
+KORZEN_SEKRETOW = str(host_dir("DANACO_NEXUS_1_SECRETS_DIR") / "nexus")
 #: katalog etapu w ``environments/`` → nazwa etapu używana w kontrolach i wykazach
 ETAPY_SRODOWISK = {"production": "produkcja", "staging": "przedsionek"}
 KATALOGI_ETAPOW = {etap: katalog for katalog, etap in ETAPY_SRODOWISK.items()}
@@ -88,8 +90,8 @@ def uklad_etapu(dane: Path | str) -> UkladEtapu | None:
 
 
 def katalog_konfiguracji(dane: Path | str) -> Path:
-    """Konfiguracja etapu: ``NEXUS_KONFIGURACJA_DIR`` albo katalog obok danych według układu."""
-    jawny = os.environ.get("NEXUS_KONFIGURACJA_DIR")
+    """Konfiguracja etapu: ``DANACO_NEXUS_1_CONFIGURATION_DIR`` albo katalog obok danych według układu."""
+    jawny = os.environ.get("DANACO_NEXUS_1_CONFIGURATION_DIR")
     if jawny:
         return Path(jawny)
     uklad = uklad_etapu(dane)
@@ -101,14 +103,14 @@ def katalog_konfiguracji(dane: Path | str) -> Path:
 def katalog_sekretow(dane: Path | str) -> Path:
     """Katalog sekretów etapu: pojedyncze sekrety (klucze, tokeny, poczta systemowa) i pliki ``*.env``.
 
-    W układzie projektu to ``<NEXUS_SEKRETY_DIR>/<production|staging>`` (domyślnie
-    ``<NEXUS_SECRETS_DIR>/nexus``), tak samo jak ``nexus_sekrety_etapu`` w
+    W układzie projektu to ``<DANACO_NEXUS_1_SECRETS_DIR>/<production|staging>`` (domyślnie
+    ``<DANACO_NEXUS_1_SECRETS_DIR>/nexus``), tak samo jak ``nexus_sekrety_etapu`` w
     ``deploy/uklad.sh``. W poprzednim układzie i poza układem etapów sekrety zostają w katalogu
     konfiguracji (``katalog_konfiguracji``).
     """
     uklad = uklad_etapu(dane)
     if uklad is not None and uklad.nowy:
-        korzen = os.environ.get("NEXUS_SEKRETY_DIR") or KORZEN_SEKRETOW
+        korzen = os.environ.get("DANACO_NEXUS_1_SECRETS_DIR") or KORZEN_SEKRETOW
         return Path(korzen) / KATALOGI_ETAPOW[uklad.etap]
     return katalog_konfiguracji(dane)
 
@@ -119,8 +121,8 @@ def _pierwszy_istniejacy(nowy: Path, poprzedni: Path) -> Path:
 
 
 def katalog_produkcji() -> Path:
-    """Katalog etapu produkcji: ``NEXUS_PRODUKCJA_DIR`` albo ``environments/production/nexus``."""
-    jawny = os.environ.get("NEXUS_PRODUKCJA_DIR")
+    """Katalog etapu produkcji: ``DANACO_NEXUS_1_PRODUCTION_DIR`` albo ``environments/production/nexus``."""
+    jawny = os.environ.get("DANACO_NEXUS_1_PRODUCTION_DIR")
     if jawny:
         return Path(jawny)
     return _pierwszy_istniejacy(
@@ -135,13 +137,13 @@ def dowiazanie_produkcji() -> Path:
 
 
 def katalog_platformy() -> Path:
-    """Platforma serwera w repozytorium głównym: ``NEXUS_PLATFORMA_DIR``, platforma drzewa, z którego
+    """Platforma serwera w repozytorium głównym: ``DANACO_NEXUS_1_PLATFORMA_DIR``, platforma drzewa, z którego
     działa kod (monorepo: ``<repozytorium>/platforma`` obok ``nexus/``), albo katalog w repozytorium projektu.
 
     Drzewo kodu ma pierwszeństwo, żeby testy kopii do budowy i klonów sprawdzały platformę z tego samego
     commita co kod. Wersja w ``releases/nexus`` nie zawiera platformy, więc usługi biorą ją z repozytorium.
     """
-    jawny = os.environ.get("NEXUS_PLATFORMA_DIR")
+    jawny = os.environ.get("DANACO_NEXUS_1_PLATFORMA_DIR")
     if jawny:
         return Path(jawny)
     if (PLATFORMA_DRZEWA / "jednostki").is_dir():
@@ -153,8 +155,8 @@ def katalog_platformy() -> Path:
 
 
 def magazyn_wersji_produkcji() -> Path:
-    """Magazyn wersji: ``NEXUS_WERSJE_DIR`` albo ``releases/nexus`` projektu."""
-    jawny = os.environ.get("NEXUS_WERSJE_DIR")
+    """Magazyn wersji: ``DANACO_NEXUS_1_VERSIONS_DIR`` albo ``releases/nexus`` projektu."""
+    jawny = os.environ.get("DANACO_NEXUS_1_VERSIONS_DIR")
     if jawny:
         return Path(jawny)
     return _pierwszy_istniejacy(PROJEKT_DIR / "releases" / ELEMENT, PROJEKT_DIR / ELEMENT / "wersje")

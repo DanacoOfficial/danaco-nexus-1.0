@@ -500,7 +500,7 @@ PROFIL_KOD = "code"
 
 def katalog_konfiguracji_cli(settings: Settings) -> Path:
     """Katalog ``tools/nexus/agent-config`` wydania, z którego działa proces (albo
-    ``NEXUS_CLAUDE_KONFIGURACJA_DIR``).
+    ``DANACO_NEXUS_1_CLAUDE_CONFIGURATION_DIR``).
     """
     if settings.claude_konfiguracja_dir is not None:
         return settings.claude_konfiguracja_dir
@@ -545,7 +545,7 @@ def zmienne_cli(settings: Settings, profil: str) -> dict[str, str]:
 
 
 def effort_przebiegu(settings: Settings, options: RunOptions) -> str:
-    """Effort jawnie według trybu: głos > ``NEXUS_CLAUDE_EFFORT`` > ``claude_effort_tryby``."""
+    """Effort jawnie według trybu: głos > ``DANACO_NEXUS_1_CLAUDE_EFFORT`` > ``claude_effort_tryby``."""
     if options.voice and settings.claude_voice_effort:
         return settings.claude_voice_effort
     if settings.claude_effort:
@@ -770,9 +770,10 @@ def mcp_config(
 ) -> dict[str, Any]:
     """Konfiguracja serwera MCP narzędzi dla jednego zadania.
 
-    ``NEXUS_OWNER_ID`` wskazuje konto, w którego przestrzeni pracują narzędzia: skrzynka
+    ``DANACO_NEXUS_1_OWNER_ID`` wskazuje konto, w którego przestrzeni pracują narzędzia: skrzynka
     pocztowa, chmura i baza wiedzy należą do konta, a nie do serwera.
-    ``NEXUS_KATALOG_PROJEKTU`` (sesja modułu Kod) to katalog roboczy sesji — narzędzie ``srodowisko``
+    ``DANACO_NEXUS_1_DIRECTORY_PROJECT`` (sesja modułu Kod) to katalog roboczy sesji — narzędzie
+    ``srodowisko``
     przesyła go do maszyny strefy i tam zwraca wyniki.
     """
     korzen = _korzen_kodu()
@@ -785,9 +786,9 @@ def mcp_config(
                 "args": ["-m", "nexus.mcp_server"],
                 "env": {
                     "PYTHONPATH": f"{korzen}{os.pathsep}{biezaca_sciezka}".rstrip(os.pathsep),
-                    "NEXUS_RUN_ID": str(run_id),
-                    "NEXUS_CONVERSATION_ID": str(conversation_id),
-                    "NEXUS_OWNER_ID": str(owner_id),
+                    "DANACO_NEXUS_1_RUN_ID": str(run_id),
+                    "DANACO_NEXUS_1_CONVERSATION_ID": str(conversation_id),
+                    "DANACO_NEXUS_1_OWNER_ID": str(owner_id),
                     ZMIENNA_ZAKRESY_KLUCZA: zakresy_klucza,
                     **slady.zmienne_rodzica(),
                     **({ZMIENNA_KATALOG_PROJEKTU: str(projekt)} if projekt is not None else {}),
@@ -807,14 +808,14 @@ def srodowisko_mcp(
     """Środowisko serwera MCP uruchamianego przez most (poza piaskownicą).
 
     To środowisko serwera, a nie procesu CLI: narzędzia potrzebują bazy danych i magazynu
-    plików. ``NEXUS_OWNER_ID`` wskazuje konto, w którego przestrzeni pracują.
+    plików. ``DANACO_NEXUS_1_OWNER_ID`` wskazuje konto, w którego przestrzeni pracują.
     """
     srodowisko = {
         **os.environ,
         **piaskownica.sekrety_dla_procesu_mcp(),
-        "NEXUS_RUN_ID": str(run_id),
-        "NEXUS_CONVERSATION_ID": str(conversation_id),
-        "NEXUS_OWNER_ID": str(owner_id),
+        "DANACO_NEXUS_1_RUN_ID": str(run_id),
+        "DANACO_NEXUS_1_CONVERSATION_ID": str(conversation_id),
+        "DANACO_NEXUS_1_OWNER_ID": str(owner_id),
         ZMIENNA_ZAKRESY_KLUCZA: zakresy_klucza,
         **slady.zmienne_rodzica(),
     }
@@ -949,7 +950,7 @@ def cli_w_piaskownicy(
 def siec_hosta(settings: Settings) -> bool:
     """Czy proces CLI i terminal modułu Kod dostają sieć hosta — wyjście awaryjne izolacji sieci.
 
-    Domyślnie (``NEXUS_PIASKOWNICA_SIEC=proxy``) piaskownica nie ma sieci hosta, a internet
+    Domyślnie (``DANACO_NEXUS_1_SANDBOX_NETWORK=proxy``) piaskownica nie ma sieci hosta, a internet
     idzie przez proxy. Sieć hosta włącza wyłącznie wartość ``host`` — literówka nie może
     otworzyć pętli zwrotnej serwera.
     """
@@ -957,7 +958,7 @@ def siec_hosta(settings: Settings) -> bool:
 
 
 def sciezka_cli(settings: Settings) -> Path:
-    """Binarka Claude Code CLI po rozwiązaniu dowiązań (``NEXUS_CLAUDE_BIN`` bywa dowiązaniem)."""
+    """Binarka Claude Code CLI po rozwiązaniu dowiązań (``DANACO_NEXUS_1_CLAUDE_BIN`` bywa dowiązaniem)."""
     return Path(shutil.which(settings.claude_bin) or settings.claude_bin).resolve()
 
 

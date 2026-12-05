@@ -46,7 +46,7 @@ def stawka(nazwa: str, domyslna: int) -> int:
     Odczyt przy każdym użyciu, a nie raz przy imporcie: zmiana cennika ma działać po
     restarcie usługi, bez wydawania nowej wersji i bez przeładowywania modułu.
     """
-    surowa = os.environ.get(f"NEXUS_KREDYT_{nazwa}", "")
+    surowa = os.environ.get(f"DANACO_NEXUS_1_CREDIT_{nazwa}", "")
     try:
         return max(int(surowa), 0) if surowa else domyslna
     except ValueError:
@@ -156,8 +156,8 @@ class WywolanieNarzedzia:
 
 def doplata_czasowa(czas_ms: int) -> int:
     """Kredyty za czas pracy narzędzia ponad próg (pełne kroki)."""
-    prog = stawka("CZAS_PROG_S", DOMYSLNIE_CZAS_PROG_S)
-    krok = max(stawka("CZAS_KROK_S", DOMYSLNIE_CZAS_KROK_S), 1)
+    prog = stawka("TIME_THRESHOLD_S", DOMYSLNIE_CZAS_PROG_S)
+    krok = max(stawka("TIME_STEP_S", DOMYSLNIE_CZAS_KROK_S), 1)
     return max(czas_ms // 1000 - prog, 0) // krok
 
 
@@ -176,7 +176,7 @@ def koszt_maszyn(wywolania: Iterable[WywolanieNarzedzia]) -> int:
     for strefa, (od, do) in okna.items():
         minuty = max(1, math.ceil((do - od).total_seconds() / 60))
         domyslna = DOMYSLNIE_MASZYNA_ZA_MINUTE.get(strefa, max(DOMYSLNIE_MASZYNA_ZA_MINUTE.values()))
-        suma += minuty * stawka(f"MASZYNA_{strefa.upper()}", domyslna)
+        suma += minuty * stawka(f"MACHINE_{strefa.upper()}", domyslna)
     return suma
 
 
@@ -207,9 +207,9 @@ def koszt_przebiegu(uzycie: dict[str, Any] | None, narzedzia: Iterable[str | Wyw
     wejscie = int(dane.get("input_tokens") or 0) + int(dane.get("cache_read_input_tokens") or 0)
     zapis = int(dane.get("cache_creation_input_tokens") or 0)
     wyjscie = int(dane.get("output_tokens") or 0)
-    za_wejscie = wejscie * stawka("1K_WEJSCIE", DOMYSLNIE_1K_WEJSCIE)
-    za_zapis = zapis * stawka("1K_ZAPIS_PAMIECI", DOMYSLNIE_1K_ZAPIS_PAMIECI)
-    za_wyjscie = wyjscie * stawka("1K_WYJSCIE", DOMYSLNIE_1K_WYJSCIE)
+    za_wejscie = wejscie * stawka("1K_INPUT", DOMYSLNIE_1K_WEJSCIE)
+    za_zapis = zapis * stawka("1K_WRITE_MEMORY", DOMYSLNIE_1K_ZAPIS_PAMIECI)
+    za_wyjscie = wyjscie * stawka("1K_OUTPUT", DOMYSLNIE_1K_WYJSCIE)
     za_zetony = (za_wejscie + za_zapis + za_wyjscie + 999) // 1000
     return max(za_zetony + koszt_narzedzi(narzedzia), stawka("MINIMUM", DOMYSLNIE_MINIMUM))
 

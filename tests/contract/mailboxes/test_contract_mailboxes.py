@@ -12,7 +12,7 @@
 
 Strony umowy sprawdzamy w ich źródłach: Nexus (``backend/nexus/mailboxes``, do wycofania decyzją 34) i Nexus
 Mail (płaszczyzna sterowania, pakiet ``stalwart-client`` oraz konfiguracja etapu). Katalogi komponentów:
-``NEXUS_KOD`` i ``NEXUS_MAIL_KOD`` (opcjonalne nadpisania); domyślnie ``nexus/`` i ``nexus-mail/`` z korzenia
+``DANACO_NEXUS_1_CODE`` i ``DANACO_NEXUS_1_MAIL_CODE`` (opcjonalne nadpisania); domyślnie ``nexus/`` i ``nexus-mail/`` z korzenia
 monorepo. Testy strony Nexusa pomijają się, gdy moduł skrzynek został usunięty. Testy czytają źródła, nie
 uruchamiają aplikacji.
 """
@@ -31,8 +31,8 @@ from openapi_spec_validator import validate
 SPECYFIKACJA = Path(__file__).resolve().parent.parent / "openapi.yaml"
 #: Korzeń monorepo (umowy/<umowa>/testy/<plik> -> korzeń); nadpisania: NEXUS_*_KOD.
 KORZEN = Path(__file__).resolve().parents[3]
-NEXUS = Path(os.environ.get("NEXUS_KOD", KORZEN / "nexus")) / "backend/nexus/mailboxes"
-MAIL = Path(os.environ.get("NEXUS_MAIL_KOD", KORZEN / "nexus-mail"))
+NEXUS = Path(os.environ.get("DANACO_NEXUS_1_CODE", KORZEN / "nexus")) / "backend/nexus/mailboxes"
+MAIL = Path(os.environ.get("DANACO_NEXUS_1_MAIL_CODE", KORZEN / "nexus-mail"))
 METODY = ("get", "post", "put", "patch", "delete")
 #: Moduł skrzynek Nexusa znika z repozytorium Nexusa (decyzje 33, 34); testy jego strony działają, dopóki
 #: jest w pełni (rejestr nazw `adresy.py` to ostatni plik, który zniknie razem z regułami nazw Nexusa).
@@ -190,10 +190,10 @@ def test_trasy_usuniecia_konta_i_sprawdzenia_nazwy_zgodne_z_decyzjami_35_43_44(
 
 
 def test_trasy_uslugowe_mail_istnieja_w_kodzie_tylko_gdy_umowa_je_opisuje() -> None:
-    """Kod Nexus Mail (`nexus-mail/`, nadpisanie `NEXUS_MAIL_KOD`) ma kontrolery zgodne z umową."""
+    """Kod Nexus Mail (`nexus-mail/`, nadpisanie `DANACO_NEXUS_1_MAIL_CODE`) ma kontrolery zgodne z umową."""
     kontroler = MAIL / "serwer/apps/control-plane/src/service-accounts/service-accounts.controller.ts"
     if not kontroler.is_file():
-        pytest.skip("kod Nexus Mail bez tras usługowych: sprawdź katalog nexus-mail/ albo NEXUS_MAIL_KOD")
+        pytest.skip("kod Nexus Mail bez tras usługowych: sprawdź katalog nexus-mail/ albo DANACO_NEXUS_1_MAIL_CODE")
     zrodlo = kontroler.read_text(encoding="utf-8")
     assert "@Controller('v1/service/accounts')" in zrodlo and "@Post(':sub/mailbox')" in zrodlo
     assert "@Delete(':sub')" in zrodlo and "@HttpCode(204)" in zrodlo

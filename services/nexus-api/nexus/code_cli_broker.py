@@ -34,9 +34,9 @@ import sys
 import threading
 from typing import Any
 
-LAUNCHER = os.environ.get("NEXUS_CODE_CLI_LAUNCHER", "")
-SOCKET_PATH = os.path.join(os.environ.get("NEXUS_RUNTIME_DIR", "/nonexistent"), "code-cli.sock")
-SOCKET_VARIABLE = "NEXUS_CODE_CLI_SOCKET"
+LAUNCHER = os.environ.get("DANACO_NEXUS_1_CODE_CLI_LAUNCHER", "")
+SOCKET_PATH = os.path.join(os.environ.get("DANACO_NEXUS_1_RUNTIME_DIR", "/nonexistent"), "code-cli.sock")
+SOCKET_VARIABLE = "DANACO_NEXUS_1_CODE_CLI_SOCKET"
 PROFILES = frozenset({"nexus/quick-question", "nexus/translator", "nexus/account-checks"})
 MAX_REQUEST_BYTES = 8 * 1024 * 1024
 MAX_ARGUMENTS = 64
@@ -44,11 +44,13 @@ TIMEOUT_S = 900
 EXIT_REFUSED = 2
 EXIT_UNAVAILABLE = 70
 #: Strumień agenta Nexusa (``serve-stream``): osobne gniazdo jednostki ``danaco-nexus-agent-cli``.
-STREAM_SOCKET_PATH = os.path.join(os.environ.get("NEXUS_RUNTIME_DIR", "/nonexistent"), "agent-cli.sock")
-STREAM_SOCKET_VARIABLE = "NEXUS_AGENT_CLI_SOCKET"
+STREAM_SOCKET_PATH = os.path.join(
+    os.environ.get("DANACO_NEXUS_1_RUNTIME_DIR", "/nonexistent"), "agent-cli.sock"
+)
+STREAM_SOCKET_VARIABLE = "DANACO_NEXUS_1_AGENT_CLI_SOCKET"
 STREAM_PROFILES = frozenset({"nexus/agent"})
 STREAM_ROOTS = tuple(
-    root for root in os.environ.get("NEXUS_AGENT_STREAM_ROOTS", "").split(os.pathsep) if root
+    root for root in os.environ.get("DANACO_NEXUS_1_AGENT_STREAM_ROOTS", "").split(os.pathsep) if root
 )
 STREAM_TRAILER_TYPE = "danaco_broker_exit"
 MAX_STREAM_ARGUMENTS = 256

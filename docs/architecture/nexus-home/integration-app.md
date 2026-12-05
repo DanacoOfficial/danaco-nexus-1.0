@@ -64,14 +64,14 @@ rozdz. „Uwierzytelnienie: prompt, max_age, acr, amr”).
 ## 2. Dodanie aplikacji
 
 1. **Klient OIDC** w `oidc/clients.py` (kod, nie baza) i, dla klienta bez adresów w kodzie, wpis
-   `NEXUS_HOME_OIDC_ADRESY_KLIENTOW` etapu ([OIDC](oidc.md), rozdz. „Klienci i adresy powrotu”).
+   `DANACO_NEXUS_1_HOME_OIDC_ADDRESSES_CLIENTS` etapu ([OIDC](oidc.md), rozdz. „Klienci i adresy powrotu”).
 2. **Nazwa aplikacji** w `APLIKACJE` (`nexus`, `nexus-one`, `nexus-mail`): tylko ona wchodzi do
    pola `aplikacje` i do pytań o dostęp (`/api/dostep`).
 3. **Klucz aplikacji** dla jej serwera: `nexus-home-cli klucz-aplikacji <aplikacja>` drukuje klucz
-   `nxa_…` raz; skrót SHA-256 wpisuje się do `NEXUS_HOME_KLUCZE_APLIKACJI` (`{"nexus": "<skrót>"}`), a
+   `nxa_…` raz; skrót SHA-256 wpisuje się do `DANACO_NEXUS_1_HOME_KEYS_APP` (`{"nexus": "<skrót>"}`), a
    klucz trafia do sekretów serwera aplikacji (plik 0600). Rotacja: nowy klucz, wpis skrótu,
    przeładowanie etapu, zmiana u aplikacji.
-4. **Wejście w panelu konta**: wpis `NEXUS_HOME_APLIKACJE_WEJSCIA` z adresem wejścia, gdy aplikacja jest
+4. **Wejście w panelu konta**: wpis `DANACO_NEXUS_1_HOME_APPS_INPUTS` z adresem wejścia, gdy aplikacja jest
    wydana; do tego czasu panel pokazuje „W przygotowaniu” i nie linkuje do wejścia. Ten sam wpis
    steruje stanem na stronie produktu Nexus Mail (`/nexus-mail`).
 5. **Odbiornik zdarzeń konta** (rozdz. „Zdarzenia konta: usunięcie i dane ponad plan”): adres wewnętrzny aplikacji w konfiguracji etapu i osobny sekret
@@ -155,7 +155,7 @@ Wysyłka: `POST <adres wewnętrzny aplikacji><ścieżka>` z nagłówkiem `X-Nexu
 `{"id", "zdarzenie", "sub", "czas", "plan_docelowy"?, "limity"?}`. Ścieżka to
 `/api/wewnetrzne/zdarzenia-konta` w Nexusie i `/wewnetrzne/zdarzenia-konta` w Sync oraz Nexus Mail;
 publiczny serwer Caddy tych tras nie wystawia. Każda aplikacja ma osobny sekret odbioru
-(`NEXUS_HOME_ZDARZENIA_{NEXUS,SYNC,MAIL}_SEKRET_PLIK`), a `id` zdarzenia jest ten sam przy każdej próbie,
+(`DANACO_NEXUS_1_HOME_EVENTS_{NEXUS,SYNC,MAIL}_SEKRET_PLIK`), a `id` zdarzenia jest ten sam przy każdej próbie,
 więc przetwarzanie musi być idempotentne.
 
 | Odpowiedź aplikacji | Skutek |

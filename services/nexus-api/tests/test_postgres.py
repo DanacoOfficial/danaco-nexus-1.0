@@ -9,7 +9,7 @@
 # Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Testy na PostgreSQL: kolejka zadań, odzyskiwanie przerwanych zadań, pełny przebieg
-procesu roboczego. Wymagają zmiennej NEXUS_TEST_POSTGRES_URL (pusta baza testowa)."""
+procesu roboczego. Wymagają zmiennej DANACO_NEXUS_1_TEST_POSTGRES_URL (pusta baza testowa)."""
 
 from __future__ import annotations
 
@@ -28,8 +28,8 @@ from nexus.agent.runner import AgentRunner
 from nexus.db import Base, Conversation, Database, Message, Run, RunEvent, utcnow
 from nexus.worker import claim_next, recover_stale_runs
 
-POSTGRES_URL = os.environ.get("NEXUS_TEST_POSTGRES_URL", "")
-pytestmark = pytest.mark.skipif(not POSTGRES_URL, reason="Brak NEXUS_TEST_POSTGRES_URL")
+POSTGRES_URL = os.environ.get("DANACO_NEXUS_1_TEST_POSTGRES_URL", "")
+pytestmark = pytest.mark.skipif(not POSTGRES_URL, reason="Brak DANACO_NEXUS_1_TEST_POSTGRES_URL")
 
 
 @pytest.fixture

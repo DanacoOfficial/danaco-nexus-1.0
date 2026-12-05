@@ -58,14 +58,14 @@ WSPOLNE: dict[str, tuple[str, str]] = {
     "link_ustawien": ("moduł „Ustawienia” w aplikacji (hasło, sesje)", "https://app.danaco-nexus.pl/m/ustawienia"),
     "link_regulaminu": ("regulamin", "https://danaco-nexus.pl/terms"),
     "link_prywatnosci": ("polityka prywatności", "https://danaco-nexus.pl/privacy"),
-    "email_pomocy": ("adres pomocy — adres z NEXUS_PORTAL_MAIL_REPLY_TO", "support@danaco-nexus.pl"),
-    "firma_nazwa": ("firma usługodawcy (NEXUS_PORTAL_FIRMA_NAZWA)", "Danaco Holding Group Sp. z o.o."),
+    "email_pomocy": ("adres pomocy — adres z DANACO_NEXUS_1_PORTAL_MAIL_REPLY_TO", "support@danaco-nexus.pl"),
+    "firma_nazwa": ("firma usługodawcy (DANACO_NEXUS_1_PORTAL_COMPANY_NAME)", "Danaco Holding Group Sp. z o.o."),
     "firma_adres": (
-        "siedziba i adres (art. 206 KSH, NEXUS_PORTAL_FIRMA_ADRES); pusty = bez adresu",
+        "siedziba i adres (art. 206 KSH, DANACO_NEXUS_1_PORTAL_COMPANY_ADDRESS); pusty = bez adresu",
         "ul. Gen. J. Hallera 81, 43-400 Cieszyn",
     ),
     "firma_rejestr": (
-        "sąd rejestrowy, KRS, NIP, kapitał zakładowy (art. 206 KSH, NEXUS_PORTAL_FIRMA_REJESTR); pusty = bez wiersza",
+        "sąd rejestrowy, KRS, NIP, kapitał zakładowy (art. 206 KSH, DANACO_NEXUS_1_PORTAL_COMPANY_REGISTRY); pusty = bez wiersza",
         "KRS 0000882447, NIP 5482734802, REGON 388115432",
     ),
     "regulamin_wersja": ("wersja regulaminu platformy w Nexus Home", "1.3"),
@@ -84,7 +84,7 @@ POLECENIE_PRZYKLADU = (
 LINK_PRZYKLADU = "https://app.danaco-nexus.pl/c?" + urlencode({"tekst": POLECENIE_PRZYKLADU})
 OPIS_LINKU_PRZYKLADU = (
     "aplikacja z wpisanym przykładowym poleceniem (cykl_zycia.odsylacz_przykladu); pusty = bez bloku — "
-    "NEXUS_PORTAL_POCZTA_AKTYWACYJNA wyłączony"
+    "DANACO_NEXUS_1_PORTAL_MAIL_ACTIVATION wyłączony"
 )
 RACHUNEK_PRO = {
     "pozycje": [{"opis": "Danaco Nexus — plan Pro", "szczegol": "rozliczenie miesięczne, 28 września – 28 października 2026", "kwota": "249,00 zł"}],
@@ -194,7 +194,7 @@ W.append(Wiadomosc(
     zdarzenie="Prośba o odsyłacz „Odzyskaj hasło” dla istniejącego, aktywnego konta.",
     odbiorca="Adres konta — tylko gdy konto istnieje i jest aktywne (odpowiedź API tego nie zdradza).",
     cel="Dać bezpieczną drogę do nowego hasła.",
-    bezpieczenstwo="Nigdy nie wysyłamy hasła. Odsyłacz jednorazowy, ważny NEXUS_PORTAL_RESET_TTL_MINUTES (domyślnie 30 min, 5–240), każda prośba unieważnia poprzedni. Szczegóły prośby (czas, urządzenie, IP) pomagają rozpoznać cudzą próbę. Odsyłacz bez skracaczy i bez śledzenia kliknięć.",
+    bezpieczenstwo="Nigdy nie wysyłamy hasła. Odsyłacz jednorazowy, ważny DANACO_NEXUS_1_PORTAL_RESET_TTL_MINUTES (domyślnie 30 min, 5–240), każda prośba unieważnia poprzedni. Szczegóły prośby (czas, urządzenie, IP) pomagają rozpoznać cudzą próbę. Odsyłacz bez skracaczy i bez śledzenia kliknięć.",
     prawne_uwagi="Brak.",
     temat="Ustaw nowe hasło do Danaco Nexus",
     preheader="Odsyłacz jest ważny {{ waznosc }} i działa jeden raz. Nie prosisz o zmianę? Zignoruj tę wiadomość.",
@@ -214,7 +214,7 @@ W.append(Wiadomosc(
         imie=("imię z profilu", "Anna"),
         email=("adres konta", EMAIL),
         link=("{adres_portalu}/portal/konto?token={token}", f"https://danaco-nexus.pl/portal/konto?token={TOKEN}"),
-        waznosc=("ważność odsyłacza słownie (z NEXUS_PORTAL_RESET_TTL_MINUTES)", "30 minut"),
+        waznosc=("ważność odsyłacza słownie (z DANACO_NEXUS_1_PORTAL_RESET_TTL_MINUTES)", "30 minut"),
         czas=("data i godzina prośby (czas polski)", "28 września 2026, 14:05"),
         urzadzenie=("przeglądarka i system z nagłówka User-Agent", "Chrome na Windows"),
         adres_ip=("adres IP prośby (konta.adres_klienta)", "203.0.113.42"),
@@ -425,7 +425,7 @@ W.append(Wiadomosc(
 ))
 
 # ============================================================================================
-# Pierwsze kroki (wiadomości aktywacyjne — NEXUS_PORTAL_POCZTA_AKTYWACYJNA, domyślnie wyłączone)
+# Pierwsze kroki (wiadomości aktywacyjne — DANACO_NEXUS_1_PORTAL_MAIL_ACTIVATION, domyślnie wyłączone)
 # ============================================================================================
 
 W.append(Wiadomosc(
@@ -433,7 +433,7 @@ W.append(Wiadomosc(
     wdrozona=False,
     kategoria="Pierwsze kroki",
     nazwa="Przypomnienie o pierwszym zadaniu (24 h i 72 h po rejestracji)",
-    zdarzenie="Proces roboczy co godzinę (nexus.portal.cykl_zycia, pętla tylko dla produkcji): konto zarejestrowane 24–48 h albo 72–96 h temu, z potwierdzonym adresem, bez żadnego zadania. Tylko przy NEXUS_PORTAL_POCZTA_AKTYWACYJNA=1.",
+    zdarzenie="Proces roboczy co godzinę (nexus.portal.cykl_zycia, pętla tylko dla produkcji): konto zarejestrowane 24–48 h albo 72–96 h temu, z potwierdzonym adresem, bez żadnego zadania. Tylko przy DANACO_NEXUS_1_PORTAL_MAIL_ACTIVATION=1.",
     odbiorca="Adres konta klienta z potwierdzonym adresem (bez kont próbnych i nieaktywnych).",
     cel="Doprowadzić do pierwszego zadania: aplikacja z wpisanym przykładowym poleceniem zamiast pustego okna.",
     bezpieczenstwo="Bez tokenów i odsyłaczy logowania — odsyłacz otwiera aplikację z poleceniem w polu wiadomości (/czat?tekst=…), niezalogowany widzi logowanie i wraca pod ten adres. Najwyżej dwie wiadomości na konto (klucz kolejki pierwsze-zadanie:<konto>:24h|72h); po pierwszym zadaniu żadnej.",
@@ -512,7 +512,7 @@ W.append(Wiadomosc(
         dni_probne=("okres_probny_dni", 7),
         data_konca=("koniec okresu próbnego = data pierwszej opłaty (trial_end)", "5 października 2026"),
         data_konca_krotka=("to samo bez roku", "5 października"),
-        kwota=("kwota planu brutto (NEXUS_PLATNOSCI_KWOTY)", "89,00 zł"),
+        kwota=("kwota planu brutto (DANACO_NEXUS_1_PAYMENTS_AMOUNTS)", "89,00 zł"),
         okres_opis=("„co miesiąc” albo „co rok”", "co miesiąc"),
         metoda_platnosci=("karta (pusta = bez karty)", "Visa •••• 4242"),
         zakres_probny=("opis zakresu próbnego z limity_planu(status=probna)", "100 MB przestrzeni zamiast 1 GB i mniejszy zakres pracy"),
@@ -1227,7 +1227,7 @@ W.append(Wiadomosc(
     kod="strony-wycofanie",
     kategoria="Strony",
     nazwa="Zapowiedź wycofania publikacji stron ponad limit planu",
-    zdarzenie="Pętla produkcyjna procesu roboczego (NEXUS_PETLE_PRODUKCYJNE=1, kontrola NEXUS_STRONY_LIMITY) po wygaśnięciu albo zmianie planu na niższy: strony ponad limit dostają termin wycofania po karencji NEXUS_STRONY_KARENCJA_DNI (domyślnie 14 dni). Wiadomość raz na termin, z adresami stron, które termin dostały w tym kroku (platnosci.publikacja.wycofaj_ponad_limit).",
+    zdarzenie="Pętla produkcyjna procesu roboczego (DANACO_NEXUS_1_LOOPS_PRODUCTION=1, kontrola DANACO_NEXUS_1_PAGES_LIMITS) po wygaśnięciu albo zmianie planu na niższy: strony ponad limit dostają termin wycofania po karencji DANACO_NEXUS_1_PAGES_GRACE_DAYS (domyślnie 14 dni). Wiadomość raz na termin, z adresami stron, które termin dostały w tym kroku (platnosci.publikacja.wycofaj_ponad_limit).",
     odbiorca="Adres konta właściciela stron (powiadomienia.odbiorca: bez właściciela instalacji, kont próbnych i nieaktywnych).",
     cel="Uprzedzić przed wycofaniem publikacji i powiedzieć, jak je zatrzymać.",
     bezpieczenstwo="Bez odsyłaczy zmieniających stan jednym kliknięciem — tylko moduły Twój plan i Strony po zalogowaniu.",
@@ -1255,9 +1255,9 @@ W.append(Wiadomosc(
         imie=("imię z profilu (puste = bez imienia)", "Anna"),
         email=("adres konta właściciela stron", EMAIL),
         plan=("Limity.nazwa_planu; konto bez opłaconego planu dostaje nazwę planu domyślnego — tekst używa jej tylko przy limicie większym od zera", "Osobisty"),
-        limit=("ile stron plan pozwala mieć opublikowanych naraz (NEXUS_STRONY_LIMITY); 0 = zakres bez publikacji", 1),
+        limit=("ile stron plan pozwala mieć opublikowanych naraz (DANACO_NEXUS_1_PAGES_LIMITS); 0 = zakres bez publikacji", 1),
         strony=("adresy stron z terminem wycofania ustawionym w tym kroku, po przecinku: /s/{adres}/", "/s/oferta-lato/, /s/zapisy-na-kurs/"),
-        kiedy=("termin wycofania: chwila zapowiedzi + NEXUS_STRONY_KARENCJA_DNI (data, czas polski)", "13" + NBSP + "października 2026"),
+        kiedy=("termin wycofania: chwila zapowiedzi + DANACO_NEXUS_1_PAGES_GRACE_DAYS (data, czas polski)", "13" + NBSP + "października 2026"),
         link_stron=("moduł Strony w aplikacji: {adres_aplikacji}/m/strony", "https://app.danaco-nexus.pl/m/strony"),
     ),
 ))
@@ -1271,7 +1271,7 @@ W.append(Wiadomosc(
     kategoria="Kontakt",
     nazwa="Zgłoszenie z formularza kontaktowego — powiadomienie zespołu",
     zdarzenie="Zgłoszenie z formularza kontaktowego portalu (POST /api/portal/kontakt), po zapisie w bazie (portal.zgloszenia.po_zgloszeniu).",
-    odbiorca="Adres zespołu: NEXUS_PORTAL_KONTAKT_ZESPOL, pusty = adres pomocy (z NEXUS_PORTAL_MAIL_REPLY_TO, domyślnie support@danaco-nexus.pl).",
+    odbiorca="Adres zespołu: DANACO_NEXUS_1_PORTAL_CONTACT_TEAM, pusty = adres pomocy (z DANACO_NEXUS_1_PORTAL_MAIL_REPLY_TO, domyślnie support@danaco-nexus.pl).",
     cel="Powiadomić zespół o zgłoszeniu i pozwolić odpisać nadawcy wprost z programu pocztowego.",
     bezpieczenstwo="Formularz jest publiczny: imię, adres i treść wpisał nadawca, a adresu nikt nie potwierdzał — wiadomość to mówi. Wartości wchodzą do szablonu jako dane (w HTML z ucieczką), treść idzie wyłącznie do zespołu, nie do dziennika. Reply-To tej jednej wiadomości to adres nadawcy (kolejka_poczty.ZMIENNA_ODPOWIEDZ_DO).",
     prawne_uwagi="Wiadomość wewnętrzna. Dane z formularza przetwarzane do obsługi zapytania — polityka prywatności (art. 6 ust. 1 lit. f RODO).",
@@ -1297,7 +1297,7 @@ W.append(Wiadomosc(
     ],
     zmienne=_p(
         imie=("zawsze puste: wiadomość idzie do zespołu, nie do osoby z profilu", ""),
-        email=("adres zespołu (odbiorca): NEXUS_PORTAL_KONTAKT_ZESPOL albo adres pomocy", "support@danaco-nexus.pl"),
+        email=("adres zespołu (odbiorca): DANACO_NEXUS_1_PORTAL_CONTACT_TEAM albo adres pomocy", "support@danaco-nexus.pl"),
         nadawca_imie=("imię i nazwisko z formularza (2–120 znaków, wpisane przez nadawcę)", "Anna Kowalska"),
         nadawca_email=("adres zwrotny z formularza (poprawny zapis, niepotwierdzony); także Reply-To wiadomości", EMAIL),
         temat_zgloszenia=("temat z formularza (opcjonalny, do 200 znaków; pusty = bez wiersza, temat wiadomości ogólny)", "Plan dla biura rachunkowego"),
@@ -1317,8 +1317,8 @@ W.append(Wiadomosc(
     zdarzenie="Zgłoszenie z formularza kontaktowego portalu, po zapisie w bazie (portal.zgloszenia.po_zgloszeniu).",
     odbiorca="Adres wpisany w formularzu (osoba nie musi mieć konta).",
     cel="Potwierdzić, że wiadomość dotarła, i powiedzieć, kiedy i dokąd przyjdzie odpowiedź.",
-    bezpieczenstwo="Formularz jest publiczny, więc potwierdzenie nie powtarza niczego, co wpisał nadawca (imienia, tematu, treści) — inaczej byłoby drogą do wysyłania cudzych treści z adresu Nexusa pod dowolny adres. Tempo zgłoszeń ogranicza NEXUS_PORTAL_KONTAKT_PROBY_15MIN.",
-    prawne_uwagi="Wiadomość do osoby bez konta: jedna, na jej żądanie; bez treści handlowych. Czas odpowiedzi pada tylko wtedy, gdy ustawiono NEXUS_PORTAL_KONTAKT_CZAS_ODPOWIEDZI; „w dni robocze” i odbiór wiadomości z weekendu w poniedziałek — jak na stronie Kontakt portalu.",
+    bezpieczenstwo="Formularz jest publiczny, więc potwierdzenie nie powtarza niczego, co wpisał nadawca (imienia, tematu, treści) — inaczej byłoby drogą do wysyłania cudzych treści z adresu Nexusa pod dowolny adres. Tempo zgłoszeń ogranicza DANACO_NEXUS_1_PORTAL_CONTACT_ATTEMPTS_15MIN.",
+    prawne_uwagi="Wiadomość do osoby bez konta: jedna, na jej żądanie; bez treści handlowych. Czas odpowiedzi pada tylko wtedy, gdy ustawiono DANACO_NEXUS_1_PORTAL_CONTACT_TIME_REPLIES; „w dni robocze” i odbiór wiadomości z weekendu w poniedziałek — jak na stronie Kontakt portalu.",
     temat="Wiadomość do Danaco Nexus przyjęta",
     preheader="Odpowiedź przyjdzie na ten adres w dni robocze.{% if czas_odpowiedzi %} Czas odpowiedzi: {{ czas_odpowiedzi }}.{% endif %}",
     powod="ten adres wpisano w formularzu kontaktowym na stronie Danaco Nexus",
@@ -1340,7 +1340,7 @@ W.append(Wiadomosc(
         imie=("zawsze puste: potwierdzenie nie powtarza niczego, co wpisał nadawca", ""),
         email=("adres z formularza (odbiorca)", EMAIL),
         kiedy=("data i godzina zgłoszenia (czas polski)", "29" + NBSP + "września 2026, 10:15"),
-        czas_odpowiedzi=("NEXUS_PORTAL_KONTAKT_CZAS_ODPOWIEDZI — fraza w mianowniku, np. „1 dzień roboczy”; pusty = bez wiersza i bez obietnicy terminu", ""),
+        czas_odpowiedzi=("DANACO_NEXUS_1_PORTAL_CONTACT_TIME_REPLIES — fraza w mianowniku, np. „1 dzień roboczy”; pusty = bez wiersza i bez obietnicy terminu", ""),
     ),
 ))
 

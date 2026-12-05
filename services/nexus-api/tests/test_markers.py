@@ -370,7 +370,7 @@ TABELA_ADRESOW: list[tuple[str, int, str | None]] = [
 
 @pytest.fixture
 def ustawienia(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Settings:
-    monkeypatch.delenv("NEXUS_PORTAL_PUBLIC_URL", raising=False)
+    monkeypatch.delenv("DANACO_NEXUS_1_PORTAL_PUBLIC_URL", raising=False)
     (tmp_path / "static").mkdir()
     (tmp_path / "static" / "index.html").write_text(_index_html(), encoding="utf-8")
     return Settings(

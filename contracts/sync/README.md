@@ -88,7 +88,7 @@ współdzielonym sekretem. Pliki sekretów obu stron i adresy etapów są w opis
 
 ## 4. Testy
 
-Testy czytają źródła Nexus Home (`NEXUS_HOME_KOD`) i serwera Sync (`NEXUS_ONE_KOD`), nie uruchamiają ich.
+Testy czytają źródła Nexus Home (`DANACO_NEXUS_1_HOME_CODE`) i serwera Sync (`DANACO_NEXUS_1_ONE_CODE`), nie uruchamiają ich.
 
 ```bash
 cd umowy/sync

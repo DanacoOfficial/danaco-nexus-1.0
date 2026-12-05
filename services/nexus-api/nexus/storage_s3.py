@@ -254,12 +254,12 @@ class S3FileStorage:
 
 
 def create_s3_storage(settings: Settings) -> S3FileStorage:
-    """Klient S3 z ustawień ``NEXUS_S3_*``; poświadczenia wyłącznie z pliku sekretów."""
+    """Klient S3 z ustawień ``DANACO_NEXUS_1_S3_*``; poświadczenia wyłącznie z pliku sekretów."""
     import boto3
     from botocore.config import Config
 
     if not settings.s3_bucket or settings.s3_credentials_file is None:
-        raise StorageError("Magazyn S3 wymaga NEXUS_S3_BUCKET i NEXUS_S3_CREDENTIALS_FILE.")
+        raise StorageError("Magazyn S3 wymaga DANACO_NEXUS_1_S3_BUCKET i DANACO_NEXUS_1_S3_CREDENTIALS_FILE.")
     klucz, sekret = read_credentials(settings.s3_credentials_file)
     klient = boto3.client(
         "s3",

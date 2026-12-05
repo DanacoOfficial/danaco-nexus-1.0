@@ -15,7 +15,7 @@
 #   Usage: sync-design-tokens.sh [--check]
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
-source="${NEXUS_DESIGN_SYSTEM:-${root}/../system-projektowy}/packages/tokens/dist/chromium/nexus_design_tokens.h"
+source="${DANACO_NEXUS_1_DESIGN_SYSTEM:-${root}/../system-projektowy}/packages/tokens/dist/chromium/nexus_design_tokens.h"
 target="${root}/browser/ui/color/nexus_design_tokens.h"
 
 [[ -f "${source}" ]] || { echo "missing ${source}; run pnpm build in nexus-design-system" >&2; exit 2; }

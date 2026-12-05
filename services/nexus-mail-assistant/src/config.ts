@@ -27,8 +27,8 @@ export const configSchema = z.object({
         .filter(Boolean),
     )
     .pipe(z.array(z.string().min(1)).min(1)),
-  NEXUS_API_URL: z.url(),
-  NEXUS_ASSISTANT_TIMEOUT_MS: z.coerce.number().int().min(1000).max(600_000).default(120_000),
+  DANACO_NEXUS_1_API_URL: z.url(),
+  DANACO_NEXUS_1_ASSISTANT_TIMEOUT_MS: z.coerce.number().int().min(1000).max(600_000).default(120_000),
   RATE_LIMIT_BURST: z.coerce.number().int().min(1).default(10),
   RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(1).default(20),
   /** Upper bound of third-party text per request, in characters (the Nexus API takes 60 000). */

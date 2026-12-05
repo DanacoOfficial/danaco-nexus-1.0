@@ -512,7 +512,7 @@ async def cofnij_na_ceny_netto(
 ) -> int:
     """Polecenie powrotu: cofa przeniesienie z dziennika; kod 1, gdy coś wymaga uwagi administratora."""
     if not ustawienia.skonfigurowane:
-        raise BladStripe("Brak klucza Stripe: ustaw NEXUS_HOME_PLATNOSCI_STRIPE_KLUCZ_PLIK.", 503)
+        raise BladStripe("Brak klucza Stripe: ustaw DANACO_NEXUS_1_HOME_PAYMENTS_STRIPE_KEY_FILE.", 503)
     klient = KlientCenStripe(ustawienia, transport)
     try:
         tryb = "testowy" if ustawienia.tryb_probny else "prawdziwy"
@@ -536,14 +536,15 @@ async def przenies_na_ceny_brutto(
 ) -> int:
     """Zakłada brakujące ceny brutto i przenosi subskrypcje; kod 1, gdy coś wymaga uwagi administratora."""
     if not ustawienia.skonfigurowane:
-        raise BladStripe("Brak klucza Stripe: ustaw NEXUS_HOME_PLATNOSCI_STRIPE_KLUCZ_PLIK.", 503)
+        raise BladStripe("Brak klucza Stripe: ustaw DANACO_NEXUS_1_HOME_PAYMENTS_STRIPE_KEY_FILE.", 503)
     klient = KlientCenStripe(ustawienia, transport)
     try:
         tryb = "testowy" if ustawienia.tryb_probny else "prawdziwy"
         wypisz(f"Konto Stripe: tryb {tryb}{'' if wykonaj else ' — tryb próbny, nic nie zmieniam'}")
         if not klucze_zgodne_z_konfiguracja(ustawienia):
             wypisz(
-                "UWAGA: NEXUS_HOME_PLATNOSCI_CENY zmienia klucze cen planów; przeniesienie używa domyślnych "
+                "UWAGA: DANACO_NEXUS_1_HOME_PAYMENTS_PRICES zmienia klucze cen planów; przeniesienie używa "
+                "domyślnych "
                 "kluczy z przyrostkiem _brutto, więc sprawdź, czy Home szuka tych samych cen."
             )
         wypisz(f"Ceny planów (brutto, VAT {ustawienia.stawka_vat}% dodany do kwot netto z katalogu):")

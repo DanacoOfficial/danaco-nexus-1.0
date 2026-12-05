@@ -41,7 +41,7 @@ SPRAWDZANIE_DZIERZAWY_CO_SEKUND = 5.0
 def przygotuj_nadawce(settings: Settings) -> Sender | None:
     """Nadawca Web Push z kluczem VAPID; ``None``, gdy push jest wyłączony albo brakuje biblioteki."""
     if not settings.push_enabled:
-        logger.info("Powiadomienia push wyłączone (NEXUS_PUSH_ENABLED).")
+        logger.info("Powiadomienia push wyłączone (DANACO_NEXUS_1_PUSH_ENABLED).")
         return None
     try:
         ensure_vapid_key(settings.vapid_file)
@@ -74,7 +74,8 @@ class ProcesPowiadomien:
         if nadawca is None or not self._settings.redis_url:
             if nadawca is not None:
                 logger.info(
-                    "Brak NEXUS_REDIS_URL – nie ma kanału zakończonych zadań, proces czeka bezczynnie."
+                    "Brak DANACO_NEXUS_1_REDIS_URL – nie ma kanału zakończonych zadań, proces czeka "
+                    "bezczynnie."
                 )
             await self._zatrzymanie.wait()
             await self._database.close()

@@ -16,7 +16,7 @@ cudzy projekt na serwerze. Te testy sprawdzają, że ograniczenie robi teraz ją
 montowań procesu CLI tamtych katalogów po prostu nie ma.
 
 Bez działającego ``bwrap`` testy są pomijane — poza serwerem to normalne. Na serwerze
-koordynator ustawia ``NEXUS_WYMAGAJ_PIASKOWNICY=1``: wtedy brak piaskownicy jest błędem
+koordynator ustawia ``DANACO_NEXUS_1_REQUIRE_SANDBOX=1``: wtedy brak piaskownicy jest błędem
 każdego testu, bo pominięcie przeszłoby po cichu tam, gdzie agent kont klientów odmawia pracy.
 """
 
@@ -37,21 +37,21 @@ from nexus.agent import sandbox as piaskownica
 from nexus.agent.runner import piaskownica_wlaczona
 from nexus.config import Settings
 
-WYMAGANA = os.environ.get("NEXUS_WYMAGAJ_PIASKOWNICY", "") == "1"
+WYMAGANA = os.environ.get("DANACO_NEXUS_1_REQUIRE_SANDBOX", "") == "1"
 
 pytestmark = pytest.mark.skipif(not WYMAGANA and not piaskownica.dostepna(), reason="bwrap niedostępny")
 
 
 @pytest.fixture(autouse=True)
 def _piaskownica_wymagana() -> None:
-    """Z ``NEXUS_WYMAGAJ_PIASKOWNICY=1`` niedziałający ``bwrap`` to błąd, nie pominięcie.
+    """Z ``DANACO_NEXUS_1_REQUIRE_SANDBOX=1`` niedziałający ``bwrap`` to błąd, nie pominięcie.
 
     Błąd w przygotowaniu testu, a nie przy imporcie modułu: błąd zbierania testów przerwałby
     cały przebieg pytest i ukrył wyniki pozostałych plików.
     """
     if WYMAGANA and not piaskownica.dostepna():
         pytest.fail(
-            "NEXUS_WYMAGAJ_PIASKOWNICY=1, a bwrap nie działa na tym serwerze — agent kont klientów "
+            "DANACO_NEXUS_1_REQUIRE_SANDBOX=1, a bwrap nie działa na tym serwerze — agent kont klientów "
             "odmawia pracy. Sprawdź pakiet bubblewrap i sysctl "
             "kernel.apparmor_restrict_unprivileged_userns (ma być 0).",
             pytrace=False,
@@ -192,8 +192,8 @@ def test_srodowisko_serwera_nie_wchodzi_do_piaskownicy(tmp_path: Path, monkeypat
     poleceniem. Sekretów i tak nie widać — ale adresy, ścieżki i nazwy usług wewnętrznych
     to wyciek, którego nie musi być.
     """
-    monkeypatch.setenv("NEXUS_TAJNE", "sekret-do-wykrycia")
-    monkeypatch.setenv("NEXUS_DATABASE_URL", "postgresql://ktos:haslo@host/baza")
+    monkeypatch.setenv("DANACO_NEXUS_1_SECRET", "sekret-do-wykrycia")
+    monkeypatch.setenv("DANACO_NEXUS_1_DATABASE_URL", "postgresql://ktos:haslo@host/baza")
     wyjscie = w_piaskownicy("env", tmp_path)
     assert "sekret-do-wykrycia" not in wyjscie
     assert "postgresql://" not in wyjscie
@@ -205,9 +205,9 @@ def test_srodowisko_serwera_nie_wchodzi_do_piaskownicy(tmp_path: Path, monkeypat
 
 def test_wykaz_zmiennych_buduje_srodowisko_od_zera(monkeypatch) -> None:
     """Wykaz jest dodający, nie odejmujący — nowa zmienna nie przecieka sama z siebie."""
-    monkeypatch.setenv("NEXUS_NOWA_ZMIENNA", "cokolwiek")
+    monkeypatch.setenv("DANACO_NEXUS_1_NEW_VARIABLE", "cokolwiek")
     czyste = piaskownica.srodowisko(dom="/tmp/dom")
-    assert "NEXUS_NOWA_ZMIENNA" not in czyste
+    assert "DANACO_NEXUS_1_NEW_VARIABLE" not in czyste
     assert czyste["HOME"] == "/tmp/dom" and czyste["TMPDIR"] == "/tmp/dom"
     assert czyste["PATH"]
 
@@ -221,8 +221,8 @@ def test_srodowisko_cli_przepuszcza_tylko_ustawienia_cli() -> None:
             "CLAUDE_CONFIG_DIR": "/profil",
             "CLAUDE_CODE_OAUTH_TOKEN": "token",
             "MCP_TIMEOUT": "1000",
-            "NEXUS_DATABASE_URL": "postgresql://ktos:haslo@host/baza",
-            "NEXUS_PLATNOSCI_STRIPE_KLUCZ_PLIK": "/dane/stripe",
+            "DANACO_NEXUS_1_DATABASE_URL": "postgresql://ktos:haslo@host/baza",
+            "DANACO_NEXUS_1_PAYMENTS_STRIPE_KEY_FILE": "/dane/stripe",
             "HOME": "/dom",
         }
     )
@@ -262,7 +262,7 @@ NIEWIDOCZNE = (
 #: ``/opt/test-host-config`` może pokazać wyłącznie ten podkatalog.
 KLUCZE_API = Path("/opt/test-api-keys")
 #: Znacznik zmiennej procesu roboczego — nie może się pojawić nigdzie w piaskownicy.
-ZMIENNA_SERWERA = ("NEXUS_PROBA_W216", "wartosc-serwera-w216")
+ZMIENNA_SERWERA = ("DANACO_NEXUS_1_ATTEMPT_W216", "wartosc-serwera-w216")
 
 SKRYPT_WGLADU = (
     "for p in " + " ".join(NIEWIDOCZNE) + "; do "

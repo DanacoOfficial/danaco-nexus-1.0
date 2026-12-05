@@ -25,7 +25,7 @@ const META = { ip: '10.0.0.1', userAgent: 'NexusOne/154' };
 
 beforeAll(async () => {
   home = await new FakeHome().start();
-  t = await startApp({ NEXUS_HOME_ISSUER: home.issuer, NEXUS_HOME_APP_KEY: HOME_APP_KEY });
+  t = await startApp({ DANACO_NEXUS_1_HOME_ISSUER: home.issuer, DANACO_NEXUS_1_HOME_APP_KEY: HOME_APP_KEY });
 });
 afterAll(async () => {
   await t.close();

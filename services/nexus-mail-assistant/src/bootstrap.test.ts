@@ -44,7 +44,7 @@ describe('productionDependencies', () => {
     const dependencies = productionDependencies(
       loadConfig({
         HOME_ISSUER: 'https://home.example.com',
-        NEXUS_API_URL: 'https://nexus.example',
+        DANACO_NEXUS_1_API_URL: 'https://nexus.example',
       }),
       logger,
     );
@@ -95,7 +95,7 @@ describe('bearerToken', () => {
     const verify = tokenVerifier(
       loadConfig({
         HOME_ISSUER: 'https://home.example.com/',
-        NEXUS_API_URL: 'https://nexus.example',
+        DANACO_NEXUS_1_API_URL: 'https://nexus.example',
       }),
     );
     expect(await verify('x.y.z')).toBeNull();

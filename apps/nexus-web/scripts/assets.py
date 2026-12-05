@@ -22,8 +22,8 @@ podlegają ręcznej edycji. Uruchamiane automatycznie przed `dev`, `build` i `te
   przerywa budowę (kod 1): interfejs bez nich wygląda inaczej.
 * **media** – nagrania, plakaty, grafiki teł, zrzuty i napisy z pakietów marki poza gitem.
   Leżą w `marka/` drzewa głównego repozytorium (kopia do budowy – git worktree – bierze je
-  stamtąd) albo w katalogu z `NEXUS_MARKA_MEDIA`. Brak mediów to też kod 1, chyba że
-  `--media-opcjonalne` (albo `NEXUS_MEDIA_OPCJONALNE=1`): wtedy skrypt tylko je liczy –
+  stamtąd) albo w katalogu z `DANACO_NEXUS_1_BRAND_MEDIA`. Brak mediów to też kod 1, chyba że
+  `--media-opcjonalne` (albo `DANACO_NEXUS_1_MEDIA_OPTIONAL=1`): wtedy skrypt tylko je liczy –
   tak buduje się świeży klon bez pakietów marki.
 """
 
@@ -45,13 +45,13 @@ MARKA = REPO / "design" / "brand" / "nexus"
 
 
 def katalog_mediow() -> Path:
-    """Katalog pakietów marki z mediami (poza gitem): NEXUS_MARKA_MEDIA albo `marka/` drzewa głównego.
+    """Katalog pakietów marki z mediami (poza gitem): DANACO_NEXUS_1_BRAND_MEDIA albo `marka/` drzewa głównego.
 
     Drzewo główne wskazuje wspólny katalog `.git`: w kopii do budowy (git worktree) to drzewo,
     z którego kopię założono – tam leżą nagrania i rendery. W drzewie głównym i w zwykłym klonie
     to samo repozytorium, więc media szuka się we własnym `marka/`.
     """
-    wskazany = os.environ.get("NEXUS_MARKA_MEDIA", "").strip()
+    wskazany = os.environ.get("DANACO_NEXUS_1_BRAND_MEDIA", "").strip()
     if wskazany:
         return Path(wskazany)
     wynik = subprocess.run(
@@ -681,7 +681,7 @@ def katalog_ruchu() -> int:
 
 def main(argumenty: list[str] | None = None) -> int:
     argumenty = sys.argv[1:] if argumenty is None else argumenty
-    media_opcjonalne = "--media-opcjonalne" in argumenty or os.environ.get("NEXUS_MEDIA_OPCJONALNE") == "1"
+    media_opcjonalne = "--media-opcjonalne" in argumenty or os.environ.get("DANACO_NEXUS_1_MEDIA_OPTIONAL") == "1"
     braki_wymagane = 0
     braki = 0  # media
     for sciezka, cel in PLIKI:

@@ -13,19 +13,19 @@
 # Usage: sign-windows.sh <input.exe> <output.exe>
 # The certificate is a PKCS#12 file and its password a separate file; both are read from the
 # paths in the environment, never from the command line or the repository:
-#   NEXUS_ONE_AUTHENTICODE_PFX          default $NEXUS_SECRETS_DIR/nexus-one/authenticode.pfx
-#   NEXUS_ONE_AUTHENTICODE_PASSWORD_FILE default $NEXUS_SECRETS_DIR/nexus-one/authenticode-haslo
-#   NEXUS_ONE_TIMESTAMP_URL              RFC 3161 server, default http://timestamp.digicert.com
+#   DANACO_NEXUS_1_ONE_AUTHENTICODE_PFX          default $DANACO_NEXUS_1_SECRETS_DIR/nexus-one/authenticode.pfx
+#   DANACO_NEXUS_1_ONE_AUTHENTICODE_PASSWORD_FILE default $DANACO_NEXUS_1_SECRETS_DIR/nexus-one/authenticode-haslo
+#   DANACO_NEXUS_1_ONE_TIMESTAMP_URL              RFC 3161 server, default http://timestamp.digicert.com
 # Exit status 3 when the certificate is not installed, so callers can tell "not signed yet"
 # from a signing failure.
 set -euo pipefail
 
 input="$(realpath "${1:?usage: sign-windows.sh <input.exe> <output.exe>}")"
 output="$(realpath -m "${2:?usage: sign-windows.sh <input.exe> <output.exe>}")"
-secrets=${NEXUS_SECRETS_DIR:?ustaw NEXUS_SECRETS_DIR}/nexus-one
-pfx="${NEXUS_ONE_AUTHENTICODE_PFX:-${secrets}/authenticode.pfx}"
-password_file="${NEXUS_ONE_AUTHENTICODE_PASSWORD_FILE:-${secrets}/authenticode-haslo}"
-timestamp_url="${NEXUS_ONE_TIMESTAMP_URL:-http://timestamp.digicert.com}"
+secrets=${DANACO_NEXUS_1_SECRETS_DIR:?ustaw DANACO_NEXUS_1_SECRETS_DIR}/nexus-one
+pfx="${DANACO_NEXUS_1_ONE_AUTHENTICODE_PFX:-${secrets}/authenticode.pfx}"
+password_file="${DANACO_NEXUS_1_ONE_AUTHENTICODE_PASSWORD_FILE:-${secrets}/authenticode-haslo}"
+timestamp_url="${DANACO_NEXUS_1_ONE_TIMESTAMP_URL:-http://timestamp.digicert.com}"
 
 if [[ ! -r "${pfx}" || ! -r "${password_file}" ]]; then
   echo "Authenticode certificate or its password file is not readable: ${pfx}" >&2

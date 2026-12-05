@@ -10,10 +10,10 @@
 # Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
 # Applies the Nexus plan to the Stalwart data volume before the server starts (see Dockerfile).
-# Secrets arrive as files (NEXUS_ADMIN_PASSWORD_FILE, NEXUS_SYSTEM_PASSWORD_FILE, NEXUS_WEBHOOK_KEY_FILE).
+# Secrets arrive as files (DANACO_NEXUS_1_ADMIN_PASSWORD_FILE, DANACO_NEXUS_1_SYSTEM_PASSWORD_FILE, DANACO_NEXUS_1_WEBHOOK_KEY_FILE).
 set -eu
 
-for name in NEXUS_ADMIN_PASSWORD NEXUS_SYSTEM_PASSWORD NEXUS_WEBHOOK_KEY; do
+for name in DANACO_NEXUS_1_ADMIN_PASSWORD DANACO_NEXUS_1_SYSTEM_PASSWORD DANACO_NEXUS_1_WEBHOOK_KEY; do
   file=$(printenv "${name}_FILE" || true)
   if [ -n "$file" ] && [ -z "$(printenv "$name" || true)" ]; then
     # A plain assignment makes an unreadable file stop the script (`set -e`).

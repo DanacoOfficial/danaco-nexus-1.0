@@ -11,7 +11,7 @@
 """Kolejka zadań agenta: priorytety, ponowienia, zadania martwe, widok kolejki i pozycja zadania.
 
 Plany obiecują 4–8 zadań naraz na konto, a proces roboczy ma wspólną liczbę miejsc dla
-wszystkich (``NEXUS_WORKER_CONCURRENCY``). Gdy miejsca są zajęte, zadanie czeka w stanie
+wszystkich (``DANACO_NEXUS_1_WORKER_CONCURRENCY``). Gdy miejsca są zajęte, zadanie czeka w stanie
 ``queued``. Kolejność podejmowania ustala ``worker.CLAIM_SQL``: priorytet zadania skraca jego
 „wirtualny wiek” o ``kolejka_waga_priorytetu_s`` sekund za punkt, więc zadanie głosowe wyprzedza
 długie badanie, a badanie nie czeka w nieskończoność.

@@ -68,15 +68,15 @@ export class HomeClient {
   constructor(@Inject(ACCOUNT_CONFIG) private readonly config: AccountConfig) {}
 
   get configured(): boolean {
-    return this.config.NEXUS_HOME_ISSUER !== undefined;
+    return this.config.DANACO_NEXUS_1_HOME_ISSUER !== undefined;
   }
 
   get issuer(): string {
-    return this.origin(this.config.NEXUS_HOME_ISSUER!);
+    return this.origin(this.config.DANACO_NEXUS_1_HOME_ISSUER!);
   }
 
   get clientIds(): string[] {
-    return this.config.NEXUS_HOME_CLIENT_IDS;
+    return this.config.DANACO_NEXUS_1_HOME_CLIENT_IDS;
   }
 
   private origin(url: string): string {
@@ -84,7 +84,7 @@ export class HomeClient {
   }
 
   private apiUrl(path: string): URL {
-    return new URL(path, `${this.origin(this.config.NEXUS_HOME_API_URL ?? this.issuer)}/`);
+    return new URL(path, `${this.origin(this.config.DANACO_NEXUS_1_HOME_API_URL ?? this.issuer)}/`);
   }
 
   /** Verifies a Home JWT: JWKS signature, `typ` (access vs ID token), issuer, audience, expiry. */
@@ -94,7 +94,7 @@ export class HomeClient {
     typ: typeof HOME_ACCESS_TOKEN_TYPE | typeof HOME_ID_TOKEN_TYPE,
   ): Promise<JWTPayload> {
     this.keys ??= createRemoteJWKSet(
-      new URL(this.config.NEXUS_HOME_JWKS_URL ?? `${this.issuer}/.well-known/jwks.json`),
+      new URL(this.config.DANACO_NEXUS_1_HOME_JWKS_URL ?? `${this.issuer}/.well-known/jwks.json`),
       { cacheMaxAge: 300_000 },
     );
     const { payload } = await jwtVerify(token, this.keys, {
@@ -114,7 +114,7 @@ export class HomeClient {
    */
   async verifyLogoutToken(token: string): Promise<JWTPayload> {
     this.keys ??= createRemoteJWKSet(
-      new URL(this.config.NEXUS_HOME_JWKS_URL ?? `${this.issuer}/.well-known/jwks.json`),
+      new URL(this.config.DANACO_NEXUS_1_HOME_JWKS_URL ?? `${this.issuer}/.well-known/jwks.json`),
       { cacheMaxAge: 300_000 },
     );
     const { payload } = await jwtVerify(token, this.keys, {
@@ -140,7 +140,7 @@ export class HomeClient {
 
   /** Access decision for an account known by `sub`; the application key names the application. */
   accessOfAccount(sub: string): Promise<HomeAccess> {
-    const key = this.config.NEXUS_HOME_APP_KEY;
+    const key = this.config.DANACO_NEXUS_1_HOME_APP_KEY;
     if (!key) throw new HomeUnavailableError('The Nexus Home application key is not configured');
     return this.access(this.apiUrl(`api/dostep/konta/${encodeURIComponent(sub)}`), key);
   }

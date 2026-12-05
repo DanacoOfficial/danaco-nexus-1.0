@@ -293,10 +293,10 @@ def test_brak_subskrypcji_w_stripe_to_blad_pozycji_a_nie_przerwanie(adres: str) 
 def test_polecenie_bez_klucza_konczy_sie_komunikatem(
     adres: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    monkeypatch.setenv("NEXUS_HOME_DATA_DIR", str(tmp_path / "dane"))
-    monkeypatch.setenv("NEXUS_HOME_DATABASE_URL", adres)
-    monkeypatch.delenv("NEXUS_HOME_PLATNOSCI_STRIPE_KLUCZ", raising=False)
-    monkeypatch.delenv("NEXUS_HOME_PLATNOSCI_STRIPE_KLUCZ_PLIK", raising=False)
+    monkeypatch.setenv("DANACO_NEXUS_1_HOME_DATA_DIR", str(tmp_path / "dane"))
+    monkeypatch.setenv("DANACO_NEXUS_1_HOME_DATABASE_URL", adres)
+    monkeypatch.delenv("DANACO_NEXUS_1_HOME_PAYMENTS_STRIPE_KEY", raising=False)
+    monkeypatch.delenv("DANACO_NEXUS_1_HOME_PAYMENTS_STRIPE_KEY_FILE", raising=False)
     from nexus_home.payments import configuration as konfiguracja
 
     get_settings.cache_clear()

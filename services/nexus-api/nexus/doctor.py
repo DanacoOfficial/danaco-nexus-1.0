@@ -158,7 +158,7 @@ def check_tika_app(settings: Settings) -> Check:
 def check_chmura(settings: Settings) -> Check:
     """Chmura osobista: Nextcloud zainstalowany i dostęp WebDAV hasłem aplikacji Nexusa.
 
-    Puste ``NEXUS_CHMURA_URL`` to chmura wyłączona z wyboru (tak domyślnie w przedsionku, bo chmura
+    Puste ``DANACO_NEXUS_1_CLOUD_URL`` to chmura wyłączona z wyboru (tak domyślnie w przedsionku, bo chmura
     jest jedna, produkcyjna) — ostrzeżenie z nazwą ustawienia, a nie błąd ``UnsupportedProtocol``
     z zapytania pod adres bez schematu.
     """
@@ -169,7 +169,7 @@ def check_chmura(settings: Settings) -> Check:
         return Check(
             "chmura",
             True,
-            "wyłączona (puste NEXUS_CHMURA_URL) — moduł Chmura nie działa w tym etapie",
+            "wyłączona (puste DANACO_NEXUS_1_CLOUD_URL) — moduł Chmura nie działa w tym etapie",
             ostrzezenie=True,
         )
     try:
@@ -287,7 +287,7 @@ def check_qdrant(settings: Settings) -> Check:
     except httpx.HTTPError as error:
         return Check("qdrant", False, f"{url}: {error.__class__.__name__}")
     if response.status_code == 401 and not naglowki:
-        powod = "Qdrant wymaga klucza API, a NEXUS_QDRANT_API_KEY_FILE jest pusty"
+        powod = "Qdrant wymaga klucza API, a DANACO_NEXUS_1_QDRANT_API_KEY_FILE jest pusty"
         return Check("qdrant", False, f"{url} → HTTP 401: {powod}")
     sposob = "z kluczem API" if naglowki else "bez klucza API"
     uklad = uklad_etapu(settings.data_dir)
@@ -359,7 +359,8 @@ async def check_korespondencja(settings: Settings) -> Check:
     """Stopka wiadomości i kolejka poczty — ostrzeżenie, nie błąd.
 
     Spółka podaje w korespondencji siedzibę, sąd rejestrowy, KRS, NIP i kapitał (art. 206 KSH).
-    Pusty ``NEXUS_PORTAL_FIRMA_ADRES`` albo ``NEXUS_PORTAL_FIRMA_REJESTR`` nie psuje wiadomości —
+    Pusty ``DANACO_NEXUS_1_PORTAL_COMPANY_ADDRESS`` albo ``DANACO_NEXUS_1_PORTAL_COMPANY_REGISTRY`` nie psuje
+    wiadomości —
     wiersz znika — ale stopka jest wtedy niepełna. Kolejka mówi, czy proces roboczy wysyła pocztę.
     """
     from nexus.portal import queue_mail as kolejka_poczty
@@ -368,8 +369,8 @@ async def check_korespondencja(settings: Settings) -> Check:
     portal = portal_settings(settings)
     uwagi = []
     dane_spolki = (
-        ("NEXUS_PORTAL_FIRMA_ADRES", portal.firma_adres),
-        ("NEXUS_PORTAL_FIRMA_REJESTR", portal.firma_rejestr),
+        ("DANACO_NEXUS_1_PORTAL_COMPANY_ADDRESS", portal.firma_adres),
+        ("DANACO_NEXUS_1_PORTAL_COMPANY_REGISTRY", portal.firma_rejestr),
     )
     brak = [nazwa for nazwa, wartosc in dane_spolki if not wartosc]
     if brak:
@@ -417,7 +418,7 @@ def check_miejsce(settings: Settings) -> Check:
     # swoje dane **wewnątrz** `wydania/`, więc wyprowadzanie ścieżki z `data_dir` dawało
     # dla niego `wydania/wydania/wersje`. Korzeń liczymy od położenia tego modułu.
     # W układzie produkcyjnym kod działa z wersji w magazynie, więc korzeń modułu to wnętrze
-    # wersji — magazyn podaje wtedy ustawienie (NEXUS_WERSJE_DIR, jak skryptom wydań).
+    # wersji — magazyn podaje wtedy ustawienie (DANACO_NEXUS_1_VERSIONS_DIR, jak skryptom wydań).
     if settings.wersje_dir:
         wersje = Path(settings.wersje_dir)
     else:
@@ -569,7 +570,7 @@ async def _list_mcp_tools() -> list[str]:
     parameters = StdioServerParameters(
         command=sys.executable,
         args=["-m", "nexus.mcp_server"],
-        env={**os.environ, "NEXUS_RUN_ID": str(uuid.uuid4()), "NEXUS_CONVERSATION_ID": ""},
+        env={**os.environ, "DANACO_NEXUS_1_RUN_ID": str(uuid.uuid4()), "DANACO_NEXUS_1_CONVERSATION_ID": ""},
     )
     async with stdio_client(parameters) as (read_stream, write_stream):
         async with ClientSession(read_stream, write_stream) as session:

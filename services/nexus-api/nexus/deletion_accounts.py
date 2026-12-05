@@ -596,7 +596,7 @@ async def uzgodnij_konta_z_home(settings: Settings, database: Database) -> int:
     Usuwane są tylko konta, które Nexus wcześniej widział w Home (wpis w pamięci kont): przestrzeń
     z danymi bez takiego wpisu i nieznana w Home to konto sprzed przeniesienia do Home — zostaje
     i trafia do dziennika (przeniesienie albo ``nexus-cli usun-dane-konta`` decyduje operator).
-    Gdy Home nie odpowiada, bieg kończy się bez zmian. Tylko produkcja (``NEXUS_PETLE_PRODUKCYJNE``):
+    Gdy Home nie odpowiada, bieg kończy się bez zmian. Tylko produkcja (``DANACO_NEXUS_1_LOOPS_PRODUCTION``):
     przedsionek pyta własnego Home i uznałby konta produkcji za nieznane.
     """
     kolejka, znane = await _konta_do_sprawdzenia(settings, database)

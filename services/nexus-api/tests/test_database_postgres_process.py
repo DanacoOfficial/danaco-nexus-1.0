@@ -41,12 +41,12 @@ def test_adres_bazy_procesu_zachowuje_gniazdo_i_port() -> None:
 
 
 @pytest.mark.skipif(
-    not (os.environ.get("NEXUS_TEST_POSTGRES_URL") and os.environ.get("PYTEST_XDIST_WORKER")),
+    not (os.environ.get("DANACO_NEXUS_1_TEST_POSTGRES_URL") and os.environ.get("PYTEST_XDIST_WORKER")),
     reason="tylko przebieg PostgreSQL w pytest-xdist",
 )
 def test_proces_xdist_pracuje_na_wlasnej_bazie() -> None:
     proces = os.environ["PYTEST_XDIST_WORKER"]
-    assert os.environ["NEXUS_TEST_POSTGRES_URL"].split("?")[0].endswith(f"_{proces}")
+    assert os.environ["DANACO_NEXUS_1_TEST_POSTGRES_URL"].split("?")[0].endswith(f"_{proces}")
 
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl

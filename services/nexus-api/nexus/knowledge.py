@@ -254,7 +254,8 @@ class BazaWiedzy(Protocol):
 
 
 def baza_wiedzy(settings: Settings) -> BazaWiedzy:
-    """Baza wiedzy w procesie indeksującym, gdy ustawiono ``NEXUS_INDEXER_GNIAZDO``; inaczej w tym procesie.
+    """Baza wiedzy w procesie indeksującym, gdy ustawiono ``DANACO_NEXUS_1_INDEXER_SOCKET``; inaczej w tym
+    procesie.
 
     Model osadzeń jest wczytywany do pamięci każdego procesu, który indeksuje albo szuka — proces
     indeksujący trzyma go raz dla API, serwerów narzędzi i poleceń administracyjnych.

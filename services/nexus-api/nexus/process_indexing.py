@@ -12,7 +12,7 @@
 
 Model osadzeń ładuje się do pamięci każdego procesu, który indeksuje albo szuka (API, serwery
 narzędzi MCP, polecenia administracyjne). Ten proces trzyma go raz i obsługuje żądania innych przez
-gniazdo uniksowe ``NEXUS_INDEXER_GNIAZDO`` (klient: ``nexus.indexer_client``).
+gniazdo uniksowe ``DANACO_NEXUS_1_INDEXER_SOCKET`` (klient: ``nexus.indexer_client``).
 """
 
 from __future__ import annotations

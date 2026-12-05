@@ -25,7 +25,7 @@ Polecenia `pnpm run icons`, `build`, `check` i `build:e2e` oraz kontrola wydań 
 | `README.md` | ten opis | zespół (git) | tak |
 | `brand-assets.mjs`, `brand-assets.d.mts` | wskazanie wygenerowanych zasobów aktywnego kierunku marki (`@nexus-mail/brand`); generuje je, gdy brak, oraz typy modułu | zespół (git) | tak |
 | `sync-icons.mjs` | kopiowanie ikon pakietów do `src-tauri/icons` (polecenie `pnpm run icons`) | zespół (git) | tak |
-| `sign-windows.mjs` | podpis Authenticode instalatorów Windows (`signtool`); bez zmiennych `NEXUS_MAIL_CODESIGN_PFX_FILE` i `NEXUS_MAIL_CODESIGN_PASSWORD_FILE` zostawia plik niepodpisany i mówi o tym | zespół (git) | tak |
+| `sign-windows.mjs` | podpis Authenticode instalatorów Windows (`signtool`); bez zmiennych `DANACO_NEXUS_1_MAIL_CODESIGN_PFX_FILE` i `DANACO_NEXUS_1_MAIL_CODESIGN_PASSWORD_FILE` zostawia plik niepodpisany i mówi o tym | zespół (git) | tak |
 
 ## Sprzątanie
 

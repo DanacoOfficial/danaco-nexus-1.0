@@ -11,7 +11,7 @@
 """Testy narzędzi chmury osobistej (Nextcloud przez WebDAV).
 
 Test integracyjny wymaga działającego Nextcloud i zmiennej
-``NEXUS_TEST_CHMURA_TOKEN_FILE`` (plik z hasłem aplikacji); pracuje
+``DANACO_NEXUS_1_TEST_CLOUD_TOKEN_FILE`` (plik z hasłem aplikacji); pracuje
 w katalogu tymczasowym, który na końcu usuwa.
 """
 
@@ -28,8 +28,8 @@ from nexus.tools import registry
 from nexus.tools.base import ToolError
 from nexus.tools.cloud import CloudClient, normalize_cloud_path
 
-TOKEN_FILE = os.environ.get("NEXUS_TEST_CHMURA_TOKEN_FILE", "")
-CHMURA_URL = os.environ.get("NEXUS_TEST_CHMURA_URL", "http://127.0.0.1:8940")
+TOKEN_FILE = os.environ.get("DANACO_NEXUS_1_TEST_CLOUD_TOKEN_FILE", "")
+CHMURA_URL = os.environ.get("DANACO_NEXUS_1_TEST_CLOUD_URL", "http://127.0.0.1:8940")
 
 
 def call(harness: ToolHarness, name: str, /, **arguments: object):  # type: ignore[no-untyped-def]
@@ -64,7 +64,7 @@ def test_cloud_tools_require_configuration(harness: ToolHarness, tmp_path: Path)
 
 
 @pytest.mark.skipif(
-    not TOKEN_FILE or not Path(TOKEN_FILE).is_file(), reason="Brak NEXUS_TEST_CHMURA_TOKEN_FILE"
+    not TOKEN_FILE or not Path(TOKEN_FILE).is_file(), reason="Brak DANACO_NEXUS_1_TEST_CLOUD_TOKEN_FILE"
 )
 def test_cloud_save_browse_import_roundtrip(harness: ToolHarness, tmp_path: Path) -> None:
     harness.settings.chmura_url = CHMURA_URL

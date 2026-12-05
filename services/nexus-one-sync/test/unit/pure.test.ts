@@ -20,17 +20,17 @@ import { PLAN_LIMITS, planId, planLimits } from '@nexus/service-kit';
 
 const baseEnv = {
   PORT: '8080',
-  NEXUS_REGION: 'eu-central-1',
+  DANACO_NEXUS_1_REGION: 'eu-central-1',
   DATABASE_URL: 'postgres://u:p@db/nexus',
   VALKEY_URL: 'redis://cache:6379',
   PUBLIC_ORIGIN: 'https://account.nexus.test',
-  NEXUS_KEK: `k1:${Buffer.alloc(32).toString('base64')}`,
+  DANACO_NEXUS_1_KEK: `k1:${Buffer.alloc(32).toString('base64')}`,
 };
 
 describe('configuration', () => {
   it('applies defaults and parses lists', () => {
-    const config = loadAccountConfig({ ...baseEnv, NEXUS_KEK_PREVIOUS: 'a:AAAA, b:BBBB' });
-    expect(config.NEXUS_KEK_PREVIOUS).toEqual(['a:AAAA', 'b:BBBB']);
+    const config = loadAccountConfig({ ...baseEnv, DANACO_NEXUS_1_KEK_PREVIOUS: 'a:AAAA, b:BBBB' });
+    expect(config.DANACO_NEXUS_1_KEK_PREVIOUS).toEqual(['a:AAAA', 'b:BBBB']);
     expect(config.BROWSER_CLIENT_ID).toBe('nexus-browser');
     expect(config.SYNC_PORT).toBe(8081);
   });
@@ -41,23 +41,23 @@ describe('configuration', () => {
     const file = join(dir, 'sync-secret');
     writeFileSync(file, 'from-file-secret-0123456789abcdef\n');
     expect(
-      loadAccountConfig({ ...baseEnv, NEXUS_ONE_SYNC_SEKRET_FILE: file }).NEXUS_ONE_SYNC_SEKRET,
+      loadAccountConfig({ ...baseEnv, DANACO_NEXUS_1_ONE_SYNC_SECRET_FILE: file }).DANACO_NEXUS_1_ONE_SYNC_SECRET,
     ).toBe('from-file-secret-0123456789abcdef');
     expect(
       loadAccountConfig({
         ...baseEnv,
-        NEXUS_ONE_SYNC_SEKRET: 'from-env',
-        NEXUS_ONE_SYNC_SEKRET_FILE: file,
-      }).NEXUS_ONE_SYNC_SEKRET,
+        DANACO_NEXUS_1_ONE_SYNC_SECRET: 'from-env',
+        DANACO_NEXUS_1_ONE_SYNC_SECRET_FILE: file,
+      }).DANACO_NEXUS_1_ONE_SYNC_SECRET,
     ).toBe('from-env');
-    expect(loadAccountConfig(baseEnv).NEXUS_ONE_SYNC_SEKRET).toBeUndefined();
+    expect(loadAccountConfig(baseEnv).DANACO_NEXUS_1_ONE_SYNC_SECRET).toBeUndefined();
     const empty = join(dir, 'empty');
     writeFileSync(empty, '\n');
-    expect(() => loadAccountConfig({ ...baseEnv, NEXUS_ONE_SYNC_SEKRET_FILE: empty })).toThrow(
-      'NEXUS_ONE_SYNC_SEKRET_FILE points to an empty file',
+    expect(() => loadAccountConfig({ ...baseEnv, DANACO_NEXUS_1_ONE_SYNC_SECRET_FILE: empty })).toThrow(
+      'DANACO_NEXUS_1_ONE_SYNC_SECRET_FILE points to an empty file',
     );
     expect(() =>
-      loadAccountConfig({ ...baseEnv, NEXUS_ONE_SYNC_SEKRET_FILE: join(dir, 'missing') }),
+      loadAccountConfig({ ...baseEnv, DANACO_NEXUS_1_ONE_SYNC_SECRET_FILE: join(dir, 'missing') }),
     ).toThrow('ENOENT');
   });
 
@@ -69,7 +69,7 @@ describe('configuration', () => {
     const fromFile = loadAccountConfig({ ...baseEnv, ZDARZENIA_KONTA_SEKRET_FILE: file });
     expect(fromFile.ZDARZENIA_KONTA_SEKRET).toBe('events-secret-0123456789abcdef');
     // A separate secret: the file of the events does not set the one of the other internal calls.
-    expect(fromFile.NEXUS_ONE_SYNC_SEKRET).toBeUndefined();
+    expect(fromFile.DANACO_NEXUS_1_ONE_SYNC_SECRET).toBeUndefined();
     expect(
       loadAccountConfig({
         ...baseEnv,

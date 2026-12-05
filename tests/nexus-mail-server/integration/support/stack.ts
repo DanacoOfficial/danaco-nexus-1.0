@@ -35,7 +35,7 @@ export interface Stack {
 }
 
 export function loadStack(): Stack {
-  const run = process.env['NEXUS_STACK_RUN'] ?? join(import.meta.dirname, '../../../.run');
+  const run = process.env['DANACO_NEXUS_1_STACK_RUN'] ?? join(import.meta.dirname, '../../../.run');
   const file = join(run, 'stack.env');
   if (!existsSync(file))
     throw new Error(`Local stack is not running: ${file} missing (scripts/dev-stack.sh up)`);

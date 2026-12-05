@@ -14,17 +14,17 @@ const assert = require('node:assert/strict');
 const { decyzja, sign, POMINIECIE } = require('../signature-hook');
 
 test('z certyfikatem plik jest podpisywany', () => {
-  assert.equal(decyzja({ NEXUS_PODPIS_PFX: '/sekrety/podpis-authenticode.pfx' }), 'podpisz');
+  assert.equal(decyzja({ DANACO_NEXUS_1_SIGNATURE_PFX: '/sekrety/podpis-authenticode.pfx' }), 'podpisz');
 });
 
 test('bez certyfikatu plik przechodzi bez podpisu', () => {
   assert.equal(decyzja({}), 'pomin');
-  assert.equal(decyzja({ NEXUS_PODPIS_PFX: '' }), 'pomin');
+  assert.equal(decyzja({ DANACO_NEXUS_1_SIGNATURE_PFX: '' }), 'pomin');
 });
 
 test('jawne pominięcie przepuszcza plik bez podpisu, także z certyfikatem', () => {
   assert.equal(decyzja({ [POMINIECIE]: '1' }), 'pomin');
-  assert.equal(decyzja({ [POMINIECIE]: '1', NEXUS_PODPIS_PFX: '/sekrety/podpis.pfx' }), 'pomin');
+  assert.equal(decyzja({ [POMINIECIE]: '1', DANACO_NEXUS_1_SIGNATURE_PFX: '/sekrety/podpis.pfx' }), 'pomin');
 });
 
 test('pominięcie nie woła sign.sh', async () => {

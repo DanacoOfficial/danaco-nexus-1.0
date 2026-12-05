@@ -52,7 +52,7 @@ błąd bazy wektorowej nie blokuje zapisu – źródło ma wtedy `index_error` i
 | Narzędzie | Opis |
 |---|---|
 | `web_fetch_page` | Strona HTML/PDF/tekst → czysty tekst, tytuł, metadane; czytanie częściami (`offset`). |
-| `web_search` | Wyszukiwarka zapasowa (SearXNG, gdy ustawiono `NEXUS_RESEARCH_SEARXNG_URL`, inaczej DuckDuckGo HTML). |
+| `web_search` | Wyszukiwarka zapasowa (SearXNG, gdy ustawiono `DANACO_NEXUS_1_RESEARCH_SEARXNG_URL`, inaczej DuckDuckGo HTML). |
 | `scholar_search` | OpenAlex + Semantic Scholar + arXiv + Crossref równolegle; scalanie po DOI/tytule; lata, dziedzina. |
 | `scholar_paper` | Szczegóły pracy po DOI, arXiv, OpenAlex, Semantic Scholar lub tytule (TL;DR, odwołania, APA). |
 | `knowledge_save` | Zapis źródła (pobranie strony albo podana treść) w kolekcji; ten sam adres jest aktualizowany. |
@@ -67,7 +67,7 @@ grupowych, z rozpakowaniem IPv4 w IPv6). Blokowane są m.in. `localhost`, `*.loc
 logowania. Sprawdzenie następuje przed każdym żądaniem i po każdym przekierowaniu, a klient
 produkcyjny (`safe_client`) łączy się wyłącznie z już sprawdzonym adresem IP (własny backend
 `httpcore`), więc podmiana DNS między sprawdzeniem a połączeniem (DNS rebinding) nie działa.
-Proxy z otoczenia są wyłączone. Limit rozmiaru: `NEXUS_RESEARCH_PAGE_MAX_MB`.
+Proxy z otoczenia są wyłączone. Limit rozmiaru: `DANACO_NEXUS_1_RESEARCH_PAGE_MAX_MB`.
 
 ### API (`/api/research`, sesja lub klucz urządzenia; zmiany wymagają `X-Nexus-Request: 1` w przeglądarce)
 
@@ -85,9 +85,9 @@ Proxy z otoczenia są wyłączone. Limit rozmiaru: `NEXUS_RESEARCH_PAGE_MAX_MB`.
 
 ## Ustawienia (`.env`, blok „moduł research”)
 
-`NEXUS_RESEARCH_PAGE_MAX_MB`, `NEXUS_RESEARCH_PAGE_MAX_CHARS`, `NEXUS_RESEARCH_FETCH_TIMEOUT_S`,
-`NEXUS_RESEARCH_CONTACT_EMAIL` (OpenAlex/Crossref „polite pool”), `NEXUS_RESEARCH_SEARXNG_URL`,
-`NEXUS_RESEARCH_SEMANTIC_SCHOLAR_KEY_FILE`.
+`DANACO_NEXUS_1_RESEARCH_PAGE_MAX_MB`, `DANACO_NEXUS_1_RESEARCH_PAGE_MAX_CHARS`, `DANACO_NEXUS_1_RESEARCH_FETCH_TIMEOUT_S`,
+`DANACO_NEXUS_1_RESEARCH_CONTACT_EMAIL` (OpenAlex/Crossref „polite pool”), `DANACO_NEXUS_1_RESEARCH_SEARXNG_URL`,
+`DANACO_NEXUS_1_RESEARCH_SEMANTIC_SCHOLAR_KEY_FILE`.
 
 Klucz Semantic Scholar jest opcjonalny (bez niego wspólny limit zapytań kończy się często
 odpowiedzią 429 – narzędzie ponawia raz i zwraca wyniki pozostałych baz). Zapis klucza:

@@ -29,7 +29,7 @@ Zlecenie (faza bezpieczeństwa) wymaga skanów (sekrety, zależności, obrazy). 
 ## Decyzja
 
 Kontrola ma przygotowane kroki skanowania: gitleaks (drzewo i historia), osv-scanner (pliki blokad składników) i trivy (konfiguracja wdrożenia oraz obrazy wersji), z wyjątkami zapisanymi w plikach z powodem i datą.
-`NEXUS_MAIL_BEZ_SKANOW=1` pomija wszystkie skany i wymaganie programów. Żaden etap realizacji skanów nie uruchamia; decyzję o ich uruchomieniu podejmuje etap zamknięcia wydania.
+`DANACO_NEXUS_1_MAIL_WITHOUT_SCANS=1` pomija wszystkie skany i wymaganie programów. Żaden etap realizacji skanów nie uruchamia; decyzję o ich uruchomieniu podejmuje etap zamknięcia wydania.
 
 ## Konsekwencje
 

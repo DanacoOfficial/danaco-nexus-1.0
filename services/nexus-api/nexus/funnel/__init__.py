@@ -11,7 +11,7 @@
 """Pomiar lejka sprzedażowego po stronie serwera (etap 1).
 
 * ``zrodlo`` — źródło pierwszego wejścia (parametry kampanii, strona wejścia, domena
-  odsyłająca), zapisywane tylko przy włączonym ``NEXUS_LEJEK_ZRODLO_WEJSCIA``;
+  odsyłająca), zapisywane tylko przy włączonym ``DANACO_NEXUS_1_FUNNEL_SOURCE_INPUTS``;
 * ``zdarzenia`` — taksonomia 16 zdarzeń lejka i zapis tych, które zachodzą w Nexusie.
 
 Zestawienia łączące zdarzenia z kontami i płatnościami należą do Nexus Home (konta i płatności są tam).

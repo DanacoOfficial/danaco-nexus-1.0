@@ -36,7 +36,7 @@ from nexus.models.accounts_home import KontoHome, ObciazenieHome
 logger = logging.getLogger(__name__)
 
 WAZNOSC_S = 30.0
-#: Saldo przestrzeni administratora bez konta Home (``NEXUS_ADMIN_SUB`` pusty): praca bez limitu.
+#: Saldo przestrzeni administratora bez konta Home (``DANACO_NEXUS_1_ADMIN_SUB`` pusty): praca bez limitu.
 BEZ_LIMITU = 10**12
 PONOWIENIA_CO = (timedelta(minutes=1), timedelta(minutes=10), timedelta(hours=1))
 PACZKA = 100

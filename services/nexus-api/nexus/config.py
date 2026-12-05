@@ -11,7 +11,7 @@
 """Konfiguracja aplikacji odczytywana ze zmiennych środowiskowych ``NEXUS_*``.
 
 Agent działa przez Claude Code CLI z własnym profilem projektu
-(``NEXUS_CLAUDE_PROFILE_DIR``); token OAuth konta leży w pliku
+(``DANACO_NEXUS_1_CLAUDE_PROFILE_DIR``); token OAuth konta leży w pliku
 ``<profil>/oauth-token``.
 """
 
@@ -27,6 +27,7 @@ from typing import Any, Literal, Self
 from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from nexus.env_names import env_name_for
 from nexus.host_paths import host_dir
 from nexus.layout import (
     dowiazanie_produkcji,
@@ -44,37 +45,163 @@ logger = logging.getLogger(__name__)
 KATALOG_PRODUKCJI = katalog_produkcji()
 #: Platforma serwera Nexus 1.0 w repozytorium głównym: szablony jednostek systemd (``jednostki/``),
 #: pliki wartości serwera i skrypty serwera (``checks/``), serwer Caddy (``caddy/``), DNS (``domeny/``).
-#: Kod wersji jej nie niesie — wdraża się ją osobno; ``NEXUS_PLATFORMA_DIR`` wskazuje inną.
+#: Kod wersji jej nie niesie — wdraża się ją osobno; ``DANACO_NEXUS_1_PLATFORMA_DIR`` wskazuje inną.
 KATALOG_PLATFORMY = katalog_platformy()
 
 
 def _w_sekretach(nazwa: str) -> Callable[[dict[str, Any]], Path]:
     """Wartość domyślna pliku z sekretem: katalog sekretów etapu (``nexus.layout.katalog_sekretow``).
 
-    W układzie projektu to ``<NEXUS_SECRETS_DIR>/nexus/<production|staging>``; w poprzednim
+    W układzie projektu to ``<DANACO_NEXUS_1_SECRETS_DIR>/nexus/<production|staging>``; w poprzednim
     układzie i poza układem etapów — katalog konfiguracji obok danych.
     """
     return lambda pola: katalog_sekretow(pola["data_dir"]) / nazwa
 
 
+# Nazwy zmiennych środowiska: DANACO_NEXUS_1_<NAZWA>. Pole bez wpisu w ENV_SUFFIXES ma nazwę zmiennej równą
+# nazwie
+# pola wielkimi literami; pozostałe mają jawną angielską nazwę (spis: .env.example składnika).
+ENV_SUFFIXES = {
+    "agenci_max_podagentow": "AGENTS_MAX_SUBAGENTS",
+    "agent_piaskownica": "AGENT_SANDBOX",
+    "aktualizacje_desktop_dir": "UPDATES_DESKTOP_DIR",
+    "alarm_kolejka_glebokosc": "ALARM_QUEUE_DEPTH",
+    "alarm_kolejka_wiek_s": "ALARM_QUEUE_AGE_S",
+    "alarm_limit_konta": "ALARM_LIMIT_ACCOUNTS",
+    "alarm_udzial_bledow": "ALARM_SHARE_ERRORS",
+    "android_wersja_minimalna": "ANDROID_VERSION_MINIMUM",
+    "assetlinks_plik": "ASSETLINKS_FILE",
+    "baza_nadmiar": "DATABASE_OVERAGE",
+    "baza_nadmiar_mcp": "DATABASE_OVERAGE_MCP",
+    "baza_nadmiar_pomocnicza": "DATABASE_OVERAGE_HELPER",
+    "baza_procesy_robocze": "DATABASE_PROCESSES_WORKING",
+    "baza_pula": "DATABASE_POOL",
+    "baza_pula_mcp": "DATABASE_POOL_MCP",
+    "baza_pula_pomocnicza": "DATABASE_POOL_HELPER",
+    "baza_repliki_api": "DATABASE_REPLICAS_API",
+    "chmura_occ": "CLOUD_OCC",
+    "chmura_occ_socket": "CLOUD_OCC_SOCKET",
+    "chmura_public_url": "CLOUD_PUBLIC_URL",
+    "chmura_token_file": "CLOUD_TOKEN_FILE",
+    "chmura_url": "CLOUD_URL",
+    "chmura_user": "CLOUD_USER",
+    "claude_effort_tryby": "CLAUDE_EFFORT_MODES",
+    "claude_konfiguracja_dir": "CLAUDE_CONFIGURATION_DIR",
+    "claude_zasady_serwera": "CLAUDE_RULES_SERVER",
+    "code_cli_miejsce_kontrola_kont": "CODE_CLI_PROFILE_CHECK_ACCOUNTS",
+    "code_cli_miejsce_szybkie_pytanie": "CODE_CLI_PROFILE_QUICK_QUESTION",
+    "code_cli_miejsce_tlumacz": "CODE_CLI_PROFILE_TRANSLATOR",
+    "desktop_wersja_minimalna": "DESKTOP_VERSION_MINIMUM",
+    "dziennik_json": "LOG_JSON",
+    "home_klient": "HOME_CLIENT",
+    "home_klucz_file": "HOME_KEY_FILE",
+    "home_sekret_wewnetrzny_file": "HOME_SECRET_INTERNAL_FILE",
+    "home_url_wewnetrzny": "HOME_URL_INTERNAL",
+    "home_wystawca": "HOME_ISSUER",
+    "home_zdarzenia_sekret_file": "HOME_EVENTS_SECRET_FILE",
+    "incognito_bezczynnosc_min": "INCOGNITO_IDLE_MIN",
+    "indexer_gniazdo": "INDEXER_SOCKET",
+    "indexer_limit_czasu_s": "INDEXER_LIMIT_TIME_S",
+    "kalendarz_default": "CALENDAR_DEFAULT",
+    "kalendarz_timezone": "CALENDAR_TIMEZONE",
+    "klucz_urzadzenia_waznosc_dni": "KEY_DEVICES_VALIDITY_DAYS",
+    "klucze_ostrzegaj": "KEYS_WARN",
+    "kod_clone_timeout_s": "CODE_CLONE_TIMEOUT_S",
+    "kod_file_preview_kb": "CODE_FILE_PREVIEW_KB",
+    "kod_git_email": "CODE_GIT_EMAIL",
+    "kod_git_name": "CODE_GIT_NAME",
+    "kolejka_priorytety": "QUEUE_PRIORITIES",
+    "kolejka_waga_priorytetu_s": "QUEUE_WEIGHT_PRIORITY_S",
+    "konto_limit_mb": "ACCOUNT_LIMIT_MB",
+    "limit_zadan_adres_min": "LIMIT_TASKS_ADDRESS_MIN",
+    "limit_zadan_sesja_min": "LIMIT_TASKS_SESSION_MIN",
+    "logi_dir": "LOGS_DIR",
+    "logi_mcp_dni": "LOGS_MCP_DAYS",
+    "media_wspolbieznosc": "MEDIA_CONCURRENCY",
+    "metryki_adres": "METRYKI_ADDRESS",
+    "migawki_lokalne_dni": "SNAPSHOTS_LOCAL_DAYS",
+    "migawki_sesji": "SNAPSHOTS_SESSION",
+    "mowa_gniazdo": "SPEECH_SOCKET",
+    "mowa_limit_czasu_s": "SPEECH_LIMIT_TIME_S",
+    "narzedzia_cpu_mnoznik": "TOOLS_CPU_MULTIPLIER",
+    "narzedzia_izolacja": "TOOLS_ISOLATION",
+    "narzedzia_limit_pamieci_mb": "TOOLS_LIMIT_MEMORY_MB",
+    "narzedzia_limit_plikow": "TOOLS_LIMIT_FILES",
+    "narzedzia_limit_pliku_mb": "TOOLS_LIMIT_FILE_MB",
+    "narzedzia_max_plikow_wyniku": "TOOLS_MAX_FILES_RESULT",
+    "narzedzia_siec": "TOOLS_NETWORK",
+    "petle_produkcyjne": "LOOPS_PRODUCTION",
+    "piaskownica_maskuj_sekrety": "SANDBOX_MASK_SECRETS",
+    "piaskownica_siec": "SANDBOX_NETWORK",
+    "pobieranie_dir": "DOWNLOAD_DIR",
+    "pobieranie_z_wydania": "DOWNLOAD_FROM_RELEASES",
+    "poczta_attachments_limit_mb": "MAIL_ATTACHMENTS_LIMIT_MB",
+    "poczta_config_file": "MAIL_CONFIG_FILE",
+    "poczta_timeout_s": "MAIL_TIMEOUT_S",
+    "ponowienia_max": "RETRIES_MAX",
+    "ponowienie_opoznienie_max_s": "RETRY_DELAY_MAX_S",
+    "ponowienie_opoznienie_s": "RETRY_DELAY_S",
+    "porzadki_co_s": "CLEANUP_CO_S",
+    "porzadki_osierocone_h": "CLEANUP_ORPHANED_H",
+    "porzadki_pliki_bez_rozmowy_dni": "CLEANUP_FILES_WITHOUT_CONVERSATIONS_DAYS",
+    "porzadki_zdarzenia_dni": "CLEANUP_EVENTS_DAYS",
+    "praca_dir": "WORK_DIR",
+    "proxy_adresy_wlasne": "PROXY_ADDRESSES_OWN",
+    "proxy_porty": "PROXY_PORTS",
+    "pula_przejecie_s": "POOL_TAKEOVER_S",
+    "pula_robocza": "POOL_WORKING",
+    "pulap_przebiegu": "CEILING_RUN",
+    "pulpit_confirm_timeout_s": "DESKTOP_CONFIRM_TIMEOUT_S",
+    "pulpit_timeout_s": "DESKTOP_TIMEOUT_S",
+    "rozszerzenie_wersja_minimalna": "EXTENSION_VERSION_MINIMUM",
+    "serwer": "SERVER",
+    "sesja_po_kredytach_h": "SESSION_AFTER_CREDITS_H",
+    "slady_otlp_adres": "TRACES_OTLP_ADDRESS",
+    "slady_probka": "TRACES_SAMPLE",
+    "slady_wlaczone": "TRACES_ENABLED",
+    "srodowiska_gniazdo": "ENVIRONMENT_SOCKET",
+    "strony_karencja_dni": "PAGES_GRACE_DAYS",
+    "strony_limity": "PAGES_LIMITS",
+    "strumienie_dzierzawa_s": "STREAMS_LEASE_S",
+    "strumienie_na_konto": "STREAMS_FOR_ACCOUNT",
+    "terminal_bezczynnosc_s": "TERMINAL_IDLE_S",
+    "terminal_pamiec": "TERMINAL_MEMORY",
+    "terminal_procesy": "TERMINAL_PROCESSES",
+    "terminal_terminale": "TERMINAL_TERMINALS",
+    "terminal_terminale_pro": "TERMINAL_TERMINALS_PRO",
+    "terminal_wznowienie_s": "TERMINAL_RESUME_S",
+    "tworczy_rembg_bin": "CREATIVE_REMBG_BIN",
+    "tworczy_rembg_fast_model": "CREATIVE_REMBG_FAST_MODEL",
+    "tworczy_rembg_model": "CREATIVE_REMBG_MODEL",
+    "tworczy_site_max_mb": "CREATIVE_SITE_MAX_MB",
+    "tworczy_translate_batch_chars": "CREATIVE_TRANSLATE_BATCH_CHARS",
+    "tworczy_translate_timeout_s": "CREATIVE_TRANSLATE_TIMEOUT_S",
+    "uzytkownicy_dir": "USERS_DIR",
+    "wersje_dir": "VERSIONS_DIR",
+    "worker_wymaga_programow": "WORKER_REQUIRES_PROGRAMS",
+}
+
+
 class Settings(BaseSettings):
     """Ustawienia wspólne dla API i procesu roboczego."""
 
-    model_config = SettingsConfigDict(env_prefix="NEXUS_", extra="ignore")
+    model_config = SettingsConfigDict(
+        alias_generator=env_name_for("DANACO_NEXUS_1_", ENV_SUFFIXES), populate_by_name=True, extra="ignore"
+    )
 
     database_url: str = "postgresql+asyncpg://nexus@127.0.0.1:5433/nexus"
     data_dir: Path = Path("dane/app")
     static_dir: Path = Path("apps/nexus-web/dist")
-    # Dzienniki API, procesu roboczego i serwera MCP; bez NEXUS_LOGI_DIR — ``<data_dir>/logs``.
+    # Dzienniki API, procesu roboczego i serwera MCP; bez DANACO_NEXUS_1_LOGS_DIR — ``<data_dir>/logs``.
     logi_dir: Path = Field(default_factory=lambda pola: pola["data_dir"] / "logs")
 
-    # Bez NEXUS_CLAUDE_BIN: polecenie ``claude`` z PATH (na serwerze
+    # Bez DANACO_NEXUS_1_CLAUDE_BIN: polecenie ``claude`` z PATH (na serwerze
     # <usługi>/code-cli/bin/claude = wersja produkcji). Usługi Nexusa ustawiają pełną ścieżkę
     # ``bin/claude-<etap>`` magazynu Code CLI.
     claude_bin: str = "claude"
     # Gniazdo brokera Code CLI (jednostka danaco-nexus-code-cli), przez które pomocnicze funkcje modelu
     # (szybkie pytanie, tłumacz, kontrola kont) uruchamiają profile ``nexus/*`` launchera.
-    code_cli_socket: Path = host_dir("NEXUS_RUNTIME_DIR") / "code-cli.sock"
+    code_cli_socket: Path = host_dir("DANACO_NEXUS_1_RUNTIME_DIR") / "code-cli.sock"
     # Gniazdo strumienia agenta (jednostka danaco-nexus-agent-cli): agent idzie przez launcher
     # (profil nexus/agent) i bramę API, bez bwrap i tokenów kont Nexusa. Puste — dawna ścieżka (testy).
     agent_cli_socket: Path | None = None
@@ -88,7 +215,7 @@ class Settings(BaseSettings):
     claude_fallback_model: str = "claude-sonnet-5"
     claude_effort: str = ""
     claude_voice_effort: str = "low"
-    # Effort według trybu rozmowy (pary „tryb=poziom” po przecinku). NEXUS_CLAUDE_EFFORT, gdy
+    # Effort według trybu rozmowy (pary „tryb=poziom” po przecinku). DANACO_NEXUS_1_CLAUDE_EFFORT, gdy
     # ustawione, obowiązuje we wszystkich trybach; rozmowa głosowa bierze claude_voice_effort.
     claude_effort_tryby: str = "chat=high,research=xhigh,code=xhigh,strona=high"
     # Najwięcej kroków agenta w jednym zadaniu (--max-turns); 0 = bez limitu po stronie CLI.
@@ -98,10 +225,10 @@ class Settings(BaseSettings):
     # profilu (czat, kod). Bez wartości — katalog tools/nexus/agent-config obok kodu, z którego działa proces.
     claude_konfiguracja_dir: Path | None = None
     # Trwałe zasady serwera i instrukcja właściciela dla modelu Nexusa w jednym pliku: sekcje `nexus`
-    # z serwer.md i treść CLAUDE-nexus.md z katalogu NEXUS_RULES_DIR (odpowiednik
+    # z serwer.md i treść CLAUDE-nexus.md z katalogu DANACO_NEXUS_1_RULES_DIR (odpowiednik
     # CLAUDE.md, edytuje właściciel). Plik składa środowisko; runner dołącza go do
     # instrukcji systemowej każdego przebiegu i podagenta (nad granicą cache).
-    claude_zasady_serwera: Path = host_dir("NEXUS_RULES_DIR") / "nexus.md"
+    claude_zasady_serwera: Path = host_dir("DANACO_NEXUS_1_RULES_DIR") / "nexus.md"
     max_output_tokens: int = 0
     max_tool_output_tokens: int = 60000
     # Doba na jedno zadanie: debugowanie i pisanie dużego kodu trwają nieraz kilkanaście godzin.
@@ -116,7 +243,7 @@ class Settings(BaseSettings):
     # kontekstem; potem zapis sesji CLI jest kasowany (rozmowa i jej pliki zostają).
     sesja_po_kredytach_h: int = 24
     # Rozmowa incognito bez wiadomości i bez trwającego zadania przez tyle minut znika razem
-    # z plikami i zapisem sesji CLI (NEXUS_INCOGNITO_BEZCZYNNOSC_MIN, nexus.incognito).
+    # z plikami i zapisem sesji CLI (DANACO_NEXUS_1_INCOGNITO_IDLE_MIN, nexus.incognito).
     incognito_bezczynnosc_min: int = 120
     # Ile razy przebieg przerwany restartem procesu roboczego (wydanie, awaria) wraca do
     # kolejki i kontynuuje tę samą sesję CLI; granica chroni przed pętlą awarii.
@@ -177,7 +304,7 @@ class Settings(BaseSettings):
     narzedzia_izolacja: Literal["wlaczona", "wylaczona"] = "wlaczona"
     # Czy program w piaskownicy narzędzi widzi sieć hosta (większość narzędzi jej nie potrzebuje).
     narzedzia_siec: bool = False
-    # Pula procesów roboczych (NEXUS_PULA_ROBOCZA): rozmowa zapamiętuje pulę, na której leży zapis
+    # Pula procesów roboczych (DANACO_NEXUS_1_POOL_WORKING): rozmowa zapamiętuje pulę, na której leży zapis
     # jej sesji CLI, i wraca do niej. Pusta pula obsługuje każdą rozmowę. Zadanie oczekujące dłużej
     # niż pula_przejecie_s może przejąć każda pula — sesję odtwarza wtedy migawka z magazynu.
     pula_robocza: str = ""
@@ -185,7 +312,8 @@ class Settings(BaseSettings):
     # Migawki zapisów sesji CLI w magazynie plików (nexus.snapshots_session): po przebiegu zapis idzie
     # do magazynu, a gdy zapisu brak na dysku procesu, odtwarza go z magazynu. Domyślnie włączone, gdy
     # skonfigurowano magazyn S3 (wspólny dla procesów roboczych); przy magazynie dyskowym domyślnie
-    # wyłączone. ``NEXUS_MIGAWKI_SESJI=0`` wyłącza je także przy S3. Migawki znikają razem z rozmową,
+    # wyłączone. ``DANACO_NEXUS_1_SNAPSHOTS_SESSION=0`` wyłącza je także przy S3. Migawki znikają razem z
+    # rozmową,
     # z danymi konta i z danymi funkcji płatnych ponad plan (``nexus.deletion_accounts``).
     migawki_sesji: bool | None = None
     migawki_lokalne_dni: int = 30
@@ -218,12 +346,12 @@ class Settings(BaseSettings):
     s3_connect_timeout_s: int = 10
     s3_read_timeout_s: int = 120
     # Pętle procesu roboczego, które zmieniają wspólne dane (ponawianie zdarzeń Stripe,
-    # wycofywanie publikacji), działają wyłącznie tam, gdzie NEXUS_PETLE_PRODUKCYJNE=1 — czyli
+    # wycofywanie publikacji), działają wyłącznie tam, gdzie DANACO_NEXUS_1_LOOPS_PRODUCTION=1 — czyli
     # w produkcja.env. Przedsionek dzieli z produkcją bazę, więc bez tego ta sama praca szłaby
     # dwa razy, z dwóch wersji kodu. Domyślnie wyłączone: brak wpisu to brak pętli.
     petle_produkcyjne: bool = False
     # Serwer, którego plik wartości (``platforma/kontrole/wartosci-<serwer>.env`` repozytorium
-    # głównego) czytają kontrole — ta sama nazwa co NEXUS_SERWER w ``deploy/instalacja.sh``.
+    # głównego) czytają kontrole — ta sama nazwa co DANACO_NEXUS_1_SERVER w ``deploy/instalacja.sh``.
     serwer: str = ""
     # Ile dni zostają dzienniki serwera MCP narzędzi (pliki dobowe ``mcp-RRRR-MM-DD.log``);
     # okres przechowywania dzienników aplikacji rozstrzyga właściciel (propozycja: 30 dni jak serwer Caddy).
@@ -262,7 +390,7 @@ class Settings(BaseSettings):
     def _magazyn_s3_ma_przedrostek(self) -> Self:
         """Porządki kasują osierocone obiekty; bez przedrostka objęłyby cały kubełek, także cudze obiekty."""
         if self.storage_backend == "s3" and not self.s3_prefix.strip().strip("/"):
-            raise ValueError("NEXUS_S3_PREFIX: magazyn S3 wymaga niepustego przedrostka kluczy")
+            raise ValueError("DANACO_NEXUS_1_S3_PREFIX: magazyn S3 wymaga niepustego przedrostka kluczy")
         return self
 
     @model_validator(mode="after")
@@ -298,8 +426,8 @@ class Settings(BaseSettings):
     # Gniazdo brokera occ etapu (jednostka danaco-nexus-occ-<etap>); puste — occ.sh wprost.
     chmura_occ_socket: Path | None = None
     realesrgan_dir: Path = sciezka_programu("realesrgan")
-    voice_stt_model_dir: Path = host_dir("NEXUS_PROGRAMS_DIR") / "models/whisper-large-v3-turbo"
-    voice_tts_dir: Path = host_dir("NEXUS_PROGRAMS_DIR") / "models/piper"
+    voice_stt_model_dir: Path = host_dir("DANACO_NEXUS_1_PROGRAMS_DIR") / "models/whisper-large-v3-turbo"
+    voice_tts_dir: Path = host_dir("DANACO_NEXUS_1_PROGRAMS_DIR") / "models/piper"
     voice_default: str = ""
     voice_google_key_file: Path = Field(default_factory=_w_sekretach("google-api-key"))
     voice_threads: int = 16
@@ -323,14 +451,14 @@ class Settings(BaseSettings):
     indexer_gniazdo: str = ""
     indexer_limit_czasu_s: float = 300.0
     whisper_python: str = str(sciezka_programu("mowa", "bin", "python"))
-    whisper_model_dir: Path = host_dir("NEXUS_PROGRAMS_DIR") / "models/mowa"
+    whisper_model_dir: Path = host_dir("DANACO_NEXUS_1_PROGRAMS_DIR") / "models/mowa"
 
     session_days: int = 30
     cookie_secure: bool = True
     cookie_domain: str = ""
     # Nazwa ciasteczka sesji aplikacji. Przedsionek dzieli z produkcją bazę sesji, więc pod tą
     # samą nazwą uznałby ciasteczko produkcji (domena nadrzędna) za własne — ma więc własną
-    # nazwę i ciasteczko tylko dla swojego hosta (pusta NEXUS_COOKIE_DOMAIN).
+    # nazwę i ciasteczko tylko dla swojego hosta (pusta DANACO_NEXUS_1_COOKIE_DOMAIN).
     cookie_name: str = "nexus_session"
 
     @field_validator("cookie_name")
@@ -339,7 +467,7 @@ class Settings(BaseSettings):
         """Pusta nazwa to nazwa domyślna; znaki spoza nazwy ciasteczka zatrzymują start usługi."""
         nazwa = wartosc.strip() or "nexus_session"
         if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", nazwa):
-            raise ValueError(f"NEXUS_COOKIE_NAME: niedozwolona nazwa ciasteczka {nazwa!r}")
+            raise ValueError(f"DANACO_NEXUS_1_COOKIE_NAME: niedozwolona nazwa ciasteczka {nazwa!r}")
         return nazwa
 
     public_url: str = ""
@@ -414,9 +542,9 @@ class Settings(BaseSettings):
     # pracy — work/, agent/.
     uzytkownicy_dir: Path | None = None
     praca_dir: Path | None = None
-    # NEXUS_CACHE_DIR: nazwę cache_dir nosi katalog wynikowy niżej. Alias równy nazwie pola
+    # DANACO_NEXUS_1_CACHE_DIR: nazwę cache_dir nosi katalog wynikowy niżej. Alias równy nazwie pola
     # jest pełną nazwą zmiennej — przedrostek NEXUS_ nie jest do niego doklejany.
-    nexus_cache_dir: Path | None = Field(None, validation_alias="nexus_cache_dir")
+    nexus_cache_dir: Path | None = Field(None, validation_alias="DANACO_NEXUS_1_CACHE_DIR")
     pobieranie_dir: Path | None = None
     # /pobierz z klientów zbudowanych w wersji (<wersja>/pobieranie z MANIFEST.json) zamiast
     # z pobieranie_dir. Wyłączone do akceptacji nowych paczek (wersja i kanał rozszerzenia).
@@ -500,7 +628,7 @@ class Settings(BaseSettings):
     proxy_adresy_wlasne: str = ""
     # Pule maszyn wirtualnych (W1, P9): gniazdo brokera danaco-vm-broker, z którym
     # łączy się narzędzie ``srodowisko`` (serwer MCP poza piaskownicą). Pusty = narzędzie wyłączone.
-    srodowiska_gniazdo: str = str(host_dir("NEXUS_RUNTIME_DIR") / "environments-broker.sock")
+    srodowiska_gniazdo: str = str(host_dir("DANACO_NEXUS_1_RUNTIME_DIR") / "environments-broker.sock")
     claude_web_tools: bool = True
     claude_subagent_model: str = ""
     agenci_max_podagentow: int = 15
@@ -563,7 +691,7 @@ class Settings(BaseSettings):
     # niższy) jest wycofywana; do tego czasu moduł Strony podaje datę wycofania.
     strony_karencja_dni: int = 14
     # Usuwanie tła obrazów: uruchamiacz rembg i model (pusty = domyślny model rembg).
-    tworczy_rembg_bin: str = str(host_dir("NEXUS_PROGRAMS_DIR") / "bin/rembg")
+    tworczy_rembg_bin: str = str(host_dir("DANACO_NEXUS_1_PROGRAMS_DIR") / "bin/rembg")
     tworczy_rembg_model: str = ""
     tworczy_rembg_fast_model: str = "isnet-general-use"
     # Tłumacz (Claude Code CLI): limit czasu partii, gdy miejsce go nie ustawia, i rozmiar partii w znakach.
@@ -595,6 +723,7 @@ class Settings(BaseSettings):
 def get_settings() -> Settings:
     """Zwraca konfigurację (jednokrotnie odczytaną)."""
     return Settings()
+
 
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl

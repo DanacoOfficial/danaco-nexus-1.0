@@ -10,7 +10,7 @@
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Uzgadnianie indeksów schematu poza startem usług (``nexus-cli schemat --indeksy``).
 
-SQLite zawsze; PostgreSQL przy ``NEXUS_TEST_POSTGRES_URL`` (pusta baza testowa) — tam budowa
+SQLite zawsze; PostgreSQL przy ``DANACO_NEXUS_1_TEST_POSTGRES_URL`` (pusta baza testowa) — tam budowa
 idzie ``CONCURRENTLY``, która w transakcji w ogóle by nie przeszła.
 """
 
@@ -32,7 +32,7 @@ from nexus.config import Settings
 from nexus.db import Base, Database, DeviceToken
 from nexus.models import zaladuj_modele
 
-POSTGRES_URL = os.environ.get("NEXUS_TEST_POSTGRES_URL", "")
+POSTGRES_URL = os.environ.get("DANACO_NEXUS_1_TEST_POSTGRES_URL", "")
 #: Indeksy, których na produkcji brakowało (tabele sprzed kolumny ``owner_id``).
 #: Indeksy kluczy obcych tabel research (OPS-05), zakładane rewizją 0012.
 INDEKSY_RESEARCH = (
@@ -47,7 +47,7 @@ USUWANE = ("ix_conversations_owner_id", "ix_files_owner_id", "ix_files_katalog_i
 async def baza(request: pytest.FixtureRequest, tmp_path: Path) -> AsyncIterator[Database]:
     if request.param == "postgres":
         if not POSTGRES_URL:
-            pytest.skip("Brak NEXUS_TEST_POSTGRES_URL")
+            pytest.skip("Brak DANACO_NEXUS_1_TEST_POSTGRES_URL")
         database = Database(POSTGRES_URL)
         zaladuj_modele()
         async with database.engine.begin() as polaczenie:
@@ -127,7 +127,7 @@ def test_instrukcja_postgres_concurrently_bez_transakcji() -> None:
     )
 
 
-@pytest.mark.skipif(not POSTGRES_URL, reason="Brak NEXUS_TEST_POSTGRES_URL")
+@pytest.mark.skipif(not POSTGRES_URL, reason="Brak DANACO_NEXUS_1_TEST_POSTGRES_URL")
 async def test_nieudana_budowa_nie_zostawia_niewaznego_indeksu() -> None:
     """Budowa CONCURRENTLY, która się nie uda, zostawia indeks nieważny — ten znika po dwóch próbach.
 
@@ -179,7 +179,7 @@ def test_polecenie_schemat_indeksy(tmp_path: Path, monkeypatch: pytest.MonkeyPat
     from nexus.config import get_settings
 
     adres = f"sqlite+aiosqlite:///{(tmp_path / 'cli.db').as_posix()}"
-    monkeypatch.setenv("NEXUS_DATABASE_URL", adres)
+    monkeypatch.setenv("DANACO_NEXUS_1_DATABASE_URL", adres)
     get_settings.cache_clear()
     try:
         database = Database(adres)

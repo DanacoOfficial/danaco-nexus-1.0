@@ -40,7 +40,7 @@ import { LOGGER } from './app.tokens.js';
 export function coreProviders(config: AccountConfig, logger: Logger, clock: Clock = new Clock()) {
   const { db, client } = createDatabase(config.DATABASE_URL);
   const valkey = new Redis(config.VALKEY_URL, { lazyConnect: false, maxRetriesPerRequest: 3 });
-  const keyring = Keyring.fromSpecs(config.NEXUS_KEK, config.NEXUS_KEK_PREVIOUS);
+  const keyring = Keyring.fromSpecs(config.DANACO_NEXUS_1_KEK, config.DANACO_NEXUS_1_KEK_PREVIOUS);
   return {
     db,
     client,

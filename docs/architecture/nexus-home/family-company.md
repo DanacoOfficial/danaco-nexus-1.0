@@ -66,9 +66,9 @@ Legenda: `sub` — identyfikator konta z sesji; sekret usługi — nagłówek z 
 
 | Dane | Usługa | Trasa | Sekret |
 |---|---|---|---|
-| rodzina, organizacja, zasady | Nexus | `/api/wewnetrzne/konta/{sub}/…` | `X-Nexus-Home-Sekret` z pliku `NEXUS_HOME_NEXUS_SEKRET_PLIK` |
+| rodzina, organizacja, zasady | Nexus | `/api/wewnetrzne/konta/{sub}/…` | `X-Nexus-Home-Sekret` z pliku `DANACO_NEXUS_1_HOME_NEXUS_SECRET_FILE` |
 | katalog zasad organizacji | Nexus | `GET /api/nexus-one/katalog-zasad` (publiczna) | brak |
-| dane synchronizacji i ich czyszczenie | Sync | `/wewnetrzne/konta/{sub}/sync` | `X-Nexus-One-Sekret` z pliku `NEXUS_HOME_SYNC_SEKRET_PLIK` |
+| dane synchronizacji i ich czyszczenie | Sync | `/wewnetrzne/konta/{sub}/sync` | `X-Nexus-One-Sekret` z pliku `DANACO_NEXUS_1_HOME_SYNC_SECRET_FILE` |
 
 Publiczny serwer Caddy odpowiada 404 na ścieżki `/api/wewnetrzne` i `/wewnetrzne`, więc przeglądarka nie
 dotrze do tras wewnętrznych.
@@ -109,8 +109,8 @@ hasła.
 
 | Zmienna | Znaczenie |
 |---|---|
-| `NEXUS_HOME_NEXUS_URL`, `NEXUS_HOME_NEXUS_SEKRET_PLIK` | adres Nexusa w pętli zwrotnej i plik sekretu; zapisuje je `deploy/install-stage.sh --nexus URL`; sekret ma te same bajty co `home-sekret-wewnetrzny` Nexusa |
-| `NEXUS_HOME_SYNC_URL`, `NEXUS_HOME_SYNC_SEKRET_PLIK` | adres serwera Sync i plik sekretu; wspólne z usuwaniem danych Sync |
+| `DANACO_NEXUS_1_HOME_NEXUS_URL`, `DANACO_NEXUS_1_HOME_NEXUS_SECRET_FILE` | adres Nexusa w pętli zwrotnej i plik sekretu; zapisuje je `deploy/install-stage.sh --nexus URL`; sekret ma te same bajty co `home-sekret-wewnetrzny` Nexusa |
+| `DANACO_NEXUS_1_HOME_SYNC_URL`, `DANACO_NEXUS_1_HOME_SYNC_SECRET_FILE` | adres serwera Sync i plik sekretu; wspólne z usuwaniem danych Sync |
 
 ---
 

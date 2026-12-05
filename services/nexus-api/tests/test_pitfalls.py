@@ -84,7 +84,7 @@ async def test_straznik_zatrzymuje_po_pulapie_przebiegu(
         return "pro"
 
     # Atrapa CLI pracuje poza piaskownicą, więc zadanie należy do właściciela instalacji (jego konto
-    # Home to ``NEXUS_ADMIN_SUB``) — plan ustawiamy wprost (klucze kont sprawdza test wyżej).
+    # Home to ``DANACO_NEXUS_1_ADMIN_SUB``) — plan ustawiamy wprost (klucze kont sprawdza test wyżej).
     monkeypatch.setattr(pulapy, "klucz_planu", plan_pro)
     await asyncio.wait_for(AgentRunner(settings, database).execute(run_id), 30)
     async with database.session() as session:

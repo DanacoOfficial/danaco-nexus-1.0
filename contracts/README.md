@@ -56,7 +56,7 @@ Każda umowa to specyfikacja OpenAPI 3.1 z testami zgodności. Każda operacja m
 gdzie stan różni się od operacji, w umowie `konta/`): `zaimplementowane` (działa w kodzie i jest sprawdzane testami) albo
 `zaproponowane`. Testy zgodności czytają źródła obu stron (nie uruchamiają aplikacji), a kod komponentów
 (`nexus/`, `nexus-home/`, `nexus-one/`, `nexus-mail/`) znajdują domyślnie w korzeniu monorepo; inne katalogi można
-wskazać opcjonalnymi zmiennymi `NEXUS_KOD`, `NEXUS_HOME_KOD`, `NEXUS_ONE_KOD`, `NEXUS_MAIL_KOD`; sposób uruchomienia
+wskazać opcjonalnymi zmiennymi `DANACO_NEXUS_1_CODE`, `DANACO_NEXUS_1_HOME_CODE`, `DANACO_NEXUS_1_ONE_CODE`, `DANACO_NEXUS_1_MAIL_CODE`; sposób uruchomienia
 jest w README każdej umowy.
 
 ---
@@ -109,14 +109,14 @@ Nexus Home.
 | `.venv/` | środowisko testów (nie w repozytorium) |
 
 Zmianę łamiącą sprawdza `oasdiff breaking <stara> openapi.yaml --fail-on ERR`. Sekrety wspólne aplikacji leżą w
-`$NEXUS_SECRETS_DIR/...` (ścieżki w opisach umów); wartości nigdy nie trafiają do repozytorium.
+`$DANACO_NEXUS_1_SECRETS_DIR/...` (ścieżki w opisach umów); wartości nigdy nie trafiają do repozytorium.
 
 ---
 
 ## 5. Uruchomienie testów umów
 
 Testy czytają kod komponentów z korzenia monorepo (`nexus/`, `nexus-home/`, `nexus-one/`, `nexus-mail/`), więc polecenie
-nie wymaga żadnych zmiennych środowiskowych. Zmienne `NEXUS_KOD`, `NEXUS_HOME_KOD`, `NEXUS_ONE_KOD` i `NEXUS_MAIL_KOD`
+nie wymaga żadnych zmiennych środowiskowych. Zmienne `DANACO_NEXUS_1_CODE`, `DANACO_NEXUS_1_HOME_CODE`, `DANACO_NEXUS_1_ONE_CODE` i `DANACO_NEXUS_1_MAIL_CODE`
 są opcjonalnymi nadpisaniami katalogów komponentów (np. inne drzewo robocze); pliki testów mają unikalne nazwy
 (`test_umowa_<umowa>.py`), więc jeden przebieg obejmuje wszystkie umowy.
 

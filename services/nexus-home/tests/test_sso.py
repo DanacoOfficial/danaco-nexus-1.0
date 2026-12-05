@@ -200,7 +200,7 @@ def test_wykaz_podaje_wlaczonych_dostawcow(client: TestClient) -> None:
 
 
 def test_dzierzawa_microsoft_jest_walidowana() -> None:
-    with pytest.raises(ValueError, match="DZIERZAWA"):
+    with pytest.raises(ValueError, match="LEASE"):
         Settings(sso_microsoft_dzierzawa="../zla")
 
 

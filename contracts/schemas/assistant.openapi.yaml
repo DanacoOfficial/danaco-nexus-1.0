@@ -55,7 +55,7 @@ info:
     4. Rozmowa zostaje na koncie po odpowiedzi: usługa Nexus Mail jej nie kasuje. Usunięcie rozmowy należy do osoby (aplikacja Nexus, Nexus One; punkt `DELETE /api/conversations/{id}` opisuje
        [umowa Nexus z aplikacjami](nexus-one.openapi.yaml)).
 
-    Limit czasu całej odpowiedzi to `NEXUS_ASSISTANT_TIMEOUT_MS` (domyślnie 120 s, 504 po stronie usługi). Trwające zadanie zajmuje miejsce w limicie zadań naraz planu.
+    Limit czasu całej odpowiedzi to `DANACO_NEXUS_1_ASSISTANT_TIMEOUT_MS` (domyślnie 120 s, 504 po stronie usługi). Trwające zadanie zajmuje miejsce w limicie zadań naraz planu.
 
     ## Odwzorowanie odmów Nexusa na odpowiedzi usługi Nexus Mail
     | Odpowiedź Nexusa | Odpowiedź usługi Nexus Mail (RFC 9457) |

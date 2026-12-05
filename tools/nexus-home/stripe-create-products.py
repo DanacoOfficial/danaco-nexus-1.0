@@ -16,7 +16,7 @@ używa ``nexus-home-cli subskrypcje-brutto`` (ta komenda zakłada też brakując
 subskrypcje ze starych cen netto). Plany i kwoty netto bierze z katalogu Nexus Home
 (``nexus_home/payments/plans.py``), klucze wyszukiwania — z ``KLUCZE_CEN``
 (``nexus_<plan>_month_brutto``, ``nexus_<plan>_year_brutto``). Ceny w Stripe są brutto (Stripe Tax wyłączony,
-VAT dolicza Nexus Home): kwota netto z katalogu plus VAT ze stawki ``NEXUS_HOME_PLATNOSCI_STAWKA_VAT``
+VAT dolicza Nexus Home): kwota netto z katalogu plus VAT ze stawki ``DANACO_NEXUS_1_HOME_PAYMENTS_RATE_VAT``
 (domyślnie 23%). Przyrostek ``_brutto`` oddziela je od cen netto Nexus 2.0 na wspólnym koncie Stripe, których
 skrypt nie rusza. Cenę z kluczem, który już istnieje z właściwą kwotą, zostawia. Ceny w Stripe nie da się
 zmienić: przy innej kwocie zakłada nową cenę i przenosi na nią klucz (``transfer_lookup_key``), a stara
@@ -25,7 +25,7 @@ zostaje przy tych, którzy już płacą. Doładowania nie mają cen w Stripe (kw
   deploy/stripe-zaloz-produkty.py [--na-sucho]
 
 Uruchamia się interpreterem środowiska Nexus Home (importuje katalog planów). Klucz bierze wyłącznie
-z pliku wskazanego przez `NEXUS_HOME_PLATNOSCI_STRIPE_KLUCZ_PLIK` — tego samego, który czyta Nexus Home;
+z pliku wskazanego przez `DANACO_NEXUS_1_HOME_PAYMENTS_STRIPE_KEY_FILE` — tego samego, który czyta Nexus Home;
 pliki innych produktów nie są zapasem.
 """
 
@@ -46,7 +46,7 @@ def wypisz(wiersz: str) -> None:
 async def zaloz(na_sucho: bool) -> int:
     ustawienia = UstawieniaPlatnosci()
     if not ustawienia.skonfigurowane:
-        wypisz("Nie znalazłem klucza Stripe. Ustaw NEXUS_HOME_PLATNOSCI_STRIPE_KLUCZ_PLIK.")
+        wypisz("Nie znalazłem klucza Stripe. Ustaw DANACO_NEXUS_1_HOME_PAYMENTS_STRIPE_KEY_FILE.")
         return 1
     klient = KlientCenStripe(ustawienia)
     try:

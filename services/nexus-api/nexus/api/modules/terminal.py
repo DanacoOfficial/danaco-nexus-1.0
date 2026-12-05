@@ -127,12 +127,12 @@ WIERSZE_MAX = 500
 CZAS_SIGHUP_S = 2.0
 
 #: Node przed systemem: ``npm`` (``#!/usr/bin/env node``) musi dostać Node z tego samego katalogu.
-PATH_NODE = (f"{host_dir("NEXUS_PROGRAMS_DIR")}/code/node/bin",)
+PATH_NODE = (f"{host_dir("DANACO_NEXUS_1_PROGRAMS_DIR")}/code/node/bin",)
 PATH_SYSTEMOWY = ("/usr/local/bin", "/usr/bin", "/bin")
 #: Nakładki serwera (np. ``rm`` przenoszący do kosza hosta, niewidocznego
 #: w piaskownicy) idą za systemem: w powłoce projektu działają zwykłe programy, nakładki tylko dla
 #: brakujących nazw.
-PATH_NAKLADKI = (f"{host_dir("NEXUS_PROGRAMS_DIR")}/bin",)
+PATH_NAKLADKI = (f"{host_dir("DANACO_NEXUS_1_PROGRAMS_DIR")}/bin",)
 #: Nazwy spoza wykazu poleceń klienta (tożsamość produktu: bez nazw silnika AI w interfejsie).
 POLECENIA_UKRYTE = frozenset({"claude"})
 KATALOG_DOMOWY = ".terminal"
@@ -140,9 +140,9 @@ KATALOG_DOMOWY = ".terminal"
 BASHRC = r"""# Powłoka terminala Nexusa. Ten plik możesz zmienić – zostanie, dopóki go nie usuniesz.
 export HISTFILE="$HOME/.bash_history" HISTSIZE=5000 HISTCONTROL=ignoredups
 __nexus_katalog() {
-  local w="${PWD#"$NEXUS_KATALOG"}"
+  local w="${PWD#"$DANACO_NEXUS_1_DIRECTORY"}"
   [ "$w" = "$PWD" ] && w="$PWD"
-  printf '%s%s' "$NEXUS_PROJEKT" "$w"
+  printf '%s%s' "$DANACO_NEXUS_1_PROJECT" "$w"
 }
 PS1='\[\e[1;32m\]$(__nexus_katalog)\[\e[0m\]\$ '
 alias ls='ls --color=auto'
@@ -335,8 +335,8 @@ class Sesja:
             TERM="xterm-256color",
             COLORTERM="truecolor",
             LANG=zmienne.get("LANG") or "C.UTF-8",
-            NEXUS_PROJEKT=self.projekt,
-            NEXUS_KATALOG=str(katalog.resolve()),
+            DANACO_NEXUS_1_PROJECT=self.projekt,
+            DANACO_NEXUS_1_DIRECTORY=str(katalog.resolve()),
         )
         master, podrzedny = os.openpty()
         try:
@@ -718,7 +718,7 @@ def _rozmiar_pty(master: int, wiersze: int, kolumny: int) -> None:
 
 def sciezka_programow() -> str:
     """``PATH`` powłoki: Node łańcucha narzędzi, system, pozostałe katalogi
-    ``<NEXUS_PROGRAMS_DIR>/…``
+    ``<DANACO_NEXUS_1_PROGRAMS_DIR>/…``
     z ``PATH`` serwera, na końcu nakładki serwera. System wygrywa z łańcuchem narzędzi celowo:
     ``python3`` ze środowisk wirtualnych serwera (tylko do odczytu) nie zasłania systemowego.
 

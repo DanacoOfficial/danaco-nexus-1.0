@@ -39,7 +39,7 @@ export const baseEnv = {
   NODE_ENV: z.enum(['development', 'test', 'production']).default('production'),
   HOST: z.string().default('0.0.0.0'),
   PORT: z.coerce.number().int().min(1).max(65535),
-  NEXUS_REGION: z
+  DANACO_NEXUS_1_REGION: z
     .string()
     .regex(/^[a-z]{2}-[a-z]+-\d$/, 'expected a region id such as eu-central-1'),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),

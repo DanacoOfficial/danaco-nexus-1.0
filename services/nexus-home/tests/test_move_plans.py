@@ -151,8 +151,8 @@ def test_wykonanie_przenosi_konta_testowe_i_porzadkuje_baze(adres: str) -> None:
 def test_polecenie_plany_platformy(
     adres: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    monkeypatch.setenv("NEXUS_HOME_DATA_DIR", str(tmp_path / "dane"))
-    monkeypatch.setenv("NEXUS_HOME_DATABASE_URL", adres)
+    monkeypatch.setenv("DANACO_NEXUS_1_HOME_DATA_DIR", str(tmp_path / "dane"))
+    monkeypatch.setenv("DANACO_NEXUS_1_HOME_DATABASE_URL", adres)
     get_settings.cache_clear()
     try:
         assert cli.main(["plany-platformy"]) == 0

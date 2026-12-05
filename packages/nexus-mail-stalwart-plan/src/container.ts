@@ -46,7 +46,7 @@ function hostPort(name: string, value: string): { host: string; port: number } {
 
 /**
  * The plan environment of a containerised Stalwart (Compose), from variables listed in serwer/README.md.
- * Secrets are named, never included: `NEXUS_ADMIN_PASSWORD`, `NEXUS_SYSTEM_PASSWORD`, `NEXUS_WEBHOOK_KEY`.
+ * Secrets are named, never included: `DANACO_NEXUS_1_ADMIN_PASSWORD`, `DANACO_NEXUS_1_SYSTEM_PASSWORD`, `DANACO_NEXUS_1_WEBHOOK_KEY`.
  */
 export function containerEnvironment(variables: Record<string, string | undefined>): PlanEnvironment {
   const domains = list(variables['MAIL_DOMAINS']);
@@ -89,7 +89,7 @@ export function containerEnvironment(variables: Record<string, string | undefine
       : { mode: 'mx', ipLookup: 'v4ThenV6' },
     antivirusMilter: milter,
     webhook: controlPlane
-      ? { url: `${controlPlane}/internal/webhooks/stalwart`, signatureKeyVariable: 'NEXUS_WEBHOOK_KEY' }
+      ? { url: `${controlPlane}/internal/webhooks/stalwart`, signatureKeyVariable: 'DANACO_NEXUS_1_WEBHOOK_KEY' }
       : null,
     // Bearer tokens are verified only by the default directory, so it is the mail-token directory
     // unless `OIDC_DEFAULT_DIRECTORY=false`; the plan is applied through recovery mode either way.
@@ -119,15 +119,15 @@ export function containerEnvironment(variables: Record<string, string | undefine
       rulesUrl: SPAM_RULES,
     },
     systemAccounts: [
-      { name: 'administrator', domain: primary, role: 'admin', passwordVariable: 'NEXUS_ADMIN_PASSWORD' },
+      { name: 'administrator', domain: primary, role: 'admin', passwordVariable: 'DANACO_NEXUS_1_ADMIN_PASSWORD' },
       // Sender of transactional mail of Nexus Mail services.
-      { name: 'no-reply', domain: primary, role: 'user', passwordVariable: 'NEXUS_SYSTEM_PASSWORD' },
+      { name: 'no-reply', domain: primary, role: 'user', passwordVariable: 'DANACO_NEXUS_1_SYSTEM_PASSWORD' },
       ...domains.flatMap((domain) =>
         ['postmaster', 'abuse', 'dmarc', 'tlsrpt'].map((name) => ({
           name,
           domain,
           role: 'user' as const,
-          passwordVariable: 'NEXUS_SYSTEM_PASSWORD',
+          passwordVariable: 'DANACO_NEXUS_1_SYSTEM_PASSWORD',
         })),
       ),
     ],

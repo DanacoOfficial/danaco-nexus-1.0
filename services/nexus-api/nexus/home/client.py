@@ -11,7 +11,7 @@
 """Wywołania API Nexus Home z serwera Nexusa: wymiana i odświeżanie tokenów, dostęp, rozliczenie, kredyty.
 
 Punkty z kluczem aplikacji (``Authorization: Bearer nxa_…``) opisuje umowa kont. Klucz leży w pliku
-``NEXUS_HOME_KLUCZ_FILE`` (0600) i nie trafia do dzienników. Każde wywołanie ma własne połączenie:
+``DANACO_NEXUS_1_HOME_KEY_FILE`` (0600) i nie trafia do dzienników. Każde wywołanie ma własne połączenie:
 API i proces roboczy działają w różnych pętlach zdarzeń, a wywołań jest kilka na zadanie.
 """
 
@@ -65,7 +65,7 @@ def _naglowki(settings: Settings, z_kluczem: bool) -> dict[str, str]:
         return {}
     klucz = klucz_aplikacji(settings)
     if not klucz:
-        raise HomeNiedostepny("Brak klucza aplikacji Nexus Home (NEXUS_HOME_KLUCZ_FILE).")
+        raise HomeNiedostepny("Brak klucza aplikacji Nexus Home (DANACO_NEXUS_1_HOME_KEY_FILE).")
     return {"Authorization": f"Bearer {klucz}"}
 
 
@@ -80,7 +80,7 @@ async def _zadanie(
 ) -> httpx.Response:
     adres = settings.home_adres_wewnetrzny
     if not adres:
-        raise HomeNiedostepny("Adres Nexus Home nie jest ustawiony (NEXUS_HOME_URL).")
+        raise HomeNiedostepny("Adres Nexus Home nie jest ustawiony (DANACO_NEXUS_1_HOME_URL).")
     wszystkie = {**_naglowki(settings, z_kluczem), **(naglowki or {})}
     try:
         async with httpx.AsyncClient(

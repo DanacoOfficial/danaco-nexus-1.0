@@ -84,8 +84,8 @@ async def prepare(
     (profile / "oauth-token").write_text("token-testowy\n", encoding="utf-8")
     log = tmp_path / "claude-calls.jsonl"
     # Serwer MCP (proces potomny atrapy CLI) czyta konfigurację ze środowiska.
-    monkeypatch.setenv("NEXUS_DATABASE_URL", url)
-    monkeypatch.setenv("NEXUS_DATA_DIR", str(data_dir))
+    monkeypatch.setenv("DANACO_NEXUS_1_DATABASE_URL", url)
+    monkeypatch.setenv("DANACO_NEXUS_1_DATA_DIR", str(data_dir))
     monkeypatch.setenv("FAKE_CLAUDE_SCENARIO", scenario)
     monkeypatch.setenv("FAKE_CLAUDE_LOG", str(log))
     monkeypatch.setenv("ANTHROPIC_API_KEY", "nie-powinien-trafic-do-cli")
@@ -834,7 +834,7 @@ def test_lacze_daje_procesowi_proxy_zamiast_sieci_hosta(tmp_path: Path) -> None:
 
 
 def test_siec_hosta_tylko_na_wyrazne_zadanie() -> None:
-    """``NEXUS_PIASKOWNICA_SIEC=host`` to wyjście awaryjne; literówka nie otwiera pętli zwrotnej."""
+    """``DANACO_NEXUS_1_SANDBOX_NETWORK=host`` to wyjście awaryjne; literówka nie otwiera pętli zwrotnej."""
     from nexus.agent.runner import siec_hosta
 
     assert siec_hosta(Settings()) is False

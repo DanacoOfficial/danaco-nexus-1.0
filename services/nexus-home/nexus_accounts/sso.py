@@ -10,7 +10,8 @@
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Logowanie zewnętrzne (Google, Microsoft) przez OpenID Connect z kodem autoryzacji i PKCE.
 
-Home jest tu klientem poufnym dostawcy: identyfikator aplikacji OAuth podaje ``NEXUS_HOME_SSO_*_CLIENT_ID``,
+Home jest tu klientem poufnym dostawcy: identyfikator aplikacji OAuth podaje
+``DANACO_NEXUS_1_HOME_SSO_*_CLIENT_ID``,
 sekret leży w pliku ``sekrety/sso-<dostawca>-sekret`` etapu. Dostawca bez identyfikatora albo sekretu jest
 wyłączony (``dostawcy`` go nie zwraca, a strony nie pokazują przycisku).
 

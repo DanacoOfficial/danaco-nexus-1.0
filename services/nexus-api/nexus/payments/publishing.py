@@ -10,7 +10,7 @@
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Publikacja stron klientów według planu: ile stron konto może mieć opublikowanych naraz.
 
-Kontrolę włącza ``NEXUS_STRONY_LIMITY`` (``Limity.strony``, ``uprawnienia.limit_stron``); bez
+Kontrolę włącza ``DANACO_NEXUS_1_PAGES_LIMITS`` (``Limity.strony``, ``uprawnienia.limit_stron``); bez
 wpisu publikacja działa jak dotąd, bez limitu. Konto bez
 opłaconego planu nie publikuje (klucz „probny”, domyślnie 0) — strona zostaje szkicem
 z podglądem. Wartości ustala właściciel.
@@ -21,9 +21,9 @@ której użytkownik i tak nie zatwierdzi — narzędzie ``site_publish``. Aktual
 opublikowanej nie zajmuje nowego miejsca.
 
 Publikacje ponad limit po wygaśnięciu albo zmianie planu wycofuje ``wycofaj_ponad_limit``,
-pętla procesu roboczego tylko na produkcji (``NEXUS_PETLE_PRODUKCYJNE``). Zostają strony
+pętla procesu roboczego tylko na produkcji (``DANACO_NEXUS_1_LOOPS_PRODUCTION``). Zostają strony
 najstarsze (według założenia). Pozostałe dostają w metadanych datę
-wycofania po karencji (``wycofanie_po``, ``NEXUS_STRONY_KARENCJA_DNI``), którą pokazuje moduł
+wycofania po karencji (``wycofanie_po``, ``DANACO_NEXUS_1_PAGES_GRACE_DAYS``), którą pokazuje moduł
 Strony, a właściciel — wiadomość (szablon ``strony-wycofanie``, gdy jest w korespondencji).
 Po powrocie planu albo wycofaniu innej strony data znika.
 """
@@ -53,8 +53,8 @@ POLE_WYCOFANIA = "wycofanie_po"
 
 
 def kontrola_wlaczona() -> bool:
-    """Czy ``NEXUS_STRONY_LIMITY`` ma choć jeden poprawny wpis."""
-    return bool(odczytaj_pulapy(get_settings().strony_limity, "NEXUS_STRONY_LIMITY"))
+    """Czy ``DANACO_NEXUS_1_PAGES_LIMITS`` ma choć jeden poprawny wpis."""
+    return bool(odczytaj_pulapy(get_settings().strony_limity, "DANACO_NEXUS_1_PAGES_LIMITS"))
 
 
 def _liczba_stron(liczba: int) -> str:
@@ -182,7 +182,7 @@ async def wycofaj_ponad_limit(
 ) -> dict[str, int]:
     """Krok pętli produkcyjnej: publikacje ponad limit planu — zapowiedź, po karencji wycofanie.
 
-    Bez kontroli (``NEXUS_STRONY_LIMITY`` puste) krok nic nie robi. Zwraca liczby: zapowiedziane,
+    Bez kontroli (``DANACO_NEXUS_1_PAGES_LIMITS`` puste) krok nic nie robi. Zwraca liczby: zapowiedziane,
     wycofane, odwolane (data wycofania zdjęta, bo strona znów mieści się w limicie).
     """
     if not kontrola_wlaczona():

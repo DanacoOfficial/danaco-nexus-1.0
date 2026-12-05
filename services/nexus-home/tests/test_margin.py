@@ -164,16 +164,18 @@ def test_domyslny_odbiorca_raportu_marzy_to_pomoc_nexusa() -> None:
 def test_cli_bez_adresu_odbiorcy_konczy_sie_kodem_1(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    monkeypatch.setenv("NEXUS_HOME_DATA_DIR", str(tmp_path / "etap" / "dane"))
-    monkeypatch.setenv("NEXUS_HOME_DATABASE_URL", f"sqlite+aiosqlite:///{(tmp_path / 'home.db').as_posix()}")
+    monkeypatch.setenv("DANACO_NEXUS_1_HOME_DATA_DIR", str(tmp_path / "etap" / "dane"))
+    monkeypatch.setenv(
+        "DANACO_NEXUS_1_HOME_DATABASE_URL", f"sqlite+aiosqlite:///{(tmp_path / 'home.db').as_posix()}"
+    )
     # Domyślny odbiorca to support@danaco-nexus.pl; pusta zmienna jawnie wyłącza wysyłkę.
-    monkeypatch.setenv("NEXUS_HOME_RAPORT_MARZY_DO", "")
+    monkeypatch.setenv("DANACO_NEXUS_1_HOME_REPORT_MARGIN_DO", "")
     cli.get_settings.cache_clear()
     try:
         assert cli.main(["marza", "--ustaw", "kurs_usd_pln=4"]) == 0
         assert "Marża planów — ostatnie 8 tygodni" in capsys.readouterr().out
         assert cli.main(["marza", "--wyslij"]) == 1
-        assert "NEXUS_HOME_RAPORT_MARZY_DO" in capsys.readouterr().out
+        assert "DANACO_NEXUS_1_HOME_REPORT_MARGIN_DO" in capsys.readouterr().out
         assert cli.main(["marza", "--ustaw", "kurs_usd_pln=x"]) == 1
     finally:
         cli.get_settings.cache_clear()

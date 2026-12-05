@@ -11,7 +11,7 @@
 """Pomiar lejka: ``POST /api/lejek/zrodlo`` — źródło pierwszego wejścia konta.
 
 Interfejs wysyła je po pierwszym logowaniu. Przy wyłączonym
-``NEXUS_LEJEK_ZRODLO_WEJSCIA`` odpowiada ``zapisane: false`` i niczego nie zapisuje.
+``DANACO_NEXUS_1_FUNNEL_SOURCE_INPUTS`` odpowiada ``zapisane: false`` i niczego nie zapisuje.
 """
 
 from __future__ import annotations

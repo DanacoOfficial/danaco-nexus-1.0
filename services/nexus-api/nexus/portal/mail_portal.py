@@ -13,8 +13,8 @@
 Domyślnie działa nadawca zapisujący w dzienniku aplikacji odbiorcę (adres zamaskowany), kod i temat
 – instalacja bez skonfigurowanej poczty niczego nie wysyła, a treść z odsyłaczem (token odzyskania
 hasła albo potwierdzenia adresu) nie trafia do dziennika, bo kto go czyta, przejąłby nim konto. Po ustawieniu
-``NEXUS_PORTAL_MAIL_NADAWCA=smtp`` wiadomości idą przez konto SMTP (``nexus.mail``): konto systemowe
-``NEXUS_PORTAL_MAIL_KONTO`` z osobnego pliku albo – bez tego ustawienia – domyślną skrzynkę
+``DANACO_NEXUS_1_PORTAL_MAIL_SENDER=smtp`` wiadomości idą przez konto SMTP (``nexus.mail``): konto systemowe
+``DANACO_NEXUS_1_PORTAL_MAIL_ACCOUNT`` z osobnego pliku albo – bez tego ustawienia – domyślną skrzynkę
 administratora. Wiadomość to ``multipart/alternative`` (tekst i HTML) z Reply-To do pomocy
 i nagłówkami poczty automatycznej. Wiadomość przyjęta przez serwer SMTP zostawia w dzienniku wpis
 z kodem, zamaskowanym odbiorcą i Message-ID (bez treści).
@@ -36,10 +36,10 @@ from nexus.portal.settings import NADAWCA_SMTP, PortalSettings
 
 logger = logging.getLogger("nexus.portal.poczta")
 
-#: Plik konta systemowego, gdy ``NEXUS_PORTAL_MAIL_KONTO_PLIK`` jest pusty: obok pliku skrzynek
+#: Plik konta systemowego, gdy ``DANACO_NEXUS_1_PORTAL_MAIL_ACCOUNT_FILE`` jest pusty: obok pliku skrzynek
 #: administratora, ale osobno od nich — moduł Poczta go nie czyta i nie pokazuje.
 PLIK_KONTA_SYSTEMOWEGO = "system-mail.json"
-#: Nazwa w polu nadawcy, gdy ``NEXUS_PORTAL_MAIL_FROM`` podaje sam adres.
+#: Nazwa w polu nadawcy, gdy ``DANACO_NEXUS_1_PORTAL_MAIL_FROM`` podaje sam adres.
 NAZWA_NADAWCY = "Danaco Nexus"
 DOMENA_DOMYSLNA = "danaco-nexus.pl"
 
@@ -72,7 +72,7 @@ def plik_konta(settings: Settings, portal: PortalSettings) -> Path | None:
     """Plik konta systemowego albo ``None``, gdy poczta portalu idzie skrzynką administratora.
 
     Konto systemowe (``noreply@danaco-nexus.pl``) nie trafia na listę skrzynek właściciela
-    (``NEXUS_POCZTA_CONFIG_FILE``): tam stałoby się jego skrzynką w module Poczta, a jako domyślne
+    (``DANACO_NEXUS_1_MAIL_CONFIG_FILE``): tam stałoby się jego skrzynką w module Poczta, a jako domyślne
     zmieniłoby skrzynkę, z której pracują właściciel i jego agent. Ścieżka względna — w ``data_dir``.
     """
     if not portal.mail_konto:
@@ -99,7 +99,7 @@ def rozjazd_dmarc(portal: PortalSettings, adres_konta: str) -> str:
     """Opis rozjazdu domen nagłówka From i koperty albo pusty napis, gdy są zgodne.
 
     Kopertę wyznacza adres konta (``mail.send_message``), a nagłówek From —
-    ``NEXUS_PORTAL_MAIL_FROM`` albo ten sam adres. W innej domenie SPF i podpis DKIM nie są
+    ``DANACO_NEXUS_1_PORTAL_MAIL_FROM`` albo ten sam adres. W innej domenie SPF i podpis DKIM nie są
     zgodne z nagłówkiem, więc DMARC odbiorcy wiadomości nie przepuszcza.
     """
     naglowek = parseaddr(portal.mail_from)[1] or portal.mail_from
@@ -109,7 +109,7 @@ def rozjazd_dmarc(portal: PortalSettings, adres_konta: str) -> str:
 
 
 def naglowek_nadawcy(adres: str) -> str:
-    """Pole From z nazwą produktu; nazwa podana w ``NEXUS_PORTAL_MAIL_FROM`` ma pierwszeństwo."""
+    """Pole From z nazwą produktu; nazwa podana w ``DANACO_NEXUS_1_PORTAL_MAIL_FROM`` ma pierwszeństwo."""
     nazwa, samo = parseaddr(adres)
     return formataddr((nazwa or NAZWA_NADAWCY, samo or adres))
 
@@ -141,7 +141,7 @@ def zloz_wiadomosc(wiadomosc: Wiadomosc, odbiorca: str, nadawca_naglowek: str, r
 class NadawcaSmtp:
     """Nadawca korzystający z konta SMTP: systemowego z osobnego pliku albo skrzynki administratora.
 
-    Kopertę wyznacza adres konta, nagłówek From — ``NEXUS_PORTAL_MAIL_FROM`` albo ten sam adres;
+    Kopertę wyznacza adres konta, nagłówek From — ``DANACO_NEXUS_1_PORTAL_MAIL_FROM`` albo ten sam adres;
     dla DMARC oba muszą być w domenie konta (``rozjazd_dmarc``).
     """
 

@@ -214,7 +214,7 @@ def test_adres_tresci_i_baza_instancji(monkeypatch: pytest.MonkeyPatch) -> None:
 
 @pytest.fixture
 def klient(ustawienia: Settings, monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient]:
-    monkeypatch.setenv("NEXUS_PORTAL_PUBLIC_URL", "https://danaco-nexus.pl")
+    monkeypatch.setenv("DANACO_NEXUS_1_PORTAL_PUBLIC_URL", "https://danaco-nexus.pl")
 
     async def ustaw() -> None:
         baza = Database(ustawienia.database_url)
@@ -341,11 +341,11 @@ def test_polecenie_opublikuj_odswieza_prerender(
     ustawienia: Settings, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     for nazwa, wartosc in (
-        ("NEXUS_DATA_DIR", ustawienia.data_dir),
-        ("NEXUS_STATIC_DIR", ustawienia.static_dir),
+        ("DANACO_NEXUS_1_DATA_DIR", ustawienia.data_dir),
+        ("DANACO_NEXUS_1_STATIC_DIR", ustawienia.static_dir),
     ):
         monkeypatch.setenv(nazwa, str(wartosc))
-    monkeypatch.setenv("NEXUS_DATABASE_URL", ustawienia.database_url)
+    monkeypatch.setenv("DANACO_NEXUS_1_DATABASE_URL", ustawienia.database_url)
     wywolania: list[str] = []
 
     async def udawaj(_u: Settings, baza: str, sciezki: Any = (), **_: Any) -> prerender.WynikPrerenderu:
@@ -387,11 +387,11 @@ def test_polecenie_opublikuj_przy_bledzie_prerenderu_konczy_sie_kodem_0_z_ostrze
     ustawienia: Settings, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     for nazwa, wartosc in (
-        ("NEXUS_DATA_DIR", ustawienia.data_dir),
-        ("NEXUS_STATIC_DIR", ustawienia.static_dir),
+        ("DANACO_NEXUS_1_DATA_DIR", ustawienia.data_dir),
+        ("DANACO_NEXUS_1_STATIC_DIR", ustawienia.static_dir),
     ):
         monkeypatch.setenv(nazwa, str(wartosc))
-    monkeypatch.setenv("NEXUS_DATABASE_URL", ustawienia.database_url)
+    monkeypatch.setenv("DANACO_NEXUS_1_DATABASE_URL", ustawienia.database_url)
     monkeypatch.setattr(prerender, "_node", lambda: None)
     _material(tmp_path / "m")
 

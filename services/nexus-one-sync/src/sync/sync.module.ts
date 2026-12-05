@@ -98,7 +98,7 @@ export class SyncModule {
 
 export async function createSyncApp(
   config: AccountConfig,
-  logger: Logger = createLogger('sync', config.NEXUS_REGION, config.LOG_LEVEL),
+  logger: Logger = createLogger('sync', config.DANACO_NEXUS_1_REGION, config.LOG_LEVEL),
   clock?: Clock,
 ): Promise<NestFastifyApplication> {
   const app = await createService(SyncModule.register(config, logger, clock), {

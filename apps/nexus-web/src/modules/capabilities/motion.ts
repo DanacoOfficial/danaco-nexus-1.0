@@ -182,7 +182,7 @@ const PROGRAMY_ANIMACJI: [string, IdStanu][] = [
 
 /**
  * Środowiska Pythona i katalogi programów bez własnego polecenia: o rodzaju pracy mówi ścieżka
- * (`$NEXUS_PROGRAMS_DIR/<dziedzina>/…/srodowisko/bin/python`) albo nazwa z indeksu (`python (dzwiek)`).
+ * (`$DANACO_NEXUS_1_PROGRAMS_DIR/<dziedzina>/…/srodowisko/bin/python`) albo nazwa z indeksu (`python (dzwiek)`).
  */
 const SCIEZKI_ANIMACJI: [RegExp, IdStanu][] = [
   [/\/images\/rembg\/|^python \(rembg\)/, "tlo"],

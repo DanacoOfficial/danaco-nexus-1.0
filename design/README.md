@@ -25,7 +25,7 @@
 
 ## Makiety
 Podglądy wyrenderowanych scen nie są przechowywane w repozytorium (powstają ze skryptów `scena.py` poleceniem opisanym
-w `mockups/shared/BRIEF.md`; render wymaga Blendera i zasobów wskazanych zmienną `NEXUS_PROGRAMS_DIR`).
+w `mockups/shared/BRIEF.md`; render wymaga Blendera i zasobów wskazanych zmienną `DANACO_NEXUS_1_PROGRAMS_DIR`).
 
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->

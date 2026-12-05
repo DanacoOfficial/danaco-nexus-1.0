@@ -32,7 +32,7 @@ Lista elementów jest w kluczu `ELEMENTS` pliku `release.conf`.
 | Plik | Wywołanie | Rola |
 |---|---|---|
 | `deploy/steps/build-nexus` | `<skrypt> SOURCE OUTPUT` | `npm ci` i budowa klienta webowego, środowisko Pythona usługi (`uv sync --frozen --no-dev`), skład wydania elementu `nexus` |
-| `deploy/steps/activate-nexus` | `<skrypt> STAGE RELEASE_DIR` | migracja schematu bazy etapu do rewizji kodu wydania, przed restartem jednostek; dane bazy z pliku `NEXUS_STAGE_ENV_FILE` albo ze środowiska |
+| `deploy/steps/activate-nexus` | `<skrypt> STAGE RELEASE_DIR` | migracja schematu bazy etapu do rewizji kodu wydania, przed restartem jednostek; dane bazy z pliku `DANACO_NEXUS_1_STAGE_ENV_FILE` albo ze środowiska |
 
 ## Plik release.conf
 `release.conf` to adapter wdrożenia na serwer Danaco: program `danaco-release` czyta z niego elementy, ścieżki

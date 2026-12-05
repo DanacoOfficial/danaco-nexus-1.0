@@ -42,7 +42,7 @@ adresów skrzynek: roszczenie `email` jego tokenów to adres kontaktowy konta.
 1. **Logowanie.** Webmail (i okno aplikacji desktop), Account Center, portal administratora i aplikacja mobilna
    są klientami publicznymi Nexus Home: `nexus-mail-web`, `nexus-mail-account-center`, `nexus-mail-admin`,
    `nexus-mail-mobile` (PKCE S256, refresh token z rotacją, wylogowanie przez `end-session`, w aplikacji mobilnej
-   `revoke`). Adresy powrotu i wylogowania podaje konfiguracja etapu Home (`NEXUS_HOME_OIDC_ADRESY_KLIENTOW`).
+   `revoke`). Adresy powrotu i wylogowania podaje konfiguracja etapu Home (`DANACO_NEXUS_1_HOME_OIDC_ADDRESSES_CLIENTS`).
    Zakres `nexus.mail` daje token dla odbiorcy `nexus-mail`.
 2. **Tożsamość.** Właścicielem skrzynek, list, domen i ról portalu jest `sub` konta Home. Płaszczyzna sterowania,
    asystent i `admin-api` sprawdzają tokeny Home kluczami JWKS Home: wystawca, `aud=nexus-mail`, zakres

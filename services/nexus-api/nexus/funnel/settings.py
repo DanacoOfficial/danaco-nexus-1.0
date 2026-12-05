@@ -8,7 +8,7 @@
 # Author:           Danaco Official
 # Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
-"""Ustawienia pomiaru lejka (zmienne ``NEXUS_LEJEK_*``)."""
+"""Ustawienia pomiaru lejka (zmienne ``DANACO_NEXUS_1_FUNNEL_*``)."""
 
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class UstawieniaLejka(BaseSettings):
     """Pomiar lejka: zapis źródła wejścia."""
 
-    model_config = SettingsConfigDict(env_prefix="NEXUS_LEJEK_", extra="ignore")
+    model_config = SettingsConfigDict(env_prefix="DANACO_NEXUS_1_FUNNEL_", extra="ignore")
 
     #: Zapis źródła pierwszego wejścia przy koncie. Wyłączony, dopóki nie wejdzie w życie
     #: polityka prywatności 1.4, która go opisuje.

@@ -74,14 +74,14 @@ node apps/api/dist/main.js            # fasada Gaia na PORT (domyślnie 8080)
 node apps/api/dist/sync-main.js       # serwer Sync na SYNC_PORT (domyślnie 8081)
 ```
 
-Zmienne środowiskowe są walidowane przy starcie schematem `accountEnvSchema` (`apps/api/src/config.ts`). Konto Nexus Home włączają: `NEXUS_HOME_ISSUER` (wystawca), `NEXUS_HOME_APP_KEY` albo `NEXUS_HOME_APP_KEY_FILE`
-(klucz aplikacji Nexus One z `nexus-home-cli klucz-aplikacji nexus-one`), opcjonalnie `NEXUS_HOME_JWKS_URL`, `NEXUS_HOME_API_URL` (adres `/api/dostep`, domyślnie wystawca) i `NEXUS_HOME_CLIENT_IDS`. Bez `NEXUS_HOME_ISSUER`
+Zmienne środowiskowe są walidowane przy starcie schematem `accountEnvSchema` (`apps/api/src/config.ts`). Konto Nexus Home włączają: `DANACO_NEXUS_1_HOME_ISSUER` (wystawca), `DANACO_NEXUS_1_HOME_APP_KEY` albo `DANACO_NEXUS_1_HOME_APP_KEY_FILE`
+(klucz aplikacji Nexus One z `nexus-home-cli klucz-aplikacji nexus-one`), opcjonalnie `DANACO_NEXUS_1_HOME_JWKS_URL`, `DANACO_NEXUS_1_HOME_API_URL` (adres `/api/dostep`, domyślnie wystawca) i `DANACO_NEXUS_1_HOME_CLIENT_IDS`. Bez `DANACO_NEXUS_1_HOME_ISSUER`
 nie ma logowania; API z wystawcą bez klucza nie startuje.
 
 ## 4. Kontrakty
 
 - `apps/api/openapi.json` (OpenAPI 3.1) powstaje z kontrolerów i schematów zod; `contract.test.ts` sprawdza, że odpowiedzi spełniają opublikowane schematy.
-- Zgodność z umową kont Nexus Home: `home-contract.test.ts` czyta `openapi.yaml` umowy (zmienna `NEXUS_HOME_CONTRACT`, domyślnie `umowy/konta/openapi.yaml`).
+- Zgodność z umową kont Nexus Home: `home-contract.test.ts` czyta `openapi.yaml` umowy (zmienna `DANACO_NEXUS_1_HOME_CONTRACT`, domyślnie `umowy/konta/openapi.yaml`).
 
 ## Sprzątanie
 

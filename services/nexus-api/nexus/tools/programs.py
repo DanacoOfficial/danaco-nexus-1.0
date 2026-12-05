@@ -10,7 +10,7 @@
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Wszystkie programy serwera w rozmowie: spis i uruchamianie w piaskownicy.
 
-Na serwerze stoi ponad 500 programów (katalog ``NEXUS_PROGRAMS_DIR``). Nexus ma do użycia wszystkie,
+Na serwerze stoi ponad 500 programów (katalog ``DANACO_NEXUS_1_PROGRAMS_DIR``). Nexus ma do użycia wszystkie,
 nie tylko te z własnym narzędziem, a agent nie dostaje gotowców robiących pracę za model:
 drzewo dziedzin ma w instrukcji serwera narzędzi (``programy_serwera.dziedziny_dla_instrukcji``)
 i sam z programów korzysta tutaj. Domykają to trzy narzędzia:
@@ -114,7 +114,7 @@ CIEZKIE = (
     "wav2lip",
 )
 #: Środowiska Pythona z ciężkimi modelami: nazwy z katalogu (``python (lektor-chatterbox)``) i ze starego
-#: układu (``<NEXUS_PROGRAMS_DIR>/srodowiska/<nazwa>/bin/python``).
+#: układu (``<DANACO_NEXUS_1_PROGRAMS_DIR>/srodowiska/<nazwa>/bin/python``).
 SRODOWISKA_CIEZKIE = (
     "awatar-", "lektor-", "glos", "ocena", "3d", "obrazy", "stable-audio", "twarze", "wideo",
 )  # fmt: skip
@@ -147,12 +147,12 @@ _WZOR_CIEZKICH = re.compile(
     + "|".join(re.escape(nazwa) for nazwa in CIEZKIE_CALE_NAZWY)
     + r")(?![\w.-])|(?:/srodowiska/|python \()(?:"
     + "|".join(re.escape(nazwa) for nazwa in SRODOWISKA_CIEZKIE)
-    + r")|" + re.escape(str(host_dir("NEXUS_PROGRAMS_DIR"))) + r"/(?:"
+    + r")|" + re.escape(str(host_dir("DANACO_NEXUS_1_PROGRAMS_DIR"))) + r"/(?:"
     + "|".join(re.escape(katalog) for katalog in KATALOGI_CIEZKIE)
     + r")"
 )
 #: Katalogi, z których ``run_program`` przyjmuje program podany pełną ścieżką.
-KATALOGI_PROGRAMOW = (f"{host_dir("NEXUS_PROGRAMS_DIR")}/", "/usr/bin/", "/usr/local/bin/")
+KATALOGI_PROGRAMOW = (f"{host_dir("DANACO_NEXUS_1_PROGRAMS_DIR")}/", "/usr/bin/", "/usr/local/bin/")
 #: Wszystkie kody wyjścia wracają do modelu: wiele programów kończy się kodem różnym od zera
 #: przy samych ostrzeżeniach. Błędem jest dopiero brak wyniku, sygnał albo limit czasu.
 WSZYSTKIE_KODY = tuple(range(256))
@@ -717,7 +717,8 @@ def _program(polecenie: str) -> str:
         sciezka = os.path.normpath(polecenie)
         if not sciezka.startswith(KATALOGI_PROGRAMOW):
             raise ToolError(
-                f"Program podany ścieżką musi leżeć w {host_dir('NEXUS_PROGRAMS_DIR')} albo /usr/bin."
+                f"Program podany ścieżką musi leżeć w {host_dir('DANACO_NEXUS_1_PROGRAMS_DIR')} albo "
+                f"/usr/bin."
             )
         if not (os.path.isfile(sciezka) and os.access(sciezka, os.X_OK)):
             raise ToolError(f"Nie ma programu {sciezka} — sprawdź ścieżkę w program_instrukcja.")

@@ -42,7 +42,7 @@ KATALOG = Path(__file__).resolve().parent
 TEST_PRZEGLADARKI = KATALOG / "platform_browser.mjs"
 LIMIT_S = 60
 DOMENA = "danaco-nexus.pl"
-SEKRETY_HOME = os.environ.get("NEXUS_SECRETS_DIR", "") + "/nexus-home/{srodowisko}"
+SEKRETY_HOME = os.environ.get("DANACO_NEXUS_1_SECRETS_DIR", "") + "/nexus-home/{srodowisko}"
 
 
 PLIK_KONTA_BEZ_ASYSTENTA = SEKRETY_HOME + "/smoke-account-without-assistant.env"
@@ -1542,7 +1542,7 @@ def konto_bez_asystenta(srodowisko: Mapping[str, str], nazwa_etapu: str) -> tupl
         if wiersz and not wiersz.startswith("#") and "=" in wiersz:
             klucz, wartosc = wiersz.split("=", 1)
             wartosci[klucz.strip()] = wartosc.strip().strip("'\"")
-    email, haslo = wartosci.get("NEXUS_SMOKE_LOGIN", ""), wartosci.get("NEXUS_SMOKE_PASSWORD", "")
+    email, haslo = wartosci.get("DANACO_NEXUS_1_SMOKE_LOGIN", ""), wartosci.get("DANACO_NEXUS_1_SMOKE_PASSWORD", "")
     return (email, haslo) if email and haslo else None
 
 

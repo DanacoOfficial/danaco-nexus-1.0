@@ -22,16 +22,16 @@
 # electron-builder, właściwości Gradle) — pliki źródłowe zostają bez zmian.
 #
 # Rozszerzenie budowane zawsze (extension/buduj.sh: tsc, esbuild, ZIP, kontrola zakresu uprawnień).
-# Pulpit z certyfikatem Authenticode (NEXUS_PODPIS_PFX) jest podpisany; bez certyfikatu instalator
+# Pulpit z certyfikatem Authenticode (DANACO_NEXUS_1_SIGNATURE_PFX) jest podpisany; bez certyfikatu instalator
 # Windows jest budowany bez podpisu i trafia do wydania bez znacznika „podpisany”. Android tylko z kluczem
 # podpisu (KLUCZE): bez niego krok jest pomijany z powodem — na ekranie i w MANIFEST.json („pominiete”) —
 # a kontrola idzie dalej; APK z innym kluczem do wydania nie trafia. Certyfikat albo klucz wskazany wprost,
 # ale nieczytelny, to błąd: konfiguracja podpisu jest wtedy zepsuta, a nie nieobecna.
 #
-# Miejsce sekretów podpisu to katalog sekretów produkcji (NEXUS_SEKRETY_PRODUKCJI, domyślnie
-# $NEXUS_SECRETS_DIR/nexus/production): podpis-authenticode.pfx i
+# Miejsce sekretów podpisu to katalog sekretów produkcji (DANACO_NEXUS_1_SECRETS_PRODUCTION, domyślnie
+# $DANACO_NEXUS_1_SECRETS_DIR/nexus/production): podpis-authenticode.pfx i
 # podpis-authenticode.haslo (hasło, prawa 600) oraz android-keystore/ (nexus-release.jks i
-# keystore.properties). NEXUS_PODPIS_PFX, NEXUS_PODPIS_HASLO_PLIK i KLUCZE wskazane wprost mają
+# keystore.properties). DANACO_NEXUS_1_SIGNATURE_PFX, DANACO_NEXUS_1_SIGNATURE_PASSWORD_FILE i KLUCZE wskazane wprost mają
 # pierwszeństwo. Plik, którego tam nie ma, znaczy „brak podpisu”; plik, który jest, a nie da się
 # go odczytać, to błąd. Pliki w manifeście, które przeszły podpis (instalator z certyfikatem, APK), mają
 # „podpisany”: true; /pobierz nie serwuje APK bez tego znacznika.
@@ -44,7 +44,7 @@ set -euo pipefail
 
 KORZEN="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 # Sekrety podpisu produkcji (certyfikat Authenticode, klucz Androida); hak wydań podaje je z układu wydań.
-SEKRETY_PRODUKCJI="${NEXUS_SEKRETY_PRODUKCJI:-${NEXUS_SECRETS_DIR:?ustaw NEXUS_SECRETS_DIR}/nexus/production}"
+SEKRETY_PRODUKCJI="${DANACO_NEXUS_1_SECRETS_PRODUCTION:-${DANACO_NEXUS_1_SECRETS_DIR:?ustaw DANACO_NEXUS_1_SECRETS_DIR}/nexus/production}"
 # Aplikacja to katalog pierwszego poziomu repozytorium projektu (monorepo, np. nexus/). Tylko wtedy
 # git daje commit i historię — atrapa w katalogu tymczasowym wewnątrz innego repozytorium leży głębiej.
 W_REPOZYTORIUM=0
@@ -63,7 +63,7 @@ mkdir -p "$WYJSCIE"
 WYJSCIE="$(cd "$WYJSCIE" && pwd)"
 # Pamięć podręczna npm i Gradle w drzewie głównym, nie w kopii do budowy: kopia znika po wydaniu,
 # a Gradle pobierałby wtedy przy każdym wydaniu wszystkie zależności od nowa.
-export NEXUS_PROJEKT="${NEXUS_PROJEKT:-$KORZEN_WSPOLNY}"
+export DANACO_NEXUS_1_PROJECT="${DANACO_NEXUS_1_PROJECT:-$KORZEN_WSPOLNY}"
 
 # Commit i liczba commitów repozytorium projektu (cała historia, z historią dawnych repozytoriów
 # aplikacji scalonych do monorepo, więc numer wersji klientów tylko rośnie) — tylko gdy $KORZEN jest
@@ -74,11 +74,11 @@ if [ "$W_REPOZYTORIUM" = 1 ]; then
   COMMIT="$(git -C "$KORZEN" rev-parse HEAD)"
   LICZBA="$(git -C "$KORZEN" rev-list --count HEAD)"
 fi
-export NEXUS_WERSJA="1.0.$LICZBA"
-export NEXUS_WERSJA_KOD="$LICZBA"
-export NEXUS_WERSJA_OPIS="$NEXUS_WERSJA+${COMMIT:0:12}"
+export DANACO_NEXUS_1_VERSION="1.0.$LICZBA"
+export DANACO_NEXUS_1_VERSION_CODE="$LICZBA"
+export DANACO_NEXUS_1_VERSION_DESCRIPTION="$DANACO_NEXUS_1_VERSION+${COMMIT:0:12}"
 POMINIETE=()
-echo "klienci: wersja $NEXUS_WERSJA_OPIS" >&2
+echo "klienci: wersja $DANACO_NEXUS_1_VERSION_DESCRIPTION" >&2
 
 echo "--- rozszerzenie ---" >&2
 bash "$KORZEN/extension/buduj.sh" "$WYJSCIE/.rozszerzenie" >&2
@@ -88,28 +88,28 @@ rm -rf "$WYJSCIE/.rozszerzenie"
 PODPISANE=()
 
 echo "--- Nexus Desktop ---" >&2
-# Certyfikat: wskazany (NEXUS_PODPIS_PFX) albo plik z katalogu sekretów produkcji, o ile tam leży.
+# Certyfikat: wskazany (DANACO_NEXUS_1_SIGNATURE_PFX) albo plik z katalogu sekretów produkcji, o ile tam leży.
 PFX_JAWNIE=0
-if [ -n "${NEXUS_PODPIS_PFX:-}" ]; then
+if [ -n "${DANACO_NEXUS_1_SIGNATURE_PFX:-}" ]; then
   PFX_JAWNIE=1
 elif [ -e "$SEKRETY_PRODUKCJI/podpis-authenticode.pfx" ]; then
-  export NEXUS_PODPIS_PFX="$SEKRETY_PRODUKCJI/podpis-authenticode.pfx"
-  export NEXUS_PODPIS_HASLO_PLIK="${NEXUS_PODPIS_HASLO_PLIK:-$SEKRETY_PRODUKCJI/podpis-authenticode.haslo}"
+  export DANACO_NEXUS_1_SIGNATURE_PFX="$SEKRETY_PRODUKCJI/podpis-authenticode.pfx"
+  export DANACO_NEXUS_1_SIGNATURE_PASSWORD_FILE="${DANACO_NEXUS_1_SIGNATURE_PASSWORD_FILE:-$SEKRETY_PRODUKCJI/podpis-authenticode.haslo}"
 fi
-if [ -n "${NEXUS_PODPIS_PFX:-}" ] && [ ! -r "$NEXUS_PODPIS_PFX" ]; then
+if [ -n "${DANACO_NEXUS_1_SIGNATURE_PFX:-}" ] && [ ! -r "$DANACO_NEXUS_1_SIGNATURE_PFX" ]; then
   if [ "$PFX_JAWNIE" -eq 1 ]; then
-    echo "NEXUS_PODPIS_PFX=$NEXUS_PODPIS_PFX: pliku certyfikatu nie da się odczytać — popraw konfigurację podpisu albo usuń zmienną" >&2
+    echo "DANACO_NEXUS_1_SIGNATURE_PFX=$DANACO_NEXUS_1_SIGNATURE_PFX: pliku certyfikatu nie da się odczytać — popraw konfigurację podpisu albo usuń zmienną" >&2
   else
-    echo "$NEXUS_PODPIS_PFX istnieje, ale nie da się go odczytać — popraw prawa pliku albo uruchom wydanie kontem z dostępem do sekretów" >&2
+    echo "$DANACO_NEXUS_1_SIGNATURE_PFX istnieje, ale nie da się go odczytać — popraw prawa pliku albo uruchom wydanie kontem z dostępem do sekretów" >&2
   fi
   exit 1
 else
-  if [ -z "${NEXUS_PODPIS_PFX:-}" ]; then
-    echo "Brak certyfikatu Authenticode (NEXUS_PODPIS_PFX) — instalator Windows bez podpisu." >&2
+  if [ -z "${DANACO_NEXUS_1_SIGNATURE_PFX:-}" ]; then
+    echo "Brak certyfikatu Authenticode (DANACO_NEXUS_1_SIGNATURE_PFX) — instalator Windows bez podpisu." >&2
   fi
   INSTALATOR="$(bash "$KORZEN/desktop/buduj.sh" | tail -n 1)"
   cp "$INSTALATOR" "$WYJSCIE/nexus-desktop-setup.exe"
-  if [ -n "${NEXUS_PODPIS_PFX:-}" ]; then PODPISANE+=(nexus-desktop-setup.exe); fi
+  if [ -n "${DANACO_NEXUS_1_SIGNATURE_PFX:-}" ]; then PODPISANE+=(nexus-desktop-setup.exe); fi
 fi
 
 echo "--- Android ---" >&2
@@ -140,7 +140,7 @@ else
 fi
 
 # MANIFEST.json: to, co /pobierz podaje klientom (wersja, commit, sumy), i czego zabrakło.
-python3 - "$WYJSCIE" "$COMMIT" "$NEXUS_WERSJA" "$NEXUS_WERSJA_OPIS" "${PODPISANE[*]:-}" "${POMINIETE[@]}" <<'PY'
+python3 - "$WYJSCIE" "$COMMIT" "$DANACO_NEXUS_1_VERSION" "$DANACO_NEXUS_1_VERSION_DESCRIPTION" "${PODPISANE[*]:-}" "${POMINIETE[@]}" <<'PY'
 import hashlib
 import json
 import sys

@@ -19,19 +19,19 @@ import { SidePanel } from './side-panel';
 // with a Nexus Home account (OAuth 2.1 + PKCE), Chromium Sync becomes active against Nexus One
 // Sync, the assistant answers from the conversations of Nexus, and files go through the Nexus
 // API (/api/cloud). The test account and addresses come from the stage credentials file
-// (NEXUS_ONE_TEST_ADRES, _EMAIL, _HASLO), the same one the smoke test uses.
+// (DANACO_NEXUS_1_ONE_TEST_ADDRESS, _EMAIL, _HASLO), the same one the smoke test uses.
 // Tokens and passwords are never printed.
 const CREDENTIALS =
-  process.env.NEXUS_ONE_TEST_ENV ??
+  process.env.DANACO_NEXUS_1_ONE_TEST_ENV ??
   '/opt/test-secrets/nexus-one/staging-test-account.env';
 // The built browser has no fixed place in the repository, so its path is required, not guessed.
-const BROWSER = process.env.NEXUS_BROWSER ?? '';
+const BROWSER = process.env.DANACO_NEXUS_1_BROWSER ?? '';
 const CLIENT_ID = 'nexus-one-desktop';
 const SCOPES =
   'openid email profile offline_access nexus.assistant nexus.cloud nexus.sync nexus.calendar nexus.browser_policy';
 
 const env = existsSync(CREDENTIALS) ? readEnv(CREDENTIALS) : {};
-const issuer = (env.NEXUS_ONE_TEST_ADRES ?? '').replace(/\/$/, '');
+const issuer = (env.DANACO_NEXUS_1_ONE_TEST_ADDRESS ?? '').replace(/\/$/, '');
 
 test.skip(!issuer, `no stage credentials (${CREDENTIALS})`);
 
@@ -58,8 +58,8 @@ async function signInBrowser(context: BrowserContext) {
   await page.evaluate(() => (globalThis as any).chrome.send('startSignIn', ['e2e']));
   const login = await opened;
   await login.waitForURL(/\/zaloguj/, { timeout: 30_000 });
-  await login.locator('form input:not([type=password]):not([type=hidden])').first().fill(env.NEXUS_ONE_TEST_EMAIL!);
-  await login.locator('input[type=password]').first().fill(env.NEXUS_ONE_TEST_HASLO!);
+  await login.locator('form input:not([type=password]):not([type=hidden])').first().fill(env.DANACO_NEXUS_1_ONE_TEST_EMAIL!);
+  await login.locator('input[type=password]').first().fill(env.DANACO_NEXUS_1_ONE_TEST_PASSWORD!);
   await login.locator('button[type=submit]').first().click();
   // The browser takes the callback itself and closes the tab, so either may come first.
   await Promise.race([
@@ -75,10 +75,10 @@ test.describe('browser', () => {
   test.beforeAll(() => {
     if (!BROWSER)
       throw new Error(
-        'NEXUS_BROWSER is not set: point it at the built Nexus One browser executable (see e2e/README.md).',
+        'DANACO_NEXUS_1_BROWSER is not set: point it at the built Nexus One browser executable (see e2e/README.md).',
       );
     if (!existsSync(BROWSER))
-      throw new Error(`NEXUS_BROWSER points at a missing file: ${BROWSER} (build the browser first).`);
+      throw new Error(`DANACO_NEXUS_1_BROWSER points at a missing file: ${BROWSER} (build the browser first).`);
   });
 
   test.beforeEach(async () => {
@@ -100,7 +100,7 @@ test.describe('browser', () => {
         `--nexus-issuer=${issuer}`,
         `--nexus-account-origin=${issuer}/nexus-one2/konto`,
         `--nexus-sync-url=${issuer}/nexus-one2/sync/chrome-sync`,
-        ...(process.env.NEXUS_E2E_LOOPBACK ? [`--host-resolver-rules=MAP ${host} 127.0.0.1`] : []),
+        ...(process.env.DANACO_NEXUS_1_E2E_LOOPBACK ? [`--host-resolver-rules=MAP ${host} 127.0.0.1`] : []),
       ],
     });
   });
@@ -168,7 +168,7 @@ test.describe('Nexus API with the token of the browser client', () => {
     const request = await playwright.request.newContext({ ignoreHTTPSErrors: false });
     const login = await request.post(`${issuer}/api/konto/logowanie`, {
       headers: { 'x-nexus-request': '1' },
-      data: { email: env.NEXUS_ONE_TEST_EMAIL, password: env.NEXUS_ONE_TEST_HASLO },
+      data: { email: env.DANACO_NEXUS_1_ONE_TEST_EMAIL, password: env.DANACO_NEXUS_1_ONE_TEST_PASSWORD },
     });
     expect(login.status()).toBe(200);
 

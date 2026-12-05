@@ -32,10 +32,10 @@ w cenniku i zaworem chroniącym wspólny limit.
 
 | Pozycja | Stawka | Zmienna środowiskowa |
 |---|---|---|
-| 1000 żetonów wysłanych do modelu | 1 kredyt | `NEXUS_KREDYT_1K_WEJSCIE` |
-| 1000 żetonów wygenerowanych przez model | 5 kredytów | `NEXUS_KREDYT_1K_WYJSCIE` |
-| 1000 żetonów zapisanych przez model do pamięci podręcznej | 1 kredyt | `NEXUS_KREDYT_1K_ZAPIS_PAMIECI` |
-| Opłata minimalna za przebieg | 1 kredyt | `NEXUS_KREDYT_MINIMUM` |
+| 1000 żetonów wysłanych do modelu | 1 kredyt | `DANACO_NEXUS_1_CREDIT_1K_INPUT` |
+| 1000 żetonów wygenerowanych przez model | 5 kredytów | `DANACO_NEXUS_1_CREDIT_1K_OUTPUT` |
+| 1000 żetonów zapisanych przez model do pamięci podręcznej | 1 kredyt | `DANACO_NEXUS_1_CREDIT_1K_WRITE_MEMORY` |
+| Opłata minimalna za przebieg | 1 kredyt | `DANACO_NEXUS_1_CREDIT_MINIMUM` |
 
 Żetony odczytane z pamięci podręcznej liczą się jak wejściowe — to nadal praca modelu; zapis do pamięci
 podręcznej ma osobną stawkę (zużywa limit kont silnika jak zwykłe wejście).
@@ -64,10 +64,10 @@ Dopłata liczy się za każde wywołanie narzędzia w przebiegu.
 ### Dopłata czasowa i minuty maszyn (cennik z 04.10.2026)
 
 - **Czas pracy narzędzia.** Każde narzędzie, także dodane później, kosztuje 1 kredyt za każde pełne 10 sekund
-  ponad pierwsze 10 (`NEXUS_KREDYT_CZAS_PROG_S`, `NEXUS_KREDYT_CZAS_KROK_S`). Dla wywołania liczy się większa z
+  ponad pierwsze 10 (`DANACO_NEXUS_1_CREDIT_TIME_THRESHOLD_S`, `DANACO_NEXUS_1_CREDIT_TIME_STEP_S`). Dla wywołania liczy się większa z
   dwóch kwot: stała dopłata z tabeli albo dopłata czasowa.
 - **Maszyny wirtualne** (narzędzie `srodowisko`): kredyty za każdą rozpoczętą minutę pracy w przebiegu —
-  `windows` 5, `android` 5, `linux` 2 (`NEXUS_KREDYT_MASZYNA_<STREFA>`). Czas liczy się od pierwszej do ostatniej
+  `windows` 5, `android` 5, `linux` 2 (`DANACO_NEXUS_1_CREDIT_MACHINE_<STREFA>`). Czas liczy się od pierwszej do ostatniej
   operacji na strefie; operacje `stan`, `wykaz` i `instrukcja` maszyny nie używają.
 
 ## Przydziały

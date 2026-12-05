@@ -78,7 +78,7 @@ Format AppImage nie jest wytwarzany ([Brak formatu AppImage](../../../docs/adr/n
 ## 2. Windows (x64)
 
 Budowa krzyżowa na hoście serwera ([Budowa Windows na serwerze Linux i maszyna testowa Windows](../../../docs/adr/nexus-one/0039-windows-cross-build-and-test-machine.md)): `scripts/build.sh win-x64 mini_installer` oraz cel
-metainstalatora aktualizatora (`UpdaterSetup.exe`), a na hoście narzędzie oznaczania `chrome/updater/tools:tag_exe` (`out/linux-x64/tag_exe`, zmienna `NEXUS_TAG_TOOL`). Potem:
+metainstalatora aktualizatora (`UpdaterSetup.exe`), a na hoście narzędzie oznaczania `chrome/updater/tools:tag_exe` (`out/linux-x64/tag_exe`, zmienna `DANACO_NEXUS_1_TAG_TOOL`). Potem:
 
 ```bash
 scripts/package-windows.sh [--require-signature] ../dist
@@ -91,8 +91,8 @@ Wynik w `../dist/windows`:
   instaluje aktualizator i pobiera aktualną wersję przeglądarki z serwera aktualizacji;
 - `SHA256SUMS-win-x64`.
 
-Podpis Authenticode wykonuje `scripts/sign-windows.sh` (`osslsigncode`, certyfikat PKCS#12 i plik hasła ze ścieżek `NEXUS_ONE_AUTHENTICODE_PFX` i `NEXUS_ONE_AUTHENTICODE_PASSWORD_FILE`, domyślnie w
-`$NEXUS_SECRETS_DIR/nexus-one/`). Certyfikat jest opcjonalny ([Windows bez podpisu Authenticode do czasu certyfikatu](../../../docs/adr/nexus-one/0080-windows-unsigned-release.md)): bez niego pakiet powstaje niepodpisany z ostrzeżeniem, a metainstalator dostaje podpis nośnikowy tylko na oznaczenie (certyfikat jednorazowy, niezaufany); `--require-signature` wymusza prawdziwy podpis. Oznaczenie metainstalatora jest zapisywane po podpisie. Pliki wewnątrz
+Podpis Authenticode wykonuje `scripts/sign-windows.sh` (`osslsigncode`, certyfikat PKCS#12 i plik hasła ze ścieżek `DANACO_NEXUS_1_ONE_AUTHENTICODE_PFX` i `DANACO_NEXUS_1_ONE_AUTHENTICODE_PASSWORD_FILE`, domyślnie w
+`$DANACO_NEXUS_1_SECRETS_DIR/nexus-one/`). Certyfikat jest opcjonalny ([Windows bez podpisu Authenticode do czasu certyfikatu](../../../docs/adr/nexus-one/0080-windows-unsigned-release.md)): bez niego pakiet powstaje niepodpisany z ostrzeżeniem, a metainstalator dostaje podpis nośnikowy tylko na oznaczenie (certyfikat jednorazowy, niezaufany); `--require-signature` wymusza prawdziwy podpis. Oznaczenie metainstalatora jest zapisywane po podpisie. Pliki wewnątrz
 archiwum metainstalatora (aktualizator) ten skrypt nie podpisuje; to ograniczenie opisuje wiersz „certyfikat Authenticode” w Blokady.
 
 ---
@@ -106,7 +106,7 @@ publikowany jest tylko win-x64 ([Platformy i formaty pierwszego wydania](../../.
 
 ## 4. Linux arm64
 
-Drzewo musi mieć sysroot arm64: `NEXUS_TARGET_CPU=x64,arm64 scripts/sync.sh`. Potem `scripts/build.sh linux-arm64 chrome chrome_sandbox` i `scripts/package.sh linux-arm64` (nazwy z `arm64` i `aarch64`). Nie zbudowano.
+Drzewo musi mieć sysroot arm64: `DANACO_NEXUS_1_TARGET_CPU=x64,arm64 scripts/sync.sh`. Potem `scripts/build.sh linux-arm64 chrome chrome_sandbox` i `scripts/package.sh linux-arm64` (nazwy z `arm64` i `aarch64`). Nie zbudowano.
 
 ---
 
@@ -120,7 +120,7 @@ scripts/package-macos.sh [--require-signature] mac-arm64 ../dist
 ```
 
 Wynik w `../dist/macos`: `NexusOne-<wersja>-mac-arm64.dmg` i `SHA256SUMS-mac-arm64`. Podpis Developer ID i notaryzację robi potok Chromium (`chrome/installer/mac/sign_chrome.py`); sekrety to pliki
-(`apple-developer-id.p12`, `apple-developer-id-haslo`, `apple-notary.p8`, `apple-notary.env` albo ścieżki `NEXUS_ONE_APPLE_*`). Bez certyfikatu powstaje podpis ad hoc (tylko dla tego Maca). Wymaga komputera z macOS i konta
+(`apple-developer-id.p12`, `apple-developer-id-haslo`, `apple-notary.p8`, `apple-notary.env` albo ścieżki `DANACO_NEXUS_1_ONE_APPLE_*`). Bez certyfikatu powstaje podpis ad hoc (tylko dla tego Maca). Wymaga komputera z macOS i konta
 Apple Developer (wiersz „komputer Mac i konto Apple Developer” w Blokady). Nie zbudowano.
 
 ---
@@ -137,7 +137,7 @@ scripts/publish-play.sh ../dist/android/NexusOne-<wersja>-android-arm64.aab   # 
 ```
 
 Wynik w `../dist/android`: APK (klucz wydania), AAB (klucz wysyłkowy) i `SHA256SUMS-android-arm64`. APK na serwer publikuje `infrastruktura/deploy/publish-android.sh`
-([Publikacja pliku APK Androida na serwer i wpis w wykazie pobrań](../../../docs/adr/nexus-one/0077-android-apk-publication.md)); AAB trafia do Google Play przez `publish-play.sh`. Klucze i konto usługi Google Play to pliki (`NEXUS_ONE_ANDROID_*`, `NEXUS_ONE_PLAY_KEY`). Nie zbudowano
+([Publikacja pliku APK Androida na serwer i wpis w wykazie pobrań](../../../docs/adr/nexus-one/0077-android-apk-publication.md)); AAB trafia do Google Play przez `publish-play.sh`. Klucze i konto usługi Google Play to pliki (`DANACO_NEXUS_1_ONE_ANDROID_*`, `DANACO_NEXUS_1_ONE_PLAY_KEY`). Nie zbudowano
 (pierwszy etap planu Androida niewykonany; wiersz „Android” w Blokady).
 
 ---

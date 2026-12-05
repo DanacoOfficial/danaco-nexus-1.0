@@ -19,9 +19,9 @@ i przykład użycia są tu, bo rejestr ich nie zna.
 Uruchamiane razem z `assets.py` przed `dev`, `build` i `test`.
 
 Liczba programów serwera na stronie (`LICZBA_PROGRAMOW`) to hasło „ponad 1200” (decyzja właściciela
-10.10.2026), nie liczba z rejestru; rejestr (`$NEXUS_PROGRAMS_DIR/catalog/registry`) daje liczbę
+10.10.2026), nie liczba z rejestru; rejestr (`$DANACO_NEXUS_1_PROGRAMS_DIR/catalog/registry`) daje liczbę
 dziedzin, a gdy ma mniej programów niż hasło, skrypt to zgłasza. Bez rejestru (zmienne
-NEXUS_PROGRAMS_DIR i NEXUS_REJESTR_PROGRAMOW nieustawione) skrypt zachowuje liczby z poprzednio
+DANACO_NEXUS_1_PROGRAMS_DIR i DANACO_NEXUS_1_REGISTRY_PROGRAMS nieustawione) skrypt zachowuje liczby z poprzednio
 wygenerowanego pliku katalogu.
 """
 
@@ -546,8 +546,8 @@ HASLO_LICZBY_PROGRAMOW = 1200
 
 
 def rejestr_programow() -> Path:
-    """Rejestr programów serwera; inny katalog wskazuje ``NEXUS_REJESTR_PROGRAMOW``."""
-    return Path(os.environ.get("NEXUS_REJESTR_PROGRAMOW") or Path(os.environ.get("NEXUS_PROGRAMS_DIR", "")) / "catalog/registry")
+    """Rejestr programów serwera; inny katalog wskazuje ``DANACO_NEXUS_1_REGISTRY_PROGRAMS``."""
+    return Path(os.environ.get("DANACO_NEXUS_1_REGISTRY_PROGRAMS") or Path(os.environ.get("DANACO_NEXUS_1_PROGRAMS_DIR", "")) / "catalog/registry")
 
 
 def liczba_wpisow_rejestru(rejestr: Path) -> int:
@@ -630,7 +630,7 @@ def main() -> int:
         dziedzin = liczba_dziedzin_rejestru(rejestr)
         programow = liczba_programow_na_stronie(na_serwerze)
     else:
-        # Bez rejestru (NEXUS_PROGRAMS_DIR lub NEXUS_REJESTR_PROGRAMOW nieustawione) zostają liczby
+        # Bez rejestru (DANACO_NEXUS_1_PROGRAMS_DIR lub DANACO_NEXUS_1_REGISTRY_PROGRAMS nieustawione) zostają liczby
         # z poprzedniego wygenerowania pliku; liczba zastępcza wyglądałaby na prawdziwą.
         poprzednie = cel.read_text(encoding="utf-8") if cel.is_file() else ""
         trafienie_programow = re.search(r"export const LICZBA_PROGRAMOW = (\d+);", poprzednie)
@@ -638,7 +638,7 @@ def main() -> int:
         if not (trafienie_programow and trafienie_dziedzin):
             print(
                 f"katalog narzędzi: brak rejestru programów ({rejestr}) i brak poprzednio wygenerowanych "
-                "liczb w pliku katalogu; ustaw NEXUS_PROGRAMS_DIR albo NEXUS_REJESTR_PROGRAMOW",
+                "liczb w pliku katalogu; ustaw DANACO_NEXUS_1_PROGRAMS_DIR albo DANACO_NEXUS_1_REGISTRY_PROGRAMS",
                 file=sys.stderr,
             )
             return 1

@@ -299,12 +299,12 @@ def test_raport_pominiety_nie_psuje_wyniku() -> None:
 def test_dane_konta_z_plikow_etapu(tmp_path: Path) -> None:
     konto = tmp_path / "smoke-account.env"
     konto.write_text(
-        f"# konto\nNEXUS_SMOKE_LOGIN='{EMAIL}'\nNEXUS_SMOKE_PASSWORD=\"{HASLO}\"\n", encoding="utf-8"
+        f"# konto\nDANACO_NEXUS_1_SMOKE_LOGIN='{EMAIL}'\nDANACO_NEXUS_1_SMOKE_PASSWORD=\"{HASLO}\"\n", encoding="utf-8"
     )
     plik_stagingu = tmp_path / "staging.env"
     plik_stagingu.write_text(
-        "NEXUS_ONE_TEST_EMAIL=inne@example.com\nNEXUS_ONE_TEST_BASIC_UZYTKOWNIK=staging\n"
-        "NEXUS_ONE_TEST_BASIC_HASLO=haslo-stagingu\n",
+        "DANACO_NEXUS_1_ONE_TEST_EMAIL=inne@example.com\nDANACO_NEXUS_1_ONE_TEST_BASIC_USER=staging\n"
+        "DANACO_NEXUS_1_ONE_TEST_BASIC_PASSWORD=haslo-stagingu\n",
         encoding="utf-8",
     )
     srodowisko = {"E2E_PLIK_KONTA": str(konto), "E2E_PLIK_STAGINGU": str(plik_stagingu)}
@@ -339,7 +339,7 @@ def test_main_uzycie_i_brak_danych_bez_sekretow_na_wyjsciu(
     assert e2e.main(["production", "--tylko", "nie-ma-takiego"], {}) == 2
     assert e2e.main(["production", "staging"], {}) == 2
     konto = tmp_path / "smoke-account.env"
-    konto.write_text(f"NEXUS_SMOKE_LOGIN={EMAIL}\n", encoding="utf-8")
+    konto.write_text(f"DANACO_NEXUS_1_SMOKE_LOGIN={EMAIL}\n", encoding="utf-8")
     assert e2e.main(["production"], {"E2E_PLIK_KONTA": str(konto)}) == 2
     wyjscie = capsys.readouterr()
     assert "E2E_HASLO" in wyjscie.err and EMAIL not in wyjscie.out + wyjscie.err

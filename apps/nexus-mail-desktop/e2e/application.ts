@@ -10,9 +10,9 @@
 // License:          see the LICENSE file or https://www.danaco-group.pl
 import { resolve } from 'node:path';
 
-/** The binary under test: `NEXUS_E2E_APPLICATION`, else the `pnpm build:e2e` output of `src-tauri/target`. */
+/** The binary under test: `DANACO_NEXUS_1_E2E_APPLICATION`, else the `pnpm build:e2e` output of `src-tauri/target`. */
 export const application =
-  process.env['NEXUS_E2E_APPLICATION'] ??
+  process.env['DANACO_NEXUS_1_E2E_APPLICATION'] ??
   resolve(import.meta.dirname, '../src-tauri/target/release/nexus-mail-desktop');
 
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.

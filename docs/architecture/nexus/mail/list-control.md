@@ -15,7 +15,7 @@
 | **Dotyczy** | 3 wiadomości z `backend/nexus/portal/mail_templates` (`strony-wycofanie`, `kontakt-zespol`, `kontakt-potwierdzenie`); źródło: `tools/nexus/mail/content.py`, `system.py` |
 | **Poza zakresem** | Wiadomości kont, płatności, grup i dokumentów prowadzi Nexus Home. W `content.py` mają `wdrozona=False`; ich lista kontrolna należy do dokumentacji Home |
 | **Narzędzie** | `tools/nexus/mail/dispatch_sample.py` — kontrola treści i wysyłka próbna z przykładowymi zmiennymi |
-| **Kiedy powtarzać** | po każdej zmianie w `narzedzia/poczta/`, po zmianie `NEXUS_PORTAL_FIRMA_*` albo nadawcy poczty |
+| **Kiedy powtarzać** | po każdej zmianie w `narzedzia/poczta/`, po zmianie `DANACO_NEXUS_1_PORTAL_COMPANY_*` albo nadawcy poczty |
 | **Ostatnia próba** | kontrola treści i render w lokalnym mailpit z 29.09.2026 (wiadomości 25–27 dawnej listy: wynik OK); doręczenie do skrzynek zewnętrznych — do wykonania |
 
 Polecenia uruchamia się interpreterem środowiska warstwy serwerowej (`$PY` — to samo, w którym działają testy,
@@ -39,7 +39,7 @@ robi to samo w kontroli wydań.
 Wiadomości nie wychodzą poza serwer. Wolne porty dobrać przed startem (`ss -ltn`).
 
 ```
-$NEXUS_PROGRAMS_DIR/bin/mailpit --smtp 127.0.0.1:18025 --listen 127.0.0.1:18026 --database "$TMPDIR/mailpit-proba.db" &
+$DANACO_NEXUS_1_PROGRAMS_DIR/bin/mailpit --smtp 127.0.0.1:18025 --listen 127.0.0.1:18026 --database "$TMPDIR/mailpit-proba.db" &
 $PY tools/nexus/mail/dispatch_sample.py --do proba@danaco-nexus.test --port 18025
 curl -s http://127.0.0.1:18026/api/v1/messages | jq '.total'                 # oczekiwane: 3
 curl -s http://127.0.0.1:18026/api/v1/message/<ID>/html-check | jq '.Total'  # zgodność z klientami poczty
@@ -51,12 +51,12 @@ Po próbie zatrzymać mailpit i usunąć bazę.
 
 ## 3. Doręczenie na stagingu — do wykonania przez operatora
 
-Warunek: działająca poczta systemowa (`GET /api/portal/stan` → `poczta_dziala: true`) i `NEXUS_PORTAL_FIRMA_*`
+Warunek: działająca poczta systemowa (`GET /api/portal/stan` → `poczta_dziala: true`) i `DANACO_NEXUS_1_PORTAL_COMPANY_*`
 w konfiguracji stagingu. Wysyłka drogą production — kontem systemowym z konfiguracji środowiska — na skrzynkę
 testową właściciela (zewnętrzną: Gmail albo Outlook):
 
 ```
-sudo -u <konto-usług> bash -c 'set -a; . $NEXUS_SECRETS_DIR/nexus/staging/nexus.env; \
+sudo -u <konto-usług> bash -c 'set -a; . $DANACO_NEXUS_1_SECRETS_DIR/nexus/staging/nexus.env; \
   exec <venv stagingu>/bin/python tools/nexus/mail/dispatch_sample.py --do <skrzynka testowa> --przez-portal'
 ```
 
@@ -70,9 +70,9 @@ przez klientów poczty według kontroli mailpit); doręczenie — do wykonania w
 
 | Nr | Kod | Wiadomość | Zdarzenie wyzwalające | Nadawca | Treść | Render | Doręczenie |
 |---|---|---|---|---|---|---|---|
-| 1 | `strony-wycofanie` | Zapowiedź wycofania publikacji stron ponad limit planu | Pętla produkcyjna (`NEXUS_PETLE_PRODUKCYJNE=1`, kontrola `NEXUS_STRONY_LIMITY`): strony ponad limit planu dostają termin wycofania po karencji `NEXUS_STRONY_KARENCJA_DNI` — raz na termin. | Nexus | OK | OK (89,2%) | do wykonania |
-| 2 | `kontakt-zespol` | Zgłoszenie z formularza kontaktowego — powiadomienie zespołu | Zgłoszenie z formularza kontaktowego (`POST /api/portal/kontakt`); odbiorca `NEXUS_PORTAL_KONTAKT_ZESPOL` (pusty = adres pomocy), Reply-To nadawcy. | Nexus | OK | OK (90,9%) | do wykonania |
-| 3 | `kontakt-potwierdzenie` | Potwierdzenie przyjęcia wiadomości z formularza kontaktowego | To samo zgłoszenie; odbiorca — adres z formularza. Termin odpowiedzi tylko z `NEXUS_PORTAL_KONTAKT_CZAS_ODPOWIEDZI`. | Nexus | OK | OK (89,0%) | do wykonania |
+| 1 | `strony-wycofanie` | Zapowiedź wycofania publikacji stron ponad limit planu | Pętla produkcyjna (`DANACO_NEXUS_1_LOOPS_PRODUCTION=1`, kontrola `DANACO_NEXUS_1_PAGES_LIMITS`): strony ponad limit planu dostają termin wycofania po karencji `DANACO_NEXUS_1_PAGES_GRACE_DAYS` — raz na termin. | Nexus | OK | OK (89,2%) | do wykonania |
+| 2 | `kontakt-zespol` | Zgłoszenie z formularza kontaktowego — powiadomienie zespołu | Zgłoszenie z formularza kontaktowego (`POST /api/portal/kontakt`); odbiorca `DANACO_NEXUS_1_PORTAL_CONTACT_TEAM` (pusty = adres pomocy), Reply-To nadawcy. | Nexus | OK | OK (90,9%) | do wykonania |
+| 3 | `kontakt-potwierdzenie` | Potwierdzenie przyjęcia wiadomości z formularza kontaktowego | To samo zgłoszenie; odbiorca — adres z formularza. Termin odpowiedzi tylko z `DANACO_NEXUS_1_PORTAL_CONTACT_TIME_REPLIES`. | Nexus | OK | OK (89,0%) | do wykonania |
 
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->

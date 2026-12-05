@@ -74,7 +74,7 @@ i wznawia tę samą sesję CLI (`backend/nexus/agent/accounts.py`). Profil bez k
 na jednym tokenie `claude-profil/oauth-token`. **Production i staging mają rozłączne pule kont**
 (2.10.2026: production `konto-1`…`konto-3`, staging `konto-4`): wspólne konto to wspólny limit
 użycia. Tokenów nie kopiuje się między środowiskami; `deploy/server-release/promote.sh` odmawia wydania,
-gdy ten sam token jest w obu pulach, i ostrzega, gdy `NEXUS_WORKER_CONCURRENCY` środowiska przekracza
+gdy ten sam token jest w obu pulach, i ostrzega, gdy `DANACO_NEXUS_1_WORKER_CONCURRENCY` środowiska przekracza
 liczbę jego kont (production 3, staging 1 — liczba kont stagingu to parametr jego konfiguracji). Proces CLI startuje w osobnej przestrzeni montowań (`bwrap`):
 widzi przestrzeń użytkownika i łańcuch narzędzi serwera, nie widzi kodu Nexusa ani
 pozostałych projektów na dysku. Narzędzia Nexusa dostarcza serwer MCP — uruchamiany
@@ -130,7 +130,7 @@ konta, tylko kolejną przestrzenią.
 |---|---|
 | Rozmowy, wiadomości, przebiegi | `conversations.owner_id` |
 | Pliki i wyniki narzędzi | `files.owner_id`, przestrzeń według planu konta z Nexus Home (`payments/permissions.py`, `limity_uzytkownika`) |
-| Skrzynki pocztowe | `uzytkownicy/poczta-konta/<konto>.json` production (`NEXUS_UZYTKOWNICY_DIR`), prawa 600 |
+| Skrzynki pocztowe | `uzytkownicy/poczta-konta/<konto>.json` production (`DANACO_NEXUS_1_USERS_DIR`), prawa 600 |
 | Sesje i klucze urządzeń | `sessions.owner_id`, `device_tokens.owner_id` |
 | Kredyty i ich księga | w Nexus Home; Nexus liczy koszt pracy (`payments/credits.py`) i zgłasza obciążenia (dawne tabele `platnosci_kredyty*` są tylko na liście do usunięcia w `home/migration.py`) |
 
@@ -148,7 +148,7 @@ pojawiają się nigdzie w interfejsie ani w komunikatach dla użytkownika.
 ## Wydania: strefa robocza → staging → production
 
 Repozytorium nie jest production. Kod, który widzą użytkownicy, bierze się z niezmiennego
-wydania wskazanego dowiązaniem `$NEXUS_PROJECT_DIR/environments/production/nexus/current` — dotyczy to **obu** procesów: API
+wydania wskazanego dowiązaniem `$DANACO_NEXUS_1_PROJECT_DIR/environments/production/nexus/current` — dotyczy to **obu** procesów: API
 i procesu roboczego, czyli samego agenta. Podgląd przed wypuszczeniem stoi pod
 `https://test.danaco-nexus.pl` (hasło, `noindex`, własna baza, własne dane i **własny
 proces roboczy** — bez niego staging przyjmowałby zlecenia, których nikt nie wykonuje).
@@ -184,7 +184,7 @@ Szczegóły, w tym cofanie i hasło do stagingu: [`tools/nexus/release-checks/RE
 Agent pracuje **programami serwera**, a nie gotowcami (decyzja właściciela z 28.09.2026). Pełny
 wykaz programów (ponad 1200 — tak mówią teksty stron, `frontend/src/data/tools.ts`; liczbę podaje kontrola „programy serwera” w
 `deploy/nexus-cli.sh doctor`) z opisem i przykładem wywołania ma w instrukcji, budowanej przy każdym
-zadaniu z katalogu `$NEXUS_PROGRAMS_DIR/catalog/registry`. Każdy program uruchamia przez `run_program`:
+zadaniu z katalogu `$DANACO_NEXUS_1_PROGRAMS_DIR/catalog/registry`. Każdy program uruchamia przez `run_program`:
 w piaskownicy bwrap, na kopiach plików z rozmowy, z internetem przez proxy (bez dostępu do
 usług serwera).
 
@@ -214,8 +214,8 @@ moduły w `dokumentacja/moduly/`; kompletny wykaz agenta daje
 | `inspect_files` | Rodzaj pliku, strony, warstwa tekstowa, metryki jakości obrazu, parametry audio/wideo, zawartość ZIP | PyMuPDF, OpenCV, FFprobe |
 | `view_pages` | Podgląd stron PDF/DOCX/XLSX/PPTX i obrazów dla modelu | PyMuPDF, LibreOffice |
 | `extract_text` | Tekst z PDF i dokumentów biurowych | PyMuPDF, Apache Tika |
-| `server_programs` | Szczegóły programu serwera: do czego służy, kiedy go używać, przykład wywołania | katalog `$NEXUS_PROGRAMS_DIR/catalog` |
-| `program_instrukcja` | Pełna instrukcja programu (skill: `SKILL.md`, na żądanie plik z `references/`), dociągana dopiero przed użyciem programu; tylko pliki .md z katalogu skilla, do 40 tys. znaków na odpowiedź | `$NEXUS_PROGRAMS_DIR/catalog/skills` (`NEXUS_SKILLE_PROGRAMOW`), mapa `indeks.json` utrzymywana przez serwer katalogu programów |
+| `server_programs` | Szczegóły programu serwera: do czego służy, kiedy go używać, przykład wywołania | katalog `$DANACO_NEXUS_1_PROGRAMS_DIR/catalog` |
+| `program_instrukcja` | Pełna instrukcja programu (skill: `SKILL.md`, na żądanie plik z `references/`), dociągana dopiero przed użyciem programu; tylko pliki .md z katalogu skilla, do 40 tys. znaków na odpowiedź | `$DANACO_NEXUS_1_PROGRAMS_DIR/catalog/skills` (`DANACO_NEXUS_1_SKILLS_PROGRAMS`), mapa `indeks.json` utrzymywana przez serwer katalogu programów |
 | `run_program` | Uruchomienie dowolnego programu serwera na kopiach plików z rozmowy, na szkicu strony (`strona`, zmiany wracają po zapisaniu wersji) albo na projekcie modułu Kod (`projekt`, tylko do odczytu); pliki źródłowe pisze model, nowe pliki wracają jako wyniki | bwrap, proxy sieci, `xvfb-run` dla programów okienkowych |
 | `check_grammar` | Pisownia, gramatyka, interpunkcja, styl | LanguageTool (usługa serwera) |
 | `cloud_browse`, `cloud_import`, `cloud_save` | Pliki w chmurze osobistej: przeglądanie, pobieranie, zapis wyników | Nextcloud (WebDAV) |
@@ -245,9 +245,9 @@ programów agenta ustawiają zmienne środowiska opisane w `.env.example` w korz
 zawiera jednostek systemowych, konfiguracji serwera HTTP, wpisów DNS ani instalatorów hosta — te elementy należą do
 konfiguracji środowiska uruchomieniowego.
 
-Programy agenta z katalogu `NEXUS_PROGRAMS_DIR` są tylko używane: Apache Tika (tika-app), Tesseract
+Programy agenta z katalogu `DANACO_NEXUS_1_PROGRAMS_DIR` są tylko używane: Apache Tika (tika-app), Tesseract
 (pol, eng, osd), unpaper, ImageMagick, LibreOffice, Inkscape, GIMP, FFmpeg, Real-ESRGAN,
-Node.js i Claude Code CLI (polecenie wskazuje `NEXUS_CODE_CLI_LAUNCHER`).
+Node.js i Claude Code CLI (polecenie wskazuje `DANACO_NEXUS_1_CODE_CLI_LAUNCHER`).
 
 ## Wdrożenie
 
@@ -271,7 +271,7 @@ deploy/nexus-cli.sh schemat --indeksy  # brakujące indeksy istniejących tabel 
 ```
 
 Wdrożenie wykonuje `--migruj` samo, kodem nowej wersji, zanim ta przejmie ruch
-(`NEXUS_WYDANIE_MIGRACJA=0` pomija krok świadomie). Rewizja początkowa
+(`DANACO_NEXUS_1_RELEASE_MIGRATION=0` pomija krok świadomie). Rewizja początkowa
 (`0001`) przyjmuje pustą bazę i bazę założoną dawnym `create_all` (dopisuje tylko brakujące tabele
 i kolumny). Nowy model albo zmiana modelu wymaga nowej rewizji w `backend/nexus/migrations/versions`;
 rewizje po początkowej wyłącznie dodają (nowa tabela, kolumna z wartością domyślną), żeby wersja,
@@ -293,7 +293,7 @@ wykonuje tylko lekkie kontrole, `--online` — dodatkowo jedno
 krótkie zapytanie przez CLI. Kontrola, która zawiedzie, jest jednym wynikiem z wielu —
 diagnostyka zawsze dochodzi do końca listy.
 
-Dziennik zdarzeń: pliki w katalogu `NEXUS_LOGI_DIR` (`api.log`, `worker.log`, `media.log`, `powiadomienia.log`,
+Dziennik zdarzeń: pliki w katalogu `DANACO_NEXUS_1_LOGS_DIR` (`api.log`, `worker.log`, `media.log`, `powiadomienia.log`,
 `mcp-RRRR-MM-DD.log`). Wpisy są wierszami JSON — opis w rozdziale „Obserwowalność”.
 
 ## Aplikacja (PWA)
@@ -338,11 +338,11 @@ z `/api/voice/config`, a wybór zapamiętuje się w ustawieniach.
 | Rozpoznawanie mowy — zapas | Whisper large-v3-turbo (faster-whisper, CTranslate2, int8, CPU) | `programy/models/whisper-large-v3-turbo` |
 | Synteza mowy — pierwsza | Google Chirp3-HD, 30 głosów polskich | klucz `google-api-key` (katalog sekretów etapu) |
 | Synteza mowy — zapas | Piper, polskie głosy gosia, mc_speech, darkman (Gosia, Magda, Marek) | `programy/models/piper` |
-| API | `/api/voice/config`, `/api/voice/transcribe`, `/api/voice/speak` | proces `mowa` (`backend/nexus/process_speech.py`, gniazdo `NEXUS_MOWA_GNIAZDO`; bez ustawionego gniazda modele ładuje proces API) |
+| API | `/api/voice/config`, `/api/voice/transcribe`, `/api/voice/speak` | proces `mowa` (`backend/nexus/process_speech.py`, gniazdo `DANACO_NEXUS_1_SPEECH_SOCKET`; bez ustawionego gniazda modele ładuje proces API) |
 
 Wypowiedzi z rozmowy głosowej trafiają do tej samej rozmowy co tekst; Claude
 dostaje wtedy wskazówkę, by odpowiadać zwięźle i bez formatowania, oraz niższy
-poziom wysiłku (`NEXUS_CLAUDE_VOICE_EFFORT`, domyślnie `low`), żeby odpowiedź
+poziom wysiłku (`DANACO_NEXUS_1_CLAUDE_VOICE_EFFORT`, domyślnie `low`), żeby odpowiedź
 przychodziła szybciej.
 
 ## Adresy
@@ -375,13 +375,13 @@ we własnym klastrze PostgreSQL projektu. Zadania w tle wykonuje co 5 minut cykl
 
 | Ścieżka | Zawartość |
 |---|---|
-| `$NEXUS_SERVICES_DIR/frankenphp/` | serwer PHP (FrankenPHP) |
+| `$DANACO_NEXUS_1_SERVICES_DIR/frankenphp/` | serwer PHP (FrankenPHP) |
 | `produkcja/dane/nextcloud/nextcloud/` | kod Nextcloud i jego `config/config.php` |
 | `produkcja/uzytkownicy/chmura/` | pliki użytkowników w chmurze |
 | `environments/production/nexus/config/chmura/` | konfiguracja serwera (`Caddyfile`) i PHP z szablonów `deploy/chmura/*.szablon` |
 | `deploy/chmura/` | szablony, skrypt instalacji (`konfiguracja.sh`) i `occ.sh` |
 
-Asystent korzysta z chmury przez WebDAV (hasło aplikacji w `chmura-token` w katalogu sekretów etapu, `$NEXUS_SECRETS_DIR/nexus/production`):
+Asystent korzysta z chmury przez WebDAV (hasło aplikacji w `chmura-token` w katalogu sekretów etapu, `$DANACO_NEXUS_1_SECRETS_DIR/nexus/production`):
 
 | Narzędzie | Działanie |
 |---|---|
@@ -402,65 +402,65 @@ Ustawienia z plików zmiennych etapu w `konfiguracja/` (wzór z opisami: `.env.e
 
 | Zmienna | Znaczenie | Domyślnie |
 |---|---|---|
-| `NEXUS_DATABASE_URL` | Baza PostgreSQL (gniazdo projektu) | `…@/nexus?host=…/dane/run&port=5433` |
-| `NEXUS_CLAUDE_BIN` | Program Claude Code CLI | `claude` z `PATH` (na serwerze `$NEXUS_PROGRAMS_DIR/bin/claude`) |
-| `NEXUS_CLAUDE_PROFILE_DIR` | Profil CLI projektu (tokeny kont w `oauth-tokeny/`, zapasowo `oauth-token`) | `dane/claude-profil` |
-| `NEXUS_CLAUDE_MODEL` | Model agenta | `claude-opus-5-5` |
-| `NEXUS_CLAUDE_FALLBACK_MODEL` | Model zapasowy przy przeciążeniu | `claude-sonnet-5` |
-| `NEXUS_CLAUDE_EFFORT` | Poziom wysiłku (`low`…`max`); puste = domyślny CLI | puste |
-| `NEXUS_RUN_TIMEOUT_MINUTES` | Limit czasu jednego zadania | `1440` |
-| `NEXUS_TOOL_TIMEOUT_MINUTES` | Limit czasu jednego wywołania narzędzia | `90` |
-| `NEXUS_DATA_DIR` | Katalog danych aplikacji | `dane/app` |
-| `NEXUS_WORKER_CONCURRENCY` | Zadania wykonywane naraz przez proces roboczy — wspólne miejsca dla wszystkich kont (na serwerze nadpisane w `nexus.env`) | `24` |
-| `NEXUS_TOOL_THREADS` | Wątki narzędzi (OCR) na zadanie | `8` |
-| `NEXUS_TIKA_URL` | Serwer Tika; puste = tika-app w trybie wsadowym | puste |
-| `NEXUS_UPLOAD_LIMIT_MB` | Limit rozmiaru przesyłanego pliku | `2048` |
+| `DANACO_NEXUS_1_DATABASE_URL` | Baza PostgreSQL (gniazdo projektu) | `…@/nexus?host=…/dane/run&port=5433` |
+| `DANACO_NEXUS_1_CLAUDE_BIN` | Program Claude Code CLI | `claude` z `PATH` (na serwerze `$DANACO_NEXUS_1_PROGRAMS_DIR/bin/claude`) |
+| `DANACO_NEXUS_1_CLAUDE_PROFILE_DIR` | Profil CLI projektu (tokeny kont w `oauth-tokeny/`, zapasowo `oauth-token`) | `dane/claude-profil` |
+| `DANACO_NEXUS_1_CLAUDE_MODEL` | Model agenta | `claude-opus-5-5` |
+| `DANACO_NEXUS_1_CLAUDE_FALLBACK_MODEL` | Model zapasowy przy przeciążeniu | `claude-sonnet-5` |
+| `DANACO_NEXUS_1_CLAUDE_EFFORT` | Poziom wysiłku (`low`…`max`); puste = domyślny CLI | puste |
+| `DANACO_NEXUS_1_RUN_TIMEOUT_MINUTES` | Limit czasu jednego zadania | `1440` |
+| `DANACO_NEXUS_1_TOOL_TIMEOUT_MINUTES` | Limit czasu jednego wywołania narzędzia | `90` |
+| `DANACO_NEXUS_1_DATA_DIR` | Katalog danych aplikacji | `dane/app` |
+| `DANACO_NEXUS_1_WORKER_CONCURRENCY` | Zadania wykonywane naraz przez proces roboczy — wspólne miejsca dla wszystkich kont (na serwerze nadpisane w `nexus.env`) | `24` |
+| `DANACO_NEXUS_1_TOOL_THREADS` | Wątki narzędzi (OCR) na zadanie | `8` |
+| `DANACO_NEXUS_1_TIKA_URL` | Serwer Tika; puste = tika-app w trybie wsadowym | puste |
+| `DANACO_NEXUS_1_UPLOAD_LIMIT_MB` | Limit rozmiaru przesyłanego pliku | `2048` |
 
 Ścieżki poza katalogiem danych (na serwerze ustawione w `nexus.env`); nieustawione (albo puste)
 zostają w katalogu danych:
 
 | Zmienna | Znaczenie | Domyślnie |
 |---|---|---|
-| `NEXUS_LOGI_DIR` | Dzienniki API, procesu roboczego i serwera MCP | `<NEXUS_DATA_DIR>/logs` |
-| `NEXUS_UZYTKOWNICY_DIR` | Dane kont: `pliki/`, `kod/`, `strony/`, `poczta-konta/`, `chmura-konta/` | pliki, kod i strony w `NEXUS_DATA_DIR` (`files/`, `kod/`, `strony/`), skrzynki klientów w `mail/` obok pliku poczty właściciela, hasła kont chmury obok tokenu chmury |
-| `NEXUS_PRACA_DIR` | Katalogi robocze `work/` i `agent/` | `NEXUS_DATA_DIR` |
-| `NEXUS_CACHE_DIR` | Pamięć podręczna | `<NEXUS_DATA_DIR>/cache` |
-| `NEXUS_POBIERANIE_DIR` | Instalatory udostępniane pod `/pobierz/<plik>` | `<NEXUS_DATA_DIR>/pobieranie` |
-| `NEXUS_WERSJE_DIR` | Magazyn wersji (`doctor` liczy w nim wersje; skrypty wydań wyznaczają go z `deploy/server-release/nexus.conf`) | `$NEXUS_PROJECT_DIR/releases/nexus` |
-| `NEXUS_CHMURA_OCC` | Skrypt `occ` do zakładania kont chmury klientów | `$NEXUS_PROJECT_DIR/environments/production/nexus/current/deploy/chmura/occ.sh` |
+| `DANACO_NEXUS_1_LOGS_DIR` | Dzienniki API, procesu roboczego i serwera MCP | `<DANACO_NEXUS_1_DATA_DIR>/logs` |
+| `DANACO_NEXUS_1_USERS_DIR` | Dane kont: `pliki/`, `kod/`, `strony/`, `poczta-konta/`, `chmura-konta/` | pliki, kod i strony w `DANACO_NEXUS_1_DATA_DIR` (`files/`, `kod/`, `strony/`), skrzynki klientów w `mail/` obok pliku poczty właściciela, hasła kont chmury obok tokenu chmury |
+| `DANACO_NEXUS_1_WORK_DIR` | Katalogi robocze `work/` i `agent/` | `DANACO_NEXUS_1_DATA_DIR` |
+| `DANACO_NEXUS_1_CACHE_DIR` | Pamięć podręczna | `<DANACO_NEXUS_1_DATA_DIR>/cache` |
+| `DANACO_NEXUS_1_DOWNLOAD_DIR` | Instalatory udostępniane pod `/pobierz/<plik>` | `<DANACO_NEXUS_1_DATA_DIR>/pobieranie` |
+| `DANACO_NEXUS_1_VERSIONS_DIR` | Magazyn wersji (`doctor` liczy w nim wersje; skrypty wydań wyznaczają go z `deploy/server-release/nexus.conf`) | `$DANACO_NEXUS_1_PROJECT_DIR/releases/nexus` |
+| `DANACO_NEXUS_1_CLOUD_OCC` | Skrypt `occ` do zakładania kont chmury klientów | `$DANACO_NEXUS_1_PROJECT_DIR/environments/production/nexus/current/deploy/chmura/occ.sh` |
 
 Moduły dołożone później mają własne rodziny zmiennych — opisy i wartości domyślne
-są w `.env.example` oraz w dokumentacji modułu: `NEXUS_PORTAL_*`
-(portal) i `NEXUS_PLATNOSCI_*` ([płatności](payments/README.md)).
-Obserwowalność i procesy dodatkowe: `NEXUS_DZIENNIK_JSON`, `NEXUS_METRYKI_ADRES`, `NEXUS_METRYKI_PORT`,
-`NEXUS_SLADY_WLACZONE`, `NEXUS_SLADY_OTLP_ADRES`, `NEXUS_SLADY_PROBKA`, `NEXUS_MEDIA_WSPOLBIEZNOSC` oraz progi
-alarmów `NEXUS_ALARM_KOLEJKA_GLEBOKOSC`, `NEXUS_ALARM_KOLEJKA_WIEK_S`, `NEXUS_ALARM_UDZIAL_BLEDOW`,
-`NEXUS_ALARM_LIMIT_KONTA` (domyślne wartości: `backend/nexus/config.py`). Skalowanie, magazyn S3, kolejka i
-procesy wydzielone (`NEXUS_STORAGE_BACKEND`, `NEXUS_S3_*`, `NEXUS_PULA_ROBOCZA`, `NEXUS_MIGAWKI_SESJI`,
-`NEXUS_KOLEJKA_*`, `NEXUS_PONOWIENIA_*`, `NEXUS_STRUMIENIE_*`, `NEXUS_BAZA_*`, `NEXUS_MOWA_GNIAZDO`,
-`NEXUS_INDEXER_GNIAZDO`, `NEXUS_PORZADKI_*`, `NEXUS_*_WERSJA_MINIMALNA`) opisuje
+są w `.env.example` oraz w dokumentacji modułu: `DANACO_NEXUS_1_PORTAL_*`
+(portal) i `DANACO_NEXUS_1_PAYMENTS_*` ([płatności](payments/README.md)).
+Obserwowalność i procesy dodatkowe: `DANACO_NEXUS_1_LOG_JSON`, `DANACO_NEXUS_1_METRYKI_ADDRESS`, `DANACO_NEXUS_1_METRYKI_PORT`,
+`DANACO_NEXUS_1_TRACES_ENABLED`, `DANACO_NEXUS_1_TRACES_OTLP_ADDRESS`, `DANACO_NEXUS_1_TRACES_SAMPLE`, `DANACO_NEXUS_1_MEDIA_CONCURRENCY` oraz progi
+alarmów `DANACO_NEXUS_1_ALARM_QUEUE_DEPTH`, `DANACO_NEXUS_1_ALARM_QUEUE_AGE_S`, `DANACO_NEXUS_1_ALARM_SHARE_ERRORS`,
+`DANACO_NEXUS_1_ALARM_LIMIT_ACCOUNTS` (domyślne wartości: `backend/nexus/config.py`). Skalowanie, magazyn S3, kolejka i
+procesy wydzielone (`DANACO_NEXUS_1_STORAGE_BACKEND`, `DANACO_NEXUS_1_S3_*`, `DANACO_NEXUS_1_POOL_WORKING`, `DANACO_NEXUS_1_SNAPSHOTS_SESSION`,
+`DANACO_NEXUS_1_QUEUE_*`, `DANACO_NEXUS_1_RETRIES_*`, `DANACO_NEXUS_1_STREAMS_*`, `DANACO_NEXUS_1_DATABASE_*`, `DANACO_NEXUS_1_SPEECH_SOCKET`,
+`DANACO_NEXUS_1_INDEXER_SOCKET`, `DANACO_NEXUS_1_CLEANUP_*`, `NEXUS_*_WERSJA_MINIMALNA`) opisuje
 `services/nexus-api/.env.example`. Modułu „Piaskownica” (pokazu
 bez konta) w Nexusie nie ma; `/wyprobuj` zakłada konto próbne w Nexus Home.
 
 Zabezpieczenia (domyślne wartości: `backend/nexus/config.py`, opis: `dokumentacja/architecture/architecture-target.md`,
-rozdziały 10 i 11): `NEXUS_KLUCZ_URZADZENIA_WAZNOSC_DNI` (ważność nowego klucza urządzenia, `180`, `0` = bez terminu),
-`NEXUS_KLUCZE_OSTRZEGAJ` (klucze istniejące przed terminem i zakresem: `1` = przekroczenie tylko w audycie jako
-`klucz_ostrzezenie`, `0` = egzekwowanie), `NEXUS_LIMIT_ZADAN_SESJA_MIN` i `NEXUS_LIMIT_ZADAN_ADRES_MIN` (limit żądań API na minutę dla poświadczenia i dla
-adresu klienta, `600` i `3000`, `0` = bez limitu), `NEXUS_NARZEDZIA_LIMIT_PAMIECI_MB`, `NEXUS_NARZEDZIA_LIMIT_PLIKU_MB`,
-`NEXUS_NARZEDZIA_LIMIT_PLIKOW`, `NEXUS_NARZEDZIA_CPU_MNOZNIK` (limity `prlimit` programów zewnętrznych narzędzi),
-`NEXUS_NARZEDZIA_IZOLACJA` (domyślnie `wlaczona`: programy narzędzi pracują w `bwrap`, a bez
+rozdziały 10 i 11): `DANACO_NEXUS_1_KEY_DEVICES_VALIDITY_DAYS` (ważność nowego klucza urządzenia, `180`, `0` = bez terminu),
+`DANACO_NEXUS_1_KEYS_WARN` (klucze istniejące przed terminem i zakresem: `1` = przekroczenie tylko w audycie jako
+`klucz_ostrzezenie`, `0` = egzekwowanie), `DANACO_NEXUS_1_LIMIT_TASKS_SESSION_MIN` i `DANACO_NEXUS_1_LIMIT_TASKS_ADDRESS_MIN` (limit żądań API na minutę dla poświadczenia i dla
+adresu klienta, `600` i `3000`, `0` = bez limitu), `DANACO_NEXUS_1_TOOLS_LIMIT_MEMORY_MB`, `DANACO_NEXUS_1_TOOLS_LIMIT_FILE_MB`,
+`DANACO_NEXUS_1_TOOLS_LIMIT_FILES`, `DANACO_NEXUS_1_TOOLS_CPU_MULTIPLIER` (limity `prlimit` programów zewnętrznych narzędzi),
+`DANACO_NEXUS_1_TOOLS_ISOLATION` (domyślnie `wlaczona`: programy narzędzi pracują w `bwrap`, a bez
 działającego `bwrap` narzędzie odmawia uruchomienia; opis i lista do potwierdzenia na stagingu:
-[Izolacja narzędzi](operations/isolation-tools.md)) i `NEXUS_NARZEDZIA_SIEC`. Szyfrowania dysku
+[Izolacja narzędzi](operations/isolation-tools.md)) i `DANACO_NEXUS_1_TOOLS_NETWORK`. Szyfrowania dysku
 serwera nie ma.
 
 ## Obserwowalność
 
 | Co | Jak | Gdzie |
 |---|---|---|
-| Dzienniki | wiersze JSON: `czas`, `poziom`, `proces`, `modul`, `komunikat`, `run_id`, `conversation_id`, `device_id`, `request_id`, `trace_id`, `wyjatek`; adresy e-mail i poświadczenia w adresach są maskowane; `NEXUS_DZIENNIK_JSON=0` wraca do tekstu | `backend/nexus/logging_setup.py` |
+| Dzienniki | wiersze JSON: `czas`, `poziom`, `proces`, `modul`, `komunikat`, `run_id`, `conversation_id`, `device_id`, `request_id`, `trace_id`, `wyjatek`; adresy e-mail i poświadczenia w adresach są maskowane; `DANACO_NEXUS_1_LOG_JSON=0` wraca do tekstu | `backend/nexus/logging_setup.py` |
 | Identyfikator żądania | nagłówek `X-Request-ID` (przyjęty od serwera Caddy, gdy ma bezpieczną postać, inaczej nadany) wraca w odpowiedzi i trafia do dziennika | `backend/nexus/api/observability.py` |
-| Metryki | Prometheus na porcie wewnętrznym każdego procesu (`NEXUS_METRYKI_ADRES`, `NEXUS_METRYKI_PORT`; port 0 wyłącza): przebiegi wg statusu i trybu, czas, tokeny, narzędzia (liczba, czas, pliki), strumienie SSE, żądania HTTP wg wzorca trasy, kolejka, zadania modułów, limit konta Claude, usługi pomocnicze, **utrata sesji CLI** | `backend/nexus/metrics.py` |
-| Ślady | OpenTelemetry; identyfikator śladu to `run_id`, więc API, proces roboczy, `media` i serwer MCP składają się w jeden ślad; eksport OTLP/HTTP po ustawieniu `NEXUS_SLADY_OTLP_ADRES` (kolektora kod nie stawia) | `backend/nexus/slady.py` |
+| Metryki | Prometheus na porcie wewnętrznym każdego procesu (`DANACO_NEXUS_1_METRYKI_ADDRESS`, `DANACO_NEXUS_1_METRYKI_PORT`; port 0 wyłącza): przebiegi wg statusu i trybu, czas, tokeny, narzędzia (liczba, czas, pliki), strumienie SSE, żądania HTTP wg wzorca trasy, kolejka, zadania modułów, limit konta Claude, usługi pomocnicze, **utrata sesji CLI** | `backend/nexus/metrics.py` |
+| Ślady | OpenTelemetry; identyfikator śladu to `run_id`, więc API, proces roboczy, `media` i serwer MCP składają się w jeden ślad; eksport OTLP/HTTP po ustawieniu `DANACO_NEXUS_1_TRACES_OTLP_ADDRESS` (kolektora kod nie stawia) | `backend/nexus/slady.py` |
 | Gotowość | `GET /api/ready` — PostgreSQL i Valkey (503, gdy nie odpowiadają); `GET /api/health` bez zależności | `backend/nexus/api/app.py` |
 | Alarmy | reguły progowe nad stanem systemu; kod 1 przy alarmie | `backend/nexus/alerts.py` |
 
@@ -485,7 +485,7 @@ CSRF, limity, kolejka, SSE) i przebieg agenta z atrapą Claude Code CLI
 (`tests/fake_claude.py`), która wypisuje strumień `stream-json` i wywołuje
 narzędzie przez prawdziwy serwer MCP. Testy wymagające programów narzędziowych
 są pomijane, gdy programu brak; testy PostgreSQL wymagają zmiennej
-`NEXUS_TEST_POSTGRES_URL` (pusta baza testowa).
+`DANACO_NEXUS_1_TEST_POSTGRES_URL` (pusta baza testowa).
 
 ## System projektowy
 

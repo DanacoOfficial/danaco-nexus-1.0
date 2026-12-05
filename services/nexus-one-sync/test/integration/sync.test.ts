@@ -432,7 +432,7 @@ describe('Nexus Sync (Chromium Sync protocol, ADR-0005)', () => {
     await a.update([DataType.NIGORI], true);
     // Field 500000001 (collections), length-delimited, payload "col".
     const tag: number[] = [];
-    for (let value = DataType.NEXUS_COLLECTIONS * 8 + 2; ; value = Math.floor(value / 128)) {
+    for (let value = DataType.DANACO_NEXUS_1_COLLECTIONS * 8 + 2; ; value = Math.floor(value / 128)) {
       if (value < 0x80) {
         tag.push(value);
         break;
@@ -445,8 +445,8 @@ describe('Nexus Sync (Chromium Sync protocol, ADR-0005)', () => {
       { idString: 'n1', version: 0n, clientTagHash: 'col-1', specifics },
     ]);
     expect(saved!.responseType).toBe(CommitResponse_ResponseType.SUCCESS);
-    expect(saved!.idString).toBe(`${DataType.NEXUS_COLLECTIONS}_col-1`);
-    const [received] = await b.update([DataType.NEXUS_COLLECTIONS]);
+    expect(saved!.idString).toBe(`${DataType.DANACO_NEXUS_1_COLLECTIONS}_col-1`);
+    const [received] = await b.update([DataType.DANACO_NEXUS_1_COLLECTIONS]);
     expect(toBinary(EntitySpecificsSchema, received!.specifics!)).toEqual(collection);
     const [invalid] = await a.commit([{ idString: 'n2', version: 0n, specifics: {} }]);
     expect(invalid!.responseType).toBe(CommitResponse_ResponseType.INVALID_MESSAGE);

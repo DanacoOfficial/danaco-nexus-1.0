@@ -34,7 +34,7 @@
 | **Poza zakresem** | dane synchronizacji (widok i czyszczenie) — [Umowa usuwania i widoku danych Sync](../sync/README.md) |
 | **Dokument nadrzędny** | [Umowy między aplikacjami](../README.md) |
 | **Dokumenty powiązane** | [Umowa usuwania i widoku danych Sync](../sync/README.md) · [Umowa Nexus z aplikacjami](../nexus-one/README.md) · [Umowa kont Nexus Home](../accounts/README.md) |
-| **Źródła normatywne** | `umowy/rodzina-firma/openapi.yaml` · `umowy/rodzina-firma/testy/` · kod Nexusa (`NEXUS_KOD`) i Nexus Home (`NEXUS_HOME_KOD`) |
+| **Źródła normatywne** | `umowy/rodzina-firma/openapi.yaml` · `umowy/rodzina-firma/testy/` · kod Nexusa (`DANACO_NEXUS_1_CODE`) i Nexus Home (`DANACO_NEXUS_1_HOME_CODE`) |
 | **Zasada nadrzędna** | Panel konta woła wyłącznie Nexus Home; zaplecze Home woła Nexusa i serwer Sync przez pętlę zwrotną |
 
 ---
@@ -103,7 +103,7 @@ zasad i nazw zasad składanych dla dziecka.
 cd umowy/rodzina-firma
 uv venv .venv
 uv pip install --python .venv/bin/python -r pyproject.toml
-.venv/bin/pytest   # domyślnie nexus/ i nexus-home/ z korzenia monorepo; nadpisania: NEXUS_KOD, NEXUS_HOME_KOD
+.venv/bin/pytest   # domyślnie nexus/ i nexus-home/ z korzenia monorepo; nadpisania: DANACO_NEXUS_1_CODE, DANACO_NEXUS_1_HOME_CODE
 spectral lint openapi.yaml --fail-severity=warn
 ```
 

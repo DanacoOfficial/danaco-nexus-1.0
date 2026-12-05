@@ -73,7 +73,7 @@ Tekst do wstawienia/kopiowania to odpowiedź bez formatowania Markdown.
   oknem głównym WebView). Bez klucza przez 1,2 s próbuje sesji z ciasteczka; bez obu pokazuje
   instrukcję połączenia urządzenia.
 - Nagłówki: `GET /?widok=panel` (`backend/nexus/api/modules/embedding.py`) zwraca CSP z
-  `frame-ancestors` z ustawienia `NEXUS_PANEL_FRAME_ANCESTORS` (domyślnie
+  `frame-ancestors` z ustawienia `DANACO_NEXUS_1_PANEL_FRAME_ANCESTORS` (domyślnie
   `* chrome-extension: moz-extension: safari-web-extension: file:`); pozostałe adresy mają
   nadal `frame-ancestors 'none'` i `X-Frame-Options: DENY`. Service worker nie obsługuje
   nawigacji `?widok=panel` ani `/pobierz/…` (zawsze z sieci).
@@ -95,8 +95,8 @@ Tekst do wstawienia/kopiowania to odpowiedź bez formatowania Markdown.
 ## Powiadomienia Web Push
 
 - Klucz VAPID (P-256, PEM) powstaje przy pierwszym starcie API w `dane/app/vapid`
-  (prawa 600; ścieżka: `NEXUS_PUSH_VAPID_FILE`). Wyłączenie: `NEXUS_PUSH_ENABLED=false`.
-  Kontakt w VAPID: `NEXUS_PUSH_CONTACT` (domyślnie `NEXUS_PUBLIC_URL`).
+  (prawa 600; ścieżka: `DANACO_NEXUS_1_PUSH_VAPID_FILE`). Wyłączenie: `DANACO_NEXUS_1_PUSH_ENABLED=false`.
+  Kontakt w VAPID: `DANACO_NEXUS_1_PUSH_CONTACT` (domyślnie `DANACO_NEXUS_1_PUBLIC_URL`).
 - API: `GET /api/push/klucz`, `POST /api/push/subskrypcje` (`PushSubscription.toJSON()` + `name`),
   `POST /api/push/wypisz` (`{endpoint}`), `POST /api/push/test`. Tabela `push_subscriptions`.
 - Proces powiadomień (`nexus.proces_powiadomien`, poza API) nasłuchuje kanału Redis `nexus:run-finished` (JSON `{run_id, conversation_id, status, title}`,

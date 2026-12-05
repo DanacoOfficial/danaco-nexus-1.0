@@ -15,17 +15,17 @@
 #
 # Wynik (domyślnie): .tmp/rozszerzenie/out/nexus-rozszerzenie/ (do „Załaduj rozpakowane”)
 # oraz .tmp/rozszerzenie/out/nexus-rozszerzenie.zip. Wersja z extension/manifest.json, a w kontroli
-# wydań z NEXUS_WERSJA (tools/nexus/release-checks/clients.sh) — wpisana tylko do manifestu w katalogu wyjściowym.
-# NEXUS_PROJEKT (opcjonalnie; domyślnie repozytorium, w którym leży skrypt) — katalog projektu, w którego .cache
+# wydań z DANACO_NEXUS_1_VERSION (tools/nexus/release-checks/clients.sh) — wpisana tylko do manifestu w katalogu wyjściowym.
+# DANACO_NEXUS_1_PROJECT (opcjonalnie; domyślnie repozytorium, w którym leży skrypt) — katalog projektu, w którego .cache
 # leży pamięć podręczna npm; ustawione npm_config_cache ma pierwszeństwo.
 set -euo pipefail
 
 KATALOG="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROJEKT="${NEXUS_PROJEKT:-$(dirname "$KATALOG")}"
+PROJEKT="${DANACO_NEXUS_1_PROJECT:-$(dirname "$KATALOG")}"
 cd "$KATALOG"
 
-# Node z $NEXUS_PROGRAMS_DIR (backend/nexus/paths_programs.py).
-NODE_BIN=${NEXUS_PROGRAMS_DIR:?ustaw NEXUS_PROGRAMS_DIR}/code/node/bin
+# Node z $DANACO_NEXUS_1_PROGRAMS_DIR (backend/nexus/paths_programs.py).
+NODE_BIN=${DANACO_NEXUS_1_PROGRAMS_DIR:?ustaw DANACO_NEXUS_1_PROGRAMS_DIR}/code/node/bin
 if [[ -d "$NODE_BIN" ]]; then
   export PATH="$NODE_BIN:$PATH"
 fi

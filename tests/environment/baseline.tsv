@@ -104,7 +104,6 @@ services/nexus-mail-control-plane/src/service-accounts/service-accounts.controll
 services/nexus-one-update-server/src/threats.ts	domain	1	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
 tools/nexus-home/documents/content.json	domain	22	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
 tools/nexus-home/documents/generate.py	domain	2	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
-tools/nexus-home/test-postgres.sh	database	1	dług zamrożony: adres bazy domyślny w module konfiguracji; docelowo wyłącznie ze zmiennej środowiskowej
 tools/nexus-mail-server/docker/stalwart-init/init.sh	port	1	dług zamrożony: adres lokalny z portem do przeniesienia do konfiguracji (zmienna w .env.example)
 tools/nexus-mail-stack/compose/compose.dev.yaml	port	14	dług zamrożony: adres lokalny z portem do przeniesienia do konfiguracji (zmienna w .env.example)
 tools/nexus-mail-stack/compose/compose.host-mail.yaml	domain	1	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej

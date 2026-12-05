@@ -34,14 +34,14 @@ let db: Database;
 
 beforeAll(async () => {
   home = await new FakeHome().start();
-  t = await startApp({ NEXUS_HOME_ISSUER: home.issuer, NEXUS_HOME_APP_KEY: HOME_APP_KEY });
+  t = await startApp({ DANACO_NEXUS_1_HOME_ISSUER: home.issuer, DANACO_NEXUS_1_HOME_APP_KEY: HOME_APP_KEY });
   db = t.app.get<Database>(DATABASE);
   unconfigured = await startApp();
   explicitKeys = await startApp({
-    NEXUS_HOME_ISSUER: `${home.issuer}/`,
-    NEXUS_HOME_JWKS_URL: `${home.issuer}/.well-known/jwks.json`,
-    NEXUS_HOME_API_URL: `${home.issuer}/`,
-    NEXUS_HOME_APP_KEY: HOME_APP_KEY,
+    DANACO_NEXUS_1_HOME_ISSUER: `${home.issuer}/`,
+    DANACO_NEXUS_1_HOME_JWKS_URL: `${home.issuer}/.well-known/jwks.json`,
+    DANACO_NEXUS_1_HOME_API_URL: `${home.issuer}/`,
+    DANACO_NEXUS_1_HOME_APP_KEY: HOME_APP_KEY,
   });
 });
 afterAll(async () => {
@@ -332,9 +332,9 @@ describe('sign-in with the Nexus Home account', () => {
     expect(await t.app.get(HomeLinks).accountOf(user.sub)).toBeUndefined();
     // Nothing listens at the API address.
     const nobody = await startApp({
-      NEXUS_HOME_ISSUER: home.issuer,
-      NEXUS_HOME_JWKS_URL: `${home.issuer}/.well-known/jwks.json`,
-      NEXUS_HOME_API_URL: 'http://127.0.0.1:9',
+      DANACO_NEXUS_1_HOME_ISSUER: home.issuer,
+      DANACO_NEXUS_1_HOME_JWKS_URL: `${home.issuer}/.well-known/jwks.json`,
+      DANACO_NEXUS_1_HOME_API_URL: 'http://127.0.0.1:9',
     });
     try {
       expect((await exchange(nobody, user.tokens)).status).toBe(503);
@@ -414,7 +414,7 @@ describe('refreshing a session that lives on a Home account', () => {
   });
 
   it('fails clearly when the application key is missing', async () => {
-    const keyless = await startApp({ NEXUS_HOME_ISSUER: home.issuer });
+    const keyless = await startApp({ DANACO_NEXUS_1_HOME_ISSUER: home.issuer });
     try {
       const user = await homeUser();
       const exchanged = await exchange(keyless, user.tokens);

@@ -89,7 +89,7 @@ def kontekst(
     projekt = tmp_path / "projekt"
     projekt.mkdir()
     monkeypatch.setenv(ZMIENNA_KATALOG_PROJEKTU, str(projekt))
-    monkeypatch.setenv("NEXUS_CONVERSATION_ID", ROZMOWA)
+    monkeypatch.setenv("DANACO_NEXUS_1_CONVERSATION_ID", ROZMOWA)
     ctx = harness.context()
     narzedzie_srodowisko.oznacz_poznana(ctx.run_id, "design-studio")
     usluga.odpowiedzi["strefy"] = {"ok": True, "wynik": _strefy()}

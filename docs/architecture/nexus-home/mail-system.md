@@ -80,14 +80,14 @@ marketingowych.
 | `plan-zakonczony` | `customer.subscription.deleted` | `plan-zakonczony:{subskrypcja}` |
 | `dostep-konczy-sie` | obciążenie w księdze kredytów przenosi wykorzystanie przydziału przez 85% (`kredyty.PROG_OSTRZEZENIA`), dostęp jeszcze jest | `dostep-konczy-sie:{konto}:{okres}`; okres to koniec okresu subskrypcji albo miesiąc kalendarzowy |
 | `dostep-wyczerpany` | obciążenie zmniejsza saldo poniżej progu zlecenia | `dostep-wyczerpany:{konto}:{klucz obciążenia}` |
-| `nowe-logowanie` | logowanie z przeglądarki i sieci nieużywanych od 90 dni; pierwsze logowanie konta nie wysyła; wychodzi domyślnie; przełącznik `NEXUS_HOME_POCZTA_WIADOMOSCI_DODATKOWE=false` ją wyłącza | kolejka bez klucza |
+| `nowe-logowanie` | logowanie z przeglądarki i sieci nieużywanych od 90 dni; pierwsze logowanie konta nie wysyła; wychodzi domyślnie; przełącznik `DANACO_NEXUS_1_HOME_MAIL_MESSAGES_ADDITIONAL=false` ją wyłącza | kolejka bez klucza |
 | `plan-wznowiony` | `customer.subscription.updated`, w którym `cancel_at_period_end` przestało być prawdą; wychodzi domyślnie, tym samym przełącznikiem da się ją wyłączyć | zależy od zdarzenia |
 
 `odnowienie-zapowiedz` wychodzi tylko przy rozpoznanej subskrypcji planu i koncie Home; termin to
 `next_payment_attempt`, a bez niego `period_end` podglądu. Stripe wysyła `invoice.upcoming` na ustawioną
 liczbę dni przed odnowieniem; ustawienie jest w panelu Stripe i należy do właściciela.
 
-Przełącznik `NEXUS_HOME_POCZTA_WIADOMOSCI_DODATKOWE` (domyślnie włączony) zapisuje też skróty urządzeń kont
+Przełącznik `DANACO_NEXUS_1_HOME_MAIL_MESSAGES_ADDITIONAL` (domyślnie włączony) zapisuje też skróty urządzeń kont
 (`portal_znane_urzadzenia`). Odcisk nieużywany od 90 dni przestaje być uznawany za znany.
 
 ---
@@ -140,7 +140,7 @@ wymaga aktualizacji wierszy 4, 6–13, 18–22 (decyzja: przenieść do Home alb
 ## 5. Obrazy i kroje wiadomości
 
 Szablony wskazują `{{ zasoby }}/…`, czyli `{adres witryny}/marka/e-mail/v1/…`
-(`NEXUS_HOME_POCZTA_ADRES_WITRYNY`, domyślnie `https://danaco-nexus.pl`). Pliki leżą w
+(`DANACO_NEXUS_1_HOME_MAIL_ADDRESS_SITES`, domyślnie `https://danaco-nexus.pl`). Pliki leżą w
 `strona/brand/e-mail/v1/` (`signet.png`, `monogram.png`, `welcome-light.png`, `kroje/`) i serwuje je
 strona Home. W grafikach występują tylko zatwierdzone znaki Nexusa. Katalog jest wersjonowany: zmiana
 znaku to nowy katalog `v2`, bo wysłane wiadomości nadal wskazują `v1`.

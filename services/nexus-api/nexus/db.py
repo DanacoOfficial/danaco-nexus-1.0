@@ -128,11 +128,12 @@ class DeviceToken(Base):
     # inaczej zgubiony telefon zakładałby sobie nowy klucz. Pusta dla kluczy innych urządzeń.
     sesja_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
     # Termin ważności klucza; po nim klucz jest odrzucany (401). Pusty tylko wtedy, gdy instalacja
-    # wydaje klucze bez terminu (``NEXUS_KLUCZ_URZADZENIA_WAZNOSC_DNI=0``).
+    # wydaje klucze bez terminu (``DANACO_NEXUS_1_KEY_DEVICES_VALIDITY_DAYS=0``).
     expires_at: Mapped[datetime | None] = mapped_column(UtcDateTime(), nullable=True)
     # Zakresy klucza oddzielone spacją (``nexus.api.scopes``); ustalane przy wydaniu z rodzaju urządzenia.
     scope: Mapped[str] = mapped_column(String(200), default="")
-    # Klucz istniejący przed wprowadzeniem terminu i zakresu: przy ``NEXUS_KLUCZE_OSTRZEGAJ=1`` przekroczenie
+    # Klucz istniejący przed wprowadzeniem terminu i zakresu: przy ``DANACO_NEXUS_1_KEYS_WARN=1``
+    # przekroczenie
     # terminu
     # albo zakresu zostaje zapisane w audycie zamiast odrzucone (rewizja 0006).
     tryb_ostrzegawczy: Mapped[bool] = mapped_column(Boolean, default=False)

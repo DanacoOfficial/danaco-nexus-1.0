@@ -157,7 +157,7 @@ def zbuduj(kod: str, settings: Settings, zmienne: dict[str, Any]) -> Wiadomosc:
 
 
 def nadawca(settings: Settings, adres_konta: str) -> str:
-    """Pole From: ``NEXUS_HOME_POCZTA_NADAWCA`` albo adres konta SMTP, z nazwą produktu."""
+    """Pole From: ``DANACO_NEXUS_1_HOME_MAIL_SENDER`` albo adres konta SMTP, z nazwą produktu."""
     nazwa, adres = parseaddr(settings.poczta_nadawca or adres_konta)
     return formataddr((nazwa or NAZWA_NADAWCY, adres or adres_konta))
 

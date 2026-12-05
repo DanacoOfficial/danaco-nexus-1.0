@@ -59,11 +59,11 @@ def adres_home(tmp_path: Path) -> Iterator[str]:
     adres = f"http://127.0.0.1:{port}"
     srodowisko = {
         **os.environ,
-        "NEXUS_HOME_DATA_DIR": str(tmp_path / "dane"),
-        "NEXUS_HOME_DATABASE_URL": f"sqlite+aiosqlite:///{(tmp_path / 'home.db').as_posix()}",
-        "NEXUS_HOME_PUBLIC_URL": adres,
-        "NEXUS_HOME_COOKIE_SECURE": "false",
-        "NEXUS_HOME_KLUCZE_APLIKACJI": json.dumps({"nexus": dostep.skrot_klucza(KLUCZ_APLIKACJI)}),
+        "DANACO_NEXUS_1_HOME_DATA_DIR": str(tmp_path / "dane"),
+        "DANACO_NEXUS_1_HOME_DATABASE_URL": f"sqlite+aiosqlite:///{(tmp_path / 'home.db').as_posix()}",
+        "DANACO_NEXUS_1_HOME_PUBLIC_URL": adres,
+        "DANACO_NEXUS_1_HOME_COOKIE_SECURE": "false",
+        "DANACO_NEXUS_1_HOME_KEYS_APP": json.dumps({"nexus": dostep.skrot_klucza(KLUCZ_APLIKACJI)}),
     }
     serwer = subprocess.Popen(
         [

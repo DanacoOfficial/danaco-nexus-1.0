@@ -148,7 +148,7 @@ def test_downloads_are_public_and_whitelisted(client: TestClient, settings: Sett
 def test_pobieranie_z_wydania_za_przelacznikiem(
     client: TestClient, settings: Settings, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Klienci z <wersja>/pobieranie (MANIFEST.json) — tylko przy NEXUS_POBIERANIE_Z_WYDANIA=1.
+    """Klienci z <wersja>/pobieranie (MANIFEST.json) — tylko przy DANACO_NEXUS_1_DOWNLOAD_FROM_RELEASES=1.
 
     Włączony przełącznik: tylko plik z wersji (katalog danych nie jest czytany), lista z wersją
     i commitem, sha256 z listy = sha256 z manifestu bez liczenia przy żądaniu; APK tylko ze znacznikiem

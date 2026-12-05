@@ -96,7 +96,7 @@ paths:
       description: |
         Odpowiada także kontom bez aktywnego planu. Przeglądarka odpytuje przy starcie i co 15 minut. `asystent` i `chmura` są równe
         `aktywny`; `kredyty` to saldo (dla członka grupy pula założyciela) albo `null` bez aktywnego planu; `zakup_url` leży
-        na adresie Home etapu (`{NEXUS_HOME_URL}/konto?z=nexus-one`).
+        na adresie Home etapu (`{DANACO_NEXUS_1_HOME_URL}/konto?z=nexus-one`).
       x-stan: zaimplementowane
       x-klient: przeglądarka
       tags: [uprawnienia]
@@ -184,7 +184,7 @@ paths:
         Źródło: kalendarze konta w CalDAV chmury Nexusa z rozwiniętymi seriami. Lista to wydarzenia trwające (`koniec` po teraz)
         i nadchodzące do końca dnia, posortowane po początku, najwyżej 3; `pozostale_dzis` to wydarzenia dnia ponad zwrócone na liście.
         Wydarzenia całodniowe nie mają godziny i nie występują ani na liście, ani w liczniku. Dzień i czasy liczy strefa kalendarza
-        instalacji (`NEXUS_KALENDARZ_TIMEZONE`, domyślnie `Europe/Warsaw`); `poczatek` i `koniec` to ISO 8601 z sekundami i przesunięciem strefy.
+        instalacji (`DANACO_NEXUS_1_CALENDAR_TIMEZONE`, domyślnie `Europe/Warsaw`); `poczatek` i `koniec` to ISO 8601 z sekundami i przesunięciem strefy.
       x-stan: zaimplementowane
       x-klient: przeglądarka
       tags: [kalendarz]
@@ -270,7 +270,7 @@ paths:
       description: |
         Rozmowa utworzona z tokenem klienta `nexus-one-*` dostaje `zrodlo: "nexus-one"` (z tokenem `nexus-mail-*` - `nexus-mail`); należy do przestrzeni konta Home, tak samo jak rozmowy z pozostałych klientów (umowa `umowy/asystent`, sekcja „Jeden asystent na użytkownika”). Z `incognito: true` rozmowa nie pojawia się na liście, w eksporcie konta,
         w module Pliki ani w historii zadań, a agent nie zapisuje z niej niczego do bazy wiedzy; znika po `DELETE` albo po bezczynności
-        dłuższej niż `incognito_bezczynnosc_min` (`NEXUS_INCOGNITO_BEZCZYNNOSC_MIN`, domyślnie 120).
+        dłuższej niż `incognito_bezczynnosc_min` (`DANACO_NEXUS_1_INCOGNITO_IDLE_MIN`, domyślnie 120).
       x-stan: zaimplementowane
       x-klient: przeglądarka
       tags: [asystent]
@@ -1366,7 +1366,7 @@ components:
       required: [kod, zakup_url, komunikat]
       properties:
         kod: { enum: [wymagana_usluga_nexus, brak_kredytow, wymagana_synchronizacja_chmury] }
-        zakup_url: { type: string, format: uri, description: "Panel konta Home etapu (`{NEXUS_HOME_URL}/konto?z=nexus-one`)." }
+        zakup_url: { type: string, format: uri, description: "Panel konta Home etapu (`{DANACO_NEXUS_1_HOME_URL}/konto?z=nexus-one`)." }
         komunikat: { type: string }
     BrakUslugiAgent:
       type: object

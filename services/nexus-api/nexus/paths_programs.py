@@ -10,9 +10,10 @@
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Ścieżki programów serwera.
 
-Programy leżą w katalogu ``NEXUS_PROGRAMS_DIR`` według dziedzin (``servers/tika``, ``code/node``,
+Programy leżą w katalogu ``DANACO_NEXUS_1_PROGRAMS_DIR`` według dziedzin (``servers/tika``, ``code/node``,
 ``assets/web``…), a usługi, na których działa sam Nexus (PostgreSQL, Valkey, Qdrant, FrankenPHP,
-LanguageTool), poza katalogiem programów — w katalogu ``NEXUS_SERVICES_DIR/<usługa>``. Kod pyta o pozycję
+LanguageTool), poza katalogiem programów — w katalogu ``DANACO_NEXUS_1_SERVICES_DIR/<usługa>``. Kod pyta o
+pozycję
 i dostaje jej katalog. Katalogi ``bin/``, ``models/`` i ``catalog/`` leżą wprost
 w katalogu programów, więc ich tu nie ma.
 
@@ -28,9 +29,9 @@ from pathlib import Path
 from nexus.host_paths import host_dir
 
 #: Wspólny katalog programów serwera.
-PROGRAMY = host_dir("NEXUS_PROGRAMS_DIR")
+PROGRAMY = host_dir("DANACO_NEXUS_1_PROGRAMS_DIR")
 #: Usługi infrastruktury Nexusa — poza katalogiem programów, niewidoczne dla agenta.
-USLUGI = host_dir("NEXUS_SERVICES_DIR")
+USLUGI = host_dir("DANACO_NEXUS_1_SERVICES_DIR")
 
 #: Pozycja → katalog względem ``PROGRAMY`` albo (przedrostek ``@services/``) względem ``USLUGI``.
 #: ``java`` to JDK agenta i narzędzi (Tika), ``java-uslugi`` — własny JDK usług Nexusa (LanguageTool).

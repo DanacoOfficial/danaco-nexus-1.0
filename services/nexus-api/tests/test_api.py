@@ -49,8 +49,8 @@ def _reset_postgres(url: str) -> None:
 
 @pytest.fixture
 def settings(tmp_path: Path) -> Settings:
-    """Ustawienia testowe: SQLite albo PostgreSQL (gdy ustawiono NEXUS_TEST_POSTGRES_URL)."""
-    postgres = os.environ.get("NEXUS_TEST_POSTGRES_URL", "")
+    """Ustawienia testowe: SQLite albo PostgreSQL (gdy ustawiono DANACO_NEXUS_1_TEST_POSTGRES_URL)."""
+    postgres = os.environ.get("DANACO_NEXUS_1_TEST_POSTGRES_URL", "")
     if postgres:
         _reset_postgres(postgres)
     return Settings(
@@ -86,7 +86,8 @@ def przygotuj_baze(settings: Settings) -> None:
 
 
 def login(client: TestClient) -> None:
-    """Sesja administratora instalacji (konto Home ``NEXUS_ADMIN_SUB`` loguje się do tej przestrzeni)."""
+    """Sesja administratora instalacji (konto Home ``DANACO_NEXUS_1_ADMIN_SUB`` loguje się do tej
+    przestrzeni)."""
     zaloguj(client)
 
 
@@ -95,7 +96,8 @@ def test_health_is_public(client: TestClient) -> None:
 
 
 def test_logowanie_bez_adresu_home_wraca_z_bledem(client: TestClient) -> None:
-    """Instalacja bez ``NEXUS_HOME_URL`` nie ma kogo zapytać o konto: ekran logowania z kodem błędu."""
+    """Instalacja bez ``DANACO_NEXUS_1_HOME_URL`` nie ma kogo zapytać o konto: ekran logowania z kodem
+    błędu."""
     client.app.state.settings.home_url = ""  # type: ignore[attr-defined]
     odpowiedz = client.get("/api/auth/home/zaloguj", params={"next": "/m/pliki"}, follow_redirects=False)
     assert odpowiedz.status_code == 302
@@ -202,9 +204,9 @@ def test_nazwa_ciasteczka_sesji_sprawdzana(monkeypatch: pytest.MonkeyPatch) -> N
     """Pusta nazwa to nazwa domyślna; znak spoza nazwy ciasteczka zatrzymuje start usługi."""
     from pydantic import ValidationError
 
-    monkeypatch.setenv("NEXUS_COOKIE_NAME", "")
+    monkeypatch.setenv("DANACO_NEXUS_1_COOKIE_NAME", "")
     assert Settings().cookie_name == "nexus_session"
-    monkeypatch.setenv("NEXUS_COOKIE_NAME", "nexus session; Domain=x")
+    monkeypatch.setenv("DANACO_NEXUS_1_COOKIE_NAME", "nexus session; Domain=x")
     with pytest.raises(ValidationError):
         Settings()
 

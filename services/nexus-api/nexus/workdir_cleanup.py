@@ -28,7 +28,7 @@ from nexus.tree_removal import remove_tree
 
 logger = logging.getLogger(__name__)
 
-TMP_DIR_ENV = "NEXUS_TMP_DIR"
+TMP_DIR_ENV = "DANACO_NEXUS_1_TMP_DIR"
 DEFAULT_MAX_AGE = timedelta(hours=24)
 SOCKET_GRACE = timedelta(minutes=10)
 PROBE_TIMEOUT_S = 1.0
@@ -47,7 +47,7 @@ class CleanupReport:
 
 
 def default_tmp_dir() -> Path:
-    """The directory from NEXUS_TMP_DIR, otherwise the interpreter temporary directory."""
+    """The directory from DANACO_NEXUS_1_TMP_DIR, otherwise the interpreter temporary directory."""
     return Path(os.environ.get(TMP_DIR_ENV) or tempfile.gettempdir())
 
 

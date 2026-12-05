@@ -21,10 +21,10 @@ import { FakeHome, HOME_APP_KEY } from '../support/home';
 
 /**
  * Nexus One's side of the accounts contract (`contracts/schemas/accounts.openapi.yaml` in the repository, the single
- * source of truth). The path comes from NEXUS_HOME_CONTRACT; the default is the file in the repository checkout.
+ * source of truth). The path comes from DANACO_NEXUS_1_HOME_CONTRACT; the default is the file in the repository checkout.
  */
 const CONTRACT =
-  process.env.NEXUS_HOME_CONTRACT ??
+  process.env.DANACO_NEXUS_1_HOME_CONTRACT ??
   'contracts/schemas/accounts.openapi.yaml';
 
 interface Operation {
@@ -52,7 +52,7 @@ let t: TestApp;
 
 beforeAll(async () => {
   home = await new FakeHome().start();
-  t = await startApp({ NEXUS_HOME_ISSUER: home.issuer, NEXUS_HOME_APP_KEY: HOME_APP_KEY });
+  t = await startApp({ DANACO_NEXUS_1_HOME_ISSUER: home.issuer, DANACO_NEXUS_1_HOME_APP_KEY: HOME_APP_KEY });
 });
 afterAll(async () => {
   await t.close();
@@ -83,12 +83,12 @@ describe('Nexus One against the accounts contract', () => {
     expect(audiences).toContain(HOME_SYNC_AUDIENCE);
     const defaults = loadAccountConfig({
       PORT: '8080',
-      NEXUS_REGION: 'eu-central-1',
+      DANACO_NEXUS_1_REGION: 'eu-central-1',
       DATABASE_URL: 'postgres://u:p@db/n',
       VALKEY_URL: 'redis://c:6379',
       PUBLIC_ORIGIN: 'https://a.test',
-      NEXUS_KEK: `k1:${Buffer.alloc(32).toString('base64')}`,
-    }).NEXUS_HOME_CLIENT_IDS;
+      DANACO_NEXUS_1_KEK: `k1:${Buffer.alloc(32).toString('base64')}`,
+    }).DANACO_NEXUS_1_HOME_CLIENT_IDS;
     for (const id of defaults) expect(schemas.IdentyfikatorKlienta!.enum).toContain(id);
   });
 

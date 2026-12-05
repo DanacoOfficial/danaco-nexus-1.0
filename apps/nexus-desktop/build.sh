@@ -21,7 +21,7 @@
 # 4. Suma SHA-256 obok instalatora (<instalator>.sha256).
 # 5. latest.yml z sumą podpisanego instalatora (desktop/latest-yml.js), kanał aktualizacji Desktop.
 #
-# Certyfikat i hasło: NEXUS_PODPIS_PFX, NEXUS_PODPIS_HASLO_PLIK (pliki sekretów, desktop/podpisz.sh).
+# Certyfikat i hasło: DANACO_NEXUS_1_SIGNATURE_PFX, DANACO_NEXUS_1_SIGNATURE_PASSWORD_FILE (pliki sekretów, desktop/podpisz.sh).
 # Bez certyfikatu budowa daje instalator bez podpisu (dozwolone; Windows SmartScreen ostrzega wtedy przed nieznanym
 # wydawcą, a aplikacja nie włącza automatycznych aktualizacji); z certyfikatem podpisuje. `--bez-podpisu` wymusza
 # budowę bez podpisu mimo certyfikatu. Orkiestrację w kontroli wydań robi krok klientów natywnych.
@@ -37,24 +37,24 @@ for argument in "$@"; do
     *) echo "Nieznany argument: $argument (znany: --bez-podpisu)" >&2; exit 2 ;;
   esac
 done
-NODE_BIN=${NEXUS_PROGRAMS_DIR:?ustaw NEXUS_PROGRAMS_DIR}/code/node/bin
+NODE_BIN=${DANACO_NEXUS_1_PROGRAMS_DIR:?ustaw DANACO_NEXUS_1_PROGRAMS_DIR}/code/node/bin
 if [ -d "$NODE_BIN" ]; then export PATH="$NODE_BIN:$PATH"; fi
 
-if [ "$PODPIS" -eq 1 ] && [ -z "${NEXUS_PODPIS_PFX:-}" ]; then
-  echo "Brak certyfikatu podpisu (NEXUS_PODPIS_PFX) — budowa instalatora bez podpisu." >&2
+if [ "$PODPIS" -eq 1 ] && [ -z "${DANACO_NEXUS_1_SIGNATURE_PFX:-}" ]; then
+  echo "Brak certyfikatu podpisu (DANACO_NEXUS_1_SIGNATURE_PFX) — budowa instalatora bez podpisu." >&2
   PODPIS=0
 fi
 # Hak podpisu jest wpisany w package.json na stałe; pliki pomija, gdy nie ma certyfikatu albo podano --bez-podpisu.
-if [ "$PODPIS" -eq 1 ]; then unset NEXUS_PODPIS_POMIN; else export NEXUS_PODPIS_POMIN=1; fi
+if [ "$PODPIS" -eq 1 ]; then unset DANACO_NEXUS_1_SIGNATURE_SKIP; else export DANACO_NEXUS_1_SIGNATURE_SKIP=1; fi
 
 npm ci --no-audit --no-fund >&2
 rm -rf dist
 # Wersja z wydania (tools/nexus/release-checks/clients.sh) tylko w metadanych budowy — package.json zostaje.
 WERSJA=()
-if [ -n "${NEXUS_WERSJA:-}" ]; then WERSJA=("-c.extraMetadata.version=$NEXUS_WERSJA"); fi
+if [ -n "${DANACO_NEXUS_1_VERSION:-}" ]; then WERSJA=("-c.extraMetadata.version=$DANACO_NEXUS_1_VERSION"); fi
 # Nazwa wydawcy z certyfikatu (CN) trafia do app-update.yml: tylko z nią electron-updater sprawdza podpis
 # pobranego instalatora, a aplikacja bez niej nie włącza automatycznych aktualizacji (src/updates.js).
-if [ -n "${NEXUS_PODPIS_WYDAWCA:-}" ]; then WERSJA+=("-c.win.signtoolOptions.publisherName=$NEXUS_PODPIS_WYDAWCA"); fi
+if [ -n "${DANACO_NEXUS_1_SIGNATURE_PUBLISHER:-}" ]; then WERSJA+=("-c.win.signtoolOptions.publisherName=$DANACO_NEXUS_1_SIGNATURE_PUBLISHER"); fi
 DZIENNIK="$(mktemp)"
 trap 'rm -f "$DZIENNIK"' EXIT
 npx electron-builder --win nsis --x64 "${WERSJA[@]}" 2>&1 | tee "$DZIENNIK" >&2
@@ -69,7 +69,7 @@ else
 fi
 ( cd "$(dirname "$INSTALATOR")" && sha256sum "$(basename "$INSTALATOR")" > "$(basename "$INSTALATOR").sha256" )
 # Kanał aktualizacji: latest.yml z sumą podpisanego instalatora. Publikacja to położenie latest.yml
-# i instalatora w katalogu kanału serwera (NEXUS_AKTUALIZACJE_DESKTOP_DIR).
+# i instalatora w katalogu kanału serwera (DANACO_NEXUS_1_UPDATES_DESKTOP_DIR).
 node "$KATALOG/latest-yml.js" "$INSTALATOR" >&2
 printf '%s\n' "$KATALOG/$INSTALATOR"
 

@@ -20,12 +20,12 @@ import { application } from './application.js';
 /** WebdriverIO through `tauri-driver` on the `pnpm build:e2e` binary; without a display under `xvfb-run`. */
 const cargoDriver = join(homedir(), '.cargo', 'bin', 'tauri-driver');
 const driverPath = process.env['TAURI_DRIVER'] ?? (existsSync(cargoDriver) ? cargoDriver : 'tauri-driver');
-const port = Number(process.env['NEXUS_E2E_DRIVER_PORT'] ?? 4444);
+const port = Number(process.env['DANACO_NEXUS_1_E2E_DRIVER_PORT'] ?? 4444);
 let driver: ChildProcess | undefined;
 
 // The app opens addresses with the `xdg-open` of e2e/bin, which records them for the specs.
 process.env['PATH'] = `${join(dirname(fileURLToPath(import.meta.url)), 'bin')}:${process.env['PATH'] ?? ''}`;
-process.env['NEXUS_E2E_OPENED'] ??= join(tmpdir(), `nexus-e2e-opened-${String(port)}`);
+process.env['DANACO_NEXUS_1_E2E_OPENED'] ??= join(tmpdir(), `nexus-e2e-opened-${String(port)}`);
 
 export const config: Options.Testrunner & { capabilities: unknown[] } = {
   runner: 'local',

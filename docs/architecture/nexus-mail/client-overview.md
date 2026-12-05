@@ -79,7 +79,7 @@ tests/e2e/stack.sh down
 E2E logowania kontem Nexus Home bez serwera poczty (lokalny Home z checkoutu `nexus-home` z `.venv`, usługi na bazach w pamięci, dubler JMAP, dane w `$TMPDIR` usuwane po przebiegu; usługi i aplikacje budowane przed każdym przebiegiem):
 
 ```bash
-NEXUS_HOME_KOD=<katalog nexus-home> tests/e2e/login-home/run.sh
+DANACO_NEXUS_1_HOME_CODE=<katalog nexus-home> tests/e2e/login-home/run.sh
 ```
 
 Obrazy kontenerów aplikacji web: `docker build --build-arg APP=web|account-center|admin .` (opis wdrożenia: `dokumentacja/deployment.md` w repozytorium koordynacji). Wydania przechodzą przez lokalną kontrolę skryptów wydań (ADR-0038); nie ma GitHub Actions.

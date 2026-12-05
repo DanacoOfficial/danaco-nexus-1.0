@@ -40,16 +40,16 @@ let withoutHome: NestFastifyApplication;
 beforeAll(async () => {
   home = await new FakeHome().start();
   t = await startApp({
-    NEXUS_HOME_ISSUER: home.issuer,
-    NEXUS_HOME_APP_KEY: HOME_APP_KEY,
-    NEXUS_ONE_SYNC_SEKRET: SYNC_SECRET,
+    DANACO_NEXUS_1_HOME_ISSUER: home.issuer,
+    DANACO_NEXUS_1_HOME_APP_KEY: HOME_APP_KEY,
+    DANACO_NEXUS_1_ONE_SYNC_SECRET: SYNC_SECRET,
     ZDARZENIA_KONTA_SEKRET: EVENTS_SECRET,
   });
   sync = await createSyncApp(t.config, undefined, t.clock);
   await sync.init();
   await sync.getHttpAdapter().getInstance().ready();
   withoutHome = await createSyncApp(
-    { ...t.config, NEXUS_HOME_ISSUER: undefined },
+    { ...t.config, DANACO_NEXUS_1_HOME_ISSUER: undefined },
     undefined,
     t.clock,
   );

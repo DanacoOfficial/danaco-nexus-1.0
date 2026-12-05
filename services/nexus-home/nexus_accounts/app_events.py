@@ -22,8 +22,10 @@ Umowa ``umowy/konta/openapi.yaml`` (webhook ``zdarzeniaKonta``). Dwa zdarzenia:
 
 Home wysyła ``POST <adres aplikacji><SCIEZKI[cel]>`` z nagłówkiem ``X-Nexus-Sekret`` (osobny sekret każdej
 aplikacji) i treścią ``{"id", "zdarzenie", "sub", "czas", "plan_docelowy"?, "limity"?}``. Adres to jej
-adres wewnętrzny (pętla zwrotna; publiczny serwer Caddy tych tras nie wystawia): ``NEXUS_HOME_NEXUS_URL``,
-``NEXUS_HOME_SYNC_URL``, ``NEXUS_HOME_MAIL_URL``. ``id`` jest ten sam przy każdej próbie. Aplikacja odpowiada
+adres wewnętrzny (pętla zwrotna; publiczny serwer Caddy tych tras nie wystawia):
+``DANACO_NEXUS_1_HOME_NEXUS_URL``,
+``DANACO_NEXUS_1_HOME_SYNC_URL``, ``DANACO_NEXUS_1_HOME_MAIL_URL``. ``id`` jest ten sam przy każdej próbie.
+Aplikacja odpowiada
 200 (albo 202/204) po wykonaniu — także 200 z ``wykonano: false`` (konto właściciela instalacji) to
 dostarczenie; każda inna odpowiedź i błąd połączenia to ponowienie po 1, 10 i 60 minutach, a potem co godzinę
 do skutku. Usunięcie danych jest obowiązkiem, więc wpis nie wypada z kolejki po żadnej liczbie prób (po

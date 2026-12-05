@@ -27,7 +27,7 @@ const { chromium } = require('playwright-core');
 
 const chrome = process.argv[2];
 const env = Object.fromEntries(
-  readFileSync(process.argv[3] ?? process.env.NEXUS_ONE_TEST_ACCOUNT_FILE, 'utf8')
+  readFileSync(process.argv[3] ?? process.env.DANACO_NEXUS_1_ONE_TEST_ACCOUNT_FILE, 'utf8')
     .split('\n')
     .filter((line) => line.includes('='))
     .map((line) => {
@@ -69,7 +69,7 @@ async function signIn(context, label) {
   const opened = context.waitForEvent('page');
   await page.evaluate(() => chrome.send('startSignIn', ['sync-test']));
   const login = await opened;
-  if (process.env.NEXUS_E2E_DEBUG) {
+  if (process.env.DANACO_NEXUS_1_E2E_DEBUG) {
     login.on('framenavigated', (frame) => frame === login.mainFrame() && console.log(`   ${label} → ${frame.url().split('?')[0]}`));
     login.on('requestfailed', (r) => console.log(`   ${label} failed ${r.url().split('?')[0]} ${r.failure()?.errorText}`));
     login.on('crash', () => console.log(`   ${label}: renderer crashed`));
@@ -89,8 +89,8 @@ async function signIn(context, label) {
     console.log(`   ${label}: ${login.url().split('?')[0]} — ${(await login.innerText('body').catch(() => '')).slice(0, 200).replace(/\s+/g, ' ')}`);
     throw error;
   });
-  await login.locator('form input:not([type=password]):not([type=hidden])').first().fill(env.NEXUS_ONE_TEST_EMAIL);
-  await login.locator('input[type=password]').first().fill(env.NEXUS_ONE_TEST_HASLO);
+  await login.locator('form input:not([type=password]):not([type=hidden])').first().fill(env.DANACO_NEXUS_1_ONE_TEST_EMAIL);
+  await login.locator('input[type=password]').first().fill(env.DANACO_NEXUS_1_ONE_TEST_PASSWORD);
   await login.locator('button[type=submit]').first().click();
   // The browser takes the callback itself and closes the sign-in tab, so either may come first.
   await Promise.race([

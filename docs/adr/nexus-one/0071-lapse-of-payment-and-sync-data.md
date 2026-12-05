@@ -89,7 +89,7 @@ schemat `account-events.ts`).
 
 | Obszar | Zasada |
 |---|---|
-| Sekret | nagłówek `X-Nexus-Sekret`, osobny sekret tej aplikacji (plik Home `sekrety/zdarzenia-sync`, w Sync `ZDARZENIA_KONTA_SEKRET_FILE`, w stosie `ZDARZENIA_KONTA_SEKRET_PLIK`), a nie wspólny sekret pozostałych tras wewnętrznych (`NEXUS_ONE_SYNC_SEKRET_FILE`, nagłówek `X-Nexus-One-Sekret`); porównanie stałoczasowe; sekret jednej trasy nie otwiera drugiej |
+| Sekret | nagłówek `X-Nexus-Sekret`, osobny sekret tej aplikacji (plik Home `sekrety/zdarzenia-sync`, w Sync `ZDARZENIA_KONTA_SEKRET_FILE`, w stosie `ZDARZENIA_KONTA_SEKRET_PLIK`), a nie wspólny sekret pozostałych tras wewnętrznych (`DANACO_NEXUS_1_ONE_SYNC_SECRET_FILE`, nagłówek `X-Nexus-One-Sekret`); porównanie stałoczasowe; sekret jednej trasy nie otwiera drugiej |
 | Zły lub brakujący sekret | kod 401 przed sprawdzeniem treści |
 | Treść łamiąca umowę | kod 422: nieznane zdarzenie, `sub` nie będący UUID, brak `plan_docelowy` i `limity` przy `dane_ponad_plan_do_usuniecia` |
 | `konto_usuniete` | to samo co `POST /wewnetrzne/konta/{sub}/usun`: kod 204, także przy powtórzeniu i dla nieznanego `sub` |
@@ -99,7 +99,7 @@ Home traktuje kody 400, 404, 410 i 422 jako odmowę trwałą (kończy ponawianie
 odbiornik nie sprawdza formatu pól, których nie używa (na przykład `czas`), i odpowiada 422 tylko na treść łamiącą umowę.
 
 Trasa jest wewnętrzna: serwer Caddy odpowiada 404 na `/nexus-one2/konto/wewnetrzne/*` i `/nexus-one2/sync/wewnetrzne/*` (`platforma/caddy/00-nexus-wspolne.caddy`),
-więc adres dla Home to pętla zwrotna serwera Sync (`NEXUS_HOME_SYNC_URL`, port Sync stosu). Serwer Caddy usuwa dziś z żądań tylko nagłówek
+więc adres dla Home to pętla zwrotna serwera Sync (`DANACO_NEXUS_1_HOME_SYNC_URL`, port Sync stosu). Serwer Caddy usuwa dziś z żądań tylko nagłówek
 `X-Nexus-One-Sekret`; usunięcie także `X-Nexus-Sekret` jest zadaniem zespołu platformy (obrona w głąb, bo trasa i tak jest zablokowana).
 
 ---

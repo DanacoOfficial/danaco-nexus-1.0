@@ -8,7 +8,7 @@
 # Author:           Danaco Official
 # Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
-# Signs in with the test account of the development stack: NEXUS_E2E_EMAIL and NEXUS_E2E_PASSWORD (maestro test -e ...).
+# Signs in with the test account of the development stack: DANACO_NEXUS_1_E2E_EMAIL and DANACO_NEXUS_1_E2E_PASSWORD (maestro test -e ...).
 # The login page of Nexus Home opens in the system browser; Maestro drives it like any other screen.
 appId: pl.danacocore.nexusmail
 ---
@@ -37,9 +37,9 @@ appId: pl.danacocore.nexusmail
       visible: 'Adres e-mail'
     commands:
       - tapOn: 'Adres e-mail'
-      - inputText: ${NEXUS_E2E_EMAIL}
+      - inputText: ${DANACO_NEXUS_1_E2E_EMAIL}
       - tapOn: 'Hasło'
-      - inputText: ${NEXUS_E2E_PASSWORD}
+      - inputText: ${DANACO_NEXUS_1_E2E_PASSWORD}
       # The page has the heading and the button "Zaloguj się"; Enter sends the form.
       - pressKey: Enter
 - extendedWaitUntil:

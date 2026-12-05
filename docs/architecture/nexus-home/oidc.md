@@ -65,7 +65,7 @@ kod, a w zamian tokeny. Logowaniem w `/oauth/authorize` jest istniejąca sesja p
 
 ## 2. Punkty końcowe
 
-Trasy leżą pod wystawcą etapu (`NEXUS_HOME_OIDC_WYSTAWCA`: `https://danaco-nexus.pl` albo
+Trasy leżą pod wystawcą etapu (`DANACO_NEXUS_1_HOME_OIDC_ISSUER`: `https://danaco-nexus.pl` albo
 `https://test.danaco-nexus.pl`).
 
 | Trasa | Działanie |
@@ -95,8 +95,8 @@ Wykaz klientów jest w kodzie (`oidc/clients.py`), nie w bazie.
 |---|---|---|
 | `nexus-one-desktop` | Nexus One (komputer) | `<wystawca>/oauth/nexus-one/callback` |
 | `nexus-one-android` | Nexus One (Android) | `<wystawca>/oauth/nexus-one/android` |
-| `nexus-web` | Nexus (witryna) | `<adres aplikacji>/api/auth/home/powrot` z `NEXUS_HOME_ADRESY_APLIKACJI`; wylogowanie także na `/` |
-| `nexus-mail-web`, `nexus-mail-account-center`, `nexus-mail-admin`, `nexus-mail-desktop`, `nexus-mail-mobile` | Nexus Mail (przeglądarka, skrzynki, administracja, komputer, telefon) | z `NEXUS_HOME_OIDC_ADRESY_KLIENTOW` (JSON `{"<client_id>": {"powrot": […], "wylogowanie": […]}}`) |
+| `nexus-web` | Nexus (witryna) | `<adres aplikacji>/api/auth/home/powrot` z `DANACO_NEXUS_1_HOME_ADDRESSES_APP`; wylogowanie także na `/` |
+| `nexus-mail-web`, `nexus-mail-account-center`, `nexus-mail-admin`, `nexus-mail-desktop`, `nexus-mail-mobile` | Nexus Mail (przeglądarka, skrzynki, administracja, komputer, telefon) | z `DANACO_NEXUS_1_HOME_OIDC_ADDRESSES_CLIENTS` (JSON `{"<client_id>": {"powrot": […], "wylogowanie": […]}}`) |
 
 Adresy `redirect_uri` i `post_logout_redirect_uri` porównuje się dokładnie z wykazem etapu. Klient bez
 adresów (na przykład Nexus Mail bez wpisu w konfiguracji etapu) dostaje błąd żądania logowania.
@@ -201,7 +201,7 @@ kolejce `wylogowania_zaplecza` i wysyła klientowi `POST` z polem `logout_token`
 Odpowiedź 2xx kończy wpis, 400 odrzuca go bez ponawiania, a inne odpowiedzi i błędy połączenia są
 ponawiane po 1, 10 i 60 minutach, po czym wpis jest porzucany. Wywołanie nie blokuje operacji na koncie;
 pewność daje pytanie `GET /api/dostep/…` przy odświeżeniu. Adresy klientów podaje
-`NEXUS_HOME_OIDC_WYLOGOWANIE_ZAPLECZA` (JSON `{"<client_id>": "https://…"}`); klient bez wpisu niczego
+`DANACO_NEXUS_1_HOME_OIDC_LOGOUT_BACKEND` (JSON `{"<client_id>": "https://…"}`); klient bez wpisu niczego
 nie dostaje. Odkrywanie ogłasza `backchannel_logout_supported` i `backchannel_logout_session_supported`
 tylko przy niepustej konfiguracji. Kontrola: `nexus-home-cli wylogowania-zaplecza kontrola|ponow`.
 
@@ -235,7 +235,7 @@ Klient może też użyć wprost `/create-account?next=…`. Szczegóły drugiego
 | Czego nie robi | Powód |
 |---|---|
 | nie sprawdza atestacji producenta kluczy dostępu | decyzja [ADR-0001](adr/0001-second-factor-and-access-keys.md) |
-| nie wysyła wylogowania jednokrotnego do klienta bez wpisu w `NEXUS_HOME_OIDC_WYLOGOWANIE_ZAPLECZA` | klient nie ma adresu odbiorcy |
+| nie wysyła wylogowania jednokrotnego do klienta bez wpisu w `DANACO_NEXUS_1_HOME_OIDC_LOGOUT_BACKEND` | klient nie ma adresu odbiorcy |
 | nie przyjmuje odpowiedzi SAML [BRAK] | brak zatwierdzonej biblioteki podpisu XML ([ADR-0006](adr/0006-saml-organization-configuration-without-acceptance.md)) |
 
 ---

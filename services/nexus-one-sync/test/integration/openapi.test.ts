@@ -34,7 +34,7 @@ describe('OpenAPI contract', () => {
       serverUrl: 'https://account.nexus-one.app',
     });
     const text = `${JSON.stringify(document, null, 2)}\n`;
-    if (process.env.NEXUS_WRITE_OPENAPI === '1' || !existsSync(contractPath)) {
+    if (process.env.DANACO_NEXUS_1_WRITE_OPENAPI === '1' || !existsSync(contractPath)) {
       writeFileSync(contractPath, text);
     }
     expect(document.openapi).toBe('3.1.0');

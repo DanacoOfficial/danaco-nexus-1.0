@@ -32,7 +32,7 @@ describe('containerEnvironment', () => {
       antivirusMilter: { host: 'clamd', port: 7357 },
       webhook: {
         url: 'http://control-plane:13002/internal/webhooks/stalwart',
-        signatureKeyVariable: 'NEXUS_WEBHOOK_KEY',
+        signatureKeyVariable: 'DANACO_NEXUS_1_WEBHOOK_KEY',
       },
       oidc: {
         issuerUrl: 'http://control-plane:13002/mail-tokens',
@@ -64,7 +64,7 @@ describe('containerEnvironment', () => {
     expect(
       renderPlan(
         environment,
-        environmentSecrets({ NEXUS_ADMIN_PASSWORD: 'a', NEXUS_SYSTEM_PASSWORD: 's', NEXUS_WEBHOOK_KEY: 'w' }),
+        environmentSecrets({ DANACO_NEXUS_1_ADMIN_PASSWORD: 'a', DANACO_NEXUS_1_SYSTEM_PASSWORD: 's', DANACO_NEXUS_1_WEBHOOK_KEY: 'w' }),
       ),
     ).toContain('example.net');
   });

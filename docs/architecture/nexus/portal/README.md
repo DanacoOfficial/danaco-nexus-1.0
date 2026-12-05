@@ -44,7 +44,7 @@ Zespół Nexusa i administrator treści; polecenie materialy-portalu wczytuje pl
 | Materiały | `backend/nexus/portal/materials.py` | Wczytywanie plików Markdown do bazy (`nexus-cli materialy-portalu`) |
 | Poczta | `backend/nexus/portal/mail_portal.py`, `queue_mail.py`, `korespondencja.py`, `formats_mail.py`, `zgloszenia.py` | Nadawca, kolejka, szablony i treści wiadomości portalu |
 | Kanały SEO | `backend/nexus/portal/kanaly.py`, `prerender.py` | Atom 1.0, RSS, `sitemap.xml`, `robots.txt`, `llms.txt`, strony wstępnie wyrenderowane |
-| Konfiguracja | `backend/nexus/portal/settings.py` | Zmienne `NEXUS_PORTAL_*` |
+| Konfiguracja | `backend/nexus/portal/settings.py` | Zmienne `DANACO_NEXUS_1_PORTAL_*` |
 | API | `backend/nexus/api/modules/portal.py` | Routery: publiczny, kanały, administrator |
 | Interfejs | `frontend/src/portal/**` | Strony portalu, trasowanie, metadane |
 
@@ -114,7 +114,7 @@ zależność `nexus.api.auth.require_admin`, nagłówek `X-Nexus-Request` przy z
 administratora w interfejsie odsyła do zwykłego logowania aplikacji (`/zaloguj?next=/portal/admin`).
 Konto klienta, nawet z ważną sesją aplikacji, panelu redakcyjnego nie dostaje.
 
-Formularz kontaktowy ma ograniczenie tempa (`NEXUS_PORTAL_KONTAKT_PROBY_15MIN`, okno 15 minut, osobne
+Formularz kontaktowy ma ograniczenie tempa (`DANACO_NEXUS_1_PORTAL_CONTACT_ATTEMPTS_15MIN`, okno 15 minut, osobne
 dla adresu klienta): nieudane próby liczy Valkey (`backend/nexus/counter_attempts.py`, klucz
 `nexus:proby:kontakt:<adres>`, okno 15 minut), więc licznik przeżywa restart i jest wspólny dla replik. Bez
 Valkey formularz liczy w pamięci procesu (`auth.LoginThrottle`) — wtedy limit mnoży się przez liczbę replik,
@@ -153,7 +153,7 @@ leżą pod `/brand/e-mail/v1/` (`frontend/public`).
 
 | Droga | Wiadomości |
 |---|---|
-| kolejka `poczta_kolejka` → proces roboczy (`nexus.portal.kolejka_poczty`) | formularz kontaktowy (`nexus.portal.zgloszenia`): `kontakt-zespol` na adres `NEXUS_PORTAL_KONTAKT_ZESPOL` (pusty = adres pomocy) z Reply-To nadawcy, `kontakt-potwierdzenie` na adres z formularza; `strony-wycofanie` — zapowiedź wycofania publikacji stron ponad limit planu |
+| kolejka `poczta_kolejka` → proces roboczy (`nexus.portal.kolejka_poczty`) | formularz kontaktowy (`nexus.portal.zgloszenia`): `kontakt-zespol` na adres `DANACO_NEXUS_1_PORTAL_CONTACT_TEAM` (pusty = adres pomocy) z Reply-To nadawcy, `kontakt-potwierdzenie` na adres z formularza; `strony-wycofanie` — zapowiedź wycofania publikacji stron ponad limit planu |
 | Nexus Home (`nexus_home/poczta`) | wiadomości kont, płatności i dokumentów; stan w `dokumentacja/mail/list-control.md` |
 
 Kolejka ma klucz jednoznaczności (dwa zdarzenia o tym samym fakcie dają jedną wiadomość),
@@ -168,21 +168,21 @@ procesu roboczego po 400 dniach. Zaległości i nieudane wysyłki pokazuje `nexu
 
 - `NadawcaDoDziennika` (domyślna) — zapisuje w dzienniku aplikacji odbiorcę, kod i temat wiadomości
   (`nexus.portal.poczta` na poziomie INFO), bez treści, bo treść może nieść jednorazowy odsyłacz.
-- `NadawcaSmtp` — wysyła przez konto SMTP (`nexus.mail`): konto systemowe `NEXUS_PORTAL_MAIL_KONTO`
-  z osobnego pliku (`NEXUS_PORTAL_MAIL_KONTO_PLIK`), a bez tego ustawienia — domyślną skrzynkę
-  administratora z pliku `NEXUS_POCZTA_CONFIG_FILE`. Wiadomość to `multipart/alternative` (tekst i HTML)
-  z nagłówkami: From z nazwą „Danaco Nexus” (gdy `NEXUS_PORTAL_MAIL_FROM` podaje sam adres), Reply-To
-  z `NEXUS_PORTAL_MAIL_REPLY_TO`, Message-ID z domeny nadawcy, `Content-Language: pl`,
+- `NadawcaSmtp` — wysyła przez konto SMTP (`nexus.mail`): konto systemowe `DANACO_NEXUS_1_PORTAL_MAIL_ACCOUNT`
+  z osobnego pliku (`DANACO_NEXUS_1_PORTAL_MAIL_ACCOUNT_FILE`), a bez tego ustawienia — domyślną skrzynkę
+  administratora z pliku `DANACO_NEXUS_1_MAIL_CONFIG_FILE`. Wiadomość to `multipart/alternative` (tekst i HTML)
+  z nagłówkami: From z nazwą „Danaco Nexus” (gdy `DANACO_NEXUS_1_PORTAL_MAIL_FROM` podaje sam adres), Reply-To
+  z `DANACO_NEXUS_1_PORTAL_MAIL_REPLY_TO`, Message-ID z domeny nadawcy, `Content-Language: pl`,
   `Auto-Submitted: auto-generated` i `X-Auto-Response-Suppress: All`. Bez `List-Unsubscribe` — to
   wiadomości o sprawach klienta, nie handlowe.
 
 Funkcja `poczta_portalu.wyslij` jest jedynym wejściem nadawcy: przy błędzie wysyłki zapisuje w dzienniku
 ostrzeżenie z przyczyną oraz odbiorcę i temat (bez treści), więc żadna wiadomość nie ginie po cichu.
-Wysyłka jest synchroniczna (`smtplib`, limit `NEXUS_POCZTA_TIMEOUT_S`), dlatego punkty API wołają ją przez
+Wysyłka jest synchroniczna (`smtplib`, limit `DANACO_NEXUS_1_MAIL_TIMEOUT_S`), dlatego punkty API wołają ją przez
 `asyncio.to_thread` — niedostępny serwer poczty spowalnia jedno żądanie, nie zatrzymuje pętli zdarzeń.
 
-**Do podłączenia przed uruchomieniem produkcyjnym:** ustaw `NEXUS_PORTAL_MAIL_NADAWCA=smtp`,
-skonfiguruj konto pocztowe i podaj adres nadawcy w `NEXUS_PORTAL_MAIL_FROM` (pusty = adres konta,
+**Do podłączenia przed uruchomieniem produkcyjnym:** ustaw `DANACO_NEXUS_1_PORTAL_MAIL_SENDER=smtp`,
+skonfiguruj konto pocztowe i podaj adres nadawcy w `DANACO_NEXUS_1_PORTAL_MAIL_FROM` (pusty = adres konta,
 którym idzie wysyłka). Bez tego zgłoszenia z formularza kontaktowego są zapisywane w panelu, ale zespół
 nie dostaje powiadomienia pocztą.
 
@@ -192,22 +192,22 @@ Na serwerze z własną pocztą (Stalwart, `mail.danaco-nexus.pl`) wiadomości po
 `noreply@danaco-nexus.pl`, a nie ze skrzynki właściciela:
 
 ```
-NEXUS_PORTAL_MAIL_NADAWCA=smtp
-NEXUS_PORTAL_MAIL_KONTO=noreply@danaco-nexus.pl
-NEXUS_PORTAL_MAIL_FROM=noreply@danaco-nexus.pl
-NEXUS_PORTAL_MAIL_KONTO_PLIK=<katalog konfiguracji>/poczta-systemowa.json
+DANACO_NEXUS_1_PORTAL_MAIL_SENDER=smtp
+DANACO_NEXUS_1_PORTAL_MAIL_ACCOUNT=noreply@danaco-nexus.pl
+DANACO_NEXUS_1_PORTAL_MAIL_FROM=noreply@danaco-nexus.pl
+DANACO_NEXUS_1_PORTAL_MAIL_ACCOUNT_FILE=<katalog konfiguracji>/poczta-systemowa.json
 ```
 
-- Plik konta (prawa 600, konto usługi) ma format pliku `NEXUS_POCZTA_CONFIG_FILE` — jedno konto albo
+- Plik konta (prawa 600, konto usługi) ma format pliku `DANACO_NEXUS_1_MAIL_CONFIG_FILE` — jedno konto albo
   lista `{"default": …, "accounts": […]}`:
   `{"login": "noreply@danaco-nexus.pl", "password": "…", "imap_host": "mail.danaco-nexus.pl",
   "smtp_host": "mail.danaco-nexus.pl", "smtp_port": 465, "smtp_security": "ssl"}`.
-  Pusty `NEXUS_PORTAL_MAIL_KONTO_PLIK` oznacza `poczta-systemowa.json` obok pliku skrzynek administratora.
+  Pusty `DANACO_NEXUS_1_PORTAL_MAIL_ACCOUNT_FILE` oznacza `poczta-systemowa.json` obok pliku skrzynek administratora.
 - Serwer podaje się nazwą `mail.danaco-nexus.pl`, nie `127.0.0.1`: `nexus.mail` sprawdza nazwę
   w certyfikacie i łączy się wyłącznie z adresami publicznymi (`sprawdz_serwer`).
 - Konto systemowe jest osobno od skrzynek modułu Poczta — właściciel go tam nie widzi, a jego
   skrzynka domyślna się nie zmienia. Bez pliku konta poczta systemowa trafia do dziennika (z ostrzeżeniem).
-- Kopertę wyznacza adres konta, nagłówek From — `NEXUS_PORTAL_MAIL_FROM`. Oba w tej samej domenie,
+- Kopertę wyznacza adres konta, nagłówek From — `DANACO_NEXUS_1_PORTAL_MAIL_FROM`. Oba w tej samej domenie,
   inaczej DMARC odbiorcy nie przepuści wiadomości; `nexus-cli.sh doctor` zgłasza taki rozjazd.
 
 ## Strony interfejsu
@@ -258,7 +258,7 @@ i panel klienta leżą w Nexus Home.
   w Nexus Home: `backend/nexus/portal/kanaly.py`), ale nie jest zamknięty w `robots.txt` — robot ma odczytać regułę.
 - Host samej aplikacji (`app.…`, `test-app.…`) dostaje `X-Robots-Tag: noindex` na każdej odpowiedzi
   i `robots.txt` bez `Sitemap`; adresy kanoniczne wskazują stronę produktu `https://nexus.danaco-nexus.pl`
-  (`NEXUS_PORTAL_PUBLIC_URL`, domyślnie `ADRES_STRONY` w `backend/nexus/portal/settings.py`).
+  (`DANACO_NEXUS_1_PORTAL_PUBLIC_URL`, domyślnie `ADRES_STRONY` w `backend/nexus/portal/settings.py`).
 
 ## Dostępność (WCAG 2.2 AA)
 
@@ -278,19 +278,19 @@ Zmienne środowiskowe (sekcja „moduł portal” w `.env.example`):
 
 | Zmienna | Domyślnie | Opis |
 |---|---|---|
-| `NEXUS_PORTAL_PUBLIC_URL` | `https://nexus.danaco-nexus.pl` | Adres bazowy w mapie witryny i kanale Atom; odsyłacze do modułów i panelu w wiadomościach portalu idą na adres aplikacji z `NEXUS_PUBLIC_URL` (domyślnie `https://app.danaco-nexus.pl`) |
-| `NEXUS_PORTAL_MAIL_NADAWCA` | `dziennik` | `dziennik` albo `smtp` |
-| `NEXUS_PORTAL_MAIL_FROM` | pusty | Adres nadawcy; pusty = adres konta, którym idzie wysyłka |
-| `NEXUS_PORTAL_MAIL_KONTO` | pusty | Konto systemowe (np. `noreply@danaco-nexus.pl`); pusty = domyślna skrzynka administratora |
-| `NEXUS_PORTAL_MAIL_KONTO_PLIK` | `poczta-systemowa.json` obok `NEXUS_POCZTA_CONFIG_FILE` | Plik konta systemowego (600) |
-| `NEXUS_PORTAL_MAIL_REPLY_TO` | `Pomoc Danaco Nexus <support@danaco-nexus.pl>` | Reply-To wiadomości i adres pomocy w ich treści; pusty = bez nagłówka |
-| `NEXUS_PORTAL_FIRMA_NAZWA` | `Danaco Holding Group Sp. z o.o.` | Firma w stopce wiadomości |
-| `NEXUS_PORTAL_FIRMA_ADRES` | pusty | Siedziba i adres spółki w stopce; pusty = bez adresu (`doctor` ostrzega) |
-| `NEXUS_PORTAL_FIRMA_REJESTR` | pusty | Sąd rejestrowy, KRS, NIP, kapitał zakładowy; pusty = wiersz pominięty (`doctor` ostrzega) |
-| `NEXUS_PORTAL_KONTAKT_ZESPOL` | pusty | Adres powiadomień o zgłoszeniach; pusty = adres pomocy |
-| `NEXUS_PORTAL_KONTAKT_CZAS_ODPOWIEDZI` | pusty | Termin odpowiedzi w potwierdzeniu zgłoszenia; pusty = bez terminu |
-| `NEXUS_PORTAL_KONTAKT_PROBY_15MIN` | `5` | Limit zgłoszeń z formularza kontaktowego z jednego adresu |
-| `NEXUS_PORTAL_KONTAKT_PRZECHOWANIE_DNI` | `0` | Po ilu dniach od odpowiedzi zgłoszenie znika z bazy; 0 = zostaje (bez decyzji niczego się nie kasuje) |
+| `DANACO_NEXUS_1_PORTAL_PUBLIC_URL` | `https://nexus.danaco-nexus.pl` | Adres bazowy w mapie witryny i kanale Atom; odsyłacze do modułów i panelu w wiadomościach portalu idą na adres aplikacji z `DANACO_NEXUS_1_PUBLIC_URL` (domyślnie `https://app.danaco-nexus.pl`) |
+| `DANACO_NEXUS_1_PORTAL_MAIL_SENDER` | `dziennik` | `dziennik` albo `smtp` |
+| `DANACO_NEXUS_1_PORTAL_MAIL_FROM` | pusty | Adres nadawcy; pusty = adres konta, którym idzie wysyłka |
+| `DANACO_NEXUS_1_PORTAL_MAIL_ACCOUNT` | pusty | Konto systemowe (np. `noreply@danaco-nexus.pl`); pusty = domyślna skrzynka administratora |
+| `DANACO_NEXUS_1_PORTAL_MAIL_ACCOUNT_FILE` | `poczta-systemowa.json` obok `DANACO_NEXUS_1_MAIL_CONFIG_FILE` | Plik konta systemowego (600) |
+| `DANACO_NEXUS_1_PORTAL_MAIL_REPLY_TO` | `Pomoc Danaco Nexus <support@danaco-nexus.pl>` | Reply-To wiadomości i adres pomocy w ich treści; pusty = bez nagłówka |
+| `DANACO_NEXUS_1_PORTAL_COMPANY_NAME` | `Danaco Holding Group Sp. z o.o.` | Firma w stopce wiadomości |
+| `DANACO_NEXUS_1_PORTAL_COMPANY_ADDRESS` | pusty | Siedziba i adres spółki w stopce; pusty = bez adresu (`doctor` ostrzega) |
+| `DANACO_NEXUS_1_PORTAL_COMPANY_REGISTRY` | pusty | Sąd rejestrowy, KRS, NIP, kapitał zakładowy; pusty = wiersz pominięty (`doctor` ostrzega) |
+| `DANACO_NEXUS_1_PORTAL_CONTACT_TEAM` | pusty | Adres powiadomień o zgłoszeniach; pusty = adres pomocy |
+| `DANACO_NEXUS_1_PORTAL_CONTACT_TIME_REPLIES` | pusty | Termin odpowiedzi w potwierdzeniu zgłoszenia; pusty = bez terminu |
+| `DANACO_NEXUS_1_PORTAL_CONTACT_ATTEMPTS_15MIN` | `5` | Limit zgłoszeń z formularza kontaktowego z jednego adresu |
+| `DANACO_NEXUS_1_PORTAL_CONTACT_RETENTION_DAYS` | `0` | Po ilu dniach od odpowiedzi zgłoszenie znika z bazy; 0 = zostaje (bez decyzji niczego się nie kasuje) |
 
 Wartości w konfiguracji production i stagingu mają być takie same jak dane sprzedawcy w interfejsie
 (`frontend/src/portal/seller.ts`: stopki strony produktu i portalu, strona kontaktu). Czas sesji,
@@ -298,7 +298,7 @@ odzyskiwanie hasła, rejestrację, zgody i limity logowania ustawia Nexus Home.
 
 Kroki wdrożeniowe:
 
-1. Ustaw `NEXUS_PORTAL_PUBLIC_URL` na rzeczywisty adres witryny — bez niego mapa witryny i kanał
+1. Ustaw `DANACO_NEXUS_1_PORTAL_PUBLIC_URL` na rzeczywisty adres witryny — bez niego mapa witryny i kanał
    Atom wskazują adres domyślny.
 2. Podłącz wysyłkę poczty (sekcja „Wysyłka poczty”).
 3. Zaloguj się kontem administratora aplikacji i wejdź na `/portal/admin`. Załóż strony
@@ -320,9 +320,9 @@ Kroki wdrożeniowe:
 - Wyszukiwanie działa na `LIKE` **od początku wyrazu**. Dopasowanie jest po rdzeniu, nie po formie:
   „moduły” nie znajdzie tekstu, w którym stoi tylko „modułów”. Przy większej bibliotece treści warto
   dodać indeks pełnotekstowy PostgreSQL.
-- **Poczta portalu dochodzi do zespołu dopiero po ustawieniu** `NEXUS_PORTAL_MAIL_NADAWCA=smtp`; do tego
+- **Poczta portalu dochodzi do zespołu dopiero po ustawieniu** `DANACO_NEXUS_1_PORTAL_MAIL_SENDER=smtp`; do tego
   czasu powiadomienia o zgłoszeniach trafiają do dziennika. Włączenie wysyłki: `deploy/zapisz-poczte.sh`
-  (poświadczenia skrzynki), potem `NEXUS_PORTAL_MAIL_NADAWCA=smtp`. Stan sprawdza kontrola „poczta portalu”
+  (poświadczenia skrzynki), potem `DANACO_NEXUS_1_PORTAL_MAIL_SENDER=smtp`. Stan sprawdza kontrola „poczta portalu”
   w `deploy/nexus-cli.sh doctor`.
 - Wiadomości z formularza kontaktowego są odczytywane w panelu i oznaczane jako obsłużone; powiadomienie
   zespołu idzie pocztą (kolejka) po podłączeniu wysyłki.

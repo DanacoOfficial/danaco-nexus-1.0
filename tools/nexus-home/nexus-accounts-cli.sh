@@ -14,7 +14,7 @@
 # Użycie: tools/nexus-home/nexus-accounts-cli.sh production|staging [--wersja ZNACZNIK|KATALOG] POLECENIE [ARGUMENTY]
 #   POLECENIE: schemat --stan|--migruj|--sql, przenies-dane, konto pokaz|blokuj|odblokuj|mfa-wylacz <adres>
 # Konfiguracja etapu: <korzeń sekretów>/nexus-accounts/<etap>/nexus-accounts.env oraz secrets.env (prawa 600);
-# korzeń sekretów: NEXUS_HOME_KORZEN_SEKRETOW (domyślnie $NEXUS_SECRETS_DIR).
+# korzeń sekretów: DANACO_NEXUS_1_HOME_ROOT_SECRETS (domyślnie $DANACO_NEXUS_1_SECRETS_DIR).
 # Wersja: environments/<etap>/nexus-accounts/current albo releases/nexus-accounts/<ZNACZNIK> (albo katalog).
 # Polecenie działa jako konto pliku konfiguracji (danaco-nexus-auth); root przechodzi na nie przez runuser.
 # Kody wyjścia: 2 błąd użycia, 1 brak wersji albo konfiguracji, inaczej kod nexus-accounts-cli.
@@ -34,8 +34,8 @@ case "${1:-}" in
     ;;
 esac
 
-PROJEKT_DIR="${NEXUS_HOME_PROJEKT_DIR:-${NEXUS_PROJECT_DIR:?ustaw NEXUS_PROJECT_DIR}}"
-KORZEN="${NEXUS_HOME_KORZEN_SEKRETOW:-${NEXUS_SECRETS_DIR:?ustaw NEXUS_SECRETS_DIR}}"
+PROJEKT_DIR="${DANACO_NEXUS_1_HOME_PROJECT_DIR:-${DANACO_NEXUS_1_PROJECT_DIR:?ustaw DANACO_NEXUS_1_PROJECT_DIR}}"
+KORZEN="${DANACO_NEXUS_1_HOME_ROOT_SECRETS:-${DANACO_NEXUS_1_SECRETS_DIR:?ustaw DANACO_NEXUS_1_SECRETS_DIR}}"
 WERSJA=""
 if [ "${1:-}" = --wersja ]; then
   WERSJA="${2:?--wersja wymaga znacznika albo katalogu}"

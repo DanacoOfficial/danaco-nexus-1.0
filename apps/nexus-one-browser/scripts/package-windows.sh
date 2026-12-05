@@ -32,7 +32,7 @@
 # The updater reads its tag from its own image without checking that signature.
 # Needs: out/<variant>/{mini_installer.exe,UpdaterSetup.exe} (targets mini_installer and the
 # updater metainstaller of that build), the host tag tool (target chrome/updater/tools:tag_exe,
-# NEXUS_TAG_TOOL, default out/linux-x64/tag_exe), and osslsigncode and openssl for the carrier
+# DANACO_NEXUS_1_TAG_TOOL, default out/linux-x64/tag_exe), and osslsigncode and openssl for the carrier
 # signature when there is no certificate.
 set -euo pipefail
 # shellcheck source=env.sh
@@ -61,9 +61,9 @@ case "${variant}" in
   win-arm64) setup=NexusOneSetup-arm64.exe ;;
   *) echo "unknown variant ${variant}" >&2; exit 2 ;;
 esac
-dest="$(realpath -m "${1:-${NEXUS_BROWSER_ROOT}/../dist}")/windows"
+dest="$(realpath -m "${1:-${DANACO_NEXUS_1_BROWSER_ROOT}/../dist}")/windows"
 out="${CHROMIUM_SRC}/out/${variant}"
-tag_tool="${NEXUS_TAG_TOOL:-${CHROMIUM_SRC}/out/linux-x64/tag_exe}"
+tag_tool="${DANACO_NEXUS_1_TAG_TOOL:-${CHROMIUM_SRC}/out/linux-x64/tag_exe}"
 appid='{8A4E2B91-5C3D-4F76-A1E8-6B9D0C2F4E37}'
 tag="appguid=${appid}&appname=Nexus%20One&needsadmin=false&"
 
@@ -73,7 +73,7 @@ done
 [[ -x "${tag_tool}" ]] || { echo "missing tag tool ${tag_tool}" >&2; exit 2; }
 
 version="$(awk -F= '{v[$1]=$2} END {print v["MAJOR"]"."v["MINOR"]"."v["BUILD"]"."v["PATCH"]}' \
-  "${NEXUS_BROWSER_ROOT}/overrides/chrome/VERSION")"
+  "${DANACO_NEXUS_1_BROWSER_ROOT}/overrides/chrome/VERSION")"
 installer="NexusOne-${version}-${variant}.exe"
 
 work="$(mktemp -d)"

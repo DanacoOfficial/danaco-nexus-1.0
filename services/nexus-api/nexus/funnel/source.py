@@ -15,7 +15,7 @@ biorąc je z adresu, pod którym ktoś wszedł do aplikacji — bez zapisu w prz
 Serwer przyjmuje wyłącznie znane pola i wyłącznie w bezpiecznej postaci: parametry kampanii
 z ograniczonego zestawu znaków, ścieżkę bez zapytania i samą domenę odsyłającą (bez ścieżki,
 bez adresów IP, bez własnej witryny). Pierwszy zapis konta jest ostateczny. Całość działa
-tylko przy włączonym ``NEXUS_LEJEK_ZRODLO_WEJSCIA`` — do wejścia w życie polityki 1.4.
+tylko przy włączonym ``DANACO_NEXUS_1_FUNNEL_SOURCE_INPUTS`` — do wejścia w życie polityki 1.4.
 Konwencję parametrów opisuje dokumentacja/funnel/utm.md.
 """
 

@@ -26,9 +26,9 @@ from pathlib import Path
 
 import pytest
 
-NEXUS_HOME = Path(__file__).resolve().parents[1] / "nexus_home"
+DANACO_NEXUS_1_HOME = Path(__file__).resolve().parents[1] / "nexus_home"
 # Program kont (P1 krok 4): moduły przeniesione z nexus_home, sprawdzane tą samą listą zakazów.
-NEXUS_ACCOUNTS = "../nexus_accounts"
+DANACO_NEXUS_1_ACCOUNTS = "../nexus_accounts"
 ZAKAZANE = (
     "nexus_home.payments",
     "nexus_home.funnel",
@@ -41,7 +41,7 @@ MODULY_KONT = (
     "account_events.py",
     "account_directory.py",
     "admin_actions.py",
-    NEXUS_ACCOUNTS,
+    DANACO_NEXUS_1_ACCOUNTS,
     "models/accounts.py",
     "models/oidc.py",
     "models/consents.py",
@@ -82,7 +82,7 @@ MODULY_HOME = (
 
 
 def _pliki(wpis: str) -> list[Path]:
-    sciezka = (NEXUS_HOME / wpis).resolve()
+    sciezka = (DANACO_NEXUS_1_HOME / wpis).resolve()
     return sorted(sciezka.rglob("*.py")) if sciezka.is_dir() else [sciezka]
 
 

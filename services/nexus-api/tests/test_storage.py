@@ -172,13 +172,13 @@ def test_wybor_magazynu_z_konfiguracji(tmp_path: Path, monkeypatch: pytest.Monke
 
 
 def test_s3_wymaga_kubelka_i_pliku_poswiadczen(tmp_path: Path) -> None:
-    with pytest.raises(StorageError, match="NEXUS_S3_BUCKET"):
+    with pytest.raises(StorageError, match="DANACO_NEXUS_1_S3_BUCKET"):
         storage_s3.create_s3_storage(Settings(data_dir=tmp_path, storage_backend="s3", s3_prefix="nexus"))
 
 
 @pytest.mark.parametrize("prefiks", ["", "/", "  "])
 def test_magazyn_s3_bez_przedrostka_nie_przechodzi_walidacji(tmp_path: Path, prefiks: str) -> None:
-    with pytest.raises(ValueError, match="NEXUS_S3_PREFIX"):
+    with pytest.raises(ValueError, match="DANACO_NEXUS_1_S3_PREFIX"):
         Settings(data_dir=tmp_path, storage_backend="s3", s3_prefix=prefiks)
 
 

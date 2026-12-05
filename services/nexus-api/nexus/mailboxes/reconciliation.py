@@ -13,7 +13,7 @@
 Poczta nie ma limitów zależnych od planu ani od stażu konta (ADR-0101 Nexus Mail),
 więc
 uzgodnienie niczego nie ogranicza: nie wstrzymuje skrzynek po utracie planu, nie ustawia limitu miejsca i nie
-prowadzi listy nowych skrzynek. Raz na dobę (``NEXUS_SKRZYNKI_UZGODNIENIE_CO_GODZIN``) proces roboczy
+prowadzi listy nowych skrzynek. Raz na dobę (``DANACO_NEXUS_1_MAILBOXES_AGREEMENT_CO_HOURS``) proces roboczy
 przechodzi przez
 wszystkie skrzynki i dla każdej:
 

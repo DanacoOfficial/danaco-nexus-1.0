@@ -16,9 +16,9 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 
 const file = process.argv[2];
-const certificate = process.env.NEXUS_MAIL_CODESIGN_PFX_FILE;
-const passwordFile = process.env.NEXUS_MAIL_CODESIGN_PASSWORD_FILE;
-const timestamp = process.env.NEXUS_MAIL_CODESIGN_TIMESTAMP_URL ?? 'http://timestamp.digicert.com';
+const certificate = process.env.DANACO_NEXUS_1_MAIL_CODESIGN_PFX_FILE;
+const passwordFile = process.env.DANACO_NEXUS_1_MAIL_CODESIGN_PASSWORD_FILE;
+const timestamp = process.env.DANACO_NEXUS_1_MAIL_CODESIGN_TIMESTAMP_URL ?? 'http://timestamp.digicert.com';
 
 if (!file) {
   console.error('Usage: sign-windows.mjs <file>');

@@ -62,7 +62,7 @@ architektur. W repozytorium są `win-arm64.gn` i `linux-arm64.gn`; formaty Linuk
 | Wariant | Argumenty GN | Budowa | Pakiet | Publikacja |
 |---|---|---|---|---|
 | Windows ARM64 | `win-arm64.gn` | krzyżowa na serwerze; pakiet MSVC ma biblioteki arm64, profil PGO pobiera hak gclient; cele `chrome`, `mini_installer`, `updater` | `package-windows.sh --variant win-arm64` (`NexusOne-<wersja>-win-arm64.exe`, `NexusOneSetup-arm64.exe`, `SHA256SUMS-win-arm64`) | `publish-windows.sh` publikuje tylko win-x64; serwer aktualizacji rozpoznaje `arm64` |
-| Linux arm64 | `linux-arm64.gn` | krzyżowa; drzewo budowy nie ma sysrootu arm64 (są amd64 i i386); potrzebne `NEXUS_TARGET_CPU=x64,arm64 scripts/sync.sh` | `package.sh linux-arm64` (`.tar.xz`, `.deb`, `.rpm`; architektura arm64 i aarch64 była już obsłużona) | `publish-packages.sh` tworzy tylko indeks `binary-amd64` |
+| Linux arm64 | `linux-arm64.gn` | krzyżowa; drzewo budowy nie ma sysrootu arm64 (są amd64 i i386); potrzebne `DANACO_NEXUS_1_TARGET_CPU=x64,arm64 scripts/sync.sh` | `package.sh linux-arm64` (`.tar.xz`, `.deb`, `.rpm`; architektura arm64 i aarch64 była już obsłużona) | `publish-packages.sh` tworzy tylko indeks `binary-amd64` |
 
 Żadna z dwóch budów ani uruchomienie na sprzęcie ARM nie zostały sprawdzone; nie ma maszyny testowej Windows ARM64 ani urządzenia z
 Linuksem arm64 (strefa `windows` to x64 w KVM).

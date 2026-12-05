@@ -222,7 +222,9 @@ async def _wlasciciel_rozmowy(database: Database, message: dict[str, Any]) -> uu
 async def listen_run_finished(settings: Settings, database: Database, sender: Sender) -> None:
     """Nasłuch kanału ``nexus:run-finished`` (do anulowania zadania asyncio)."""
     if not settings.redis_url:
-        logger.info("Brak NEXUS_REDIS_URL – powiadomienia push o zakończonych zadaniach są wyłączone.")
+        logger.info(
+            "Brak DANACO_NEXUS_1_REDIS_URL – powiadomienia push o zakończonych zadaniach są wyłączone."
+        )
         return
     import redis.asyncio as redis
 

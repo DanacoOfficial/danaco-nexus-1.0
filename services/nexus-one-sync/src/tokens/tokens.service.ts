@@ -107,7 +107,7 @@ export class TokensService {
         sid: sessionId,
         scope: scopes.join(' '),
         amr,
-        region: this.config.NEXUS_REGION,
+        region: this.config.DANACO_NEXUS_1_REGION,
       },
       this.issuer,
       audience,

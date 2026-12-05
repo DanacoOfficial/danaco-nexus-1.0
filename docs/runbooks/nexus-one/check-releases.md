@@ -63,7 +63,7 @@ Kroki w `infrastruktura/tools/nexus/release-checks/aplikacja.sh` (`zbuduj_aplika
 
 | Obszar | Kroki |
 |---|---|
-| `system-projektowy` (pierwszy: WebUI przeglądarki linkuje system projektowy po ścieżce, a `typecheck` buduje tokeny `@nexus/tokens`) | `pnpm install --frozen-lockfile`, lint, typy, testy z progami pokrycia 95% (decyzja D21 z 15.11.2026); testy komponentów w Chromium Playwright (`PLAYWRIGHT_BROWSERS_PATH=$NEXUS_PROGRAMS_DIR/web/playwright`) |
+| `system-projektowy` (pierwszy: WebUI przeglądarki linkuje system projektowy po ścieżce, a `typecheck` buduje tokeny `@nexus/tokens`) | `pnpm install --frozen-lockfile`, lint, typy, testy z progami pokrycia 95% (decyzja D21 z 15.11.2026); testy komponentów w Chromium Playwright (`PLAYWRIGHT_BROWSERS_PATH=$DANACO_NEXUS_1_PROGRAMS_DIR/web/playwright`) |
 | `sync/`, `infrastruktura/update-server/`, `przegladarka/webui/` | `pnpm install --frozen-lockfile`, lint, typy, testy z progami pokrycia |
 | skrypty wdrożenia | `shellcheck`, `shfmt`; składnia testu dymnego; `docker compose config` obu etapów |
 | obrazy | `nexus-account-api` i `nexus-update-server` oznaczone nazwą wydania |
@@ -90,7 +90,7 @@ Wymagania maszyny Linux: co najmniej 32 rdzenie, 64 GB RAM i 500 GB SSD; zmienna
 
 ## 4. Sekrety podpisu
 
-Podpis Windows (Authenticode) wykonuje `przegladarka/scripts/sign-windows.sh` z certyfikatem w katalogu sekretów `$NEXUS_SECRETS_DIR/nexus-one/`; podpis macOS (Developer ID,
+Podpis Windows (Authenticode) wykonuje `przegladarka/scripts/sign-windows.sh` z certyfikatem w katalogu sekretów `$DANACO_NEXUS_1_SECRETS_DIR/nexus-one/`; podpis macOS (Developer ID,
 notaryzacja) wymaga konta Apple i maszyny macOS (Blokady). Do czasu ich otrzymania binarki powstają bez podpisu.
 
 ---

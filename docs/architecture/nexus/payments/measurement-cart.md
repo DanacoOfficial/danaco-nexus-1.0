@@ -79,12 +79,12 @@ model). Czas: kilka godzin, głównie transkrypcje.
 2. Pliki wejściowe (katalog roboczy poza repozytorium):
 
    ```bash
-   PY=$NEXUS_PROJECT_DIR/environments/staging/nexus/current/.venv/bin/python
+   PY=$DANACO_NEXUS_1_PROJECT_DIR/environments/staging/nexus/current/.venv/bin/python
    $PY narzedzia/measurement/cart.py przygotuj --katalog "$TMPDIR/pomiar-koszyka"
    ```
 
 3. Przebiegi przez API stagingu (bez serwera Caddy, więc bez hasła stagingu); klucz urządzenia
-   z pytania albo ze zmiennej `NEXUS_POMIAR_KLUCZ`. Przerwany pomiar wznawia się tym samym
+   z pytania albo ze zmiennej `DANACO_NEXUS_1_MEASUREMENT_KEY`. Przerwany pomiar wznawia się tym samym
    poleceniem — przebiegi zakończone `done` są pomijane:
 
    ```bash
@@ -96,11 +96,11 @@ model). Czas: kilka godzin, głównie transkrypcje.
    `--limit-s` (domyślnie 3 h; po nim przebieg jest anulowany, żeby nie zajmował miejsca).
 
 4. Zbiór danych jako konto usług (konfiguracja stagingu ma prawa 600); skrypt czyta z plików
-   zmiennych wyłącznie `NEXUS_DATABASE_URL` i `NEXUS_CLAUDE_MODEL`, a z bazą łączy się w trybie
+   zmiennych wyłącznie `DANACO_NEXUS_1_DATABASE_URL` i `DANACO_NEXUS_1_CLAUDE_MODEL`, a z bazą łączy się w trybie
    tylko do odczytu (`default_transaction_read_only=on`):
 
    ```bash
-   K=$NEXUS_SECRETS_DIR/nexus/staging
+   K=$DANACO_NEXUS_1_SECRETS_DIR/nexus/staging
    sudo -u <konto-usług> $PY narzedzia/measurement/cart.py zbierz --wyniki "$TMPDIR/pomiar-koszyka/wyniki.json" \
      --konfiguracja "$K/nexus.env:$K/przedsionek.env" --kurs-usd <kurs NBP z dnia pomiaru> > wyniki.md
    ```

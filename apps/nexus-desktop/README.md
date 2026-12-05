@@ -27,7 +27,7 @@ Zespół Nexusa (programiści i agenci) oraz kontrola wydań `tools/nexus/releas
 | `src/` | kod aplikacji: proces główny, okna, agent | zespół (git) | tak |
 | `test/` | testy jednostkowe aplikacji | zespół (git) | tak |
 | `.gitignore` | pliki pomijane przez git | zespół (git) | tak |
-| `buduj.sh` | budowa instalatora i `latest.yml` kanału aktualizacji (nazwa wydawcy: `NEXUS_PODPIS_WYDAWCA`) | zespół (git) | tak |
+| `buduj.sh` | budowa instalatora i `latest.yml` kanału aktualizacji (nazwa wydawcy: `DANACO_NEXUS_1_SIGNATURE_PUBLISHER`) | zespół (git) | tak |
 | `latest-yml.js` | `latest.yml` kanału aktualizacji z sumą SHA-512 podpisanego instalatora | zespół (git) | tak |
 | `osv-scanner.toml` | wyjątki skanera podatności zależności | zespół (git) | tak |
 | `package-lock.json` | zamrożone wersje zależności npm (generuje npm) | zespół (git) | tak |

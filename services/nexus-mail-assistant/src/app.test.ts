@@ -23,7 +23,7 @@ import { RateLimiter } from './rate-limit.js';
 const ISSUER = 'https://home.example.com';
 const config = loadConfig({
   HOME_ISSUER: ISSUER,
-  NEXUS_API_URL: 'https://nexus.example',
+  DANACO_NEXUS_1_API_URL: 'https://nexus.example',
   MAX_INPUT_CHARS: '1000',
   RATE_LIMIT_BURST: '2',
 });

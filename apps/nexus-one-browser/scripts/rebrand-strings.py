@@ -34,7 +34,7 @@ import sys
 
 def zapisz_tekst(sciezka, tekst, **opcje):
     """Zapis przez nowy plik i podmianę: drzewo budowy dzieli pliki ze źródłami
-    w $NEXUS_PROGRAMS_DIR."""
+    w $DANACO_NEXUS_1_PROGRAMS_DIR."""
     tymczasowy = sciezka.with_name(sciezka.name + ".zapis")
     tymczasowy.write_text(tekst, **opcje)
     tymczasowy.replace(sciezka)

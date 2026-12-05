@@ -64,7 +64,7 @@ i `infrastruktura/`; polecenia wydaje się w katalogu danej części.
 | Docker Engine i Compose v2 | aktualne | stos deweloperski, Testcontainers, wdrożenie Compose |
 | GNU make, shellcheck | aktualne | `infrastruktura` (`make check`) |
 | Python 3 | aktualne | skrypt scenariusza poczty (`mail-scenario.py`) |
-| Nexus Home z `.venv` zaplecza | wydanie z repozytorium Nexus Home | stos end-to-end i logowanie (`NEXUS_HOME_KOD`) |
+| Nexus Home z `.venv` zaplecza | wydanie z repozytorium Nexus Home | stos end-to-end i logowanie (`DANACO_NEXUS_1_HOME_CODE`) |
 | Rust (stable) i zależności Tauri 2 | tylko desktop | `aplikacja/apps/desktop` |
 | JDK 21, Android SDK | tylko mobile | `aplikacja/apps/mobile` |
 
@@ -95,7 +95,7 @@ wytworzenie kompilatorowi SWC. Wtyczka ładuje jego natywny dodatek `@swc/core`.
 
 | Sprawa | Ustalenie |
 |---|---|
-| Przyczyna dawnej porażki | dodatek `@swc/core` 1.16.12 rozpakowuje się do katalogu pamięci i odrzuca każdy korzeń, w którego ścieżce jest dowiązanie albo katalog nadrzędny innego właściciela; `$NEXUS_HOST_CACHE_DIR/konta` jest dowiązaniem do `accounts`, a w piaskownicy sesji właściciel katalogów administratora jest odwzorowany na `nobody`, więc odrzucony był też `/run/user/<uid>/swc-native`; tryb `SWC_NATIVE_BINDING_CACHE=0` używa tego samego sprawdzenia |
+| Przyczyna dawnej porażki | dodatek `@swc/core` 1.16.12 rozpakowuje się do katalogu pamięci i odrzuca każdy korzeń, w którego ścieżce jest dowiązanie albo katalog nadrzędny innego właściciela; `$DANACO_NEXUS_1_HOST_CACHE_DIR/konta` jest dowiązaniem do `accounts`, a w piaskownicy sesji właściciel katalogów administratora jest odwzorowany na `nobody`, więc odrzucony był też `/run/user/<uid>/swc-native`; tryb `SWC_NATIVE_BINDING_CACHE=0` używa tego samego sprawdzenia |
 | Naprawa | `@swc/core` 1.16.18 w `serwer`, `asystent` i `administracja`; wersja ma `SWC_NATIVE_BINDING_CACHE_SKIP_SECURITY_CHECK=1`, który `env.sh` ustawia dla konta jednoosobowego; korzeń pamięci zostaje prywatny (0700) |
 | Sprawdzone | załadowanie dodatku i przekształcenie TypeScript z dekoratorami w trzech częściach, z korzeniem `/run/user/<uid>/swc-native`, z korzeniem nieistniejącym i z domyślnym; same testy nie były uruchamiane |
 | Testy jednostkowe | bez Dockera i bez PostgreSQL: baza to `pg-mem`, serwer poczty to atrapa (`test-support`) |

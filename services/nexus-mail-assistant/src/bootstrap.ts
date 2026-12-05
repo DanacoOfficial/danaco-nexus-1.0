@@ -59,8 +59,8 @@ export class JsonLogger implements LoggerService {
 export function productionDependencies(config: AppConfig, logger: JsonLogger): AssistantDependencies {
   return {
     assistant: new NexusAssistantClient({
-      baseUrl: config.NEXUS_API_URL,
-      timeoutMs: config.NEXUS_ASSISTANT_TIMEOUT_MS,
+      baseUrl: config.DANACO_NEXUS_1_API_URL,
+      timeoutMs: config.DANACO_NEXUS_1_ASSISTANT_TIMEOUT_MS,
     }),
     limiter: new RateLimiter(config.RATE_LIMIT_BURST, config.RATE_LIMIT_PER_MINUTE),
     verify: tokenVerifier(config),

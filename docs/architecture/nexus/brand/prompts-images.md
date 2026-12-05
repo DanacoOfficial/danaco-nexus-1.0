@@ -918,7 +918,7 @@ marki zabawek i postaci licencjonowane.
 
 ## 14. Próbki SDXL-Turbo — pochodzenie i ocena
 
-Próbki wygenerowano 2026-09-19 w trzech rundach modelem SDXL-Turbo (`$NEXUS_PROGRAMS_DIR/models/obraz/sdxl-turbo`,
+Próbki wygenerowano 2026-09-19 w trzech rundach modelem SDXL-Turbo (`$DANACO_NEXUS_1_PROGRAMS_DIR/models/obraz/sdxl-turbo`,
 float32, `variant="fp16"`), 512 × 512 px, 4 kroki, guidance 0,0, ziarna 1107 (A) i
 2214 (B). Pierwsza runda używała przyrostka „deep navy graphite darkness, soft aurora light
 apricot pink violet sky blue, frosted glass, minimal, premium, calm, cinematic lighting, high

@@ -26,12 +26,12 @@ Home nie miał żadnego interfejsu administratora platformy: administracja to `n
 | 2 | Wiersz nie ma identyfikatora konta, adresu ani innych danych osoby (rodzaj, plan z i do, okres rozliczeniowy, czas) | usunięcie konta (natychmiastowe, z danymi) nie zostawia tu nic o osobie; zestawienie jest anonimową statystyką opisaną w polityce prywatności |
 | 3 | Aktywacja to pierwsze zalogowanie konta do aplikacji platformy; znacznik `portal_users.aktywowane_at` zapobiega liczeniu drugi raz. Potwierdzenie adresu nie nadaje się: konto z domeną kont ma adres potwierdzony od razu | jedyny sygnał użycia konta, który zna Home |
 | 4 | Panel „Lejek” pod `/administracja` (komponent `panel-lejek`: okres dzień, tydzień albo miesiąc w UTC, liczba okresów, tabele, stan bieżący; stany ładowania, błędu z ponowieniem, brak zdarzeń) i to samo zestawienie w `nexus-home-cli lejek` | wymóg panelu i droga dla administratora bez przeglądarki |
-| 5 | Dostęp: zalogowane konto z adresem z `NEXUS_HOME_ADMINISTRATORZY` (adresy po przecinku); pusta lista wyłącza panel (404), inne konto dostaje 403. Trasa leży pod `/api/konto/administracja`, bo serwer Caddy przekazuje do Home tylko `/api/konto` | Home nie ma roli administratora platformy; lista w konfiguracji etapu jest najmniejszą zmianą, a model uprawnień (role w bazie) pozostaje decyzją na później |
+| 5 | Dostęp: zalogowane konto z adresem z `DANACO_NEXUS_1_HOME_ADMINISTRATORZY` (adresy po przecinku); pusta lista wyłącza panel (404), inne konto dostaje 403. Trasa leży pod `/api/konto/administracja`, bo serwer Caddy przekazuje do Home tylko `/api/konto` | Home nie ma roli administratora platformy; lista w konfiguracji etapu jest najmniejszą zmianą, a model uprawnień (role w bazie) pozostaje decyzją na później |
 | 6 | Zdarzeń sprzed wdrożenia nie odtwarzamy; zestawienie podaje `dane_od`, a stan bieżący (konta, aktywowane, płatne plany, rezygnacje w toku) liczy na żywo z tabel kont i subskrypcji | rekonstrukcja historii z bieżącego stanu dałaby nieprawdziwe liczby |
 
 ## Konsekwencje
 
-- Na production trzeba ustawić `NEXUS_HOME_ADMINISTRATORZY` w `nexus-home.env` (adres konta właściciela), inaczej panel nie istnieje.
+- Na production trzeba ustawić `DANACO_NEXUS_1_HOME_ADMINISTRATORZY` w `nexus-home.env` (adres konta właściciela), inaczej panel nie istnieje.
 - Konta aktywowane przed wprowadzeniem znacznika dostają go przy następnym logowaniu do aplikacji bez zdarzenia (mają już wcześniejsze logowanie).
 - Plany nadawane ręcznie (`bez_limitu`, `pro_goscinny`) i konta startowe nie są zakupami ani rejestracjami.
 - Dostęp do panelu nie wymaga drugiego składnika; zalecane jest włączenie go na koncie administratora.

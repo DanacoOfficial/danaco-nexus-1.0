@@ -21,17 +21,17 @@
 # product, bundle id and version from the build and signs every helper with its own entitlements.
 #
 # Secrets are files; their paths come from the environment, never from the command line:
-#   NEXUS_ONE_APPLE_P12                  Developer ID Application certificate with its key (PKCS#12)
-#   NEXUS_ONE_APPLE_P12_PASSWORD_FILE    the password of that file
-#   NEXUS_ONE_APPLE_NOTARY_KEY           App Store Connect API key (.p8) for notarytool
-#   NEXUS_ONE_APPLE_NOTARY_ENV           file with NOTARY_KEY_ID= and NOTARY_ISSUER_ID= lines
-# Defaults are the files in $NEXUS_SECRETS_DIR/nexus-one (apple-developer-id.p12,
+#   DANACO_NEXUS_1_ONE_APPLE_P12                  Developer ID Application certificate with its key (PKCS#12)
+#   DANACO_NEXUS_1_ONE_APPLE_P12_PASSWORD_FILE    the password of that file
+#   DANACO_NEXUS_1_ONE_APPLE_NOTARY_KEY           App Store Connect API key (.p8) for notarytool
+#   DANACO_NEXUS_1_ONE_APPLE_NOTARY_ENV           file with NOTARY_KEY_ID= and NOTARY_ISSUER_ID= lines
+# Defaults are the files in $DANACO_NEXUS_1_SECRETS_DIR/nexus-one (apple-developer-id.p12,
 # apple-developer-id-haslo, apple-notary.p8, apple-notary.env); a Mac copies them there or sets
 # the variables. Without the certificate the disk image is signed ad hoc and runs on this Mac only;
 # --require-signature turns the missing certificate into exit status 3. Without the notarization
 # key the image is signed but not notarized, and Gatekeeper warns on other Macs.
 #
-# env.sh needs NEXUS_CACHE_ROOT, DEPOT_TOOLS_DIR and CHROMIUM_SRC_PARENT pointing at directories
+# env.sh needs DANACO_NEXUS_1_CACHE_ROOT, DEPOT_TOOLS_DIR and CHROMIUM_SRC_PARENT pointing at directories
 # of this Mac, as for build.sh.
 set -euo pipefail
 # shellcheck source=env.sh
@@ -48,24 +48,24 @@ case "${variant}" in
   *) echo "package-macos.sh packages macOS variants only: ${variant}" >&2; exit 2 ;;
 esac
 [[ "$(uname -s)" == Darwin ]] || { echo "package-macos.sh runs on macOS only" >&2; exit 2; }
-dest_root="${2:-${NEXUS_BROWSER_ROOT}/../dist}"
+dest_root="${2:-${DANACO_NEXUS_1_BROWSER_ROOT}/../dist}"
 mkdir -p "${dest_root}"
 dest="$(cd "${dest_root}" && pwd)/macos"
 
-branding="${NEXUS_BROWSER_ROOT}/overrides/chrome/app/theme/chromium/BRANDING"
+branding="${DANACO_NEXUS_1_BROWSER_ROOT}/overrides/chrome/app/theme/chromium/BRANDING"
 product="$(sed -n 's/^PRODUCT_FULLNAME=//p' "${branding}")"
 version="$(awk -F= '{v[$1]=$2} END {print v["MAJOR"]"."v["MINOR"]"."v["BUILD"]"."v["PATCH"]}' \
-  "${NEXUS_BROWSER_ROOT}/overrides/chrome/VERSION")"
+  "${DANACO_NEXUS_1_BROWSER_ROOT}/overrides/chrome/VERSION")"
 out="${CHROMIUM_SRC}/out/${variant}"
 packaging="${out}/${product} Packaging"
 [[ -d "${out}/${product}.app" ]] || { echo "missing ${out}/${product}.app; run build.sh ${variant} chrome chrome/installer/mac" >&2; exit 2; }
 [[ -f "${packaging}/sign_chrome.py" ]] || { echo "missing ${packaging}; build the target chrome/installer/mac" >&2; exit 2; }
 
-secrets=${NEXUS_SECRETS_DIR:?ustaw NEXUS_SECRETS_DIR}/nexus-one
-p12="${NEXUS_ONE_APPLE_P12:-${secrets}/apple-developer-id.p12}"
-p12_password_file="${NEXUS_ONE_APPLE_P12_PASSWORD_FILE:-${secrets}/apple-developer-id-haslo}"
-notary_key="${NEXUS_ONE_APPLE_NOTARY_KEY:-${secrets}/apple-notary.p8}"
-notary_env="${NEXUS_ONE_APPLE_NOTARY_ENV:-${secrets}/apple-notary.env}"
+secrets=${DANACO_NEXUS_1_SECRETS_DIR:?ustaw DANACO_NEXUS_1_SECRETS_DIR}/nexus-one
+p12="${DANACO_NEXUS_1_ONE_APPLE_P12:-${secrets}/apple-developer-id.p12}"
+p12_password_file="${DANACO_NEXUS_1_ONE_APPLE_P12_PASSWORD_FILE:-${secrets}/apple-developer-id-haslo}"
+notary_key="${DANACO_NEXUS_1_ONE_APPLE_NOTARY_KEY:-${secrets}/apple-notary.p8}"
+notary_env="${DANACO_NEXUS_1_ONE_APPLE_NOTARY_ENV:-${secrets}/apple-notary.env}"
 
 work="$(mktemp -d)"
 keychain="${work}/signing.keychain-db"

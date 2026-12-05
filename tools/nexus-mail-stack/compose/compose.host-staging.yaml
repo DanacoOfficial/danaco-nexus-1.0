@@ -21,7 +21,7 @@ services:
     profiles: [edge]
 
   stalwart-init:
-    image: ${NEXUS_MAIL_OBRAZ_STALWART_INIT:?}
+    image: ${DANACO_NEXUS_1_MAIL_IMAGE_STALWART_INIT:?}
     environment:
       MAIL_HOSTNAME: ${MAIL_HOSTNAME:?}
       CLAMAV_MILTER: clamd:7357
@@ -35,7 +35,7 @@ services:
       - ${SECRETS_DIR:?}/tls:/etc/stalwart/tls:ro
       - ${SECRETS_DIR:?}/dkim:/etc/stalwart/dkim:ro
   stalwart:
-    image: ${NEXUS_MAIL_OBRAZ_STALWART_INIT:?}
+    image: ${DANACO_NEXUS_1_MAIL_IMAGE_STALWART_INIT:?}
     ports: !override ['127.0.0.1:${PORT_STALWART:?}:8080']
     volumes: !override
       - ${DATA_DIR:?}/stalwart:/var/lib/stalwart

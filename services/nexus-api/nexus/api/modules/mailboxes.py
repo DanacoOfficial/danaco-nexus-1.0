@@ -15,7 +15,8 @@ tak samo jak nieistniejąca. Nexus nie zakłada skrzynek: skrzynkę ma konto Nex
 Home
 od rejestracji, a ``GET`` odsyła do niej (``skrzynka_konta``). Trasy obsługują skrzynki założone wcześniej
 przez
-Nexusa: hasła aplikacji, usunięcie i eksport. Bez ustawień serwera poczty (``NEXUS_SKRZYNKI_*``) nic się nie
+Nexusa: hasła aplikacji, usunięcie i eksport. Bez ustawień serwera poczty (``DANACO_NEXUS_1_MAILBOXES_*``) nic
+się nie
 dzieje.
 Logika leży w ``nexus.mailboxes.services``.
 """

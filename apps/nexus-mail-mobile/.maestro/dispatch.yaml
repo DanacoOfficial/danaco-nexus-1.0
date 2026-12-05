@@ -16,7 +16,7 @@ tags: [konto]
     file: subflows/login.yaml
 - tapOn: 'Napisz wiadomość'
 - tapOn: 'Do'
-- inputText: ${NEXUS_E2E_EMAIL}
+- inputText: ${DANACO_NEXUS_1_E2E_EMAIL}
 # An address that is not in the contacts becomes a recipient with Enter.
 - pressKey: Enter
 - tapOn: 'Temat'

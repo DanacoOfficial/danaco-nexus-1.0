@@ -243,13 +243,13 @@ def test_konfiguracja_przyjmuje_adres(tmp_path, adres: str) -> None:
     ],
 )
 def test_konfiguracja_odrzuca_wpis(tmp_path, wpis: dict) -> None:
-    with pytest.raises(ValidationError, match="NEXUS_HOME_OIDC_ADRESY_KLIENTOW"):
+    with pytest.raises(ValidationError, match="DANACO_NEXUS_1_HOME_OIDC_ADDRESSES_CLIENTS"):
         Settings(data_dir=tmp_path, oidc_adresy_klientow=wpis)
 
 
 def test_konfiguracja_ze_zmiennej_srodowiskowej(tmp_path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv(
-        "NEXUS_HOME_OIDC_ADRESY_KLIENTOW",
+        "DANACO_NEXUS_1_HOME_OIDC_ADDRESSES_CLIENTS",
         '{"nexus-mail-web": {"powrot": ["https://poczta.danaco-nexus.pl/auth/callback"],'
         ' "wylogowanie": ["https://poczta.danaco-nexus.pl/"]}}',
     )

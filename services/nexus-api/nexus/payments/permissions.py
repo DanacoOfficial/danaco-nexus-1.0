@@ -14,9 +14,9 @@ Limity planu podaje Nexus Home (``/api/dostep/konta/{id}/rozliczenie``), nigdy d
 klienta. Nexus egzekwuje: przydział
 kredytów (``nexus/payments/credits.py``), liczbę zadań
 naraz (``nexus/api/conversations.py``), przestrzeń konta (``nexus/api/files.py``) i — przy
-włączonej kontroli ``NEXUS_STRONY_LIMITY`` — liczba opublikowanych stron
+włączonej kontroli ``DANACO_NEXUS_1_PAGES_LIMITS`` — liczba opublikowanych stron
 (``nexus/payments/publishing.py``).
-Rozmiar jednego pliku pozostaje ustawieniem serwera (``NEXUS_UPLOAD_LIMIT_MB``) wspólnym
+Rozmiar jednego pliku pozostaje ustawieniem serwera (``DANACO_NEXUS_1_UPLOAD_LIMIT_MB``) wspólnym
 dla wszystkich planów, a ``automatyzacje`` nie mają jeszcze modułu, w którym dałoby się
 je sprawdzić — i dlatego katalog ich nie sprzedaje. Miejsca wpięcia i stan egzekwowania:
 ``dokumentacja/payments/README.md``, sekcja „Limity planu: kredyty i reszta katalogu”.
@@ -43,7 +43,7 @@ OPISY = {
     "strony": "liczba opublikowanych stron",
 }
 
-#: ``Limity.strony`` przy wyłączonej kontroli publikacji (``NEXUS_STRONY_LIMITY`` puste): bez limitu.
+#: ``Limity.strony`` przy wyłączonej kontroli publikacji (``DANACO_NEXUS_1_PAGES_LIMITS`` puste): bez limitu.
 STRONY_BEZ_LIMITU = -1
 
 
@@ -162,12 +162,13 @@ def komunikat_braku_miejsca(limity: Limity, zajete: int, nazwa: str = "") -> str
 
 
 def limit_stron(kod: str, probny: bool) -> int:
-    """Ile stron plan pozwala mieć opublikowanych naraz (``NEXUS_STRONY_LIMITY``, decyzja właściciela).
+    """Ile stron plan pozwala mieć opublikowanych naraz (``DANACO_NEXUS_1_PAGES_LIMITS``, decyzja
+    właściciela).
 
     Pusty wpis to kontrola wyłączona (``STRONY_BEZ_LIMITU``). Konto
     bez opłaconego planu bierze klucz „probny” (bez niego 0); plan — swój kod, potem „*” (bez nich 0).
     """
-    limity = odczytaj_pulapy(get_settings().strony_limity, "NEXUS_STRONY_LIMITY")
+    limity = odczytaj_pulapy(get_settings().strony_limity, "DANACO_NEXUS_1_PAGES_LIMITS")
     if not limity:
         return STRONY_BEZ_LIMITU
     if probny:
@@ -175,7 +176,7 @@ def limit_stron(kod: str, probny: bool) -> int:
     return limity.get(kod, limity.get(KLUCZ_DOMYSLNY, 0))
 
 
-#: Limity przestrzeni administratora bez konta Home (``NEXUS_ADMIN_SUB`` pusty).
+#: Limity przestrzeni administratora bez konta Home (``DANACO_NEXUS_1_ADMIN_SUB`` pusty).
 NIEOGRANICZONE = 1_000_000
 
 

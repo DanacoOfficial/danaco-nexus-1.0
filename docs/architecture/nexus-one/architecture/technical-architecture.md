@@ -182,7 +182,7 @@ Legenda: `browser/android` zawiera rdzeń konta, aktywności i skróty Androida 
 ### 6.1 Bezpieczeństwo
 
 TLS 1.3 na serwerze Caddy, JWT ES256 Nexus Home weryfikowane przez JWKS, JWT EdDSA fasady ([Tokeny dostępu i sesje fasady konta](../../../adr/nexus-one/0015-auth-tokens.md)), CSP stron WebUI z Trusted Types, szyfrowanie sekretów w bazie
-kluczem `NEXUS_KEK`, szyfrowanie end-to-end danych wrażliwych Sync ([Szyfrowanie end-to-end w Sync](../../../adr/nexus-one/0021-sync-end-to-end-passphrase.md)). Szczegóły: [Model zagrożeń](../security/threat-model.md).
+kluczem `DANACO_NEXUS_1_KEK`, szyfrowanie end-to-end danych wrażliwych Sync ([Szyfrowanie end-to-end w Sync](../../../adr/nexus-one/0021-sync-end-to-end-passphrase.md)). Szczegóły: [Model zagrożeń](../security/threat-model.md).
 
 ### 6.2 Obserwowalność
 

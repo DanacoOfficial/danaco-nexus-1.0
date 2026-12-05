@@ -10,9 +10,9 @@
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Konfiguracja sprzedaży: klucze Stripe i klucze wyszukiwania cen planów.
 
-Sekrety pochodzą ze zmiennych ``NEXUS_HOME_PLATNOSCI_*`` albo z plików 600 wskazanych zmiennymi
+Sekrety pochodzą ze zmiennych ``DANACO_NEXUS_1_HOME_PAYMENTS_*`` albo z plików 600 wskazanych zmiennymi
 ``*_PLIK`` (plik ma pierwszeństwo). Kwoty planów stoją w katalogu (``plans.py``); cenę w Stripe
-wskazuje klucz wyszukiwania jak w Nexus 2.0 (``KLUCZE_CEN``), który ``NEXUS_HOME_PLATNOSCI_CENY``
+wskazuje klucz wyszukiwania jak w Nexus 2.0 (``KLUCZE_CEN``), który ``DANACO_NEXUS_1_HOME_PAYMENTS_PRICES``
 może zastąpić zapisem „premium:miesiac=nexus_premium_month;…”.
 """
 
@@ -25,6 +25,8 @@ from pathlib import Path
 
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from nexus_home.env_names import env_name_for
 
 logger = logging.getLogger(__name__)
 
@@ -70,7 +72,7 @@ def _mapa(zapis: str) -> dict[str, str]:
         if rodzaj == RODZAJ_WYCOFANYCH_PAKIETOW:
             logger.warning(
                 "Pominięto pozycję cennika %r: pakiety kredytów wycofane 28.09.2026, dostęp przedłuża "
-                "się kwotami z cennika. Usuń ją z NEXUS_HOME_PLATNOSCI_CENY.",
+                "się kwotami z cennika. Usuń ją z DANACO_NEXUS_1_HOME_PAYMENTS_PRICES.",
                 klucz,
             )
             continue
@@ -81,10 +83,30 @@ def _mapa(zapis: str) -> dict[str, str]:
     return wynik
 
 
-class UstawieniaPlatnosci(BaseSettings):
-    """Ustawienia modułu płatności (zmienne ``NEXUS_HOME_PLATNOSCI_*``)."""
+# Nazwy zmiennych środowiska: DANACO_NEXUS_1_HOME_PAYMENTS_<NAZWA>. Pole bez wpisu w ENV_SUFFIXES ma nazwę
+# zmiennej równą nazwie
+# pola wielkimi literami; pozostałe mają jawną angielską nazwę (spis: .env.example składnika).
+ENV_SUFFIXES = {
+    "adres_powrotu": "ADDRESS_RETURN",
+    "ceny": "PRICES",
+    "stawka_vat": "RATE_VAT",
+    "stripe_klucz": "STRIPE_KEY",
+    "stripe_klucz_plik": "STRIPE_KEY_FILE",
+    "waluta": "CURRENCY",
+    "webhook_sekret": "WEBHOOK_SECRET",
+    "webhook_sekret_plik": "WEBHOOK_SECRET_FILE",
+    "wersja_api": "VERSION_API",
+}
 
-    model_config = SettingsConfigDict(env_prefix="NEXUS_HOME_PLATNOSCI_", extra="ignore")
+
+class UstawieniaPlatnosci(BaseSettings):
+    """Ustawienia modułu płatności (zmienne ``DANACO_NEXUS_1_HOME_PAYMENTS_*``)."""
+
+    model_config = SettingsConfigDict(
+        alias_generator=env_name_for("DANACO_NEXUS_1_HOME_PAYMENTS_", ENV_SUFFIXES),
+        populate_by_name=True,
+        extra="ignore",
+    )
 
     stripe_klucz: str = ""
     stripe_klucz_plik: Path | None = None
@@ -167,6 +189,7 @@ def adresy_powrotu(ustawienia: UstawieniaPlatnosci, adres_publiczny: str) -> Adr
 def ustawienia_platnosci() -> UstawieniaPlatnosci:
     """Ustawienia modułu odczytane ze środowiska (jednokrotnie)."""
     return UstawieniaPlatnosci()
+
 
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl

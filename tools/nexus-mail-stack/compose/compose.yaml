@@ -99,9 +99,9 @@ services:
       # Outgoing relay host:port (operations.md); empty = direct delivery to the recipient's MX.
       OUTBOUND_RELAY: ${OUTBOUND_RELAY:-}
       DKIM_SELECTOR_SUFFIX: ${DKIM_SELECTOR_SUFFIX:-1}
-      NEXUS_ADMIN_PASSWORD_FILE: /run/secrets/stalwart_admin_password
-      NEXUS_SYSTEM_PASSWORD_FILE: /run/secrets/stalwart_system_password
-      NEXUS_WEBHOOK_KEY_FILE: /run/secrets/webhook_secret
+      DANACO_NEXUS_1_ADMIN_PASSWORD_FILE: /run/secrets/stalwart_admin_password
+      DANACO_NEXUS_1_SYSTEM_PASSWORD_FILE: /run/secrets/stalwart_system_password
+      DANACO_NEXUS_1_WEBHOOK_KEY_FILE: /run/secrets/webhook_secret
       API_KEY_FILE: /credentials/stalwart_api_key
     secrets: [stalwart_admin_password, stalwart_system_password, webhook_secret]
     volumes:
@@ -118,17 +118,17 @@ services:
   stalwart:
     # The initialiser image is the official v0.16.24 with patched OpenSSL; here it runs the server itself.
     image: ${REGISTRY:-nexus-mail}/stalwart-init:${TAG:-dev}
-    # WebHook.signatureKey is the environment variable NEXUS_WEBHOOK_KEY; without it the running server signs
+    # WebHook.signatureKey is the environment variable DANACO_NEXUS_1_WEBHOOK_KEY; without it the running server signs
     # webhooks the control plane refuses (401) and ReloadSettings fails validation, so it is set from the secret.
     entrypoint:
       - /bin/sh
       - -c
-      - 'export NEXUS_WEBHOOK_KEY="$$(cat /run/secrets/webhook_secret)"; exec /usr/local/bin/stalwart "$$@"'
+      - 'export DANACO_NEXUS_1_WEBHOOK_KEY="$$(cat /run/secrets/webhook_secret)"; exec /usr/local/bin/stalwart "$$@"'
       - stalwart
     command: [--config=/etc/stalwart/config.json]
     restart: unless-stopped
     environment:
-      NEXUS_ADMIN_PASSWORD_FILE: /run/secrets/stalwart_admin_password
+      DANACO_NEXUS_1_ADMIN_PASSWORD_FILE: /run/secrets/stalwart_admin_password
     secrets: [stalwart_admin_password, webhook_secret]
     volumes:
       - stalwart:/var/lib/stalwart

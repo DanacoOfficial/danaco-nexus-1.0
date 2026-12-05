@@ -32,7 +32,11 @@ from nexus.config import Settings
 OCC_SCRIPT = f"""#!{sys.executable}
 import json, os, sys
 e = os.environ
-print(json.dumps({{"argv": sys.argv[1:], "pass": e.get("OC_PASS"), "dir": e.get("NEXUS_CHMURA_KATALOG")}}))
+print(
+    json.dumps(
+        {{"argv": sys.argv[1:], "pass": e.get("OC_PASS"), "dir": e.get("DANACO_NEXUS_1_CLOUD_DIRECTORY")}}
+    )
+)
 """
 
 
@@ -53,7 +57,7 @@ def socket_directory() -> Iterator[Path]:
 
 def start_occ_broker(script: Path, monkeypatch: pytest.MonkeyPatch, directory: Path) -> Path:
     """Serwer gniazda, który dla każdego połączenia wywołuje ``occ_broker.serve`` jak jednostka systemd."""
-    monkeypatch.setenv("NEXUS_CHMURA_KATALOG", "/etap/nextcloud")
+    monkeypatch.setenv("DANACO_NEXUS_1_CLOUD_DIRECTORY", "/etap/nextcloud")
 
     class Handler(socketserver.StreamRequestHandler):
         def handle(self) -> None:

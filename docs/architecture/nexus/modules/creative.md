@@ -45,7 +45,7 @@ podgląd obok rozmowy odświeża się po każdym `tool.finished` narzędzia `sit
 Każda wiadomość z modułu zaczyna się znacznikiem `[Strona: <adres>]` (w interfejsie ukrytym),
 więc agent zna adres niezależnie od tego, jak tryb rozmowy trafia do promptu.
 
-**Dane na dysku** (`<NEXUS_DATA_DIR>/strony/`):
+**Dane na dysku** (`<DANACO_NEXUS_1_DATA_DIR>/strony/`):
 
 | Ścieżka | Zawartość |
 |---|---|
@@ -60,7 +60,7 @@ więc agent zna adres niezależnie od tego, jak tryb rozmowy trafia do promptu.
 `site_publish` (**tylko prośba** – publikuje użytkownik przyciskiem), `site_unpublish`.
 Ścieżki: względne, segmenty `[A-Za-z0-9_][A-Za-z0-9._-]*`, bez `..` i plików ukrytych,
 maks. 8 poziomów, dozwolone rozszerzenia statyczne (HTML/CSS/JS/JSON/SVG/obrazy/czcionki/media/PDF);
-limit strony `NEXUS_TWORCZY_SITE_MAX_MB`.
+limit strony `DANACO_NEXUS_1_CREATIVE_SITE_MAX_MB`.
 
 **API** (`/api/strony`, sesja wymagana): lista, tworzenie, szczegóły z plikami i adresem
 podglądu, zmiana tytułu/opisu, usunięcie, `POST /{adres}/rozmowa`, `GET /{adres}/pliki/{ścieżka}`,
@@ -69,14 +69,14 @@ podglądu, zmiana tytułu/opisu, usunięcie, `POST /{adres}/rozmowa`, `GET /{adr
 planu konta i liczba opublikowanych stron; `limit` = null — bez limitu).
 
 **Limit publikacji według planu** (`nexus/payments/publishing.py`, decyzja właściciela): przy ustawionym
-`NEXUS_STRONY_LIMITY` publikacja ponad limit planu dostaje 402, a narzędzie `site_publish` mówi
+`DANACO_NEXUS_1_PAGES_LIMITS` publikacja ponad limit planu dostaje 402, a narzędzie `site_publish` mówi
 o tym agentowi od razu (prośba o publikację nie powstaje). Okres próbny i konto próbne nie
 publikują (klucz `probny`, domyślnie 0). Aktualizacja strony już opublikowanej nie zajmuje miejsca.
 Po wygaśnięciu albo zmianie planu na niższy pętla produkcyjna procesu roboczego
-(`NEXUS_PETLE_PRODUKCYJNE=1`) zostawia najstarsze strony, pozostałym zapisuje w `.meta` termin
+(`DANACO_NEXUS_1_LOOPS_PRODUCTION=1`) zostawia najstarsze strony, pozostałym zapisuje w `.meta` termin
 `wycofanie_po` (moduł Strony go pokazuje, a właściciel dostaje wiadomość `strony-wycofanie` — raz na
-termin) i po `NEXUS_STRONY_KARENCJA_DNI` wycofuje publikację (szkic i wersje zostają). Bez
-`NEXUS_STRONY_LIMITY` wszystko działa jak dotąd.
+termin) i po `DANACO_NEXUS_1_PAGES_GRACE_DAYS` wycofuje publikację (szkic i wersje zostają). Bez
+`DANACO_NEXUS_1_PAGES_LIMITS` wszystko działa jak dotąd.
 
 **Serwowanie i bezpieczeństwo:**
 
@@ -118,7 +118,7 @@ jest zgłaszany osobno — wskazuje witrynę autora szablonu jako „prawdziwy a
 
 | Operacja | Narzędzie | Technika |
 |---|---|---|
-| Usuń tło | `remove_background` | rembg (`$NEXUS_PROGRAMS_DIR/bin/rembg`, domyślnie bria-rmbg ≈ 45–80 s; tryb szybki isnet-general-use ≈ 8–12 s) |
+| Usuń tło | `remove_background` | rembg (`$DANACO_NEXUS_1_PROGRAMS_DIR/bin/rembg`, domyślnie bria-rmbg ≈ 45–80 s; tryb szybki isnet-general-use ≈ 8–12 s) |
 | Zmień tło | `change_background` | wycinek (alfa) na kolor, gradient, inne zdjęcie (dopasowanie „cover”) albo rozmyte tło (obiekt usuwany inpaintingiem przed rozmyciem – bez poświaty) |
 | Gumka | `erase_objects` | maska z pędzla (PNG z płótna, alfa = pociągnięcia) lub prostokąty → `cv2.inpaint` (Telea/NS) |
 | Powiększ | `upscale_image` (istniejące) | Real-ESRGAN |
@@ -209,14 +209,14 @@ Blok `# --- moduł tworczy ---` w `Settings` i `.env.example`:
 
 | Zmienna | Domyślnie |
 |---|---|
-| `NEXUS_TWORCZY_SITE_MAX_MB` | `200` |
-| `NEXUS_STRONY_LIMITY` | puste (bez limitu publikacji; np. `osobisty=1,pro=5,zespol=10,probny=0`) |
-| `NEXUS_STRONY_KARENCJA_DNI` | `14` |
-| `NEXUS_TWORCZY_REMBG_BIN` | `$NEXUS_PROGRAMS_DIR/bin/rembg` |
-| `NEXUS_TWORCZY_REMBG_MODEL` | puste (model domyślny rembg: bria-rmbg) |
-| `NEXUS_TWORCZY_REMBG_FAST_MODEL` | `isnet-general-use` |
-| `NEXUS_TWORCZY_TRANSLATE_TIMEOUT_S` | `300` (gdy miejsce `nexus/translator` nie ustawia limitu czasu) |
-| `NEXUS_TWORCZY_TRANSLATE_BATCH_CHARS` | `6000` |
+| `DANACO_NEXUS_1_CREATIVE_SITE_MAX_MB` | `200` |
+| `DANACO_NEXUS_1_PAGES_LIMITS` | puste (bez limitu publikacji; np. `osobisty=1,pro=5,zespol=10,probny=0`) |
+| `DANACO_NEXUS_1_PAGES_GRACE_DAYS` | `14` |
+| `DANACO_NEXUS_1_CREATIVE_REMBG_BIN` | `$DANACO_NEXUS_1_PROGRAMS_DIR/bin/rembg` |
+| `DANACO_NEXUS_1_CREATIVE_REMBG_MODEL` | puste (model domyślny rembg: bria-rmbg) |
+| `DANACO_NEXUS_1_CREATIVE_REMBG_FAST_MODEL` | `isnet-general-use` |
+| `DANACO_NEXUS_1_CREATIVE_TRANSLATE_TIMEOUT_S` | `300` (gdy miejsce `nexus/translator` nie ustawia limitu czasu) |
+| `DANACO_NEXUS_1_CREATIVE_TRANSLATE_BATCH_CHARS` | `6000` |
 
 Nowa zależność: `python-pptx`. Moduł nie wymaga żadnych poświadczeń poza tokenem Claude,
 który Nexus już ma.

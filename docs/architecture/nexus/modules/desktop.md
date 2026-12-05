@@ -54,7 +54,7 @@ Nexus Desktop (Windows) ─ PcTools: pc_info, pc_find_files, pc_read_file, pc_po
 * Wynik narzędzia: `{text?, data?, images?: [base64 JPEG/PNG], file?: {name, path, data}}`; `file` trafia do
   rozmowy jako plik wynikowy (dostaje `file_id`) i nie jest pokazywany modelowi.
 * Brak podłączonego komputera → narzędzie zwraca czytelny błąd („Żaden komputer z Nexus Desktop nie jest
-  teraz podłączony…”); brak odpowiedzi → błąd po `NEXUS_PULPIT_TIMEOUT_S` (+ czas na zgodę dla PowerShell).
+  teraz podłączony…”); brak odpowiedzi → błąd po `DANACO_NEXUS_1_DESKTOP_TIMEOUT_S` (+ czas na zgodę dla PowerShell).
 
 ### Narzędzia agenta
 
@@ -136,7 +136,7 @@ cd desktop
 npm install
 npm test                     # node:test – klasyfikacja PowerShell, ścieżki, narzędzia
 npm run smoke                # test uruchomienia (raport JSON + zrzuty w %TEMP%\nexus-desktop-test\raport)
-npx electron-builder --win nsis    # bez certyfikatu (NEXUS_PODPIS_PFX) buduje bez podpisu; NEXUS_PODPIS_POMIN=1 wymusza to także z certyfikatem
+npx electron-builder --win nsis    # bez certyfikatu (DANACO_NEXUS_1_SIGNATURE_PFX) buduje bez podpisu; DANACO_NEXUS_1_SIGNATURE_SKIP=1 wymusza to także z certyfikatem
 # wynik: desktop\dist\Nexus-Desktop-Setup-<wersja>.exe (~110 MB)
 ```
 
@@ -170,19 +170,19 @@ Dwie rzeczy, o które łatwo się potknąć:
 2. po budowie skrypt sprawdza w dzienniku, że hak podpisał wszystkie cztery pliki (inaczej kończy się błędem);
 3. suma `<instalator>.sha256`.
 
-Certyfikat to plik sekretu, nie wartość w zmiennej: `NEXUS_PODPIS_PFX` (PKCS#12) i
-`NEXUS_PODPIS_HASLO_PLIK` (plik z hasłem, prawa 600, poza repozytorium). Kontrola wydań
+Certyfikat to plik sekretu, nie wartość w zmiennej: `DANACO_NEXUS_1_SIGNATURE_PFX` (PKCS#12) i
+`DANACO_NEXUS_1_SIGNATURE_PASSWORD_FILE` (plik z hasłem, prawa 600, poza repozytorium). Kontrola wydań
 (`tools/nexus/release-checks/clients.sh`) szuka ich w katalogu sekretów production
-`$NEXUS_SECRETS_DIR/nexus/production/`: `podpis-authenticode.pfx` i
+`$DANACO_NEXUS_1_SECRETS_DIR/nexus/production/`: `podpis-authenticode.pfx` i
 `podpis-authenticode.haslo`; zmienne wskazane wprost mają pierwszeństwo. Znacznik czasu RFC 3161:
-`NEXUS_PODPIS_TSA` (domyślnie DigiCert, wystawca certyfikatu podaje własny). Po każdym podpisie
+`DANACO_NEXUS_1_SIGNATURE_TSA` (domyślnie DigiCert, wystawca certyfikatu podaje własny). Po każdym podpisie
 `osslsigncode verify` i kontrola, że katalog zabezpieczeń nagłówka PE nie jest pusty.
 
-Bez certyfikatu `buduj.sh` ostrzega („Brak certyfikatu podpisu (NEXUS_PODPIS_PFX)”) i buduje instalator bez
+Bez certyfikatu `buduj.sh` ostrzega („Brak certyfikatu podpisu (DANACO_NEXUS_1_SIGNATURE_PFX)”) i buduje instalator bez
 podpisu (dozwolone, decyzja właściciela z 12.10.2026); kontrola wydań dołącza go do wydania bez znacznika `podpisany`,
 a `/pobierz` go serwuje. Z certyfikatem instalator i pliki PE z budowy są podpisane. `desktop/buduj.sh --bez-podpisu`
-wymusza budowę bez podpisu mimo certyfikatu (hak pomija wtedy pliki; zmienną `NEXUS_PODPIS_POMIN=1` ustawia sam
-skrypt). Hak pomija pliki także wtedy, gdy `NEXUS_PODPIS_PFX` jest puste. Bez `NEXUS_PODPIS_WYDAWCA` aplikacja nie
+wymusza budowę bez podpisu mimo certyfikatu (hak pomija wtedy pliki; zmienną `DANACO_NEXUS_1_SIGNATURE_SKIP=1` ustawia sam
+skrypt). Hak pomija pliki także wtedy, gdy `DANACO_NEXUS_1_SIGNATURE_PFX` jest puste. Bez `DANACO_NEXUS_1_SIGNATURE_PUBLISHER` aplikacja nie
 włącza automatycznych aktualizacji (sprawdzają podpis wydawcy).
 
 Deinstalator i `elevate.exe` przechodzą przez hak podpisu razem z resztą. Pełną budowę sprawdzono z certyfikatem **próbnym** (samopodpisanym, bez znacznika
@@ -220,9 +220,9 @@ dokumencie (data, wersja, system).
 
 | Zmienna | Domyślnie | Znaczenie |
 |---|---|---|
-| `NEXUS_PULPIT_TIMEOUT_S` | 90 | Limit odpowiedzi komputera na narzędzie (wyszukiwanie/przesyłanie plików +60 s). |
-| `NEXUS_PULPIT_CONFIRM_TIMEOUT_S` | 300 | Dodatkowy czas na zgodę użytkownika (PowerShell). |
-| `NEXUS_REDIS_URL` | – | **Wymagany** w production: API i serwer MCP to osobne procesy. |
+| `DANACO_NEXUS_1_DESKTOP_TIMEOUT_S` | 90 | Limit odpowiedzi komputera na narzędzie (wyszukiwanie/przesyłanie plików +60 s). |
+| `DANACO_NEXUS_1_DESKTOP_CONFIRM_TIMEOUT_S` | 300 | Dodatkowy czas na zgodę użytkownika (PowerShell). |
+| `DANACO_NEXUS_1_REDIS_URL` | – | **Wymagany** w production: API i serwer MCP to osobne procesy. |
 
 Caddy przekazuje WebSocket bez dodatkowej konfiguracji (`reverse_proxy`); połączenie jest podtrzymywane
 pingiem co 25 s.
@@ -232,7 +232,7 @@ pingiem co 25 s.
 * `backend/tests/test_desktop.py` – fałszywy komputer przez `TestClient.websocket_connect`: pełny obieg
   żądanie/odpowiedź z obrazem, błąd komputera, przesłanie pliku, anulowanie, limit czasu, odrzucenie złych
   kluczy (4401), cofnięcie klucza przy pingu, zastąpienie połączenia (4409), rejestr komputerów. Każdy test
-  działa na brokerze w pamięci i – z `NEXUS_TEST_REDIS_URL` – na prawdziwym Valkey.
+  działa na brokerze w pamięci i – z `DANACO_NEXUS_1_TEST_REDIS_URL` – na prawdziwym Valkey.
 * `desktop/test/*.test.js` – klasyfikacja poleceń PowerShell (tylko odczyt / zgoda, ostrzeżenia, obejścia
   odczytu treści plików z audytu 28.09.2026), hak podpisu (`signature-hook.test.js`), ścieżki poufne i katalogi, wyszukiwanie, podgląd i przesyłanie
   plików, dekodowanie tekstu, brak wykonania bez zgody, decyzja o pobranym pliku (`downloaded.test.js`).

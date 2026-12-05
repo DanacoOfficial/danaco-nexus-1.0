@@ -265,7 +265,7 @@ def knowledge_save(ctx: ToolContext, args: KnowledgeSaveInput) -> ToolResult:
                 "year": args.year,
                 "citation": args.citation,
                 "saved_by": "agent",
-                "conversation_id": os.environ.get("NEXUS_CONVERSATION_ID", ""),
+                "conversation_id": os.environ.get("DANACO_NEXUS_1_CONVERSATION_ID", ""),
             }.items()
             if value
         }

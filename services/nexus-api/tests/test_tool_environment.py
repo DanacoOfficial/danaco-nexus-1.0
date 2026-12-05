@@ -117,7 +117,7 @@ def kontekst(
     projekt = tmp_path / "projekt"
     projekt.mkdir()
     monkeypatch.setenv(ZMIENNA_KATALOG_PROJEKTU, str(projekt))
-    monkeypatch.setenv("NEXUS_CONVERSATION_ID", "11111111-2222-3333-4444-555555555555")
+    monkeypatch.setenv("DANACO_NEXUS_1_CONVERSATION_ID", "11111111-2222-3333-4444-555555555555")
     ctx = harness.context()
     # Instrukcje maszyn pobrane — testy operacji sprawdzają protokół, obowiązek instrukcji ma własne testy.
     for strefa in ("windows", "android", "linux"):

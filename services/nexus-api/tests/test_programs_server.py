@@ -432,8 +432,10 @@ def test_serwer_mcp_nie_wystawia_i_nie_wykonuje_ukrytych(
 
     from nexus import mcp_server
 
-    monkeypatch.setenv("NEXUS_RUN_ID", str(uuid.uuid4()))
-    monkeypatch.setenv("NEXUS_DATABASE_URL", f"sqlite+aiosqlite:///{(tmp_path / 'mcp.db').as_posix()}")
+    monkeypatch.setenv("DANACO_NEXUS_1_RUN_ID", str(uuid.uuid4()))
+    monkeypatch.setenv(
+        "DANACO_NEXUS_1_DATABASE_URL", f"sqlite+aiosqlite:///{(tmp_path / 'mcp.db').as_posix()}"
+    )
     serwer = mcp_server.ToolServer()
     lista = asyncio.run(serwer.list_tools(None, None))
     wystawione = {narzedzie.name for narzedzie in lista.tools}

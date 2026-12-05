@@ -62,7 +62,7 @@ unieważnienia sesji i rotacji kluczy.
 |---|---|
 | Token dostępu | JWT z podpisem EdDSA (Ed25519), ważność 10 minut (`ACCESS_TOKEN_TTL_SECONDS`), `kid` w nagłówku, `aud` według zasobu (`account`, `sync`, `cloud`, `assistant`), `sid` (sesja), `amr` (metody uwierzytelnienia) |
 | Publikacja kluczy | `GET /.well-known/jwks.json`; klucz podpisuje przez 30 dni (`KEY_LIFETIME_MS`), następca jest publikowany dzień przed przejęciem podpisu |
-| Przechowywanie kluczy prywatnych | tabela `signing_keys` zaszyfrowana kluczem `NEXUS_KEK` (AES-256-GCM); każda instancja czyta tę samą tabelę, więc rotacja nie wymaga restartu |
+| Przechowywanie kluczy prywatnych | tabela `signing_keys` zaszyfrowana kluczem `DANACO_NEXUS_1_KEK` (AES-256-GCM); każda instancja czyta tę samą tabelę, więc rotacja nie wymaga restartu |
 | Token odświeżania | 256-bitowa wartość losowa przechowywana jako SHA-256 w tabeli `refresh_tokens` |
 | Ważność sesji | 30 dni bezczynności i 180 dni łącznie (`SESSION_ABSOLUTE_MS`) |
 | Przechowywanie w przeglądarce | token odświeżania w `OSCrypt` (DPAPI, Keychain, libsecret) |

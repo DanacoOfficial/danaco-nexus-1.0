@@ -16,7 +16,7 @@
 
 ## Decyzja
 
-Wiadomości „konto zablokowane” i „konto odblokowane” wychodzą zawsze, bez przełącznika `NEXUS_HOME_POCZTA_WIADOMOSCI_DODATKOWE`; nie zawierają powodu czynności (powód jest tylko w dzienniku administratora). Przełącznik (domyślnie `false`) dotyczy już wyłącznie wiadomości „plan wznowiony” i „nowe logowanie”. Wiadomość idzie na adres kontaktowy konta, gdy jest ustawiony, inaczej na adres konta.
+Wiadomości „konto zablokowane” i „konto odblokowane” wychodzą zawsze, bez przełącznika `DANACO_NEXUS_1_HOME_MAIL_MESSAGES_ADDITIONAL`; nie zawierają powodu czynności (powód jest tylko w dzienniku administratora). Przełącznik (domyślnie `false`) dotyczy już wyłącznie wiadomości „plan wznowiony” i „nowe logowanie”. Wiadomość idzie na adres kontaktowy konta, gdy jest ustawiony, inaczej na adres konta.
 
 ## Konsekwencje
 

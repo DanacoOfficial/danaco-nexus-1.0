@@ -113,7 +113,7 @@ działa jak opłacona. Nieznany stan Stripe daje `niepelna`.
 
 ## 4. Wykaz tras
 
-Sesji konta Nexus Home (ciasteczko `NEXUS_HOME_COOKIE_NAME`) wymagają wszystkie trasy poza webhookiem i
+Sesji konta Nexus Home (ciasteczko `DANACO_NEXUS_1_HOME_COOKIE_NAME`) wymagają wszystkie trasy poza webhookiem i
 publicznym cennikiem; trasy zmieniające stan wymagają też nagłówka `X-Nexus-Request: 1`.
 
 | Metoda | Trasa | Ochrona | Działanie |
@@ -141,7 +141,7 @@ okres, kwota spoza cennika, nieważny kupon, zły podpis webhooka.
 
 Cennik jest jeden: katalog `KATALOG` z `plans.py`; publiczny cennik i ekran planów konta biorą z niego
 nazwy, zakresy i kwoty. Kwoty w katalogu i w cenniku są netto (małym drukiem „+ VAT”); brutto liczy się ze
-stawki VAT z konfiguracji (`NEXUS_HOME_PLATNOSCI_STAWKA_VAT`, domyślnie 23 %), a rok to 11 × cena
+stawki VAT z konfiguracji (`DANACO_NEXUS_1_HOME_PAYMENTS_RATE_VAT`, domyślnie 23 %), a rok to 11 × cena
 miesięczna. Stripe Tax jest wyłączony ([ADR-0016](../adr/0016-prices-net-and-amount-gross-to-stripe.md)):
 kasa nie zależy od rejestracji VAT w Stripe, a do Stripe idzie kwota brutto. Ekran planów konta to `/account/plans` (`konfiguracja.EKRAN_PLANOW`): tam wraca kasa Stripe
 (`?zakup=udany&sesja=…`, `?zakup=anulowany`) i portal rozliczeniowy (`?powrot=rozliczenia`); ten sam
@@ -257,13 +257,13 @@ W repozytorium nie ma żadnego klucza, sekretu webhooka ani identyfikatora ceny.
 
 | Zmienna | Znaczenie |
 |---|---|
-| `NEXUS_HOME_PLATNOSCI_STRIPE_KLUCZ_PLIK` | plik z kluczem tajnym (`sk_…`, prawa 600); ma pierwszeństwo przed `…_STRIPE_KLUCZ`; pusty klucz wyłącza sprzedaż |
-| `NEXUS_HOME_PLATNOSCI_WEBHOOK_SEKRET_PLIK` | plik z sekretem podpisu webhooka (`whsec_…`); ma pierwszeństwo przed `…_WEBHOOK_SEKRET` |
-| `NEXUS_HOME_PLATNOSCI_CENY` | `plan:okres=klucz_wyszukiwania;…` — nadpisanie kluczy wyszukiwania cen Stripe (domyślnie `KLUCZE_CEN`: `nexus_<plan>_month_brutto`, `nexus_<plan>_year_brutto`; ceny brutto, więc osobne od cen netto Nexus 2.0); wpis `pakiet:<kod>` jest pomijany z ostrzeżeniem; plany ręczne nie mają ceny w Stripe |
-| `NEXUS_HOME_PLATNOSCI_WALUTA` | waluta rozliczeń (domyślnie `pln`) |
-| `NEXUS_HOME_PLATNOSCI_STAWKA_VAT` | stawka VAT w procentach (0–100, domyślnie 23) doliczana do cen netto; z niej liczą się ceny brutto w cenniku, ekranie potwierdzenia, cenach Stripe i kwotach doładowania |
-| `NEXUS_HOME_PLATNOSCI_API_URL`, `…_WERSJA_API`, `…_TIMEOUT_S` | adres API Stripe, nagłówek `Stripe-Version` (pusty — wersja konta), limit czasu wywołania (20 s) |
-| `NEXUS_HOME_PLATNOSCI_ADRES_POWROTU` | adres bazowy powrotu ze Stripe; pusty — `NEXUS_HOME_PUBLIC_URL` |
+| `DANACO_NEXUS_1_HOME_PAYMENTS_STRIPE_KEY_FILE` | plik z kluczem tajnym (`sk_…`, prawa 600); ma pierwszeństwo przed `…_STRIPE_KLUCZ`; pusty klucz wyłącza sprzedaż |
+| `DANACO_NEXUS_1_HOME_PAYMENTS_WEBHOOK_SECRET_FILE` | plik z sekretem podpisu webhooka (`whsec_…`); ma pierwszeństwo przed `…_WEBHOOK_SEKRET` |
+| `DANACO_NEXUS_1_HOME_PAYMENTS_PRICES` | `plan:okres=klucz_wyszukiwania;…` — nadpisanie kluczy wyszukiwania cen Stripe (domyślnie `KLUCZE_CEN`: `nexus_<plan>_month_brutto`, `nexus_<plan>_year_brutto`; ceny brutto, więc osobne od cen netto Nexus 2.0); wpis `pakiet:<kod>` jest pomijany z ostrzeżeniem; plany ręczne nie mają ceny w Stripe |
+| `DANACO_NEXUS_1_HOME_PAYMENTS_CURRENCY` | waluta rozliczeń (domyślnie `pln`) |
+| `DANACO_NEXUS_1_HOME_PAYMENTS_RATE_VAT` | stawka VAT w procentach (0–100, domyślnie 23) doliczana do cen netto; z niej liczą się ceny brutto w cenniku, ekranie potwierdzenia, cenach Stripe i kwotach doładowania |
+| `DANACO_NEXUS_1_HOME_PAYMENTS_API_URL`, `…_WERSJA_API`, `…_TIMEOUT_S` | adres API Stripe, nagłówek `Stripe-Version` (pusty — wersja konta), limit czasu wywołania (20 s) |
+| `DANACO_NEXUS_1_HOME_PAYMENTS_ADDRESS_RETURN` | adres bazowy powrotu ze Stripe; pusty — `DANACO_NEXUS_1_HOME_PUBLIC_URL` |
 
 Pusta wartość `…_PLIK` znaczy „nie ma pliku”: tak plik etapu wyłącza sprzedaż, przykrywając wpis
 ustawiony w `.env`.
@@ -274,7 +274,7 @@ ustawiony w `.env`.
 
 1. **Produkty i ceny** zakłada `deploy/stripe-zaloz-produkty.py` dla planów płatnych z katalogu
    (idempotentnie, po znaczniku `metadata.nexus`; klucz wyłącznie z
-   `NEXUS_HOME_PLATNOSCI_STRIPE_KLUCZ_PLIK`). Ceny dostają klucze wyszukiwania z `KLUCZE_CEN` (z przyrostkiem
+   `DANACO_NEXUS_1_HOME_PAYMENTS_STRIPE_KEY_FILE`). Ceny dostają klucze wyszukiwania z `KLUCZE_CEN` (z przyrostkiem
    `_brutto`), kwoty brutto — z katalogu (netto) i stawki VAT; cena istniejąca z inną kwotą zostaje, a klucz
    przechodzi na nową (`transfer_lookup_key`). Stripe Tax nie jest włączany, a rejestracja VAT w Stripe nie jest
    potrzebna. Subskrypcje założone, gdy Stripe liczył VAT (cena netto z `automatic_tax`), przenosi na ceny brutto
@@ -287,7 +287,7 @@ ustawiony w `.env`.
    `/v1/coupons/{id}`).
 4. **Webhook** (Developers → Webhooks): adres `https://danaco-nexus.pl/api/konto/platnosci/webhook` i
    zdarzenia z `zdarzenia.OBSLUGIWANE` (rozdz. „Mapa zdarzeń Stripe, ponawianie i kontrola”). Sekret do pliku
-   `NEXUS_HOME_PLATNOSCI_WEBHOOK_SEKRET_PLIK`. Przełączenie adresu z punktu Nexusa na punkt Nexus Home w
+   `DANACO_NEXUS_1_HOME_PAYMENTS_WEBHOOK_SECRET_FILE`. Przełączenie adresu z punktu Nexusa na punkt Nexus Home w
    panelu Stripe wykonuje właściciel.
 5. **Restart API**: katalog planów i kwoty wczytują się przy starcie.
 
@@ -323,7 +323,7 @@ aplikacji. Aplikacje pytają też serwer kluczem aplikacji: `GET /api/dostep/kon
 ## 11. Przeniesienie z bazy Nexusa
 
 `nexus-home-cli przenies-konta [--proba]` (adres bazy Nexusa w `--z` albo
-`NEXUS_HOME_ZRODLO_DATABASE_URL`) przenosi konta, ich zgody, subskrypcje, saldo i księgę kredytów oraz
+`DANACO_NEXUS_1_HOME_SOURCE_DATABASE_URL`) przenosi konta, ich zgody, subskrypcje, saldo i księgę kredytów oraz
 logowania aplikacji (urządzenia, rodziny i tokeny odświeżania OIDC). Baza Nexusa jest tylko czytana,
 zapis idzie w jednej transakcji, istniejące klucze są pomijane (ponowne uruchomienie niczego nie
 powiela), a wyjście podaje same liczby wierszy. Konta gości (adresy w domenie
@@ -349,10 +349,11 @@ danaco-quality-check . --json
 Testy nie łączą się z siecią: `AtrapaStripe` zastępuje klienta Stripe, `httpx.MockTransport` —
 transport `KlientHttpStripe`, a zdarzenia webhooka są podpisywane sekretem testowym. Warianty
 PostgreSQL (`test_payments_race.py`, równoległe doręczenia, przeniesienie) wymagają
-`NEXUS_HOME_TEST_POSTGRES_URL` — adresu serwera testowego, na którym testy zakładają i usuwają własne
-bazy; pomiar wyścigu bez wstrzymania włącza `NEXUS_HOME_TEST_WYSCIG_PRZEBIEGI`. Stały serwer testowy
-zakłada `deploy/test-postgres.sh zaloz` (kontener `nexus-home-test-postgres`, `127.0.0.1:15433`); adres
-podaje `deploy/test-postgres.sh adres`, a kontrola wydań ustawia go sama.
+`DANACO_NEXUS_1_HOME_TEST_POSTGRES_URL` — adresu serwera testowego, na którym testy zakładają i usuwają własne
+bazy. Gdy zmienna nie jest ustawiona, a Docker jest dostępny, `services/nexus-home/tests/conftest.py` uruchamia na
+czas sesji własny kontener `nexus-home-test-<losowy sufiks>` (obraz z `DANACO_NEXUS_1_HOME_TEST_POSTGRES_IMAGE`,
+domyślnie `postgres:18-alpine`; port losowy tylko na `127.0.0.1`; dane w pamięci, bez woluminu) i usuwa go po sesji.
+Pomiar wyścigu bez wstrzymania włącza `DANACO_NEXUS_1_HOME_TEST_RACE_RUNS`.
 
 ---
 
