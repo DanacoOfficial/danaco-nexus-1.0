@@ -22,7 +22,7 @@ Lista elementów jest w kluczu `ELEMENTS` pliku `release.conf`. Nazwy elementów
 
 | Element | Zawartość wydania | Jak powstaje |
 |---|---|---|
-| `nexus` | `services/nexus-api` ze środowiskiem Pythona, zbudowany `apps/nexus-web`, `contracts`, `deploy/steps/activate-nexus` | `deploy/steps/build-nexus`; przed restartem etapu migracja schematu bazy (`deploy/steps/activate-nexus`) |
+| `nexus` | `services/nexus-api` ze środowiskiem Pythona, zbudowany `apps/nexus-web`, `contracts`, `deploy/steps/activate-nexus`, `deploy/nexus-cli.sh` (źródło `tools/nexus/nexus-cli.sh`), `deploy/chmura/occ.sh` (źródło `tools/nexus/nextcloud/occ.sh`) | `deploy/steps/build-nexus`; przed restartem etapu migracja schematu bazy (`deploy/steps/activate-nexus`) |
 | `home` | `services/nexus-home` z przenośnym `.venv`, `apps/nexus-home-web`, `contracts`, `tools/nexus-home`, `deploy/nexus-home-cli.sh`, `deploy/steps/activate-home` | `deploy/steps/build-home`; przed restartem etapu migracja schematu bazy (`deploy/steps/activate-home`) |
 | `accounts` | jak `home` (pakiet `nexus_accounts` usługi `services/nexus-home`) | `deploy/steps/build-home` |
 | `mail` | stos Compose: `deploy/stack.sh`, `deploy/secrets-permissions.sh`, `deploy/compose/`, `deploy/scripts/`, `deploy/images.env` i `deploy/images.id` (siedem obrazów `nexus-mail/<nazwa>:<znacznik>`) | `deploy/steps/build-mail` buduje obrazy z korzenia źródła |
