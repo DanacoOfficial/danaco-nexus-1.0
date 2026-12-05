@@ -1,0 +1,20 @@
+# Polecenia renderów przykładowych: wiersz = nazwa sceny i opcje; $W = katalog inputs obok tego pliku.
+badge --karta $W/badge.png --smycz-nadruk $W/logo-horizontal-mono-white-2048.png
+devices --ekran $W/screen-laptop.png --ekran-telefonu $W/screen-phone.png
+sticker --logo $W/monogram-2048.png
+t-shirt --nadruk $W/logo-vertical-on-dark-2048.png
+bag --logo $W/mark-dark-2048.png
+bottle --logo $W/mark-white-2048.png --kolor '#15131A' --folia auto --tloczenie auto --rozmiar-logo 0.3
+box --logo $W/mark-white-2048.png --kolor '#15131A' --folia auto
+cup --logo $W/mark-white-2048.png --kolor '#15131A' --kolor-wnetrza '#FBF9F7'
+billboard --billboard $W/billboard-6x3.png --pora wieczor
+city-light --plakat $W/poster-a3.png --pora wieczor
+poster --plakat $W/poster-a3.png --format B2 --mocowanie tasma
+reception --znak $W/logo-horizontal-mono-white.svg --material-znaku metal
+sign --znak $W/logo-horizontal-mono-white.svg --pora zmierzch --podswietlenie lico
+business-card --logo $W/mark-white-2048.png --kolor '#15131A' --logo-tyl $W/logo-vertical-on-light-2048.png --folia auto --kolor-folii zloto --tloczenie auto --wykonczenie softtouch
+envelope-dl --przod $W/envelope-dl.png --logo $W/mark-dark-2048.png
+folder --okladka $W/folder-cover.png --folia $W/folder-folia.png --dokument $W/stationery-a4.png --logo $W/mark-white-2048.png
+letterhead --arkusz $W/stationery-a4.png --cien okno
+notepad --logo $W/mark-white-2048.png --tloczenie auto --tloczenie-typ wklesle
+stamp --logo $W/mark-dark-2048.png --dokument $W/stationery-a4.png

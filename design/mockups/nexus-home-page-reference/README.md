@@ -3,49 +3,95 @@
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 <!-- -->
 <!-- Module:           design/mockups/nexus-home-page-reference/README.md -->
-<!-- Responsibility:   Documents README.md. -->
+<!-- Responsibility:   Opisuje zrzuty wzorcowe strony głównej produktu Nexus. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- Version:          1.1.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
-# Wzorzec wyglądu strony produktu
 
-## Cel
-Zrzuty strony głównej (strona produktu Nexusa, `https://nexus.danaco-nexus.pl`) w wersji zaakceptowanej
-przez właściciela. Kontrola wydania (`tools/nexus/release-checks/aplikacja.sh`, krok „wygląd strony produktu”) porównuje
-z nimi każdą budowaną wersję i zatrzymuje wydanie, gdy wygląd się zmienił, chyba że commit od wydania
-produkcyjnego niesie wiersz `Zgoda-wlasciciela: strona-produktu`.
+# Zrzuty wzorcowe strony głównej Nexus
 
-Źródło akceptacji: wersja z 01.10.2026 (znacznik `witryna-zaakceptowana-2026-10-01`), wystawiona ponownie
-pod `nexus.` 07.10.2026; wzorzec zrobiony z wydania produkcyjnego `2026-10-07_0922_nr-8` (commit `5074e812`).
+| Pole | Wartość |
+|---|---|
+| Ścieżka dokumentu | `design/mockups/nexus-home-page-reference/README.md` |
+| Klasa dokumentu | Specyfikacja |
+| Wersja | 1.1 |
+| Data | 2026-12-05 |
+| Status | Obowiązujący |
+| Odbiorcy | autorzy aplikacji `nexus-web`, koordynator wydań Nexus |
 
-Różnica wobec znacznika (porównanie zrzutów: przy 1440 px strona wyższa o 61 px; 4% pikseli różnych już
-w pierwszej części, 14–26% w dalszych) ma dwa źródła. W pierwszej części mapa różnic pokazuje wyłącznie
-krawędzie liter na całej szerokości, bez przesunięcia elementów: zrzut znacznika powstał z budowy bez
-prerenderu, a wzorzec z wydania z prerenderem i hydratacją. Dalej dochodzi przesunięcie o 61 px przez
-treść dodaną po 01.10, bez zmian układu ani oprawy:
-- 02.10: nowa pozycja w katalogu narzędzi (`srodowisko`, maszyny Windows i Android) i nowe opisy dwóch
-  pozycji w `frontend/src/data/tools.ts`; „82 narzędzia” w polskiej odmianie;
-- 07.10: wiersz „plik do …” w kartach cennika tylko przy znanym limicie (wcześniej „NaN GB”);
-  „Załóż konto” i „Konto” w nawigacji prowadzą do Nexus Home.
-Zrzut wersji ze znacznika nie nadaje się na wzorzec kontroli, bo nie odpowiada dzisiejszym danym (katalog
-narzędzi i cennik czytane przy budowie).
+## Spis treści
 
-## Kto korzysta
-Kontrola wydania Nexusa; koordynator wydań przy odbiorze zmian strony przez właściciela.
+1. Przeznaczenie
+2. Parametry
+3. Zachowanie
+4. Pliki i formaty
+5. Polecenia
+6. Kryteria odbioru
 
-## Wykaz
-| Plik/katalog | Rola | Kto tworzy | Trwały |
-|---|---|---|---|
-| `README.md` | ten opis | ręcznie | tak |
-| `strona-glowna-1440-NN.png` | zrzut strony przy 1440 px, części po 4000 px | `frontend/scripts/pattern-pages.mjs zrob` | tak |
-| `strona-glowna-390-NN.png` | zrzut strony przy 390 px, części po 4000 px | `frontend/scripts/pattern-pages.mjs zrob` | tak |
-| `strona-glowna-*.png` | zrzuty wzorcowe strony głównej przy szerokości 1440 i 390 px | zespół (git) | tak |
+## 1. Przeznaczenie
 
-## Sprzątanie
-Pliki wymienia się wyłącznie po odbiorze nowej wersji strony przez właściciela:
-`cd frontend && node scripts/pattern-pages.mjs zrob --dist dist` (stare części usunąć przez `rm` przed
-zapisem, gdy liczba części się zmienia), commit z wierszem `Zgoda-wlasciciela: strona-produktu`.
+Katalog przechowuje zaakceptowany wygląd strony głównej produktu Nexus (`https://nexus.danaco-nexus.pl`).
+Skrypt `apps/nexus-web/scripts/pattern-pages.mjs`
+porównuje z tymi zrzutami stronę zbudowanej wersji aplikacji `nexus-web`.
+
+**Zrzut wzorcowy** — obraz PNG strony głównej w zaakceptowanym wyglądzie, podzielony na części o wysokości 4000 px.
+**Próg różnicy** — największy dopuszczalny udział pikseli różnych w części zrzutu.
+
+Wyłączenia: pozostałe strony produktu i portal nie mają zrzutów wzorcowych.
+
+## 2. Parametry
+
+| Nazwa | Typ | Wartość domyślna | Zakres lub format | Skutek zmiany |
+|---|---|---|---|---|
+| `--dist` | ścieżka | `dist` | katalog zbudowanej aplikacji | źródło porównywanej strony |
+| `--wzorzec` | ścieżka | `design/mockups/nexus-home-page-reference` | katalog | katalog zrzutów wzorcowych |
+| `--wynik` | ścieżka | `$TMPDIR/wzorzec-strony` | katalog | miejsce zrzutów bieżących i map różnic |
+| `WZORZEC_PROG` | liczba | `0.002` | 0–1 | próg różnicy |
+| `PRERENDER_BAZA` | adres URL | `http://127.0.0.1:8930` | `http://host:port` | instancja obsługująca żądania `/api/*` |
+
+`$TMPDIR` — katalog plików tymczasowych konta; bez zmiennej skrypt przyjmuje `/tmp`.
+
+## 3. Zachowanie
+
+| Warunek | Skutek |
+|---|---|
+| udział różnych pikseli w każdej części ≤ `WZORZEC_PROG` i liczba części równa | kod wyjścia 0 |
+| udział różnych pikseli w dowolnej części > `WZORZEC_PROG` albo inna liczba części | kod wyjścia 1, mapa różnic w katalogu `--wynik` |
+| tryb inny niż `porownaj` i `zrob` | kod wyjścia 2, komunikat użycia |
+
+Zrzut powstaje przy szerokości 1440 px (wysokość okna 900 px) i 390 px (wysokość okna 844 px), z ograniczonym
+ruchem (`prefers-reduced-motion`), wyłączonymi animacjami CSS, filmami zatrzymanymi na pierwszej klatce,
+językiem `pl-PL` i strefą czasu `Europe/Warsaw`.
+
+## 4. Pliki i formaty
+
+| Ścieżka | Konto:grupa | Tryb | Format | Rola |
+|---|---|---|---|---|
+| `design/mockups/nexus-home-page-reference/page-home-1440-NN.png` | repozytorium git | 0644 | PNG, szerokość 1440 px, wysokość do 4000 px | część NN (od `00`) zrzutu przy 1440 px |
+| `design/mockups/nexus-home-page-reference/page-home-390-NN.png` | repozytorium git | 0644 | PNG, szerokość 390 px, wysokość do 4000 px | część NN (od `00`) zrzutu przy 390 px |
+
+Stan katalogu: 7 części przy 1440 px (`00`–`06`) i 11 części przy 390 px (`00`–`10`).
+
+## 5. Polecenia
+
+Katalog roboczy: korzeń repozytorium danaco-nexus-1.0.
+
+| Polecenie | Kody wyjścia | Skutek |
+|---|---|---|
+| `node apps/nexus-web/scripts/pattern-pages.mjs porownaj --dist apps/nexus-web/dist` | 0, 1, 2 | porównanie zbudowanej strony ze zrzutami wzorcowymi |
+| `node apps/nexus-web/scripts/pattern-pages.mjs zrob --dist apps/nexus-web/dist` | 0, 1, 2 | zapis nowych zrzutów wzorcowych w katalogu `--wzorzec`; kod 1 i lista plików, gdy katalog zawiera części o numerach większych niż liczba nowych części |
+
+Polecenie `zrob` jest wykonywane wyłącznie po odbiorze nowego wyglądu strony przez Danaco Official. Rewizja
+z nowymi zrzutami zawiera w treści wiersz zgody na zmianę strony produktu (`Zgoda-wlasciciela: strona-produktu`, nazwy-ok). Pliki części wskazanych
+przez kod 1 usuwa się z katalogu przed rewizją.
+
+## 6. Kryteria odbioru
+
+| Kryterium | Polecenie kontrolne | Wynik oczekiwany |
+|---|---|---|
+| komplet części | `ls design/mockups/nexus-home-page-reference/*.png \| wc -l` | `18` |
+| zgodność bieżącej wersji | `node apps/nexus-web/scripts/pattern-pages.mjs porownaj --dist apps/nexus-web/dist; echo $?` w korzeniu repozytorium | `0` |
 
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->

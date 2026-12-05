@@ -3,172 +3,108 @@
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 <!-- -->
 <!-- Module:           design/mockups/danaco-group-nexus-subpage/README.md -->
-<!-- Responsibility:   Documents README.md. -->
+<!-- Responsibility:   Opisuje makietę podstrony Danaco Nexus serwisu www.danaco-group.pl. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          1.0.0 -->
+<!-- Version:          1.1.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
-# Danaco Nexus — podstrona serwisu danaco-group.pl (WERSJA PRÓBNA)
+# Podstrona Danaco Nexus serwisu www.danaco-group.pl
 
-Stan: 28.09.2026. Projekt do akceptacji właściciela. **Nic nie zostało wdrożone** na
-www.danaco-group.pl, repozytorium serwisu grupy nie było zmieniane, produkcja Nexusa, usługi
-i Caddy — nietknięte. Jedyna zmiana poza tym katalogiem: `sudo install -d -o admin`
-katalogu `/danaco/nexus/projekty` (rodzic `/danaco/nexus` należy do roota).
-
-- Podgląd: otwórz `index.html` (wszystkie zasoby względne) albo
-  `python3 -m http.server 8766 --bind 127.0.0.1` w tym katalogu prowadzi do http://127.0.0.1:8766/
-
-## Pliki
-
-| Ścieżka | Co to |
+| Pole | Wartość |
 |---|---|
-| `index.html` | gotowa strona (wygenerowana — nie edytować ręcznie) |
-| `_zrodla/main.html` | treść `<main>` — tu edytuje się teksty |
-| `_zrodla/nx.css` | style podstrony (tylko klasy `nx-*` na tokenach serwisu grupy), wklejane do `<style>` |
-| `_zrodla/zloz.py` | składa `index.html`: nagłówek i stopka z wzorca + treść + style + JSON-LD |
-| `_zrodla/wzorzec-danaco-console.txt` | żywa podstrona `danaco-console.html` pobrana 28.09.2026 (źródło nagłówka i stopki) |
-| `_zrodla/zrzuty/` | surowe zrzuty publicznych stron produkcji (PNG) |
-| `assets/` | kopia CSS, JS, logo i kroju z żywego serwisu grupy (tylko na potrzeby podglądu) |
-| `images/` | obrazy podstrony (WebP, 1 AVIF, 2 SVG, 1 JPG do OG) |
+| Ścieżka dokumentu | `design/mockups/danaco-group-nexus-subpage/README.md` |
+| Klasa dokumentu | Specyfikacja |
+| Wersja | 1.1 |
+| Data | 2026-12-05 |
+| Status | Projekt |
+| Odbiorcy | Danaco Official, autorzy serwisu www.danaco-group.pl |
 
-Przebudowa po zmianie treści: `python3 _zrodla/zloz.py`.
+## Spis treści
 
-## Skąd jest serwis grupy
+1. Przeznaczenie
+2. Parametry
+3. Zachowanie
+4. Pliki i formaty
+5. Polecenia
+6. Kryteria odbioru
 
-- www.danaco-group.pl obsługuje nginx na **danaco-web** (`/etc/nginx/sites-available/danaco-group`),
-  który tylko przekazuje ruch tunelem do `http://10.66.0.1:8093` — statyka leży na hoście
-  **danaco-system** (10.66.0.1). Do tego hosta nie ma dostępu z serwera, na którym działa Nexus,
-  więc kodu źródłowego serwisu nie oglądałem.
-- Wygląd odtworzony z żywej strony: pobrane `index.html`, `obszary.html`, `contact.html`,
-  `danaco-console.html`, `assets/css/styles.css?v=20260602f` (Web Design Kit 4.3), `assets/js/main.js`,
-  logo i krój Brinnan. Układ podstrony jest wzorowany 1:1 na `danaco-console.html`
-  (page-head z metryką, sekcje `section--paper` z `secno`, karty `area`, `flow`, akcent Fraunces).
-- Kroje: jak w serwisie — General Sans (Fontshare), Plus Jakarta Sans, Manrope, DM Sans, Fraunces (Google Fonts).
+## 1. Przeznaczenie
 
-## Obrazy (37 plików w `images/`, ~2 MB)
+Katalog zawiera makietę podstrony produktu Danaco Nexus w serwisie grupy `https://www.danaco-group.pl`:
+statyczną stronę `index.html` z obrazami produktu. Strona nie jest opublikowana. Układ, nagłówek i stopka
+odpowiadają podstronie `danaco-console.html` serwisu grupy.
 
-Wszystkie makiety i zrzuty sprawdzone OCR-em: brak nazwy dostawcy modelu językowego i „open source”.
-**Makieta** = gotowa plansza z pakietu marki, nie zrzut działającej aplikacji. **Zrzut produkcji** =
-Playwright, publiczne strony danaco-nexus.pl, tylko GET/HEAD (inne metody i każdy adres z `/wyprobuj`
-blokowane — zablokowano 0 żądań), bez logowania.
+**Makieta** — strona pokazująca wygląd i treść podstrony przed publikacją w serwisie.
+**Zasoby podglądu** — kopia arkusza stylów, skryptu, logo i kroju serwisu grupy w katalogu `design/mockups/danaco-group-nexus-subpage/assets/`, używana wyłącznie do podglądu makiety.
 
-| Plik | Źródło | Rodzaj |
+Wyłączenia: kod serwisu www.danaco-group.pl, serwer nginx serwisu grupy, publikacja podstrony.
+
+## 2. Parametry
+
+| Nazwa | Typ | Wartość w makiecie | Wartość przy publikacji | Skutek zmiany |
+|---|---|---|---|---|
+| nazwa pliku strony | tekst | `index.html` | `danaco-nexus.html` w katalogu głównym serwisu | adres zgodny z `canonical`, `og:url` i `@id` |
+| `<meta name="robots">` | tekst | `noindex,nofollow` | `index,follow,max-image-preview:large` | indeksowanie strony przez wyszukiwarki |
+| `og:image` | adres | adres względny pliku `og-danaco-nexus.jpg` | adres bezwzględny `https://www.danaco-group.pl/.../og-danaco-nexus.jpg` | obraz podglądu odnośnika |
+| `image` w JSON-LD | adres | `https://www.danaco-group.pl/images/nexus-window-computer.webp` | adres opublikowanego obrazu | obraz w danych strukturalnych |
+| pasek `p.demo-banner.nx-proba` | element HTML | obecny | usunięty | komunikat o makiecie |
+| ścieżki obrazów | ścieżka | katalog obrazów makiety | katalog obrazów Nexus w serwisie grupy | położenie obrazów w serwisie |
+
+## 3. Zachowanie
+
+| Warunek | Skutek |
+|---|---|
+| podstrona publikowana w serwisie grupy | zasoby podglądu nie są kopiowane; strona używa arkusza stylów i skryptu serwisu |
+| podstrona publikowana w serwisie grupy | odnośnik „Danaco Nexus” jest dodany w menu Portfolio, w menu Danaco Share i w kolumnie „Działalność” stopki na każdej stronie serwisu |
+| podstrona publikowana w serwisie grupy | adres podstrony jest dodany do mapy witryny serwisu |
+| serwis grupy publikuje węzeł `Organization` z `@id` `https://www.danaco-group.pl/#organization` | JSON-LD podstrony zawiera samo odwołanie `{"@id": ...}` do tego węzła |
+
+Otwarte pytania treści:
+
+- [DO DECYZJI] Liczba zadań naraz w planie Pro: 4 czy 8? Makieta nie podaje liczby przy planie Pro (Osobisty 4, Grupa 8).
+- [DO DECYZJI] Identyfikator marki w JSON-LD: `https://danaco-nexus.pl/#marka` czy `https://danaco-nexus.pl/#organizacja`, publikowany przez stronę produktu?
+- [DO DECYZJI] Jedno określenie dla limitu równoległej pracy: „zadania w tle” czy „zadania naraz”?
+- [DO DECYZJI] Czy makiety z danymi przykładowymi „Dariusz N.” i „Kowalczyk — biuro rachunkowe” pozostają na stronie?
+- [DO DECYZJI] Czy sekcja bezpieczeństwa wymienia Argon2 i HTTPS?
+- [DO DECYZJI] Czy strona zawiera odnośniki pobrania aplikacji Windows, Android i rozszerzenia przeglądarki?
+
+## 4. Pliki i formaty
+
+| Ścieżka | Konto:grupa | Tryb | Format | Rola |
+|---|---|---|---|---|
+| `design/mockups/danaco-group-nexus-subpage/index.html` | repozytorium git | 0644 | HTML5, UTF-8 | strona makiety z JSON-LD i stylami klas `nx-*` |
+| `design/mockups/danaco-group-nexus-subpage/assets/` | repozytorium git | 0755 | CSS, JS, OTF, WOFF2, PNG | zasoby podglądu |
+| `design/mockups/danaco-group-nexus-subpage/images/` | repozytorium git | 0755 | WebP, AVIF, SVG, JPEG | obrazy treści podstrony |
+
+Obrazy w katalogu `design/mockups/danaco-group-nexus-subpage/images/`:
+
+| Pliki | Rodzaj |
+|---|---|
+| `nexus-window-computer.webp`, `nexus-window-computer.avif`, `plan-window-computer.webp`, `invoice-window-computer.webp` | grafika sklepowa, okno komputera |
+| `nexus-phone-welcome.webp`, `card-phone.webp`, `conversation-voice-phone.webp`, `invoice-phone.webp`, `every-step-phone.webp` | grafika sklepowa, telefon |
+| `scan-before.webp`, `scan-after.webp`, `photo-before.webp`, `photo-after.webp` | przykład przed i po przetworzeniu |
+| `conversation-in-progress.webp`, `drop-files.webp`, `palette-commands.webp`, `module-files.webp`, `module-knowledge.webp`, `module-automations.webp`, `settings-autonomy.webp`, `theme-light.webp`, `conversation-tablet.webp`, `phone-list-conversations.webp`, `phone-menu.webp`, `phone-attachments.webp` | makieta interfejsu aplikacji |
+| `website-home-computer.webp`, `website-home-phone.webp`, `portal-tools.webp`, `portal-knowledge.webp`, `portal-documentation.webp`, `portal-pricing-phone.webp` | zrzut publicznej strony danaco-nexus.pl |
+| `film-one-day.webp` | okładka filmu |
+| `film-nexus-in-work.webp`, `nexus-brand.webp` | okładki nieużyte na stronie |
+| `og-danaco-nexus.jpg` | obraz Open Graph 1200×630 px |
+| `nexus-logo.svg`, `nexus-logo-dark-background.svg` | logo Nexus na jasnym i ciemnym tle |
+
+## 5. Polecenia
+
+| Polecenie | Kody wyjścia | Skutek |
 |---|---|---|
-| `nexus-window-computer.webp` / `.avif` | `marka/promocja/grafiki/sklep/komputer/sklep-komputer-01-2880x1800.png` | grafika sklepowa |
-| `plan-window-computer.webp` | `…/sklep/komputer/sklep-komputer-02-2880x1800.png` | grafika sklepowa |
-| `invoice-window-computer.webp` | `…/sklep/komputer/sklep-komputer-03-2880x1800.png` | grafika sklepowa |
-| `nexus-phone-welcome.webp` | `…/sklep/telefon/sklep-telefon-01-1290x2796.png` | grafika sklepowa |
-| `card-phone.webp` | `…/sklep/telefon/sklep-telefon-02-1290x2796.png` | grafika sklepowa |
-| `conversation-voice-phone.webp` | `…/sklep/telefon/sklep-telefon-03-1290x2796.png` | grafika sklepowa |
-| `invoice-phone.webp` | `…/sklep/telefon/sklep-telefon-05-1290x2796.png` | grafika sklepowa |
-| `every-step-phone.webp` | `…/sklep/telefon/sklep-telefon-06-1290x2796.png` | grafika sklepowa |
-| `scan-before.webp`, `scan-after.webp` | `marka/landing/page/zasoby/skan-{przed,po}.webp` | przykład przed/po |
-| `zdjecie-przed.webp`, `zdjecie-po.webp` | `marka/landing/page/zasoby/babcia-{stara,kolor}.webp` | przykład przed/po |
-| `conversation-in-progress.webp` | `marka/product/makiety/d02-rozmowa-w-toku.png` | makieta |
-| `drop-files.webp` | `marka/product/makiety/d03-upuszczanie-plikow.png` | makieta |
-| `palette-commands.webp` | `marka/product/makiety/d04-paleta-polecen.png` | makieta |
-| `module-files.webp` | `marka/product/makiety/d05-pliki.png` | makieta |
-| `module-knowledge.webp` | `marka/product/makiety/d06-wiedza.png` | makieta |
-| `module-automations.webp` | `marka/product/makiety/d07-automatyzacje.png` | makieta |
-| `settings-autonomy.webp` | `marka/product/makiety/d08-ustawienia.png` | makieta |
-| `theme-light.webp` | `marka/product/makiety/d09-rozmowa-motyw-jasny.png` | makieta |
-| `conversation-tablet.webp` | `marka/product/makiety/t01-rozmowa-tablet.png` | makieta |
-| `phone-list-conversations.webp` | `marka/product/makiety/m01-lista-rozmow.png` | makieta |
-| `phone-menu.webp` | `marka/product/makiety/m04-szuflada.png` | makieta |
-| `phone-attachments.webp` | `marka/product/makiety/m05-arkusz-zalacznikow.png` | makieta |
-| `website-home-computer.webp` | zrzut https://danaco-nexus.pl/ (ciemny, 1440) | zrzut produkcji |
-| `website-home-phone.webp` | zrzut https://danaco-nexus.pl/ (jasny, 390) | zrzut produkcji |
-| `portal-tools.webp` | zrzut /portal/narzedzia (ciemny, 1440) | zrzut produkcji |
-| `portal-knowledge.webp` | zrzut /portal/wiedza (jasny, 1440) | zrzut produkcji |
-| `portal-documentation.webp` | zrzut /portal/dokumentacja (ciemny, 1440) | zrzut produkcji |
-| `portal-pricing-phone.webp` | zrzut /portal/cennik (jasny, 390) | zrzut produkcji |
-| `film-one-day.webp` | `frontend/public/film/okladka.png` | okładka filmu |
-| `film-nexus-in-work.webp` | `frontend/public/film/okladka-praca.png` | okładka filmu (przygotowana, na stronie nieużyta) |
-| `nexus-brand.webp` | `frontend/public/kampania/okladki/nexus-marka-16x9.png` | okładka kampanii (przygotowana, nieużyta) |
-| `og-danaco-nexus.jpg` | z `nexus-marka-16x9.png`, 1200×630 | obraz Open Graph |
-| `nexus-logo.svg`, `nexus-logo-dark-background.svg` | `marka/logo/svg/logo-horizontal-on-{light,dark}.svg` | logo |
+| `python3 -m http.server 8766 --bind 127.0.0.1 --directory design/mockups/danaco-group-nexus-subpage` | 0 po zatrzymaniu, 1 przy zajętym porcie | podgląd makiety pod `http://127.0.0.1:8766/` |
 
-Na stronie: 31 różnych obrazów treści i 2 logo SVG (plus wariant AVIF głównego zrzutu i obraz OG); 2 pliki przygotowane, nieużyte. Pełne zestawy surowych zrzutów produkcji
-(6 stron × jasny/ciemny × 1440/390) leżą w `_zrodla/zrzuty/`. Zrzuty produkcji zawierają bieżące
-teksty produkcji (na przykład liczby programów i przestrzeni) — zestarzeją się przy zmianach witryny Nexusa.
+## 6. Kryteria odbioru
 
-Świadomie **nie** użyte: `marka/design-system/wdrozenie/zrzuty/*` (stare: nazwa dostawcy modelu, „0 zł”);
-strona główna produkcji w motywie jasnym na 1440 (hero nie przełącza motywu — zrzut wychodził pusty).
-
-## Kontrole (28.09.2026)
-
-- **vnu**: 1 błąd — nagłówek `h5` w stopce po `h2`. Stopka jest skopiowana 1:1 z serwisu i ten sam
-  błąd ma żywa `danaco-console.html`. Błąd żywego serwisu z nawiasami `[]` w adresie Fontshare
-  poprawiony tu przez zakodowanie (`f%5B%5D=`).
-- **Przewijanie w poziomie na 390 px**: brak (`scrollWidth = clientWidth = 390`; także 1440).
-- **axe** (`$DANACO_NEXUS_1_PROGRAMS_DIR/bin/axe`, WCAG 2.0–2.2 A/AA, lokalny podgląd): 0 naruszeń.
-  Dodatkowo axe-core wstrzyknięty po przewinięciu całej strony (odsłonięte sekcje `.reveal`, tagi
-  WCAG + best-practice): na 1440 tylko `heading-order` (stopka), na 390 dodatkowo `color-contrast`
-  przełącznika „EN” w nagłówku — oba występują identycznie na żywej `danaco-console.html`.
-  Kontrast bloku tytułowego axe pomija (tło gradientowe); policzony ręcznie: kolor `--gold` (kicker,
-  „Metryka”) na kremowym tle 4,40:1, `--ink-muted` (etykiety metryki) 4,25:1 na kremie / 4,71:1 na bieli —
-  na granicy AA dla drobnego tekstu, ten sam wzorzec co w serwisie.
-- Nagłówek na 390 px (zwężone logo grupy przy lewej krawędzi) wygląda identycznie jak na żywej
-  `danaco-console.html` — to zachowanie serwisu, nie tej podstrony.
-- JSON-LD: poprawny JSON (sprawdzony parserem).
-- Typografia: twarde spacje (U+00A0) po jednoliterowych wyrazach, między liczbą a jednostką i przed
-  myślnikiem — wstawione skryptem tylko w węzłach tekstowych `<main>`. `typograf` nie został użyty
-  na gotowym pliku, bo zamieniał znaki na encje i zmieniał wspólny nagłówek i stopkę serwisu.
-
-## Do podmiany przy wdrożeniu w prawdziwym serwisie grupy
-
-1. Plik docelowy: `danaco-nexus.html` w katalogu głównym serwisu (tak zakładają canonical, og:url, `@id`
-   i odnośniki w menu). Obrazy przenieść na przykład do `assets/img/nexus/` i zmienić ścieżki `images/…`.
-2. **Nie kopiować** `assets/` z tego katalogu — to kopia plików żywego serwisu tylko do podglądu.
-3. `<meta name="robots" content="noindex,nofollow">` prowadzi do `index,follow,max-image-preview:large`.
-4. Usunąć pasek „Wersja próbna…” (`p.demo-banner.nx-proba`).
-5. `og:image` zmienić na adres bezwzględny (`https://www.danaco-group.pl/…/og-danaco-nexus.jpg`),
-   tak samo `image` w JSON-LD (teraz wskazuje `https://www.danaco-group.pl/images/nexus-window-computer.webp`).
-6. Menu i stopka są wspólne dla wszystkich stron serwisu: dopisany odnośnik „Danaco Nexus”
-   (Portfolio i Danaco Share w menu, kolumna „Działalność” w stopce) trzeba dodać na **każdej** stronie
-   albo w szablonie/wstawce, z której serwis je generuje. Tu `aria-current="page"` stoi przy wpisie
-   w Portfolio.
-7. Węzeł `Organization` `@id https://www.danaco-group.pl/#organization` — jeśli serwis grupy już
-   publikuje ten węzeł na stronie głównej, można tu zostawić samo odwołanie `{"@id": …}`.
-8. Dodać podstronę do mapy witryny serwisu grupy.
-
-## Założenia
-
-- Fakty wyłącznie ze zlecenia: wydawca, adres, NIP, twórca, ceny i plany, „dane i serwer w UE”,
-  wypróbowanie bez rejestracji. Opisy funkcji — z tekstów witryny produktu
-  (`/danaco/nexus/witryna/repozytorium`, strona `nexus`) i dokumentacji modułów aplikacji
-  (`docs/modules/desktop.md`, `android.md`, `extension.md`), bez liczb, których nie ma w zleceniu
-  (na przykład liczby programów serwera czy GB przestrzeni).
-- Pominięte z witryny produktu: „Serwer stoi w Polsce” (zastąpione „w Unii Europejskiej”), nazwa
-  dostawcy modelu, „open source”.
-- Wejścia (przeglądarka, Windows, Android, rozszerzenie) opisane bez informacji o sposobie pobrania —
-  nie ustalono, które instalatory są dziś publicznie dostępne.
-- NIP w danych wydawcy zapisany jak w zleceniu (`5482734802`); stopka serwisu używa formy `548 273 48 02`.
-
-## Do decyzji właściciela
-
-1. **Liczba zadań w tle w planie Pro — źródła się różnią:**
-
-   | Źródło | Osobisty | Pro | Grupa |
-   |---|---|---|---|
-   | zlecenie | 4 | 4 | 8 |
-   | żywy cennik danaco-nexus.pl/portal/cennik | 4 („Cztery zadania naraz”) | 8 („Osiem zadań naraz zamiast czterech”) | 8 |
-   | kod aplikacji `backend/nexus/payments/plans.py` | 4 | 8 | 8 |
-   | witryna produktu `src/data/cennik.json` | 1 | 4 | 8 |
-
-   Na podstronie Osobisty = 4 i Grupa = 8 (zgodne ze zleceniem i z produkcją); przy Pro liczby
-   **nie podano**. Proszę rozstrzygnąć (prawdopodobnie 8). Osobno: `cennik.json` witryny produktu
-   rozjeżdża się z produkcją (1/4/8).
-2. **`@id` marki**: zlecenie każe `https://danaco-nexus.pl/#marka`, a witryna produktu publikuje
-   `https://danaco-nexus.pl/#organizacja` (i `#witryna`); węzła `#marka` nigdzie nie ma. Albo dodać `#marka`
-   w witrynie produktu, albo tu przejść na `#organizacja`.
-3. „Zadania w tle” (zlecenie) a „zadania naraz” (produkcja) — jedno określenie dla obu stron.
-4. Nazwa pliku i miejsca odnośników (`danaco-nexus.html`; menu Portfolio i Danaco Share, stopka „Działalność”).
-5. Czy zostawić makiety z imieniem „Dariusz N.” i nazwą „Kowalczyk — biuro rachunkowe” (dane przykładowe z plansz marki).
-6. Czy wymieniać Argon2 i HTTPS w sekcji bezpieczeństwa (tekst z witryny produktu).
-7. Dostępność wejść: czy aplikacja Windows, Android i rozszerzenie są już publicznie do pobrania
-   i czy dodać do nich odnośniki.
+| Kryterium | Polecenie kontrolne | Wynik oczekiwany |
+|---|---|---|
+| poprawny HTML | `vnu design/mockups/danaco-group-nexus-subpage/index.html` | jedyny błąd: kolejność nagłówka `h5` stopki skopiowanej z serwisu grupy |
+| dostępność | `axe http://127.0.0.1:8766/` przy działającym podglądzie | 0 naruszeń WCAG 2.2 A i AA |
+| brak przewijania w poziomie przy 390 px | pomiar `document.documentElement.scrollWidth` w przeglądarce o szerokości 390 px | `390` |
+| komplet obrazów | `ls design/mockups/danaco-group-nexus-subpage/images \| wc -l` | `37` |
 
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->

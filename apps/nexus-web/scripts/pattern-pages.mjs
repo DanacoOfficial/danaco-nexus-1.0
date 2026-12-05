@@ -9,8 +9,8 @@
 // Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
-// Ochrona zaakceptowanej strony produktu (decyzja właściciela 07.10.2026): zrzut strony głównej
-// zbudowanej wersji przy 1440 i 390 px porównany ze zrzutami wzorcowymi z deploy/strona-wzorzec.
+// Skrypt porównuje zrzut strony głównej zbudowanej wersji przy 1440 i 390 px ze zrzutami wzorcowymi z katalogu
+// design/mockups/nexus-home-page-reference.
 //
 //   node scripts/pattern-pages.mjs porownaj --dist dist   — kod 1 przy różnicy wyglądu
 //   node scripts/pattern-pages.mjs zrob --dist dist       — nowy wzorzec (tylko po odbiorze właściciela)
@@ -119,7 +119,7 @@ try {
     const czesci = Math.ceil(wysokosc / WYSOKOSC_CZESCI);
     for (let n = 0; n < czesci; n++) {
       const y = n * WYSOKOSC_CZESCI;
-      const nazwa = `strona-glowna-${rozmiar.nazwa}-${String(n).padStart(2, "0")}.png`;
+      const nazwa = `page-home-${rozmiar.nazwa}-${String(n).padStart(2, "0")}.png`;
       await strona.screenshot({
         path: path.join(katalog, nazwa), fullPage: true,
         clip: { x: 0, y, width: rozmiar.width, height: Math.min(WYSOKOSC_CZESCI, wysokosc - y) },
@@ -130,12 +130,12 @@ try {
     if (tryb === "zrob") {
       console.log(`wzorzec strony: ${rozmiar.nazwa} px — ${czesci} części, wysokość ${wysokosc} px`);
       const nadmiarowe = readdirSync(WZORZEC)
-        .filter((p) => p.startsWith(`strona-glowna-${rozmiar.nazwa}-`))
+        .filter((p) => p.startsWith(`page-home-${rozmiar.nazwa}-`))
         .filter((p) => Number.parseInt(p.slice(-6, -4), 10) >= czesci);
       if (nadmiarowe.length) bledy.push(`${rozmiar.nazwa} px: usuń stare części wzorca: ${nadmiarowe.join(", ")}`);
       continue;
     }
-    const wzorce = readdirSync(WZORZEC).filter((p) => p.startsWith(`strona-glowna-${rozmiar.nazwa}-`)).sort();
+    const wzorce = readdirSync(WZORZEC).filter((p) => p.startsWith(`page-home-${rozmiar.nazwa}-`)).sort();
     if (!wzorce.length) { bledy.push(`${rozmiar.nazwa} px: brak wzorca w ${WZORZEC}`); continue; }
     if (wzorce.length !== czesci) {
       bledy.push(`${rozmiar.nazwa} px: inna wysokość strony (wzorzec ${wzorce.length} części, wersja ${czesci}; ${wysokosc} px)`);

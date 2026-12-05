@@ -1,0 +1,21 @@
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* https://github.com/DanacoOfficial | support@danaco-group.pl */
+/* */
+/* Module:           tools/brand-mockups/test-graphics-sources/base.css */
+/* Responsibility:   Configures base.css. */
+/* Dependencies:     none */
+/* Author:           Danaco Official */
+/* Version:          1.0.0, 2026-12-05 */
+/* License:          see the LICENSE file or https://www.danaco-group.pl */
+
+@font-face{font-family:Figtree;src:url(figtree.ttf);font-weight:100 900}
+@font-face{font-family:Inter;src:url(inter.ttf);font-weight:100 900}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{overflow:hidden}
+body{font-family:Inter;color:#191B25;-webkit-font-smoothing:antialiased}
+.aur{background:linear-gradient(90deg,#FF8A5B 0%,#F2528F 38%,#7B5CFF 72%,#3BA7FF 100%)}
+
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* Support: support@danaco-group.pl */
