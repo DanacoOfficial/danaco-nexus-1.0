@@ -54,6 +54,27 @@ if [ ! -x "$interpreter_dir/python3" ] || [ "$interpreter_open" != 1 ]; then
   echo "build-home: interpreter ${interpreter_dir} jest niedostępny dla konta usługi; ustaw UV_PYTHON_INSTALL_DIR na wspólny katalog interpreterów" >&2
   exit 1
 fi
+# uv nie przepisuje shebangów skryptów .venv/bin na ścieżkę przenośną (wskazują katalog budowy, który znika po przeniesieniu
+# wydania): każdy skrypt dostaje wiersze polyglot sh/python, które wskazują python3 z tego samego katalogu .venv/bin.
+for script in "$wyjscie"/.venv/bin/*; do
+  [ -f "$script" ] && [ ! -L "$script" ] || continue
+  case "$(head -n 1 "$script")" in
+    '#!'*/python*) ;;
+    *) continue ;;
+  esac
+  {
+    printf '%s\n' '#!/bin/sh'
+    printf '%s\n' "'''exec' \"\$(dirname -- \"\$(realpath -- \"\$0\")\")\"/'python3' \"\$0\" \"\$@\""
+    printf '%s\n' "' '''"
+    tail -n +2 "$script"
+  } > "$script.new"
+  chmod --reference="$script" "$script.new"
+  mv -f "$script.new" "$script"
+done
+if grep -rIl -F -e "#!$wyjscie" "$wyjscie/.venv/bin" > /dev/null; then
+  echo "build-home: skrypty .venv/bin wskazują katalog budowy ${wyjscie}" >&2
+  exit 1
+fi
 # Pakiet jest w środowisku; katalogi usługi w wydaniu zostają jako źródło dla narzędzi, bez własnego .venv.
 rm -rf "$wyjscie/services/nexus-home/.venv" "$wyjscie/services/nexus-home/build" ./*.egg-info
 "$wyjscie/.venv/bin/python" -I -c 'import nexus_home.api.app, nexus_accounts'
