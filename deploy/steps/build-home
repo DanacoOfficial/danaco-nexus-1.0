@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
+# Budowa elementów home i accounts: usługa services/nexus-home z własnym środowiskiem Pythona w korzeniu wydania (.venv).
+# Wywołanie: build-home ŹRÓDŁO WYJŚCIE (ścieżki bezwzględne; element z DANACO_ELEMENT: home albo accounts).
+#
+# Środowisko .venv jest przenośne (uv venv --relocatable) i zawiera zainstalowany pakiet usługi (--no-editable): wydanie
+# powstaje w katalogu tymczasowym i trafia do releases/<element>/<wydanie>, więc skrypty środowiska nie mogą trzymać
+# bezwzględnej ścieżki budowy. Jednostka uruchamia <wydanie>/.venv/bin/uvicorn z katalogiem roboczym w korzeniu wydania.
+set -euo pipefail
+
+zrodlo="${1:?brak katalogu źródła}"
+wyjscie="${2:?brak katalogu wyjścia}"
+element="${DANACO_ELEMENT:?brak DANACO_ELEMENT}"
+
+case "$element" in
+  home) paths=(services/nexus-home apps/nexus-home-web contracts tools/nexus-home) ;;
+  accounts) paths=(services/nexus-home contracts) ;;
+  *)
+    echo "build-home: element musi być home albo accounts (jest: ${element})" >&2
+    exit 2
+    ;;
+esac
+
+for path in "${paths[@]}"; do
+  if [ ! -e "$zrodlo/$path" ]; then
+    echo "build-home: brak ${path} w źródle" >&2
+    exit 1
+  fi
+  mkdir -p "$wyjscie/$(dirname "$path")"
+  cp -a "$zrodlo/$path" "$wyjscie/$path"
+done
+# Skrypty wywoływane przez jednostki z katalogu current/deploy (kontrola, zestawienie marży).
+if [ "$element" = home ]; then
+  mkdir -p "$wyjscie/deploy"
+  cp -a "$zrodlo/tools/nexus-home/nexus-home-cli.sh" "$wyjscie/deploy/nexus-home-cli.sh"
+fi
+
+cd "$wyjscie/services/nexus-home"
+uv venv --relocatable "$wyjscie/.venv"
+UV_PROJECT_ENVIRONMENT="$wyjscie/.venv" uv sync --frozen --no-dev --no-editable
+# Pakiet jest w środowisku; katalogi usługi w wydaniu zostają jako źródło dla narzędzi, bez własnego .venv.
+rm -rf "$wyjscie/services/nexus-home/.venv" "$wyjscie/services/nexus-home/build" ./*.egg-info
+"$wyjscie/.venv/bin/python" -I -c 'import nexus_home.api.app, nexus_accounts'

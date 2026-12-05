@@ -20,10 +20,10 @@
 #
 # Dawne nazwy etapów produkcja i przedsionek działają dalej.
 #
-# Wersja: domyślnie ta, na której stoi etap (environments/<etap>/nexus-home/current). Zmienne etapu
+# Wersja: domyślnie ta, na której stoi etap (environments/<etap>/home/current). Zmienne etapu
 # z nexus-home.env i secrets.env (sekrety projektu: <sekrety>/nexus-home/<etap>) wczytuje proces na koncie
 # usług — konto uruchamiające ich nie czyta. Poprzedni układ (<aplikacja>/<etap>/konfiguracja,
-# biezaca/wersja) obowiązuje, dopóki projekt nie ma releases/nexus-home albo gdy podano --aplikacja.
+# biezaca/wersja) obowiązuje, dopóki projekt nie ma releases/home albo gdy podano --aplikacja.
 # Kod wyjścia to kod nexus-home-cli.
 
 set -euo pipefail
@@ -70,11 +70,11 @@ done
   exit 2
 }
 
-if [ -z "$APLIKACJA" ] && [ -d "$PROJEKT_DIR/releases/nexus-home" ]; then
+if [ -z "$APLIKACJA" ] && [ -d "$PROJEKT_DIR/releases/home" ]; then
   if [ "$ETAP" = produkcja ]; then SRODOWISKO=production; else SRODOWISKO=staging; fi
   KONFIGURACJA="$KORZEN_SEKRETOW/nexus-home/$SRODOWISKO"
-  DOWIAZANIE="$PROJEKT_DIR/environments/$SRODOWISKO/nexus-home/current"
-  MAGAZYN="$PROJEKT_DIR/releases/nexus-home"
+  DOWIAZANIE="$PROJEKT_DIR/environments/$SRODOWISKO/home/current"
+  MAGAZYN="$PROJEKT_DIR/releases/home"
 else
   APLIKACJA="${APLIKACJA:-$PROJEKT_DIR/nexus-home}"
   KONFIGURACJA="$APLIKACJA/$ETAP/konfiguracja"
