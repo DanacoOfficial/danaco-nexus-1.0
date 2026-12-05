@@ -2,13 +2,14 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
-# Module:           deploy/chmura/occ.sh
+# Module:           tools/nexus/nextcloud/occ.sh
 # Responsibility:   Runs the Nextcloud occ command with the service account.
 # Dependencies:     bash, sudo (only when the caller is not the service account), FrankenPHP
 # Author:           Danaco Official
 # Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
-# Polecenie administracyjne Nextcloud (occ) z uprawnieniami usługi, na przykład:
+# Polecenie administracyjne Nextcloud (occ) z uprawnieniami usługi. Wydanie nexus zawiera skrypt jako
+# deploy/chmura/occ.sh, a polecenia uruchamia się z katalogu wydania, na przykład:
 #   deploy/chmura/occ.sh status
 #   deploy/chmura/occ.sh user:resetpassword admin      # nowe hasło logowania do chmury
 #   deploy/chmura/occ.sh files:scan --all              # po ręcznym dodaniu plików na dysku

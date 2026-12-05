@@ -12,7 +12,7 @@
 
 ## Cel
 
-Narzędzia zespołu uruchamiane ręcznie albo w kontroli wydań: kontrole repozytorium, generator poczty, pomiar koszyka, schemat zdarzeń SSE.
+Narzędzia zespołu uruchamiane ręcznie, w kontroli wydań albo z wydania nexus: kontrole repozytorium, polecenia administracyjne, occ Nextcloud, generator poczty, pomiar koszyka, schemat zdarzeń SSE, SEO.
 
 ## Kto korzysta
 
@@ -23,6 +23,11 @@ Zespół Nexusa i kontrola wydań.
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | ten opis | zespół (git) | tak |
+| `nexus-cli.sh` | polecenia administracyjne Nexusa z kontem usługi i konfiguracją etapu; w wydaniu `deploy/nexus-cli.sh` | zespół (git) | tak |
+| `nextcloud/occ.sh` | polecenie occ Nextcloud z kontem usługi chmury; w wydaniu `deploy/chmura/occ.sh` | zespół (git) | tak |
+| `agent-config/` | konfiguracja agenta Nexusa | zespół (git) | tak |
+| `release-checks/` | kontrole wydania: zgodność, izolacja, klienci | zespół (git) | tak |
+| `seo/` | materiały i kontrole SEO portalu | zespół (git) | tak |
 | `check/` | kontrole wydań: dryf node_modules, komentarze z historią | zespół (git) | tak |
 | `mail/` | generator szablonów korespondencji i wysyłka próbna | zespół (git) | tak |
 | `measurement/` | pomiar kosztu koszyka zadań wzorcowych | zespół (git) | tak |

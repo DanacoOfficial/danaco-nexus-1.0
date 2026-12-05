@@ -67,10 +67,11 @@ for runtime_path in "${runtime_paths[@]}"; do
 done
 mkdir -p "$wyjscie/deploy/steps"
 cp -a "$zrodlo/deploy/steps/activate-nexus" "$wyjscie/deploy/steps/activate-nexus"
-# Skrypty wywoływane przez jednostki systemd z katalogu current/deploy (alerts, monitor, broker occ).
+# Skrypty wywoływane przez jednostki systemd z katalogu current/deploy wydania (alerts, monitor, broker occ);
+# źródła leżą w tools/nexus repozytorium.
 mkdir -p "$wyjscie/deploy/chmura"
-cp -a "$zrodlo/deploy/nexus-cli.sh" "$wyjscie/deploy/nexus-cli.sh"
-cp -a "$zrodlo/deploy/chmura/occ.sh" "$wyjscie/deploy/chmura/occ.sh"
+cp -a "$zrodlo/tools/nexus/nexus-cli.sh" "$wyjscie/deploy/nexus-cli.sh"
+cp -a "$zrodlo/tools/nexus/nextcloud/occ.sh" "$wyjscie/deploy/chmura/occ.sh"
 
 cd "$wyjscie/services/nexus-api"
 uv sync --frozen --no-dev

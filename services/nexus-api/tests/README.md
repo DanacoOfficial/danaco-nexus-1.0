@@ -113,7 +113,6 @@ Zespół Nexusa (programiści i agenci) oraz kontrola wydań `tools/nexus/releas
 | `test_migrations_dodajace.py` | Rewizje po początkowej są wyłącznie dodające: starsza wersja działa na nowszym schemacie | zespół (git) | tak |
 | `test_most_mcp.py` | Most do serwera MCP: przelotka w piaskownicy ↔ gniazdo ↔ serwer narzędzi na zewnątrz | zespół (git) | tak |
 | `test_tool_environment.py` | Narzędzie ``srodowisko`` (strefy środowisk: Windows) z atrapą usługi ``environments-broker`` | zespół (git) | tak |
-| `test_nexus_cli.py` | `deploy/nexus-cli.sh` uruchamia kod wersji etapu, a nie drzewa roboczego | zespół (git) | tak |
 | `test_nexus_one.py` | Token Nexus One z Nexus Home w API asystenta i chmury: zakresy, odbiorca, 402, uprawnienia, SSE | zespół (git) | tak |
 | `test_families_organizations.py` | Rodziny i organizacje: członkostwo, zaproszenia, zasady Chromium dziecka i organizacji, katalog zasad, usunięcie konta, punkty wewnętrzne dla Home | zespół (git) | tak |
 | `test_nexus_one_api_browser.py` | Nexus One: dostęp WebDAV urządzenia, zasady profilu, następne wydarzenia kalendarza | zespół (git) | tak |

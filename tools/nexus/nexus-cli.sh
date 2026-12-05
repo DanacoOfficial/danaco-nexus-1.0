@@ -2,13 +2,14 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
-# Module:           deploy/nexus-cli.sh
+# Module:           tools/nexus/nexus-cli.sh
 # Responsibility:   Runs nexus.cli of the release with the stage configuration and the service account.
 # Dependencies:     bash, sudo (only when the caller is not the service account)
 # Author:           Danaco Official
 # Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
-# Polecenia administracyjne Danaco Nexus z uprawnieniami usługi i konfiguracją etapu, na przykład:
+# Polecenia administracyjne Danaco Nexus z uprawnieniami usługi i konfiguracją etapu. Wydanie nexus zawiera
+# skrypt jako deploy/nexus-cli.sh, a polecenia uruchamia się z katalogu wydania, na przykład:
 #   deploy/nexus-cli.sh doctor [--online]
 #   deploy/nexus-cli.sh alerts
 #   deploy/nexus-cli.sh --staging schemat --stan
