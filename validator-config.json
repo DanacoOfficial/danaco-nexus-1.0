@@ -1,4 +1,19 @@
 {
-  "designation_allowlist": ["V3", "A1", "A2", "A3", "A5", "B1", "B2", "C4", "CR80"],
-  "transitional_allowlist": ["Usunięto"]
+  "designation_allowlist": [
+    "V3",
+    "A1",
+    "A2",
+    "A3",
+    "A5",
+    "B1",
+    "B2",
+    "C4",
+    "CR80"
+  ],
+  "transitional_allowlist": [
+    "Usunięto"
+  ],
+  "environment_concrete_allowlist": [
+    "2026-12-05"
+  ]
 }
