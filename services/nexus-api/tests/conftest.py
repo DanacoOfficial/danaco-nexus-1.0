@@ -12,6 +12,9 @@
 
 from __future__ import annotations
 
+import atexit
+import contextlib
+import getpass
 import os
 import re
 import shutil
@@ -46,6 +49,18 @@ for _variable, _value in {
     os.environ.setdefault(_variable, _value)
 
 BACKEND = Path(__file__).resolve().parent.parent
+
+# Katalog bazowy pytest (pytest-of-<użytkownik>) zostaje po sesji pusty; po zakończeniu procesu usuwamy go,
+# jeśli żaden inny proces (worker xdist) go nie używa.
+_BAZA_PYTEST = Path(tempfile.gettempdir()) / f"pytest-of-{getpass.getuser()}"
+
+
+def _usun_pusta_baze_pytest() -> None:
+    with contextlib.suppress(OSError):
+        _BAZA_PYTEST.rmdir()
+
+
+atexit.register(_usun_pusta_baze_pytest)
 
 
 @pytest.fixture(scope="session", autouse=True)
