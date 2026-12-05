@@ -46,14 +46,20 @@ def _adres_klienta(adres: str) -> bool:
 
 KORZEN_SEKRETOW = Path(os.environ.get("DANACO_NEXUS_1_HOME_ROOT_SECRETS") or "$DANACO_NEXUS_1_SECRETS_DIR")
 ETAPY_SRODOWISK = ("production", "staging")
+#: Podkatalog sekretów elementu w ``KORZEN_SEKRETOW`` (nazwa katalogu na serwerze, nie nazwa wydania).
+KATALOG_SEKRETOW = "nexus-home"
 
 
 def _w_konfiguracji(nazwa: str) -> Callable[[dict[str, Any]], Path]:
-    """Układ ``environments/<etap>/nexus-home/{data,config}`` z sekretami
-    w ``KORZEN_SEKRETOW/nexus-home/<etap>`` albo poprzedni ``<etap>/{dane,konfiguracja}``."""
+    """Układ ``data/<etap>/home/{.,config}`` z sekretami w ``KORZEN_SEKRETOW/nexus-home/<etap>``;
+    wstecz zgodnie: ``environments/<etap>/nexus-home/{data,config}`` i ``<etap>/{dane,konfiguracja}``."""
 
     def domyslna(pola: dict[str, Any]) -> Path:
         dane = Path(pola["data_dir"])
+        if dane.parent.name in ETAPY_SRODOWISK and dane.parent.parent.name == "data":
+            if nazwa.startswith("secrets/"):
+                return KORZEN_SEKRETOW / KATALOG_SEKRETOW / dane.parent.name / nazwa
+            return dane / "config" / nazwa
         if dane.name != "data":
             return dane.parent / "konfiguracja" / nazwa
         if nazwa.startswith("secrets/") and dane.parent.parent.name in ETAPY_SRODOWISK:

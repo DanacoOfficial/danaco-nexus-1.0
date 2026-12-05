@@ -35,6 +35,9 @@ done
 if [ "$element" = home ]; then
   mkdir -p "$wyjscie/deploy"
   cp -a "$zrodlo/tools/nexus-home/nexus-home-cli.sh" "$wyjscie/deploy/nexus-home-cli.sh"
+  # Aktywacja przed restartem etapu (ACTIVATE_home w deploy/release.conf): migracja schematu bazy.
+  mkdir -p "$wyjscie/deploy/steps"
+  cp -a "$zrodlo/deploy/steps/activate-home" "$wyjscie/deploy/steps/activate-home"
 fi
 
 cd "$wyjscie/services/nexus-home"
