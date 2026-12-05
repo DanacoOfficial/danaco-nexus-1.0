@@ -26,28 +26,28 @@ case "$stage" in
   *) echo "activate-nexus: etap musi być staging albo production (jest: ${stage})" >&2; exit 2 ;;
 esac
 
-wczytaj_srodowisko() { # plik: ładuje klucze DANACO_NEXUS_1_* bez wykonywania treści pliku
-  local plik="$1" wiersz klucz wartosc
-  [ -r "$plik" ] || { echo "activate-nexus: brak dostępu do pliku środowiska ${plik}" >&2; exit 1; }
-  while IFS= read -r wiersz || [ -n "$wiersz" ]; do
-    case "$wiersz" in
+load_environment() { # file: ładuje klucze DANACO_NEXUS_1_* bez wykonywania treści pliku
+  local file="$1" line key value
+  [ -r "$file" ] || { echo "activate-nexus: brak dostępu do pliku środowiska ${file}" >&2; exit 1; }
+  while IFS= read -r line || [ -n "$line" ]; do
+    case "$line" in
       DANACO_NEXUS_1_[A-Z0-9_]*=*)
-        klucz="${wiersz%%=*}"
-        wartosc="${wiersz#*=}"
-        wartosc="${wartosc#\"}"
-        wartosc="${wartosc%\"}"
-        export "$klucz=$wartosc"
+        key="${line%%=*}"
+        value="${line#*=}"
+        value="${value#\"}"
+        value="${value%\"}"
+        export "$key=$value"
         ;;
     esac
-  done < "$plik"
+  done < "$file"
 }
 
 if [ -n "${DANACO_NEXUS_1_SECRETS_DIR:-}" ]; then
-  katalog="${DANACO_NEXUS_1_SECRETS_DIR}/nexus/${stage}"
-  wczytaj_srodowisko "${katalog}/nexus.env"
-  wczytaj_srodowisko "${katalog}/${stage}.env"
+  secrets_path="${DANACO_NEXUS_1_SECRETS_DIR}/nexus/${stage}"
+  load_environment "${secrets_path}/nexus.env"
+  load_environment "${secrets_path}/${stage}.env"
 elif [ -n "${DANACO_NEXUS_1_STAGE_ENV_FILE:-}" ]; then
-  wczytaj_srodowisko "$DANACO_NEXUS_1_STAGE_ENV_FILE"
+  load_environment "$DANACO_NEXUS_1_STAGE_ENV_FILE"
 fi
 
 if [ -z "${DANACO_NEXUS_1_DATABASE_URL:-}" ]; then
@@ -58,18 +58,18 @@ fi
 export PATH="$PATH:/usr/sbin:/sbin"
 export PYTHONDONTWRITEBYTECODE=1
 cd "$release_dir/services/nexus-api"
-uruchom=()
+run_prefix=()
 if [ "$(id -u)" -eq 0 ]; then
   if [ -z "${DANACO_NEXUS_1_SERVICE_USER:-}" ]; then
     echo "activate-nexus: jako root wymaga DANACO_NEXUS_1_SERVICE_USER (konto usługi etapu)" >&2
     exit 1
   fi
-  uruchom=(runuser -u "$DANACO_NEXUS_1_SERVICE_USER" --)
+  run_prefix=(runuser -u "$DANACO_NEXUS_1_SERVICE_USER" --)
 fi
 if [ "${DANACO_NEXUS_1_ACTIVATE_DRY:-}" = "1" ]; then
   echo "activate-nexus: etap ${stage}, tryb suchy: odczyt rewizji schematu bazy"
-  "${uruchom[@]}" .venv/bin/python -m nexus.cli schemat --stan
+  "${run_prefix[@]}" .venv/bin/python -m nexus.cli schemat --stan
 else
   echo "activate-nexus: etap ${stage}, migracja schematu bazy"
-  "${uruchom[@]}" .venv/bin/python -m nexus.cli schemat --migruj
+  "${run_prefix[@]}" .venv/bin/python -m nexus.cli schemat --migruj
 fi
