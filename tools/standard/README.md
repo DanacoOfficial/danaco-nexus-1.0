@@ -6,7 +6,7 @@
 <!-- Responsibility:   Describes the layer 1 checks of the project standard. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          1.0.0 -->
+<!-- Version:          1.0.0, 2026-12-05 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
 # Kontrola standardu projektu (warstwa 1)
@@ -48,12 +48,13 @@ Kody wyjścia: 0 brak naruszeń albo tryb `report`; 1 naruszenia w trybie `block
 | `worktree.untracked` | brak plików nieśledzonych i niezignorowanych | nie |
 | `host.paths` | w repozytorium globalnym brak ścieżek serwera, nazw hostów i katalogów kont | tak |
 | `headers.required` | nagłówek (trzy wiersze noty prawnej i pola Module, Responsibility, Dependencies, Author, Version, License) i stopka (trzy wiersze komentarza) w każdym pliku źródłowym, skrypcie, konfiguracji z komentarzami i dokumencie; w pre-commit tylko pliki zmieniane | tak |
+| `migrations.applied-changed` | treść migracji (katalogi `migrations`, `drizzle`, `alembic`, `flyway`, `db/migrate`) istniejącej w najnowszym tagu wydania albo w `origin/main` nie zmienia się, a plik nie znika; ustalenie wskazuje pierwszy zmieniony wiersz i polecenie przywracające treść | tak |
 
 Wiersz z oznaczeniem `standard-ok` jest pomijany przez reguły treści.
 
 ## Nagłówki i stopki
 
-Reguła `headers.required` pomija pliki bez komentarzy (JSON, `LICENSE`, `NOTICE`), puste, wygenerowane (znacznik `@generated`, `Code generated … DO NOT EDIT`
+Reguła `headers.required` i narzędzie `add-headers.py` domyślnie pomijają migracje bazy danych (`migrations/**`, `drizzle/**`, `alembic/**`, `flyway/**`, `db/migrate/**`: zastosowana migracja ma sumę kontrolną, więc dopisany nagłówek blokuje wdrożenie), fixtures i dane testowe (`fixtures/**`, `testdata/**`, `seed/**`, `__snapshots__/**`) oraz pliki danych (`*.csv`, `*.tsv`, `*.ndjson`, `*.jsonl`); wpisy `header_exempt` konfiguracji dopisują się do tej listy. Reguła pomija też pliki bez komentarzy (JSON, `LICENSE`, `NOTICE`), puste, wygenerowane (znacznik `@generated`, `Code generated … DO NOT EDIT`
 w pierwszych 12 wierszach) i zminimalizowane (wiersz dłuższy niż 3000 znaków) oraz pliki z pola `header_exempt` w `.github/project-standard.json`
 (wzorce fnmatch, na przykład `vendor/**`, `**/fixtures/**`, `**/*.lock`). Składnia komentarza wynika z typu pliku: `#`, `<!-- -->`, `//`, `/* */`, `--`.
 
@@ -63,7 +64,7 @@ python3 -I tools/standard/add-headers.py --write               # zapis: dopisuje
 python3 -I tools/standard/add-headers.py --write src/a.py      # tylko wskazane pliki
 ```
 
-Opcje `--year`, `--version` i `--date` ustawiają rok noty prawnej oraz pole Version nowych nagłówków (data tylko na żądanie: pole Version nie niesie daty, bo walidator stylu traktuje ją jako odniesienie do przebiegu prac). Pole Responsibility dostaje opis ogólny, który
+Opcje `--year`, `--version` i `--date` ustawiają rok noty prawnej oraz pole Version nowych nagłówków. Pole Responsibility dostaje opis ogólny, który
 autor zmiany doprecyzowuje. Plik z cudzą notą prawną (`Copyright` innego podmiotu) narzędzie zgłasza do ręcznej poprawy i nie zmienia.
 
 ---

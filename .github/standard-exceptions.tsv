@@ -32,3 +32,4 @@ host.paths	tools/nexus/release-checks/compliance-lock.py	Nazwa projektu pomijana
 host.paths	tools/nexus/seo/*exceptions.json	Słownik wyjątków sprawdzania pisowni: nazwa produktu jest nazwą własną produktu.
 host.paths	services/nexus-api/tests/**	Dane testowe: nazwy kont i ról (nazwa produktu) oraz ciągi, których wyjście narzędzi nie może zawierać (kontrola wycieku ścieżek serwera).
 host.paths	tests/environment/**	Wzorce kontroli wartości środowiska zawierają przykłady wykrywanych ścieżek i nazw.
+migrations.applied-changed	nexus-one/sync/apps/api/drizzle/**	Katalog migracji Nexus One przeniesiono do services/nexus-one-sync/drizzle (układ services); pliki SQL mają tę samą treść bajt w bajt (0005 przemianowano z 0005_plany_nexus_home.sql na 0005_plans_nexus_home.sql), a drizzle porównuje sumę treści SQL i znacznik czasu z dziennika, nie nazwę pliku.
