@@ -6,7 +6,7 @@
 // Responsibility:   Implements before-after-compare.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Porównanie przed i po (ui-kit, sekcja „ToolResult i BeforeAfterCompare”). Uchwyt jest suwakiem: strzałki
 // przesuwają o 5%, Home i End do krańców.

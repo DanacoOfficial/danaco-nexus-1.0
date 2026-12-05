@@ -6,7 +6,7 @@
 # Responsibility:   Configures compose.host-mail.yaml.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 # Nexus Mail next to the mail server of the host (the production server: the Stalwart unit danaco-poczta, ADR-0032).
 # Run by infrastruktura/deploy/stos/stack.sh produkcja (unit nexus-mail@produkcja).

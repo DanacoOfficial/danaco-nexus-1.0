@@ -6,7 +6,7 @@
 # Responsibility:   Implements test_start_cli_sprzatanie.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Nieudany start CLI nie zostawia otwartego mostu MCP ani katalogów zadania."""
 

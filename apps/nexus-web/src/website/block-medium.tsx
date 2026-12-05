@@ -6,7 +6,7 @@
 // Responsibility:   Implements block-medium.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Blok medium: film albo pętla w kadrze z plakatem. Gra bez dźwięku tylko w polu widzenia,
 // ma przycisk „Wstrzymaj pokaz” (WCAG 2.2.2), a przy ograniczonym ruchu pokazuje sam plakat

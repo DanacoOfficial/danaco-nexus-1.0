@@ -6,7 +6,7 @@
 // Responsibility:   Implements not-found-app.test.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Adres spoza tras aplikacji pokazuje ekran „Nie znaleziono strony”: także po zalogowaniu.
 

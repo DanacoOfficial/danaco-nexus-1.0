@@ -6,7 +6,7 @@
 # Responsibility:   Implements test_layout.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Układ katalogów etapów (``nexus.layout``): układ projektu i poprzedni, wyznaczane z katalogu danych."""
 

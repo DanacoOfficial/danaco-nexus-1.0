@@ -6,7 +6,7 @@
 // Responsibility:   Implements preview-studio.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Podgląd ekranu piaskownicy studia projektowego: obraz na żywo (noVNC) tylko do oglądania.
 //

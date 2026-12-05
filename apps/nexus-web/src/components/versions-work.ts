@@ -6,7 +6,7 @@
 // Responsibility:   Implements versions-work.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Wersje robocze pola wiadomości według rozmowy: tekst nie ginie przy „Zamień panele” ani przy podmianie
 // rozmowy w panelu i powrocie. Pamięć modułu żyje do przeładowania strony; wpis znika po wysłaniu.

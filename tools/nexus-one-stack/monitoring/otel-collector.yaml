@@ -6,7 +6,7 @@
 # Responsibility:   Configures otel-collector.yaml.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 # OpenTelemetry Collector: receives OTLP/HTTP from the services (OTEL_EXPORTER_OTLP_ENDPOINT =
 # http://otel-collector:4318), exposes metrics to Prometheus and forwards traces to Tempo.

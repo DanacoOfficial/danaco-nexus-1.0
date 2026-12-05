@@ -6,7 +6,7 @@
 // Responsibility:   Implements native-api.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Mostek aplikacji Android w oknie Nexusa (wstrzykiwany na początku dokumentu, tylko https://app.danaco-nexus.pl).
 // Po zalogowaniu tworzy klucz urządzenia (POST /api/devices) i przekazuje go do natywnego magazynu,

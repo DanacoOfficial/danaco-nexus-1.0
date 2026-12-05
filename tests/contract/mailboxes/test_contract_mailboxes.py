@@ -6,7 +6,7 @@
 # Responsibility:   Implements test_contract_mailboxes.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Umowa skrzynek: trasa usługowa Nexus Mail wołana przez Home oraz stan obecny na serwerze Stalwart.
 

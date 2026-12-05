@@ -6,7 +6,7 @@
 # Responsibility:   Implements test_identifier_process_work.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Identyfikator procesu roboczego nie powtarza się, gdy nowy proces dostanie PID poprzedniego."""
 

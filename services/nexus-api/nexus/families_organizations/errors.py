@@ -6,7 +6,7 @@
 # Responsibility:   Implements errors.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Błąd operacji na rodzinie albo organizacji z kodem HTTP i komunikatem dla człowieka."""
 

@@ -6,7 +6,7 @@
 // Responsibility:   Implements mime.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 import MailComposer from 'nodemailer/lib/mail-composer/index.js';
 import type { Address, OutgoingMessage } from './types.js';

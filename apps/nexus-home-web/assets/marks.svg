@@ -6,7 +6,7 @@
 <!-- Responsibility:   Configures marks.svg. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- Version:          1.0.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false">
   <symbol id="nexus" viewBox="0 0 84 84"><path fill="currentColor" d="M17 63V41A25 25 0 0 1 67 41V63A6 6 0 0 1 55 63V41A13 13 0 0 0 29 41V63A6 6 0 0 1 17 63ZM35.5 41A6.5 6.5 0 1 0 48.5 41A6.5 6.5 0 1 0 35.5 41Z"/></symbol>

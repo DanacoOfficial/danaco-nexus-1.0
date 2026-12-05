@@ -6,7 +6,7 @@
 // Responsibility:   Implements editor-image-file.test.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { KonfliktZapisu } from "../../../components/preview/editor-image";

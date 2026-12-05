@@ -6,7 +6,7 @@
 // Responsibility:   Implements text.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Napisy interfejsu terminala (po polsku, formy bezosobowe). Jedno miejsce, żeby lista
 // do akceptacji (wykonanie/g1/w6/bylo-jest.md) zgadzała się z tym, co widać na ekranie.

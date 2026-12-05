@@ -6,7 +6,7 @@
 // Responsibility:   Implements login-app.test.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Ekran /zaloguj w oknie aplikacji: gość widzi logowanie kontem Nexus Home, zalogowany wraca
 // pod adres z ?next= (albo do czatu), a dawne strony kont portalu przechodzą do Nexus Home.

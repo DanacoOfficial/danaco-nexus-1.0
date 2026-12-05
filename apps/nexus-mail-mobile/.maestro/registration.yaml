@@ -6,7 +6,7 @@
 # Responsibility:   Configures registration.yaml.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 # Registration from the app (decisions 33 and 34, ADR-0108): "Utwórz konto Nexus" opens the registration page of Nexus Home in
 # the system browser, Home makes the account (its address is also the mailbox), returns to the sign-in request and the app signs

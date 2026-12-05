@@ -6,7 +6,7 @@
 # Responsibility:   Implements test_agent_launcher.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Agent Nexusa przez launcher: strumień brokera (``code_cli_broker``) i wywołanie z runnera."""
 

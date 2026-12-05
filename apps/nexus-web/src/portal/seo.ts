@@ -6,7 +6,7 @@
 // Responsibility:   Implements seo.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Metadane strony portalu: tytuł, opis, Open Graph, adres kanoniczny i dane strukturalne schema.org.
 //

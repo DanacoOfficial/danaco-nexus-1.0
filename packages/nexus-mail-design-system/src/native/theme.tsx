@@ -6,7 +6,7 @@
 // Responsibility:   Implements theme.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 import { createContext, type ReactNode, useContext, useMemo } from 'react';
 import { StyleSheet } from 'react-native';

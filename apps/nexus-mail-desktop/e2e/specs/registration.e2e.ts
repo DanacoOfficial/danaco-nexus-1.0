@@ -6,7 +6,7 @@
 // Responsibility:   Implements registration.e2e.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 import { execFileSync, spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';

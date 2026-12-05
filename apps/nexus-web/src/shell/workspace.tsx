@@ -6,7 +6,7 @@
 // Responsibility:   Implements workspace.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Powłoka zalogowanej aplikacji: nawigacja modułów, okno robocze z jednym albo dwoma panelami
 // (rozmowa, moduł, plik, terminal, podgląd strony), historia rozmów, rozmowa głosowa i zadania

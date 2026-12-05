@@ -6,7 +6,7 @@
 // Responsibility:   Implements native-account.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 // Account of the native clients on a running `tests/e2e/stack.sh up`: a new Nexus Home account with a mailbox, the

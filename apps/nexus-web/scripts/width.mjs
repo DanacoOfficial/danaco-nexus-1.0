@@ -7,7 +7,7 @@
 // Responsibility:   Implements width.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 // Szuka poziomego przelewu na telefonie: strony, które da się przewinąć w bok.

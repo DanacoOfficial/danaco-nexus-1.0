@@ -6,7 +6,7 @@
 # Responsibility:   Configures alerts.yaml.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 # Prometheus alerting rules for the Nexus services (metrics from the OTel HTTP instrumentation,
 # exported by the collector; see otel-collector.yaml).

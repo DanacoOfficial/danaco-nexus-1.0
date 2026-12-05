@@ -6,7 +6,7 @@
 # Responsibility:   Implements test_deletion_sync.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Usuwanie danych Sync Nexus One po usunięciu konta (``nexus_accounts.sync_deletion``).
 

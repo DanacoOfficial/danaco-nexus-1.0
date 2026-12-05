@@ -6,7 +6,7 @@
 // Responsibility:   Implements preview-cloud.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Podgląd pliku z Chmury na wspólnym `PodgladPliku`: HTML, Markdown, PDF, SVG, obrazy, tekst i kod, JSON,
 // audio i wideo, z edycją tekstu (nadpisanie z If-Match) i edytorem obrazów PNG/JPEG.

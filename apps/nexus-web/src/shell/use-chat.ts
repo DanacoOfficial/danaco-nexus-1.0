@@ -6,7 +6,7 @@
 // Responsibility:   Implements use-chat.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Lista rozmów i nawigacja po nich. Stan jednej rozmowy (szczegóły, zadanie, strumień) trzyma
 // `useRozmowa`; `useChat` łączy oba dla widoków z jedną rozmową naraz (kompaktowy panel

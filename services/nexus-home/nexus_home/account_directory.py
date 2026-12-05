@@ -6,7 +6,7 @@
 # Responsibility:   Implements account_directory.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Interfejs kont dla Nexus Home: dane konta, sesja, token dostępu, zgody zakupu, hasło i wiadomość.
 

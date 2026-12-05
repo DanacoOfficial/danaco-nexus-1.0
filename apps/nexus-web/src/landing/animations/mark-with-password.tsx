@@ -6,7 +6,7 @@
 // Responsibility:   Implements mark-with-password.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // „Z ruchu powstaje logo Nexusa” z hasłem: przy wejściu wezwania końcowego w kadr znak rysuje
 // się momentem `uruchomienie` (intro znaku, 2400 ms), potem zjeżdża w lewo, wordmark „Nexus.”

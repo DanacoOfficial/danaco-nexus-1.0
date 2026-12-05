@@ -6,7 +6,7 @@
 // Responsibility:   Implements webauthn.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Klucze dostępu (WebAuthn) w przeglądarce: przeliczanie base64url i wywołania navigator.credentials.
 // Zaplecze wymienia się z przeglądarką wyłącznie tekstem base64url.

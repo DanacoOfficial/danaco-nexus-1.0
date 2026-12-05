@@ -7,7 +7,7 @@
 # Responsibility:   Implements check-mermaid.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Renders every ```mermaid block in the given Markdown files with mmdc; exits non-zero on any failure."""
 import pathlib, re, subprocess, sys, tempfile

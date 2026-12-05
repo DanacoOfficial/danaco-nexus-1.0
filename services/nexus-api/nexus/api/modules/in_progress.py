@@ -6,7 +6,7 @@
 # Responsibility:   Implements in_progress.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Zadania w toku: wszystkie rozmowy z oczekującym albo trwającym zadaniem (wiele sesji naraz)."""
 

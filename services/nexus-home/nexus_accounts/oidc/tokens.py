@@ -6,7 +6,7 @@
 # Responsibility:   Implements tokens.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Tokeny JWT ES256 dostawcy OIDC i zależność FastAPI weryfikująca access token.
 

@@ -6,7 +6,7 @@
 # Responsibility:   Implements behavior_data.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Brak opłaty: 30 dni zachowania danych, potem usunięcie danych ponad plan bezpłatny (ADR-0013).
 

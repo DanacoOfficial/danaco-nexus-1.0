@@ -6,7 +6,7 @@
 // Responsibility:   Implements stagger.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Kaskada wejścia: kolejne dzieci dostają opóźnienie --stagger-step, najwyżej --stagger-max
 // kroków (motion, sekcja „Choreografia”). Elementy od piątego wchodzą razem z czwartym.

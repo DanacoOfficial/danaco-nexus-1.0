@@ -6,7 +6,7 @@
 // Responsibility:   Implements list-entries.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Lista treści portalu: blog i centrum wiedzy (strona z filtrem znaczników i stronicowaniem).
 

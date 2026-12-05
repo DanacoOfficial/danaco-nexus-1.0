@@ -6,7 +6,7 @@
 # Responsibility:   Configures dependabot.yml.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 # Keeps the WebUI npm packages current. There are no GitHub Actions workflows (owner decision of
 # 12.10.2026); releases go through the local gate of the release scripts. Chromium itself is pinned by

@@ -6,7 +6,7 @@
 // Responsibility:   Implements second-client-change.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // A change made by a second client of the same account: a new message in the inbox, created over JMAP with the
 // tokens of native-account.mjs (DANACO_NEXUS_1_E2E_TOKENS). output.subject is the subject, output.changedAt the time of the change.

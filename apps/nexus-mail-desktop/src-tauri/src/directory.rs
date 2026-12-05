@@ -6,7 +6,7 @@
 // Responsibility:   Implements directory.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 //! Lookup of OpenPGP keys in the key directories of other domains (Web Key Directory). The webview may not
 //! connect anywhere but to the shell, and the HTTP plugin reaches only the Nexus hosts, so the shell fetches the

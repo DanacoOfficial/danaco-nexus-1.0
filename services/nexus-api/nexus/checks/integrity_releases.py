@@ -6,7 +6,7 @@
 # Responsibility:   Implements integrity_releases.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Integralność wersji produkcji i przedsionka: pliki zgodne z MANIFEST.sha256 wersji.
 

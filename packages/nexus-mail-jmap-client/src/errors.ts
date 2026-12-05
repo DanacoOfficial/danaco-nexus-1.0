@@ -6,7 +6,7 @@
 // Responsibility:   Implements errors.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 /** Request-level failure (RFC 8620 §3.6.1): the whole request was rejected, no method ran. */
 export class JmapRequestError extends Error {

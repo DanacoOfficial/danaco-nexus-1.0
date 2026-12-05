@@ -6,7 +6,7 @@
 // Responsibility:   Implements deletion-project.test.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // 11.5 planu naprawy: usunięcie projektu potwierdza okno z biblioteki, nie window.confirm.
 

@@ -6,7 +6,7 @@
 // Responsibility:   Implements bar-plan.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Pasek nad rozmową, gdy dostęp w okresie dobiega końca albo się wyczerpał: prowadzi prosto
 // do planu w panelu konta Nexus Home. Przy dostępie „w porządku” nie zajmuje miejsca.

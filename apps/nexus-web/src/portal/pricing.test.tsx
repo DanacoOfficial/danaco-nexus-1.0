@@ -6,7 +6,7 @@
 // Responsibility:   Implements pricing.test.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Teksty sprzedażowe zgodne z cennikiem serwera: kwoty w pytaniu o cenę (także w danych FAQPage),
 // limit pliku po ludzku i brak zdań, które przeczą sobie nawzajem albo stanowi produktu.

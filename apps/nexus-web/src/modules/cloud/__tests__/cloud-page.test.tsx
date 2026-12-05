@@ -6,7 +6,7 @@
 // Responsibility:   Implements cloud-page.test.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Chmura: podgląd na wspólnym PodgladPliku, klawiatura listy, zaznaczanie zbiorcze, ZIP, przeciąganie do rozmowy
 // i edytor obrazów. PodgladPliku i edytor są atrapami: sprawdzamy, co Chmura im przekazuje.

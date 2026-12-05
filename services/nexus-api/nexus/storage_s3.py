@@ -6,7 +6,7 @@
 # Responsibility:   Implements storage_s3.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Magazyn plików w usłudze zgodnej z S3: obiekty pod tymi samymi kluczami co ścieżki na dysku."""
 

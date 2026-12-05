@@ -7,7 +7,7 @@
 <!-- Responsibility:   Configures panel_background.xml. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- Version:          1.0.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 <!-- Tło panelu Nexusa: zaokrąglone górne rogi, kolor panelu bocznego aplikacji. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">

@@ -6,7 +6,7 @@
 // Responsibility:   Implements input.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Źródło pierwszego wejścia: parametry kampanii z adresu, pod którym ktoś
 // wszedł do aplikacji, strona wejścia, domena odsyłająca i znacznik wezwania („z”).

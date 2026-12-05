@@ -7,7 +7,7 @@
 # Responsibility:   Implements init.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 # Applies the Nexus plan to the Stalwart data volume before the server starts (see Dockerfile).
 # Secrets arrive as files (DANACO_NEXUS_1_ADMIN_PASSWORD_FILE, DANACO_NEXUS_1_SYSTEM_PASSWORD_FILE, DANACO_NEXUS_1_WEBHOOK_KEY_FILE).

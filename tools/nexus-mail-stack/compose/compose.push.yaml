@@ -6,7 +6,7 @@
 # Responsibility:   Configures compose.push.yaml.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 # Push gateway of the control plane (ADR-0074): the credentials for FCM (Android) and APNs (iOS), as paths of
 # secret files. Optional: without this file the control plane starts with sending off and says so in its log.

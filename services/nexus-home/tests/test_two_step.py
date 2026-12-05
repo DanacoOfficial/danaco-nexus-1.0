@@ -6,7 +6,7 @@
 # Responsibility:   Implements test_two_step.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Drugi składnik logowania: aplikacja uwierzytelniająca (TOTP), kody zapasowe, klucze dostępu (WebAuthn),
 trwałe limity prób, captcha Turnstile oraz ``prompt=login``, ``max_age``, ``acr`` i ``amr`` w OIDC."""

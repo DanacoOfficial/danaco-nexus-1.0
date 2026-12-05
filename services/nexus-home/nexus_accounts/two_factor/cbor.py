@@ -6,7 +6,7 @@
 # Responsibility:   Implements cbor.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Dekoder CBOR (RFC 8949) w zakresie potrzebnym WebAuthn: liczby całkowite, bajty, tekst, tablice, mapy,
 wartości logiczne i ``null``, długości określone. Formatu spoza tego zakresu nie przyjmuje."""

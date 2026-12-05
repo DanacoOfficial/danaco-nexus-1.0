@@ -6,7 +6,7 @@
 # Responsibility:   Implements test_payments_race.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Wyścig zapisu subskrypcji (V15): równoległy webhook i powrót z kasy albo dwa webhooki naraz.
 

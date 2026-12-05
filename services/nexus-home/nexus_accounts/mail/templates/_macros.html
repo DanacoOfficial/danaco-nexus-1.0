@@ -6,7 +6,7 @@
 <!-- Responsibility:   Configures _macros.html. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- Version:          1.0.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 {% macro powitanie(imie) %}<p class="nx-t" style="margin:20px 0 0;font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;font-size:15px;line-height:25px;font-weight:400;color:#3F4350;mso-line-height-rule:exactly;">Dzień dobry{% if imie %}, {{ imie }}{% endif %}.</p>{% endmacro %}
 {% macro akapit() %}<p class="nx-t" style="margin:16px 0 0;font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;font-size:15px;line-height:25px;font-weight:400;color:#3F4350;mso-line-height-rule:exactly;text-align:justify;text-justify:inter-word;-webkit-hyphens:auto;hyphens:auto;">{{ caller() }}</p>{% endmacro %}

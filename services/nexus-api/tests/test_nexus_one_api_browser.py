@@ -6,7 +6,7 @@
 # Responsibility:   Implements test_nexus_one_api_browser.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Nexus One: dostęp WebDAV urządzenia, zasady profilu, następne wydarzenia kalendarza."""
 

@@ -6,7 +6,7 @@
 // Responsibility:   Implements remote-images.test.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 import { imageMarker } from '@nexus-mail/domain';
 import { describe, expect, it } from 'vitest';

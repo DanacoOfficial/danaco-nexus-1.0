@@ -6,7 +6,7 @@
 // Responsibility:   Implements unified-inbox.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 import { formatAddress } from '@nexus-mail/domain';
 import type { Email, MailApi, Mailbox } from '@nexus-mail/jmap-client';

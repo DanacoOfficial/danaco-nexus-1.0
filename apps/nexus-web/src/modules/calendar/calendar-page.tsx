@@ -6,7 +6,7 @@
 // Responsibility:   Implements calendar-page.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Moduł Kalendarz: widok tygodnia, miesiąca i listy; dodawanie i zmiana wydarzeń; prośby asystenta
 // o usunięcie; „Zaplanuj z Nexusem”; instrukcja synchronizacji z telefonem (CalDAV).

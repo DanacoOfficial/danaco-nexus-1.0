@@ -6,7 +6,7 @@
 // Responsibility:   Implements code-monaco.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Rozbudowany widok kodu na Monaco (komputer). Ładowany dynamicznie (osobna paczka) przez WidokKodu.
 // Tylko podstawowy proces roboczy edytora – bez usług językowych, więc bez dodatkowych workerów;

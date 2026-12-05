@@ -6,7 +6,7 @@
 # Responsibility:   Implements env.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Środowisko Alembic Nexus Home: metadane modeli i połączenie przekazane przez ``nexus_home.migrations``.
 

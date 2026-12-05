@@ -6,7 +6,7 @@
 // Responsibility:   Implements reminders-field.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 import { Text, View } from 'react-native';
 import { Button, type NativeTheme, Select, useStyles } from '@nexus-mail/design-system/native-ui';

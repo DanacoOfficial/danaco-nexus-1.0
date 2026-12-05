@@ -6,7 +6,7 @@
 // Responsibility:   Implements view-diff.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Widok różnic „Twoja wersja / wersja na serwerze”: usunięte na czerwono z „−”, dopisane na zielono z „+”.
 // Zaznaczanie wierszy (myszą, klawiaturą, polem wyboru), dołączanie do rozmowy i kopiowanie.

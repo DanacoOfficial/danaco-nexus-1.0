@@ -6,7 +6,7 @@
 // Responsibility:   Implements editor-image-file.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Edytor obrazu PNG/JPEG dla pliku z przestrzeni konta: wczytanie surowych bajtów, zapis
 // nadpisaniem z kontrolą wersji (If-Match) i zlecenie poprawy zamalowanego obszaru.

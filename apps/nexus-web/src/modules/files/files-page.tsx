@@ -6,7 +6,7 @@
 // Responsibility:   Implements files-page.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Przestrzeń plików konta: katalogi i projekty użytkownika, wyszukiwarka, filtry rodzaju,
 // lista i siatka z miniaturami, działania zbiorcze i podgląd z edycją.

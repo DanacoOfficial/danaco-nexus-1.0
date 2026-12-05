@@ -6,7 +6,7 @@
 # Responsibility:   Implements test_payments.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Testy planów i płatności Nexus Home: cennik, zakup, portal, kupony, faktury, webhook i limity planów.
 

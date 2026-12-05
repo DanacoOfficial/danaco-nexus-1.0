@@ -7,7 +7,7 @@
 # Responsibility:   Implements build.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 # Usage: build.sh <variant> [targets...]
 #   variant: linux-x64, linux-x64-testing, linux-arm64, win-x64, win-arm64, mac-x64, mac-arm64,

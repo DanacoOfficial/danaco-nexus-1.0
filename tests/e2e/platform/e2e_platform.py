@@ -7,7 +7,7 @@
 # Responsibility:   Implements e2e_platform.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Testy end-to-end platformy Nexus 1.0 na żywym etapie: jedno konto testowe Nexus Home.
 

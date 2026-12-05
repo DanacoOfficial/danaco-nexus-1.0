@@ -6,7 +6,7 @@
 // Responsibility:   Implements transition-view.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Przejście między widokami (motion/motion-guidelines.md, sekcja „Przejścia między widokami”).
 

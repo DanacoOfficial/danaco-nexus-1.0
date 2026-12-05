@@ -7,7 +7,7 @@
 # Responsibility:   Implements export-patches.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 # Writes the current changes of the Chromium tree back to patches/. Each patch covers one area of
 # upstream paths (patches/areas.txt: "<patch name> <path>..."), so a rebase onto a new Chromium

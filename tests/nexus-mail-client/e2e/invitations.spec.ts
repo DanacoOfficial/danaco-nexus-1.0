@@ -6,7 +6,7 @@
 // Responsibility:   Implements invitations.spec.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 import { expect, test, type Page } from '@playwright/test';
 import { createUser, signInToMail, type TestUser } from './accounts';

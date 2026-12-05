@@ -7,7 +7,7 @@
 # Responsibility:   Implements run.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 # Testy przeglądarkowe Nexus Home: tymczasowa baza SQLite i katalogi w $TMPDIR, serwery zatrzymywane po testach.
 # Użycie: e2e/run.sh [argumenty playwright test]

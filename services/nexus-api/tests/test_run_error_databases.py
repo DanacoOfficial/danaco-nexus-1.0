@@ -6,7 +6,7 @@
 # Responsibility:   Implements test_run_error_databases.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Chwilowy błąd bazy w trakcie przebiegu nie wyłącza anulowania, sygnału życia ani strażnika kredytów."""
 

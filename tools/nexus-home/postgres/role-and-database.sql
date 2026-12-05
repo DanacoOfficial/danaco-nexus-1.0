@@ -6,7 +6,7 @@
 -- Responsibility:   Implements role-and-database.
 -- Dependencies:     none
 -- Author:           Danaco Official
--- Version:          1.0.0, 2026-12-05
+-- Version:          1.0.0
 -- License:          see the LICENSE file or https://www.danaco-group.pl
 -- Rola i baza etapu Nexus Home w klastrze PostgreSQL Nexusa (danaco-nexus-postgres). Rola bez
 -- uprawnień administracyjnych jest właścicielem bazy, więc tabele zakłada sama aplikacja

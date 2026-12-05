@@ -6,7 +6,7 @@
 // Responsibility:   Implements ui.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Wspólne elementy interfejsu portalu: nawigacja wewnętrzna, sekcje, karty, formularze i komunikaty.
 // Wszystkie barwy i obramowania pochodzą z ról semantycznych arkusza aplikacji (src/styles.css).

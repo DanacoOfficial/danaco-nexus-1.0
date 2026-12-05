@@ -6,7 +6,7 @@
 # Responsibility:   Implements internal.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Wewnętrzne API Nexus Home dla programu kont (``nexus_accounts.home_link`` w osobnych programach).
 

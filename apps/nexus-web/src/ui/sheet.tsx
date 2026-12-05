@@ -6,7 +6,7 @@
 // Responsibility:   Implements sheet.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Panel wysuwany (szuflada) na natywnym <dialog>. Wersja modalna dla telefonu
 // i panelu bocznego; ruch zgodny z motion, sekcja „Przejścia między widokami” (lista → szczegół).

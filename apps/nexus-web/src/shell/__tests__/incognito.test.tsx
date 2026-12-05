@@ -6,7 +6,7 @@
 // Responsibility:   Implements incognito.test.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Tryb incognito w oknie aplikacji: przełącznik przy nowej rozmowie zakłada rozmowę incognito, pasek oznacza
 // tryb przez całą rozmowę (także gdy lista rozmów jej nie zawiera), a „Zakończ i usuń” kasuje ją na serwerze.

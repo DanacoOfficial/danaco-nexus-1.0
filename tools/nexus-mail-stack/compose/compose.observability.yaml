@@ -6,7 +6,7 @@
 # Responsibility:   Configures compose.observability.yaml.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 # Monitoring: docker compose -f compose.yaml -f compose.observability.yaml up -d
 # Prometheus probes every service's health endpoint (blackbox) and mail ports, scrapes Caddy and Stalwart;

@@ -6,7 +6,7 @@
 // Responsibility:   Implements preview-image.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Podgląd obrazu: dopasowanie, 100 %, powiększenie kółkiem i gestem, przesuwanie, tło szachownicy, wymiary.
 // Obraz (także SVG) trafia wyłącznie do elementu <img> – skrypty SVG się nie wykonują.

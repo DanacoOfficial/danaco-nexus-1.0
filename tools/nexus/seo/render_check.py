@@ -7,7 +7,7 @@
 # Responsibility:   Implements render_check.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Renderowanie strony jak robot przestrzegający robots.txt (próba 11.1/4 audytu SEO z 28.09.2026).
 

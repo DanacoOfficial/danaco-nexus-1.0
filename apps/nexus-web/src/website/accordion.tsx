@@ -6,7 +6,7 @@
 // Responsibility:   Implements accordion.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Akordeon pytań – ten sam wygląd i zachowanie co pytania na stronie produktu: numer, pytanie,
 // zajawka odpowiedzi pod zamkniętym pytaniem i jedno pytanie otwarte naraz (`name`).

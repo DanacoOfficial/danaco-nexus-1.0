@@ -7,7 +7,7 @@
 # Responsibility:   Implements run-tests.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 # Kontrole i testy repozytorium. Każdy składnik ma własne polecenia (README składnika); ten skrypt uruchamia je zbiorczo.
 #   tools/run-tests.sh fast    analiza statyczna, sekrety, standard projektu i wartości środowiska (minuty)

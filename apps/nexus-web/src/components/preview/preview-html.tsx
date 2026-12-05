@@ -6,7 +6,7 @@
 // Responsibility:   Implements preview-html.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Podgląd HTML w izolowanej ramce: sandbox bez allow-same-origin (skrypty nie widzą ciasteczek ani API aplikacji).
 // Projekt Kodu: dokument z serwera z nagłówkiem CSP (adresHtml). Pozostałe źródła: srcdoc z meta CSP.

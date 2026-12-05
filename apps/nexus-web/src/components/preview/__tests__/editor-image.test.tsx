@@ -6,7 +6,7 @@
 // Responsibility:   Implements editor-image.test.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // jsdom nie ma płótna: getContext i toBlob są atrapami, które zapisują wymiary płótna
 // w chwili zapisu – dzięki temu test sprawdza wymiary pliku po każdej operacji.

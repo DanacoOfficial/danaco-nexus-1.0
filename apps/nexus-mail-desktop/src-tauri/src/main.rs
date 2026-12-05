@@ -6,7 +6,7 @@
 // Responsibility:   Implements main.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Hides the console window of release builds on Windows.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]

@@ -6,7 +6,7 @@
 # Responsibility:   Implements accounts_home.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Tabele kont Nexus Home w Nexusie: pamięć odpowiedzi Home o koncie, logowania w toku, obciążenia.
 

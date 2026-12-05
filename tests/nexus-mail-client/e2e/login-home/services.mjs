@@ -6,7 +6,7 @@
 // Responsibility:   Implements services.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 // Services of the sign-in E2E without the mail server (uruchom.sh): the control plane and admin-api

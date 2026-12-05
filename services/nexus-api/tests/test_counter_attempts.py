@@ -6,7 +6,7 @@
 # Responsibility:   Implements test_counter_attempts.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Licznik nieudanych prób w Valkey: blokada po limicie, zerowanie po sukcesie, rezerwa w pamięci bez
 Valkey."""

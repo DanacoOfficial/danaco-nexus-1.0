@@ -6,7 +6,7 @@
 # Responsibility:   Implements test_android_key.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Klucz podpisu APK: bez klucza budowa staje, odcisk porównywany bez ujawniania hasła.
 

@@ -6,7 +6,7 @@
 // Responsibility:   Implements uploads.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // The upload queue is shared with the native clients (ADR-0087); the webmail only keeps this path for its imports.
 export {

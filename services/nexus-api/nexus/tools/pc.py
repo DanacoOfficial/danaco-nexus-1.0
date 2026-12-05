@@ -6,7 +6,7 @@
 # Responsibility:   Implements pc.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Narzędzia komputera użytkownika (Nexus Desktop dla Windows): pc_info, pc_find_files,
 pc_read_file, pc_powershell, pc_screenshot.

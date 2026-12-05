@@ -6,7 +6,7 @@
 # Responsibility:   Configures compose.host-staging.yaml.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 # Staging of Nexus Mail on the the production server host (with compose.host.yaml): its own mail server with the antivirus
 # milter (clamd, fail-open: decision D19), as in compose.yaml, but without public mail ports or edge. The gateway of the host serves

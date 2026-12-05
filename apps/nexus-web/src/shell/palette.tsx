@@ -6,7 +6,7 @@
 // Responsibility:   Implements palette.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Paleta poleceń (Ctrl K): moduły, rozmowy, pliki, projekty i działania powłoki w jednym polu.
 // Zasada „klawiatura jest pierwszym wskaźnikiem” — design-system/design-system.md, sekcja „Zasady projektowe”.

@@ -6,7 +6,7 @@
 # Responsibility:   Implements asset.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """API Nexusa jako zasób dla aplikacji Nexus One: token dostępu z Nexus Home (odbiorca ``nexus-api``).
 

@@ -6,7 +6,7 @@
 // Responsibility:   Implements web.k6.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // k6: latency of the public entry points under load (no session): webmail and Account Center sign-in
 // pages, the admin portal, and the discovery and JWKS documents of the mail-token issuer (control plane).

@@ -6,7 +6,7 @@
 // Responsibility:   Implements notes-controller.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 import { JmapNetworkError, type Note, type NoteFolder, type NotesApi } from '@nexus-mail/jmap-client';
 import { cleanTag, noteText } from '@nexus-mail/domain';

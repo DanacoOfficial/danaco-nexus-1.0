@@ -6,7 +6,7 @@
 // Responsibility:   Implements nexus-assistant-double.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 // Double of the Nexus assistant API for the E2E stack: the four calls the assistant service makes

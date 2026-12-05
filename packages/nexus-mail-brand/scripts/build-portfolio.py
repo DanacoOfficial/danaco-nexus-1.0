@@ -7,7 +7,7 @@
 # Responsibility:   Implements build-portfolio.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Builds the presentation boards (portfolio) of the approved Nexus Mail mark: mock-ups of the mark in use.
 

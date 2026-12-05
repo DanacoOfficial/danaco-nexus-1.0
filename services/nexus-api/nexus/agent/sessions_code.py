@@ -6,7 +6,7 @@
 # Responsibility:   Implements sessions_code.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Sesje Kodu w jednym projekcie: wspólne drzewo z blokadą albo osobne drzewo robocze.
 

@@ -6,7 +6,7 @@
 // Responsibility:   Implements preferences.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Preferencje konta: ustawienia, które jadą za użytkownikiem, a nie za przeglądarką.
 //

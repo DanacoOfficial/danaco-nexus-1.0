@@ -6,7 +6,7 @@
 # Responsibility:   Implements payments.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Plany i płatności konta: cennik, zakup planu przez Stripe Checkout, portal rozliczeniowy,
 faktury, kupony rabatowe, kredyty i webhook Stripe.

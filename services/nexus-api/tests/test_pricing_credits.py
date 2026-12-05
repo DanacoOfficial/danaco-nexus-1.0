@@ -6,7 +6,7 @@
 # Responsibility:   Implements test_pricing_credits.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Cennik kredytów (decyzja właściciela 04.10.2026): zapis do pamięci modelu, dopłata czasowa
 narzędzi i minuty maszyn wirtualnych — żadna praca nie zostaje bez ceny."""

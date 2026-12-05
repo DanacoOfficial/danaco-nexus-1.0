@@ -6,7 +6,7 @@
 // Responsibility:   Implements observable.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 /** State holder with the subscribe and snapshot pair that `useSyncExternalStore` expects. */
 export class Observable<S extends object> {

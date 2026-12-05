@@ -6,7 +6,7 @@
 // Responsibility:   Implements avatar.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 /** Colours of avatar backgrounds; each pairs with white text at 4.5:1 or better (WCAG AA). */
 export const AVATAR_COLORS = [

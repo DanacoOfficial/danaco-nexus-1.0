@@ -6,7 +6,7 @@
 # Responsibility:   Implements test_families_organizations.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Rodziny i organizacje członkostwo, zaproszenia, zasady profilu, usunięcie konta, punkty Home."""
 

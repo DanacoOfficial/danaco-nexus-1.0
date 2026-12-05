@@ -6,7 +6,7 @@
 // Responsibility:   Implements session.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 import { open, randomToken, seal, sessionKey } from './crypto.js';
 import type { MailGrant, MailTokenExchange } from './mail-token.js';

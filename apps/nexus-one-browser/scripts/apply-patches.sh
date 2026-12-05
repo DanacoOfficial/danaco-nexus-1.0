@@ -7,7 +7,7 @@
 # Responsibility:   Implements apply-patches.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 # Links this repository into the Chromium tree as //nexus, copies overrides/ over the tree and
 # applies patches/ in the order given by patches/series. Idempotent: patches already present

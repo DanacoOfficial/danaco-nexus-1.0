@@ -6,7 +6,7 @@
 // Responsibility:   Implements typography.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Twarde spacje w tekstach strony produktu i portalu — te same reguły co w wiadomościach
 // (`narzedzia/mail/system.py`, funkcja `typografia`): jednoliterowy spójnik albo przyimek nie

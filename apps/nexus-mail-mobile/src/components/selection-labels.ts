@@ -6,7 +6,7 @@
 // Responsibility:   Implements selection-labels.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 import type { MessageSelectionLabels } from '@nexus-mail/design-system/native-ui';
 import type { ClientTranslator } from '@nexus-mail/client-core';

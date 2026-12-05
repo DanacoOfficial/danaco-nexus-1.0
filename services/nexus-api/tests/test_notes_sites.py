@@ -6,7 +6,7 @@
 # Responsibility:   Implements test_notes_sites.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Uwagi o witrynie przed publikacją: zasoby z cudzych serwerów i cudze adresy kanoniczne.
 

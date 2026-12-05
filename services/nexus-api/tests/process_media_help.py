@@ -6,7 +6,7 @@
 # Responsibility:   Implements process_media_help.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Proces ``media`` w tle dla testów API, które zlecają zadania modułów i czekają na wynik.
 

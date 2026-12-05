@@ -6,7 +6,7 @@
 // Responsibility:   Implements site-editor.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Edycja strony rozmową obok podglądu na żywo; wersje, pliki i publikacja.
 

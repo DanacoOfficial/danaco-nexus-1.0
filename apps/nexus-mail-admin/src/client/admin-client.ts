@@ -6,7 +6,7 @@
 // Responsibility:   Implements admin-client.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 import { withBasePath } from '../base-path';
 import type { ZoneRecord } from '@nexus-mail/design-system/web';

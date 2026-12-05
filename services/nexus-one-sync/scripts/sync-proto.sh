@@ -7,7 +7,7 @@
 # Responsibility:   Implements sync-proto.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 # Copies the Chromium Sync protocol definitions of the pinned Chromium version and regenerates the
 # TypeScript message classes. ADR-0005: the server speaks the upstream protocol byte for byte, so

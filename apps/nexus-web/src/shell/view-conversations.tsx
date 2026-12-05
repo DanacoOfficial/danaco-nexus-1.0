@@ -6,7 +6,7 @@
 // Responsibility:   Implements view-conversations.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Widok jednej rozmowy w panelu okna roboczego: nagłówek, wypowiedzi, pole wiadomości, przeciąganie
 // plików, dopiski i rozmowa głosowa. Każdy panel z rozmową ma własny egzemplarz (`useRozmowa`), więc dwie

@@ -6,7 +6,7 @@
 // Responsibility:   Implements token-odsylacza.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Token z odsyłacza w wiadomości stoi we fragmencie adresu (`#token=…`), więc nie trafia do dziennika
 // serwera ani do nagłówka Referer. Po odczycie znika też z paska adresu i historii przeglądarki.

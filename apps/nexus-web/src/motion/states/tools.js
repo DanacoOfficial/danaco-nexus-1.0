@@ -6,7 +6,7 @@
 // Responsibility:   Implements tools.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Kopia 1:1 z motion/states/code/tools.js — dziesięć animacji pracy agenta (mikro i duża).
 // Jedyna zmiana: import rdzenia. Zgodność z oryginałem pilnuje backend/tests/test_motion_backup.py.

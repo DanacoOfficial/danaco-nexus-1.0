@@ -6,7 +6,7 @@
 // Responsibility:   Implements calendar-grid.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 import { Pressable, Text, View } from 'react-native';
 import { dayKey, monthWeeks, overlapsDay, sameDay, type WeekStart, weekDays } from '../web/calendar-dates.js';

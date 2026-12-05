@@ -6,7 +6,7 @@
 // Responsibility:   Implements prerender-motion.test.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Odwiedzający z ograniczonym ruchem w koncie (kopia w pamięci przeglądarki) i śladem logowania:
 // hydratacja strony produktu nie zgłasza rozjazdu, a napisy dopasowują się zaraz po niej.

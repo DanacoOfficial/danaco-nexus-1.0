@@ -6,7 +6,7 @@
 // Responsibility:   Implements window-preview.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Okno nakładkowe z podglądem pliku rozmowy: telefon i miejsca poza oknem roboczym
 // (w oknie roboczym od 1024 px plik otwiera się w panelu obok rozmowy).

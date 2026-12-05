@@ -6,7 +6,7 @@
 # Responsibility:   Implements test_comments_history.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Zapadka komentarzy z narracją historii i datami w kodzie klientów."""
 

@@ -7,7 +7,7 @@
 # Responsibility:   Implements update-chromium.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Moves Nexus One to a newer stable Chromium (PRD section 6: a stable release reaches users within
 7 days, a security patch within 48 hours; docs/adr/0058-chromium-update-procedure.md).

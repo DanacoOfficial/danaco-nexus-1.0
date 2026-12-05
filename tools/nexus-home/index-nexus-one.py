@@ -7,7 +7,7 @@
 # Responsibility:   Implements index-nexus-one.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Kopiuje wykaz pobrań Nexus One (``wydania.json`` z repozytorium wydań) do ``strona/download/nexus-one.json``.
 

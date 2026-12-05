@@ -6,7 +6,7 @@
 # Responsibility:   Implements configuration_cli.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Kontrola „konfiguracja CLI agenta”: pliki wydania, zasady serwera i instrukcja przebiegu.
 

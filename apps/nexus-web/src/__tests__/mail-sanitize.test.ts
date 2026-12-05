@@ -6,7 +6,7 @@
 // Responsibility:   Implements mail-sanitize.test.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Sanitizer poczty bez polegania na CSP: każde odwołanie do zasobu zdalnego znika z treści
 // i jest liczone jako zablokowane. Przypadki 1–5 to sonda audytu (02-sonda-sanitizer-poczty),

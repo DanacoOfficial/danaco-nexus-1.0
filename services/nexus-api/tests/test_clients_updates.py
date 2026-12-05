@@ -6,7 +6,7 @@
 # Responsibility:   Implements test_clients_updates.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Wersje minimalne klientów (Desktop, Android, rozszerzenie) i kanał aktualizacji Nexus Desktop."""
 

@@ -6,7 +6,7 @@
 // Responsibility:   Implements examples.test.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Karta 6.4: wynik „przed i po” w „Jak to działa”, trzy pliki do pobrania w „Zaufaniu”, blok
 // „Kto tworzy Nexusa” i teksty reklamowe „Czym to się różni”.

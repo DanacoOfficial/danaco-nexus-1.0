@@ -7,7 +7,7 @@
 # Responsibility:   Implements sync-design-tokens.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 # Copies the Chromium build of the Nexus Design System tokens (colours, sizes, motion) into
 # browser/ui/color/. The design system repository is the source of truth; `--check` fails when the

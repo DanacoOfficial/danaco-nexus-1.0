@@ -6,7 +6,7 @@
 // Responsibility:   Implements routine-returns-time.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // „Rutyna oddaje czas”: karty powtarzalnych czynności z akapitu sekcji 06 sypią
 // się na stos, dostają haczyk i składają w jedną kartę „Zrobione”, a obok wypełnia się pierścień

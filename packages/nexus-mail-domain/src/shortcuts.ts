@@ -6,7 +6,7 @@
 // Responsibility:   Implements shortcuts.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 /** Actions the keyboard can trigger in the mail screen. */
 export const SHORTCUT_ACTIONS = [

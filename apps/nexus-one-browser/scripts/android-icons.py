@@ -7,7 +7,7 @@
 # Responsibility:   Implements android-icons.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Writes the Android app icons of Nexus One into overrides/ from the mark of the Nexus One logo
 (direction "Satelita", gradient "Laguna", webui/src/brand-mark.ts): the legacy icon, the adaptive

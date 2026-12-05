@@ -6,7 +6,7 @@
 // Responsibility:   Implements streams.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 /** A byte stream split at the given points, to exercise chunk boundaries. */
 export function bytes(text: string, splits: number[] = []): ReadableStream<Uint8Array> {

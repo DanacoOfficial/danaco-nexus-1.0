@@ -6,7 +6,7 @@
 // Responsibility:   Implements play.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Wspólny przełącznik animacji sekcji: ruch biegnie tylko w kadrze i bez ograniczonego ruchu.
 // Prerender i pierwszy render hydratacji rysują kadr końcowy (`data-gra="false"`).

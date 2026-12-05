@@ -6,7 +6,7 @@
 // Responsibility:   Implements scene-hero.test.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Nagranie w hero chodzi w pętli, więc ruch na stronie produktu nie kończy się sam.
 // WCAG 2.2.2 wymaga wtedy sposobu zatrzymania go — te testy pilnują, żeby przycisk

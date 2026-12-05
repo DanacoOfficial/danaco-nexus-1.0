@@ -6,7 +6,7 @@
 # Responsibility:   Implements test_account_tables_removal.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Usunięcie tabel kont z bazy Nexus Home (krok 4e, część 2c): kontrola zgodności, osobny łańcuch, wycofanie.
 

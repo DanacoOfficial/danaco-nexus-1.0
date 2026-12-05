@@ -6,7 +6,7 @@
 // Responsibility:   Implements description-data.test.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Jeden opis tego, co wychodzi poza serwer: ta sama treść na stronie produktu, w portalu,
 // w katalogu narzędzi i w poradniku, zgodna z polityką prywatności platformy w Nexus Home.

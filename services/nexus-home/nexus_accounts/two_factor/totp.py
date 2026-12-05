@@ -6,7 +6,7 @@
 # Responsibility:   Implements totp.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """TOTP (RFC 6238, HMAC-SHA1, 6 cyfr, krok 30 s) — format zgodny z aplikacjami uwierzytelniającymi."""
 

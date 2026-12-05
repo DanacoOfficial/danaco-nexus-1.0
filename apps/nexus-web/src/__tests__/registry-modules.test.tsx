@@ -6,7 +6,7 @@
 // Responsibility:   Implements registry-modules.test.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Rejestr modułów (11.9): metadane są od razu, strona modułu dopiero na żądanie.
 // Test pilnuje, żeby metadane w modules/metadata.tsx zgadzały się z eksportem `module`

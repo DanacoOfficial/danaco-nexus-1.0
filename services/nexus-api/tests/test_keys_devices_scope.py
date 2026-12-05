@@ -6,7 +6,7 @@
 # Responsibility:   Implements test_keys_devices_scope.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Klucze urządzeń: termin ważności (kryterium 6.1), zakresy (6.2) i wpisy dziennika audytowego (6.3)."""
 

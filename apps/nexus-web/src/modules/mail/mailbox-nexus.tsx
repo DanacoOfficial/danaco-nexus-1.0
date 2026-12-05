@@ -6,7 +6,7 @@
 // Responsibility:   Implements mailbox-nexus.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Skrzynka w domenie Nexusa (nexus.mail.pl): odesłanie do skrzynki konta Nexus Home (adres z przyciskiem „Kopiuj”)
 // oraz obsługa skrzynek założonych wcześniej przez Nexusa — hasła aplikacji do programów pocztowych, eksport

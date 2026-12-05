@@ -6,7 +6,7 @@
 # Responsibility:   Configures osv-scanner.toml.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 # Wyjątki osv-scanner dla blokady pulpitu (kontrola wydań i CI). Każdy wpis ma termin: po nim podatność
 # znów zatrzymuje budowę i trzeba ją ocenić ponownie (albo podnieść zależność, gdy pojawi się poprawka).

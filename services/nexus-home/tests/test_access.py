@@ -6,7 +6,7 @@
 # Responsibility:   Implements test_access.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Pytanie aplikacji o konto: dostęp tokenem konta i kluczem aplikacji, klucze, token bez pól planu."""
 

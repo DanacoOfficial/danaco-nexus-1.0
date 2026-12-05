@@ -6,7 +6,7 @@
 // Responsibility:   Implements remote_image.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 //! Remote images of a message, loaded only after the person allowed them. The webmail does
 //! this through its image proxy; the desktop app has no server of its own, so the shell fetches the image

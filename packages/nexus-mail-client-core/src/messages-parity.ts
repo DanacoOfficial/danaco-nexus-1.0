@@ -6,7 +6,7 @@
 // Responsibility:   Implements messages-parity.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 /**
  * Texts of the functions the desktop and mobile apps share with the webmail (sender warnings, read receipts,

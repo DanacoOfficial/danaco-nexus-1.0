@@ -6,7 +6,7 @@
 // Responsibility:   Implements content.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Treść stron stałych portalu (Oferta, Funkcje, Kontakt) i pytań na stronie cennika.
 // Samych planów tu nie ma: cennik bierze je z serwera (`/api/payments/pricing`), bo cena,

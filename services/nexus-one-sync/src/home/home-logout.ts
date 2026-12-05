@@ -6,7 +6,7 @@
 // Responsibility:   Implements home-logout.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 /**
  * Keys of the Valkey records that carry a back-channel logout of Nexus Home (OpenID Connect

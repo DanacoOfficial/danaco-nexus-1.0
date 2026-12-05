@@ -6,7 +6,7 @@
 // Responsibility:   Implements aurora-text.test.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Reguła „Aurora nie na tekście” (DESIGN_SYSTEM, rozdz. 3 i 4.2): gradient Aurory znaczy
 // „AI pracuje” — znak, awatar asystenta, wysyłka, stan agenta — i nie jest kolorem tekstu.

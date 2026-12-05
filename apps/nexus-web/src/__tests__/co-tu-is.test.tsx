@@ -6,7 +6,7 @@
 // Responsibility:   Implements co-tu-is.test.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Karta „Co tu jest” na pustym czacie: jednorazowa, z modułami, odnośnikiem do Narzędzi i limitem zadań planu.
 // Dolna część pliku pilnuje drobnych poprawek układu czatu (11.10).

@@ -6,7 +6,7 @@
 # Responsibility:   Implements agents.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Moduł Agenci: wszystkie sesje (zadania) w toku i ostatnio zakończone, drzewo podagentów,
 nowe zadania w tle i stan limitów konta Claude."""

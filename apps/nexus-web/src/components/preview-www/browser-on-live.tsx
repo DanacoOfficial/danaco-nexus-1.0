@@ -6,7 +6,7 @@
 // Responsibility:   Implements browser-on-live.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Przeglądarka agenta na żywo: obraz Chromium z serwera, sterowanie po „Przejmij”, narzędzia inspekcji.
 //

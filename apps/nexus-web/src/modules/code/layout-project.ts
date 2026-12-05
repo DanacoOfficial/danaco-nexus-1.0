@@ -6,7 +6,7 @@
 // Responsibility:   Implements layout-project.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Układ projektu Kodu zapamiętany w przeglądarce: otwarty plik, zakładka, podział okna i sesje.
 // Pamięć jest wygodą jednego widza – bez niej (tryb prywatny, zablokowane dane) ekran działa tak samo.

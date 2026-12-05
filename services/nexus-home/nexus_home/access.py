@@ -6,7 +6,7 @@
 # Responsibility:   Implements access.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Pytanie aplikacji o konto: kto to jest i czy ma dostęp do danej aplikacji.
 

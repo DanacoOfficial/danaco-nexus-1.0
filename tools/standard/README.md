@@ -6,7 +6,7 @@
 <!-- Responsibility:   Describes the layer 1 checks of the project standard. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- Version:          1.0.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
 # Kontrola standardu projektu (warstwa 1)
@@ -63,7 +63,7 @@ python3 -I tools/standard/add-headers.py --write               # zapis: dopisuje
 python3 -I tools/standard/add-headers.py --write src/a.py      # tylko wskazane pliki
 ```
 
-Opcje `--year`, `--version` i `--date` ustawiają rok noty prawnej oraz pole Version nowych nagłówków. Pole Responsibility dostaje opis ogólny, który
+Opcje `--year`, `--version` i `--date` ustawiają rok noty prawnej oraz pole Version nowych nagłówków (data tylko na żądanie: pole Version nie niesie daty, bo walidator stylu traktuje ją jako odniesienie do przebiegu prac). Pole Responsibility dostaje opis ogólny, który
 autor zmiany doprecyzowuje. Plik z cudzą notą prawną (`Copyright` innego podmiotu) narzędzie zgłasza do ręcznej poprawy i nie zmienia.
 
 ---

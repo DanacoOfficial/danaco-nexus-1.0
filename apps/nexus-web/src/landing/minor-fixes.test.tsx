@@ -6,7 +6,7 @@
 // Responsibility:   Implements minor-fixes.test.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Karta 4.15 (strona produktu): podpisy pokazu instalacji, katalog narzędzi bez identyfikatorów,
 // kalkulator grupy bez akapitu w liście opisów, cele dotykowe stopki i kropek karuzeli.

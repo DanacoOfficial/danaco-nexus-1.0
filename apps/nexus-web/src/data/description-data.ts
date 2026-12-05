@@ -6,7 +6,7 @@
 // Responsibility:   Implements description-data.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Jeden opis tego, co wychodzi poza serwer przy zadaniu agenta. Źródło: polityka prywatności
 // platformy (Nexus Home, https://danaco-nexus.pl/privacy): ten sam zakres w każdym miejscu witryny, bo

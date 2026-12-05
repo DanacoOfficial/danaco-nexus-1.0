@@ -7,7 +7,7 @@
 # Responsibility:   Implements maestro-stack.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 # Maestro flows on an emulator against the e2e stack (tests/e2e/stack.sh, native-account.mjs).
 #   DANACO_NEXUS_1_E2E_ADB_PORT=<adb server of the emulator> scripts/maestro-stack.sh [maestro test arguments]

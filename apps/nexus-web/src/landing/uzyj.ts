@@ -6,7 +6,7 @@
 // Responsibility:   Implements uzyj.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Pomocniczy zaczep strony produktu: tło sekcji z pakietu grafik.
 // Widoczność w polu widzenia prowadzi jeden zaczep warstwy ruchu — `useWidocznosc` z `src/motion`.

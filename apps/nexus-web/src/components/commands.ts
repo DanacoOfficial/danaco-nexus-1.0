@@ -6,7 +6,7 @@
 // Responsibility:   Implements commands.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Polecenia „/” rozmowy — lista z serwera (`GET /api/commands`, źródło: backend/nexus/agent/commands.py).
 // Ta sama lista decyduje na serwerze, co trafia do agenta; menu pokazuje tylko polecenia,

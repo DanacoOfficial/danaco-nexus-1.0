@@ -6,7 +6,7 @@
 // Responsibility:   Implements hero-mock.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Scena produktu w oknie aplikacji: okno PWA, panel w przeglądarce i telefon z rozmową głosową.
 // Układ sceny: landing/LANDING_PAGE_SPEC.md, rozdz. 7.3.

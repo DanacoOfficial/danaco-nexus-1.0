@@ -6,7 +6,7 @@
 // Responsibility:   Implements container.test.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Karta 7.4: układ Chmury zależy od szerokości jej kontenera (`@container`), nie okna, bo moduł działa też w panelu.
 // Warianty okna (`sm:`, `md:`, `lg:`, `xl:`) zmieniłyby układ po szerokości okna zamiast panelu.

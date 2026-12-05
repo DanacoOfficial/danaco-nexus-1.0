@@ -6,7 +6,7 @@
 // Responsibility:   Implements no-mailbox.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 import { Button, LinkButton } from '@nexus-mail/design-system/web';
 import type { MessageKey } from '../i18n/messages';

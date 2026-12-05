@@ -6,7 +6,7 @@
 // Responsibility:   Implements registration.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 /**
  * Creating an account from an app (decisions 33 and 34): there is no registration in the apps and no mailbox to create

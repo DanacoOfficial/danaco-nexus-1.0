@@ -6,7 +6,7 @@
 // Responsibility:   Implements language-section.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 import { html, LitElement } from 'lit';
 import { language, t } from '../../i18n.js';

@@ -6,7 +6,7 @@
 // Responsibility:   Implements push-stream.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // The stream that keeps the copy up to date is shared with the phone app and lives in `client-core`.
 export {

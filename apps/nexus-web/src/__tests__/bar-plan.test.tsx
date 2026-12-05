@@ -6,7 +6,7 @@
 // Responsibility:   Implements bar-plan.test.
 // Dependencies:     none
 // Author:           Danaco Official
-// Version:          1.0.0, 2026-12-05
+// Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Pasek „Zmień plan” nad rozmową: widać go tylko wtedy, gdy wyższy plan jest potrzebny,
 // i prowadzi do planu w panelu konta Nexus Home.

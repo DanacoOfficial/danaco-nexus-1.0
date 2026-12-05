@@ -6,7 +6,7 @@
 # Responsibility:   Implements test_environment_values.
 # Dependencies:     none
 # Author:           Danaco Official
-# Version:          1.0.0, 2026-12-05
+# Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Test: kod nie zawiera wartości zależnych od środowiska (reguły w check_environment_values.py)."""
 
