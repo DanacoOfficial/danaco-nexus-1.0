@@ -28,6 +28,10 @@ for path in tools/nexus-mail-stack/stack.sh tools/nexus-mail-stack/secrets-permi
   fi
 done
 
+# Pliki w obrazach muszą być czytelne (i skrypty wykonywalne) dla użytkownika procesu kontenera: tryb 640 z wyewidencjonowanego źródła
+# zostałby skopiowany do obrazu (COPY . .), a stalwart-init i skrypty uruchamiane w kontenerze działają na koncie innym niż właściciel.
+chmod -R u=rwX,go=rX "$zrodlo"
+
 images=(control-plane admin-api web account-center admin stalwart-init assistant)
 built=()
 finished=0
