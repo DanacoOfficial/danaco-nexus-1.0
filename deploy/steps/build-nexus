@@ -44,6 +44,27 @@ cp -a "$zrodlo/contracts" "$wyjscie/contracts"
 cp -a dist "$wyjscie/apps/nexus-web/dist"
 mkdir -p "$wyjscie/pobieranie"
 cp -a "$klienci"/. "$wyjscie/pobieranie/"
+# Pliki, które usługa czyta w czasie działania względem korzenia wydania (nexus.repo_layout.CODE_ROOT), poza apps/nexus-web/dist:
+#   apps/nexus-web/src/data            nexus/api/markers.py: pages-seo.json (wymagany przy imporcie aplikacji)
+#   apps/nexus-android/scripts/...     nexus/api/modules/assetlinks.py: odcisk certyfikatu aplikacji Android
+#   tools/nexus/agent-config           nexus/agent/runner.py: konfiguracja agenta (profile czatu i kodu)
+#   docs/release-notes/nexus.md        nexus/api/modules/nowosci.py: nowości dla klienta
+#   docs/architecture/nexus/portal/content-starter   nexus/cli.py: domyślny katalog materiałów portalu
+runtime_paths=(
+  apps/nexus-web/src/data
+  apps/nexus-android/scripts/fingerprint-certificate.txt
+  tools/nexus/agent-config
+  docs/release-notes/nexus.md
+  docs/architecture/nexus/portal/content-starter
+)
+for runtime_path in "${runtime_paths[@]}"; do
+  if [ ! -e "$zrodlo/$runtime_path" ]; then
+    echo "build-nexus: brak ${runtime_path} w źródle (usługa czyta go w czasie działania)" >&2
+    exit 1
+  fi
+  mkdir -p "$wyjscie/$(dirname "$runtime_path")"
+  cp -a "$zrodlo/$runtime_path" "$wyjscie/$runtime_path"
+done
 mkdir -p "$wyjscie/deploy/steps"
 cp -a "$zrodlo/deploy/steps/activate-nexus" "$wyjscie/deploy/steps/activate-nexus"
 
