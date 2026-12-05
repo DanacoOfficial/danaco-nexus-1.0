@@ -20,7 +20,7 @@
     "lint:nexus-one-sync": "eslint -c tools/workspace-config/nexus-one-sync/eslint.config.js services/nexus-one-sync packages/nexus-one-service-kit",
     "test:nexus-one-sync": "vitest run -c tools/workspace-config/nexus-one-sync/vitest.config.ts --coverage",
     "lint:nexus-one-design-system": "eslint -c tools/workspace-config/nexus-one-design-system/eslint.config.js packages/nexus-one-design-system-*",
-    "test:nexus-one-design-system": "vitest run -c tools/workspace-config/nexus-one-design-system/vitest.config.ts --coverage",
+    "test:nexus-one-design-system": "node tools/run-isolated.mjs vitest run -c tools/workspace-config/nexus-one-design-system/vitest.config.ts --coverage",
     "format:check": "prettier --check .",
     "build": "pnpm -r run build",
     "typecheck": "pnpm -r run typecheck"
