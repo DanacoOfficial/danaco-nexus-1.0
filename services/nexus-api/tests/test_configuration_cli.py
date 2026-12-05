@@ -8,11 +8,11 @@
 # Author:           Danaco Official
 # Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
-"""Konfiguracja Claude Code CLI agenta (plan naprawczy, część G): flagi, plik ``--settings``,
-instrukcja z granicą cache, zasady serwera, polecenia „/”, izolacja kont, przerwanie i konto rozmowy.
+"""Konfiguracja Code CLI agenta: flagi, plik ``--settings``, instrukcja z granicą cache, zasady
+serwera, polecenia „/”, izolacja kont, przerwanie i konto rozmowy.
 
 Przebiegi idą przez atrapę CLI (``tests/fake_claude.py``), która zapisuje argumenty, środowisko
-i treść plików z flag runnera; próby na prawdziwym CLI opisuje ``tools/nexus/agent-config/README.md``.
+i treść plików z flag runnera.
 """
 
 from __future__ import annotations
@@ -87,8 +87,8 @@ def test_polecenie_cli_ma_wszystkie_flagi_ustalen(tmp_path: Path, tryb: str) -> 
 
 
 def test_ustawienia_i_zmienne_z_wydania_sa_kompletne() -> None:
-    """Pliki z ``tools/nexus/agent-config`` (wynik generatora wtyczki z nakładkami) — klucze z macierzy,
-    rozdz. 4.
+    """Pliki ``nexus-<profil>.settings.json`` i ``nexus-<profil>.variables.txt`` z katalogu
+    ``tools/nexus/agent-config`` zawierają wszystkie klucze wymagane przez runner.
     """
     for profil in ("chat", "code"):
         ustawienia = json.loads((KONFIGURACJA / f"nexus-{profil}.settings.json").read_text(encoding="utf-8"))

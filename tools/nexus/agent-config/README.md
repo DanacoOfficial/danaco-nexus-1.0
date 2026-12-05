@@ -8,72 +8,48 @@
 <!-- Author:           Danaco Official -->
 <!-- Version:          1.0.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
-# tools/nexus/agent-config — konfiguracja Claude Code CLI agenta Nexusa
+# tools/nexus/agent-config — konfiguracja Code CLI agenta Nexusa
 
-Wszystko, co wiąże agenta Nexusa, trafia do CLI mechanizmami CLI: flagami runnera
-(`services/nexus-api/nexus/agent/runner.py`, `build_command`), plikiem `--settings`, hookami, plikami
-instrukcji i zmiennymi procesu. Ten katalog jest częścią wydania (`wersje/<znacznik>/tools/nexus/agent-config`)
-— cofnięcie wydania cofa też konfigurację CLI. Instalacja sesji roboczych właściciela
-(`<katalog usług Code CLI>`, `~/.claude` kont) nie ma tu nic do rzeczy i odwrotnie.
+Katalog zawiera pliki, którymi runner agenta (`services/nexus-api/nexus/agent/runner.py`, funkcja `build_command`) konfiguruje proces Code CLI: plik `--settings` profilu, zmienne procesu i hook zgody na polecenia Bash. Krok `deploy/steps/build-nexus` kopiuje katalog do wydania (`tools/nexus/agent-config` w katalogu wydania). Wykonanie rollback wydania przywraca więc również konfigurację CLI.
 
 ## Cel
 
-Konfiguracja Claude Code CLI agenta Nexusa: pliki ustawień, zmienne procesu, hooki i kontrola zgodności z wtyczką konfiguracji; wszystko trafia do wydania razem z kodem.
+Konfiguracja Code CLI agenta Nexusa dla dwóch profili: `chat` (rozmowa, Research, Strony) i `code` (sesja Kod).
 
 ## Kto korzysta
 
-Zespół Nexusa i runner agenta (`services/nexus-api/nexus/agent/runner.py`); administrator przy zmianie konfiguracji CLI.
+Runner agenta usługi `services/nexus-api`, kontrola `services/nexus-api/nexus/checks/configuration_cli.py` i test `services/nexus-api/tests/test_configuration_cli.py`; administrator przy zmianie konfiguracji CLI.
 
 ## Wykaz
 
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | ten opis | zespół (git) | tak |
-| `generate.sh` | generator wtyczki `claude-code-konfiguracja` → `naloz.py` → walidator (z `claude doctor`) → `check.py` | zespół (git) | tak |
-| `database/` | surowe wyjście generatora: `nexus-<profil>.settings.json`, `.flags.txt`, `.variables.txt` | zespół (git) | tak |
-| `overlays/<profil>.json` | odstępstwa Nexusa od generatora, każde z uzasadnieniem (`uzasadnienia`); dowiązania do `<konfiguracja Code CLI hosta>` (GitHub `DanacoGroup/danaco-code-cli-config`) | zespół (git) | tak |
-| `naloz.py` | nakłada odstępstwa: wynik `nexus-<profil>.settings.json` i `nexus-<profil>.variables.txt` | zespół (git) | tak |
-| `nexus-chat.settings.json` | `--settings` rozmowy, Research i Stron (`dontAsk`) | zespół (git) | tak |
-| `nexus-code.settings.json` | `--settings` sesji Kod (`acceptEdits`, hook zgody Bash) | zespół (git) | tak |
-| `nexus-<profil>.variables.txt` | zmienne procesu CLI (bez sekretów); wartości `<…>` ustawia runner | zespół (git) | tak |
-| `hooks/consent_bash.py` | hook `PreToolUse` sesji Kod: zgoda na polecenie Bash albo odmowa z powodem | zespół (git) | tak |
-| `check.py`, `check/` | lista kontrolna wtyczki (28 pozycji pod nazwami, profil `usluga`) na prawdziwym poleceniu i środowisku runnera | zespół (git) | tak |
+| `nexus-chat.settings.json` | plik `--settings` profilu `chat`, tryb uprawnień `dontAsk` | zespół (git) | tak |
+| `nexus-code.settings.json` | plik `--settings` profilu `code`, tryb uprawnień `acceptEdits` i hook zgody Bash | zespół (git) | tak |
+| `nexus-chat.variables.txt`, `nexus-code.variables.txt` | zmienne procesu CLI bez sekretów, jedna `NAZWA=wartość` w wierszu; wartości `<…>` ustawia runner | zespół (git) | tak |
+| `hooks/consent_bash.py` | hook `PreToolUse` profilu `code`: zgoda na polecenie Bash albo odmowa z powodem | zespół (git) | tak |
 
-## Co dostaje agent przed pierwszą wiadomością
+## Pliki przebiegu
 
-Runner w katalogu zadania (`<praca>/work/cli-<przebieg>/`, widocznym w piaskownicy) zapisuje:
+Runner zapisuje w katalogu przebiegu (`<katalog zadania>/work/cli-<przebieg>/`, widocznym w piaskownicy):
 
 | Plik przebiegu | Flaga | Treść |
 |---|---|---|
-| `instrukcja.txt` | `--system-prompt-file` + `--system-prompt-snapshot off` | nad `__SYSTEM_PROMPT_DYNAMIC_BOUNDARY__`: rdzeń instrukcji, zasady serwera z instrukcją właściciela, biblioteki materiałów (bez wykazu programów); pod znacznikiem: część zależna od konta |
-| `tryb.txt` | `--append-system-prompt-file` | fragment trybu (`agent/modes/<tryb>.md`) |
+| `instrukcja.txt` | `--system-prompt-file` i `--system-prompt-snapshot off` | nad znacznikiem `__SYSTEM_PROMPT_DYNAMIC_BOUNDARY__`: rdzeń instrukcji, zasady serwera z instrukcją właściciela, biblioteki materiałów; pod znacznikiem: część zależna od konta |
+| `tryb.txt` | `--append-system-prompt-file` | fragment trybu (`services/nexus-api/nexus/agent/modes/<tryb>.md`) |
 | `podagent.txt` | `--append-subagent-system-prompt-file` | zasady serwera z instrukcją właściciela, biblioteki materiałów |
-| `<katalog hooków>/dziedziny-podagenta.json` | hook `SubagentStart` w `ustawienia.json` | drzewo dziedzin programów jako dodatkowy kontekst podagenta (agent główny dostaje je w instrukcji serwera MCP `nexus`) |
-| `agenci.json` | `--agents` | podagent `pomocnik` |
-| `ustawienia.json` | `--settings` | `nexus-<profil>.settings.json` ze ścieżką tego katalogu w hookach |
+| `<katalog hooków>/dziedziny-podagenta.json` | hook `SubagentStart` w `ustawienia.json` | drzewo dziedzin programów jako kontekst podagenta |
+| `agenci.json` | `--agents` | definicja podagenta `pomocnik` |
+| `ustawienia.json` | `--settings` | `nexus-<profil>.settings.json` ze ścieżką katalogu wydania w poleceniach hooków |
 
-Źródła treści: zasady serwera z instrukcją właściciela — `nexus.md w katalogu zasad serwera`
-(`DANACO_NEXUS_1_CLAUDE_RULES_SERVER`; składa go środowisko z sekcji `nexus` pliku
-`serwer.md` i `CLAUDE-nexus.md` z katalogu `DANACO_NEXUS_1_RULES_DIR`, który edytuje właściciel —
-opis: `OPIS.md` w tym katalogu), dziedziny programów z katalogu `DANACO_NEXUS_1_PROGRAMS_DIR` (przy każdym
-przebiegu; wykaz programów dziedziny daje narzędzie `server_programs`, opis programu `program_instrukcja`). Instrukcja powstaje przy każdym żądaniu, więc zmiana któregoś pliku dociera do trwających
-rozmów od następnej tury, bez wydania. Dziennik procesu roboczego zapisuje przy każdym przebiegu
-skróty SHA-256 i rozmiary części (`Instrukcja przebiegu (…): rdzen=…, zasady=…, katalog=…, stala=…`).
-Podagenci dostają zasady flagą `--append-subagent-system-prompt-file` (deterministycznie, bez hooka
-i bez montowania katalogu zasad w piaskownicy) — wariant dopuszczony w
-dokumencie zasad serwera, rozdz. 7, pkt 2.
+Zasady serwera z instrukcją właściciela wskazuje zmienna `DANACO_NEXUS_1_CLAUDE_RULES_SERVER`, katalog reguł właściciela zmienna `DANACO_NEXUS_1_RULES_DIR`, a katalog dziedzin programów zmienna `DANACO_NEXUS_1_PROGRAMS_DIR`. Runner składa instrukcję przy każdym żądaniu: zmiana tych plików obowiązuje od następnej tury rozmowy bez nowego wydania. Dziennik procesu roboczego zapisuje przy każdym przebiegu skróty SHA-256 i rozmiary części instrukcji.
 
 ## Zmiana konfiguracji
 
-1. Zmieniasz nakładkę (`overlays/<profil>.json`) albo parametry generatora w `generate.sh`.
-2. `tools/nexus/agent-config/generate.sh` (`CLAUDE_BIN=<binarka usług>` dokłada `claude doctor`) — wynik musi
-   przejść walidator i listę kontrolną 28/28 (`check/`).
-3. `services/nexus-api/tests/test_configuration_cli.py` sprawdza, że runner podaje wszystkie flagi i pliki.
-4. Wydanie: staging, próby, production.
-
-## Sprzątanie
-
-Dokument aktualizuje się razem ze zmianą w katalogu; nieaktualny fragment poprawia się albo usuwa w tym samym commicie. Plików roboczych i kopii tu się nie zostawia.
+1. Zmiana pliku `nexus-<profil>.settings.json` albo `nexus-<profil>.variables.txt` w tym katalogu.
+2. Test: `cd services/nexus-api && .venv/bin/python -m pytest tests/test_configuration_cli.py tests/test_agents.py` — kod 0 oznacza, że runner podaje wszystkie flagi i pliki.
+3. Wydanie: staging, próby, production.
 
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
