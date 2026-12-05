@@ -46,12 +46,12 @@ Ponowne nałożenie planu z polem `credentials` kont usuwa hasła aplikacji tych
    przełączeniem katalogu; płaszczyzna sterowania i skrypty administracyjne — klucza API.
 4. **Plan końcowy serwera poczty bez haseł kont.** Plan końcowy `nexus/deploy/poczta` (po przełączeniu katalogu) nie ustawia `credentials` kont,
    żeby kolejne `zastosuj.sh` nie kasowały haseł aplikacji. Przed przełączeniem katalogu obowiązuje etap pierwszy planu (konta systemowe
-   z haseł w plikach, bez katalogu tokenów), zob. ADR-0036.
+   z haseł w plikach, bez katalogu tokenów), zobacz ADR-0036.
 
 ## Konsekwencje
 
 - Zwykłe hasła kont przestają działać po przełączeniu; programy pocztowe kont systemowych logują się hasłem
-  aplikacji (pliki sekretów konsumentów, np. `poczta-systemowa.json` Nexusa, przechodzą na hasła aplikacji).
+  aplikacji (pliki sekretów konsumentów, na przykład `poczta-systemowa.json` Nexusa, przechodzą na hasła aplikacji).
 - Nowe konto systemowe dostaje hasło aplikacji przez API (klucz administratora), nie z planu.
 - Instalacje z własnym Stalwartem (ADR-0026) działają bez zmian; `compose.host-mail.yaml` dotyczy tylko hosta
   ze współdzielonym serwerem poczty.

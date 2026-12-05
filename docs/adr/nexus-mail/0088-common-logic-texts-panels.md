@@ -37,8 +37,8 @@ ADR-0075 nie był decyzją właściciela; wymaganie pozostaje w mocy. Decyzja ko
 
 Wybrany wariant: wspólna logika w pakiecie i typowane katalogi kluczy w aplikacjach.
 
-1. Pakiet `@nexus-mail/i18n` udostępnia `localeFromAcceptLanguage` (kolejność wg `q`, nieobsługiwane tagi pomijane, polski jako wartość domyślna),
-   `formatText` (parametry z formatowaniem liczb dla języka), `countText` (forma wg reguł języka, `{count}` w tekście), `formatSize` i `formatDuration`.
+1. Pakiet `@nexus-mail/i18n` udostępnia `localeFromAcceptLanguage` (kolejność według `q`, nieobsługiwane tagi pomijane, polski jako wartość domyślna),
+   `formatText` (parametry z formatowaniem liczb dla języka), `countText` (forma według reguł języka, `{count}` w tekście), `formatSize` i `formatDuration`.
 2. Aplikacje zostają przy własnych typowanych katalogach `pl` i `en` o identycznych kluczach. Tekst z parametrami czyta się przez `format(t, klucz, parametry)`,
    tekst zależny od liczby przez `count(t, klucz, liczba)`; oba odczytują język z katalogu zwróconego przez `messages(język)`.
 3. Teksty zależne od liczby nie leżą w katalogu kluczy jako łańcuchy, tylko jako formy (`one`, `few`, `many`, `other`) obok niego; typ kluczy liczebnikowych

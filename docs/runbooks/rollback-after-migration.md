@@ -80,7 +80,7 @@ każda migracja, żeby cofnięcie było bezpieczne.
 | Nexus Mail | płaszczyzna sterowania i panel administratora przy starcie stosu (`serwer/apps/control-plane/src/database/migrations.ts`: „Forward-only schema migrations”, każda w jednej transakcji) | migracje tylko do przodu | jak Nexus One |
 
 Wyjątek Nexus One: migracja Sync `0005_plans_nexus_home.sql` zmienia wartości typu enum `account.plan`
-(`plus`→`standard`, `pro`→`professional`, `business`→`ultra`, dochodzą `premium` i `bez_limitu`; typ jest usuwany i
+(`plus` prowadzi do `standard`, `pro` prowadzi do `professional`, `business` prowadzi do `ultra`, dochodzą `premium` i `bez_limitu`; typ jest usuwany i
 tworzony od nowa), więc nie jest dodająca. Kod sprzed niej nie przyjmie wierszy z nowymi wartościami planu, a
 cofnięcie samego kodu Sync po tej migracji wymaga ręcznego zapytania odwrotnego (decyzja właściciela, zapis w
 dzienniku promocji) albo naprawy do przodu.

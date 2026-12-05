@@ -114,7 +114,7 @@ awatar użytkownika, uchwyt porównania przed i po).
 
 | Grupa | Plik | Przykład zmiennej | Zmienia się z motywem |
 |---|---|---|---|
-| Skale kolorów 50–950 (OKLCH → sRGB) | `colors.json` | `--color-primary-600` | nie |
+| Skale kolorów 50–950 (OKLCH prowadzi do sRGB) | `colors.json` | `--color-primary-600` | nie |
 | Rodziny, rozmiary, grubości, interlinia, światło, cyfry | `typography.json` | `--font-size-md` | nie |
 | Odstępy w siatce 4 px i role odstępów | `spacing.json` | `--space-4`, `--space-role-inset-card` | nie |
 | Promienie | `radius.json` | `--radius-lg` | nie |
@@ -131,9 +131,9 @@ powierzchni.
 
 | Token | Postać | Zastosowanie |
 |---|---|---|
-| `--color-brand-aurora` | 135°, Apricot 0% → Rose 38% → Iris 72% → Sky 100% | znak, ikona, ekran startowy, awatar asystenta, przycisk wysyłki aktywny |
-| `--color-brand-aurora-cool` | 135°, Iris → Sky | wskaźniki pracy agenta, obrys pracującego `AgentStatus`, pasek postępu AI |
-| `--color-brand-aurora-cool-fill` | 135°, `primary.600` → `info.700` | wypełnienie przycisku AI z białym tekstem (≥ 5,05:1 na całej długości) |
+| `--color-brand-aurora` | 135°, Apricot 0% prowadzi do Rose 38% prowadzi do Iris 72% prowadzi do Sky 100% | znak, ikona, ekran startowy, awatar asystenta, przycisk wysyłki aktywny |
+| `--color-brand-aurora-cool` | 135°, Iris prowadzi do Sky | wskaźniki pracy agenta, obrys pracującego `AgentStatus`, pasek postępu AI |
+| `--color-brand-aurora-cool-fill` | 135°, `primary.600` prowadzi do `info.700` | wypełnienie przycisku AI z białym tekstem (≥ 5,05:1 na całej długości) |
 
 ### 2.3 Warstwa semantyczna
 
@@ -186,7 +186,7 @@ jest przeliczeniem do sRGB z dopasowaniem nasycenia do gamy — to ją czyta prz
 
 | Reguła | Tak | Nie |
 |---|---|---|
-| kebab-case, ścieżka JSON sklejona myślnikiem | `color.brand.aurora-cool` → `--color-brand-aurora-cool` | `--colorBrandAuroraCool` |
+| kebab-case, ścieżka JSON sklejona myślnikiem | `color.brand.aurora-cool` prowadzi do `--color-brand-aurora-cool` | `--colorBrandAuroraCool` |
 | rola, nie wygląd | `--danger`, `--line-control` | `--red`, `--gray-border` |
 | role semantyczne bez przedrostka (zgodność z `styles.css`) | `--accent-soft` | `--color-accent-soft` w warstwie 3 |
 | stan jako przyrostek roli | `--accent-fill-hover`, `--danger-fill-hover` | `--hover-accent-fill` |
@@ -351,7 +351,7 @@ poniższych ról oraz doszły nowe tokeny.
 | Ruch — skala, kaskada, gest (`animation.json`) | `scale.press` 0,97 · `scale.press-strong` 0,94 · `scale.enter` 0,98 · `scale.pop` 0,6 · `scale.dot-min` 0,85 · `stagger.step` 80 ms · `stagger.max` 4 · `gesture.drawer-distance` 0,4 · `gesture.drawer-velocity` 500 px/s |
 | Sprężyna w CSS | `--spring-default-stiffness` 380 · `--spring-default-damping` 34 · `--spring-default-mass` 1 (generator emituje typ `object`) |
 | Ikony | `icon.stroke.at-md` 1,67 px — obrys ikony 20 px przy skalowaniu wektorowym, jak w `marka/ui-kit/icons` |
-| Marka | `color.brand.logotype-secondary-on-light` → `neutral.500`, `color.brand.logotype-secondary-on-dark` → `neutral.400` — człon „danaco” logotypu |
+| Marka | `color.brand.logotype-secondary-on-light` prowadzi do `neutral.500`, `color.brand.logotype-secondary-on-dark` prowadzi do `neutral.400` — człon „danaco” logotypu |
 | Ruch (`animation.json`) | `delay.*` — opóźnienia i czasy życia: dymek podpowiedzi, szkielet, dymek powiadomienia, potwierdzenie „Skopiowano”, limit wczytywania |
 | Rozszerzenia | `$extensions.pl.danaco.oklch` przy każdym stopniu skal |
 

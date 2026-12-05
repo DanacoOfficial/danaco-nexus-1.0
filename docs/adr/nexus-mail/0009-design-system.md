@@ -33,7 +33,7 @@ W3C Design Tokens (`nexus/design-tokens/*.json`) i dokument
 `packages/design-system/tokens/base/` zawiera **wierną kopię** warstwy bazowej i marki Nexusa
 (skrypt `sync-nexus-tokens` z weryfikacją sumy SHA-256 źródła); warstwa `mail/` dodaje tokeny
 pocztowe (stany wiadomości, kategorie, kolory kalendarzy, gęstość listy) i cztery motywy
-(Light, Dark, AMOLED, Midnight). Budowa: Style Dictionary 5 → CSS, TypeScript, React Native.
+(Light, Dark, AMOLED, Midnight). Budowa: Style Dictionary 5 prowadzi do CSS, TypeScript, React Native.
 
 ## Konsekwencje
 

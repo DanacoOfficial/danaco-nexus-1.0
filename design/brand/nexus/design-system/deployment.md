@@ -90,7 +90,7 @@ aplikacji. Uruchamia się automatycznie przed `npm run dev` i `npm run build`
 | `landing/backgrounds/grafiki/` | `public/tla/` | tła sekcji (AVIF i WebP) oraz ziarno |
 | `landing/loading/` | `public/loading/` | ekran ładowania (CSS i skrypt) |
 | `motion/przyklady/` | `public/ruch/` | nagrania zachowań interfejsu |
-| `promocja/film/wideo/` | `public/film/` | zajawka, film 60 s, napisy PL i EN (SRT → VTT) |
+| `promocja/film/wideo/` | `public/film/` | zajawka, film 60 s, napisy PL i EN (SRT prowadzi do VTT) |
 | `prezentacja/makiety/` | `public/screenshots/` | zrzuty w oknie instalacji (skalowane) |
 
 Katalogi docelowe są pominięte w `.gitignore` — źródłem prawdy pozostają pakiety.

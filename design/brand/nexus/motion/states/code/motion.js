@@ -82,7 +82,7 @@ const NexusRuch = (() => {
     return svg;
   }
 
-  // Gradienty marki: Aurora chłodna (Iris → Sky), Aurora pełna, blask punktu.
+  // Gradienty marki: Aurora chłodna (od Iris do Sky), Aurora pełna, blask punktu.
   function gradienty(svg) {
     const defs = s("defs", {}, svg);
     const id = uid("g");
@@ -224,7 +224,7 @@ const NexusRuch = (() => {
       return punkty;
     }
 
-    // Pętla wewnątrz komponentu jednorazowego (np. oddech po wejściu): osobny zegar z opóźnieniem.
+    // Pętla wewnątrz komponentu jednorazowego (na przykład oddech po wejściu): osobny zegar z opóźnieniem.
     oddech(e, { od = 0, okres = "ambient", wlasnosc = "s", zakres = [skala("dot-min"), 1], origin = "50% 50%" } = {}) {
       if (e instanceof SVGElement) {
         e.style.transformBox = "fill-box";
@@ -311,7 +311,7 @@ const NexusRuch = (() => {
     return { czas: probki.length - 1, wartosc: (ms) => probki[Math.round(Math.min(Math.max(ms, 0), probki.length - 1))] };
   }
 
-  // Rejestr komponentów: rodzina → identyfikator → { nazwa, opis, utworz(kontener, opcje) }.
+  // Rejestr komponentów: rodzina: identyfikator: { nazwa, opis, utworz(kontener, opcje) }.
   const rejestr = {};
   function zarejestruj(rodzina, id, opis) {
     (rejestr[rodzina] ??= {})[id] = { id, rodzina, ...opis };

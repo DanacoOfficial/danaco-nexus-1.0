@@ -28,9 +28,9 @@ Asystent **nie wysyła poczty i nie usuwa wydarzeń sam**. Narzędzia `mail_send
 zapisują propozycję w tabeli `biuro_oczekujace` (`nexus/models/office.py`, obsługa w
 `nexus/pending.py`). Wykonuje ją dopiero użytkownik:
 
-- Poczta → „Oczekujące” → „Sprawdź i wyślij” (edycja adresatów i treści) → „Wyślij” → potwierdzenie
-  adresatów → `POST /api/mail/send/<id>` (sesja + nagłówek `X-Nexus-Request`).
-- Kalendarz → pasek „Nexus prosi o usunięcie…” → „Usuń” → potwierdzenie →
+- Poczta prowadzi do „Oczekujące” prowadzi do „Sprawdź i wyślij” (edycja adresatów i treści) prowadzi do „Wyślij” prowadzi do potwierdzenie
+  adresatów prowadzi do `POST /api/mail/send/<id>` (sesja + nagłówek `X-Nexus-Request`).
+- Kalendarz prowadzi do pasek „Nexus prosi o usunięcie…” prowadzi do „Usuń” prowadzi do potwierdzenie prowadzi do
   `POST /api/calendar/pending/<id>/zatwierdz`.
 
 Wysyłka jest chroniona przed podwójnym kliknięciem (stan `running` ustawiany atomowo), błąd SMTP
@@ -52,14 +52,14 @@ Nexus pośredniczy w dostępie do Nextcloud hasłem aplikacji konta właściciel
 | Wersje | `GET wersje`, `GET wersje/pobierz`, `POST wersje/przywroc` | `/dav/versions/<user>/versions/<fileid>` |
 | Link publiczny (hasło, wygaśnięcie, wgrywanie do folderu) | `GET/POST udostepnienia`, `PATCH/DELETE udostepnienia/<id>` | OCS `files_sharing` |
 | Ulubione, wyszukiwanie | `GET/POST ulubione`, `GET szukaj?q=` | PROPPATCH `oc:favorite`, REPORT, DAV SEARCH |
-| Wgrywanie | `PUT plik?path=` (do 10 MB), kawałki: `POST przesylanie` → `PUT przesylanie/<id>/<n>?path=` → `POST przesylanie/<id>/zakoncz` | chunked upload v2 (`/dav/uploads/<user>/<id>`) |
+| Wgrywanie | `PUT plik?path=` (do 10 MB), kawałki: `POST przesylanie` prowadzi do `PUT przesylanie/<id>/<n>?path=` prowadzi do `POST przesylanie/<id>/zakoncz` | chunked upload v2 (`/dav/uploads/<user>/<id>`) |
 | Wyślij do rozmowy | `POST do-rozmowy` | pobranie do magazynu Nexusa i wiadomość do asystenta |
 | Synchronizacja | `GET synchronizacja` | adres serwera, WebDAV, kod QR (segno) |
 
 Przeglądarka dzieli pliki większe niż 10 MB na kawałki po 10 MB (ponawia kawałek przy błędzie sieci
 lub 5xx, na końcu składa plik; anulowanie usuwa kawałki). Nadpisanie pliku tworzy w Nextcloud nową
 wersję – interfejs pyta o zgodę przy konflikcie nazw. Adres linku publicznego budowany jest z
-`DANACO_NEXUS_1_CLOUD_PUBLIC_URL` (np. `https://cloud.danaco-nexus.pl/s/<token>`), a nie z adresu wewnętrznego.
+`DANACO_NEXUS_1_CLOUD_PUBLIC_URL` (na przykład `https://cloud.danaco-nexus.pl/s/<token>`), a nie z adresu wewnętrznego.
 
 ## Poczta
 
@@ -106,7 +106,7 @@ w telefonie daje komunikat „Wydarzenie zmieniło się w międzyczasie”.
 Interfejs: widok tygodnia (siatka godzin, nakładające się wydarzenia obok siebie), miesiąca i listy na 14 dni
 (domyślny na telefonie), filtr kalendarzy, dodawanie/zmiana/usuwanie, przypomnienia (VALARM), powtarzanie
 (RRULE), „Zaplanuj z Nexusem” (`POST /api/calendar/schedule` – rozmowa, w której asystent sprawdza terminy
-i dodaje wydarzenia) oraz instrukcja synchronizacji: Android przez DAVx⁵ (lub aplikację Nextcloud →
+i dodaje wydarzenia) oraz instrukcja synchronizacji: Android przez DAVx⁵ (lub aplikację Nextcloud prowadzi do
 „Synchronizuj kalendarz i kontakty”), iPhone (konto CalDAV), Thunderbird. Adres CalDAV:
 `https://cloud.danaco-nexus.pl/remote.php/dav`.
 

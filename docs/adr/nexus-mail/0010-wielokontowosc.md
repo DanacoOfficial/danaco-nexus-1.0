@@ -27,7 +27,7 @@ EWS dotyczy więc wyłącznie Exchange Server on-premises.
 
 | Kryterium | Synchronizacja w usłudze serwerowej | Synchronizacja w każdym kliencie |
 |---|---|---|
-| Web (przeglądarka nie ma TCP → IMAP) | działa | niemożliwe bez proxy |
+| Web (przeglądarka nie ma TCP prowadzi do IMAP) | działa | niemożliwe bez proxy |
 | Przechowywanie tokenów OAuth | jedno miejsce, szyfrowanie kopertowe (KEK w KMS/pliku, DEK per konto) | na każdym urządzeniu, w keychainie |
 | Push | IMAP IDLE / Graph change notifications / Gmail `users.watch` (Pub/Sub) w jednym miejscu | per urządzenie, bateria |
 | Prywatność | serwer widzi treść kont zewnętrznych w pamięci (bez utrwalania treści) | treść tylko na urządzeniu |
@@ -41,15 +41,15 @@ EWS dotyczy więc wyłącznie Exchange Server on-premises.
   delta query, subskrypcje), `ews` (Exchange on-premises, SOAP 2016 SP1).
 - Treść wiadomości kont zewnętrznych nie jest utrwalana na serwerze — tylko metadane
   synchronizacji (kursory, UIDVALIDITY, deltaLink) i cache nagłówków w Valkey z TTL.
-- Klienci widzą konta zewnętrzne przez to samo API domenowe (`packages/domain` → `MailSource`),
+- Klienci widzą konta zewnętrzne przez to samo API domenowe (`packages/domain` prowadzi do `MailSource`),
   Unified Inbox scala źródła po stronie klienta.
 - Tokeny: szyfrowanie AES-256-GCM, klucz danych per konto, klucz nadrzędny z `CONNECTOR_KEK`
-  (w production z menedżera sekretów); odświeżanie z wyprzedzeniem 5 min; `invalid_grant` →
+  (w production z menedżera sekretów); odświeżanie z wyprzedzeniem 5 min; `invalid_grant` prowadzi do
   stan `reauth_required` i powiadomienie.
 
 ## Konsekwencje
 
-Testy kontraktowe Graph i Gmail na nagranych odpowiedziach; testy na żywych kontach → `dokumentacja/blokady.md`.
+Testy kontraktowe Graph i Gmail na nagranych odpowiedziach; testy na żywych kontach prowadzi do `dokumentacja/blokady.md`.
 
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->

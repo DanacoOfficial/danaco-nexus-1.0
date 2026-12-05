@@ -11,7 +11,7 @@
 
 """Pieczatka z drewnianym albo akrylowym uchwytem i gumowa plyta ze znakiem, obok odcisk tuszem na dokumencie.
 
-Grafika: --logo (znak mono PNG z przezroczystoscia albo SVG, np. mark-dark-2048.png) - z niego powstaje plyta gumowa
+Grafika: --logo (znak mono PNG z przezroczystoscia albo SVG, na przykład mark-dark-2048.png) - z niego powstaje plyta gumowa
 (relief, w odbiciu lustrzanym wzgledem odcisku), etykieta na uchwycie i odcisk. Odcisk: nierowne nasycenie, ubytki i
 postrzepione krawedzie (--tusz kolor, --nasycenie, --ziarno). Podloze: --dokument (A4 210:297, odcisk w miejscu podpisu)
 albo czysta kartka. Uchwyt: --uchwyt drewno|akryl, --polozenie stoi|lezy (lezaca pokazuje gume ze znakiem).

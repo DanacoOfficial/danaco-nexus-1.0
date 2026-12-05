@@ -14,7 +14,7 @@
 Papierowa torba (domyślnie 240 × 100 × 320 mm) z fałdami bocznymi zagiętymi do środka, lekko wybrzuszonym przodem, zagięciem górnej krawędzi do wewnątrz (45 mm) i uchwytami skręcanymi (sznurek trzyżyłowy) albo płaskimi (pasek papieru), przyklejonymi od środka pod łatą wzmacniającą. Dwie torby na posadzce przy ścianie: jedna przodem, druga pod kątem z widocznym fałdem. Faktura papieru z tekstury Paper004 (ambientCG) mnoży kolor nadruku, więc farba na krafcie wygląda jak drukowana.
 
 ## Opcje
-- `--nadruk` – przód torby (szer. : wys., np. 1500 × 2000 px dla 240 × 320 mm); `--nadruk-tyl` (domyślnie jak przód), `--nadruk-bok` (fałd, głęb. : wys.).
+- `--nadruk` – przód torby (szer. : wys., na przykład 1500 × 2000 px dla 240 × 320 mm); `--nadruk-tyl` (domyślnie jak przód), `--nadruk-bok` (fałd, głęb. : wys.).
 - `--papier-torby kraft|bialy|kolor` – papier (kolor = `--kolor`, papier barwiony w masie).
 - `--uchwyty skrecane|plaskie`, `--kolor-uchwytow`.
 - `--wymiary 240x100x320` – szer. × głęb. × wys. w mm.

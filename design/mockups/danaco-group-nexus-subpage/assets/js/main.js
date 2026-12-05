@@ -139,7 +139,7 @@
 
   // Formularze Formspree — wysyłka AJAX (bez przeładowania); fallback: zwykły POST gdy brak JS/fetch
   document.querySelectorAll('form[data-formspree]').forEach(function (form) {
-    if (!window.fetch) return; // brak fetch → przeglądarka wykona natywny POST na action
+    if (!window.fetch) return; // brak fetch: przeglądarka wykona natywny POST na action
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var note = form.querySelector('[data-form-note]');

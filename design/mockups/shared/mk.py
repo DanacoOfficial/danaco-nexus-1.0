@@ -33,7 +33,7 @@ FOLIE = {"zloto": ((0.95, 0.68, 0.30), 0.2), "srebro": ((0.93, 0.93, 0.94), 0.2)
          "miedz": ((0.93, 0.50, 0.33), 0.18), "rozowe-zloto": ((0.96, 0.62, 0.52), 0.16),
          "grafit": ((0.20, 0.21, 0.23), 0.22), "holo": ((0.92, 0.92, 0.94), 0.10)}
 
-# blaty i sciany: nazwa -> (zrodlo, katalog, skala_m) ; skala_m = bok kafla tekstury w metrach
+# blaty i sciany: nazwa: (zrodlo, katalog, skala_m) ; skala_m = bok kafla tekstury w metrach
 POWIERZCHNIE = {
     "beton": ("ph", "brushed_concrete", 1.2), "beton-ciemny": ("ph", "concrete_floor_02", 1.5),
     "tynk": ("ph", "white_plaster_02", 1.5), "tynk-szary": ("ph", "grey_plaster_02", 2.0),
@@ -99,7 +99,7 @@ def argumenty(p):
 
 # ---------------------------------------------------------------- kolory, obrazy
 def hex_lin(h, alfa=1.0):
-    """#RRGGBB (sRGB) -> krotka liniowa RGBA."""
+    """#RRGGBB (sRGB): krotka liniowa RGBA."""
     h = h.lstrip("#")
     c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
     c = [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
@@ -134,7 +134,7 @@ def svg_do_png(sciezka, szer=2048):
 
 
 def piksele(sciezka):
-    """Plik obrazu -> tablica float32 (h, w, 4) w sRGB, wiersz 0 = dol (jak w Blenderze)."""
+    """Plik obrazu: tablica float32 (h, w, 4) w sRGB, wiersz 0 = dol (jak w Blenderze)."""
     if sciezka.lower().endswith(".svg"):
         sciezka = svg_do_png(sciezka)
     img = bpy.data.images.load(os.path.abspath(sciezka))
@@ -214,7 +214,7 @@ def maska_z_pliku(sciezka, w=None, h=None):
 
 
 def maska(arg, auto):
-    """arg opcji maski ('auto' / sciezka / None) -> tablica albo None."""
+    """arg opcji maski ('auto' / sciezka / None): tablica albo None."""
     if not arg:
         return None
     if arg == "auto":
@@ -485,7 +485,7 @@ def material_druku(nazwa, grafika=None, kolor="#FFFFFF", podloze="papier", wykon
     if podloze in ("papier", "papier-offset", "bawelniany", "karton"):
         p.inputs["Subsurface Weight"].default_value = 0.0  # papier: bez SSS (szum przy CPU), swiatlo przez grubosc daje korpus
 
-    # maski -> obrazy
+    # maski: obrazy
     def obraz_maski(tab, nazwa_):
         return obraz(zapisz_png(np.clip(tab, 0, 1), nazwa_), False)
 
@@ -501,7 +501,7 @@ def material_druku(nazwa, grafika=None, kolor="#FFFFFF", podloze="papier", wykon
     hsum = None
     nmapa = None
     if normalna:
-        # gotowa mapa normalnych tloczenia (np. z deepbump); poza maska folii plaska
+        # gotowa mapa normalnych tloczenia (na przykład z deepbump); poza maska folii plaska
         nt = tex_obraz(n, l, obraz(normalna, False), uvw)
         src = nt.outputs["Color"]
         if folia is not None:

@@ -24,7 +24,7 @@ proxy po stronie serwera, które przechowywałoby hasła lub tokeny OAuth cudzyc
 
 ## Rozważane warianty
 
-1. **Proxy IMAP↔JMAP po stronie Nexus** — webmail widzi konto zewnętrzne jak kolejne konto JMAP.
+1. **Proxy IMAP i JMAP po stronie Nexus** — webmail widzi konto zewnętrzne jak kolejne konto JMAP.
    Wymaga przechowywania poświadczeń cudzych dostawców (hasła aplikacji, tokeny OAuth z odnawianiem),
    ciągłej synchronizacji i odpowiedzialności za bezpieczeństwo tych poświadczeń; rozszerza powierzchnię
    ataku serwera i zakres RODO (przetwarzanie poczty spoza usługi).

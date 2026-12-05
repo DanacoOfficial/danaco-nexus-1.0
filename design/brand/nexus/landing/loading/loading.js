@@ -319,7 +319,7 @@
     let poswSkala = mix(0.4, 1, K.wejscie(fPosw));
     let poswKrycie = 0.5 * K.standard(fPosw);
 
-    // Spoczynek do gotowości: oddech punktu jak we wskaźniku pracy agenta (1 ↔ 1,12, 2400 ms).
+    // Spoczynek do gotowości: oddech punktu jak we wskaźniku pracy agenta (1 i 1,12, 2400 ms).
     if (t > T.zbudowany && przejscieOd === null) {
       const o = 0.5 - 0.5 * Math.cos(((t - T.zbudowany) / 2400) * Math.PI * 2);
       punkt.setAttribute("transform", `translate(${LUK.cx} ${LUK.cy}) scale(${1 + 0.12 * o}) translate(${-LUK.cx} ${-LUK.cy})`);

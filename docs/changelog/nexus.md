@@ -115,10 +115,10 @@ Wydanie `2026-11-05_0551_nr-22`, rewizja `864f711f8`; poprzednie wydanie: nr-18.
 - 2026-10-17 · Grafiki marki Nexus: „okno” zamiast dawnej nazwy w nazwach plików tła, key visuali i zrzutów (decyzja Danaco Official 17.10.2026) · Autoryzował: BRAK AUTORYZACJI · `acfdf713b`
 - 2026-10-17 · Bez słowa „pośrednik” (decyzja Danaco Official 17.10.2026): monorepo bez katalogów komponentów · Autoryzował: BRAK AUTORYZACJI · `5714565cf`
 - 2026-10-17 · Kontrola jakości zamiast „bramki” (decyzja Danaco Official 17.10.2026): monorepo bez katalogów komponentów · Autoryzował: BRAK AUTORYZACJI · `7f31b0e6a`
-- 2026-10-17 · Katalog kont danaco-user -> danaco-users (oba serwery) · Autoryzował: Danaco Official (17.10.2026, przekazane przez sesję kluczy SSH) · `edfacfe56`
+- 2026-10-17 · Katalog kont danaco-user prowadzi do danaco-users (oba serwery) · Autoryzował: Danaco Official (17.10.2026, przekazane przez sesję kluczy SSH) · `edfacfe56`
 - 2026-10-17 · Nazwy kont 17.10.2026 (danaco-nexus) · Autoryzował: Danaco Official (17.10.2026, tabela konta-nazwy-docelowe-2026-10-17.md, przekazane przez sesję kont usługowych) · `a8b06f1d8`
 - 2026-10-16 · Okno nexusa: domyślne konto usług danaco-nexus-agent w skryptach wdrożeń i wartościach jednostek · Autoryzował: Danaco Official (17.10.2026, „No to działaj … wszystko zatwierdzone”) · `937f817dd`
-- 2026-10-16 · Okno nexusa: konto danaco-nexus -> danaco-nexus-agent (UID 999), rola bazy Nexusa 1.0 razem z kontem · Autoryzował: Danaco Official (16.10.2026, „Przygotuj okno nexusa: zmiana nazwy roli bazy danaco-nexus na danaco-nexus-agent razem z kontem”) · `ac76e29be`
+- 2026-10-16 · Okno nexusa: konto danaco-nexus prowadzi do danaco-nexus-agent (UID 999), rola bazy Nexusa 1.0 razem z kontem · Autoryzował: Danaco Official (16.10.2026, „Przygotuj okno nexusa: zmiana nazwy roli bazy danaco-nexus na danaco-nexus-agent razem z kontem”) · `ac76e29be`
 - 2026-10-14 · O43: katalog konfiguracja serwera w komunikacie wydania (dawniej danaco-serwer-config) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `34e8f5aa6`
 
 ## [nr-18] — 2026-10-14
@@ -191,7 +191,7 @@ Wydanie `2026-10-14_1945_nr-14`, rewizja `a6585df74`; poprzednie wydanie: nr-11.
 - **Instalator Nexus Desktop:** `desktop/buduj.sh` bez certyfikatu buduje instalator bez podpisu (ostrzeżenie zamiast
   odmowy), z certyfikatem podpisuje; bramka wydań dołącza niepodpisany instalator do wydania, a `/pobierz` serwuje go
   także bez znacznika `podpisany` (APK nadal wymaga podpisu).
-- **Odciski Androida:** `deploy/android/dopisz-assetlinks.sh` dopisuje odciski certyfikatów pakietu (np.
+- **Odciski Androida:** `deploy/android/dopisz-assetlinks.sh` dopisuje odciski certyfikatów pakietu (na przykład
   `pl.danaco.nexusone`) do `assetlinks.json` etapu.
 
 ### Sekrety etapu poza projektem, umowy powierzenia, porządek w komentarzach (12.10.2026)
@@ -429,7 +429,7 @@ Wydanie `2026-10-14_1945_nr-14`, rewizja `a6585df74`; poprzednie wydanie: nr-11.
 - 2026-10-14 · P11.15 C3: skrypty wydań na monorepo (bez siblingów i git subtree pull) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `d39142b8f`
 - 2026-10-14 · P11.15: zmiany robocze P10.2 z siblingów i drzewa main (nazwy plików sekretów EN, konto danaco-mail) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `f6b6879e3`
 - 2026-10-14 · P11.15 (S-6 B): dowiązanie etapu current w kodzie układu (nexus/layout.py, deploy/layout.sh, nexus-home-cli.sh, zapisz-poczte.sh) i testach · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `a8ebab91a`
-- 2026-10-14 · P11.15 (S-6 B): dowiązanie etapu programu app → current (mapa p11-c/mapa-app-current-nexus.tsv: 52 wiersze, 23 pliki; deploy/server-release/layout.sh nazwa_dowiazania) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `bec20bc21`
+- 2026-10-14 · P11.15 (S-6 B): dowiązanie etapu programu app prowadzi do current (mapa p11-c/mapa-app-current-nexus.tsv: 52 wiersze, 23 pliki; deploy/server-release/layout.sh nazwa_dowiazania) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `bec20bc21`
 - 2026-10-14 · P11.15: nazwy W-I nałożone na treść siblingów (mapa p11-c/mapa-w-i-nexus-1.0.tsv: 47 wierszy, 29 plików) · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `e6aee33a8`
 - 2026-10-14 · Nexus 1.0: gniazdo brokera maszyn /run/danaco-vm-broker/api.sock (P9, W1) · `576c09d10`
 - 2026-10-13 · Zmiana nazw (W-I, E11d): nazwy plikow sekretow bramy staging w Caddy, instalacji i dokumentacji · autoryzacja: brak danych (przed wprowadzeniem zapisu) · `0b70e1adc`
@@ -504,7 +504,7 @@ Wydanie `2026-10-14_1945_nr-14`, rewizja `a6585df74`; poprzednie wydanie: nr-11.
 - 2026-10-11 · Narzędzia: audyt działań agenta, limity zasobów i izolacja plikowa programów (NX-042, NX-047, NX-048) · `9d2e73a55`
 - 2026-10-11 · Dziennik audytowy oraz termin i zakres klucza urządzenia (NX-042, NX-043, NX-044) · `576c272ae`
 - 2026-10-11 · Narzędzie srodowisko: pobranie wyniku renderu czekającego w strefie · `d1edfc6ca`
-- 2026-10-11 · Zgodność z umowami: źródło rozmowy i odsyłacz zakupu wg klienta tokenu, komunikat chmury z planu konta, bez zapasu planu asystenta · `597ce09fe`
+- 2026-10-11 · Zgodność z umowami: źródło rozmowy i odsyłacz zakupu według klienta tokenu, komunikat chmury z planu konta, bez zapasu planu asystenta · `597ce09fe`
 - 2026-10-11 · Rodziny i organizacje: kody sekretu 401, awans administratora po usunięciu konta, punycode hostów, strony Nexus One w liście dozwolonych · `f3d6377ba`
 - 2026-10-11 · Rodziny i organizacje: rewizja migracji 0004 z dziewięcioma tabelami, obsługa błędu nadzoru bez type: ignore · `14c6c1301`
 - 2026-10-11 · Hak wydań wymaga jednostki procesu porządków na produkcji · `20c4eca09`
@@ -652,12 +652,12 @@ Wydanie `2026-10-10_2338_nr-10`, rewizja `e8d991e6c`; poprzednie wydanie: nr-8.
 - 2026-10-10 · Chmura: udostępnienia i miniatury tylko z przestrzeni konta · `a8d3b5369`
 - 2026-10-10 · Układ katalogów Nexus 1.0: etapy w environments/, wersje w releases/, sekrety w secrets/ · `2af8f3e42`
 - 2026-10-10 · Przeprowadzka: ścieżki serwera pod /danaco-nexus i opisy katalogów · `8d99e7c5c`
-- 2026-10-10 · Przeprowadzka: docs/ → dokumentacja/, tools/ → narzedzia/ · `c59b3ba01`
+- 2026-10-10 · Przeprowadzka: docs/ prowadzi do dokumentacja/, tools/ prowadzi do narzedzia/ · `c59b3ba01`
 - 2026-10-10 · Poczta: ścieżki po przeprowadzce (data/, logs/, app/config.json, sekrety w danaco-config/secrets/danaco-mail) · `825774515`
 - 2026-10-10 · Ruch kroków: programy dźwięku rozpoznawane pod $NEXUS_PROGRAMS_DIR · `acc63e758`
 - 2026-10-10 · Ścieżki po przeprowadzce: wartości domyślne skryptów, montowanie /danaco-nexus i dokumentacja na układzie /danaco-nexus · `1cf896437`
 - 2026-10-10 · Poczta: jednostki i skrypty wdrożenia na ścieżkach /danaco-nexus · `06d0dfee1`
-- 2026-10-08 · Agent: limit opisów MCP 32 000 znaków, bo drzewo dziedzin z wykazem maszyn ma już ok. 8,5 tys. · `b84684c29`
+- 2026-10-08 · Agent: limit opisów MCP 32 000 znaków, bo drzewo dziedzin z wykazem maszyn ma już ok. 8,5 tysięcy · `b84684c29`
 - 2026-10-08 · Zawinięcie wierszy po zamianie ścieżek usług, JDK usług w runtimes/java · `52a54980b`
 - 2026-10-08 · Usługi Nexusa pod $NEXUS_SERVICES_DIR: katalog usług, JDK usług i testy zgodne z platformą · `152603e06`
 - 2026-10-08 · Zawinięcie wierszy wydłużonych przez nowe ścieżki (ruff E501) · `ba9d40b1f`
@@ -790,7 +790,7 @@ Wydanie `20261006-185828-b19fccaa`, rewizja `b19fccaaf`; poprzednie wydanie: 202
   rozmowa dostaje bieżącą instrukcję), fragment trybu `--append-system-prompt-file`, podagenci
   `--append-subagent-system-prompt-file`, definicje podagentów w pliku.
 - **Plik `--settings`** z wydania (`deploy/claude`): wygenerowany generatorem wtyczki
-  `claude-code-konfiguracja`, z nakładkami Nexusa, walidatorem i listą kontrolną 28/28; m.in.
+  `claude-code-konfiguracja`, z nakładkami Nexusa, walidatorem i listą kontrolną 28/28; między innymi
   `attribution: false` (commity w Kod bez podpisu), `disableAutoMode`, zakaz bypass, deny
   `Agent(model:*)`/`Agent(isolation:*)`, pamięć automatyczna wyłączona, TTL cache 1 h.
 - **Tryb uprawnień jawny** (`dontAsk`, w Kod `acceptEdits`), effort według trybu, `--max-turns`,
@@ -819,7 +819,7 @@ Wydanie `20261006-185828-b19fccaa`, rewizja `b19fccaaf`; poprzednie wydanie: 202
   Java dostaje przekaźnik sieci (Maven: `MAVEN_OPTS` z transportem `wagon`, Gradle: `gradle.properties`).
 - **ffmpeg 9** (`wideo/ffmpeg-9/program/bin`) zamiast usuniętego 7.0.2.
 - **Katalog programów**: bez klientów płatnych API obrazu, wideo i mowy, XTTS-v2 i ACE-Step w Pythonie;
-  muzykę i piosenki agent tworzy silnikiem C++ (`acestep-ace-lm` → `acestep-ace-synth`).
+  muzykę i piosenki agent tworzy silnikiem C++ (`acestep-ace-lm` prowadzi do `acestep-ace-synth`).
 
 ### Rejestr commitów (107)
 
@@ -967,7 +967,7 @@ Wydanie `20261001-124942-6b56faec`, rewizja `6b56faeca`; poprzednie wydanie: 202
   portów 25/465/587/993 po każdej kopii (`deploy/poczta/PROBA-PRZEKAZNIKA.md`).
 - **Jądro:** `kernel.yama.ptrace_scope = 1` z wdrożenia i kontrola doctor „ptrace”.
 - **Jednostki:** aplikacja startuje po Valkey; sprawdzenie po zimnym starcie `deploy/serwer/po-starcie.sh`;
-  utwardzenie zgodne z piaskownicą bwrap i limity pamięci — ocena `systemd-analyze security` 8,3 → 3,0.
+  utwardzenie zgodne z piaskownicą bwrap i limity pamięci — ocena `systemd-analyze security` od 8,3 do 3,0.
 - **Baza:** rola aplikacji bez superużytkownika.
 - **Przedsionek:** oddzielenie od produkcji — konto, rola bazy, własny Valkey, token Qdranta; za przełącznikami.
 - **DNS:** gotowe rekordy CAA i harmonogram egzekwowania DMARC/MTA-STS; warianty dla nexus.mail.pl.
@@ -1032,25 +1032,25 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
 ### Zmieniono
 
 - **Indeks programów zamiast pełnego wykazu, instrukcje programów na żądanie (28.09.2026).**
-  Pełny wykaz programów z opisem i przykładem zajmował ok. 54 tys. z 76 tys. znaków instrukcji
+  Pełny wykaz programów z opisem i przykładem zajmował ok. 54 tysięcy z 76 tysięcy znaków instrukcji
   agenta. Teraz instrukcja ma zwięzły indeks według dziedzin nowego układu `$NEXUS_PROGRAMS_DIR`
   (obraz, grafika, wideo, dźwięk, 3D, dokumenty, web, kod, bezpieczeństwo, serwery, Danaco,
   system) — nazwa, kilka słów opisu i znacznik `[s]`, gdy program ma pełną instrukcję (skill);
   aliasy jednego skilla i programy o tym samym opisie stoją w jednym wierszu, a programy
-  systemu i pakietów Pythona — z samej nazwy. Indeks mieści się w 14 tys. znaków (opisy
+  systemu i pakietów Pythona — z samej nazwy. Indeks mieści się w 14 tysięcy znaków (opisy
   skracają się same, gdy katalog rośnie). Dziedzinę programu rozstrzyga pole rejestru, katalog
   skilla, prawdziwa ścieżka programu (także przez dowiązanie i nakładkę w `bin/`), a na końcu
   dział rejestru. Nowa stała sekcja „Środowisko pracy” mówi, co widzi piaskownica
   `run_program`, jak działa sieć, liczba wątków procesora, limity, położenie modeli
   i materiałów, ekran dla programów z oknem i brak kosza. Pełną instrukcję programu agent
   pobiera nowym narzędziem `program_instrukcja` (skille z `$NEXUS_PROGRAMS_DIR/katalog/skille`,
-  mapa polecenie → skill w `indeks.json` z generatora `deploy/serwer/indeks-skilli.py`);
+  mapa polecenie prowadzi do skill w `indeks.json` z generatora `deploy/serwer/indeks-skilli.py`);
   bez katalogu skilli indeks nie ma znaczników, a narzędzie mówi to wprost.
 - **Agent bez gotowców — pracuje programami serwera (28.09.2026).** Decyzja właściciela: agent
   nie dostaje narzędzi, które robią pracę za model. Ma w instrukcji pełny wykaz programów
   serwera (ok. 540 pozycji z opisem i przykładem wywołania, budowany z katalogu
   `$NEXUS_PROGRAMS_DIR/katalog/rejestr` przy każdym zadaniu) i sam z nich korzysta przez
-  `run_program`. Z rejestru zniknęło 40 nakładek (m.in. `generate_image`, `generate_music`,
+  `run_program`. Z rejestru zniknęło 40 nakładek (między innymi `generate_image`, `generate_music`,
   `voice_over`, `master_audio`, `print_ready_pdf`, `render_diagram`, `design_vector`,
   `design_compose`, `video_compose`, `colorize_photo`, `restore_faces`, `transcribe_speakers`,
   `pdf_*`, `media_process`, `web_screenshot`, `web_audit`, `site_optimize_assets`,
@@ -1068,7 +1068,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
 - **Biblioteki materiałów w instrukcji agenta, bez narzuconej drogi (28.09.2026).** Właściciel:
   biblioteki mają iść w setki i tysiące, a model sam wybiera najlepsze. Instrukcja ma spis
   bibliotek serwera liczony z dysku przy każdym zadaniu: 1029 szablonów otwartych i 54 biblioteki
-  bloków, Web Kit (presety, motywy, 262 sekcje), 243 zestawy Iconify (412 tys. znaków) i 26
+  bloków, Web Kit (presety, motywy, 262 sekcje), 243 zestawy Iconify (412 tysięcy znaków) i 26
   kolekcji ikon 3D i animowanych, 2055 rodzin krojów do stron i 228 do projektów, 1044 biblioteki
   npm, grafika, ruch (tła WebGL, shadery, 459 animacji Lottie), dźwięk i przejścia wideo, 3D.
   `site_kit_catalog` szuka po całej kolekcji szablonów (`szukaj_szablonu`, `tylko_gotowe`),
@@ -1101,21 +1101,21 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   człowiek: agent narzędziem `ask_user_selection` pokazuje w rozmowie zdjęcie albo pierwszą
   klatkę filmu, użytkownik klika obiekt, obszary do pominięcia albo rysuje ramkę, a agent liczy
   maskę programem `sam3` przez `run_program`, pokazuje nakładkę i pyta, czy pasuje. Osobny moduł
-  „Wycinanie” robi to samo bez agenta (plik → kliknięcia → maska i podgląd, film: 12 klatek
+  „Wycinanie” robi to samo bez agenta (plik prowadzi do kliknięcia prowadzi do maska i podgląd, film: 12 klatek
   podglądu) i ma obok rozmowę, która dostaje plik i maskę jako załączniki.
 - **Pliki robocze agenta nie trafiają do rozmowy.** `run_program` ma pole `do_wgladu`: próby,
   kanały i maski pośrednie agent ogląda w podglądach, a w rozmowie zostają tylko wyniki. Po
   zaznaczeniu obiektu agent pokazuje maskę i czeka na potwierdzenie, zanim zmieni obraz.
 - **Programy bez uruchamiaczy `python-*` (28.09.2026).** Serwer zdejmuje uruchamiacze
   `python-*`, `moss-tts`, `comfyui`, `rife`, `rvm` i `wav2lip`. `run_program` przyjmuje teraz
-  program podany pełną ścieżką z $NEXUS_PROGRAMS_DIR (np. `srodowiska/dzwiek/bin/python`), kolejka
+  program podany pełną ścieżką z $NEXUS_PROGRAMS_DIR (na przykład `srodowiska/dzwiek/bin/python`), kolejka
   ciężkich modeli rozpoznaje je po ścieżce, także w skryptach bash, a piaskownica nie dostaje
   wspólnego ekranu serwera (`DISPLAY`) i ma własne katalogi numba i matplotlib.
 
 - **Pisanie do Nexusa w trakcie pracy (27.09.2026).** Wiadomość wysłana, gdy agent pracuje,
   nie dostaje już odmowy „Poprzednie zadanie jeszcze trwa”: trafia do agenta zaraz po
   bieżącym kroku (CLI w trybie `--input-format stream-json`), stoi w jego turze z oznaczeniem
-  „przeczyta po bieżącym kroku” → „przeczytał”. Nieodebrana przed końcem pracy (koniec,
+  „przeczyta po bieżącym kroku” prowadzi do „przeczytał”. Nieodebrana przed końcem pracy (koniec,
   zatrzymanie, restart) otwiera następne zadanie rozmowy — nie ginie. Wiadomość do zadania
   w kolejce dołącza do jego treści. `backend/nexus/annotations.py`, testy `test_annotations.py`.
 - **Rozmowa głosowa obok zajętej rozmowy.** Głos uruchomiony, gdy bieżąca rozmowa pracuje,
@@ -1369,7 +1369,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
 - **Wyszukiwarka portalu nie znała polskiej odmiany.** Dopasowanie działa od początku
   wyrazu, a polszczyzna odmienia końcówki — więc klient piszący „faktury” **nie znajdował**
   artykułu, w którym stoi „fakturach”, bo żadne z tych słów nie jest początkiem drugiego.
-  Sprawdzone na przedsionku: „faktury” → 0 wyników, „faktur” → 1, „fakturach” → 1.
+  Sprawdzone na przedsionku: „faktury” prowadzi do 0 wyników, „faktur” prowadzi do 1, „fakturach” prowadzi do 1.
   Obok całego słowa próbujemy teraz jego rdzeni (najwyżej dwie litery krócej, nie poniżej
   czterech znaków), więc „umowa” trafia w „umowy” i „umowie”, a „faktury” w „fakturach”.
   Krótkich słów („ai”, „ocr”, „kody”) nie skracamy wcale. Ocena trafności liczy się z tych
@@ -1500,17 +1500,17 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   i `POPRZEDNIA-PRODUKCJA`. Usuwa dopiero `--wykonaj` — decyzja należy do człowieka;
   razem z wydaniem kasuje jego dziennik budowy.
 
-- **Zestaw Danaco Web Kit po orkiestracji agentów z weryfikatorem:** motywy 10 → **50**
+- **Zestaw Danaco Web Kit po orkiestracji agentów z weryfikatorem:** motywy 10 prowadzi do **50**
   (30 branżowych i 10 stylowych, każdy z polskim opisem, charakterem i sprawdzonym
-  kontrastem — 100 par motyw/tryb bez ani jednego niespełnionego progu), sekcje 148 → **261**
-  w 34 rodzinach, typy podstron 35 → **65**. Weryfikator liczył wszystko od nowa i budował
+  kontrastem — 100 par motyw/tryb bez ani jednego niespełnionego progu), sekcje 148 prowadzi do **261**
+  w 34 rodzinach, typy podstron 35 prowadzi do **65**. Weryfikator liczył wszystko od nowa i budował
   witryny: 20 budów na nowych motywach (45–235 podstron), dwie regresyjne na starych.
   Dziesięciu pierwotnych motywów przebieg nie ruszył — sprawdzone przebudową i porównaniem
   bit po bicie. Po całej rozbudowie sprawdziłem jeszcze wszystkie dwanaście presetów
   branżowych: każdy buduje się bez błędu (45–235 podstron), więc urośnięcie biblioteki
   niczego nie zepsuło.
 
-- **Montaż filmu ze zdjęć (`video_compose`, Studio → „Montaż”).** Nexus umiał dotąd
+- **Montaż filmu ze zdjęć (`video_compose`, Studio prowadzi do „Montaż”).** Nexus umiał dotąd
   wyłącznie przerabiać gotowe nagranie — nie umiał go *złożyć*, więc na „zrób filmik
   promocyjny z tych zdjęć” nie miał czym odpowiedzieć. Narzędzie bierze listę ujęć,
   każde zdjęcie ożywia ruchem kamery (najazd, odjazd, panorama), nakłada napis
@@ -1533,7 +1533,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   rdzenie słów, nie pełne formy — rozpoznanie mowy myli końcówki („wymiar” potrafi wrócić
   jako „wymian”) i na jednym słowie test byłby chwiejny; pierwszy przebieg bramki to
   pokazał.
-  Rejestr narzędzi: 95 → 96 (z szablonami aplikacji niżej — 98).
+  Rejestr narzędzi: od 95 do 96 (z szablonami aplikacji niżej — 98).
 
 - **„Co nowego” w Ustawieniach.** Produkt zmienia się po kilkanaście razy dziennie,
   a użytkownik nie miał gdzie tego zobaczyć — jedyną informacją o nowym wydaniu było to,
@@ -1549,7 +1549,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   po polsku, z przerwami między zdaniami) i podkład z biblioteki — muzyka wchodzi przed
   pierwszym zdaniem, schodzi pod głos i wybrzmiewa po ostatnim. Bez kwestii daje sam podkład
   przycięty z wyciszeniem. Sprawdzone przez rozpoznanie mowy z gotowego pliku: kwestie wracają
-  w kolejności. Rejestr narzędzi: 99 → 100.
+  w kolejności. Rejestr narzędzi: od 99 do 100.
 - **Zasoby strony ściągane z cudzych serwerów na własny (`site_vendor_assets`).** Kroje
   to była pierwsza połowa sprawy; druga to skrypty i arkusze z CDN-ów oraz zdjęcia ze
   stocków — w kolekcji sięga po nie 44 z 81 zbudowanych szablonów. Narzędzie przechodzi
@@ -1558,7 +1558,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   `<link>` to arkusz do pobrania, `href` na `<a>` to cudza strona i zostaje nietknięty.
   Adresy przechodzą przez tę samą blokadę co badania sieciowe (tylko http/https, tylko
   publiczne adresy IP), plik ma limit 8 MB, a błąd przy jednym pliku nie przekreśla reszty.
-  Kroje Google pomija — te przenosi `site_fonts_local`. Rejestr narzędzi: 100 → 101.
+  Kroje Google pomija — te przenosi `site_fonts_local`. Rejestr narzędzi: od 100 do 101.
 - **Kroje strony z serwera zamiast z Google (`site_fonts_local`).** Gotowe szablony
   wczytują kroje z `fonts.googleapis.com` — 44 z 81 zbudowanych szablonów kolekcji sięga po
   zasoby z sieci, a kroje Google są w tym najczęstsze. To nie jest kwestia wyglądu: każde
@@ -1568,7 +1568,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   znakami programem serwera `danaco-kroj`, wkłada `.woff2` i licencję OFL do szkicu, składa
   `kroje/kroje.css` i podmienia odsyłacze — razem z `preconnect` do Google i `@import`
   w arkuszach. Rodzina spoza repozytorium (krój firmowy, płatny) zostaje bez zmian i wraca
-  w wyniku. Rejestr narzędzi: 98 → 99. Rejestr czynności przetwarzania dostał pozycję
+  w wyniku. Rejestr narzędzi: od 98 do 99. Rejestr czynności przetwarzania dostał pozycję
   **„strona użytkownika”** (strona opublikowana pod `/s/<adres>/`): kto jest administratorem wobec
   odwiedzających, jakie dane wychodzą przy odwołaniach do cudzych serwerów i czym to
   ograniczamy.
@@ -1580,7 +1580,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   w module Kod (bez `node_modules` i bez historii gita autora) i podaje, które pliki trzeba
   przebrać w markę użytkownika. W „Możliwościach” doszła dziedzina „Aplikacje i kod”;
   `code_check` przeniósł się tam z „Twojego komputera”, gdzie nie miał czego szukać.
-  Rejestr narzędzi: 96 → 98. **Spis nie kończy się na dwóch pozycjach zestawu Danaco**:
+  Rejestr narzędzi: od 96 do 98. **Spis nie kończy się na dwóch pozycjach zestawu Danaco**:
   w kolekcji szablonów otwartych leżały 33 gotowe aplikacje i panele (AdminLTE, CoreUI,
   Tabler, TailAdmin, shadcn-admin, Vuestic, Sakai, Horizon UI…), oznaczone w metadanych
   jako `charakter: [panel, aplikacja]` — narzędzie ich nie czytało, bo patrzyło tylko
@@ -1608,7 +1608,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   personal-brand 45, real-estate 74, restaurant 53, saas 96 podstron — każdy w 2–4 s.
   Statyczny test (`test_kazdy_preset_ma_pokryte_typy_podstron`) pilnuje, żeby nowy preset
   nie wszedł z typem bez odpowiednika.
-- **Rejestr narzędzi agenta: 91 → 95.** Doszły `lottie_library` (spis animacji na serwerze),
+- **Rejestr narzędzi agenta: od 91 do 95.** Doszły `lottie_library` (spis animacji na serwerze),
   `asset_library` i `asset_to_site` (biblioteki materiałów) oraz `site_from_template` (gotowa
   witryna z kolekcji wprost do szkicu strony).
 - **Biblioteki materiałów serwera w rejestrze narzędzi.** Na serwerze leżą gotowe materiały —
@@ -1622,7 +1622,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   w `$NEXUS_PROGRAMS_DIR`, nie w repozytorium — korzysta z nich każdy projekt na serwerze,
   a repozytorium nie puchnie. Materiał, którego tutejsze programy nie otworzą (dziewięć LUT-ów
   ACES z niestandardowym zakresem wejścia), leży osobno w `nieobslugiwane-ffmpeg` i nie trafia
-  do spisu — dla programów do montażu jest poprawny, więc go nie kasujemy. Stan po instalacji: grafika 27 zestawów (m.in. unDraw 1415
+  do spisu — dla programów do montażu jest poprawny, więc go nie kasujemy. Stan po instalacji: grafika 27 zestawów (między innymi unDraw 1415
   ilustracji, Carbon 6315 piktogramów, Twemoji 4027, Open Peeps), ruch 43 zestawy (tła WebGL,
   shadery, biblioteki animacji, kolejne animacje Lottie), media 19 zestawów (dźwięki CC0,
   podkłady, LUT-y, przejścia GL Transitions). Wszystko na licencjach z allowlisty; licencja
@@ -1652,7 +1652,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   i motywami, ale moduł pokazywał wyłącznie puste pole „opisz stronę”. `GET /api/strony/kit`
   podaje presety z polskimi nazwami, a pusty moduł proponuje je jednym kliknięciem —
   witrynę buduje z nich agent narzędziem `site_from_kit`.
-- **Limit kont próbnych na adres IP: 5 → 20 (i do ustawienia).** Pięć kont na dobę z jednego
+- **Limit kont próbnych na adres IP: od 5 do 20 (i do ustawienia).** Pięć kont na dobę z jednego
   adresu blokowało całe biuro i użytkowników jednego operatora komórkowego — wszyscy siedzą za
   wspólnym adresem, a „Wejdź bez rejestracji” jest główną drogą wejścia ze strony produktu.
   Limit jest teraz w ustawieniach (`goscie_na_adres`), więc da się go zmienić bez zmiany kodu.
@@ -1691,7 +1691,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   przestrzeń. Konto ma termin ważności, a z jednego adresu wolno założyć pięć takich kont.
   Osobna piaskownica (`/api/demo`, ekran `Piaskownica`) zniknęła — pokazywała atrapę
   produktu zamiast produktu. Testy: `backend/tests/test_konto_probne.py`.
-- **Programy serwera podpięte pod agenta — 59 → 82 narzędzia.** Na dysku leżały programy,
+- **Programy serwera podpięte pod agenta — od 59 do 82 narzędzia.** Na dysku leżały programy,
   z których agent nie mógł skorzystać, bo nie miały narzędzia w rejestrze. Doszło dwadzieścia
   trzy: projekt graficzny od zera (`design_vector`, `design_compose`, `icon_find`,
   `render_lottie`), praca na zdjęciu (`colorize_photo`, `restore_faces`, `inpaint_photo`,
@@ -1816,7 +1816,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   Narzędzie `animate_explainer` renderuje scenę pisaną przez agenta: rysujący się wykres,
   przekształcający wzór, schemat wchodzący element po elemencie. Scena to kod, więc render
   idzie przez tę samą piaskownicę co sesja programistyczna — bez wyjścia do sieci i bez
-  dostępu do czegokolwiek poza katalogiem zadania. Narzędzi agenta: 83 → 91.
+  dostępu do czegokolwiek poza katalogiem zadania. Narzędzi agenta: od 83 do 91.
 - **Witryny powstają z zestawu Danaco Web Kit, a nie od pustego pliku.** Na serwerze stał
   gotowy warsztat — 12 presetów branżowych, 11 motywów, 147 sekcji, 36 typów podstron,
   18 krojów nagłówkowych i kolekcja 74 szablonów otwartych z 2744 blokami — i nie był
@@ -2290,7 +2290,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   WCAG 2.5.3 („Label in Name”): czytnik ekranu czyta jedno, a sterowanie głosem szuka
   drugiego. Ten sam podpis wchodzi więc teraz do nazwy dostępnej co do znaku (jedna stała
   w kodzie na oba miejsca), a `aria-hidden` na podpisie chroni przed przeczytaniem go dwa
-  razy. Ocena dostępności strony produktu w Lighthouse: 97 → 100.
+  razy. Ocena dostępności strony produktu w Lighthouse: od 97 do 100.
 
 - **Karta strony w mediach społecznościowych podaje prawdziwą przestrzeń.** `og:description`
   i `twitter:description` obiecywały „2 GB na start”, a plan Osobisty daje 1 GB — 2 GB jest
@@ -2334,8 +2334,8 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   pakiet wchodzi później, wstrzymania nie ma wcale.
 
   **Pomiar.** To samo wydanie przed i po, ten sam host, Lighthouse: zmierzone w przeglądarce
-  LCP **1201 ms → 409 ms**. Wynik symulowany (Lantern, dławione łącze) idzie w drugą stronę:
-  4,0 s → 5,2 s, ocena wydajności 81 → 74. Rozjazd bierze się stąd, że Lantern nie dławi
+  LCP **od 1201 ms do 409 ms**. Wynik symulowany (Lantern, dławione łącze) idzie w drugą stronę:
+  od 4,0 s do 5,2 s, ocena wydajności od 81 do 74. Rozjazd bierze się stąd, że Lantern nie dławi
   zegarów strony, tylko przelicza zapisany przebieg na modelowe łącze: plansza i wejście
   dzieją się w nim w czasie rzeczywistym, a reszta w spowolnionym. Prawdziwej przeglądarce
   nowe otwarcie wyrysowuje treść trzy razy szybciej; gorszy jest wyłącznie model. Przy ograniczonym ruchu
@@ -2360,7 +2360,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   szerokości nikt nie podał.
 
 - **Kalendarz i Chmura przed podłączeniem przestały wyglądać na awarię.** Konto bez własnej
-  przestrzeni w chmurze (m.in. konto próbne) dostawało z serwera 503 z komunikatem dla
+  przestrzeni w chmurze (między innymi konto próbne) dostawało z serwera 503 z komunikatem dla
   administratora — „Kalendarz nie jest skonfigurowany (brak adresu chmury lub hasła
   aplikacji)”, „Chmura osobista nie jest skonfigurowana (brak adresu Nextcloud lub hasła
   aplikacji)” — i oba moduły stawiały go na czerwonym pasku alarmowym nad pustą siatką
@@ -2462,7 +2462,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   szkicu miała martwe style, kroje i całe menu. Sprawdzone na witrynie presetu `saas`:
   8118 poprawionych ścieżek w 228 plikach, podstrony otwierają się pod `/s/<adres>/`
   z pełnym wyglądem i działającą nawigacją. Odsyłacz do podstrony dostaje przy okazji
-  kreskę na końcu (`/cennik` → `./cennik/`), a serwer przekierowuje adres bez kreski na
+  kreskę na końcu (`/cennik` prowadzi do `./cennik/`), a serwer przekierowuje adres bez kreski na
   adres z kreską (308) — bez tego przeglądarka bierze ostatni człon za plik i podstrona
   otwarta z menu znów traci arkusze.
 - **Open Doodles przestało być zestawem bez ani jednej ilustracji.** Zestaw przyszedł jako
@@ -2499,7 +2499,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
   autora. Zostawione mówi wyszukiwarce, że strona użytkownika jest kopią tamtej — wynik
   `site_from_template` wymienia teraz te adresy z licznikiem. Przy okazji `canonical`
   i `alternate` przestały być liczone jako „zasób z sieci”: niczego nie pobierają, a
-  zawyżały licznik i mieszały dwie różne sprawy (stąd 48 → 44 szablonów z zasobami z sieci).
+  zawyżały licznik i mieszały dwie różne sprawy (stąd od 48 do 44 szablonów z zasobami z sieci).
 - **Ostrzeżenie o zasobach z sieci mówi, z jakich serwerów.** Podawało samą liczbę
   („witryna ma 559 odwołań”), z czego nie wynikało, co pobrać. Teraz wymienia serwery
   z licznikiem (`cdn.jsdelivr.net (557)`, `fonts.googleapis.com (16)`), a kroje z Google
@@ -2577,7 +2577,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
 
 - Warstwa wizualna aplikacji przeniesiona na system projektowy Danaco Nexus: barwy,
   typografia, odstępy, promienie, cienie, czasy i krzywe pochodzą z `design-tokens/`
-  (`dist/tokens.css` → `frontend/src/tokens.css`), a nie z wartości wpisanych w arkuszu.
+  (`dist/tokens.css` prowadzi do `frontend/src/tokens.css`), a nie z wartości wpisanych w arkuszu.
   Dotychczasowa paleta robocza została usunięta.
 - Kroje marki (Figtree, Inter, Cascadia Code) serwowane z katalogu aplikacji,
   bez odwołań do usług zewnętrznych.
@@ -2664,7 +2664,7 @@ Znacznik git wydań — po wprowadzeniu znacznika wydań. Wpisy torów innych ni
 
 - **Piąta luka zgodności: zawartość ekranu telefonu.** Aplikacja Android ma języczek
   otwierający panel Nexusa nad dowolną inną aplikacją; przycisk „ekran” wysyła do asystenta
-  zrzut ekranu (zgoda systemowa za każdym razem) i/lub tekst odczytany przez opcjonalną
+  zrzut ekranu (zgoda systemowa za każdym razem) lub tekst odczytany przez opcjonalną
   usługę dostępności. Ani polityka, ani rejestr o tym nie mówiły. To najszersza kategoria
   danych w produkcie — na ekranie może być dosłownie wszystko. Dopisany **„zawartość ekranu telefonu”**
   i §6.3b z gotowym brzmieniem akapitu polityki. Przegląd całego manifestu przy okazji:

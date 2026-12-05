@@ -11,7 +11,7 @@
 
 """Pudelko produktowe skladane (tuck-end) z kartonu 0,5 mm: zamkniete stojace i drugie otwarte albo lezace.
 
-Grafika scian: --przod (szer. x wys. pudelka, domyslnie 80x160 mm, np. 1000x2000 px), --bok (glebokosc x wys., 80x160),
+Grafika scian: --przod (szer. x wys. pudelka, domyslnie 80x160 mm, na przykład 1000x2000 px), --bok (glebokosc x wys., 80x160),
 --gora (szer. x glebokosc, 80x80; gora grafiki przy zawiasie, czyli z tylu pudelka), --tyl (jak --przod, domyslnie --bok).
 Albo --logo + --kolor: znak na przodzie i na wieczku, maly znak na bokach. Wymiary --wymiary 80x80x160 (mm, szer x gleb x wys).
 Wykonczenie druku --wykonczenie mat|satyna|polysk|softtouch, --folia/--tloczenie/--lakier (auto = pod znakiem przodu i wieczka;
@@ -116,7 +116,7 @@ def plaszcz(nazwa):
         for k in range(luk + 1):
             t = math.radians(start + 90 * k / luk)
             pts.append((cx + RC * math.cos(t), cy + RC * math.sin(t)))
-    # obrot listy: zaczynamy od lewego-przedniego konca naroza (180..270) -> przod
+    # obrot listy: zaczynamy od lewego-przedniego konca naroza (180..270): przod
     n = len(pts)
     V = [(x, y, 0.0) for x, y in pts] + [(x, y, H) for x, y in pts]
     F, UV, M = [], {}, []
@@ -124,7 +124,7 @@ def plaszcz(nazwa):
     for k in range(n):
         k2 = (k + 1) % n
         mx, my = (pts[k][0] + pts[k2][0]) / 2, (pts[k][1] + pts[k2][1]) / 2
-        # sciana wg kierunku normalnej srodka odcinka
+        # sciana według kierunku normalnej srodka odcinka
         ang = math.degrees(math.atan2(my / D, mx / W))
         s = 0 if -135 <= ang < -45 else (1 if -45 <= ang < 45 else (2 if 45 <= ang < 135 else 3))
         f = (k, k2, n + k2, n + k)

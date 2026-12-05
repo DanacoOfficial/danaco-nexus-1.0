@@ -45,8 +45,8 @@ w `admin-api`), bo operacje na skrzynce wyznaczają organizację z właściciela
   być tylko skrzynka użytkownika (`kind = 'user'`) w domenie tej samej organizacji. Konto bez folderów
   jest odrzucane (409), żeby nie zapisać nadania, które niczego nie udostępnia.
 - Wysyłka jako skrzynka (uzupełnienie 2026-11-15): Stalwart 0.16.24 nie pozwala wysłać jako konto grupowe
-  na podstawie `shareWith` z `maySubmit` (`Identity/set` z adresem grupy → `invalidProperties`, `Identity/get`
-  w koncie grupowym → `forbidden`, SMTP `MAIL FROM` → `501 5.5.4`). Pozwala członkom grupy: `read-send`
+  na podstawie `shareWith` z `maySubmit` (`Identity/set` z adresem grupy prowadzi do `invalidProperties`, `Identity/get`
+  w koncie grupowym prowadzi do `forbidden`, SMTP `MAIL FROM` prowadzi do `501 5.5.4`). Pozwala członkom grupy: `read-send`
   dopisuje więc konto grupowe do `memberGroupIds` członka (łatka `memberGroupIds/{id grupy}`, inne grupy bez
   zmian), a `read` i odebranie je usuwają. Członek grupy dostaje w swoim koncie tożsamość z adresem skrzynki
   i pełny dostęp do jej folderów, także założonych później. `read` zostaje dostępem tylko przez `shareWith`.

@@ -547,7 +547,7 @@ dochodzą trzy warstwy; stan każdej opisuje ostatnia kolumna.
 | System plików | program widzi w `bwrap` łańcuch narzędzi i `/usr` tylko do odczytu, katalog roboczy przebiegu do zapisu oraz istniejące pliki z argumentów tylko do odczytu | narzędzia dziedziczą uprawnienia procesu serwera MCP | w kodzie, domyślnie włączona (`DANACO_NEXUS_1_TOOLS_ISOLATION`); bez działającego `bwrap` narzędzie nie uruchamia programu i zgłasza czytelny błąd (nie wyłącza izolacji po cichu), a kontrola `izolacja narzędzi` w `nexus-cli doctor` pokazuje ten stan; potwierdzenie działania na stagingu przed production opisuje [Eksploatacja: izolacja narzędzi](../operations/isolation-tools.md) |
 | Sieć | w tej piaskownicy domyślnie pusta przestrzeń sieciowa (`DANACO_NEXUS_1_TOOLS_NETWORK=1` wpuszcza do sieci hosta); narzędzia sieciowe z listą docelowych hostów — nie zrobione | ochrona jest w warstwie adresów (`research/web.py`), nie w warstwie procesu | tylko wspólny przełącznik dla wszystkich narzędzi |
 
-Izolacja plikowa dotyczy programów uruchamianych przez `run_command`; sam kod Pythona narzędzi (np. odczyt
+Izolacja plikowa dotyczy programów uruchamianych przez `run_command`; sam kod Pythona narzędzi (na przykład odczyt
 pliku przez bibliotekę w procesie serwera MCP) nadal działa z uprawnieniami tego procesu — jego izolacja
 wymagałaby uruchamiania całych narzędzi w osobnym procesie.
 
@@ -607,8 +607,8 @@ Zestaw minimalny:
 
 ### 12.3 Ślady
 
-OpenTelemetry z jednym identyfikatorem śladu na przebieg: żądanie HTTP → wpis do kolejki
-→ podjęcie przez proces roboczy → wywołania narzędzi → zdarzenia. `run_id` jest naturalnym
+OpenTelemetry z jednym identyfikatorem śladu na przebieg: żądanie HTTP prowadzi do wpis do kolejki
+ prowadzi do podjęcie przez proces roboczy prowadzi do wywołania narzędzi prowadzi do zdarzenia. `run_id` jest naturalnym
 kluczem korelacji, bo występuje w każdej warstwie (`db.py`, `db.py`, `db.py`,
 `mcp_server.py`).
 
@@ -680,7 +680,7 @@ i wdrożenia są ćwiczone, zanim dotkną danych właściciela.
 |---|---|---|---|
 | Repliki API | 1 (proces API) | 2 na jednej maszynie | 3+ , możliwe na wielu maszynach |
 | Procesy robocze | 1 proces × 24 przebiegi (`config.py`, na serwerze według liczby kont Claude) | 2 procesy | N procesów z pulami sesji |
-| Równoległe przebiegi | 24 | wg liczby kont Claude | ograniczone limitem konta Claude, nie kodem |
+| Równoległe przebiegi | 24 | według liczby kont Claude | ograniczone limitem konta Claude, nie kodem |
 | Miejsce plików | dysk lokalny | dysk lokalny | magazyn obiektowy |
 | Przepustowość strumieni | jedna pętla zdarzeń | dwie | liniowo z replikami |
 
@@ -712,7 +712,7 @@ Skutki uboczne skalowania, które trzeba przewidzieć:
 | Metryki | Prometheus na porcie wewnętrznym | brak / tylko dzienniki | bez liczb nie da się planować zdolności ani wykryć regresji |
 | Uwierzytelnianie klientów | klucze urządzeń z zakresem i terminem | wspólny klucz, klucz bezterminowy | dziś klucz jest bezterminowy i pełnozakresowy (`db.py`) |
 | Wielodostępność | konta i plany prowadzi Nexus Home; Nexus rozdziela dane kont | własny system kont i planów w Nexusie | konto powstaje w Home przy rejestracji; Nexus tylko izoluje dane i audytuje działania |
-| Klucz obiektu w magazynie | ścieżka z bazy (`storage_path`, `xx/<uuid>.<rozszerzenie>`) w obu implementacjach | osobny identyfikator obiektu, zmiana kolumny | przełączenie dysk ↔ S3 jest konfiguracją, a migracja plików nie dotyka rekordów |
+| Klucz obiektu w magazynie | ścieżka z bazy (`storage_path`, `xx/<uuid>.<rozszerzenie>`) w obu implementacjach | osobny identyfikator obiektu, zmiana kolumny | przełączenie dysk i S3 jest konfiguracją, a migracja plików nie dotyka rekordów |
 | Poświadczenia S3 | plik z kluczem (`ACCESS_KEY_ID=`, `SECRET_ACCESS_KEY=`, prawa 0600) wskazany `DANACO_NEXUS_1_S3_CREDENTIALS_FILE` | zmienne środowiska, klucz w pliku konfiguracji | sekrety nie trafiają do środowiska procesów ani do logów; usługi czytają plik z `$DANACO_NEXUS_1_SECRETS_DIR` |
 | Pliki dla narzędzi z magazynu obiektowego | pobranie kopii do katalogu roboczego (`FileStorage.fetch`), sprzątanie razem z katalogiem | montowanie kubełka jako systemu plików | narzędzia zostają bez zmian (`FileRef.path`), a magazyn dyskowy oddaje sam plik bez kopiowania |
 | Kolejność w kolejce | „wirtualny wiek” = czas utworzenia − priorytet × waga (`kolejka_waga_priorytetu_s`) | ścisły priorytet; osobne kolejki | zadanie głosowe wyprzedza badanie, a badanie nie głodnieje; jedno zapytanie `SKIP LOCKED` bez zmiany modelu kolejki |
@@ -723,7 +723,7 @@ Skutki uboczne skalowania, które trzeba przewidzieć:
 | Rejestr gniazd komputerów | klucz Valkey z dzierżawą 90 s odnawianą co 20 s i kanał ogłoszeń przejęcia | słownik w pamięci procesu | nowe połączenie w dowolnej replice zamyka stare (kod 4409), a upadek repliki zwalnia dzierżawę sam |
 | Limit strumieni SSE | zbiór uporządkowany Valkey z dzierżawą miejsca (domyślnie 16 na konto); niedostępny Valkey nie odcina klientów | limit tylko w pamięci procesu | działa przy wielu replikach; to ochrona przed zajęciem API, nie granica bezpieczeństwa (ta należy do fali zabezpieczeń) |
 | Pule połączeń PostgreSQL | rozmiar puli per rola procesu i budżet sumy (`nexus-cli baza-polaczenia`) porównywany z `max_connections` | domyślne wartości SQLAlchemy | serwery MCP każdego przebiegu mnożą połączenia; suma musi mieścić się w limicie przy pełnej równoległości |
-| Powiadomienia Androida | UnifiedPush z szyfrowaniem Web Push (ta sama wysyłka co dla przeglądarek), klucz VAPID serwera zapisany w rejestracji | Firebase Cloud Messaging; Web Push w WebView | WebView Androida nie ma Push API, FCM wymaga usług Google i przesyła metadane przez Google; UnifiedPush działa z dystrybutorem wybranym przez użytkownika (np. ntfy), a serwer nie zmienia ani linijki wysyłki |
+| Powiadomienia Androida | UnifiedPush z szyfrowaniem Web Push (ta sama wysyłka co dla przeglądarek), klucz VAPID serwera zapisany w rejestracji | Firebase Cloud Messaging; Web Push w WebView | WebView Androida nie ma Push API, FCM wymaga usług Google i przesyła metadane przez Google; UnifiedPush działa z dystrybutorem wybranym przez użytkownika (na przykład ntfy), a serwer nie zmienia ani linijki wysyłki |
 | Aktualizacja Nexus Desktop | `electron-updater`, dostawca „generic” na serwerze Nexusa; włączana tylko w kompilacji z nazwą wydawcy certyfikatu (`publisherName`) | własny mechanizm pobierania; ręczna instalacja; aktualizacja bez sprawdzania podpisu | biblioteka sprawdza sumę SHA-512 z `latest.yml` i — gdy zna wydawcę — podpis instalatora; bez podpisu sama suma z serwera nie wystarczy, więc mechanizm czeka na certyfikat |
 | Wersje minimalne klientów | publiczny punkt `GET /api/clients/minimum-version`; poniżej minimum odpowiedź 200 z komunikatem | kod 426 albo 4xx dla starego klienta | klient pokazuje prośbę o aktualizację i nie traktuje jej jak awarii (kryterium 7.4) |
 | Typy zdarzeń SSE | schemat JSON + generator typów (Python, TypeScript, Kotlin) i sprawdzenie w kontroli wydań | ręczne listy po obu stronach | `emit` odrzuca typ spoza schematu, a rozjazd serwera z klientami zatrzymuje kontrolę |

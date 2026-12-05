@@ -11,7 +11,7 @@
 
 """Torba papierowa z faldami bocznymi i uchwytami (skrecanymi albo plaskimi); dwie torby na podlodze: przodem i bokiem.
 
-Grafika: --nadruk = przod torby w proporcjach szer:wys (domyslnie 240x320 mm, np. 1500x2000 px); --nadruk-tyl (domyslnie
+Grafika: --nadruk = przod torby w proporcjach szer:wys (domyslnie 240x320 mm, na przykład 1500x2000 px); --nadruk-tyl (domyslnie
 ten sam), --nadruk-bok (fald boczny gleb:wys, 100x320). Albo --logo + --kolor: znak na srodku przodu i tylu.
 Papier --papier-torby kraft|bialy|kolor (kolor = --kolor, papier barwiony w masie); uchwyty --uchwyty skrecane|plaskie
 (--kolor-uchwytow). Wymiary --wymiary 240x100x320 (mm, szer x gleb x wys). Folia/tloczenie/lakier (auto) na nadruku przodu.

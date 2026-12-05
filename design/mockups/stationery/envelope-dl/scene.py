@@ -11,7 +11,7 @@
 
 """Koperta DL 110x220 mm na blacie: przod z adresem i druga koperta tylem z otwarta klapka i zadrukowanym wnetrzem.
 
-Grafika przodu: --przod w proporcjach 220:110 (np. 1760x880 px) albo --logo + --kolor (znak w lewym gornym rogu).
+Grafika przodu: --przod w proporcjach 220:110 (na przykład 1760x880 px) albo --logo + --kolor (znak w lewym gornym rogu).
 Tyl: --tyl (220:110, widok zamknietej koperty od tylu, klapka u gory) albo sklad automatyczny: kolor papieru i znak z --logo
 na klapce. Wnetrze: --wnetrze kolor (#RRGGBB), 'wzor' (znak powtarzany w kolorze --kolor-wnetrza), 'brak' albo obraz
 (proporcje rozlozonej koperty 220:(110+glebokosc klapki)). Klapka trojkatna albo prosta (--klapka), kat uchylenia --kat-klapki.
@@ -299,7 +299,7 @@ def koperta(nazwa, kat_klapki, przodem):
 
 
 def przelacz_uv(m, warstwa):
-    """Wezly Texture Coordinate.UV -> UV Map z podana warstwa (dla materialu wnetrza)."""
+    """Wezly Texture Coordinate.UV: UV Map z podana warstwa (dla materialu wnetrza)."""
     n, l = m.node_tree.nodes, m.node_tree.links
     for tc in [x for x in n if x.type == "TEX_COORD"]:
         for lk in list(tc.outputs["UV"].links):

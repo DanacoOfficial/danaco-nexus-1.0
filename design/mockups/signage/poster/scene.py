@@ -11,7 +11,7 @@
 
 """Plakat na scianie (A3, A2, B2, B1, 50x70): w ramie z szyba, przyklejony tasma albo na klipsach; papier lekko pofalowany, cien okna.
 
-Grafika: --plakat (pionowo; proporcje formatu, np. A3 297x420 mm = 1:1,414; inne proporcje sa kadrowane do srodka, bez rozciagania)
+Grafika: --plakat (pionowo; proporcje formatu, na przykład A3 297x420 mm = 1:1,414; inne proporcje sa kadrowane do srodka, bez rozciagania)
 albo --logo + --kolor. Skala realna: format w mm (--format), srodek plakatu 1,55 m nad podloga, rama 25 mm odsunieta 8 mm od sciany.
 Swiatlo: slonce z boku przez okno (--cien okno, domyslnie) albo miekkie swiatlo okna (--cien brak); obok stolik i roslina dla skali.
 Ujecia: calosc (sciana z plakatem z ok. 2,8 m, 50 mm), detal (naroznik: faktura papieru, tasma / klips / profil ramy, 100 mm).
@@ -111,7 +111,7 @@ def mat_tasma(nazwa):
 
 
 def na_sciane(ob, y):
-    """Obiekt zbudowany w XY (Z = ku widzowi) -> pionowo na scianie, srodek na wys. ZC."""
+    """Obiekt zbudowany w XY (Z = ku widzowi): pionowo na scianie, srodek na wys. ZC."""
     ob.data.transform(Matrix.Rotation(math.radians(90), 4, "X"))
     ob.location = (0.0, y, ZC)
     return ob

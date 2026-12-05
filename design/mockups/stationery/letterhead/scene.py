@@ -11,7 +11,7 @@
 
 """Papier firmowy A4 na biurku: arkusz z listem na drugim arkuszu, lekko uniesiony rog; opcjonalnie wizytowka.
 
-Grafika: --arkusz (A4 pionowo, np. 2480x3508 px) albo --logo + --kolor (znak w naglowku).
+Grafika: --arkusz (A4 pionowo, na przykład 2480x3508 px) albo --logo + --kolor (znak w naglowku).
 Ujecia: calosc (arkusze z gory pod katem), detal (naglowek z bliska pod niskim katem).
 Przyklad:
   mockup papier-firmowy --arkusz list.png --ujecie oba -o papier.png

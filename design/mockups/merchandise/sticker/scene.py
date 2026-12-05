@@ -73,7 +73,7 @@ def zwez(m, r):
 
 
 def obrys_potrace(maska, px_na_m):
-    """Maska (wiersz 0 = dol) -> najwiekszy zewnetrzny obrys (wspolrzedne w m, srodek w 0,0)."""
+    """Maska (wiersz 0 = dol): najwiekszy zewnetrzny obrys (wspolrzedne w m, srodek w 0,0)."""
     h, w = maska.shape
     pbm = os.path.join(mk.TMP, "naklejka.pbm")
     with open(pbm, "wb") as f:
@@ -146,7 +146,7 @@ def odl_do_obrysu(pt, poly):
 
 
 def buduj(nazwa, d, materialy, poz, rot_z, z0, rog=None, promien=0.005, kat_max=75.0, krok=0.0011):
-    """Naklejka: CDT obrysu + siatki punktow; rog = (kierunek_xy, odleglosc_linii_od_skraju_m) -> odklejenie."""
+    """Naklejka: CDT obrysu + siatki punktow; rog = (kierunek_xy, odleglosc_linii_od_skraju_m): odklejenie."""
     ob_ = d["obrys"]
     # rownomierne zageszczenie obrysu
     seg = np.linalg.norm(np.roll(ob_, -1, 0) - ob_, axis=1)

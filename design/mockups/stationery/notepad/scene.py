@@ -11,7 +11,7 @@
 
 """Notes A5 w twardej oprawie: zaokraglone rogi, gumka zamykajaca, tasiemka zakladki i blok kartek widoczny z boku.
 
-Grafika okladki: --okladka w proporcjach okladki 152:214 (np. 1520x2140 px) albo --logo + --kolor (znak na srodku).
+Grafika okladki: --okladka w proporcjach okladki 152:214 (na przykład 1520x2140 px) albo --logo + --kolor (znak na srodku).
 Wykonczenie okladki: --wykonczenie (domyslnie softtouch), --tloczenie auto + --tloczenie-typ wklesle (tloczenie znaku),
 --folia auto (hot-stamping znaku), --lakier auto. Gumka: --kolor-gumki; zakladka: --zakladka #RRGGBB albo brak.
 Ujecia: calosc (dwa notesy na blacie z gory pod katem, widac blok kartek i zakladke), detal (tloczenie znaku pod niskim katem z gumka).

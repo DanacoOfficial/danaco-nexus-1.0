@@ -11,9 +11,9 @@
 
 """Identyfikator na smyczy: karta PVC 54x86 mm z otworem, metalowy karabinczyk i smycz z nadrukiem ulozona na blacie.
 
-Grafika karty: --karta w proporcjach 54:86 (np. 648x1032 px; gorne 7 mm zostaw na otwor 13x3 mm)
+Grafika karty: --karta w proporcjach 54:86 (na przykład 648x1032 px; gorne 7 mm zostaw na otwor 13x3 mm)
 albo --logo + --kolor (sklad automatyczny). Smycz: tasma 20 mm, kolor --kolor-smyczy, nadruk powtarzany
---smycz-nadruk (PNG z przezroczystoscia, np. logo poziome) albo znak z --logo.
+--smycz-nadruk (PNG z przezroczystoscia, na przykład logo poziome) albo znak z --logo.
 Ujecia: calosc (karta w petli smyczy z gory pod katem), detal (otwor, karabinczyk i grubosc karty z bliska).
 Przyklad:
   mockup identyfikator --karta identyfikator.png --smycz-nadruk logo-mono-white.png --ujecie oba -o id.png

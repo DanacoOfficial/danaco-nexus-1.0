@@ -273,9 +273,9 @@ wskaźnik obrotowy (tylko w stanie ładowania, zastępuje ikonę początkową).
 | spoczynek | tło `accent-fill`, tekst `on-accent`, `shadow-soft` | tło `raised`, obrys `line-strong`, tekst `fg`, `shadow-soft` | tło przezroczyste, tekst `muted` | tło `danger-fill`, tekst `on-accent`, `shadow-soft` | tło `aurora-cool-fill`, tekst `on-accent`, `shadow-glow-ai` |
 | wskazanie | tło `accent-fill-hover` | tło `hover` | tło `hover`, tekst `fg` | tło `danger-fill-hover` | nakładka `white` × `--opacity-overlay-hover` |
 | wciśnięcie | `accent-fill-hover`, skala `--scale-press`, bez cienia | `hover`, obrys `line-control`, skala `--scale-press` | `hover`, skala `--scale-press` | `danger-fill-hover`, skala `--scale-press` | nakładka × `--opacity-overlay-press`, skala `--scale-press` |
-| fokus | obrys `focus-ring` `--border-width-focus`, odsunięcie `--border-width-focus-offset` (wszystkie warianty) | ← | ← | ← | ← |
-| wyłączony | krycie `--opacity-disabled`, bez cienia, `cursor: not-allowed` (wszystkie) | ← | ← | ← | ← |
-| ładowanie | `Spinner` w `currentColor` zamiast ikony, etykieta w formie ciągłej („Zapisuję”), szerokość zamrożona | ← | ← | ← | ← |
+| fokus | obrys `focus-ring` `--border-width-focus`, odsunięcie `--border-width-focus-offset` (wszystkie warianty) | pochodzi z | pochodzi z | pochodzi z | pochodzi z |
+| wyłączony | krycie `--opacity-disabled`, bez cienia, `cursor: not-allowed` (wszystkie) | pochodzi z | pochodzi z | pochodzi z | pochodzi z |
+| ładowanie | `Spinner` w `currentColor` zamiast ikony, etykieta w formie ciągłej („Zapisuję”), szerokość zamrożona | pochodzi z | pochodzi z | pochodzi z | pochodzi z |
 
 Przejście tła i skali: `--duration-instant`, `--easing-standard`.
 
@@ -327,7 +327,7 @@ lub niejednoznaczne — `Button` z etykietą.
 | `lg` | `--control-lg` | `--icon-size-md` |
 
 Warianty i stany jak w `Button` (najczęściej `ghost`). Dodatkowy stan **włączony**
-(przełącznik narzędzia, np. „Pokaż panel”): tło `accent-soft`, ikona `accent`,
+(przełącznik narzędzia, na przykład „Pokaż panel”): tło `accent-soft`, ikona `accent`,
 `aria-pressed="true"`.
 
 **Klawiatura i ARIA.** `aria-label` obowiązkowy, po polsku, czasownik: „Załącz plik”,
@@ -364,8 +364,8 @@ albo `Tabs`.
 | fokus | segment | `focus-ring` jak w `Button` |
 | wyłączony | segment | `--opacity-disabled` |
 
-**Klawiatura i ARIA.** `ButtonGroup` → `role="group"` z `aria-label`; przyciski przełączające
-z `aria-pressed`. `SegmentedControl` → `role="radiogroup"`, segmenty `role="radio"`,
+**Klawiatura i ARIA.** `ButtonGroup` prowadzi do `role="group"` z `aria-label`; przyciski przełączające
+z `aria-pressed`. `SegmentedControl` prowadzi do `role="radiogroup"`, segmenty `role="radio"`,
 strzałki lewo/prawo przenoszą wybór, jeden przystanek tabulacji.
 
 **Tak:** „Lista | Siatka” nad tabelą plików. **Nie:** `SegmentedControl` z ośmioma
@@ -557,8 +557,8 @@ mieszany) · etykieta? · obszar trafienia min. `--control-sm` (dotyk: `--contro
 | wskazanie | obrys `muted` | — | `fg` |
 | oznaczone | tło i obrys `accent-fill` | `on-accent` | `fg` |
 | mieszane | tło i obrys `accent-fill` | `minus`, `on-accent` | `fg` |
-| fokus | + obrys `focus-ring` z odsunięciem | ← | ← |
-| wyłączone | `--opacity-disabled` całości | ← | ← |
+| fokus | + obrys `focus-ring` z odsunięciem | pochodzi z | pochodzi z |
+| wyłączone | `--opacity-disabled` całości | pochodzi z | pochodzi z |
 | błąd | obrys `danger` | — | komunikat `danger` pod grupą |
 
 **Klawiatura i ARIA.** `<input type="checkbox">` albo `role="checkbox"` z `aria-checked`
@@ -1057,7 +1057,7 @@ widok. Informacja bez decyzji — `Toast`.
 
 | Stan | Tokeny / zachowanie |
 |---|---|
-| wejście | `scrim` krycie 0 → 1 i okno skala `--scale-enter` → 1, `--duration-moderate`, `--easing-enter` |
+| wejście | `scrim` krycie od 0 do 1 i okno skala `--scale-enter` prowadzi do 1, `--duration-moderate`, `--easing-enter` |
 | wyjście | `--duration-base`, `--easing-exit` |
 | wysyłanie | przycisk główny w stanie ładowania, pozostałe `aria-disabled` |
 | błąd formularza | pola w stanie błędu, fokus na pierwszym błędnym polu |
@@ -1274,7 +1274,7 @@ kropka nieprzeczytania 6 px `accent` przy lewej krawędzi.
 `role="feed"`; strzałki między pozycjami; `Enter` otwiera źródło (rozmowę, plik).
 
 **Tak:** „Agent zakończył pracę — Poprawa skanu i OCR faktury · 4 kroki · 38 s”.
-**Nie:** kopia każdego dymka sukcesu z sesji (np. „Zapisano ustawienia”).
+**Nie:** kopia każdego dymka sukcesu z sesji (na przykład „Zapisano ustawienia”).
 
 ```ts
 interface NotificationItem { id: string; kind: 'agent' | 'error' | 'automation' | 'sync' | 'info';
@@ -1372,7 +1372,7 @@ interface TagProps extends BaseProps {
 |---|---|---|---|
 | `user` | koło `--radius-pill` | zdjęcie albo `--color-primary-700` | inicjały `label` 600, `--color-white` |
 | `assistant` | superelipsa `--radius-icon` | `--color-brand-aurora` | znak (łuk i punkt), biały, 62% kafla |
-| `assistant` w pracy | jak wyżej + `--shadow-glow-ai`, oddech `--duration-ambient` | ← | ← |
+| `assistant` w pracy | jak wyżej + `--shadow-glow-ai`, oddech `--duration-ambient` | pochodzi z | pochodzi z |
 
 | Rozmiar | px | Użycie |
 |---|---|---|
@@ -1474,8 +1474,8 @@ karty, odpowiedź przed pierwszym tokenem). Odświeżenie istniejącej treści �
 `--opacity-pending`, nie szkielet.
 
 **Anatomia.** prostokąty `--radius-sm` o wysokości wiersza tekstu (12–14 px) i szerokościach
-60–92%; koło dla awatara; gradient przesuwu `hover` → `line` → `hover` (ciemny) /
-`hover` → `side` → `hover` (jasny), `--duration-ambient`, `--easing-linear`.
+60–92%; koło dla awatara; gradient przesuwu `hover` prowadzi do `line` prowadzi do `hover` (ciemny) /
+`hover` prowadzi do `side` prowadzi do `hover` (jasny), `--duration-ambient`, `--easing-linear`.
 
 **Klawiatura i ARIA.** Kontener `aria-busy="true"`, szkielet `aria-hidden="true"`; region
 ogłasza „Wczytywanie plików”. Po `--delay-load-timeout` bez danych — komunikat z przyciskiem „Spróbuj ponownie”.
@@ -1698,7 +1698,7 @@ Raycast (tryby, podgląd), Linear (grupy, skróty).
 | wyszukiwanie | `Spinner` `ai` w miejscu ikony `search` |
 | brak wyników | `EmptyState` `no-results` z `Button` `ai` „Zapytaj asystenta”; stopka z listą trybów |
 
-Otwarcie: `scrim`, `--z-dialog`, wejście `--duration-base`, skala `--scale-enter` → 1, `--easing-enter`.
+Otwarcie: `scrim`, `--z-dialog`, wejście `--duration-base`, skala `--scale-enter` prowadzi do 1, `--easing-enter`.
 Paleta pojawia się w górnej jednej trzeciej okna, nie w środku.
 
 **Klawiatura i ARIA.** Wzorzec `combobox` + `listbox` z grupami (`role="group"`,
@@ -2110,9 +2110,9 @@ tła, retusz twarzy).
 narzędzia 32 px (`accent-soft` / `accent`), nazwa działania (`label` 14), plik źródłowy
 (`caption` `subtle`), `SegmentedControl` „Porównanie · Tylko wynik” · treść (podgląd /
 `BeforeAfterCompare` / tekst / tabela) · pasek metadanych (`caption` `muted`, wartości `fg`
-500, cyfry tabelaryczne): narzędzie, rozdzielczość przed → po, czas · stopka działań:
+500, cyfry tabelaryczne): narzędzie, rozdzielczość przed prowadzi do po, czas · stopka działań:
 „Pobierz” (`primary` `sm`), „Zastąp oryginał” (`secondary`), kolejne narzędzie (`ghost`,
-np. „Wykonaj OCR”).
+na przykład „Wykonaj OCR”).
 
 **Anatomia `BeforeAfterCompare`.** obszar 280 px (w panelu bocznym — pełna wysokość)
 na tle `side` · połowa „Przed” z lewej, „Po” z prawej · uchwyt: linia 2 px

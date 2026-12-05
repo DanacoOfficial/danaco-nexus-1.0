@@ -287,7 +287,7 @@ def wezly_dzianiny(n, l, pb, kolor, wektor_obj, sila_n=0.7, skala=0.24):
         _, P = mk._pliki_pbr("ph", a.dzianina)
         td = mk.tex_obraz(n, l, mk.obraz(P["kolor"]), mp.outputs["Vector"], "Linear", "REPEAT")
         bw = n.new("ShaderNodeRGBToBW"); l.new(td.outputs["Color"], bw.inputs["Color"])
-        # jasnosc tekstury wzgledem sredniej -> modulacja koloru (melanz silniej)
+        # jasnosc tekstury wzgledem sredniej: modulacja koloru (melanz silniej)
         srednia = 0.36 if a.dzianina == "cotton_jersey" else 0.30
         mm = n.new("ShaderNodeMath"); mm.operation = "MULTIPLY"; mm.inputs[1].default_value = 1 / srednia
         l.new(bw.outputs["Val"], mm.inputs[0])

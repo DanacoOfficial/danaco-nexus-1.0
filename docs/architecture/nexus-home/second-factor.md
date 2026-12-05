@@ -152,7 +152,7 @@ Wszystkie trasy leżą pod `/api/account`. „Sesja” oznacza ważne ciasteczko
 | `acr_values` | poziom `https://refeds.org/profile/mfa` wymusza ponowne logowanie, gdy konto ma drugi składnik, a sesja go nie ma; konto bez drugiego składnika dostaje token z faktycznym `acr` |
 
 Znacznik `wymus_od` (`oidc/reauthentication.py`) to chwila żądania podpisana kluczem wystawcy (HMAC);
-sesja założona od tej chwili spełnia wymóg, co kończy pętlę authorize → logowanie → authorize. Znacznik
+sesja założona od tej chwili spełnia wymóg, co kończy pętlę authorize prowadzi do logowanie prowadzi do authorize. Znacznik
 jest ważny 30 minut, a podrobiony jest ignorowany. Strona `/zaloguj` nie przekierowuje zalogowanego
 użytkownika, gdy adres powrotu zawiera `wymus_od`.
 

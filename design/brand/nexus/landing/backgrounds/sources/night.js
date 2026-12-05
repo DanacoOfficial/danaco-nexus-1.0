@@ -8,7 +8,7 @@
 // Author:           Danaco Official
 // Version:          1.0.0, 2026-12-05
 // License:          see the LICENSE file or https://www.danaco-group.pl
-// Tło „Siatka horyzontu / cisza nocy”: łuk horyzontu planety z chłodną poświatą atmosfery (Iris → Sky),
+// Tło „Siatka horyzontu / cisza nocy”: łuk horyzontu planety z chłodną poświatą atmosfery (od Iris do Sky),
 // bardzo słaba siatka powierzchni płynąca ku widzowi i gwiazdy dryfujące w trzech głębokościach.
 // Najspokojniejsze z teł — przeznaczone do sekcji prywatności.
 

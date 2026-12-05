@@ -116,10 +116,10 @@ i sesje; liczby w nawiasach to porty usług w sieci Compose.
 
 | Przepływ | Przebieg |
 |---|---|
-| Przyjęcie poczty | MX → Stalwart (SPF, DKIM, DMARC, reguły antyspamowe, milter ClamAV) → Sieve użytkownika → skrzynka; webhook do control-plane zapisuje ślad (bez treści) |
-| Wysyłka | klient (JMAP `EmailSubmission` albo SMTP 587/465) → podpis DKIM (RSA i Ed25519) → doręczenie do MX odbiorcy; wobec STARTTLS, MTA-STS i DANE odbiorcy działa domyślne zachowanie Stalwarta; bez limitów ilości poczty zależnych od planu |
-| Rejestracja | konto w Nexus Home (także z aplikacji Nexus Mail) → Home woła control-plane → skrzynka `<login>@nexus.mail.pl` → logowanie kontem Home do webmaila |
-| Usunięcie konta | Home wysyła zdarzenie `konto_usuniete` → control-plane usuwa skrzynkę i dane konta od razu; skrzynka pod blokadą prawną zostaje (odpowiedź 409, [ADR-0110](../../../adr/nexus-mail/0110-lock-legal-at-deletion-accounts.md)), reszta konta znika od razu, a Home ponawia zdarzenie, aż administrator zdejmie blokadę i skrzynka zniknie |
+| Przyjęcie poczty | MX prowadzi do Stalwart (SPF, DKIM, DMARC, reguły antyspamowe, milter ClamAV) prowadzi do Sieve użytkownika prowadzi do skrzynka; webhook do control-plane zapisuje ślad (bez treści) |
+| Wysyłka | klient (JMAP `EmailSubmission` albo SMTP 587/465) prowadzi do podpis DKIM (RSA i Ed25519) prowadzi do doręczenie do MX odbiorcy; wobec STARTTLS, MTA-STS i DANE odbiorcy działa domyślne zachowanie Stalwarta; bez limitów ilości poczty zależnych od planu |
+| Rejestracja | konto w Nexus Home (także z aplikacji Nexus Mail) prowadzi do Home woła control-plane prowadzi do skrzynka `<login>@nexus.mail.pl` prowadzi do logowanie kontem Home do webmaila |
+| Usunięcie konta | Home wysyła zdarzenie `konto_usuniete` prowadzi do control-plane usuwa skrzynkę i dane konta od razu; skrzynka pod blokadą prawną zostaje (odpowiedź 409, [ADR-0110](../../../adr/nexus-mail/0110-lock-legal-at-deletion-accounts.md)), reszta konta znika od razu, a Home ponawia zdarzenie, aż administrator zdejmie blokadę i skrzynka zniknie |
 | Czas rzeczywisty | JMAP push (EventSource) do webmaila i desktopu |
 
 Diagramy sekwencji: [sekwencje](sequences.md).

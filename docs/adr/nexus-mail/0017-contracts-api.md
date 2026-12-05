@@ -17,7 +17,7 @@
 
 ## Rozważone warianty
 
-| Kryterium | `@nestjs/swagger` → OpenAPI 3.1 → `openapi-typescript` + `openapi-fetch` | Ręczne typy | tRPC |
+| Kryterium | `@nestjs/swagger` prowadzi do OpenAPI 3.1 prowadzi do `openapi-typescript` + `openapi-fetch` | Ręczne typy | tRPC |
 |---|---|---|---|
 | Kontrakt dla klientów spoza TS | tak | nie | nie |
 | Rozjazd kontrakt–kod | wykrywany w kontroli lokalnej wydań (`openapi:check`) | ciągły | brak, ale tylko TS |

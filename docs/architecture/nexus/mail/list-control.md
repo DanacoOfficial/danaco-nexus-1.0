@@ -51,7 +51,7 @@ Po próbie zatrzymać mailpit i usunąć bazę.
 
 ## 3. Doręczenie na stagingu — do wykonania przez operatora
 
-Warunek: działająca poczta systemowa (`GET /api/portal/state` → `poczta_dziala: true`) i `DANACO_NEXUS_1_PORTAL_COMPANY_*`
+Warunek: działająca poczta systemowa (`GET /api/portal/state` prowadzi do `poczta_dziala: true`) i `DANACO_NEXUS_1_PORTAL_COMPANY_*`
 w konfiguracji stagingu. Wysyłka drogą production — kontem systemowym z konfiguracji środowiska — na skrzynkę
 testową właściciela (zewnętrzną: Gmail albo Outlook):
 

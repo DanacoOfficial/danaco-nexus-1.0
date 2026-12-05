@@ -11,7 +11,7 @@
 
 """Kubek ceramiczny 330 ml (Ø82x95 mm) z nadrukiem owinietym wokol scianki; drugi kubek obok, blat i sciana.
 
-Grafika: --nadruk = pelny pas wokol kubka w proporcji obwod:wysokosc 257,6:95 mm (np. 2576x950 px); lewa i prawa
+Grafika: --nadruk = pelny pas wokol kubka w proporcji obwod:wysokosc 257,6:95 mm (na przykład 2576x950 px); lewa i prawa
 krawedz grafiki schodza sie pod uchem, srodek grafiki (50%) jest naprzeciw ucha, a 75% szerokosci to bok widoczny,
 gdy ucho jest po prawej (ujecie calosc). Albo --logo + --kolor (kolor kubka): znak skladany na bokach kubka
 (--strony 2 = po obu stronach, jak w typowym nadruku sublimacyjnym). Przezroczystosc PNG = kolor szkliwa.
@@ -50,7 +50,7 @@ kolor_wn = a.kolor_wnetrza or kolor_kubka
 
 # ---------------------------------------------------------------- geometria
 def zaokraglij(punkty, n=8):
-    """Lamana (r, z, promien_zaokraglenia) -> punkty z lukami stycznymi w narozach."""
+    """Lamana (r, z, promien_zaokraglenia): punkty z lukami stycznymi w narozach."""
     wyn = [Vector((punkty[0][0], punkty[0][1]))]
     for i in range(1, len(punkty) - 1):
         P = Vector(punkty[i][:2]); rad = punkty[i][2]

@@ -33,7 +33,7 @@ i pliki składane z nich przez `narzedzia/measurement/cart.py przygotuj`.
 | Transkrypcja 1 h bez streszczenia | agent | nagranie 1 h (MP3 64 kb/s mono) |
 | Transkrypcja 1 h ze streszczeniem | agent | to samo nagranie |
 | Tłumaczenie 10 stron przez agenta | agent | umowa ramowa po angielsku, ok. 10 stron A4 (DOCX) |
-| Tłumaczenie 10 stron w module Tłumacz | moduł | ten sam dokument, EN → PL, styl neutralny |
+| Tłumaczenie 10 stron w module Tłumacz | moduł | ten sam dokument, EN prowadzi do PL, styl neutralny |
 | Powiększenie zdjęcia | agent | `photo-1974.jpg`, ×4 |
 | Krótkie pytanie | agent | bez plików |
 
@@ -60,7 +60,7 @@ Ograniczenia wejścia, o których trzeba pamiętać przy odczycie wyników:
 
 „Ile mieści się w przydziale” to przydział kredytów (próba — `probny_kredyty` planu
 domyślnego, plany — `kredyty_okresowo` z katalogu) podzielony przez medianę kredytów zadania.
-Koszt w złotych to koszt silnika razy kurs USD/PLN podany przy zbieraniu (np. z `nbp-kursy`).
+Koszt w złotych to koszt silnika razy kurs USD/PLN podany przy zbieraniu (na przykład z `nbp-kursy`).
 
 Zadania idą **po kolei**, nie równolegle: czas zajęcia miejsca ma być czasem jednego zadania,
 a nie zadania czekającego na inne.
@@ -106,7 +106,7 @@ model). Czas: kilka godzin, głównie transkrypcje.
    ```
 
    `--do-dokumentu` wpisuje wynik w sekcję niżej zamiast wypisywać go na ekran. Plik wyników
-   musi być czytelny dla konta usług (np. skopiowany do katalogu tymczasowego z prawami 644).
+   musi być czytelny dla konta usług (na przykład skopiowany do katalogu tymczasowego z prawami 644).
 
 5. Po pomiarze: wyniki w tym dokumencie (commit), klucz urządzenia cofnięty w module Sprzęt;
    przebiegi i pliki pomiaru można usunąć z konta testowego w aplikacji.

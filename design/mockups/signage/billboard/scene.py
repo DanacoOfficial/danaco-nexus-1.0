@@ -11,7 +11,7 @@
 
 """Billboard 6x3 m na slupie: plakat z arkuszy papieru (widoczne laczenia), rama, pomost i naswietlacze; dzien albo wieczor.
 
-Grafika: --billboard (poziomo, 2:1, np. 3000x1500 px; inne proporcje sa kadrowane do srodka, bez rozciagania) albo --logo + --kolor.
+Grafika: --billboard (poziomo, 2:1, na przykład 3000x1500 px; inne proporcje sa kadrowane do srodka, bez rozciagania) albo --logo + --kolor.
 Skala realna: pole 6,0 x 3,0 m, konstrukcja 6,2 x 3,2 x 0,35 m na slupie o srednicy 0,6 m, dol pola 5,0 m nad terenem, trzy
 naswietlacze LED na wysiegnikach nad polem (wieczorem swieca). Tlo: niebo i miasto z HDRI, teren przechodzi w HDRI bez szwu.
 Ujecia: calosc (billboard z ok. 19 m, 40 mm, spod lekko w gore), detal (naroze pola z naswietlaczem, laczenia arkuszy, 100 mm).

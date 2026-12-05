@@ -11,7 +11,7 @@
 
 """Butelka szklana (wino 750 ml albo oliwa 500 ml) z papierowa etykieta owinieta na cylindrze, plynem i zamknieciem.
 
-Grafika: --etykieta = cala etykieta 90x110 mm (szer. x wys., np. 1800x2200 px), owinieta na brzuscu butelki
+Grafika: --etykieta = cala etykieta 90x110 mm (szer. x wys., na przykład 1800x2200 px), owinieta na brzuscu butelki
 (srodek etykiety do kamery). Albo --logo + --kolor (kolor papieru etykiety): znak skladany na srodku etykiety.
 Wykonczenie etykiety: --papier (bawelniany = czerpany papier winiarski), --folia/--tloczenie/--lakier (auto = pod znakiem).
 Szklo --szklo (zielone, oliwkowe, brazowe, bezbarwne, flint-niebieskie albo #RRGGBB), plyn --plyn (czerwone-wino,
@@ -59,7 +59,7 @@ PX = (1800, 2200)
 
 # ---------------------------------------------------------------- geometria obrotowa
 def zaokraglij(punkty, n=8):
-    """Lamana (r, z, promien) -> punkty z lukami stycznymi w narozach."""
+    """Lamana (r, z, promien): punkty z lukami stycznymi w narozach."""
     wyn = [Vector((punkty[0][0], punkty[0][1]))]
     for i in range(1, len(punkty) - 1):
         P = Vector(punkty[i][:2]); rad = punkty[i][2]

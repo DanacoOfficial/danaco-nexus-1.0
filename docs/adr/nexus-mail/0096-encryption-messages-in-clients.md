@@ -25,7 +25,7 @@ implementacji: wiadomość zaszyfrowana była dla nich nieczytelnym blokiem, a a
 
 1. **Jedna warstwa w `client-core`** (`src/crypto`): `pgp.ts` (openpgp 6, klucze v4 curve25519, szyfrowanie, podpis
    odłączony, weryfikacja, Autocrypt, Setup Message), `smime.ts` (pkijs: CMS `SignedData` i `EnvelopedData`, import
-   PKCS#12), `mime.ts` i `protect.ts` (budowa PGP/MIME wg RFC 3156 i S/MIME), `open.ts` (odszyfrowanie i raport
+   PKCS#12), `mime.ts` i `protect.ts` (budowa PGP/MIME według RFC 3156 i S/MIME), `open.ts` (odszyfrowanie i raport
    podpisu), `service.ts` (`CryptoService`: klucze własne i rozmówców, hasła, publikacja, ochrona i otwieranie).
    Web, desktop i mobile mają własne widoki (design-system) nad tą samą logiką i tymi samymi tekstami (`crypto.*`,
    `errors.crypto*` w katalogu tekstów `client-core`).

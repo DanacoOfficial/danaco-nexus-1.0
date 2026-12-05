@@ -11,7 +11,7 @@
 
 """Laptop i telefon na biurku: aluminiowe obudowy, swiecace ekrany za szyba z odbiciami otoczenia, oszczedne rekwizyty.
 
-Grafika: --ekran (laptop, 16:10, np. 2880x1800 px) i --ekran-telefonu (np. 390x844 pt = 780x1688 px);
+Grafika: --ekran (laptop, 16:10, na przykład 2880x1800 px) i --ekran-telefonu (na przykład 390x844 pt = 780x1688 px);
 bez nich ekrany skladane z --logo na tle --kolor (ciemna tapeta ze znakiem).
 Ujecia: calosc (biurko z laptopem, telefonem, roslina i kubkiem), detal (telefon z bliska, laptop rozmyty w tle).
 Przyklad:

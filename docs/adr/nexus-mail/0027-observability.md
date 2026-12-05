@@ -42,7 +42,7 @@ Express i Nest są pakietami CommonJS.
 
 ## Konsekwencje
 
-- Śledzenie żądania przechodzi przez BFF → control-plane/admin-api → PostgreSQL w jednym
+- Śledzenie żądania przechodzi przez BFF prowadzi do control-plane/admin-api prowadzi do PostgreSQL w jednym
   śladzie (propagacja W3C Trace Context przez instrumentację HTTP).
 - Aplikacje Next.js (BFF) nie mają jeszcze własnego eksportu śladów; ich żądania do usług widać po
   stronie usług.

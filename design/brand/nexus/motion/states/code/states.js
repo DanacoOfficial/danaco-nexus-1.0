@@ -140,7 +140,7 @@
       utworz: (kontener, o = {}) => (o.wariant === "toast" ? toast(kontener, { ...TOASTY[id], ikona: (slot) => znacznik(slot, { rozmiar: 20 }, id) }) : znacznik(kontener, o, id)),
     });
 
-  // Połączenie: szary punkt pod przerywanym łukiem (Nexus niedostępny) → punkt się podrywa,
+  // Połączenie: szary punkt pod przerywanym łukiem (Nexus niedostępny): punkt się podrywa,
   // łuk domyka się światłem Aurory. Wariant „pasek”: pasek offline pod paskiem górnym.
   function znakPolaczenia(kontener, o, t0 = 0) {
     const t = T();
@@ -240,7 +240,7 @@
     },
   });
 
-  // Przesyłanie: postęp wg rzeczywistych próbek, błysk na czole paska, strzałka w kaflu
+  // Przesyłanie: postęp według rzeczywistych próbek, błysk na czole paska, strzałka w kaflu
   // podskakuje przy każdej paczce; po 100% pasek cofa się do kafla, który przyjmuje plik.
   zarejestruj("przesylanie", {
     nazwa: "Przesyłanie pliku",

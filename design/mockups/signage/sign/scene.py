@@ -27,7 +27,7 @@ import bpy
 import numpy as np
 from mathutils import Vector
 
-ELEWACJE = {  # nazwa -> (katalog tekstury, bok kafla w m, ton)
+ELEWACJE = {  # nazwa: (katalog tekstury, bok kafla w m, ton)
     "beton": ("concrete_wall_008", 3.0, None), "tynk": ("white_plaster_02", 2.5, "#F2EFEA"),
     "cegla": ("red_brick", 1.2, None), "plyty": ("rectangular_facade_tiles", 2.4, None),
     "okladzina": ("exterior_wall_cladding_03", 2.0, None),
@@ -149,7 +149,7 @@ def prostopadloscian(nazwa, x0, y0, z0, x1, y1, z1, material, faza=0.0):
 
 
 def mat_szyba(nazwa, odcien=(0.86, 0.92, 0.9), szorstkosc=0.015):
-    """Cienka szyba: przezroczystosc + odbicie wg Fresnela (przepuszcza cienie, bez kaustyk)."""
+    """Cienka szyba: przezroczystosc + odbicie według Fresnela (przepuszcza cienie, bez kaustyk)."""
     m = bpy.data.materials.new(nazwa); m.use_nodes = True
     n, l = m.node_tree.nodes, m.node_tree.links
     n.clear()
@@ -349,7 +349,7 @@ else:
     for pl in ob.data.polygons:
         if pl.normal.z < -0.5:
             pl.material_index = 2
-    # tylne sciany siegaja do sciany: litery stoja na dystansach (lokalne z=0 -> y=-ODSTEP)
+    # tylne sciany siegaja do sciany: litery stoja na dystansach (lokalne z=0: y=-ODSTEP)
     ob.location = (0, 0, ZNAK_Z)
     ob.rotation_euler = (math.radians(90), 0, 0)
     bpy.context.view_layer.update()

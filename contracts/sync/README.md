@@ -59,7 +59,7 @@ współdzielonym sekretem. Pliki sekretów obu stron i adresy etapów są w opis
 |---|---|---|
 | `POST /internal/accounts/{sub}/delete` | usunięcie konta i wszystkich danych konta usuniętego w Home, razem z dziennikiem audytowym; 204 także przy powtórzeniu | `X-Nexus-One-Sekret` |
 | `GET` i `DELETE /internal/accounts/{sub}/sync` | widok i czyszczenie danych Sync w panelu konta | `X-Nexus-One-Sekret` |
-| `POST /internal/account-events` | odbiornik zdarzeń konta Home: `konto_usuniete` → 204; `dane_ponad_plan_do_usuniecia` → 200 `{wykonano: false}`, bo dane Sync nie wymagają płatnego planu | `X-Nexus-Sekret` (osobny sekret zdarzeń) |
+| `POST /internal/account-events` | odbiornik zdarzeń konta Home: `konto_usuniete` prowadzi do 204; `dane_ponad_plan_do_usuniecia` prowadzi do 200 `{wykonano: false}`, bo dane Sync nie wymagają płatnego planu | `X-Nexus-Sekret` (osobny sekret zdarzeń) |
 
 ---
 

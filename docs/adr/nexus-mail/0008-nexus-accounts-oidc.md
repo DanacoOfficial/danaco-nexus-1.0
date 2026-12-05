@@ -66,7 +66,7 @@ Stalwart: **katalog domyślny** `x:Directory` typu `Oidc` (`Authentication.direc
   w trybie recovery, przechowywanym w menedżerze sekretów).
 - Konta systemowe (`postmaster`, `abuse`, `dmarc`, `tlsrpt`) nie mają haseł — obsługują je osoby przez
   skrzynki współdzielone i uprawnienia.
-- Kolejność startu: `nexus-mail-accounts` (zdrowy) → Stalwart.
+- Kolejność startu: `nexus-mail-accounts` (zdrowy) prowadzi do Stalwart.
 - Rotacja kluczy podpisu kont: nowy klucz publikowany w JWKS 24 h przed użyciem, stary pozostaje 24 h po
   wycofaniu (≫ 300 s okna odświeżania Stalwarta i czasu życia tokenu).
 

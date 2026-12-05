@@ -11,7 +11,7 @@
 
 """Wizytowka 85x55 mm: przod, tyl i stosik kart na blacie; folia, tloczenie, lakier, barwione krawedzie.
 
-Grafika: --front / --tyl w proporcjach 85:55 (np. 1700x1100 px) albo --logo + --kolor (sklad automatyczny).
+Grafika: --front / --tyl w proporcjach 85:55 (na przykład 1700x1100 px) albo --logo + --kolor (sklad automatyczny).
 Ujecia: calosc (dwie karty i stosik z gory pod katem), detal (makro na znak pod niskim katem).
 Przyklad:
   mockup wizytowka --logo znak.png --kolor '#15131A' --folia auto --tloczenie auto --ujecie oba -o wizytowka.png

@@ -52,7 +52,7 @@
     s("feGaussianBlur", { stdDeviation: sd }, f);
     return `url(#${id})`;
   };
-  // Pojawienie „pop”: skala --scale-pop → 1 krzywą emphasized.
+  // Pojawienie „pop”: skala --scale-pop: 1 krzywą emphasized.
   const pop = (t, od, dl = "base") => [
     [od, { o: 0, s: t.pop }],
     [od + czas(dl), { o: 1, s: 1 }, "emphasized"],

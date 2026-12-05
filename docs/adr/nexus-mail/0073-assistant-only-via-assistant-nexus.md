@@ -69,8 +69,8 @@ pozostały mechanizm modeli.
 
 ### Połączenie Maila z asystentem Nexusa
 
-Przeglądarka → BFF webmaila (`/api/assistant/:task`, nagłówek CSRF, token dołącza serwer) → usługa `assistant`
-(`POST /v1/assistant/:task`, token Home z zakresami `nexus.mail` i `nexus.assistant`) → API Nexusa (`/api/conversations`,
+Przeglądarka prowadzi do BFF webmaila (`/api/assistant/:task`, nagłówek CSRF, token dołącza serwer) prowadzi do usługa `assistant`
+(`POST /v1/assistant/:task`, token Home z zakresami `nexus.mail` i `nexus.assistant`) prowadzi do API Nexusa (`/api/conversations`,
 `/api/conversations/{id}/messages`, `/api/runs/{id}/events`) tym samym tokenem. Token bez zakresu `nexus.assistant`
 kończy się odpowiedzią 403 `assistant-sign-in-required` przed wywołaniem Nexusa; 402 Nexusa to `plan-required`, pozostałe
 błędy Nexusa to 503 `assistant-unavailable`.

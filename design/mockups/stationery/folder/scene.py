@@ -11,8 +11,8 @@
 
 """Teczka ofertowa A4 220x310 mm: zamknieta teczka i druga otwarta z kieszenia, wizytowka w nacieciach i dokumentami.
 
-Grafika: --okladka (przod, proporcje 220:310, np. 1760x2480 px) albo --logo + --kolor (znak na srodku okladki).
-Maski wykonczen w proporcjach okladki: --folia (np. teczka-folia.png albo 'auto'), --tloczenie, --lakier; --wykonczenie softtouch.
+Grafika: --okladka (przod, proporcje 220:310, na przykład 1760x2480 px) albo --logo + --kolor (znak na srodku okladki).
+Maski wykonczen w proporcjach okladki: --folia (na przykład teczka-folia.png albo 'auto'), --tloczenie, --lakier; --wykonczenie softtouch.
 Wnetrze: --wnetrze (rozklad wnetrza 444:310 - lewa strona, grzbiet 4 mm, prawa strona) albo --kolor-wnetrza;
 kieszen w kolorze wnetrza (--kieszen = osobna grafika kieszeni 218:105). W kieszeni --dokument (A4) i --wizytowka (85:55).
 Ujecia: calosc (teczka zamknieta i otwarta obok, z gory pod katem), detal (folia i faktura okladki pod niskim katem).

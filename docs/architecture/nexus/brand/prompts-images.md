@@ -392,7 +392,7 @@ laser line scanning across the paper, soft blue light, dark navy background, min
 **Zalecenie dla SDXL:** model gubi kartkę, gdy w scenie jest też promień. Kartkę
 generuje się osobnym promptem („a single sheet of blank white paper on a dark graphite desk,
 macro, top light, dark navy background”), a linię światła dokłada w obróbce warstwą
-gradientu Iris → Sky w trybie „screen”.
+gradientu Iris prowadzi do Sky w trybie „screen”.
 
 **Prompt negatywny:** przyrostek z [sekcji „Przyrostek negatywny”](#32-przyrostek-negatywny) oraz
 `scanner machine, printer, laser show, red laser, legible text, handwriting, stack of papers`.
@@ -579,7 +579,7 @@ bez osi (błąd próbki `wiedza-b.png`).
 | **Cel i miejsce użycia** | Poziomy pas między sekcjami funkcji strony produktu: pliki przechodzą przez przestrzeń Nexusa i wychodzą uporządkowane. |
 | **Kompozycja** | Szereg szklanych arkuszy przesuwających się od lewej ku prawej przez pierścień (łuk) światła; arkusze po lewej przygaszone i nieregularne, po prawej — jasne, równe. |
 | **Kadr** | Panorama z boku, obiektyw 35 mm, ruch zaznaczony delikatnym rozmyciem po lewej. |
-| **Światło** | Pierścień światła w pełnej Aurorze (orange → pink → violet → sky blue); arkusze przejmują barwę po przejściu przez pierścień. |
+| **Światło** | Pierścień światła w pełnej Aurorze (orange prowadzi do pink prowadzi do violet prowadzi do sky blue); arkusze przejmują barwę po przejściu przez pierścień. |
 | **Paleta HEX** | `#0D0F17` · `#191B25` · `#FF8A5B` · `#F2528F` · `#7B5CFF` · `#3BA7FF` · `#F9FAFE` |
 | **Materiały** | Szkło matowe (arkusze), światło (pierścień). |
 | **Nastrój** | Płynność, przemiana, sprawczość. |
@@ -789,7 +789,7 @@ render; postać przyjazna; jedno źródło światła; brak tekstu na arkuszu.
 | **Cel i miejsce użycia** | Sekcja „Plany i codzienność” strony produktu (plan wycieczki, plan dnia, przepis, lista zakupów); grafiki sezonowe (wakacje, ferie). |
 | **Kompozycja** | Rozłożona papierowa mapa na ciemnym stole nocą; jeden mały, ciepły punkt światła oznacza cel; obok kubek i notes. Linia trasy zaznaczona cienką nicią światła. |
 | **Kadr** | Plan średni z góry pod kątem 60°, obiektyw 35 mm, głębia ostrości średnia. |
-| **Światło** | Punkt celu (warm orange) i nić trasy (violet → sky blue); otoczenie w półmroku. |
+| **Światło** | Punkt celu (warm orange) i nić trasy (violet prowadzi do sky blue); otoczenie w półmroku. |
 | **Paleta HEX** | `#0D0F17` · `#191B25` · `#292C37` · `#FF8A5B` · `#7B5CFF` · `#3BA7FF` |
 | **Materiały** | Papier mapy z zagięciami, ceramika kubka, matowe drewno. |
 | **Nastrój** | Ciekawość, wyczekiwanie, spokój przed wyjazdem. |

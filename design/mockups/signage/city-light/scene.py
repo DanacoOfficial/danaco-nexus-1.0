@@ -11,7 +11,7 @@
 
 """Citylight (MUPI) na chodniku: gablota 1185x1750 mm w ramie aluminiowej, szyba z odbiciami, podswietlany plakat; dzien albo wieczor.
 
-Grafika: --plakat (pionowo, proporcje 1160:1710 pola widocznego, np. 1160x1710 px albo A3/B1; inne proporcje sa kadrowane
+Grafika: --plakat (pionowo, proporcje 1160:1710 pola widocznego, na przykład 1160x1710 px albo A3/B1; inne proporcje sa kadrowane
 do srodka, bez rozciagania) albo --logo + --kolor (znak na tle). Skala realna: gablota 1,33 x 1,95 x 0,16 m na slupie, dol pola 0,62 m
 nad chodnikiem. Ujecia: calosc (gablota na chodniku z ok. 9 m, 60 mm, pierzeja w tle rozmyta), detal (naroze ramy i fragment
 grafiki za szyba z odbiciami, 70 mm).
@@ -188,7 +188,7 @@ def prostopadloscian(nazwa, x0, y0, z0, x1, y1, z1, material, faza=0.0, segmenty
 
 
 def mat_szyba(nazwa, odcien=(0.9, 0.94, 0.93), szorstkosc=0.01):
-    """Cienka szyba: przezroczystosc + odbicie wg Fresnela (bez kaustyk)."""
+    """Cienka szyba: przezroczystosc + odbicie według Fresnela (bez kaustyk)."""
     m = bpy.data.materials.new(nazwa); m.use_nodes = True
     n, l = m.node_tree.nodes, m.node_tree.links
     n.clear(); out = n.new("ShaderNodeOutputMaterial")

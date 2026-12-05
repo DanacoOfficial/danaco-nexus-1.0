@@ -8,7 +8,7 @@
 // Author:           Danaco Official
 // Version:          1.0.0, 2026-12-05
 // License:          see the LICENSE file or https://www.danaco-group.pl
-// Przejścia widoków: Rozmowa ↔ Pliki ↔ Wiedza, otwarcie podglądu pliku z elementem
+// Przejścia widoków: Rozmowa i Pliki i Wiedza, otwarcie podglądu pliku z elementem
 // współdzielonym, szuflada na telefonie prowadzona gestem. Wymaga ruch.js.
 (() => {
   const R = NexusRuch;
