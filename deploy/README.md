@@ -31,7 +31,7 @@ Lista elementów jest w kluczu `ELEMENTS` pliku `release.conf`. Nazwy elementów
 ## Skrypty kroków
 | Plik | Wywołanie | Rola |
 |---|---|---|
-| `deploy/steps/build-nexus` | `<skrypt> SOURCE OUTPUT` | `npm ci` i budowa klienta webowego, środowisko Pythona usługi (`uv sync --frozen --no-dev`), skład wydania elementu `nexus` |
+| `deploy/steps/build-nexus` | `<skrypt> SOURCE OUTPUT` | `npm ci` i budowa klienta webowego, środowisko Pythona usługi (`uv sync --frozen --no-dev`), skład wydania elementu `nexus`; wymaga `UV_PYTHON_INSTALL_DIR` ze wspólnym katalogiem interpreterów i kończy się kodem 1, gdy interpreter `.venv` jest niedostępny dla konta usługi |
 | `deploy/steps/build-home` | `<skrypt> SOURCE OUTPUT` (z `DANACO_ELEMENT`) | kopia usługi `services/nexus-home`, przenośne `.venv` (`uv venv --relocatable`, `uv sync --frozen --no-dev --no-editable`), przepisanie shebangów `.venv/bin`; wymaga `UV_PYTHON_INSTALL_DIR` ze wspólnym katalogiem interpreterów |
 | `deploy/steps/activate-home` | `<skrypt> STAGE RELEASE_DIR` | migracja schematu bazy etapu home (`nexus-home-cli schemat --migruj`) przed restartem jednostek |
 | `deploy/steps/build-one` | `<skrypt> SOURCE OUTPUT` | dwa obrazy Docker i stos Compose elementu one; stack.sh czyta `DANACO_NEXUS_1_PROJECT_DIR`, `DANACO_NEXUS_1_SECRETS_DIR` i `DANACO_NEXUS_1_STACK_SETTINGS_DIR` (jawne ustawienia etapu z konfiguracji serwera) |

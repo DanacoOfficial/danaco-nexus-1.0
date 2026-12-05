@@ -11,6 +11,7 @@
 #   DANACO_NEXUS_1_CLIENTS_DIR   katalog gotowych klientów do pobrania (nexus-android.apk, nexus-desktop-setup.exe,
 #                                nexus-rozszerzenie.zip i MANIFEST.json); trafia do <wydanie>/pobieranie, skąd /download
 #                                serwuje pliki przy DANACO_NEXUS_1_DOWNLOAD_FROM_RELEASES=1; wymagany
+#   UV_PYTHON_INSTALL_DIR        wspólny katalog interpreterów czytelny dla konta usługi; wymagany
 set -euo pipefail
 
 zrodlo="${1:?brak katalogu źródła}"
@@ -72,3 +73,16 @@ cp -a "$zrodlo/tools/nexus/nextcloud/occ.sh" "$wyjscie/deploy/chmura/occ.sh"
 
 cd "$wyjscie/services/nexus-api"
 uv sync --frozen --no-dev
+# Interpreter środowiska musi być dostępny dla konta usługi: katalog interpretera pobranego do prywatnej pamięci podręcznej
+# konta wydającego nie jest. Katalog wspólny interpreterów podaje UV_PYTHON_INSTALL_DIR z konfiguracji serwera.
+interpreter_dir="$(sed -n 's/^home = //p' "$wyjscie/services/nexus-api/.venv/pyvenv.cfg")"
+interpreter_open=1
+check_dir="$(realpath "$interpreter_dir")"
+while [ "$check_dir" != / ]; do
+  [ "$(stat -c %A "$check_dir" | cut -c10)" = x ] || interpreter_open=0
+  check_dir="$(dirname "$check_dir")"
+done
+if [ ! -x "$interpreter_dir/python3" ] || [ "$interpreter_open" != 1 ]; then
+  echo "build-nexus: interpreter ${interpreter_dir} jest niedostępny dla konta usługi; ustaw UV_PYTHON_INSTALL_DIR na wspólny katalog interpreterów" >&2
+  exit 1
+fi
