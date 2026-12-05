@@ -13,8 +13,8 @@
 # threat list. Accounts live only at Nexus Home. One stack per stage (staging, production),
 # started from the release the stage points to by stack.sh (unit danaco-nexus-one@<stage>): the stage's
 # public settings in <stage>.env, secrets in $DANACO_NEXUS_1_SECRETS_DIR/nexus-one/<stage>.env (never in git), the
-# image tag of the release in obrazy.env (written by the release build), data in
-# $DANACO_NEXUS_1_PROJECT_DIR/nexus-one/<stage>. Caddy of the production server routes
+# image tags of the release in images.env (written by the release build), data in
+# $DANACO_NEXUS_1_PROJECT_DIR/data/<stage>/one. Caddy of the production server routes
 # <host>/nexus-one2/{konto,sync,update}/* to the stage's ports (prefix stripped; the public prefix
 # is compiled into released browsers).
 x-account-env: &account-env
@@ -132,7 +132,7 @@ services:
     volumes:
       - ${DANACO_NEXUS_1_SECRETS_DIR:?ustaw DANACO_NEXUS_1_SECRETS_DIR}/nexus-one/cup-2.pem:/keys/cup-2.pem:ro
       - ${DATA_DIR:?}/update:/data
-      - ${DANACO_NEXUS_1_PROJECT_DIR:?ustaw DANACO_NEXUS_1_PROJECT_DIR}/releases/nexus-one/repo:/repo:ro
+      - ${DATA_DIR:?}/repo:/repo:ro
     ports:
       - '127.0.0.1:${PORT_UPDATE:?}:8080'
     restart: unless-stopped

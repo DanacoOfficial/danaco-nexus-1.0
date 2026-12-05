@@ -23,15 +23,19 @@ Lista elementów jest w kluczu `ELEMENTS` pliku `release.conf`. Nazwy elementów
 | Element | Zawartość wydania | Jak powstaje |
 |---|---|---|
 | `nexus` | `services/nexus-api` ze środowiskiem Pythona, zbudowany `apps/nexus-web`, `contracts`, `deploy/steps/activate-nexus` | `deploy/steps/build-nexus`; przed restartem etapu migracja schematu bazy (`deploy/steps/activate-nexus`) |
-| `home` | `services/nexus-home`, `apps/nexus-home-web`, `contracts`, `tools/nexus-home` | kopia ścieżek (`PATHS_home`) |
-| `accounts` | `services/nexus-home` (pakiet `nexus_accounts`), `contracts` | kopia ścieżek (`PATHS_accounts`) |
-| `mail` | stos Compose `tools/nexus-mail-stack` i źródła składników Nexus Mail | kopia ścieżek (`PATHS_mail`) |
-| `one` | stos `tools/nexus-one-stack`, `services/nexus-one-sync`, `services/nexus-one-update-server` | kopia ścieżek (`PATHS_one`) |
+| `home` | `services/nexus-home` z przenośnym `.venv`, `apps/nexus-home-web`, `contracts`, `tools/nexus-home`, `deploy/nexus-home-cli.sh`, `deploy/steps/activate-home` | `deploy/steps/build-home`; przed restartem etapu migracja schematu bazy (`deploy/steps/activate-home`) |
+| `accounts` | jak `home` (pakiet `nexus_accounts` usługi `services/nexus-home`) | `deploy/steps/build-home` |
+| `mail` | stos Compose: `deploy/stack.sh`, `deploy/secrets-permissions.sh`, `deploy/compose/`, `deploy/scripts/`, `deploy/images.env` i `deploy/images.id` (siedem obrazów `nexus-mail/<nazwa>:<znacznik>`) | `deploy/steps/build-mail` buduje obrazy z korzenia źródła |
+| `one` | stos Compose: `deploy/stack.sh`, `deploy/compose.yaml`, `deploy/images.env` i `deploy/images.id` (obrazy `nexus-account-api` i `nexus-update-server`) | `deploy/steps/build-one` |
 
 ## Skrypty kroków
 | Plik | Wywołanie | Rola |
 |---|---|---|
 | `deploy/steps/build-nexus` | `<skrypt> SOURCE OUTPUT` | `npm ci` i budowa klienta webowego, środowisko Pythona usługi (`uv sync --frozen --no-dev`), skład wydania elementu `nexus` |
+| `deploy/steps/build-home` | `<skrypt> SOURCE OUTPUT` (z `DANACO_ELEMENT`) | kopia usługi `services/nexus-home`, przenośne `.venv` (`uv venv --relocatable`, `uv sync --frozen --no-dev --no-editable`), przepisanie shebangów `.venv/bin`; wymaga `UV_PYTHON_INSTALL_DIR` ze wspólnym katalogiem interpreterów |
+| `deploy/steps/activate-home` | `<skrypt> STAGE RELEASE_DIR` | migracja schematu bazy etapu home (`nexus-home-cli schemat --migruj`) przed restartem jednostek |
+| `deploy/steps/build-one` | `<skrypt> SOURCE OUTPUT` | dwa obrazy Docker i stos Compose elementu one; stack.sh czyta `DANACO_NEXUS_1_PROJECT_DIR`, `DANACO_NEXUS_1_SECRETS_DIR` i `DANACO_NEXUS_1_STACK_SETTINGS_DIR` (jawne ustawienia etapu z konfiguracji serwera) |
+| `deploy/steps/build-mail` | `<skrypt> SOURCE OUTPUT` | siedem obrazów Docker i stos Compose elementu mail; stack.sh czyta `DANACO_NEXUS_1_STACK_SETTINGS_DIR` |
 | `deploy/steps/activate-nexus` | `<skrypt> STAGE RELEASE_DIR` | migracja schematu bazy etapu do rewizji kodu wydania, przed restartem jednostek; dane bazy z pliku `DANACO_NEXUS_1_STAGE_ENV_FILE` albo ze środowiska |
 
 ## Aktywacja elementu nexus (`deploy/steps/activate-nexus`)
