@@ -12,7 +12,7 @@
 
 Adresy budowane są z adresu publicznego (``DANACO_NEXUS_1_PORTAL_PUBLIC_URL`` albo
 ``DANACO_NEXUS_1_PUBLIC_URL``)
-i ścieżek portalu opisanych w ``docs/architecture/nexus/portal/README.md``.
+i ścieżek portalu opisanych w ``services/nexus-api/content/portal/README.md``.
 """
 
 from __future__ import annotations

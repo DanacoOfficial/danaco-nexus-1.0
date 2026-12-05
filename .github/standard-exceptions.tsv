@@ -10,17 +10,17 @@ naming.case	packages/nexus-mail-brand/assets/**	Zasoby ikon wymagane przez platf
 naming.case	packages/nexus-one-design-system-brand/assets/**	Zasoby ikon wymagane przez platformy (iOS AppIcon, Android, Microsoft Store): nazwy narzuca system docelowy.
 naming.case	services/nexus-one-sync/proto/**	Pliki pochodzące z Chromium (REVISION): nazwy narzuca źródło.
 naming.case	**/Caddyfile	Standardowa nazwa pliku konfiguracji serwera Caddy.
-naming.language	docs/architecture/nexus/portal/content-*/**	Nazwa pliku jest identyfikatorem (slugiem) treści w bazie i w publicznym adresie strony; zmiana nazwy zmienia adres opublikowany klientom.
+naming.language	services/nexus-api/content/portal/content-*/**	Nazwa pliku jest identyfikatorem (slugiem) treści w bazie i w publicznym adresie strony; zmiana nazwy zmienia adres opublikowany klientom.
 naming.language	services/nexus-home/nexus_accounts/mail/templates/**	Nazwa pliku szablonu jest kodem wiadomości zapisanym w danych klientów; zmiana kodu wymaga migracji danych (PR 2, nazwy wire).
 transient.name	*notes*	Nazwa funkcji produktu (moduł Notatki) albo plik informacji o wydaniu wymagany przez sklep (release_notes), nie nazwa robocza.
 transient.name	*draft*	Nazwa funkcji produktu (szkic wiadomości i terminu), nie nazwa robocza.
-docs.phase-document	docs/changelog/**	Dziennik zmian produktu: wiersze ze znacznikami czasu opisują wydane zmiany, nie przebieg prac.
-docs.phase-document	docs/architecture/nexus/portal/content-blog/**	Wpis publikacji z datą w identyfikatorze (slug w adresie publicznym).
+docs.phase-document	CHANGELOG.md	Dziennik zmian produktu: wiersze ze znacznikami czasu opisują wydane zmiany, nie przebieg prac.
+docs.phase-document	services/nexus-api/content/portal/content-blog/**	Wpis publikacji z datą w identyfikatorze (slug w adresie publicznym).
 docs.phase-document	services/nexus-home/nexus_accounts/mail/templates/plan-*	Plan oznacza plan abonamentowy klienta (funkcja produktu), nie dokument planu prac.
 layout.root-entries	ruff.toml	Program ruff szuka konfiguracji w korzeniu repozytorium.
 host.paths	tests/standard/**	Dane testowe kontroli standardu: przykładowe ścieżki hosta, które kontrola ma wykrywać.
 host.paths	deploy/release.conf	Karta wydania dla danaco-release: nazwa grupy projektu (identyfikator, nie ścieżka ani host).
-host.paths	docs/changelog/**	Dziennik zmian produktu opisuje historyczne zmiany, w tym nazwy kont i ścieżek serwera obowiązujące w chwili zmiany.
+host.paths	CHANGELOG.md	Dziennik zmian produktu opisuje historyczne zmiany, w tym nazwy kont i ścieżek serwera obowiązujące w chwili zmiany.
 host.paths	packages/nexus-mail-brand/**	Nazwa pliku i identyfikator znaku (nazwa produktu) w danych marki; nie jest nazwą hosta.
 host.paths	services/nexus-api/pyproject.toml	Nazwa pakietu dystrybucyjnego (nazwa produktu); zmiana wymaga przebudowy blokady zależności.
 host.paths	services/nexus-api/uv.lock	Plik blokady zależności generowany przez uv: nazwa pakietu projektu.

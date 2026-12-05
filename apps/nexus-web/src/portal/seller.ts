@@ -12,7 +12,7 @@
 // (także pod /portal/cennik), a dokumenty prawne i kontakt są w Nexus Home.
 //
 // Wiadomości e-mail składa serwer i bierze te same dane z konfiguracji: `DANACO_NEXUS_1_PORTAL_COMPANY_NAME`,
-// `DANACO_NEXUS_1_PORTAL_COMPANY_ADDRESS` i `DANACO_NEXUS_1_PORTAL_COMPANY_REGISTRY` (docs/architecture/nexus/portal/README.md). Zmiana tutaj
+// `DANACO_NEXUS_1_PORTAL_COMPANY_ADDRESS` i `DANACO_NEXUS_1_PORTAL_COMPANY_REGISTRY` (services/nexus-api/content/portal/README.md). Zmiana tutaj
 // wymaga tej samej zmiany w konfiguracji produkcji i przedsionka — inaczej stopka wiadomości
 // i stopka strony powiedzą co innego.
 

@@ -8,7 +8,7 @@
 # Author:           Danaco Official
 # Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
-"""Treści portalu w ``docs/architecture/nexus/portal``: tytuły SEO 30–60 znaków, kontrakt adresów stron."""
+"""Treści portalu w ``services/nexus-api/content/portal``: tytuły SEO 30–60 znaków, kontrakt adresów stron."""
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ from product_root import product_root
 from nexus.api import markers as znaczniki
 
 KORZEN = product_root()
-KATALOG = KORZEN / "dokumentacja" / "portal"
+KATALOG = KORZEN / "services/nexus-api/content/portal"
 _spec = importlib.util.spec_from_file_location(
     "jezyk_witryny", KORZEN / "tools" / "nexus" / "seo" / "language_sites.py"
 )

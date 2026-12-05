@@ -27,8 +27,7 @@ SEGMENTS = {
     "marka": "design/brand/nexus",
     "narzedzia": "tools/nexus",
     "backend": "services/nexus-api",
-    "NOWOSCI.md": "docs/release-notes/nexus.md",
-    "CHANGELOG.md": "docs/changelog/nexus.md",
+    "NOWOSCI.md": "services/nexus-api/content/release-notes.md",
     "README.md": "docs/architecture/nexus/overview.md",
 }
 

@@ -8,7 +8,7 @@
 # Author:           Danaco Official
 # Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
-"""Treści portalu (docs/architecture/nexus/portal) bez konta próbnego, rejestracji i dawnych planów.
+"""Treści portalu (services/nexus-api/content/portal) bez konta próbnego, rejestracji i dawnych planów.
 
 Bliźniak testu ``frontend/src/__tests__/without-accounts-trial.test.ts``: te same wzorce, bo materiały
 portalu trafiają na stronę z bazy, a nie z kodu interfejsu.
@@ -20,7 +20,7 @@ import re
 
 from product_root import product_root
 
-KATALOG = product_root() / "dokumentacja" / "portal"
+KATALOG = product_root() / "services/nexus-api/content/portal"
 ZAKAZANE = (
     re.compile(r"wej(ście|scie)\s+bez\s+rejestracji", re.IGNORECASE),
     re.compile(r"wypróbuj\s+(nexusa\s+)?bez\s+rejestracji", re.IGNORECASE),

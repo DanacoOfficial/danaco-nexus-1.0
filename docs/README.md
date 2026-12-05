@@ -14,14 +14,14 @@
 | Katalog | Zawartość |
 |---|---|
 | `architecture/platform/` | opis platformy: aplikacje, adresy, konta, układ repozytorium, wydania (`overview.md`) |
-| `architecture/nexus/` | Nexus: moduły, integracje, portal, płatności, poczta, zgodność, eksploatacja, marka (`overview.md`) |
+| `architecture/nexus/` | Nexus: moduły, integracje, płatności, poczta, zgodność, eksploatacja, marka (`overview.md`) |
 | `architecture/nexus-home/` | Nexus Home: konta, sesje, OIDC, płatności, poczta systemowa, rodziny i firmy (`overview.md`) |
 | `architecture/nexus-mail/` | Nexus Mail: klient, administracja, asystent, serwer poczty, wdrożenie, bezpieczeństwo, system projektowy |
 | `architecture/nexus-one/` | Nexus One: przeglądarka, Sync, serwer aktualizacji, system projektowy, instalacja, badania |
 | `adr/<produkt>/` | decyzje architektoniczne (ADR) i rejestr decyzji produktu |
 | `runbooks/` | procedury operacyjne (cofnięcie po migracji) |
-| `changelog/` | historia zmian składników (`<składnik>.md`) |
-| `release-notes/` | nowości dla klientów (`nexus.md`) |
+
+Historia zmian składników jest w `CHANGELOG.md` w korzeniu repozytorium (sekcje „Składnik”). Treści czytane przez usługę Nexus (nowości dla klientów, materiały portalu) leżą w `services/nexus-api/content/`.
 
 ## Zasady
 - Dokument opisuje stan działający; ograniczenia i brakujące elementy są w jego osobnej sekcji.

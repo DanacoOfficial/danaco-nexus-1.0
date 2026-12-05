@@ -12,12 +12,12 @@
 
 Produkt zmienia się po kilkanaście razy dziennie, a użytkownik nie miał gdzie tego
 zobaczyć: jedyną informacją o nowym wydaniu było to, że coś wygląda inaczej. Ten moduł
-czyta `NOWOSCI.md` wydania (osobny plik w korzeniu repozytorium, kopiowany do artefaktu
-obok `frontend/`) i oddaje pozycje najnowszej sekcji w postaci, którą da się pokazać
+czyta plik `services/nexus-api/content/release-notes.md` wydania i oddaje pozycje
+najnowszej sekcji w postaci, którą da się pokazać
 w oknie. Dziennika zmian `CHANGELOG.md` nie czyta nigdy: to dokument dla zespołu, pełen
 ścieżek, nazw serwerów i numerów zadań, którego klient nie ma po co widzieć.
 
-Plik `NOWOSCI.md` redaguje właściciel albo redaktor, językiem klienta. Pusty plik albo jego
+Plik nowości redaguje właściciel albo redaktor, językiem klienta. Pusty plik albo jego
 brak oznacza brak wykazu: sekcja w Ustawieniach jest wtedy ukryta, a kropka nowości
 przy „Więcej” nieaktywna. Jako zabezpieczenie pozycje z wewnętrznymi śladami (ścieżki,
 nazwy serwerów, numery zadań) są pomijane, zanim trafią do odpowiedzi.
@@ -63,8 +63,8 @@ SLADY_WEWNETRZNE = re.compile(
 def _plik_nowosci(request: Request) -> Path:
     """Ścieżka pliku nowości dla klienta: obok katalogu z gotowym interfejsem."""
     statyczne = Path(request.app.state.settings.static_dir).resolve()
-    # <wydanie>/apps/nexus-web/dist -> <wydanie>/docs/release-notes/nexus.md
-    return statyczne.parent.parent.parent / "docs" / "release-notes" / "nexus.md"
+    # <wydanie>/apps/nexus-web/dist -> <wydanie>/services/nexus-api/content/release-notes.md
+    return statyczne.parent.parent.parent / "services" / "nexus-api" / "content" / "release-notes.md"
 
 
 def _oczysc(tekst: str) -> str:

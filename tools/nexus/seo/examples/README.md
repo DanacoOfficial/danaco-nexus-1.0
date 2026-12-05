@@ -53,7 +53,7 @@ osobowych. Nie dodawaj tu materiałów klientów ani opinii bez pisemnej zgody.
 
 - `frontend/src/landing/sections.tsx` – „Jak to działa” (para „przed i po”) i „Zaufanie” (trzy pliki
   do pobrania); obrazy z `loading="lazy"`, `decoding="async"` i wymiarami (bez przesunięć układu).
-- `docs/architecture/nexus/portal/content-pages/01–04` – przykłady na stronach zastosowań.
+- `services/nexus-api/content/portal/content-pages/01–04` – przykłady na stronach zastosowań.
 - Pierwszy ekran strony nie pobiera żadnego z tych plików (kontrola: `media-przed-przewinieciem.js`
   z dopisanym wzorcem `/przyklady/`).
 

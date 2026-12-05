@@ -741,6 +741,7 @@ def test_diagnostyka_pilnuje_zgodnosci_naglowka_from_z_koperta(
 
 
 KORZEN = product_root()
+PORTAL = KORZEN / "services/nexus-api/content/portal"
 MATERIAL = """# Pierwsze uruchomienie
 
 Pierwszy akapit materiału.
@@ -982,8 +983,8 @@ def test_synchronizacja_nie_rusza_pozycji_innego_rodzaju(
 
 
 def test_szkice_z_repozytorium_wczytuja_sie_bez_poprawek() -> None:
-    """Materiały w `docs/architecture/nexus/portal/content-starter` mają się nadawać do wczytania."""
-    materialy = wczytaj_katalog(KORZEN / "dokumentacja" / "portal" / "content-starter", "dokumentacja")
+    """Materiały w `services/nexus-api/content/portal/content-starter` mają się nadawać do wczytania."""
+    materialy = wczytaj_katalog(PORTAL / "content-starter", "dokumentacja")
 
     assert len(materialy) >= 5
     assert [pozycja.pozycja for pozycja in materialy] == sorted(
@@ -1002,7 +1003,7 @@ def test_szkice_nie_maja_zawinietych_akapitow() -> None:
     # i bloki kodu — tam złamanie wiersza jest częścią składni, nie przypadkiem.
     skladnia = ("#", "-", "|", ">", "`", "*", "1.", "2.", "3.", "<!--")
     zawiniete: list[str] = []
-    katalog = KORZEN / "dokumentacja" / "portal" / "content-starter"
+    katalog = PORTAL / "content-starter"
     # README opisuje katalog człowiekowi i nie trafia do portalu, więc zawijanie mu wolno.
     for plik in sorted(p for p in katalog.glob("*.md") if p.name not in POMIJANE):
         poprzedni = ""
@@ -1021,12 +1022,12 @@ def test_szkice_nie_maja_zawinietych_akapitow() -> None:
 def test_katalog_materialow_dziala_takze_z_katalogu_uslugi(monkeypatch: pytest.MonkeyPatch) -> None:
     """Usługa pracuje w `backend/`, a materiały leżą w `dokumentacja/` — ścieżka z dokumentacji ma trafiać.
 
-    Bez tego polecenie z README („--katalog docs/architecture/nexus/portal/content-starter”) kończyło się
+    Bez tego polecenie z README („--katalog services/nexus-api/content/portal/content-starter”) kończyło się
     „nie ma takiego katalogu”, zależnie od tego, skąd je uruchomiono.
     """
     monkeypatch.chdir(KORZEN / "backend")
 
-    materialy = wczytaj_katalog(Path("docs/architecture/nexus/portal/content-starter"), "dokumentacja")
+    materialy = wczytaj_katalog(Path("services/nexus-api/content/portal/content-starter"), "dokumentacja")
 
     assert len(materialy) >= 5
 
@@ -1051,7 +1052,7 @@ def test_mapa_modulow_wymienia_wszystkie_moduly_okna() -> None:
     w którym klient załatwia subskrypcję i faktury. Ten test pilnuje, żeby każdy moduł
     z rejestru interfejsu miał swój wiersz w artykule.
     """
-    artykul = (KORZEN / "dokumentacja" / "portal" / "content-starter" / "05-mapa-modulow.md").read_text(
+    artykul = (PORTAL / "content-starter" / "05-mapa-modulow.md").read_text(
         encoding="utf-8"
     )
     wymienione = set(re.findall(r"^- \*\*(.+?)\*\*", artykul, re.MULTILINE))
