@@ -12,7 +12,7 @@
 # Kontrole i testy repozytorium. Każdy składnik ma własne polecenia (README składnika); ten skrypt uruchamia je zbiorczo.
 #   tools/run-tests.sh fast    analiza statyczna, sekrety, standard projektu i wartości środowiska (minuty)
 #   tools/run-tests.sh full    fast oraz testy jednostkowe usług i aplikacji (kilkanaście minut)
-#   tools/run-tests.sh <składnik>...  tylko wskazane kroki (nazwy: lint, secrets, standard, environment, contracts, api,
+#   tools/run-tests.sh <składnik>...  tylko wskazane kroki (nazwy: lint, secrets, standard, environment, migrations, contracts, api,
 #                              home, web, extension, desktop, mail, one)
 # Wymagania: uv, node >= 24, pnpm 12 (corepack), shellcheck, gitleaks. Brakujące narzędzie kończy krok błędem.
 set -uo pipefail
@@ -45,6 +45,7 @@ lint() {
 secrets() { bash tools/secret-scan.sh --tree; }
 standard() { bash tests/standard/test-standard.sh && python3 -I tools/standard/check-project-standard.py --root "$KORZEN" --full; }
 environment() { python3 -I -m unittest discover -s tests/environment -p 'test_*.py'; }
+migrations() { python3 -I -m unittest discover -s tests/migrations -p 'test_*.py'; }
 contracts() { in_dir tests/contract/accounts python3 -m pytest -q -p no:cacheprovider; }
 api() {
   in_dir services/nexus-api uv sync --frozen --extra test >/dev/null &&
@@ -76,12 +77,14 @@ for cel in "${wybor[@]}"; do
       krok secrets secrets
       krok standard standard
       krok environment environment
+      krok migrations migrations
       ;;
     full)
       krok lint lint
       krok secrets secrets
       krok standard standard
       krok environment environment
+      krok migrations migrations
       krok contracts contracts
       krok api api
       krok home home
@@ -91,7 +94,7 @@ for cel in "${wybor[@]}"; do
       krok mail mail
       krok one one
       ;;
-    lint | secrets | standard | environment | contracts | api | home | web | extension | desktop | mail | one) krok "$cel" "$cel" ;;
+    lint | secrets | standard | environment | migrations | contracts | api | home | web | extension | desktop | mail | one) krok "$cel" "$cel" ;;
     *)
       echo "run-tests: nieznany cel: $cel" >&2
       exit 2
