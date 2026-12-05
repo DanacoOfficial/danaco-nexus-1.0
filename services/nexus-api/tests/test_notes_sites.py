@@ -82,7 +82,7 @@ def test_adresy_w_skryptach_sa_zgloszone_a_nie_przepisane(tmp_path: Path) -> Non
     """W JavaScripcie „/login” bywa adresem, kluczem albo tekstem — automat by je pomylił."""
     (tmp_path / "index.html").write_text("<p>bez zasobów z sieci</p>", encoding="utf-8")
     (tmp_path / "panel.js").write_text(
-        'if (!zalogowany) location.href = "/login";\nconst api = "/api/dane";\nconst x = "/ab";',
+        'if (!zalogowany) location.href = "/login";\nconst api = "/api/data";\nconst x = "/ab";',
         encoding="utf-8",
     )
 

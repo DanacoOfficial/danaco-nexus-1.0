@@ -35,7 +35,7 @@ SPECYFIKACJA = Path(__file__).resolve().parent.parent / "openapi.yaml"
 KORZEN = Path(__file__).resolve().parents[3]
 NEXUS = Path(os.environ.get("DANACO_NEXUS_1_CODE", KORZEN / "nexus")) / "backend/nexus"
 HOME = Path(os.environ.get("DANACO_NEXUS_1_HOME_CODE", KORZEN / "nexus-home")) / "backend/nexus_home"
-PREFIKS = "/api/wewnetrzne/konta/{sub}"
+PREFIKS = "/api/internal/accounts/{sub}"
 METODY = ("get", "post", "put", "patch", "delete")
 
 
@@ -101,7 +101,7 @@ def test_naglowek_sekretu_zgodny_po_obu_stronach(specyfikacja: dict[str, Any]) -
 
 
 def test_panel_home_wola_dokladnie_trasy_umowy(specyfikacja: dict[str, Any]) -> None:
-    assert 'f"/api/wewnetrzne/konta/{sub}{sciezka}"' in _zrodlo(HOME / "family_company.py")
+    assert 'f"/api/internal/accounts/{sub}{sciezka}"' in _zrodlo(HOME / "family_company.py")
     zrodlo = _zrodlo(HOME / "api/family_company.py")
     wywolania = {
         (metoda, sciezka)

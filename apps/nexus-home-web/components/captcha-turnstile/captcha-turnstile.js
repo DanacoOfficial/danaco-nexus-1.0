@@ -28,7 +28,7 @@ function wczytajSkrypt() {
 }
 
 /**
- * Widżet Cloudflare Turnstile w formularzu. Bez klucza witryny (`GET /api/konto/stan` → `captcha_klucz`) niczego nie
+ * Widżet Cloudflare Turnstile w formularzu. Bez klucza witryny (`GET /api/account/state` → `captcha_klucz`) niczego nie
  * pokazuje, a `odpowiedz()` zwraca pusty tekst: zaplecze też wtedy nie wymaga captcha.
  * Zwraca `{ odpowiedz(), odswiez() }`.
  */

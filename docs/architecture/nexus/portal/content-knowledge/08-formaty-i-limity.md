@@ -87,7 +87,7 @@ gorzej niż rozmowa z komunikatora, gdzie każdy mówi do własnego urządzenia
 
 ## Od czego zacząć
 
-[Załóż konto Nexus Home](/api/auth/home/zaloz-konto) i dołącz plik w formacie, którego używasz
+[Załóż konto Nexus Home](/api/auth/home/create-account) i dołącz plik w formacie, którego używasz
 najczęściej. Zobaczysz od razu,
 czy wchodzi bez konwersji, a gotowy wynik odbierzesz w module Pliki.
 

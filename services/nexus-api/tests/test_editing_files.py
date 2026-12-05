@@ -45,14 +45,14 @@ def zapisz(klient: TestClient, plik: str, tresc: bytes, etag: str | None, **nagl
     naglowek = dict(HEADERS, **naglowki)
     if etag is not None:
         naglowek["If-Match"] = f'"{etag}"'
-    return klient.put(f"/api/files/{plik}/tresc", content=tresc, headers=naglowek)
+    return klient.put(f"/api/files/{plik}/content", content=tresc, headers=naglowek)
 
 
 def test_odczyt_tresci_ma_etag_i_no_store(client: TestClient, settings: Settings) -> None:  # noqa: F811
     przygotuj(client, settings)
     tresc = "Zażółć gęślą jaźń".encode()
     plik = wyslij(client, "notatka.txt", tresc, "text/plain")
-    odpowiedz = client.get(f"/api/files/{plik}/tresc")
+    odpowiedz = client.get(f"/api/files/{plik}/content")
     assert odpowiedz.status_code == 200
     assert odpowiedz.content == tresc
     assert odpowiedz.headers["etag"] == f'"{sha(tresc)}"'
@@ -70,11 +70,11 @@ def test_zapis_z_poprawnym_if_match_nadpisuje_i_zmienia_sha(client: TestClient, 
     assert odpowiedz.status_code == 200, odpowiedz.text
     assert odpowiedz.json() == {"sha256": sha(nowa), "rozmiar": len(nowa)}
     assert odpowiedz.headers["etag"] == f'"{sha(nowa)}"'
-    assert client.get(f"/api/files/{plik}/tresc").content == nowa
+    assert client.get(f"/api/files/{plik}/content").content == nowa
     zawartosc = client.get(f"/api/files/{plik}/download").content
     assert zawartosc == nowa
     # Nadpisanie, nie nowa wersja: nadal jeden plik o tym samym identyfikatorze.
-    lista = client.get("/api/pliki").json()
+    lista = client.get("/api/storage").json()
     assert sum(1 for p in lista["pliki"] if p["id"] == plik) == 1
     assert next(p for p in lista["pliki"] if p["id"] == plik)["size"] == len(nowa)
 
@@ -87,14 +87,14 @@ def test_nieaktualny_znacznik_daje_412_z_wersja_serwera(client: TestClient, sett
     konflikt = zapisz(client, plik, b"moja wersja", sha(stara))
     assert konflikt.status_code == 412
     assert konflikt.json() == {"wersja_serwera": "wersja 2", "sha256": sha(b"wersja 2")}
-    assert client.get(f"/api/files/{plik}/tresc").content == b"wersja 2", "konflikt nie zmienia pliku"
+    assert client.get(f"/api/files/{plik}/content").content == b"wersja 2", "konflikt nie zmienia pliku"
 
 
 def zapisz_json(klient: TestClient, plik: str, tresc: object, etag: str | None):  # type: ignore[no-untyped-def]
     naglowek = dict(HEADERS)
     if etag is not None:
         naglowek["If-Match"] = f'"{etag}"'
-    return klient.put(f"/api/files/{plik}/tresc", json={"tresc": tresc}, headers=naglowek)
+    return klient.put(f"/api/files/{plik}/content", json={"tresc": tresc}, headers=naglowek)
 
 
 def test_zapis_json_zapisuje_tresc_a_etag_liczy_z_tresci(client: TestClient, settings: Settings) -> None:  # noqa: F811
@@ -107,7 +107,7 @@ def test_zapis_json_zapisuje_tresc_a_etag_liczy_z_tresci(client: TestClient, set
     bajty = nowa.encode("utf-8")
     assert odpowiedz.json() == {"sha256": sha(bajty), "rozmiar": len(bajty)}
     assert odpowiedz.headers["etag"] == f'"{sha(bajty)}"'
-    assert client.get(f"/api/files/{plik}/tresc").content == bajty, "zapisana jest treść, nie koperta JSON"
+    assert client.get(f"/api/files/{plik}/content").content == bajty, "zapisana jest treść, nie koperta JSON"
 
 
 def test_zapis_json_428_bez_if_match_i_412_dla_starego(client: TestClient, settings: Settings) -> None:  # noqa: F811
@@ -126,8 +126,8 @@ def test_zapis_json_zle_ciało_daje_422(client: TestClient, settings: Settings) 
     plik = wyslij(client, "notatka.txt", b"abc", "text/plain")
     naglowki = dict(HEADERS, **{"If-Match": f'"{sha(b"abc")}"', "Content-Type": "application/json"})
     for ciało in (b"to nie jest json", b'{"inne": "pole"}', b'{"tresc": 5}', b"[]"):
-        assert client.put(f"/api/files/{plik}/tresc", content=ciało, headers=naglowki).status_code == 422
-    assert client.get(f"/api/files/{plik}/tresc").content == b"abc"
+        assert client.put(f"/api/files/{plik}/content", content=ciało, headers=naglowki).status_code == 422
+    assert client.get(f"/api/files/{plik}/content").content == b"abc"
 
 
 def test_zapis_json_limit_5_mb_liczony_na_tresci_utf8(client: TestClient, settings: Settings) -> None:  # noqa: F811
@@ -167,7 +167,7 @@ def test_brak_if_match_daje_428(client: TestClient, settings: Settings) -> None:
     odpowiedz = zapisz(client, plik, b"zmiana", None)
     assert odpowiedz.status_code == 428
     assert "If-Match" in odpowiedz.json()["detail"]
-    assert client.get(f"/api/files/{plik}/tresc").content == b"abc"
+    assert client.get(f"/api/files/{plik}/content").content == b"abc"
 
 
 def test_cudzy_plik_daje_404(client: TestClient, settings: Settings) -> None:  # noqa: F811
@@ -176,9 +176,9 @@ def test_cudzy_plik_daje_404(client: TestClient, settings: Settings) -> None:  #
     client.cookies.clear()
     zaloz_konto(settings, "obcy@example.com")
     zaloguj(client, "obcy@example.com")
-    assert client.get(f"/api/files/{plik}/tresc").status_code == 404
+    assert client.get(f"/api/files/{plik}/content").status_code == 404
     assert zapisz(client, plik, b"podmiana", sha(b"tajne")).status_code == 404
-    assert client.get(f"/api/files/{uuid.uuid4()}/tresc").status_code == 404
+    assert client.get(f"/api/files/{uuid.uuid4()}/content").status_code == 404
 
 
 def test_zapis_ponad_przestrzen_planu_jest_odrzucony(client: TestClient, settings: Settings) -> None:  # noqa: F811
@@ -195,7 +195,7 @@ def test_zapis_ponad_przestrzen_planu_jest_odrzucony(client: TestClient, setting
     odmowa = zapisz(client, plik, b"y" * 111, sha(stara))
     assert odmowa.status_code == 413
     assert "nie mieści się w przestrzeni konta" in odmowa.json()["detail"]
-    assert client.get(f"/api/files/{plik}/tresc").content == stara
+    assert client.get(f"/api/files/{plik}/content").content == stara
     # Zapis równy wolnemu miejscu (stary rozmiar pliku odliczony) przechodzi.
     assert zapisz(client, plik, b"z" * 110, sha(stara)).status_code == 200
 
@@ -218,7 +218,7 @@ def test_obraz_png_zapisany_bajtowo_i_miniatura_odswiezona(client: TestClient, s
     nowy = png(20, 20)
     odpowiedz = zapisz(client, plik, nowy, sha(stary), **{"Content-Type": "image/png"})
     assert odpowiedz.status_code == 200, odpowiedz.text
-    odczyt = client.get(f"/api/files/{plik}/tresc").content
+    odczyt = client.get(f"/api/files/{plik}/content").content
     assert odczyt == nowy, "bajty muszą wrócić bez zmian"
     assert Image.open(io.BytesIO(odczyt)).size == (20, 20)
     miniatura = client.get(f"/api/files/{plik}/thumbnail")
@@ -237,7 +237,7 @@ def test_obraz_png_nie_przyjmuje_tresci_jpeg(client: TestClient, settings: Setti
 
     assert odpowiedz.status_code == 415
     assert "PNG" in odpowiedz.json()["detail"]
-    assert client.get(f"/api/files/{plik}/tresc").content == stary
+    assert client.get(f"/api/files/{plik}/content").content == stary
 
 
 def test_po_nadpisaniu_przegladarka_nie_trzyma_starej_wersji(client: TestClient, settings: Settings) -> None:  # noqa: F811
@@ -269,7 +269,7 @@ def test_obraz_z_trescia_niebedaca_obrazem_jest_odrzucony(client: TestClient, se
     stary = png(8, 8)
     plik = wyslij(client, "obraz.png", stary, "image/png")
     assert zapisz(client, plik, b"<html>to nie obraz</html>", sha(stary)).status_code == 415
-    assert client.get(f"/api/files/{plik}/tresc").content == stary
+    assert client.get(f"/api/files/{plik}/content").content == stary
 
 
 def test_nieudane_zatwierdzenie_zapisu_nie_zmienia_tresci_na_dysku(
@@ -295,7 +295,7 @@ def test_nieudane_zatwierdzenie_zapisu_nie_zmienia_tresci_na_dysku(
         zapisz(client, plik, b"nowa tresc", sha(stara))
     monkeypatch.undo()
 
-    odczyt = client.get(f"/api/files/{plik}/tresc")
+    odczyt = client.get(f"/api/files/{plik}/content")
     assert odczyt.content == stara
     assert odczyt.headers["etag"] == f'"{sha(stara)}"'
 
@@ -318,7 +318,7 @@ def test_nieudana_podmiana_pliku_przywraca_rekord(
         zapisz(client, plik, b"nowa, dluzsza tresc", sha(stara))
     monkeypatch.undo()
 
-    odczyt = client.get(f"/api/files/{plik}/tresc")
+    odczyt = client.get(f"/api/files/{plik}/content")
     assert odczyt.content == stara
     assert odczyt.headers["etag"] == f'"{sha(stara)}"'
     assert zapisz(client, plik, b"kolejna tresc", sha(stara)).status_code == 200
@@ -386,7 +386,7 @@ def chmura(api: TestClient) -> NextcloudZEtagami:  # noqa: F811
 def test_chmura_pobranie_przekazuje_etag(api: TestClient, chmura: NextcloudZEtagami) -> None:  # noqa: F811
     chmura.folders.add(konto("/Dok"))
     chmura.files[konto("/Dok/a.txt")] = "Zażółć".encode()
-    odpowiedz = api.get("/api/cloud/pobierz", params={"path": "/Dok/a.txt"})
+    odpowiedz = api.get("/api/cloud/download", params={"path": "/Dok/a.txt"})
     assert odpowiedz.status_code == 200
     assert odpowiedz.headers["etag"] == f'"{chmura.etag(konto("/Dok/a.txt"))}"'
 
@@ -395,9 +395,9 @@ def test_chmura_zapis_przekazuje_if_match(api: TestClient, chmura: NextcloudZEta
     chmura.folders.add(konto("/Dok"))
     plik = konto("/Dok/a.txt")
     chmura.files[plik] = b"stara"
-    etag = api.get("/api/cloud/pobierz", params={"path": "/Dok/a.txt"}).headers["etag"]
+    etag = api.get("/api/cloud/download", params={"path": "/Dok/a.txt"}).headers["etag"]
     zapis = api.put(
-        "/api/cloud/plik", params={"path": "/Dok/a.txt"}, content=b"nowa",
+        "/api/cloud/file", params={"path": "/Dok/a.txt"}, content=b"nowa",
         headers={**HEADERS, "If-Match": etag},
     )
     assert zapis.status_code == 200, zapis.text
@@ -410,10 +410,10 @@ def test_chmura_412_z_webdav_jest_tlumaczone_na_json(api: TestClient, chmura: Ne
     chmura.folders.add(konto("/Dok"))
     plik = konto("/Dok/a.txt")
     chmura.files[plik] = b"wersja 1"
-    stary = api.get("/api/cloud/pobierz", params={"path": "/Dok/a.txt"}).headers["etag"]
+    stary = api.get("/api/cloud/download", params={"path": "/Dok/a.txt"}).headers["etag"]
     chmura.files[plik] = "wersja 2 – zmiana w tle".encode()
     konflikt = api.put(
-        "/api/cloud/plik", params={"path": "/Dok/a.txt"}, content=b"moja",
+        "/api/cloud/file", params={"path": "/Dok/a.txt"}, content=b"moja",
         headers={**HEADERS, "If-Match": stary},
     )
     assert konflikt.status_code == 412
@@ -430,7 +430,7 @@ def test_chmura_konflikt_pliku_binarnego_bez_tresci(api: TestClient, chmura: Nex
     plik = konto("/Dok/zdjecie.png")
     chmura.files[plik] = b"\x89PNG"
     konflikt = api.put(
-        "/api/cloud/plik",
+        "/api/cloud/file",
         params={"path": "/Dok/zdjecie.png"},
         content=b"x",
         headers={**HEADERS, "If-Match": '"nieaktualny"'},
@@ -442,7 +442,7 @@ def test_chmura_konflikt_pliku_binarnego_bez_tresci(api: TestClient, chmura: Nex
 
 def test_chmura_zapis_bez_if_match_dziala_jak_dotad(api: TestClient, chmura: NextcloudZEtagami) -> None:  # noqa: F811
     chmura.folders.add(konto("/Dok"))
-    zapis = api.put("/api/cloud/plik", params={"path": "/Dok/nowy.txt"}, content=b"abc", headers=HEADERS)
+    zapis = api.put("/api/cloud/file", params={"path": "/Dok/nowy.txt"}, content=b"abc", headers=HEADERS)
     assert zapis.status_code == 200
     assert chmura.files[konto("/Dok/nowy.txt")] == b"abc"
 
@@ -462,7 +462,7 @@ def test_zip_zawiera_wskazane_pliki_bez_kolizji_nazw(client: TestClient, setting
     a = wyslij(client, "raport.txt", b"pierwszy", "text/plain")
     b = wyslij(client, "raport.txt", b"drugi", "text/plain")
     wyslij(client, "inny.txt", b"nie zaznaczony", "text/plain")
-    odpowiedz = client.post("/api/pliki/zip", json={"ids": [a, b, a]}, headers=HEADERS)
+    odpowiedz = client.post("/api/storage/zip", json={"ids": [a, b, a]}, headers=HEADERS)
     assert odpowiedz.status_code == 200, odpowiedz.text
     assert odpowiedz.headers["content-type"] == "application/zip"
     assert "attachment" in odpowiedz.headers["content-disposition"]
@@ -478,12 +478,12 @@ def test_zip_pomija_cudze_pliki_a_bez_zadnego_daje_404(client: TestClient, setti
     cudzy = wyslij(client, "cudzy.txt", b"cudze", "text/plain")
     client.cookies.clear()
     zaloguj(client, "moje@example.com")
-    odpowiedz = client.post("/api/pliki/zip", json={"ids": [moj, cudzy]}, headers=HEADERS)
+    odpowiedz = client.post("/api/storage/zip", json={"ids": [moj, cudzy]}, headers=HEADERS)
     assert zawartosc_zip(odpowiedz.content) == {"moj.txt": b"moje"}
-    assert client.post("/api/pliki/zip", json={"ids": [cudzy]}, headers=HEADERS).status_code == 404
+    assert client.post("/api/storage/zip", json={"ids": [cudzy]}, headers=HEADERS).status_code == 404
     nieznany = {"ids": [str(uuid.uuid4())]}
-    assert client.post("/api/pliki/zip", json=nieznany, headers=HEADERS).status_code == 404
-    assert client.post("/api/pliki/zip", json={"ids": []}, headers=HEADERS).status_code == 422
+    assert client.post("/api/storage/zip", json=nieznany, headers=HEADERS).status_code == 404
+    assert client.post("/api/storage/zip", json={"ids": []}, headers=HEADERS).status_code == 422
 
 
 def test_zip_ma_limit_rozmiaru_i_nie_zostawia_plikow_tymczasowych(
@@ -492,25 +492,27 @@ def test_zip_ma_limit_rozmiaru_i_nie_zostawia_plikow_tymczasowych(
     przygotuj(client, settings)
     a = wyslij(client, "a.txt", b"x" * 100, "text/plain")
     monkeypatch.setattr("nexus.api.modules.files.ZIP_MAX_BAJTOW", 50)
-    assert client.post("/api/pliki/zip", json={"ids": [a]}, headers=HEADERS).status_code == 413
+    assert client.post("/api/storage/zip", json={"ids": [a]}, headers=HEADERS).status_code == 413
     monkeypatch.setattr("nexus.api.modules.files.ZIP_MAX_BAJTOW", 1000)
-    assert client.post("/api/pliki/zip", json={"ids": [a]}, headers=HEADERS).status_code == 200
+    assert client.post("/api/storage/zip", json={"ids": [a]}, headers=HEADERS).status_code == 200
     assert list((settings.cache_dir / "zip").glob("*.zip")) == [], "archiwum tymczasowe jest sprzątane"
 
 
 def test_przeniesienie_i_usuniecie_zbiorcze(client: TestClient, settings: Settings) -> None:  # noqa: F811
     przygotuj(client, settings)
-    katalog = client.post("/api/pliki/katalogi", json={"nazwa": "Projekt"}, headers=HEADERS).json()["id"]
+    katalog = client.post("/api/storage/directories", json={"nazwa": "Projekt"}, headers=HEADERS).json()["id"]
     pliki = [wyslij(client, f"p{n}.txt", b"x", "text/plain") for n in range(3)]
     przeniesione = client.post(
-        "/api/pliki/przypisz", json={"pliki": pliki[:2], "katalog_id": katalog}, headers=HEADERS
+        "/api/storage/assign", json={"pliki": pliki[:2], "katalog_id": katalog}, headers=HEADERS
     )
     assert przeniesione.json() == {"ok": True, "przeniesione": 2}, "istniejący punkt przyjmuje listę"
-    usuniete = client.post("/api/pliki/usun", json={"ids": [*pliki[:2], str(uuid.uuid4())]}, headers=HEADERS)
+    usuniete = client.post(
+        "/api/storage/delete", json={"ids": [*pliki[:2], str(uuid.uuid4())]}, headers=HEADERS
+    )
     assert usuniete.json() == {"ok": True, "usuniete": 2}
-    zostale = [p["id"] for p in client.get("/api/pliki").json()["pliki"]]
+    zostale = [p["id"] for p in client.get("/api/storage").json()["pliki"]]
     assert zostale == [pliki[2]]
-    assert client.get(f"/api/files/{pliki[0]}/tresc").status_code == 404
+    assert client.get(f"/api/files/{pliki[0]}/content").status_code == 404
 
 
 def test_usuniecie_zbiorcze_nie_rusza_cudzych_plikow(client: TestClient, settings: Settings) -> None:  # noqa: F811
@@ -519,10 +521,10 @@ def test_usuniecie_zbiorcze_nie_rusza_cudzych_plikow(client: TestClient, setting
     client.cookies.clear()
     zaloz_konto(settings, "b@example.com")
     zaloguj(client, "b@example.com")
-    assert client.post("/api/pliki/usun", json={"ids": [cudzy]}, headers=HEADERS).json()["usuniete"] == 0
+    assert client.post("/api/storage/delete", json={"ids": [cudzy]}, headers=HEADERS).json()["usuniete"] == 0
     client.cookies.clear()
     zaloguj(client, "a@example.com")
-    assert client.get(f"/api/files/{cudzy}/tresc").status_code == 200
+    assert client.get(f"/api/files/{cudzy}/content").status_code == 200
 
 
 def test_chmura_zip_z_plikami_i_folderem(api: TestClient, chmura: NextcloudZEtagami) -> None:  # noqa: F811

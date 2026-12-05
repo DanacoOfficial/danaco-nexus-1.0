@@ -30,7 +30,7 @@
 | **Klasa dokumentu** | Stan wdrożenia |
 | **Odbiorcy** | programista Nexus Home, administrator Nexus Home |
 | **Przeznaczenie** | Opisuje, które usługi wywołuje panel konta w imieniu zalogowanego konta i jak wygląda odpowiedź. |
-| **Zakres** | trasy panelu `/api/konto/rodzina`, `/organizacja`, `/sync`; wywołania Nexusa i serwera Sync; kształt odpowiedzi; konfiguracja etapu |
+| **Zakres** | trasy panelu `/api/account/family`, `/organizacja`, `/sync`; wywołania Nexusa i serwera Sync; kształt odpowiedzi; konfiguracja etapu |
 | **Poza zakresem** | logika rodzin i organizacji (leży w Nexusie), schemat danych Sync (umowa `sync`), wygląd komponentów panelu |
 | **Dokument nadrzędny** | [Dokumentacja Nexus Home](README.md) |
 | **Dokumenty powiązane** | [Konta i sesje](accounts-and-sessions.md) · [Integracja aplikacji](integration-app.md) · [Runbook](runbook.md) |
@@ -50,7 +50,7 @@
 ## 1. Kto z kim rozmawia
 
 Panel działa na sesji konta Home (ciasteczko i nagłówek `X-Nexus-Request`). Przeglądarka woła tylko
-Home: `/api/konto/rodzina…`, `/api/konto/organizacja…` i `/api/konto/sync`. Home woła po stronie
+Home: `/api/account/family…`, `/api/account/organization…` i `/api/account/sync`. Home woła po stronie
 serwera, przez pętlę zwrotną, dwie usługi.
 
 ```
@@ -66,28 +66,28 @@ Legenda: `sub` — identyfikator konta z sesji; sekret usługi — nagłówek z 
 
 | Dane | Usługa | Trasa | Sekret |
 |---|---|---|---|
-| rodzina, organizacja, zasady | Nexus | `/api/wewnetrzne/konta/{sub}/…` | `X-Nexus-Home-Sekret` z pliku `DANACO_NEXUS_1_HOME_NEXUS_SECRET_FILE` |
-| katalog zasad organizacji | Nexus | `GET /api/nexus-one/katalog-zasad` (publiczna) | brak |
-| dane synchronizacji i ich czyszczenie | Sync | `/wewnetrzne/konta/{sub}/sync` | `X-Nexus-One-Sekret` z pliku `DANACO_NEXUS_1_HOME_SYNC_SECRET_FILE` |
+| rodzina, organizacja, zasady | Nexus | `/api/internal/accounts/{sub}/…` | `X-Nexus-Home-Sekret` z pliku `DANACO_NEXUS_1_HOME_NEXUS_SECRET_FILE` |
+| katalog zasad organizacji | Nexus | `GET /api/nexus-one/directory-rules` (publiczna) | brak |
+| dane synchronizacji i ich czyszczenie | Sync | `/internal/accounts/{sub}/sync` | `X-Nexus-One-Sekret` z pliku `DANACO_NEXUS_1_HOME_SYNC_SECRET_FILE` |
 
-Publiczny serwer Caddy odpowiada 404 na ścieżki `/api/wewnetrzne` i `/wewnetrzne`, więc przeglądarka nie
+Publiczny serwer Caddy odpowiada 404 na ścieżki `/api/internal` i `/internal`, więc przeglądarka nie
 dotrze do tras wewnętrznych.
 
 ### 1.1 Trasy panelu
 
 | Metoda i trasa | Działanie |
 |---|---|
-| `GET /api/konto/rodzina`, `POST /api/konto/rodzina` | odczyt i założenie rodziny |
-| `POST /api/konto/rodzina/zaproszenia`, `DELETE /api/konto/rodzina/zaproszenia` | zaproszenie do rodziny i jego cofnięcie |
-| `POST /api/konto/rodzina/dolacz` | dołączenie do rodziny po zaproszeniu |
-| `PUT /api/konto/rodzina/dzieci/{dziecko}/zasady` | zasady dziecka; opcjonalne `godziny_dostepu` = `[{"days": [1..7], "from": "GG:MM", "to": "GG:MM"}]` (najwyżej 28 okien; pusta lista zdejmuje limit; brak klucza nie zmienia godzin; godziny obowiązują w czasie lokalnym przeglądarki dziecka) |
-| `DELETE /api/konto/rodzina/czlonkowie/{czlonek}` | usunięcie członka rodziny |
-| `GET /api/konto/organizacja`, `POST`, `PATCH`, `DELETE` | odczyt, założenie, zmiana i usunięcie organizacji |
-| `GET /api/konto/organizacja/katalog-zasad` | katalog zasad organizacji |
-| `POST /api/konto/organizacja/zaproszenia`, `DELETE …/zaproszenia`, `POST …/dolacz` | zaproszenia do organizacji |
-| `PUT /api/konto/organizacja/zasady` | zasady organizacji |
-| `PATCH` i `DELETE /api/konto/organizacja/czlonkowie/{czlonek}` | zmiana i usunięcie członka organizacji |
-| `GET /api/konto/sync`, `DELETE /api/konto/sync` | dane synchronizacji Nexus One i ich czyszczenie |
+| `GET /api/account/family`, `POST /api/account/family` | odczyt i założenie rodziny |
+| `POST /api/account/family/invitations`, `DELETE /api/account/family/invitations` | zaproszenie do rodziny i jego cofnięcie |
+| `POST /api/account/family/join` | dołączenie do rodziny po zaproszeniu |
+| `PUT /api/account/family/children/{dziecko}/rules` | zasady dziecka; opcjonalne `godziny_dostepu` = `[{"days": [1..7], "from": "GG:MM", "to": "GG:MM"}]` (najwyżej 28 okien; pusta lista zdejmuje limit; brak klucza nie zmienia godzin; godziny obowiązują w czasie lokalnym przeglądarki dziecka) |
+| `DELETE /api/account/family/members/{czlonek}` | usunięcie członka rodziny |
+| `GET /api/account/organization`, `POST`, `PATCH`, `DELETE` | odczyt, założenie, zmiana i usunięcie organizacji |
+| `GET /api/account/organization/directory-rules` | katalog zasad organizacji |
+| `POST /api/account/organization/invitations`, `DELETE …/zaproszenia`, `POST …/dolacz` | zaproszenia do organizacji |
+| `PUT /api/account/organization/rules` | zasady organizacji |
+| `PATCH` i `DELETE /api/account/organization/members/{czlonek}` | zmiana i usunięcie członka organizacji |
+| `GET /api/account/sync`, `DELETE /api/account/sync` | dane synchronizacji Nexus One i ich czyszczenie |
 
 ---
 
@@ -100,7 +100,7 @@ dotrze do tras wewnętrznych.
 | awaria, niezgodny sekret (401 i 403 od usługi), brak połączenia | 503 `{"detail": …, "kod": "usluga_niedostepna"}` |
 | brak adresu usługi albo pusty plik sekretu | 200 `{"wylaczone": true, "komunikat": …}`; panel pokazuje „Ta część konta będzie dostępna wkrótce.” — to stan etapu, nie błąd |
 
-`DELETE /api/konto/sync` wymaga hasła (`{"password": …}`) i ma licznik błędnych haseł jak zmiana
+`DELETE /api/account/sync` wymaga hasła (`{"password": …}`) i ma licznik błędnych haseł jak zmiana
 hasła.
 
 ---

@@ -61,7 +61,7 @@ przekład z Nexusa wystarcza. Umowy i wersje językowe opisuje poradnik
 
 ## Od czego zacząć
 
-[Załóż konto Nexus Home](/api/auth/home/zaloz-konto), dołącz jeden PDF i napisz: „Przetłumacz na
+[Załóż konto Nexus Home](/api/auth/home/create-account), dołącz jeden PDF i napisz: „Przetłumacz na
 polski z zachowaniem układu”. Przetłumaczony plik odbierzesz w tej samej rozmowie.
 
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->

@@ -63,23 +63,23 @@ export interface PendingDeletion {
 
 function eventPath(id: string): string {
   const [calendar, name] = id.split("/");
-  return `/api/kalendarz/wydarzenia/${encodeURIComponent(calendar)}/${encodeURIComponent(name)}`;
+  return `/api/calendar/events/${encodeURIComponent(calendar)}/${encodeURIComponent(name)}`;
 }
 
 export const calendarApi = {
-  calendars: () => call<CalendarInfo[]>("GET", "/api/kalendarz/kalendarze"),
+  calendars: () => call<CalendarInfo[]>("GET", "/api/calendar/calendars"),
   events: (from: string, to: string, calendars: string[] = []) =>
-    call<CalendarEvent[]>("GET", `/api/kalendarz/wydarzenia${qs({ od: from, do: to, kalendarze: calendars.join(",") })}`),
-  create: (input: EventInput) => call<CalendarEvent>("POST", "/api/kalendarz/wydarzenia", input),
+    call<CalendarEvent[]>("GET", `/api/calendar/events${qs({ od: from, do: to, kalendarze: calendars.join(",") })}`),
+  create: (input: EventInput) => call<CalendarEvent>("POST", "/api/calendar/events", input),
   update: (id: string, input: Partial<EventInput> & { etag?: string; recurrence_id?: string | null }) =>
     call<CalendarEvent>("PATCH", eventPath(id), input),
   remove: (id: string) => call<{ ok: boolean }>("DELETE", eventPath(id)),
-  pending: () => call<PendingDeletion[]>("GET", "/api/kalendarz/oczekujace"),
-  approve: (id: string) => call<PendingDeletion>("POST", `/api/kalendarz/oczekujace/${id}/zatwierdz`),
-  reject: (id: string) => call<PendingDeletion>("POST", `/api/kalendarz/oczekujace/${id}/odrzuc`),
+  pending: () => call<PendingDeletion[]>("GET", "/api/calendar/pending"),
+  approve: (id: string) => call<PendingDeletion>("POST", `/api/calendar/pending/${id}/approve`),
+  reject: (id: string) => call<PendingDeletion>("POST", `/api/calendar/pending/${id}/reject`),
   plan: (text: string, day: string) =>
-    call<{ conversation_id: string; run_id: string }>("POST", "/api/kalendarz/zaplanuj", { text, day }),
-  sync: () => call<{ caldav_url: string; user: string }>("GET", "/api/kalendarz/synchronizacja"),
+    call<{ conversation_id: string; run_id: string }>("POST", "/api/calendar/schedule", { text, day }),
+  sync: () => call<{ caldav_url: string; user: string }>("GET", "/api/calendar/sync"),
 };
 
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.

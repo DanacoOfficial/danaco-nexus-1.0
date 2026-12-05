@@ -72,7 +72,7 @@ def ocena_wersji(settings: Settings, klient: str, wersja: str) -> dict[str, Any]
         "wersja_minimalna": minimalna,
         "wymagana_aktualizacja": wymagana,
         "komunikat": komunikat,
-        "adres_pobierania": f"/pobierz/{PLIKI_KLIENTOW[klient]}",
+        "adres_pobierania": f"/download/{PLIKI_KLIENTOW[klient]}",
     }
 
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.

@@ -113,7 +113,7 @@ describe("EdytorPliku – zapis", () => {
     await waitFor(() => expect(naZapisano).toHaveBeenCalledWith("print(2)\n"));
     const naglowki = new Headers(wywolania[0].init.headers);
     expect(naglowki.get("If-Match")).toBe(await sha256Hex(kodujTekst("print(1)\n")));
-    expect(wywolania[0].url).toBe("/api/kod/projekty/sklep/plik?sciezka=src%2Fa.py");
+    expect(wywolania[0].url).toBe("/api/kod/projects/sklep/file?sciezka=src%2Fa.py");
   });
 
   it("po zapisie kolejny zapis używa skrótu zwróconego przez serwer", async () => {

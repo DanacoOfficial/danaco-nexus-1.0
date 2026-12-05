@@ -13,7 +13,7 @@
 Strony użytkownika są serwowane z osobną, restrykcyjną polityką CSP z dyrektywą ``sandbox``:
 dokument dostaje nieprzezroczyste pochodzenie, więc jego skrypty nie mają dostępu do ciasteczek,
 magazynu ani API aplikacji. Podgląd szkicu działa przez podpisany, wygasający adres
-``/api/strony/<adres>/podglad/<token>/…`` wydawany wyłącznie zalogowanemu użytkownikowi
+``/api/pages/<adres>/podglad/<token>/…`` wydawany wyłącznie zalogowanemu użytkownikowi
 (osadzony w interfejsie w ramce ``iframe sandbox`` bez ``allow-same-origin``).
 """
 
@@ -71,7 +71,7 @@ TEXT_TYPES = {
 }
 TRANSLITERATION = str.maketrans("ąćęłńóśźżĄĆĘŁŃÓŚŹŻ", "acelnoszzACELNOSZZ")
 
-api = APIRouter(prefix="/api/strony", tags=["strony"], dependencies=[Depends(require_session)])
+api = APIRouter(prefix="/api/pages", tags=["strony"], dependencies=[Depends(require_session)])
 public = APIRouter(tags=["strony"])
 
 
@@ -236,12 +236,12 @@ async def kit_catalog(_: None = Depends(require_session)) -> dict[str, Any]:
     return {"dostepny": True, "presety": presety, "motywy": motywy, "szablony": szablony}
 
 
-@api.get("/_publikacja")
+@api.get("/_publication")
 async def publication_state(request: Request, owner: uuid.UUID = Depends(wlasciciel)) -> dict[str, Any]:
     """Ile stron konto może mieć opublikowanych naraz i ile ma (``limit`` = null — bez limitu).
 
     Podkreślnik w ścieżce: adres strony go nie dopuszcza, więc trasa nie zasłania strony
-    o adresie „publikacja” (``GET /api/strony/{adres}``).
+    o adresie „publikacja” (``GET /api/pages/{adres}``).
     """
     return await publikacja.stan_publikacji(request.app.state.settings, request.app.state.database, owner)
 
@@ -290,7 +290,7 @@ async def get_site(address: str, request: Request, owner: uuid.UUID = Depends(wl
     return {
         **_site_payload(store, meta),
         "files": files,
-        "preview_url": f"/api/strony/{meta['address']}/podglad/{token}/",
+        "preview_url": f"/api/pages/{meta['address']}/preview/{token}/",
     }
 
 
@@ -321,7 +321,7 @@ async def delete_site(
     return {"ok": True}
 
 
-@api.post("/{address}/rozmowa")
+@api.post("/{address}/conversation")
 async def site_conversation(
     address: str, request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> dict[str, str]:
@@ -342,7 +342,7 @@ async def site_conversation(
     return {"conversation_id": conversation_id}
 
 
-@api.get("/{address}/pliki/{path:path}")
+@api.get("/{address}/files/{path:path}")
 async def read_site_file(
     address: str, path: str, request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> dict[str, str]:
@@ -354,7 +354,7 @@ async def read_site_file(
     return {"path": path, "content": content}
 
 
-@api.post("/{address}/wersje", status_code=status.HTTP_201_CREATED)
+@api.post("/{address}/versions", status_code=status.HTTP_201_CREATED)
 async def save_version(
     address: str, payload: VersionNote, request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> dict[str, Any]:
@@ -365,7 +365,7 @@ async def save_version(
         raise _error(error) from error
 
 
-@api.post("/{address}/wersje/{version_id}/przywroc")
+@api.post("/{address}/versions/{version_id}/restore")
 async def restore_version(
     address: str, version_id: str, request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> dict[str, Any]:
@@ -378,7 +378,7 @@ async def restore_version(
     return _site_payload(store, meta)
 
 
-@api.post("/{address}/publikuj")
+@api.post("/{address}/publish")
 async def publish_site(
     address: str, request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> dict[str, Any]:
@@ -402,7 +402,7 @@ async def publish_site(
     return _site_payload(store, meta)
 
 
-@api.post("/{address}/wycofaj")
+@api.post("/{address}/withdraw")
 async def unpublish_site(
     address: str, request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> dict[str, Any]:
@@ -416,7 +416,7 @@ async def unpublish_site(
     return _site_payload(store, meta)
 
 
-@api.post("/{address}/odrzuc-publikacje")
+@api.post("/{address}/reject-publications")
 async def reject_publish_request(
     address: str, request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> dict[str, Any]:
@@ -589,7 +589,7 @@ async def published_file(address: str, path: str, request: Request) -> Response:
     return await asyncio.to_thread(_serve, _store(request), address, path, True)
 
 
-@public.get("/api/strony/{address}/podglad/{token}/{path:path}", include_in_schema=False)
+@public.get("/api/pages/{address}/preview/{token}/{path:path}", include_in_schema=False)
 async def preview_file(
     address: str, token: str, path: str, request: Request, narzedzia: int = 0
 ) -> Response:

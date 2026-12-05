@@ -140,7 +140,7 @@ def test_plan_gosciny_ma_limity_professional_ale_nie_jest_w_cenniku(client: Test
     assert PLAN_PRO_GOSCINNY.krotnosc_agenta == professional.krotnosc_agenta
     assert PLAN_PRO_GOSCINNY.przestrzen_mb == professional.przestrzen_mb
     assert PLAN_PRO_GOSCINNY.wewnetrzny and "pro_goscinny" in PLANY_RECZNE
-    kody = [plan["kod"] for plan in client.get("/api/konto/platnosci/cennik").json()["plany"]]
+    kody = [plan["kod"] for plan in client.get("/api/account/payments/pricing").json()["plany"]]
     assert "pro_goscinny" not in kody and "bez_limitu" not in kody
 
 
@@ -278,20 +278,20 @@ def test_konto_startowe_musi_zmienic_haslo_przed_praca_w_aplikacji(
     zaloz_wszystkie(settings)
     haslo = haslo_z_pliku(settings, GOSC_1)
     logowanie = client.post(
-        "/api/konto/logowanie", json={"email": GOSC_1, "password": haslo}, headers=HEADERS
+        "/api/account/login", json={"email": GOSC_1, "password": haslo}, headers=HEADERS
     )
     assert logowanie.status_code == 200, logowanie.text
     assert logowanie.json()["dalej"] == "/account#bezpieczenstwo"
     assert logowanie.json()["haslo_do_zmiany"] is True
-    assert client.get("/api/konto/ja").status_code == 200
-    zablokowane = client.get("/api/konto/urzadzenia")
+    assert client.get("/api/account/me").status_code == 200
+    zablokowane = client.get("/api/account/devices")
     assert zablokowane.status_code == 403 and "hasło początkowe" in zablokowane.json()["detail"]
     nowe = "wlasne-haslo-do-konta-2026"
     zmiana = client.post(
-        "/api/konto/haslo", json={"current_password": haslo, "new_password": nowe}, headers=HEADERS
+        "/api/account/password", json={"current_password": haslo, "new_password": nowe}, headers=HEADERS
     )
     assert zmiana.status_code == 200, zmiana.text
-    assert client.get("/api/konto/urzadzenia").status_code == 200
+    assert client.get("/api/account/devices").status_code == 200
     assert konto(settings, GOSC_1).haslo_do_zmiany is False
 
 
@@ -300,7 +300,7 @@ def test_authorize_konta_z_haslem_poczatkowym_kieruje_do_zmiany_hasla(
 ) -> None:
     zaloz_wszystkie(settings)
     haslo = haslo_z_pliku(settings, GOSC_2)
-    client.post("/api/konto/logowanie", json={"email": GOSC_2, "password": haslo}, headers=HEADERS)
+    client.post("/api/account/login", json={"email": GOSC_2, "password": haslo}, headers=HEADERS)
     parametry = {
         "response_type": "code",
         "client_id": "nexus-one-desktop",

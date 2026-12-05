@@ -11,7 +11,7 @@
 import { zadanie } from "../../js/api.js";
 import { el, formatDaty, odmiana } from "../../js/elements.js";
 
-const ADRES = "/api/konto/administracja/lejek";
+const ADRES = "/api/account/administration/funnel";
 
 const OKRESY = {
   dzien: { nazwa: "Dni", liczby: [7, 14, 30, 90], domyslna: 14 },
@@ -109,7 +109,7 @@ function przejscia(wynik) {
 
 /**
  * Panel „Lejek” administracji Home: rejestracje, aktywacje, zakupy planów, rezygnacje i przejścia między planami
- * w dniach, tygodniach albo miesiącach oraz stan bieżący. Dane: `GET /api/konto/administracja/lejek`.
+ * w dniach, tygodniach albo miesiącach oraz stan bieżący. Dane: `GET /api/account/administration/funnel`.
  * Zwraca `{ odswiez }`; kontekst: `wylogowano()` (sesja wygasła).
  */
 export function zamontuj(korzen, kontekst) {

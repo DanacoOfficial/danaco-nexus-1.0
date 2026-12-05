@@ -316,7 +316,7 @@ describe('HomeClient', () => {
     });
     expect((await home.user('u 1')).status).toBe('disabled');
     expect((await home.user('u 1')).status).toBe('deleted');
-    expect(calls[0]?.url).toBe('https://home.example/api/dostep/konta/u%201');
+    expect(calls[0]?.url).toBe('https://home.example/api/access/accounts/u%201');
     expect(new Headers(calls[0]?.init.headers).get('authorization')).toBe('Bearer nxa_key');
   });
 
@@ -330,7 +330,7 @@ describe('HomeClient', () => {
     expect(await home.findByEmail('a+b@example.com')).toEqual({ id: 'u1', status: 'active' });
     expect(await home.findByEmail('off@example.com')).toEqual({ id: 'u2', status: 'disabled' });
     await expect(home.findByEmail('ghost@example.com')).rejects.toEqual(new UpstreamError('home', 404));
-    expect(calls[0]?.url).toBe('https://home.example/api/dostep/wyszukaj?email=a%2Bb%40example.com');
+    expect(calls[0]?.url).toBe('https://home.example/api/access/search?email=a%2Bb%40example.com');
     expect(new Headers(calls[0]?.init.headers).get('authorization')).toBe('Bearer nxa_key');
   });
 

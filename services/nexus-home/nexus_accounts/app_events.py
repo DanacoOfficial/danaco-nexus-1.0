@@ -54,9 +54,9 @@ logger = logging.getLogger(__name__)
 NAGLOWEK_SEKRETU = "X-Nexus-Sekret"
 #: Trasa odbioru zdarzeń w każdej aplikacji; Nexus ma ją pod prefiksem ``/api`` (umowa ``konta``).
 SCIEZKI = {
-    CEL_NEXUS: "/api/wewnetrzne/zdarzenia-konta",
+    CEL_NEXUS: "/api/internal/account-events",
     CEL_SYNC: "/wewnetrzne/zdarzenia-konta",
-    CEL_MAIL: "/wewnetrzne/zdarzenia-konta",
+    CEL_MAIL: "/internal/account-events",
 }
 POTWIERDZENIA = frozenset({200, 202, 204})
 CZAS_ZADANIA_S = 10.0

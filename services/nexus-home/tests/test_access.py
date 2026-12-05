@@ -75,12 +75,12 @@ def _zmien_konto(ustawienia: Settings, email: str, **pola: object) -> uuid.UUID:
 
 def _pytaj_tokenem(klient: TestClient, token: str, aplikacja: str):
     return klient.get(
-        "/api/dostep/ja", params={"aplikacja": aplikacja}, headers={"Authorization": f"Bearer {token}"}
+        "/api/access/me", params={"aplikacja": aplikacja}, headers={"Authorization": f"Bearer {token}"}
     )
 
 
 def _pytaj_kluczem(klient: TestClient, konto: uuid.UUID | str, klucz: str = KLUCZ_NEXUS):
-    return klient.get(f"/api/dostep/konta/{konto}", headers={"Authorization": f"Bearer {klucz}"})
+    return klient.get(f"/api/access/accounts/{konto}", headers={"Authorization": f"Bearer {klucz}"})
 
 
 @pytest.mark.parametrize(
@@ -155,7 +155,7 @@ def test_dostep_tokenem_wymaga_znanej_aplikacji_i_tokenu(klient_dostepu) -> None
     token = _tokeny(klient)["access_token"]
     zla = _pytaj_tokenem(klient, token, "nieznana")
     assert zla.status_code == 422 and "nexus-one" in zla.json()["detail"]
-    assert klient.get("/api/dostep/ja", params={"aplikacja": "nexus"}).status_code == 401
+    assert klient.get("/api/access/me", params={"aplikacja": "nexus"}).status_code == 401
     assert _pytaj_tokenem(klient, "eyJ.zly.token", "nexus").status_code == 401
 
 
@@ -229,7 +229,7 @@ def test_dostep_kluczem_odrzuca_zle_klucze_i_identyfikatory(klient_dostepu) -> N
         {"Authorization": f"Bearer {dostep.skrot_klucza(KLUCZ_NEXUS)}"},
         {"Authorization": "Bearer eyJ.token.konta"},
     ):
-        odpowiedz = klient.get(f"/api/dostep/konta/{konto}", headers=naglowki)
+        odpowiedz = klient.get(f"/api/access/accounts/{konto}", headers=naglowki)
         assert odpowiedz.status_code == 401, naglowki
         assert odpowiedz.headers["www-authenticate"].startswith("Bearer")
     zly = _pytaj_kluczem(klient, "nie-uuid")
@@ -296,25 +296,25 @@ def test_wyszukiwanie_konta_po_adresie_kluczem_aplikacji(klient_dostepu) -> None
     email = _konto(ustawienia, "free", email_confirmed_at=utcnow())
     konto = _zmien_konto(ustawienia, email)
     naglowek = {"Authorization": f"Bearer {KLUCZ_MAIL}"}
-    odpowiedz = klient.get("/api/dostep/wyszukaj", params={"email": email.upper()}, headers=naglowek)
+    odpowiedz = klient.get("/api/access/search", params={"email": email.upper()}, headers=naglowek)
     assert odpowiedz.status_code == 200
     assert odpowiedz.json() == {"sub": str(konto), "konto_aktywne": True}
     _zmien_konto(ustawienia, email, active=False)
-    assert klient.get("/api/dostep/wyszukaj", params={"email": email}, headers=naglowek).json() == {
+    assert klient.get("/api/access/search", params={"email": email}, headers=naglowek).json() == {
         "sub": str(konto),
         "konto_aktywne": False,
     }
-    brak = klient.get("/api/dostep/wyszukaj", params={"email": "brak@example.com"}, headers=naglowek)
+    brak = klient.get("/api/access/search", params={"email": "brak@example.com"}, headers=naglowek)
     assert brak.status_code == 404
-    assert klient.get("/api/dostep/wyszukaj", params={"email": ""}, headers=naglowek).status_code == 422
+    assert klient.get("/api/access/search", params={"email": ""}, headers=naglowek).status_code == 422
 
 
 def test_wyszukiwanie_konta_wymaga_klucza_aplikacji(klient_dostepu) -> None:
     klient, ustawienia = klient_dostepu
     email = _konto(ustawienia, "free")
-    assert klient.get("/api/dostep/wyszukaj", params={"email": email}).status_code == 401
+    assert klient.get("/api/access/search", params={"email": email}).status_code == 401
     zly = {"Authorization": "Bearer nxa_zly-klucz"}
-    assert klient.get("/api/dostep/wyszukaj", params={"email": email}, headers=zly).status_code == 401
+    assert klient.get("/api/access/search", params={"email": email}, headers=zly).status_code == 401
 
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl

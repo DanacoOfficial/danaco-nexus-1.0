@@ -19,7 +19,7 @@
 ## Kontekst
 
 Plan Nexus 1.0 (etap 4, krok 4.3) prowadzi wszystkie aplikacje na jedno konto: konta istnieją wyłącznie
-w Nexus Home (dostawca OIDC, `/api/dostep/*`, plany), a umowa `repozytorium/umowy/konta` opisuje, co aplikacje
+w Nexus Home (dostawca OIDC, `/api/access/*`, plany), a umowa `repozytorium/umowy/konta` opisuje, co aplikacje
 z niego biorą. Każde aktywne konto ma dostęp do wszystkich aplikacji (decyzja właściciela). Nexus Mail miał
 własną usługę kont (`konta/`, ADR-0008) z bazą, MFA, passkeys, organizacjami i klientami usługowymi.
 
@@ -34,7 +34,7 @@ adresów skrzynek: roszczenie `email` jego tokenów to adres kontaktowy konta.
 | Adres skrzynki w tokenie | brak (Home nie zna skrzynek) | niepotrzebny | tak — pierwsza skrzynka konta |
 | Zmiana w Home | roszczenie z adresem skrzynki (Home musiałby znać pocztę) | brak | brak |
 | Sekret w sesji webmaila | token Home | trwałe hasło poczty | token krótkotrwały (5 min) |
-| Unieważnienie konta | po wygaśnięciu tokenu Home | ręczne usuwanie haseł | przy każdej wymianie pytanie `/api/dostep/ja` |
+| Unieważnienie konta | po wygaśnięciu tokenu Home | ręczne usuwanie haseł | przy każdej wymianie pytanie `/api/access/me` |
 | Klienci natywni (OAUTHBEARER) | tak | nie | tak |
 
 ## Decyzja
@@ -48,13 +48,13 @@ adresów skrzynek: roszczenie `email` jego tokenów to adres kontaktowy konta.
    asystent i `admin-api` sprawdzają tokeny Home kluczami JWKS Home: wystawca, `aud=nexus-mail`, zakres
    `nexus.mail`, klient Nexus Mail (portal przyjmuje tylko `nexus-mail-admin`).
 3. **Token serwera poczty.** Płaszczyzna sterowania wymienia token Home (`POST /v1/me/mail-token`; najpierw
-   `GET /api/dostep/ja?aplikacja=nexus-mail` w Home) na token ES256 (`typ=at+jwt`, `aud=nexus-mail`,
+   `GET /api/access/me?aplikacja=nexus-mail` w Home) na token ES256 (`typ=at+jwt`, `aud=nexus-mail`,
    `scope=mail`, `email` = skrzynka logowania, 5 min). Pod `/mail-tokens` publikuje discovery, JWKS (z poprzednim
    kluczem przy rotacji) i userinfo; to jest `issuerUrl` katalogu OIDC Stalwarta. Skrzynką logowania jest
    pierwsza skrzynka konta (tabela `mail_accounts`), a po jej usunięciu kolejna własna skrzynka.
 4. **Cykl życia konta.** Home nie powiadamia aplikacji o usunięciu konta (back-channel logout jest propozycją
    umowy), więc zadanie `POST /v1/mailboxes/maintenance/sync-accounts` pyta Home kluczem aplikacji
-   (`/api/dostep/konta/{sub}`) o właścicieli skrzynek; `konto_nieznane` usuwa ich skrzynki (legal hold
+   (`/api/access/accounts/{sub}`) o właścicieli skrzynek; `konto_nieznane` usuwa ich skrzynki (legal hold
    wstrzymuje usunięcie). Konto zablokowane zachowuje skrzynki — Home odrzuca jego tokeny, więc nie dostaje
    tokenu poczty. Limit nowych kont liczy się od pierwszego użycia Nexus Mail, bo Home nie podaje daty założenia.
 5. **Portal administratora.** Organizacje prowadzi płaszczyzna sterowania (lista, członkowie = właściciele

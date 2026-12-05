@@ -48,7 +48,7 @@ from nexus.models.files import RODZAJE, KatalogPlikow
 from nexus.payments.permissions import limity_uzytkownika, opis_przestrzeni
 from nexus.storage import FileStorage, safe_filename
 
-router = APIRouter(prefix="/api/pliki", tags=["pliki"], dependencies=[Depends(require_session)])
+router = APIRouter(prefix="/api/storage", tags=["pliki"], dependencies=[Depends(require_session)])
 logger = logging.getLogger(__name__)
 
 # Rodzaje treści rozpoznawane na pierwszy rzut oka — po nich filtruje pasek nad listą.
@@ -126,7 +126,7 @@ async def _katalog(database: Database, katalog_id: uuid.UUID, owner: uuid.UUID) 
     return rekord
 
 
-@router.get("/katalogi")
+@router.get("/directories")
 async def lista_katalogow(
     request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> list[dict[str, Any]]:
@@ -151,7 +151,7 @@ async def lista_katalogow(
     return [_katalog_payload(rekord, int(liczby.get(rekord.id, 0))) for rekord in rekordy]
 
 
-@router.post("/katalogi", status_code=status.HTTP_201_CREATED)
+@router.post("/directories", status_code=status.HTTP_201_CREATED)
 async def utworz_katalog(
     payload: KatalogBody, request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> dict[str, Any]:
@@ -175,7 +175,7 @@ async def utworz_katalog(
     return _katalog_payload(rekord)
 
 
-@router.patch("/katalogi/{katalog_id}")
+@router.patch("/directories/{katalog_id}")
 async def zmien_katalog(
     katalog_id: uuid.UUID,
     payload: KatalogPatch,
@@ -218,7 +218,7 @@ async def zmien_katalog(
     return _katalog_payload(rekord)
 
 
-@router.delete("/katalogi/{katalog_id}")
+@router.delete("/directories/{katalog_id}")
 async def usun_katalog(
     katalog_id: uuid.UUID,
     request: Request,
@@ -347,7 +347,7 @@ async def pobierz_opis_pliku(
     return _opis_pliku(rekord)
 
 
-@router.post("/przypisz")
+@router.post("/assign")
 async def przypisz_do_katalogu(
     payload: PrzypiszBody, request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> dict[str, Any]:
@@ -487,7 +487,7 @@ async def pobierz_zip(
     )
 
 
-@router.post("/usun")
+@router.post("/delete")
 async def usun_pliki(
     payload: IdentyfikatoryBody, request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> dict[str, Any]:

@@ -28,7 +28,7 @@ export const NAWIGACJA_POZA_POWLOKA: RegExp[] = [
   // Instalatory i panel osadzany (inne nagłówki ramki) zawsze z sieci, nie z pamięci podręcznej.
   /^\/api\//,
   /^\/share-target/,
-  /^\/pobierz(\/|$)/,
+  /^\/download(\/|$)/,
   /[?&]widok=panel/,
   /^\/s\//,
   // Kanały dla wyszukiwarek: bez tego przejście pod /sitemap.xml zwracałoby powłokę aplikacji.

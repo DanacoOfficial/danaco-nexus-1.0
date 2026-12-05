@@ -50,7 +50,7 @@ function pokazKonto(konto) {
 // 401 oznacza wygasłą sesję albo błędne obecne hasło; o tym, które z nich, rozstrzyga stan sesji.
 async function komunikatKonta(wynik) {
   if (wynik.status === 401) {
-    const sesja = await zadanie("GET", "/api/konto/sesja");
+    const sesja = await zadanie("GET", "/api/account/session");
     if (sesja.ok && !sesja.dane.konto) {
       przejdzDoLogowania();
       return "";
@@ -99,7 +99,7 @@ function wierszUrzadzenia(urzadzenie) {
 
 async function wczytajUrzadzenia() {
   pokazStanListy("ladowanie");
-  const wynik = await zadanie("GET", "/api/konto/urzadzenia");
+  const wynik = await zadanie("GET", "/api/account/devices");
   if (wynik.status === 401) return przejdzDoLogowania();
   if (!wynik.ok) {
     szukaj("[data-urzadzenia-komunikat]").textContent = wynik.komunikat;
@@ -113,7 +113,7 @@ async function wylogujAplikacje(urzadzenie, przycisk) {
   sukcesListy.textContent = "";
   bladAkcji.textContent = "";
   przycisk.disabled = true;
-  const wynik = await zadanie("DELETE", `/api/konto/urzadzenia/${encodeURIComponent(urzadzenie.id)}`);
+  const wynik = await zadanie("DELETE", `/api/account/devices/${encodeURIComponent(urzadzenie.id)}`);
   if (wynik.status === 401) return przejdzDoLogowania();
   if (!wynik.ok && wynik.status !== 404) {
     przycisk.disabled = false;
@@ -135,7 +135,7 @@ przyciskiWylogowania.forEach((przycisk) => przycisk.addEventListener("click", as
   bladWylogowania.textContent = "";
   przyciskiWylogowania.forEach((p) => { p.disabled = true; });
   przycisk.textContent = przycisk.dataset.zajety;
-  const wynik = await zadanie("POST", "/api/konto/wylogowanie");
+  const wynik = await zadanie("POST", "/api/account/logout");
   if (wynik.ok) return przejdz("/", "/");
   przyciskiWylogowania.forEach((p) => { p.disabled = false; });
   przycisk.textContent = tekst;
@@ -148,7 +148,7 @@ przyciskiWylogowania.forEach((przycisk) => przycisk.addEventListener("click", as
 podlaczPokazywanieHasla(panel);
 
 podlaczFormularz(szukaj("#profil-formularz"), async (dane) => {
-  const wynik = await zadanie("PATCH", "/api/konto/profil", {
+  const wynik = await zadanie("PATCH", "/api/account/profile", {
     name: dane.name,
     company: dane.company,
     nip: dane.nip,
@@ -163,7 +163,7 @@ podlaczFormularz(szukaj("#profil-formularz"), async (dane) => {
 
 const formularzHasla = szukaj("#haslo-formularz");
 const poprawkaFormularzaHasla = podlaczFormularz(formularzHasla, async (dane) => {
-  const wynik = await zadanie("POST", "/api/konto/haslo", {
+  const wynik = await zadanie("POST", "/api/account/password", {
     current_password: dane.obecne,
     new_password: dane.nowe,
     wyloguj_wszedzie: dane.wszedzie,
@@ -181,7 +181,7 @@ const poprawkaFormularzaHasla = podlaczFormularz(formularzHasla, async (dane) =>
 
 const formularzAdresu = szukaj("#adres-formularz");
 const poprawkaFormularzaAdresu = podlaczFormularz(formularzAdresu, async (dane) => {
-  const wynik = await zadanie("POST", "/api/konto/zmiana-adresu", {
+  const wynik = await zadanie("POST", "/api/account/change-address", {
     nowy_email: dane.nowy_email,
     password: dane.haslo,
   });
@@ -194,7 +194,7 @@ const poprawkaFormularzaAdresu = podlaczFormularz(formularzAdresu, async (dane) 
 
 // Pobranie danych konta (RODO art. 20)
 
-szukaj("[data-eksport]").addEventListener("click", () => window.location.assign("/api/konto/eksport"));
+szukaj("[data-eksport]").addEventListener("click", () => window.location.assign("/api/account/export"));
 
 // Potwierdzenie adresu
 
@@ -205,7 +205,7 @@ przyciskPotwierdzenia.addEventListener("click", async () => {
   sukces.textContent = "";
   bladPotwierdzenia.textContent = "";
   przyciskPotwierdzenia.disabled = true;
-  const wynik = await zadanie("POST", "/api/konto/potwierdzenie");
+  const wynik = await zadanie("POST", "/api/account/confirmation");
   przyciskPotwierdzenia.disabled = false;
   if (wynik.status === 409) {
     szukaj("[data-adres-niepotwierdzony]").hidden = true;
@@ -222,7 +222,7 @@ przyciskPotwierdzenia.addEventListener("click", async () => {
 // Usunięcie konta
 
 podlaczFormularz(szukaj("#usuniecie-formularz"), async (dane) => {
-  const wynik = await zadanie("DELETE", "/api/konto", { password: dane.haslo, potwierdzenie: dane.potwierdzenie });
+  const wynik = await zadanie("DELETE", "/api/account", { password: dane.haslo, potwierdzenie: dane.potwierdzenie });
   if (!wynik.ok) return { blad: await komunikatKonta(wynik) };
   przejdz("/", "/");
   return { dalej: true };
@@ -257,7 +257,7 @@ async function wczytajPanel() {
   blad.hidden = true;
   panel.hidden = true;
   ladowanie.hidden = false;
-  const wynik = await zadanie("GET", "/api/konto/ja");
+  const wynik = await zadanie("GET", "/api/account/me");
   if (wynik.status === 401) return przejdzDoLogowania();
   ladowanie.hidden = true;
   if (!wynik.ok) {

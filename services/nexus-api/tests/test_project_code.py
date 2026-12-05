@@ -260,17 +260,17 @@ def test_podglad_podaje_plik_z_csp_sandbox(client: TestClient, settings: Setting
     )
     (katalog / "css").mkdir()
     (katalog / "css/style.css").write_text("h1{color:red}", encoding="utf-8")
-    strona = client.get(f"/api/kod/projekty/{PROJEKT}/podglad/index.html")
+    strona = client.get(f"/api/kod/projects/{PROJEKT}/preview/index.html")
     assert strona.status_code == 200
     assert strona.headers["content-security-policy"] == SITE_CSP
     assert strona.headers["content-security-policy"].startswith("sandbox")
     assert strona.headers["content-type"].startswith("text/html")
     # ścieżka względna z dokumentu działa: ten sam katalog podglądu
-    style = client.get(f"/api/kod/projekty/{PROJEKT}/podglad/css/style.css")
+    style = client.get(f"/api/kod/projects/{PROJEKT}/preview/css/style.css")
     assert style.status_code == 200 and style.text == "h1{color:red}"
     assert style.headers["content-type"].startswith("text/css")
     # katalog i katalog główny podają index.html
-    assert "Cześć" in client.get(f"/api/kod/projekty/{PROJEKT}/podglad/").text
+    assert "Cześć" in client.get(f"/api/kod/projects/{PROJEKT}/preview/").text
 
 
 def test_podglad_z_narzedziami_inspekcji(client: TestClient, settings: Settings) -> None:  # noqa: F811
@@ -280,19 +280,19 @@ def test_podglad_z_narzedziami_inspekcji(client: TestClient, settings: Settings)
     (katalog / "index.html").write_text("<html><body><h1>Cześć</h1></body></html>", encoding="utf-8")
     (katalog / "sub").mkdir()
     (katalog / "sub/index.html").write_text("<p>sub</p>", encoding="utf-8")
-    zwykla = client.get(f"/api/kod/projekty/{PROJEKT}/podglad/index.html")
+    zwykla = client.get(f"/api/kod/projects/{PROJEKT}/preview/index.html")
     assert NARZEDZIA_PODGLADU not in zwykla.text
-    z_narzedziami = client.get(f"/api/kod/projekty/{PROJEKT}/podglad/index.html", params={"narzedzia": 1})
+    z_narzedziami = client.get(f"/api/kod/projects/{PROJEKT}/preview/index.html", params={"narzedzia": 1})
     assert z_narzedziami.status_code == 200 and NARZEDZIA_PODGLADU in z_narzedziami.text
     assert z_narzedziami.headers["content-security-policy"] == SITE_CSP
     assert z_narzedziami.headers["cache-control"] == "no-store"
     # przekierowanie katalogu zachowuje parametr narzędzi
     odp = client.get(
-        f"/api/kod/projekty/{PROJEKT}/podglad/sub", params={"narzedzia": 1}, follow_redirects=False
+        f"/api/kod/projects/{PROJEKT}/preview/sub", params={"narzedzia": 1}, follow_redirects=False
     )
     assert odp.status_code == 308 and odp.headers["location"].endswith("/sub/?narzedzia=1")
     # adres z podpisem (ramka bez ciasteczek) wstrzykuje tak samo
-    adres = client.get(f"/api/kod/projekty/{PROJEKT}/podglad-adres").json()["adres"]
+    adres = client.get(f"/api/kod/projects/{PROJEKT}/preview-address").json()["adres"]
     client.cookies.clear()
     przez_token = client.get(adres + "index.html", params={"narzedzia": 1})
     assert przez_token.status_code == 200 and NARZEDZIA_PODGLADU in przez_token.text
@@ -302,9 +302,9 @@ def test_podglad_katalogu_bez_kreski_przekierowuje(client: TestClient, settings:
     katalog = z_projektem(client, settings)
     (katalog / "sub").mkdir()
     (katalog / "sub/index.html").write_text("<p>sub</p>", encoding="utf-8")
-    odp = client.get(f"/api/kod/projekty/{PROJEKT}/podglad/sub", follow_redirects=False)
+    odp = client.get(f"/api/kod/projects/{PROJEKT}/preview/sub", follow_redirects=False)
     assert odp.status_code == 308
-    assert odp.headers["location"].endswith("/podglad/sub/")
+    assert odp.headers["location"].endswith("/preview/sub/")
 
 
 def test_podglad_cudzy_projekt_i_sciezki_poza_projektem(client: TestClient, settings: Settings) -> None:  # noqa: F811
@@ -312,15 +312,15 @@ def test_podglad_cudzy_projekt_i_sciezki_poza_projektem(client: TestClient, sett
     (katalog / "index.html").write_text("<p>x</p>", encoding="utf-8")
     (katalog.parent / "tajne.txt").write_text("nie", encoding="utf-8")
     for sciezka in ("../tajne.txt", "%2e%2e/tajne.txt", "/etc/passwd", ".git/config", ".git/HEAD"):
-        odp = client.get(f"/api/kod/projekty/{PROJEKT}/podglad/{sciezka}")
+        odp = client.get(f"/api/kod/projects/{PROJEKT}/preview/{sciezka}")
         assert odp.status_code in (404,), f"{sciezka}: {odp.status_code}"
         assert "nie" != odp.text
     (katalog / "dowiazanie.txt").symlink_to(katalog.parent / "tajne.txt")
-    assert client.get(f"/api/kod/projekty/{PROJEKT}/podglad/dowiazanie.txt").status_code == 404
+    assert client.get(f"/api/kod/projects/{PROJEKT}/preview/dowiazanie.txt").status_code == 404
     obcy = drugi_klient(client)
     zaloguj_przestrzen(obcy, uuid.uuid4())
-    assert obcy.get(f"/api/kod/projekty/{PROJEKT}/podglad/index.html").status_code == 404
-    assert drugi_klient(client).get(f"/api/kod/projekty/{PROJEKT}/podglad/index.html").status_code == 401
+    assert obcy.get(f"/api/kod/projects/{PROJEKT}/preview/index.html").status_code == 404
+    assert drugi_klient(client).get(f"/api/kod/projects/{PROJEKT}/preview/index.html").status_code == 401
 
 
 def test_podglad_z_podpisanym_adresem_bez_ciasteczka(client: TestClient, settings: Settings) -> None:  # noqa: F811
@@ -328,13 +328,13 @@ def test_podglad_z_podpisanym_adresem_bez_ciasteczka(client: TestClient, setting
     katalog = z_projektem(client, settings)
     (katalog / "index.html").write_text("<p>ramka</p>", encoding="utf-8")
     (katalog / "a.js").write_text("1", encoding="utf-8")
-    adres = client.get(f"/api/kod/projekty/{PROJEKT}/podglad-adres").json()["adres"]
+    adres = client.get(f"/api/kod/projects/{PROJEKT}/preview-address").json()["adres"]
     bez_sesji = drugi_klient(client)
     strona = bez_sesji.get(adres + "index.html")
     assert strona.status_code == 200 and strona.headers["content-security-policy"] == SITE_CSP
     assert bez_sesji.get(adres + "a.js").status_code == 200
     assert bez_sesji.get(adres + ".git/config").status_code == 404
-    zly = adres.replace("/podglad/", "/podglad/x", 1)
+    zly = adres.replace("/preview/", "/preview/x", 1)
     assert bez_sesji.get(zly + "index.html").status_code == 403
     # podpis dotyczy jednego projektu
     inny = adres.replace(f"/{PROJEKT}/", "/inny/")
@@ -352,7 +352,7 @@ def _git(katalog, *argumenty: str) -> None:  # noqa: ANN001
 
 def test_tworzenie_pliku_i_katalogu(client: TestClient, settings: Settings) -> None:  # noqa: F811
     katalog = z_projektem(client, settings)
-    baza = f"/api/kod/projekty/{PROJEKT}/pliki"
+    baza = f"/api/kod/projects/{PROJEKT}/files"
     plik = client.post(baza, json={"sciezka": "src/nowy.py"}, headers=HEADERS)
     assert plik.status_code == 201, plik.text
     assert plik.json() == {"sciezka": "src/nowy.py", "katalog": False}
@@ -368,7 +368,7 @@ def test_operacje_na_plikach_omijaja_git_i_katalog_poza_projektem(
     settings: Settings,  # noqa: F811
 ) -> None:
     katalog = z_projektem(client, settings)
-    baza = f"/api/kod/projekty/{PROJEKT}/pliki"
+    baza = f"/api/kod/projects/{PROJEKT}/files"
     for sciezka in (".git/hooks/x", ".git", "s/.git/config", ".nexus-sesje/a"):
         assert client.post(baza, json={"sciezka": sciezka}, headers=HEADERS).status_code == 403, sciezka
         assert client.delete(baza, params={"sciezka": sciezka}, headers=HEADERS).status_code == 403, sciezka
@@ -385,7 +385,7 @@ def test_operacje_na_plikach_omijaja_git_i_katalog_poza_projektem(
 
 def test_zmiana_nazwy_i_przeniesienie(client: TestClient, settings: Settings) -> None:  # noqa: F811
     katalog = z_projektem(client, settings)
-    baza = f"/api/kod/projekty/{PROJEKT}/pliki"
+    baza = f"/api/kod/projects/{PROJEKT}/files"
     (katalog / "a.txt").write_text("a", encoding="utf-8")
     (katalog / "b.txt").write_text("b", encoding="utf-8")
     (katalog / "dir").mkdir()
@@ -403,7 +403,7 @@ def test_zmiana_nazwy_i_przeniesienie(client: TestClient, settings: Settings) ->
 
 def test_usuwanie_pliku_katalogu_i_dowiazania(client: TestClient, settings: Settings) -> None:  # noqa: F811
     katalog = z_projektem(client, settings)
-    baza = f"/api/kod/projekty/{PROJEKT}/pliki"
+    baza = f"/api/kod/projects/{PROJEKT}/files"
     (katalog / "d/e").mkdir(parents=True)
     (katalog / "d/e/f.txt").write_text("f", encoding="utf-8")
     (katalog / "a.txt").write_text("a", encoding="utf-8")
@@ -423,7 +423,7 @@ def test_usuwanie_pliku_katalogu_i_dowiazania(client: TestClient, settings: Sett
 def test_wgrywanie_plikow(client: TestClient, settings: Settings) -> None:  # noqa: F811
     katalog = z_projektem(client, settings)
     (katalog / "media").mkdir()
-    adres = f"/api/kod/projekty/{PROJEKT}/pliki/wgraj"
+    adres = f"/api/kod/projects/{PROJEKT}/files/upload"
     odp = client.post(
         adres,
         params={"katalog": "media"},
@@ -478,15 +478,15 @@ def test_wyszukiwanie_w_plikach(client: TestClient, settings: Settings) -> None:
     (katalog / "obraz.bin").write_bytes(b"\x00szukane\x00")
     _git(katalog, "add", "a.py")
     (katalog / "nieśledzony.txt").write_text("tu też szukane\n", encoding="utf-8")
-    odp = client.get(f"/api/kod/projekty/{PROJEKT}/szukaj", params={"q": "szukane (1+1)"})
+    odp = client.get(f"/api/kod/projects/{PROJEKT}/search", params={"q": "szukane (1+1)"})
     assert odp.status_code == 200, odp.text
     assert odp.json() == [{"sciezka": "a.py", "wiersz": 2, "tekst": "szukane (1+1) [a]"}]
-    wszystkie = client.get(f"/api/kod/projekty/{PROJEKT}/szukaj", params={"q": "szukane"}).json()
+    wszystkie = client.get(f"/api/kod/projects/{PROJEKT}/search", params={"q": "szukane"}).json()
     assert {w["sciezka"] for w in wszystkie} == {"a.py", "nieśledzony.txt"}, (
         "binarny plik nie jest przeszukiwany"
     )
-    assert client.get(f"/api/kod/projekty/{PROJEKT}/szukaj", params={"q": "-e nic"}).json() == []
-    assert client.get(f"/api/kod/projekty/{PROJEKT}/szukaj", params={"q": ""}).status_code == 422
+    assert client.get(f"/api/kod/projects/{PROJEKT}/search", params={"q": "-e nic"}).json() == []
+    assert client.get(f"/api/kod/projects/{PROJEKT}/search", params={"q": ""}).status_code == 422
 
 
 def test_wyszukiwanie_ma_limit_wynikow(client: TestClient, settings: Settings) -> None:  # noqa: F811
@@ -499,7 +499,7 @@ def test_wyszukiwanie_ma_limit_wynikow(client: TestClient, settings: Settings) -
     (katalog / "duzo3.txt").write_text("trafienie\n" * 200, encoding="utf-8")
     (katalog / "duzo4.txt").write_text("trafienie\n" * 200, encoding="utf-8")
     (katalog / "duzo5.txt").write_text("trafienie\n" * 200, encoding="utf-8")
-    wynik = client.get(f"/api/kod/projekty/{PROJEKT}/szukaj", params={"q": "trafienie"}).json()
+    wynik = client.get(f"/api/kod/projects/{PROJEKT}/search", params={"q": "trafienie"}).json()
     assert len(wynik) == SZUKAJ_LIMIT_WYNIKOW
 
 
@@ -508,7 +508,7 @@ def test_operacje_na_plikach_wylacznie_dla_wlasciciela(client: TestClient, setti
     (katalog / "a.txt").write_text("a", encoding="utf-8")
     obcy = drugi_klient(client)
     zaloguj_przestrzen(obcy, uuid.uuid4())
-    baza = f"/api/kod/projekty/{PROJEKT}"
+    baza = f"/api/kod/projects/{PROJEKT}"
     assert obcy.post(f"{baza}/pliki", json={"sciezka": "x"}, headers=HEADERS).status_code == 404
     assert obcy.patch(f"{baza}/pliki", json={"z": "a.txt", "na": "b.txt"}, headers=HEADERS).status_code == 404
     assert obcy.delete(f"{baza}/pliki", params={"sciezka": "a.txt"}, headers=HEADERS).status_code == 404
@@ -526,7 +526,7 @@ def test_operacje_na_plikach_czekaja_na_przebieg_agenta(client: TestClient, sett
     katalog = z_projektem(client, settings)
     (katalog / "a.txt").write_text("a", encoding="utf-8")
     dodaj_przebieg(settings, PROJEKT, "Sesja robocza")
-    baza = f"/api/kod/projekty/{PROJEKT}/pliki"
+    baza = f"/api/kod/projects/{PROJEKT}/files"
     assert client.post(baza, json={"sciezka": "x"}, headers=HEADERS).status_code == 409
     assert client.patch(baza, json={"z": "a.txt", "na": "b.txt"}, headers=HEADERS).status_code == 409
     assert client.delete(baza, params={"sciezka": "a.txt"}, headers=HEADERS).status_code == 409
@@ -545,18 +545,18 @@ def _drugie_konto(klient: TestClient) -> TestClient:
 def test_dwa_konta_moga_miec_projekt_o_tej_samej_nazwie(client: TestClient, settings: Settings) -> None:  # noqa: F811
     katalog_a = z_projektem(client, settings, "sklep-demo")
     obcy = _drugie_konto(client)
-    drugi = obcy.post("/api/kod/projekty", json={"name": "sklep-demo"}, headers=HEADERS)
+    drugi = obcy.post("/api/kod/projects", json={"name": "sklep-demo"}, headers=HEADERS)
     assert drugi.status_code == 201, drugi.text
     assert drugi.json()["name"] == "sklep-demo"
     # izolacja drzew: różne katalogi, każde konto widzi swój plik
     (katalog_a / "tylko-a.txt").write_text("a", encoding="utf-8")
-    assert client.get("/api/kod/projekty/sklep-demo/drzewo").status_code == 200
-    nazwy_a = {w["name"] for w in client.get("/api/kod/projekty/sklep-demo/drzewo").json()["entries"]}
-    nazwy_b = {w["name"] for w in obcy.get("/api/kod/projekty/sklep-demo/drzewo").json()["entries"]}
+    assert client.get("/api/kod/projects/sklep-demo/tree").status_code == 200
+    nazwy_a = {w["name"] for w in client.get("/api/kod/projects/sklep-demo/tree").json()["entries"]}
+    nazwy_b = {w["name"] for w in obcy.get("/api/kod/projects/sklep-demo/tree").json()["entries"]}
     assert "tylko-a.txt" in nazwy_a and "tylko-a.txt" not in nazwy_b
     assert (
         obcy.put(
-            "/api/kod/projekty/sklep-demo/plik",
+            "/api/kod/projects/sklep-demo/file",
             params={"sciezka": "tylko-b.txt"},
             json={"tresc": "b"},
             headers=HEADERS,
@@ -564,30 +564,30 @@ def test_dwa_konta_moga_miec_projekt_o_tej_samej_nazwie(client: TestClient, sett
         == 200
     )
     assert "tylko-b.txt" not in {
-        w["name"] for w in client.get("/api/kod/projekty/sklep-demo/drzewo").json()["entries"]
+        w["name"] for w in client.get("/api/kod/projects/sklep-demo/tree").json()["entries"]
     }
     assert (katalog_a / "tylko-b.txt").exists() is False
     # listy projektów: każde konto ma jeden
-    assert [p["name"] for p in client.get("/api/kod/projekty").json()] == ["sklep-demo"]
-    assert [p["name"] for p in obcy.get("/api/kod/projekty").json()] == ["sklep-demo"]
+    assert [p["name"] for p in client.get("/api/kod/projects").json()] == ["sklep-demo"]
+    assert [p["name"] for p in obcy.get("/api/kod/projects").json()] == ["sklep-demo"]
     # własna nazwa dalej jest zajęta
-    assert obcy.post("/api/kod/projekty", json={"name": "sklep-demo"}, headers=HEADERS).status_code == 409
-    assert client.post("/api/kod/projekty", json={"name": "sklep-demo"}, headers=HEADERS).status_code == 409
+    assert obcy.post("/api/kod/projects", json={"name": "sklep-demo"}, headers=HEADERS).status_code == 409
+    assert client.post("/api/kod/projects", json={"name": "sklep-demo"}, headers=HEADERS).status_code == 409
 
 
 def test_usuniecie_projektu_jednego_konta_nie_dotyka_drugiego(client: TestClient, settings: Settings) -> None:  # noqa: F811
     katalog_a = z_projektem(client, settings, "wspolna")
     obcy = _drugie_konto(client)
-    assert obcy.post("/api/kod/projekty", json={"name": "wspolna"}, headers=HEADERS).status_code == 201
-    assert obcy.delete("/api/kod/projekty/wspolna", headers=HEADERS).status_code == 200
-    assert katalog_a.is_dir() and client.get("/api/kod/projekty/wspolna/drzewo").status_code == 200
-    assert obcy.get("/api/kod/projekty/wspolna/drzewo").status_code == 404
+    assert obcy.post("/api/kod/projects", json={"name": "wspolna"}, headers=HEADERS).status_code == 201
+    assert obcy.delete("/api/kod/projects/wspolna", headers=HEADERS).status_code == 200
+    assert katalog_a.is_dir() and client.get("/api/kod/projects/wspolna/tree").status_code == 200
+    assert obcy.get("/api/kod/projects/wspolna/tree").status_code == 404
     # po usunięciu konto może założyć nazwę ponownie
-    assert obcy.post("/api/kod/projekty", json={"name": "wspolna"}, headers=HEADERS).status_code == 201
+    assert obcy.post("/api/kod/projects", json={"name": "wspolna"}, headers=HEADERS).status_code == 201
     # a gdy usunie właściciel katalogu głównego, projekt drugiego konta zostaje
-    assert client.delete("/api/kod/projekty/wspolna", headers=HEADERS).status_code == 200
-    assert obcy.get("/api/kod/projekty/wspolna/drzewo").status_code == 200
-    assert obcy.post("/api/kod/projekty", json={"name": "wspolna"}, headers=HEADERS).status_code == 409
+    assert client.delete("/api/kod/projects/wspolna", headers=HEADERS).status_code == 200
+    assert obcy.get("/api/kod/projects/wspolna/tree").status_code == 200
+    assert obcy.post("/api/kod/projects", json={"name": "wspolna"}, headers=HEADERS).status_code == 409
 
 
 def test_projekt_sprzed_przestrzeni_kont_zostaje_na_miejscu(client: TestClient, settings: Settings) -> None:  # noqa: F811
@@ -598,16 +598,16 @@ def test_projekt_sprzed_przestrzeni_kont_zostaje_na_miejscu(client: TestClient, 
     stary.mkdir(parents=True)
     _git(stary, "init", "-q", "-b", "main")
     (stary / "dane.txt").write_text("nie zginie", encoding="utf-8")
-    assert [p["name"] for p in client.get("/api/kod/projekty").json()] == ["stary"]
+    assert [p["name"] for p in client.get("/api/kod/projects").json()] == ["stary"]
     obcy = _drugie_konto(client)
-    assert obcy.get("/api/kod/projekty").json() == []
-    assert obcy.post("/api/kod/projekty", json={"name": "stary"}, headers=HEADERS).status_code == 201
+    assert obcy.get("/api/kod/projects").json() == []
+    assert obcy.post("/api/kod/projects", json={"name": "stary"}, headers=HEADERS).status_code == 201
     assert (stary / "dane.txt").read_text(encoding="utf-8") == "nie zginie"
     assert (
-        client.get("/api/kod/projekty/stary/plik", params={"sciezka": "dane.txt"}).json()["text"]
+        client.get("/api/kod/projects/stary/file", params={"sciezka": "dane.txt"}).json()["text"]
         == "nie zginie"
     )
-    assert "dane.txt" not in {w["name"] for w in obcy.get("/api/kod/projekty/stary/drzewo").json()["entries"]}
+    assert "dane.txt" not in {w["name"] for w in obcy.get("/api/kod/projects/stary/tree").json()["entries"]}
 
 
 def test_przestrzenie_kont_na_poziomie_funkcji(settings: Settings, tmp_path) -> None:  # noqa: ANN001, F811
@@ -660,7 +660,7 @@ from nexus.agent.runner import AgentRunner, BladZlecenia  # noqa: E402
 
 def _sesja(klient: TestClient, tryb: str, tytul: str = "Sesja", nazwa: str = PROJEKT):  # noqa: ANN202
     return klient.post(
-        f"/api/kod/projekty/{nazwa}/rozmowy", json={"title": tytul, "tryb": tryb}, headers=HEADERS
+        f"/api/kod/projects/{nazwa}/conversations", json={"title": tytul, "tryb": tryb}, headers=HEADERS
     )
 
 
@@ -711,22 +711,22 @@ def test_sesja_z_drzewem_zaklada_worktree_i_galaz(client: TestClient, settings: 
     ).stdout
     assert dane["galaz"] in galezie
     # .nexus-sesje nie jest widoczne w drzewie, zmianach, ZIP-ie, wyszukiwaniu ani podglądzie
-    nazwy = {w["name"] for w in client.get(f"/api/kod/projekty/{PROJEKT}/drzewo").json()["entries"]}
+    nazwy = {w["name"] for w in client.get(f"/api/kod/projects/{PROJEKT}/tree").json()["entries"]}
     assert ".nexus-sesje" not in nazwy
-    assert client.get(f"/api/kod/projekty/{PROJEKT}/git/status").json()["changes"] == []
-    assert client.get(f"/api/kod/projekty/{PROJEKT}/szukaj", params={"q": PROJEKT}).json() == [
+    assert client.get(f"/api/kod/projects/{PROJEKT}/git/status").json()["changes"] == []
+    assert client.get(f"/api/kod/projects/{PROJEKT}/search", params={"q": PROJEKT}).json() == [
         {"sciezka": "README.md", "wiersz": 1, "tekst": f"# {PROJEKT}"}
     ]
-    assert client.get(f"/api/kod/projekty/{PROJEKT}/podglad/{dane['drzewo']}/README.md").status_code == 404
+    assert client.get(f"/api/kod/projects/{PROJEKT}/preview/{dane['drzewo']}/README.md").status_code == 404
     import io
     import zipfile
 
     for parametry in ({}, {"git": "1"}):
-        zawartosc = client.get(f"/api/kod/projekty/{PROJEKT}/zip", params=parametry).content
+        zawartosc = client.get(f"/api/kod/projects/{PROJEKT}/zip", params=parametry).content
         assert not [n for n in zipfile.ZipFile(io.BytesIO(zawartosc)).namelist() if ".nexus-sesje" in n]
     assert (
         client.put(
-            f"/api/kod/projekty/{PROJEKT}/plik",
+            f"/api/kod/projects/{PROJEKT}/file",
             params={"sciezka": f"{dane['drzewo']}/x.txt"},
             json={"tresc": "x"},
             headers=HEADERS,
@@ -734,7 +734,7 @@ def test_sesja_z_drzewem_zaklada_worktree_i_galaz(client: TestClient, settings: 
         == 403
     )
     # sesja pojawia się na liście z gałęzią
-    lista = client.get(f"/api/kod/projekty/{PROJEKT}/rozmowy").json()
+    lista = client.get(f"/api/kod/projects/{PROJEKT}/conversations").json()
     assert lista[0]["galaz"] == dane["galaz"] and lista[0]["tryb"] == "drzewo"
 
 
@@ -775,7 +775,7 @@ def test_scalenie_bez_konfliktu(client: TestClient, settings: Settings) -> None:
     (drzewo / "funkcja.py").write_text(
         "print(1)\n", encoding="utf-8"
     )  # niezatwierdzone – scalenie je obejmie
-    odp = client.post(f"/api/kod/projekty/{PROJEKT}/rozmowy/{sesja['id']}/scal", headers=HEADERS)
+    odp = client.post(f"/api/kod/projects/{PROJEKT}/conversations/{sesja['id']}/merge", headers=HEADERS)
     assert odp.status_code == 200, odp.text
     assert odp.json()["scalono"] is True and odp.json()["konflikty"] == []
     assert (katalog / "funkcja.py").read_text(encoding="utf-8") == "print(1)\n"
@@ -785,7 +785,7 @@ def test_scalenie_bez_konfliktu(client: TestClient, settings: Settings) -> None:
     assert "Scalenie sesji „Nowa funkcja”" in log
     # kolejne scalenie bez zmian też się udaje
     assert (
-        client.post(f"/api/kod/projekty/{PROJEKT}/rozmowy/{sesja['id']}/scal", headers=HEADERS).json()[
+        client.post(f"/api/kod/projects/{PROJEKT}/conversations/{sesja['id']}/merge", headers=HEADERS).json()[
             "scalono"
         ]
         is True
@@ -803,12 +803,12 @@ def test_scalenie_z_konfliktem_przerywa_i_podaje_pliki(client: TestClient, setti
     (katalog / "wspolny.txt").write_text("wersja projektu\n", encoding="utf-8")
     _git(katalog, "add", "wspolny.txt")
     _git(katalog, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "projekt")
-    odp = client.post(f"/api/kod/projekty/{PROJEKT}/rozmowy/{sesja['id']}/scal", headers=HEADERS)
+    odp = client.post(f"/api/kod/projects/{PROJEKT}/conversations/{sesja['id']}/merge", headers=HEADERS)
     assert odp.status_code == 200, odp.text
     assert odp.json()["scalono"] is False and odp.json()["konflikty"] == ["wspolny.txt"]
     # projekt bez śladów po scalaniu
     assert (katalog / "wspolny.txt").read_text(encoding="utf-8") == "wersja projektu\n"
-    assert client.get(f"/api/kod/projekty/{PROJEKT}/git/status").json()["changes"] == []
+    assert client.get(f"/api/kod/projects/{PROJEKT}/git/status").json()["changes"] == []
     assert not (katalog / ".git" / "MERGE_HEAD").exists()
 
 
@@ -816,18 +816,24 @@ def test_scal_dla_sesji_wspolnej_i_cudzej(client: TestClient, settings: Settings
     z_projektem(client, settings)
     wspolna = _sesja(client, "wspolne").json()
     assert (
-        client.post(f"/api/kod/projekty/{PROJEKT}/rozmowy/{wspolna['id']}/scal", headers=HEADERS).status_code
+        client.post(
+            f"/api/kod/projects/{PROJEKT}/conversations/{wspolna['id']}/merge", headers=HEADERS
+        ).status_code
         == 400
     )
     assert (
-        client.post(f"/api/kod/projekty/{PROJEKT}/rozmowy/{_uuid.uuid4()}/scal", headers=HEADERS).status_code
+        client.post(
+            f"/api/kod/projects/{PROJEKT}/conversations/{_uuid.uuid4()}/merge", headers=HEADERS
+        ).status_code
         == 404
     )
     drzewo = _sesja(client, "drzewo").json()
     obcy = _drugie_konto(client)
-    assert obcy.post("/api/kod/projekty", json={"name": PROJEKT}, headers=HEADERS).status_code == 201
+    assert obcy.post("/api/kod/projects", json={"name": PROJEKT}, headers=HEADERS).status_code == 201
     assert (
-        obcy.post(f"/api/kod/projekty/{PROJEKT}/rozmowy/{drzewo['id']}/scal", headers=HEADERS).status_code
+        obcy.post(
+            f"/api/kod/projects/{PROJEKT}/conversations/{drzewo['id']}/merge", headers=HEADERS
+        ).status_code
         == 404
     )
 
@@ -836,7 +842,7 @@ def test_scal_czeka_na_koniec_przebiegu_sesji(client: TestClient, settings: Sett
     z_projektem(client, settings)
     sesja = _sesja(client, "drzewo", "Pracuje").json()
     _przebieg_dla(settings, sesja["id"])
-    odp = client.post(f"/api/kod/projekty/{PROJEKT}/rozmowy/{sesja['id']}/scal", headers=HEADERS)
+    odp = client.post(f"/api/kod/projects/{PROJEKT}/conversations/{sesja['id']}/merge", headers=HEADERS)
     assert odp.status_code == 409
 
 
@@ -874,7 +880,7 @@ def test_blokada_w_trybie_wspolnym_daje_409_i_tryb_przegladu(client: TestClient,
     assert "W projekcie pracuje sesja" not in (osobna_odp.text if osobna_odp.status_code == 409 else "")
     # zapis z okna do wspólnego katalogu też czeka
     zapis = client.put(
-        f"/api/kod/projekty/{PROJEKT}/plik",
+        f"/api/kod/projects/{PROJEKT}/file",
         params={"sciezka": "a.txt"},
         json={"tresc": "y"},
         headers={**HEADERS, "If-Match": sha("x")},
@@ -890,7 +896,7 @@ def test_osobne_drzewo_nie_blokuje_wspolnego(client: TestClient, settings: Setti
     (katalog / "a.txt").write_text("x", encoding="utf-8")
     _przebieg_dla(settings, osobna["id"])
     zapis = client.put(
-        f"/api/kod/projekty/{PROJEKT}/plik",
+        f"/api/kod/projects/{PROJEKT}/file",
         params={"sciezka": "a.txt"},
         json={"tresc": "y"},
         headers={**HEADERS, "If-Match": sha("x")},
@@ -933,7 +939,7 @@ def test_tworzenie_drzew_rownolegle(client: TestClient, settings: Settings) -> N
     with ThreadPoolExecutor(4) as pula:
         wyniki = list(pula.map(lambda i: _sesja(client, "drzewo", f"S{i}").status_code, range(4)))
     assert wyniki == [201] * 4
-    assert len({s["drzewo"] for s in client.get(f"/api/kod/projekty/{PROJEKT}/rozmowy").json()}) == 4
+    assert len({s["drzewo"] for s in client.get(f"/api/kod/projects/{PROJEKT}/conversations").json()}) == 4
 
 
 # --- pobieranie plików i archiwum ZIP (przeglądarka plików Kodu) ----------------------------------
@@ -954,15 +960,15 @@ def test_pobranie_pliku_i_archiwum_zip_omijaja_git_dowiazania_i_katalog_poza_pro
     poza = katalog.parent / "poza.txt"
     poza.write_text("tajne", encoding="utf-8")
     (katalog / "link.txt").symlink_to(poza)
-    baza = f"/api/kod/projekty/{PROJEKT}"
+    baza = f"/api/kod/projects/{PROJEKT}"
 
-    plik = client.get(f"{baza}/pobierz", params={"sciezka": "src/app.py"})
+    plik = client.get(f"{baza}/download", params={"sciezka": "src/app.py"})
     assert plik.status_code == 200 and plik.content == "print('Zażółć')\n".encode()
     assert "app.py" in plik.headers["content-disposition"]
-    assert client.get(f"{baza}/pobierz", params={"sciezka": "src"}).status_code == 404
-    assert client.get(f"{baza}/pobierz", params={"sciezka": "brak.txt"}).status_code == 404
+    assert client.get(f"{baza}/download", params={"sciezka": "src"}).status_code == 404
+    assert client.get(f"{baza}/download", params={"sciezka": "brak.txt"}).status_code == 404
     for sciezka in ("../poza.txt", "/etc/passwd", "a/../../poza.txt", "link.txt"):
-        assert client.get(f"{baza}/pobierz", params={"sciezka": sciezka}).status_code in (400, 404), sciezka
+        assert client.get(f"{baza}/download", params={"sciezka": sciezka}).status_code in (400, 404), sciezka
 
     archiwum = client.get(f"{baza}/zip")
     assert archiwum.status_code == 200 and archiwum.headers["content-type"] == "application/zip"
@@ -1131,12 +1137,12 @@ def test_klon_bez_piaskownicy_odmowa_dla_konta_klienta(
     monkeypatch.setattr(kod_api, "piaskownica_wlaczona", lambda _ustawienia: False)
     obcy = _drugie_konto(client)
     odp = obcy.post(
-        "/api/kod/projekty", json={"repo_url": "https://example.com/zespol/r.git"}, headers=HEADERS
+        "/api/kod/projects", json={"repo_url": "https://example.com/zespol/r.git"}, headers=HEADERS
     )
     assert odp.status_code == 503, odp.text
     assert "brak piaskownicy" in odp.json()["detail"]
     # Odmowa przed założeniem katalogu: konto nie ma żadnego projektu.
-    assert obcy.get("/api/kod/projekty").json() == []
+    assert obcy.get("/api/kod/projects").json() == []
 
 
 def test_klon_bez_piaskownicy_wlasciciel_sprawdza_dns_i_wylacza_przekierowania(
@@ -1152,7 +1158,7 @@ def test_klon_bez_piaskownicy_wlasciciel_sprawdza_dns_i_wylacza_przekierowania(
         _atrapa_dns({"wewnetrzny.example": ["127.0.0.1"], "git.example": ["8.8.8.8"]}),
     )
     odp = client.post(
-        "/api/kod/projekty", json={"repo_url": "https://wewnetrzny.example/r.git"}, headers=HEADERS
+        "/api/kod/projects", json={"repo_url": "https://wewnetrzny.example/r.git"}, headers=HEADERS
     )
     assert odp.status_code == 422 and "lokalny" in odp.json()["detail"]
     argumenty: list[str] = []
@@ -1162,7 +1168,7 @@ def test_klon_bez_piaskownicy_wlasciciel_sprawdza_dns_i_wylacza_przekierowania(
         return 0, b"", ""
 
     monkeypatch.setattr(kod_api, "run_git", atrapa_git)
-    odp = client.post("/api/kod/projekty", json={"repo_url": "https://git.example/r.git"}, headers=HEADERS)
+    odp = client.post("/api/kod/projects", json={"repo_url": "https://git.example/r.git"}, headers=HEADERS)
     assert odp.status_code == 201, odp.text
     assert "http.followRedirects=false" in argumenty and "clone" in argumenty
 
@@ -1174,7 +1180,7 @@ def test_podglad_z_tokenem_nie_podaje_plikow_env(client: TestClient, settings: S
     (katalog / ".env.local").write_text("SEKRET=2", encoding="utf-8")
     (katalog / "sub").mkdir()
     (katalog / "sub/.ENV").write_text("SEKRET=3", encoding="utf-8")
-    odpowiedz = client.get(f"/api/kod/projekty/{PROJEKT}/podglad-adres").json()
+    odpowiedz = client.get(f"/api/kod/projects/{PROJEKT}/preview-address").json()
     assert odpowiedz["wygasa_za_s"] == kod_api.PODGLAD_WAZNOSC_S == 3600
     adres = odpowiedz["adres"]
     bez_sesji = drugi_klient(client)

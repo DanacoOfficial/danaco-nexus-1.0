@@ -11,7 +11,7 @@
 """API Nexusa jako zasób dla aplikacji Nexus One: token dostępu z Nexus Home (odbiorca ``nexus-api``).
 
 Podpis, wystawcę, odbiorcę i ważność sprawdza JWKS Home. Wylogowanie urządzenia i blokadę konta widać
-w ``/api/dostep/ja``: decyzja Home jest pamiętana na rodzinę tokenu (``sid``) przez ``WAZNOSC_DECYZJI``,
+w ``/api/access/me``: decyzja Home jest pamiętana na rodzinę tokenu (``sid``) przez ``WAZNOSC_DECYZJI``,
 więc cofnięte urządzenie traci dostęp najpóźniej po tym czasie, a nie dopiero po wygaśnięciu tokenu.
 """
 

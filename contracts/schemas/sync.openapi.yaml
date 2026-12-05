@@ -19,7 +19,7 @@ info:
     trasę wewnętrzną serwera Sync przez pętlę zwrotną; publiczny serwer Caddy odpowiada 404 na
     `/nexus-one2/sync/wewnetrzne/*`, więc trasy nie da się wywołać z internetu.
 
-    Ta sama trasa wewnętrzna i ten sam sekret służą panelowi konta Home: `GET` i `DELETE /wewnetrzne/konta/{sub}/sync`
+    Ta sama trasa wewnętrzna i ten sam sekret służą panelowi konta Home: `GET` i `DELETE /internal/accounts/{sub}/sync`
     pokazują osobie, co przechowuje Sync, i czyszczą te dane (SY-04, ADR-0059 Nexus One). Home woła je wyłącznie w imieniu
     konta z własnej sesji.
 
@@ -41,7 +41,7 @@ info:
     ## Tokeny usuniętego konta
     Od przyjęcia `usunDaneKonta` (albo zdarzenia `konto_usuniete`) Sync odrzuca tokeny Home tego `sub` wydane do tej
     chwili kodem 401 `token_revoked`, także gdy konto nigdy nie logowało się do Nexus One (wcześniej 403
-    `account_not_linked`). Bez tego wywołania token, który Home odrzuca (`GET /api/dostep/ja` 401), dostaje 401 po około
+    `account_not_linked`). Bez tego wywołania token, który Home odrzuca (`GET /api/access/me` 401), dostaje 401 po około
     minucie (czas życia wpisu planu na `sub`, potem jedno odświeżenie w tle).
 
     Obie strony używają tych samych bajtów sekretu (jedna linia znaków URL-safe, co najmniej 32);
@@ -79,7 +79,7 @@ tags:
   - name: zdrowie
     description: Czy pod adresem działa serwer Sync.
 paths:
-  /wewnetrzne/konta/{sub}/usun:
+  /internal/accounts/{sub}/delete:
     post:
       operationId: usunDaneKonta
       summary: Usunięcie danych synchronizacji konta usuniętego w Nexus Home
@@ -91,7 +91,7 @@ paths:
         Bez treści żądania.
 
         Zdarzenia konta Home (w tym `dane_ponad_plan_do_usuniecia`, które nic nie usuwa, bo dane Sync
-        zostają na planie bezpłatnym, ADR-0071) przyjmuje `POST /wewnetrzne/zdarzenia-konta`.
+        zostają na planie bezpłatnym, ADR-0071) przyjmuje `POST /internal/account-events`.
       x-stan: zaimplementowane
       x-potwierdzenia: [200, 202, 204]
       x-limit-czasu-s: 10
@@ -125,7 +125,7 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
-  /wewnetrzne/konta/{sub}/sync:
+  /internal/accounts/{sub}/sync:
     parameters:
       - name: sub
         in: path
@@ -187,7 +187,7 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
-  /wewnetrzne/zdarzenia-konta:
+  /internal/account-events:
     post:
       operationId: przyjmijZdarzenieKontaSync
       summary: Zdarzenie konta Nexus Home (odbiornik Sync webhooka `zdarzeniaKonta` z umowy `konta`)

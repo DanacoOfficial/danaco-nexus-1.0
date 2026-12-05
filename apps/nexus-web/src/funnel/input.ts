@@ -20,7 +20,7 @@ export const POLA_UTM = ["utm_source", "utm_medium", "utm_campaign", "utm_conten
 /** Parametry, które odsyłacze niosą dalej: kampania i znacznik wezwania. */
 const PRZENOSZONE = [...POLA_UTM, "z"] as const;
 /** Adresy, na które warto nieść kampanię: zakładanie konta Nexus Home. */
-const CELE = ["/api/auth/home/zaloz-konto"];
+const CELE = ["/api/auth/home/create-account"];
 
 export interface DaneWejscia {
   utm_source?: string;

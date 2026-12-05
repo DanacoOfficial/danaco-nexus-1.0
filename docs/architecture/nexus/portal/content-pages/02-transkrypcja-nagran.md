@@ -78,7 +78,7 @@ Twojej stronie. Fragmenty zagłuszone albo niewyraźne mogą wymagać poprawki.
 
 ## Zacznij od jednego nagrania
 
-[Załóż konto Nexus Home](/api/auth/home/zaloz-konto) i dołącz nagranie. Pełny zapis opisuje poradnik
+[Załóż konto Nexus Home](/api/auth/home/create-account) i dołącz nagranie. Pełny zapis opisuje poradnik
 [transkrypcja nagrania z dyktafonu na tekst](/portal/wiedza/nagranie-z-dyktafonu-na-tekst),
 a notatkę ze spotkania – poradnik
 [notatka ze spotkania z nagrania](/portal/wiedza/nagranie-na-notatke). Limity i liczbę

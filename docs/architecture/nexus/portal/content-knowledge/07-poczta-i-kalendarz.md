@@ -80,7 +80,7 @@ z Nexusem”, najpierw przejrzy Twoje terminy, żeby nie nakładać nowych spot
 ## Od czego zacząć
 
 Przygotuj hasło do aplikacji i dane serwerów, a potem przejdź przez ekran podłączenia
-w module Poczta. Nie masz jeszcze konta? [Załóż konto Nexus Home](/api/auth/home/zaloz-konto). Zaraz po podłączeniu skrzynki poproś o streszczenie nieprzeczytanych
+w module Poczta. Nie masz jeszcze konta? [Załóż konto Nexus Home](/api/auth/home/create-account). Zaraz po podłączeniu skrzynki poproś o streszczenie nieprzeczytanych
 wiadomości – zobaczysz przygotowaną odpowiedź, zanim cokolwiek wyślesz.
 
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->

@@ -41,7 +41,7 @@ async def konto(nazwa: str) -> tuple[httpx.AsyncClient, httpx.AsyncClient, str, 
     haslo = "Dym-Izolacji-" + secrets.token_hex(6)
     portal = httpx.AsyncClient(base_url=API, timeout=120)
     r = await portal.post(
-        "/api/portal/konto/rejestracja", json={"email": email, "password": haslo, "name": nazwa}, headers=H
+        "/api/portal/account/registration", json={"email": email, "password": haslo, "name": nazwa}, headers=H
     )
     assert r.status_code == 201, r.text
     okno = httpx.AsyncClient(base_url=API, timeout=120)
@@ -53,10 +53,10 @@ async def konto(nazwa: str) -> tuple[httpx.AsyncClient, httpx.AsyncClient, str, 
 async def piaskownica_kod(klient: httpx.AsyncClient, adres_serwera: str) -> list[tuple[str, bool]]:
     """Terminal modułu Kod konta A: sieć piaskownicy tylko przez proxy, bez usług serwera."""
     wyniki: list[tuple[str, bool]] = []
-    r = await klient.post("/api/kod/projekty", json={"name": PROJEKT_KOD}, headers=H)
+    r = await klient.post("/api/kod/projects", json={"name": PROJEKT_KOD}, headers=H)
     if r.status_code != 201:
         return [(f"terminal Kod: projekt nie powstał ({r.status_code}: {r.text[:200]})", False)]
-    sciezka = f"/api/kod/projekty/{PROJEKT_KOD}/polecenie"
+    sciezka = f"/api/kod/projects/{PROJEKT_KOD}/command"
 
     async def polecenie(tresc: str) -> httpx.Response:
         return await klient.post(sciezka, json={"polecenie": tresc}, headers=H)
@@ -82,7 +82,7 @@ async def piaskownica_kod(klient: httpx.AsyncClient, adres_serwera: str) -> list
             ok = r.status_code == 200 and "403" in wyjscie
             wyniki.append((f"terminal Kod: proxy odmawia {cel}", ok))
     finally:
-        r = await klient.delete(f"/api/kod/projekty/{PROJEKT_KOD}", headers=H)
+        r = await klient.delete(f"/api/kod/projects/{PROJEKT_KOD}", headers=H)
         wyniki.append((f"usunięcie projektu Kod ({r.status_code})", r.status_code == 200))
     return wyniki
 
@@ -105,15 +105,15 @@ async def main() -> int:
         wyniki.append(
             ("B nie pobierze pliku A", (await b.get(f"/api/files/{plik}/download")).status_code == 404)
         )
-        szkice = await b.get("/api/poczta/oczekujace")
+        szkice = await b.get("/api/mail/pending")
         wyniki.append(("lista szkiców poczty B pusta", szkice.status_code == 200 and szkice.json() == []))
         wyniki.append(
-            ("B nie dostaje loginu chmury", "admin" not in (await b.get("/api/cloud/synchronizacja")).text)
+            ("B nie dostaje loginu chmury", "admin" not in (await b.get("/api/cloud/sync")).text)
         )
         wyniki.append(
-            ("B nie dostaje CalDAV", (await b.get("/api/kalendarz/synchronizacja")).status_code == 403)
+            ("B nie dostaje CalDAV", (await b.get("/api/calendar/sync")).status_code == 403)
         )
-        kosz = await b.get("/api/cloud/kosz")
+        kosz = await b.get("/api/cloud/trash")
         wyniki.append(("kosz B pusty albo niedostępny", kosz.status_code != 200 or kosz.json() == []))
         wyniki.append(
             ("A widzi swoją rozmowę", (await a.get(f"/api/conversations/{rozmowa}")).status_code == 200)
@@ -122,7 +122,7 @@ async def main() -> int:
     finally:
         for portal, okno, haslo in ((pa, a, haslo_a), (pb, b, haslo_b)):
             r = await portal.post(
-                "/api/portal/konto/usuniecie", json={"password": haslo, "confirmation": "USUWAM"}, headers=H
+                "/api/portal/account/deletion", json={"password": haslo, "confirmation": "USUWAM"}, headers=H
             )
             wyniki.append((f"usunięcie konta ({r.status_code})", r.status_code == 200))
             wyniki.append(("sesja okna wygasła", (await okno.get("/api/conversations")).status_code == 401))

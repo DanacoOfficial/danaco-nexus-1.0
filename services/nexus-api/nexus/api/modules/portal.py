@@ -214,7 +214,7 @@ def _dane(record: PortalContent | None, payload: NowaTresc | ZmianaTresci) -> Da
 # --- część publiczna ------------------------------------------------------------------------------
 
 
-@publiczny.get("/tresci")
+@publiczny.get("/contents")
 async def lista_tresci(
     request: Request,
     typ: str = Query("", max_length=20),
@@ -232,7 +232,7 @@ async def lista_tresci(
         )
 
 
-@publiczny.get("/znaczniki")
+@publiczny.get("/tags")
 async def znaczniki_tresci(request: Request, typ: str = Query("", max_length=20)) -> list[dict[str, Any]]:
     """Znaczniki opublikowanych treści wraz z liczbą pozycji (od najczęstszego)."""
     async with _baza(request).session() as session:
@@ -245,7 +245,7 @@ async def znaczniki_tresci(request: Request, typ: str = Query("", max_length=20)
     return [{"tag": nazwa, "count": ile} for nazwa, ile in uporzadkowane]
 
 
-@publiczny.get("/szukaj")
+@publiczny.get("/search")
 async def szukaj(
     request: Request,
     q: str = Query("", max_length=200),
@@ -259,7 +259,7 @@ async def szukaj(
     return {"query": q, "items": wyniki, "total": len(wyniki)}
 
 
-@publiczny.get("/tresci/{rodzaj}/{slug}")
+@publiczny.get("/contents/{rodzaj}/{slug}")
 async def szczegoly_tresci(rodzaj: str, slug: str, request: Request) -> dict[str, Any]:
     """Opublikowana pozycja treści wraz z metadanymi SEO."""
     if rodzaj not in RODZAJE:
@@ -274,7 +274,7 @@ async def szczegoly_tresci(rodzaj: str, slug: str, request: Request) -> dict[str
     return {**repozytorium.pelna(record), "related": powiazane}
 
 
-@publiczny.post("/kontakt", status_code=status.HTTP_201_CREATED)
+@publiczny.post("/contact", status_code=status.HTTP_201_CREATED)
 async def wyslij_kontakt(payload: Kontakt, request: Request) -> dict[str, bool]:
     """Przyjmuje wiadomość z formularza kontaktowego (zapis w bazie, odczyt w panelu)."""
     sprawdz_naglowek(request)
@@ -370,7 +370,7 @@ async def robots(request: Request) -> Response:
 # --- panel administratora -------------------------------------------------------------------------
 
 
-@admin.get("/tresci")
+@admin.get("/contents")
 async def admin_lista(
     request: Request,
     typ: str = Query("", max_length=20),
@@ -411,7 +411,7 @@ def _prerender_po_zapisie(
     )
 
 
-@admin.post("/tresci", status_code=status.HTTP_201_CREATED)
+@admin.post("/contents", status_code=status.HTTP_201_CREATED)
 async def admin_utworz(payload: NowaTresc, request: Request) -> dict[str, Any]:
     """Zakłada pozycję treści (domyślnie jako szkic)."""
     async with _baza(request).session() as session:
@@ -424,7 +424,7 @@ async def admin_utworz(payload: NowaTresc, request: Request) -> dict[str, Any]:
     return wpis
 
 
-@admin.get("/tresci/{identyfikator}")
+@admin.get("/contents/{identyfikator}")
 async def admin_szczegoly(identyfikator: str, request: Request) -> dict[str, Any]:
     """Pozycja treści do edycji (również szkic)."""
     async with _baza(request).session() as session:
@@ -435,7 +435,7 @@ async def admin_szczegoly(identyfikator: str, request: Request) -> dict[str, Any
         return repozytorium.pelna(record)
 
 
-@admin.patch("/tresci/{identyfikator}")
+@admin.patch("/contents/{identyfikator}")
 async def admin_zmien(identyfikator: str, payload: ZmianaTresci, request: Request) -> dict[str, Any]:
     """Zapisuje zmiany pozycji treści."""
     async with _baza(request).session() as session:
@@ -451,7 +451,7 @@ async def admin_zmien(identyfikator: str, payload: ZmianaTresci, request: Reques
     return wpis
 
 
-@admin.post("/tresci/{identyfikator}/publikacja")
+@admin.post("/contents/{identyfikator}/publication")
 async def admin_publikacja(identyfikator: str, payload: Publikacja, request: Request) -> dict[str, Any]:
     """Publikuje pozycję albo wycofuje ją do szkicu."""
     async with _baza(request).session() as session:
@@ -467,7 +467,7 @@ async def admin_publikacja(identyfikator: str, payload: Publikacja, request: Req
     return wpis
 
 
-@admin.delete("/tresci/{identyfikator}")
+@admin.delete("/contents/{identyfikator}")
 async def admin_usun(identyfikator: str, request: Request) -> dict[str, bool]:
     """Usuwa pozycję treści."""
     async with _baza(request).session() as session:
@@ -482,7 +482,7 @@ async def admin_usun(identyfikator: str, request: Request) -> dict[str, bool]:
     return {"ok": True}
 
 
-@admin.get("/wiadomosci")
+@admin.get("/messages")
 async def admin_wiadomosci(request: Request, limit: int = Query(50, ge=1, le=200)) -> list[dict[str, Any]]:
     """Wiadomości z formularza kontaktowego (od najnowszej)."""
     async with _baza(request).session() as session:
@@ -507,7 +507,7 @@ async def admin_wiadomosci(request: Request, limit: int = Query(50, ge=1, le=200
     ]
 
 
-@admin.patch("/wiadomosci/{identyfikator}")
+@admin.patch("/messages/{identyfikator}")
 async def admin_obsluz_wiadomosc(
     identyfikator: uuid.UUID, payload: ObslugaZgloszenia, request: Request
 ) -> dict[str, Any]:
@@ -537,7 +537,7 @@ async def admin_obsluz_wiadomosc(
         }
 
 
-@publiczny.get("/stan")
+@publiczny.get("/state")
 async def stan_portalu(request: Request) -> dict[str, Any]:
     """Stan portalu dla interfejsu: poczta i sesja administratora.
 

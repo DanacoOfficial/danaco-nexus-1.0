@@ -11,7 +11,7 @@
 """Katalog planów platformy: jedyne miejsce, w którym opisany jest plan i jego cena.
 
 Katalog rozstrzyga nazwy, opisy, kwoty netto, usługi, krotność pracy agenta, przydział kredytów,
-przestrzeń i limity. Strony i aplikacje biorą to wszystko z ``GET /api/konto/platnosci/cennik`` i niczego
+przestrzeń i limity. Strony i aplikacje biorą to wszystko z ``GET /api/account/payments/pricing`` i niczego
 o planach nie dopisują od siebie (umowa planów z 07.10.2026, plany jak w Nexus 2.0 bez planu Business).
 
 Kwoty są netto w groszach; brutto liczy się ze stawki VAT, a rok to 11 × cena miesięczna.
@@ -20,7 +20,7 @@ nie katalog: cena w Stripe jest rzeczą środowiska, a kwota — decyzją o prod
 
 Nexus Home prowadzi przydział kredytów (``kredyty_okresowo``, ``nexus_home/payments/credits.py``).
 Pozostałe limity (zadania naraz, przestrzeń, skrzynki, automatyzacje) egzekwują aplikacje: dostają
-plan, usługi i krotność w oświadczeniach tokenu, a limity z ``/api/dostep/konta/{id}/rozliczenie``.
+plan, usługi i krotność w oświadczeniach tokenu, a limity z ``/api/access/accounts/{id}/settlement``.
 """
 
 from __future__ import annotations

@@ -60,7 +60,7 @@ def client(settings: Settings) -> Iterator[TestClient]:
 
 def zarejestruj(client: TestClient, email: str, **pola: str) -> dict[str, Any]:
     odpowiedz = client.post(
-        "/api/konto/rejestracja",
+        "/api/account/registration",
         json={"email": email, "password": HASLO, "name": "Jan", "zgoda": True, **pola},
         headers=HEADERS,
     )
@@ -236,22 +236,22 @@ def test_zestawienie_pustej_bazy_ma_zera_i_brak_poczatku_danych(
 
 
 def test_trasa_wymaga_sesji_i_konta_z_listy_administratorow(client: TestClient) -> None:
-    assert client.get("/api/konto/administracja/lejek").status_code == 401
+    assert client.get("/api/account/administration/funnel").status_code == 401
     zarejestruj(client, "klient@example.com")
-    zwykle = client.get("/api/konto/administracja/lejek")
+    zwykle = client.get("/api/account/administration/funnel")
     assert zwykle.status_code == 403 and "dostępu" in zwykle.json()["detail"]
 
     client.cookies.clear()
     zarejestruj(client, ADMIN)
-    odpowiedz = client.get("/api/konto/administracja/lejek")
+    odpowiedz = client.get("/api/account/administration/funnel")
     assert odpowiedz.status_code == 200, odpowiedz.text
     dane = odpowiedz.json()
     assert dane["okres"] == "tydzien" and len(dane["szeregi"]) == 12 and dane["razem"][lejek.REJESTRACJA] == 2
     assert "@" not in odpowiedz.text
 
-    odpowiedz = client.get("/api/konto/administracja/lejek", params={"okres": "dzien", "liczba": 7})
+    odpowiedz = client.get("/api/account/administration/funnel", params={"okres": "dzien", "liczba": 7})
     assert odpowiedz.status_code == 200 and len(odpowiedz.json()["szeregi"]) == 7
-    zle = client.get("/api/konto/administracja/lejek", params={"okres": "rok"})
+    zle = client.get("/api/account/administration/funnel", params={"okres": "rok"})
     assert zle.status_code == 422 and "okres" in zle.json()["detail"].lower()
 
 
@@ -265,7 +265,7 @@ def test_bez_listy_administratorow_panel_nie_istnieje(tmp_path: Path) -> None:
     )
     with TestClient(create_app(ustawienia, dzienniki=False)) as klient:
         zarejestruj(klient, "klient@example.com")
-        assert klient.get("/api/konto/administracja/lejek").status_code == 404
+        assert klient.get("/api/account/administration/funnel").status_code == 404
 
 
 def test_polecenie_lejek_wypisuje_zestawienie_bez_danych_kont(
@@ -293,7 +293,7 @@ def test_polecenie_lejek_wypisuje_zestawienie_bez_danych_kont(
 def test_usuniecie_konta_nie_zmienia_zestawienia(client: TestClient, settings: Settings) -> None:
     konto = zarejestruj(client, "klient@example.com")
     odpowiedz = client.request(
-        "DELETE", "/api/konto", json={"password": HASLO, "potwierdzenie": "USUWAM"}, headers=HEADERS
+        "DELETE", "/api/account", json={"password": HASLO, "potwierdzenie": "USUWAM"}, headers=HEADERS
     )
     assert odpowiedz.status_code == 200, odpowiedz.text
     assert konto["id"]

@@ -18,9 +18,9 @@ import { module as modulUstawien } from "..";
 
 vi.mock("../../../api", () => ({
   apiRequest: vi.fn(async (_metoda: string, adres: string) =>
-    adres === "/api/konto"
+    adres === "/api/account"
       ? { nazwa: "Ala", email: "ala@example.pl", firma: "", plan: "pro", gosc: false, adres_potwierdzony: true, wlasne_konto: true }
-      : adres === "/api/nowosci"
+      : adres === "/api/news"
         ? { pozycje: [], wszystkich: 0, wydanie: "" }
         : [],
   ),

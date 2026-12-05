@@ -73,7 +73,7 @@ def client(settings: Settings) -> Iterator[TestClient]:
 def zaloguj_aplikacje(client: TestClient) -> str:
     """Rejestruje konto, loguje aplikację przez OIDC i zwraca identyfikator rodziny (``sid``)."""
     rejestracja = client.post(
-        "/api/konto/rejestracja",
+        "/api/account/registration",
         json={"email": ADRES, "password": HASLO, "zgoda": True},
         headers=HEADERS,
     )
@@ -166,7 +166,7 @@ def test_wylogowanie_z_panelu_konczy_rodzine_i_kolejkuje_wywolanie_z_sid(
     client: TestClient, settings: Settings
 ) -> None:
     sid = zaloguj_aplikacje(client)
-    assert client.post("/api/konto/wylogowanie", headers=HEADERS).status_code == 200
+    assert client.post("/api/account/logout", headers=HEADERS).status_code == 200
 
     [wpis] = wpisy(settings)
     assert (wpis.klient, str(wpis.sesja_id), wpis.powod, wpis.stan) == (DESKTOP, sid, "sesja", STAN_CZEKA)
@@ -186,7 +186,7 @@ def test_zmiana_hasla_z_wylogowaniem_wszedzie_daje_token_z_samym_sub(
 ) -> None:
     zaloguj_aplikacje(client)
     odpowiedz = client.post(
-        "/api/konto/haslo",
+        "/api/account/password",
         json={"current_password": HASLO, "new_password": "nowe-haslo-portalu-2026", "wyloguj_wszedzie": True},
         headers=HEADERS,
     )
@@ -204,18 +204,18 @@ def test_zakonczenie_innej_sesji_konczy_tylko_jej_logowania(client: TestClient, 
     inna = TestClient(client.app, base_url=WYSTAWCA)
     assert (
         inna.post(
-            "/api/konto/logowanie", json={"email": ADRES, "password": HASLO}, headers=HEADERS
+            "/api/account/login", json={"email": ADRES, "password": HASLO}, headers=HEADERS
         ).status_code
         == 200
     )
-    sesje = client.get("/api/konto/sesje").json()
+    sesje = client.get("/api/account/sessions").json()
     cudza = next(sesja for sesja in sesje if not sesja["biezaca"])
 
-    assert client.delete(f"/api/konto/sesje/{cudza['id']}", headers=HEADERS).status_code == 200
+    assert client.delete(f"/api/account/sessions/{cudza['id']}", headers=HEADERS).status_code == 200
     # Logowanie aplikacji pochodziło z sesji, która została, więc nic nie trafia do kolejki.
     assert wpisy(settings) == []
 
-    assert client.delete("/api/konto/sesje/pozostale", headers=HEADERS).json()["zakonczone"] == 0
+    assert client.delete("/api/account/sessions/others", headers=HEADERS).json()["zakonczone"] == 0
 
 
 def test_zakonczenie_pozostalych_sesji_wylogowuje_aplikacje_z_nich(
@@ -225,21 +225,21 @@ def test_zakonczenie_pozostalych_sesji_wylogowuje_aplikacje_z_nich(
     sid = zaloguj_aplikacje(inna)
     assert (
         client.post(
-            "/api/konto/logowanie", json={"email": ADRES, "password": HASLO}, headers=HEADERS
+            "/api/account/login", json={"email": ADRES, "password": HASLO}, headers=HEADERS
         ).status_code
         == 200
     )
 
-    odpowiedz = client.delete("/api/konto/sesje/pozostale", headers=HEADERS)
+    odpowiedz = client.delete("/api/account/sessions/others", headers=HEADERS)
     assert odpowiedz.json()["zakonczone"] == 1
     [wpis] = wpisy(settings)
     assert str(wpis.sesja_id) == sid
-    assert inna.get("/api/konto/ja").status_code == 401
+    assert inna.get("/api/account/me").status_code == 401
 
 
 def test_odrzucenie_400_konczy_wpis_bez_ponawiania(client: TestClient, settings: Settings) -> None:
     zaloguj_aplikacje(client)
-    client.post("/api/konto/wylogowanie", headers=HEADERS)
+    client.post("/api/account/logout", headers=HEADERS)
     wynik, _ = wyslij(settings, httpx.Response(400))
     assert wynik[STAN_ODRZUCONE] == 1 and wpisy(settings)[0].stan == STAN_ODRZUCONE
 
@@ -248,7 +248,7 @@ def test_blad_odbiorcy_ponawia_po_przerwach_i_porzuca_po_czwartej_probie(
     client: TestClient, settings: Settings
 ) -> None:
     zaloguj_aplikacje(client)
-    client.post("/api/konto/wylogowanie", headers=HEADERS)
+    client.post("/api/account/logout", headers=HEADERS)
     for numer in (1, 2, 3):
         wynik, _ = wyslij(settings, httpx.Response(503), wszystkie=True)
         assert wynik["ponowienie"] == 1
@@ -261,7 +261,7 @@ def test_blad_odbiorcy_ponawia_po_przerwach_i_porzuca_po_czwartej_probie(
 
 def test_ponowienie_podpisuje_ten_sam_jti_i_iat(client: TestClient, settings: Settings) -> None:
     zaloguj_aplikacje(client)
-    client.post("/api/konto/wylogowanie", headers=HEADERS)
+    client.post("/api/account/logout", headers=HEADERS)
     _, [pierwsze] = wyslij(settings, httpx.Response(500))
     _, [drugie] = wyslij(settings, httpx.Response(200))
     a, b = token_z_zadania(settings, pierwsze), token_z_zadania(settings, drugie)
@@ -270,7 +270,7 @@ def test_ponowienie_podpisuje_ten_sam_jti_i_iat(client: TestClient, settings: Se
 
 def test_wpis_przed_terminem_czeka_na_przerwe(client: TestClient, settings: Settings) -> None:
     zaloguj_aplikacje(client)
-    client.post("/api/konto/wylogowanie", headers=HEADERS)
+    client.post("/api/account/logout", headers=HEADERS)
     wyslij(settings, httpx.Response(500))
     wynik, zadania = wyslij(settings, httpx.Response(200), wszystkie=False)
     assert zadania == [] and wynik[STAN_WYSLANE] == 0
@@ -278,7 +278,7 @@ def test_wpis_przed_terminem_czeka_na_przerwe(client: TestClient, settings: Sett
 
 def test_klient_bez_adresu_nie_dostaje_wywolania(client: TestClient, settings: Settings) -> None:
     zaloguj_aplikacje(client)
-    client.post("/api/konto/wylogowanie", headers=HEADERS)
+    client.post("/api/account/logout", headers=HEADERS)
     bez_adresu = settings.model_copy(update={"oidc_wylogowanie_zaplecza": {}})
     wynik, zadania = wyslij(bez_adresu, httpx.Response(200))
     assert zadania == [] and wynik[STAN_BEZ_ODBIORCY] == 1
@@ -286,7 +286,7 @@ def test_klient_bez_adresu_nie_dostaje_wywolania(client: TestClient, settings: S
 
 def test_token_starszy_niz_wazny_jest_porzucany(client: TestClient, settings: Settings) -> None:
     zaloguj_aplikacje(client)
-    client.post("/api/konto/wylogowanie", headers=HEADERS)
+    client.post("/api/account/logout", headers=HEADERS)
 
     async def postarz(database: Database) -> None:
         async with database.session() as session:

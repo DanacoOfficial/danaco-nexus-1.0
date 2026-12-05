@@ -309,14 +309,14 @@ async def _workspace_conversations(
 # --- projekty ---------------------------------------------------------------------------------
 
 
-@api.get("/projekty")
+@api.get("/projects")
 async def list_projects(request: Request, owner: uuid.UUID = Depends(wlasciciel)) -> list[dict[str, Any]]:
     """Projekty konta w przestrzeni modułu Kod (od ostatnio zmienianego)."""
     projects = [_project_payload(path) for path in projekty_konta(_settings(request), owner)]
     return sorted(projects, key=lambda item: item["modified"], reverse=True)
 
 
-@api.post("/projekty", status_code=status.HTTP_201_CREATED)
+@api.post("/projects", status_code=status.HTTP_201_CREATED)
 async def create_project(
     payload: NewProject, request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> dict[str, Any]:
@@ -360,7 +360,7 @@ async def create_project(
     return _project_payload(path)
 
 
-@api.delete("/projekty/{name}")
+@api.delete("/projects/{name}")
 async def delete_project(
     name: str, request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> dict[str, bool]:
@@ -388,7 +388,7 @@ async def delete_project(
 # --- pliki ------------------------------------------------------------------------------------
 
 
-@api.get("/projekty/{name}/drzewo")
+@api.get("/projects/{name}/tree")
 async def list_directory(name: str, request: Request, sciezka: str = "") -> dict[str, Any]:
     """Zawartość katalogu projektu (katalogi najpierw); ``.git`` jest pomijany."""
     root = await _project(request, name)
@@ -419,7 +419,7 @@ async def list_directory(name: str, request: Request, sciezka: str = "") -> dict
     return {"path": _relative(root, directory) if directory != root.resolve() else "", "entries": entries}
 
 
-@api.get("/projekty/{name}/plik")
+@api.get("/projects/{name}/file")
 async def read_file(name: str, request: Request, sciezka: str = Query(..., min_length=1)) -> dict[str, Any]:
     """Treść pliku tekstowego do podglądu (duże pliki są skracane, binarne – tylko opis)."""
     root = await _project(request, name)
@@ -562,7 +562,7 @@ def _wartosc_if_match(naglowek: str | None) -> str | None:
     return wartosc.lower() or None
 
 
-@api.put("/projekty/{name}/plik")
+@api.put("/projects/{name}/file")
 async def write_file(
     name: str,
     payload: ZapisPliku,
@@ -602,7 +602,7 @@ async def write_file(
     return {"sha256": hashlib.sha256(dane).hexdigest(), "rozmiar": len(dane)}
 
 
-@api.get("/projekty/{name}/pobierz")
+@api.get("/projects/{name}/download")
 async def download_file(name: str, request: Request, sciezka: str = Query(..., min_length=1)) -> FileResponse:
     """Pobranie pojedynczego pliku projektu."""
     root = await _project(request, name)
@@ -630,7 +630,7 @@ def _write_zip(root: Path, target: Path, include_git: bool) -> None:
                 archive.write(path, Path(base.name) / path.relative_to(base))
 
 
-@api.get("/projekty/{name}/zip")
+@api.get("/projects/{name}/zip")
 async def download_zip(name: str, request: Request, git: bool = False) -> FileResponse:
     """Cały projekt jako archiwum ZIP (``git=1`` – razem z historią ``.git``)."""
     root = await _project(request, name)
@@ -678,7 +678,7 @@ def parse_status(output: bytes) -> tuple[str, list[dict[str, str]]]:
     return branch, changes
 
 
-@api.get("/projekty/{name}/git/status")
+@api.get("/projects/{name}/git/status")
 async def git_status(name: str, request: Request) -> dict[str, Any]:
     """Gałąź i zmienione pliki (indeks i katalog roboczy)."""
     root = await _project(request, name)
@@ -696,7 +696,7 @@ def _limited(output: bytes) -> dict[str, Any]:
     return {"diff": output[:MAX_DIFF_BYTES].decode("utf-8", "replace"), "truncated": truncated}
 
 
-@api.get("/projekty/{name}/git/diff")
+@api.get("/projects/{name}/git/diff")
 async def git_diff(name: str, request: Request, sciezka: str = "") -> dict[str, Any]:
     """Różnice katalogu roboczego względem ostatniego commitu (całość albo jeden plik)."""
     root = await _project(request, name)
@@ -718,7 +718,7 @@ async def git_diff(name: str, request: Request, sciezka: str = "") -> dict[str, 
     return _limited(output)
 
 
-@api.get("/projekty/{name}/git/log")
+@api.get("/projects/{name}/git/log")
 async def git_log(
     name: str, request: Request, limit: int = Query(100, ge=1, le=LOG_LIMIT)
 ) -> list[dict[str, str]]:
@@ -738,7 +738,7 @@ async def git_log(
     return commits
 
 
-@api.get("/projekty/{name}/git/commit/{commit}")
+@api.get("/projects/{name}/git/commit/{commit}")
 async def git_show(name: str, commit: str, request: Request) -> dict[str, Any]:
     """Zmiany wprowadzone przez jeden commit."""
     root = await _project(request, name)
@@ -765,7 +765,7 @@ def _opis_rozmowy(row: Conversation) -> dict[str, Any]:
     }
 
 
-@api.get("/projekty/{name}/rozmowy")
+@api.get("/projects/{name}/conversations")
 async def list_conversations(
     name: str, request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> list[dict[str, Any]]:
@@ -775,7 +775,7 @@ async def list_conversations(
     return [_opis_rozmowy(row) for row in rows]
 
 
-@api.post("/projekty/{name}/rozmowy", status_code=status.HTTP_201_CREATED)
+@api.post("/projects/{name}/conversations", status_code=status.HTTP_201_CREATED)
 async def create_conversation(
     name: str, payload: NewConversation, request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> dict[str, Any]:
@@ -811,7 +811,7 @@ async def create_conversation(
     return _opis_rozmowy(conversation)
 
 
-@api.post("/projekty/{name}/rozmowy/{conversation_id}/scal")
+@api.post("/projects/{name}/conversations/{conversation_id}/merge")
 async def merge_conversation(
     name: str, conversation_id: uuid.UUID, request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> dict[str, Any]:
@@ -1166,7 +1166,7 @@ def _przepustnica(owner: uuid.UUID) -> None:
     wpisy.append(time.monotonic())
 
 
-@api.post("/projekty/{name}/polecenie")
+@api.post("/projects/{name}/command")
 async def uruchom_polecenie(
     name: str, payload: Polecenie, request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> dict[str, Any]:
@@ -1277,7 +1277,7 @@ def _bezpieczna_nazwa(nazwa: str | None) -> str:
     return czysta
 
 
-@api.post("/projekty/{name}/pliki", status_code=status.HTTP_201_CREATED)
+@api.post("/projects/{name}/files", status_code=status.HTTP_201_CREATED)
 async def create_entry(
     name: str, payload: NowyWpis, request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> dict[str, Any]:
@@ -1309,7 +1309,7 @@ async def create_entry(
     return {"sciezka": _relative(root, path), "katalog": payload.katalog}
 
 
-@api.post("/projekty/{name}/pliki/wgraj", status_code=status.HTTP_201_CREATED)
+@api.post("/projects/{name}/files/upload", status_code=status.HTTP_201_CREATED)
 async def upload_files(
     name: str,
     request: Request,
@@ -1365,7 +1365,7 @@ async def upload_files(
     ]
 
 
-@api.patch("/projekty/{name}/pliki")
+@api.patch("/projects/{name}/files")
 async def move_entry(
     name: str, payload: PrzeniesienieWpisu, request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> dict[str, str]:
@@ -1402,7 +1402,7 @@ async def move_entry(
     return {"z": zrodlo.relative_to(baza).as_posix(), "na": cel.relative_to(baza).as_posix()}
 
 
-@api.delete("/projekty/{name}/pliki")
+@api.delete("/projects/{name}/files")
 async def delete_entry(
     name: str,
     request: Request,
@@ -1437,7 +1437,7 @@ async def delete_entry(
     return {"ok": True}
 
 
-@api.get("/projekty/{name}/szukaj")
+@api.get("/projects/{name}/search")
 async def search_files(
     name: str, request: Request, q: str = Query(..., min_length=1, max_length=200)
 ) -> list[dict[str, Any]]:
@@ -1565,26 +1565,26 @@ def _odpowiedz_podgladu(
     return _site_response(cel, cache="no-store", narzedzia=narzedzia, fd=fd)
 
 
-@api.get("/projekty/{name}/podglad-adres")
+@api.get("/projects/{name}/preview-address")
 async def adres_podgladu(
     name: str, request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> dict[str, Any]:
     """Adres podglądu do ramki: katalog projektu pod podpisanym tokenem (ważny godzinę)."""
     await _project(request, name)
     token = token_podgladu(_settings(request), owner, name)
-    return {"adres": f"/api/kod/podglad/{token}/{name}/", "wygasa_za_s": PODGLAD_WAZNOSC_S}
+    return {"adres": f"/api/kod/preview/{token}/{name}/", "wygasa_za_s": PODGLAD_WAZNOSC_S}
 
 
-@api.get("/projekty/{name}/podglad/{sciezka:path}", include_in_schema=False)
+@api.get("/projects/{name}/preview/{sciezka:path}", include_in_schema=False)
 async def podglad_pliku(name: str, sciezka: str, request: Request, narzedzia: int = 0) -> Response:
     """Plik projektu jako strona w piaskownicy (``SITE_CSP``), dla sesji aplikacji."""
     root = await _project(request, name)
     return await asyncio.to_thread(
-        _odpowiedz_podgladu, root, sciezka, f"/api/kod/projekty/{name}/podglad/{sciezka}", narzedzia == 1
+        _odpowiedz_podgladu, root, sciezka, f"/api/kod/projects/{name}/preview/{sciezka}", narzedzia == 1
     )
 
 
-@publiczny.get("/podglad/{token}/{name}/{sciezka:path}", include_in_schema=False)
+@publiczny.get("/preview/{token}/{name}/{sciezka:path}", include_in_schema=False)
 async def podglad_pliku_z_tokenem(
     token: str, name: str, sciezka: str, request: Request, narzedzia: int = 0
 ) -> Response:
@@ -1608,7 +1608,7 @@ async def podglad_pliku_z_tokenem(
         _odpowiedz_podgladu,
         root,
         sciezka,
-        f"/api/kod/podglad/{token}/{name}/{sciezka}",
+        f"/api/kod/preview/{token}/{name}/{sciezka}",
         narzedzia == 1,
         True,
     )

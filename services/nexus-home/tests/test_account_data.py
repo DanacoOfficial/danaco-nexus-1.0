@@ -58,7 +58,7 @@ def client(settings: Settings) -> Iterator[TestClient]:
 
 def zarejestruj(client: TestClient, email: str = ADRES) -> dict[str, Any]:
     odpowiedz = client.post(
-        "/api/konto/rejestracja",
+        "/api/account/registration",
         json={"email": email, "password": HASLO, "name": "Jan Kowalski", "zgoda": True},
         headers=HEADERS,
     )
@@ -92,7 +92,7 @@ def token_z_wiadomosci(wiadomosc: WiadomoscPoczty) -> str:
 def test_rejestracja_bez_zgody_nie_zaklada_konta(client: TestClient, settings: Settings) -> None:
     for tresc in ({}, {"zgoda": False}):
         odpowiedz = client.post(
-            "/api/konto/rejestracja",
+            "/api/account/registration",
             json={"email": ADRES, "password": HASLO, **tresc},
             headers=HEADERS,
         )
@@ -117,7 +117,7 @@ def test_rejestracja_zapisuje_zgody_z_wersjami_dokumentow(client: TestClient, se
 def test_profil_pokazuje_plan_z_subskrypcji(client: TestClient, settings: Settings) -> None:
     konto = zarejestruj(client)
     assert (konto["plan"], konto["nazwa_planu"]) == ("free", "Nexus Free")
-    assert client.get("/api/konto/ja").json()["nazwa_planu"] == "Nexus Free"
+    assert client.get("/api/account/me").json()["nazwa_planu"] == "Nexus Free"
 
     async def nadaj() -> None:
         database = Database(settings.database_url)
@@ -130,9 +130,9 @@ def test_profil_pokazuje_plan_z_subskrypcji(client: TestClient, settings: Settin
             await database.close()
 
     asyncio.run(nadaj())
-    profil = client.get("/api/konto/ja").json()
+    profil = client.get("/api/account/me").json()
     assert (profil["plan"], profil["nazwa_planu"]) == ("professional", "Professional")
-    assert client.get("/api/konto/sesja").json()["konto"]["nazwa_planu"] == "Professional"
+    assert client.get("/api/account/session").json()["konto"]["nazwa_planu"] == "Professional"
 
 
 # --- dane nabywcy -----------------------------------------------------------------------------------
@@ -149,7 +149,7 @@ def test_nip_z_poprawna_suma_kontrolna() -> None:
 def test_profil_zapisuje_nip_i_adres_oraz_zachowuje_pominiete_pola(client: TestClient) -> None:
     zarejestruj(client)
     odpowiedz = client.patch(
-        "/api/konto/profil",
+        "/api/account/profile",
         json={
             "name": "Jan",
             "company": "Studio Nowak",
@@ -163,10 +163,12 @@ def test_profil_zapisuje_nip_i_adres_oraz_zachowuje_pominiete_pola(client: TestC
     assert odpowiedz.status_code == 200, odpowiedz.text
     assert odpowiedz.json()["nip"] == "5482734802" and odpowiedz.json()["adres_miasto"] == "Cieszyn"
 
-    tylko_nazwa = client.patch("/api/konto/profil", json={"name": "Janusz"}, headers=HEADERS).json()
+    tylko_nazwa = client.patch("/api/account/profile", json={"name": "Janusz"}, headers=HEADERS).json()
     assert tylko_nazwa["nip"] == "5482734802" and tylko_nazwa["adres_linia"] == "Rynek 1"
 
-    usuniete = client.patch("/api/konto/profil", json={"name": "Janusz", "nip": ""}, headers=HEADERS).json()
+    usuniete = client.patch(
+        "/api/account/profile", json={"name": "Janusz", "nip": ""}, headers=HEADERS
+    ).json()
     assert usuniete["nip"] == "" and usuniete["adres_kod_pocztowy"] == "43-400"
 
 
@@ -181,9 +183,9 @@ def test_profil_zapisuje_nip_i_adres_oraz_zachowuje_pominiete_pola(client: TestC
 )
 def test_profil_odrzuca_bledny_nip_i_niekompletny_adres(client: TestClient, zmiana: dict[str, str]) -> None:
     zarejestruj(client)
-    odpowiedz = client.patch("/api/konto/profil", json={"name": "Jan", **zmiana}, headers=HEADERS)
+    odpowiedz = client.patch("/api/account/profile", json={"name": "Jan", **zmiana}, headers=HEADERS)
     assert odpowiedz.status_code == 422
-    assert client.get("/api/konto/ja").json()["nip"] == ""
+    assert client.get("/api/account/me").json()["nip"] == ""
 
 
 # --- zmiana adresu e-mail ------------------------------------------------------------------------
@@ -191,7 +193,7 @@ def test_profil_odrzuca_bledny_nip_i_niekompletny_adres(client: TestClient, zmia
 
 def popros_o_zmiane(client: TestClient, nowy: str, haslo: str = HASLO) -> Any:
     return client.post(
-        "/api/konto/zmiana-adresu", json={"nowy_email": nowy, "password": haslo}, headers=HEADERS
+        "/api/account/change-address", json={"nowy_email": nowy, "password": haslo}, headers=HEADERS
     )
 
 
@@ -215,25 +217,25 @@ def test_zmiana_adresu_potwierdzenie_na_nowy_i_powiadomienie_na_stary(
     assert wiadomosci["zmiana-adresu-potwierdz"].odbiorca == "nowy@example.com"
     assert wiadomosci["zmiana-adresu-prosba"].odbiorca == ADRES
     assert wiadomosci["zmiana-adresu-prosba"].zmienne["nowy_email"] == "nowy@example.com"
-    assert client.get("/api/konto/ja").json()["email"] == ADRES
+    assert client.get("/api/account/me").json()["email"] == ADRES
 
     token = token_z_wiadomosci(wiadomosci["zmiana-adresu-potwierdz"])
     anonim = TestClient(client.app)
     potwierdzenie = anonim.post(
-        "/api/konto/zmiana-adresu/potwierdzenie", json={"token": token}, headers=HEADERS
+        "/api/account/change-address/confirmation", json={"token": token}, headers=HEADERS
     )
     assert potwierdzenie.status_code == 200 and potwierdzenie.json()["email"] == "nowy@example.com"
 
-    assert client.get("/api/konto/ja").status_code == 401
-    stare = client.post("/api/konto/logowanie", json={"email": ADRES, "password": HASLO}, headers=HEADERS)
+    assert client.get("/api/account/me").status_code == 401
+    stare = client.post("/api/account/login", json={"email": ADRES, "password": HASLO}, headers=HEADERS)
     assert stare.status_code == 401
     nowe = client.post(
-        "/api/konto/logowanie", json={"email": "nowy@example.com", "password": HASLO}, headers=HEADERS
+        "/api/account/login", json={"email": "nowy@example.com", "password": HASLO}, headers=HEADERS
     )
     assert nowe.status_code == 200 and nowe.json()["id"] == konto["id"] and nowe.json()["email_confirmed"]
     wykonana = [w for w in kolejka(settings) if w.kod == "zmiana-adresu-wykonana"]
     assert [w.odbiorca for w in wykonana] == [ADRES]
-    ponownie = anonim.post("/api/konto/zmiana-adresu/potwierdzenie", json={"token": token}, headers=HEADERS)
+    ponownie = anonim.post("/api/account/change-address/confirmation", json={"token": token}, headers=HEADERS)
     assert ponownie.status_code == 422
 
 
@@ -242,7 +244,7 @@ def test_zmiana_adresu_konczy_sesje_przegladarki(client: TestClient, settings: S
     popros_o_zmiane(client, "nowy@example.com")
     [potwierdz] = [w for w in kolejka(settings) if w.kod == "zmiana-adresu-potwierdz"]
     client.post(
-        "/api/konto/zmiana-adresu/potwierdzenie",
+        "/api/account/change-address/confirmation",
         json={"token": token_z_wiadomosci(potwierdz)},
         headers=HEADERS,
     )
@@ -255,7 +257,7 @@ def test_nowa_prosba_uniewaznia_wczesniejsza(client: TestClient, settings: Setti
     popros_o_zmiane(client, "drugi@example.com")
     pierwszy, drugi = [w for w in kolejka(settings) if w.kod == "zmiana-adresu-potwierdz"]
     odpowiedz = client.post(
-        "/api/konto/zmiana-adresu/potwierdzenie",
+        "/api/account/change-address/confirmation",
         json={"token": token_z_wiadomosci(pierwszy)},
         headers=HEADERS,
     )
@@ -265,7 +267,7 @@ def test_nowa_prosba_uniewaznia_wczesniejsza(client: TestClient, settings: Setti
 
 def test_potwierdzenie_zmiany_adresu_nie_przyjmuje_cudzego_tokenu(client: TestClient) -> None:
     odpowiedz = client.post(
-        "/api/konto/zmiana-adresu/potwierdzenie", json={"token": "nie-ma-takiego-tokenu"}, headers=HEADERS
+        "/api/account/change-address/confirmation", json={"token": "nie-ma-takiego-tokenu"}, headers=HEADERS
     )
     assert odpowiedz.status_code == 422
 
@@ -274,9 +276,9 @@ def test_potwierdzenie_zmiany_adresu_nie_przyjmuje_cudzego_tokenu(client: TestCl
 
 
 def test_eksport_wymaga_logowania_i_nie_zawiera_hasla(client: TestClient) -> None:
-    assert client.get("/api/konto/eksport").status_code == 401
+    assert client.get("/api/account/export").status_code == 401
     konto = zarejestruj(client)
-    odpowiedz = client.get("/api/konto/eksport")
+    odpowiedz = client.get("/api/account/export")
     assert odpowiedz.status_code == 200
     assert odpowiedz.headers["content-disposition"].startswith('attachment; filename="dane-konta-')
     assert odpowiedz.headers["cache-control"] == "no-store"
@@ -299,7 +301,7 @@ def test_eksport_zawiera_cala_ksiege_kredytow(client: TestClient, settings: Sett
             await database.close()
 
     asyncio.run(dopisz())
-    dane = client.get("/api/konto/eksport").json()
+    dane = client.get("/api/account/export").json()
     assert len(dane["kredyty"]["ksiega"]) >= 230
 
 
@@ -308,7 +310,7 @@ def test_eksport_zawiera_cala_ksiege_kredytow(client: TestClient, settings: Sett
 
 def napisz(client: TestClient, **pola: str) -> Any:
     tresc = {"imie": "Ola", "email": "ola@example.com", "temat": "Pytanie o plan", "tresc": "Dzień dobry."}
-    return client.post("/api/konto/kontakt", json={**tresc, **pola}, headers=HEADERS)
+    return client.post("/api/account/contact", json={**tresc, **pola}, headers=HEADERS)
 
 
 def test_formularz_kontaktowy_kolejkuje_wiadomosc_do_pomocy(client: TestClient, settings: Settings) -> None:
@@ -325,7 +327,7 @@ def test_formularz_kontaktowy_odrzuca_zly_adres_i_brak_naglowka(
 ) -> None:
     assert napisz(client, email="bez-malpy").status_code == 422
     brak_naglowka = client.post(
-        "/api/konto/kontakt",
+        "/api/account/contact",
         json={"email": "ola@example.com", "temat": "x", "tresc": "y"},
     )
     assert brak_naglowka.status_code == 403
@@ -344,7 +346,7 @@ def test_formularz_kontaktowy_ogranicza_liczbe_wiadomosci_z_adresu(
 
 
 def test_wykaz_aplikacji_z_konfiguracji_etapu(client: TestClient, settings: Settings) -> None:
-    wykaz = {pozycja["kod"]: pozycja for pozycja in client.get("/api/konto/aplikacje").json()}
+    wykaz = {pozycja["kod"]: pozycja for pozycja in client.get("/api/account/apps").json()}
     assert wykaz["nexus"] == {
         "kod": "nexus",
         "nazwa": "Nexus",
@@ -356,7 +358,7 @@ def test_wykaz_aplikacji_z_konfiguracji_etapu(client: TestClient, settings: Sett
 
     wydane = settings.model_copy(update={"aplikacje_wejscia": {"nexus-mail": "https://poczta.example.test"}})
     with TestClient(create_app(wydane, dzienniki=False)) as po_wydaniu:
-        wykaz = {pozycja["kod"]: pozycja for pozycja in po_wydaniu.get("/api/konto/aplikacje").json()}
+        wykaz = {pozycja["kod"]: pozycja for pozycja in po_wydaniu.get("/api/account/apps").json()}
     assert wykaz["nexus-mail"]["dostepna"] is True and wykaz["nexus-mail"]["adres"].startswith(
         "https://poczta."
     )

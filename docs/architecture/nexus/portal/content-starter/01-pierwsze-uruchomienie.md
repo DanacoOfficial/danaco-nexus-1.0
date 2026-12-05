@@ -23,7 +23,7 @@ Nexus działa w przeglądarce. Do pierwszego zadania nic nie instalujesz – in
 
 ## Konto i logowanie
 
-Konto zakładasz w Nexus Home – na stronie produktu wybierz **Załóż konto** albo [załóż konto Nexus Home](/api/auth/home/zaloz-konto) wprost. Jedno konto otwiera wszystkie aplikacje platformy Nexus: tym samym adresem e-mail i hasłem logujesz się do Nexusa przyciskiem **Zaloguj się**, a po zalogowaniu wracasz prosto do aplikacji.
+Konto zakładasz w Nexus Home – na stronie produktu wybierz **Załóż konto** albo [załóż konto Nexus Home](/api/auth/home/create-account) wprost. Jedno konto otwiera wszystkie aplikacje platformy Nexus: tym samym adresem e-mail i hasłem logujesz się do Nexusa przyciskiem **Zaloguj się**, a po zalogowaniu wracasz prosto do aplikacji.
 
 Zainstalowane okno bez zalogowanej sesji otwiera się od razu na logowaniu, nie na stronie sprzedażowej.
 

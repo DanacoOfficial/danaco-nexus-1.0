@@ -12,13 +12,13 @@
 
 Umowa: ``umowy/konta/openapi.yaml`` (webhook ``zdarzeniaKonta``, W7) i
 ``dokumentacja/integrations/nexus-home-events-accounts.md``. Home wysyła ``POST
-/api/wewnetrzne/zdarzenia-konta`` przez
+/api/internal/account-events`` przez
 pętlę zwrotną z sekretem w nagłówku ``X-Nexus-Sekret``. To osobny sekret na aplikację (ADR-0011 Home), z
 własnego
 pliku ``home_zdarzenia_sekret_file`` (``DANACO_NEXUS_1_HOME_EVENTS_SECRET_FILE``), nie ze wspólnego sekretu
 punktów
 rodzin
-i organizacji; publiczny serwer Caddy odpowiada 404 na ``/api/wewnetrzne``.
+i organizacji; publiczny serwer Caddy odpowiada 404 na ``/api/internal``.
 Różnica wobec umowy: ścieżka ma przedrostek ``/api``, jak wszystkie wewnętrzne punkty Nexusa — adres odbiorcy
 w Home
 wskazuje ją w całości.
@@ -87,7 +87,7 @@ async def wymagaj_sekretu(request: Request) -> None:
         raise BladNadzoru(401, "sekret_niezgodny", "Nieprawidłowy sekret wywołania wewnętrznego.")
 
 
-router = APIRouter(prefix="/api/wewnetrzne", tags=["wewnetrzne"], dependencies=[Depends(wymagaj_sekretu)])
+router = APIRouter(prefix="/api/internal", tags=["internal"], dependencies=[Depends(wymagaj_sekretu)])
 
 
 class LimityPlanuWejscie(BaseModel):
@@ -117,7 +117,7 @@ def _odpowiedz(dane: dict[str, Any]) -> JSONResponse:
     return JSONResponse(dane, headers={"Cache-Control": "no-store"})
 
 
-@router.post("/zdarzenia-konta")
+@router.post("/account-events")
 async def zdarzenie_konta(request: Request, zdarzenie: ZdarzenieKonta) -> JSONResponse:
     """Przyjmuje zdarzenie konta z Home; 200 po wykonaniu (także powtórzonego)."""
     ustawienia = request.app.state.settings

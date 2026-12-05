@@ -120,7 +120,7 @@ klucz z UV to dwa składniki.
 
 ## 5. Wykaz tras
 
-Wszystkie trasy leżą pod `/api/konto`. „Sesja” oznacza ważne ciasteczko, „CSRF” — nagłówek
+Wszystkie trasy leżą pod `/api/account`. „Sesja” oznacza ważne ciasteczko, „CSRF” — nagłówek
 `X-Nexus-Request`.
 
 | Metoda i trasa | Ochrona | Działanie |
@@ -222,7 +222,7 @@ włączenie aplikacji odpowiada 503.
 `nexus-home-cli konto mfa-wylacz ADRES` zdejmuje użytkownikowi aplikację uwierzytelniającą, kody
 zapasowe i klucze dostępu, kończy jego sesje i logowania aplikacji (powód `drugi_skladnik`) i zapisuje
 wpis w `administracja_czynnosci`. `konto pokaz` podaje stan drugiego składnika. Eksport danych
-(`GET /api/konto/eksport`) zawiera sekcję `drugi_skladnik` bez sekretów i kodów.
+(`GET /api/account/export`) zawiera sekcję `drugi_skladnik` bez sekretów i kodów.
 
 ---
 

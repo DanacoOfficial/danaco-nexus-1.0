@@ -67,7 +67,7 @@ flowchart LR
   browser -- "OIDC PKCE, tokeny na zasób" --> home[Nexus Home<br/>OIDC, dostęp, plany]
   browser -- "Bearer: rozmowy, SSE, pliki,<br/>kalendarz, zasady profilu" --> api[Nexus<br/>API]
   browser -- "RFC 8693: token Home → sesja Sync" --> facade[Nexus One<br/>fasada Gaia]
-  facade -- "JWKS, GET /api/dostep" --> home
+  facade -- "JWKS, GET /api/access" --> home
   browser -- "protokół Chromium Sync" --> sync[Nexus One Sync]
   browser -- "Omaha 4 + CUP, lista zagrożeń" --> update[Serwer aktualizacji]
   update --> repo[(Repozytoria apt i dnf<br/>podpis OpenPGP)]
@@ -97,7 +97,7 @@ Stos Docker Compose etapu (`infrastruktura/deploy/stos/compose.yaml`, projekt `n
 | `account-sync` | `nexus-account-api:<znacznik>` | serwer Sync (osobny punkt wejścia `sync-main.ts`) | 8991 |
 | `update-server` | `nexus-update-server:<znacznik>` | Omaha 4 z CUP, lista zagrożeń, repozytoria pakietów | 8992 |
 
-Serwer Caddy platformy zdejmuje prefiks `/nexus-one2` i zwraca 404 na trasy `/wewnetrzne/*`; kontenery `account-api`, `account-sync`, `postgres`, `valkey` i `update-server` mają kontrolę zdrowia.
+Serwer Caddy platformy zdejmuje prefiks `/nexus-one2` i zwraca 404 na trasy `/internal/*`; kontenery `account-api`, `account-sync`, `postgres`, `valkey` i `update-server` mają kontrolę zdrowia.
 
 ---
 
@@ -119,7 +119,7 @@ flowchart LR
     ctrl["sync/sync.controller<br/>POST /chrome-sync/command"]
     verifier["sync/home-token.verifier<br/>tokeny Home, plan"]
     service["sync/sync.service<br/>COMMIT, GET_UPDATES, CLEAR_SERVER_DATA"]
-    internal["sync/internal.controller<br/>/wewnetrzne/*"]
+    internal["sync/internal.controller<br/>/internal/*"]
   end
   oauth --> tokens
   oauth --> homec

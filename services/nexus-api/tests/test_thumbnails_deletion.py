@@ -38,7 +38,7 @@ def test_usuniecie_pliku_kasuje_jego_miniature(client: TestClient, settings: Set
     miniatura = settings.cache_dir / "thumbnails" / f"{uuid.UUID(plik).hex}.jpg"
     assert miniatura.is_file()
 
-    assert client.delete(f"/api/pliki/{plik}", headers=HEADERS).status_code == 200
+    assert client.delete(f"/api/storage/{plik}", headers=HEADERS).status_code == 200
 
     assert not miniatura.exists(), "pomniejszony obraz usuniętego pliku nie może zostać na serwerze"
 

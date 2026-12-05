@@ -627,7 +627,7 @@ interface HomeAccess {
 
 /**
  * Nexus Home (contract `umowy/konta`): who an account is, asked with the application key of Nexus Mail
- * (`/api/dostep/konta/{sub}`), and whether Home answers at all.
+ * (`/api/access/accounts/{sub}`), and whether Home answers at all.
  */
 export class HomeClient {
   constructor(
@@ -643,7 +643,7 @@ export class HomeClient {
     const access = await call<HomeAccess>(
       'home',
       this.fetchImpl,
-      this.url(`/api/dostep/konta/${encodeURIComponent(id)}`),
+      this.url(`/api/access/accounts/${encodeURIComponent(id)}`),
       this.options.appKey,
     );
     const status =
@@ -656,14 +656,14 @@ export class HomeClient {
   }
 
   /**
-   * The account of an e-mail address (`/api/dostep/wyszukaj?email=`, the same application key; address compared
+   * The account of an e-mail address (`/api/access/search?email=`, the same application key; address compared
    * without regard to case). An address Home does not know is a 404 `UpstreamError`.
    */
   async findByEmail(email: string): Promise<{ id: string; status: 'active' | 'disabled' }> {
     const found = await call<{ sub: string; konto_aktywne: boolean }>(
       'home',
       this.fetchImpl,
-      this.url(`/api/dostep/wyszukaj?email=${encodeURIComponent(email)}`),
+      this.url(`/api/access/search?email=${encodeURIComponent(email)}`),
       this.options.appKey,
     );
     return { id: found.sub, status: found.konto_aktywne ? 'active' : 'disabled' };

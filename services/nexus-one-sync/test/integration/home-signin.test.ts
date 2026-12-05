@@ -153,7 +153,7 @@ describe('sign-in with the Nexus Home account', () => {
 
     // Home was asked with the user's own token, for this application.
     expect(home.requests.at(-1)).toMatchObject({
-      path: '/api/dostep/ja',
+      path: '/api/access/me',
       authorization: `Bearer ${user.tokens.access}`,
       application: 'nexus-one',
     });
@@ -163,7 +163,7 @@ describe('sign-in with the Nexus Home account', () => {
     expect(sync.status).toBe(200);
     expect(decodeJwt(sync.json.access_token).sub).toBe(identity.sub);
     expect(home.requests.at(-1)).toMatchObject({
-      path: `/api/dostep/konta/${user.sub}`,
+      path: `/api/access/accounts/${user.sub}`,
       authorization: `Bearer ${HOME_APP_KEY}`,
       application: null,
     });

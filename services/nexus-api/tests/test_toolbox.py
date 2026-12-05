@@ -47,7 +47,7 @@ def test_szybka_akcja_oddaje_wynik_i_obciaza_konto(
     client.app.state.szybka_akcja_runner = udawany_model
 
     odpowiedz = client.post(
-        "/api/rozszerzenie/szybka-akcja",
+        "/api/extension/quick-action",
         json={
             "tekst": "Some English sentence.",
             "polecenie": "Przetłumacz na polski.",
@@ -74,7 +74,7 @@ def test_szybka_akcja_oddaje_wynik_i_obciaza_konto(
 def test_szybka_akcja_wymaga_logowania(client: TestClient, settings: Settings) -> None:  # noqa: F811
     przygotuj_baze(settings)
     odmowa = client.post(
-        "/api/rozszerzenie/szybka-akcja",
+        "/api/extension/quick-action",
         json={"tekst": "cokolwiek", "polecenie": "zrób coś"},
         headers=HEADERS,
     )
@@ -88,7 +88,7 @@ def test_szybka_akcja_odrzuca_zbyt_dlugie_zaznaczenie(
     przygotuj_baze(settings)
     zaloguj_administratora(client)
     odmowa = client.post(
-        "/api/rozszerzenie/szybka-akcja",
+        "/api/extension/quick-action",
         json={"tekst": "x" * 20_001, "polecenie": "streść"},
         headers=HEADERS,
     )
@@ -108,7 +108,7 @@ def test_szybka_akcja_mowi_po_ludzku_gdy_model_zawiedzie(
 
     client.app.state.szybka_akcja_runner = awaria
     odpowiedz = client.post(
-        "/api/rozszerzenie/szybka-akcja",
+        "/api/extension/quick-action",
         json={"tekst": "fragment", "polecenie": "skróć"},
         headers=HEADERS,
     )
@@ -128,7 +128,7 @@ def test_szybka_akcja_bez_konfiguracji_miejsca_mowi_po_ludzku(
     client.app.state.settings.code_cli_socket = Path("/nie/ma/takiego/gniazda")
 
     odpowiedz = client.post(
-        "/api/rozszerzenie/szybka-akcja",
+        "/api/extension/quick-action",
         json={"tekst": "fragment", "polecenie": "skróć"},
         headers=HEADERS,
     )
@@ -156,7 +156,7 @@ def test_szybka_akcja_czlonka_grupy_schodzi_z_puli_zalozyciela(
     )
 
     odpowiedz = client.post(
-        "/api/rozszerzenie/szybka-akcja", json={"tekst": "fragment", "polecenie": "skróć"}, headers=HEADERS
+        "/api/extension/quick-action", json={"tekst": "fragment", "polecenie": "skróć"}, headers=HEADERS
     )
 
     assert odpowiedz.status_code == 200, odpowiedz.text
@@ -180,7 +180,7 @@ def _rownolegle_akcje(klient: TestClient, liczba: int) -> list[int]:
     tresc = {"tekst": "fragment", "polecenie": "skróć"}
     with ThreadPoolExecutor(max_workers=liczba) as pula:
         wyniki = [
-            pula.submit(klient.post, "/api/rozszerzenie/szybka-akcja", json=tresc, headers=HEADERS)
+            pula.submit(klient.post, "/api/extension/quick-action", json=tresc, headers=HEADERS)
             for _ in range(liczba)
         ]
         # Odmowy wracają od razu; przyjęte akcje czekają na model, dopóki ich nie zwolnimy.
@@ -210,7 +210,7 @@ def test_szybka_akcja_rezerwuje_koszt_akcji_w_toku(
     assert _rownolegle_akcje(client, 2) == [200, 402]
     # Konto ma jeszcze kredyt, tylko mniej niż koszt akcji: komunikat nie twierdzi, że się wyczerpało.
     tresc = {"tekst": "fragment", "polecenie": "skróć"}
-    odmowa = client.post("/api/rozszerzenie/szybka-akcja", json=tresc, headers=HEADERS)
+    odmowa = client.post("/api/extension/quick-action", json=tresc, headers=HEADERS)
     assert odmowa.status_code == 402
     assert odmowa.json()["detail"] == ksiega.KOMUNIKAT_ZA_MALO
     assert odmowa.headers["X-Nexus-Odmowa"] == "brak-srodkow"
@@ -230,7 +230,7 @@ def test_szybka_akcja_placi_wedlug_zetonow_modelu(
         '"usage":{"input_tokens":500,"output_tokens":2000}}'
     )
     tresc = {"tekst": "fragment", "polecenie": "skróć"}
-    odpowiedz = client.post("/api/rozszerzenie/szybka-akcja", json=tresc, headers=HEADERS)
+    odpowiedz = client.post("/api/extension/quick-action", json=tresc, headers=HEADERS)
     assert odpowiedz.status_code == 200, odpowiedz.text
     oczekiwany = ksiega.koszt_przebiegu({"input_tokens": 500, "output_tokens": 2000})
     assert oczekiwany > KOSZT_AKCJI

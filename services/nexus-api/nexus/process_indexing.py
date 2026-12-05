@@ -77,7 +77,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app = FastAPI(title="Proces indeksujący Danaco Nexus", lifespan=lifespan, docs_url=None, openapi_url=None)
 
-    @app.get("/gotowosc")
+    @app.get("/readiness")
     def gotowosc() -> dict[str, bool]:
         return {"gotowe": True}
 
@@ -93,21 +93,21 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             )
         return {"fragmenty": fragmenty}
 
-    @app.post("/usun")
+    @app.post("/delete")
     def usun(zadanie: UsunZadanie) -> dict[str, bool]:
         baza.delete(zadanie.file_id)
         return {"ok": True}
 
-    @app.post("/usun-konto")
+    @app.post("/delete-account")
     def usun_konto(zadanie: UsunKontoZadanie) -> dict[str, bool]:
         baza.usun_konto(zadanie.owner_id)
         return {"ok": True}
 
-    @app.post("/identyfikatory")
+    @app.post("/identifiers")
     def identyfikatory() -> dict[str, list[str]]:
         return {"file_ids": sorted(baza.file_ids())}
 
-    @app.post("/szukaj")
+    @app.post("/search")
     def szukaj(zadanie: SzukajZadanie) -> dict[str, list[dict[str, object]]]:
         with blokada:
             wyniki = baza.search(

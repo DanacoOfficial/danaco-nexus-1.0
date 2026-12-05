@@ -25,7 +25,7 @@ info:
     | panel konta Nexus Home | Nexus | pętla zwrotna, sekret `X-Nexus-Home-Sekret`, konto w ścieżce | pozostałe |
 
     Panel jest stroną statyczną na sesji Home (ciasteczko), więc nie woła Nexusa sam: robi to zaplecze Home w imieniu konta z sesji.
-    Przeglądarka klienta nigdy nie widzi tras `/api/wewnetrzne/*` (publiczny serwer Caddy odpowiada 404).
+    Przeglądarka klienta nigdy nie widzi tras `/api/internal/*` (publiczny serwer Caddy odpowiada 404).
     Dane synchronizacji Nexus One (widok i czyszczenie) prowadzi serwer Sync: `umowy/sync`.
 
     ## Stan wdrożenia
@@ -69,7 +69,7 @@ tags:
   - name: organizacja
     description: Organizacja konta, członkowie i zasady (panel konta).
 paths:
-  /api/nexus-one/zasady-profilu:
+  /api/nexus-one/rules-profile:
     get:
       operationId: pobierzZasadyProfilu
       summary: Rodzaj profilu i zasady Chromium konta
@@ -92,7 +92,7 @@ paths:
           description: Brak tokenu, zły podpis, wygasły, urządzenie cofnięte albo konto zablokowane.
         "403":
           description: Token bez zakresu `nexus.browser_policy`.
-  /api/nexus-one/katalog-zasad:
+  /api/nexus-one/directory-rules:
     get:
       operationId: pobierzKatalogZasad
       summary: Zasady Chromium, które ustawia organizacja
@@ -111,7 +111,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/KatalogZasad"
-  /api/wewnetrzne/konta/{sub}/rodzina:
+  /api/internal/accounts/{sub}/family:
     parameters:
       - $ref: "#/components/parameters/Sub"
     get:
@@ -170,7 +170,7 @@ paths:
           $ref: "#/components/responses/Konflikt"
         "422":
           $ref: "#/components/responses/BledneDane"
-  /api/wewnetrzne/konta/{sub}/rodzina/zaproszenia:
+  /api/internal/accounts/{sub}/family/invitations:
     parameters:
       - $ref: "#/components/parameters/Sub"
     post:
@@ -224,7 +224,7 @@ paths:
           $ref: "#/components/responses/Odmowa"
         "404":
           $ref: "#/components/responses/NieZnaleziono"
-  /api/wewnetrzne/konta/{sub}/rodzina/dolacz:
+  /api/internal/accounts/{sub}/family/join:
     parameters:
       - $ref: "#/components/parameters/Sub"
     post:
@@ -260,7 +260,7 @@ paths:
           $ref: "#/components/responses/BledneDane"
         "429":
           $ref: "#/components/responses/ZaDuzo"
-  /api/wewnetrzne/konta/{sub}/rodzina/dzieci/{dziecko}/zasady:
+  /api/internal/accounts/{sub}/family/children/{dziecko}/rules:
     parameters:
       - $ref: "#/components/parameters/Sub"
       - name: dziecko
@@ -296,7 +296,7 @@ paths:
           $ref: "#/components/responses/NieZnaleziono"
         "422":
           $ref: "#/components/responses/BledneDane"
-  /api/wewnetrzne/konta/{sub}/rodzina/czlonkowie/{czlonek}:
+  /api/internal/accounts/{sub}/family/members/{czlonek}:
     parameters:
       - $ref: "#/components/parameters/Sub"
       - name: czlonek
@@ -322,7 +322,7 @@ paths:
           $ref: "#/components/responses/NieZnaleziono"
         "409":
           $ref: "#/components/responses/Konflikt"
-  /api/wewnetrzne/konta/{sub}/organizacja:
+  /api/internal/accounts/{sub}/organization:
     parameters:
       - $ref: "#/components/parameters/Sub"
     get:
@@ -426,7 +426,7 @@ paths:
           $ref: "#/components/responses/Odmowa"
         "404":
           $ref: "#/components/responses/NieZnaleziono"
-  /api/wewnetrzne/konta/{sub}/organizacja/zaproszenia:
+  /api/internal/accounts/{sub}/organization/invitations:
     parameters:
       - $ref: "#/components/parameters/Sub"
     post:
@@ -480,7 +480,7 @@ paths:
           $ref: "#/components/responses/Odmowa"
         "404":
           $ref: "#/components/responses/NieZnaleziono"
-  /api/wewnetrzne/konta/{sub}/organizacja/dolacz:
+  /api/internal/accounts/{sub}/organization/join:
     parameters:
       - $ref: "#/components/parameters/Sub"
     post:
@@ -516,7 +516,7 @@ paths:
           $ref: "#/components/responses/BledneDane"
         "429":
           $ref: "#/components/responses/ZaDuzo"
-  /api/wewnetrzne/konta/{sub}/organizacja/zasady:
+  /api/internal/accounts/{sub}/organization/rules:
     parameters:
       - $ref: "#/components/parameters/Sub"
     put:
@@ -558,7 +558,7 @@ paths:
           $ref: "#/components/responses/NieZnaleziono"
         "422":
           $ref: "#/components/responses/BledneDane"
-  /api/wewnetrzne/konta/{sub}/organizacja/czlonkowie/{czlonek}:
+  /api/internal/accounts/{sub}/organization/members/{czlonek}:
     parameters:
       - $ref: "#/components/parameters/Sub"
       - name: czlonek

@@ -10,8 +10,8 @@
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Administracja Home: zestawienie lejka dla administratorów platformy.
 
-Trasy leżą pod ``/api/konto/administracja``, bo serwer Caddy przekazuje do Nexus Home tylko
-``/api/konto``. Dostęp ma zalogowane konto z adresem z ``DANACO_NEXUS_1_HOME_ADMINISTRATORZY``; przy pustej
+Trasy leżą pod ``/api/account/administration``, bo serwer Caddy przekazuje do Nexus Home tylko
+``/api/account``. Dostęp ma zalogowane konto z adresem z ``DANACO_NEXUS_1_HOME_ADMINISTRATORZY``; przy pustej
 liście panel jest wyłączony (404).
 """
 
@@ -25,7 +25,7 @@ from nexus_home import funnel as lejek
 from nexus_home.account_directory import KontoKlienta, wymagaj_konta
 from nexus_home.config import Settings
 
-router = APIRouter(prefix="/api/konto/administracja", tags=["administracja"])
+router = APIRouter(prefix="/api/account/administration", tags=["administracja"])
 
 PANEL_WYLACZONY = "Panel administracji jest wyłączony."
 BRAK_DOSTEPU = "To konto nie ma dostępu do administracji."
@@ -44,7 +44,7 @@ async def wymagaj_administratora(
     return user
 
 
-@router.get("/lejek")
+@router.get("/funnel")
 async def zestawienie_lejka(
     request: Request,
     okres: str = Query("tydzien", max_length=10),

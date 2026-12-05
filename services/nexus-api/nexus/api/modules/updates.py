@@ -23,7 +23,7 @@ import re
 from fastapi import APIRouter, HTTPException, Request, status
 from fastapi.responses import FileResponse
 
-router = APIRouter(prefix="/aktualizacje/desktop", tags=["aktualizacje"])
+router = APIRouter(prefix="/updates/desktop", tags=["aktualizacje"])
 
 DOZWOLONE_PLIKI = re.compile(r"^(latest\.yml|Nexus-Desktop-Setup-\d{1,4}(\.\d{1,4}){1,3}\.exe(\.blockmap)?)$")
 TYPY = {

@@ -40,11 +40,11 @@ def test_agent_powstaje_i_jest_na_liscie(client: TestClient, settings: Settings)
     przygotuj_baze(settings)
     zaloguj_admina(client)
 
-    utworzony = client.post("/api/agenci/wlasni", json=AGENT, headers=HEADERS)
+    utworzony = client.post("/api/agents/own", json=AGENT, headers=HEADERS)
     assert utworzony.status_code == 201, utworzony.text
     assert utworzony.json()["nazwa"] == "Redaktor"
 
-    lista = client.get("/api/agenci/wlasni").json()
+    lista = client.get("/api/agents/own").json()
     assert [pozycja["nazwa"] for pozycja in lista] == ["Redaktor"]
     assert lista[0]["instrukcja"].startswith("Poprawiasz styl")
 
@@ -56,10 +56,10 @@ def test_uruchomienie_dokleja_instrukcje_agenta(
     """Zlecenie ma nieść rolę agenta, inaczej zapisanie go niczego by nie dawało."""
     przygotuj_baze(settings)
     zaloguj_admina(client)
-    agent_id = client.post("/api/agenci/wlasni", json=AGENT, headers=HEADERS).json()["id"]
+    agent_id = client.post("/api/agents/own", json=AGENT, headers=HEADERS).json()["id"]
 
     wynik = client.post(
-        f"/api/agenci/wlasni/{agent_id}/uruchom",
+        f"/api/agents/own/{agent_id}/run",
         json={"tekst": "Popraw ten akapit o jesieni."},
         headers=HEADERS,
     )
@@ -78,7 +78,7 @@ def test_uruchomienie_dokleja_instrukcje_agenta(
     assert "Popraw ten akapit o jesieni." in tresc
 
     # Licznik uruchomień porządkuje listę — najczęściej używani na górze.
-    assert client.get("/api/agenci/wlasni").json()[0]["uruchomienia"] == 1
+    assert client.get("/api/agents/own").json()[0]["uruchomienia"] == 1
 
 
 def test_agenci_nie_przeciekaja_miedzy_kontami(
@@ -88,15 +88,15 @@ def test_agenci_nie_przeciekaja_miedzy_kontami(
     przygotuj_baze(settings)
     zaloz_konto(settings, "obcy@example.com")
     zaloguj_admina(client)
-    agent_id = client.post("/api/agenci/wlasni", json=AGENT, headers=HEADERS).json()["id"]
+    agent_id = client.post("/api/agents/own", json=AGENT, headers=HEADERS).json()["id"]
 
     client.post("/api/auth/logout", headers=HEADERS)
     zaloguj(client, "obcy@example.com")
-    assert client.get("/api/agenci/wlasni").json() == []
+    assert client.get("/api/agents/own").json() == []
     # Cudzy agent nie różni się od nieistniejącego.
-    assert client.delete(f"/api/agenci/wlasni/{agent_id}", headers=HEADERS).status_code == 404
+    assert client.delete(f"/api/agents/own/{agent_id}", headers=HEADERS).status_code == 404
     assert client.post(
-        f"/api/agenci/wlasni/{agent_id}/uruchom", json={"tekst": "cokolwiek"}, headers=HEADERS
+        f"/api/agents/own/{agent_id}/run", json={"tekst": "cokolwiek"}, headers=HEADERS
     ).status_code == 404
 
 
@@ -107,7 +107,7 @@ def test_tryb_kodu_wymaga_istniejacego_projektu(
     przygotuj_baze(settings)
     zaloguj_admina(client)
     odmowa = client.post(
-        "/api/agenci/wlasni",
+        "/api/agents/own",
         json={**AGENT, "tryb": "code", "projekt": "nie-ma-takiego"},
         headers=HEADERS,
     )

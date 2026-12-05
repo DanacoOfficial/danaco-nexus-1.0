@@ -10,7 +10,7 @@
 // License:          see the LICENSE file or https://www.danaco-group.pl
 import { zadanie } from "./api.js";
 
-const ADRES_CENNIKA = "/api/konto/platnosci/cennik";
+const ADRES_CENNIKA = "/api/account/payments/pricing";
 const USLUGA_AGENT = "agent";
 
 const element = (znacznik, klasa, tekst) => {

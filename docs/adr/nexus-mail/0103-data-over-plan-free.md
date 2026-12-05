@@ -34,7 +34,7 @@ chmury; asystent AI od Premium (kredyty). Aplikacje niczego nie sprzedają, a pl
 1. Przegląd danych Nexus Mail pod kątem cennika: skrzynka, wiadomości, aliasy, listy, własne domeny, klucze OpenPGP/WKD, konta zewnętrzne i zgoda na strony rezerwacji nie są pozycjami cennika,
    a przestrzeń chmury planów (100 MB do 2 GB) dotyczy plików konta w Nexusie, nie poczty. Funkcja płatna w Mail jest jedna: asystent (od Premium), ale jest bezstanowy — Mail nie przechowuje
    rozmów ani wyników (ADR-0073), a historię rozmów trzyma asystent Nexusa, który sam odpowiada na to zdarzenie.
-2. Zdarzenie `dane_ponad_plan_do_usuniecia` jest więc przyjmowane (`POST /wewnetrzne/zdarzenia-konta`, ten sam sekret co `konto_usuniete`, ADR-0102), zapisuje neutralny wpis audytu
+2. Zdarzenie `dane_ponad_plan_do_usuniecia` jest więc przyjmowane (`POST /internal/account-events`, ten sam sekret co `konto_usuniete`, ADR-0102), zapisuje neutralny wpis audytu
    `account.over-plan-data` (bez `sub`) i odpowiada `200`. Skrzynka, poczta, aliasy, klucze i konta zewnętrzne zostają. Pola `plan_docelowy` i `limity` są przyjmowane i nie czytane.
 3. Brak opłaty nie wyłącza dostępu do poczty (Free obejmuje pocztę). Konto Home zablokowane z innych powodów ma nadal odrzucane tokeny (ADR-0031).
 

@@ -309,9 +309,9 @@ def sprawdz_strone_cennika(wynik: Rezultat, etykieta: str, strona: dict[str, Any
 def scenariusz_cennik(kontekst: Kontekst) -> Rezultat:
     wynik = Rezultat("cennik")
     klient = kontekst.nowy_klient()
-    adres_api = f"{kontekst.home}/api/konto/platnosci/cennik"
+    adres_api = f"{kontekst.home}/api/account/payments/pricing"
     odpowiedz = pobierz(kontekst, klient, adres_api)
-    if not wynik.krok(odpowiedz.status == 200, f"GET /api/konto/platnosci/cennik — HTTP {odpowiedz.status}"):
+    if not wynik.krok(odpowiedz.status == 200, f"GET /api/account/payments/pricing — HTTP {odpowiedz.status}"):
         return wynik
     cennik = odpowiedz.json()
     plany = sprawdz_cennik_home(wynik, cennik)
@@ -434,7 +434,7 @@ def przejdz_logowanie_aplikacji(
     naglowki = {"x-nexus-request": "1", **kontekst.naglowki_stagingu}
     odpowiedz = klient.zadanie(
         "POST",
-        f"{kontekst.home}/api/konto/logowanie",
+        f"{kontekst.home}/api/account/login",
         json_={"email": email, "password": haslo},
         naglowki=naglowki,
     )
@@ -442,7 +442,7 @@ def przejdz_logowanie_aplikacji(
         odpowiedz.status == 200, f"logowanie kontem testowym w Nexus Home — HTTP {odpowiedz.status}"
     ):
         return False
-    adres = f"{kontekst.nexus}/api/auth/home/zaloguj?next=/"
+    adres = f"{kontekst.nexus}/api/auth/home/login?next=/"
     for _ in range(8):
         odpowiedz = pobierz(kontekst, klient, adres)
         cel = lokalizacja(odpowiedz)
@@ -499,7 +499,7 @@ def scenariusz_bez_asystenta(kontekst: Kontekst) -> Rezultat:
     finally:
         for opis, adres in (
             ("wylogowanie z aplikacji", f"{kontekst.nexus}/api/auth/logout"),
-            ("wylogowanie z Nexus Home", f"{kontekst.home}/api/konto/wylogowanie"),
+            ("wylogowanie z Nexus Home", f"{kontekst.home}/api/account/logout"),
         ):
             try:
                 odpowiedz = klient.zadanie("POST", adres, naglowki=naglowki)
@@ -636,8 +636,8 @@ def tokeny_klienta(
 ) -> dict[str, Any]:
     """Kod z PKCE dla zalogowanego w Home klienta i jego wymiana na tokeny; pusty słownik przy błędzie.
 
-    Adresy ``/oauth/*`` i ``/api/dostep/*`` stagingu są poza hasłem stagingu, więc nagłówek
-    hasła nie jest tu wysyłany (``/api/dostep/ja`` potrzebuje Authorization: Bearer).
+    Adresy ``/oauth/*`` i ``/api/access/*`` stagingu są poza hasłem stagingu, więc nagłówek
+    hasła nie jest tu wysyłany (``/api/access/me`` potrzebuje Authorization: Bearer).
     """
     weryfikator = _b64url(secrets.token_bytes(48))
     stan = _b64url(secrets.token_bytes(16))
@@ -683,13 +683,13 @@ def tokeny_klienta(
 def sprawdz_dostep_home(
     kontekst: Kontekst, klient: Any, wynik: Rezultat, etykieta: str, tokeny: dict[str, Any], plan: str | None
 ) -> None:
-    """Plan konta w ``/api/dostep/ja`` według umowy; ``id_token`` tylko z tożsamością (D3)."""
+    """Plan konta w ``/api/access/me`` według umowy; ``id_token`` tylko z tożsamością (D3)."""
     umowa = next((p for p in PLANY_UMOWY if p.kod == plan), None)
     krotnosc = umowa.krotnosc_agenta if umowa else 0
     uslugi = ["agent"] if umowa and umowa.asystent else []
     odpowiedz = klient.zadanie(
         "GET",
-        f"{kontekst.home}/api/dostep/ja?aplikacja=nexus",
+        f"{kontekst.home}/api/access/me?aplikacja=nexus",
         naglowki={"authorization": f"Bearer {tokeny['access_token']}"},
     )
     dostep = odpowiedz.json()
@@ -699,7 +699,7 @@ def sprawdz_dostep_home(
         and dostep.get("nexus_uslugi") == uslugi
         and dostep.get("nexus_krotnosc_agenta") == krotnosc
         and dostep.get("nexus_active") is bool(uslugi),
-        f"{etykieta}: /api/dostep/ja — HTTP {odpowiedz.status}, plan {dostep.get('plan')}, "
+        f"{etykieta}: /api/access/me — HTTP {odpowiedz.status}, plan {dostep.get('plan')}, "
         f"krotność {dostep.get('nexus_krotnosc_agenta')} (oczekiwano {plan}, {krotnosc})",
     )
     tozsamosc = roszczenia_tokenu(tokeny["id_token"])
@@ -720,7 +720,7 @@ def wyslij_zdarzenie(kontekst: Kontekst, klient: Any, sekret: str, zdarzenie: di
         "stripe-signature": podpisz_zdarzenie(ladunek, sekret, int(time.time())),
     }
     return klient.zadanie(
-        "POST", f"{kontekst.home}/api/konto/platnosci/webhook", dane=ladunek, naglowki=naglowki
+        "POST", f"{kontekst.home}/api/account/payments/webhook", dane=ladunek, naglowki=naglowki
     )
 
 
@@ -760,7 +760,7 @@ def scenariusz_platnosc(kontekst: Kontekst) -> Rezultat:
     try:
         odpowiedz = klient.zadanie(
             "POST",
-            f"{kontekst.home}/api/konto/rejestracja",
+            f"{kontekst.home}/api/account/registration",
             json_=rejestracja,
             naglowki=naglowki,
         )
@@ -789,7 +789,7 @@ def scenariusz_platnosc(kontekst: Kontekst) -> Rezultat:
         )
         zle_podpisane = klient.zadanie(
             "POST",
-            f"{kontekst.home}/api/konto/platnosci/webhook",
+            f"{kontekst.home}/api/account/payments/webhook",
             dane=b"{}",
             naglowki={**kontekst.naglowki_stagingu, "stripe-signature": "t=1,v1=00"},
         )
@@ -868,7 +868,7 @@ def sprzatnij_konto_platnosci(
         f"usunięcie konta testowego {email}",
         lambda: klient.zadanie(
             "DELETE",
-            f"{kontekst.home}/api/konto",
+            f"{kontekst.home}/api/account",
             json_={"password": haslo, "potwierdzenie": POTWIERDZENIE_USUNIECIA},
             naglowki=naglowki,
         ),
@@ -929,7 +929,7 @@ def zaloz_konto_testowe(
     rejestracja, email = dane_rejestracji(kontekst, prefiks, numer, haslo, f"Test E2E {prefiks}")
     odpowiedz = klient.zadanie(
         "POST",
-        f"{kontekst.home}/api/konto/rejestracja",
+        f"{kontekst.home}/api/account/registration",
         json_=rejestracja,
         naglowki={"x-nexus-request": "1", **kontekst.naglowki_stagingu},
     )
@@ -944,7 +944,7 @@ def zaloz_konto_testowe(
 def usun_konto_testowe(kontekst: Kontekst, klient: Any, haslo: str) -> Any:
     return klient.zadanie(
         "DELETE",
-        f"{kontekst.home}/api/konto",
+        f"{kontekst.home}/api/account",
         json_={"password": haslo, "potwierdzenie": POTWIERDZENIE_USUNIECIA},
         naglowki={"x-nexus-request": "1", **kontekst.naglowki_stagingu},
     )
@@ -972,16 +972,16 @@ def nadaj_plan(
 def sprawdz_plan_aplikacji(
     kontekst: Kontekst, klient: Any, wynik: Rezultat, token: str, aplikacja: str, plan: str
 ) -> bool:
-    """Plan i dostęp do aplikacji odczytane z ``/api/dostep/ja`` przy koncie, nie z tokenu (D3)."""
+    """Plan i dostęp do aplikacji odczytane z ``/api/access/me`` przy koncie, nie z tokenu (D3)."""
     odpowiedz = klient.zadanie(
         "GET",
-        f"{kontekst.home}/api/dostep/ja?aplikacja={aplikacja}",
+        f"{kontekst.home}/api/access/me?aplikacja={aplikacja}",
         naglowki={"authorization": f"Bearer {token}"},
     )
     dostep = odpowiedz.json()
     return wynik.krok(
         odpowiedz.status == 200 and dostep.get("dostep") is True and dostep.get("plan") == plan,
-        f"/api/dostep/ja?aplikacja={aplikacja} — HTTP {odpowiedz.status}, dostęp {dostep.get('dostep')}, "
+        f"/api/access/me?aplikacja={aplikacja} — HTTP {odpowiedz.status}, dostęp {dostep.get('dostep')}, "
         f"plan {dostep.get('plan')} (oczekiwano {plan})",
     )
 
@@ -1020,11 +1020,11 @@ def scenariusz_usuniecie_konta(kontekst: Kontekst) -> Rezultat:
         naglowki_sync = {**naglowek_tokenu, "content-type": "application/octet-stream"}
         if not przejdz_logowanie_aplikacji(kontekst, klient, wynik, email, haslo):
             return wynik
-        dostep = f"{kontekst.home}/api/dostep/ja?aplikacja=nexus"
+        dostep = f"{kontekst.home}/api/access/me?aplikacja=nexus"
 
         przed = klient.zadanie("GET", dostep, naglowki=naglowek_tokenu)
         wynik.krok(
-            przed.status == 200, f"przed usunięciem: token Home żyje (/api/dostep/ja) — HTTP {przed.status}"
+            przed.status == 200, f"przed usunięciem: token Home żyje (/api/access/me) — HTTP {przed.status}"
         )
         sync_przed = klient.zadanie("POST", sync, dane=TRESC_NIE_PROTOBUF, naglowki=naglowki_sync)
         # Konto nie logowało się do Nexus One: Sync zna token, nie zna konta (403) albo go przyjmuje (422).
@@ -1455,7 +1455,7 @@ SCENARIUSZE: tuple[Scenariusz, ...] = (
     Scenariusz(
         "cennik",
         scenariusz_cennik,
-        "strona Nexusa i strona platformy pokazują plany i ceny netto z GET /api/konto/platnosci/cennik Home",
+        "strona Nexusa i strona platformy pokazują plany i ceny netto z GET /api/account/payments/pricing Home",
     ),
     Scenariusz(
         "konto-bez-asystenta",
@@ -1475,11 +1475,11 @@ SCENARIUSZE: tuple[Scenariusz, ...] = (
     Scenariusz(
         "platnosc-plan",
         scenariusz_platnosc,
-        "konto testowe → podpisane zdarzenie Stripe na webhook Home → plan Personal Premium w /api/dostep "
+        "konto testowe → podpisane zdarzenie Stripe na webhook Home → plan Personal Premium w /api/access "
         "i dostęp do asystenta w Nexusie; tylko staging, na produkcji pominięty",
         oczekuje=(
             "czeka na wydanie Nexus Home z id_token tylko z tożsamością (D3); przebieg 18.11.2026 06:00 UTC: "
-            "Home nr-18 wydaje pola nexus_*, pozostałe kroki (webhook, /api/dostep, asystent) zielone"
+            "Home nr-18 wydaje pola nexus_*, pozostałe kroki (webhook, /api/access, asystent) zielone"
         ),
     ),
     Scenariusz(
@@ -1496,23 +1496,23 @@ SCENARIUSZE: tuple[Scenariusz, ...] = (
     Scenariusz(
         "chmura-sso",
         scenariusz_chmura_sso,
-        "konto Professional (plan z synchronizacją plików, z /api/dostep): sesja aplikacji Nexus wpuszcza "
+        "konto Professional (plan z synchronizacją plików, z /api/access): sesja aplikacji Nexus wpuszcza "
         "do chmury bez osobnego logowania, bez sesji chmura nie wpuszcza; tylko staging",
         oczekuje=(
             "czeka na wydanie Nexusa stagingu z zakładaniem konta chmury przy pierwszym wejściu (T3); "
-            "przebieg 18.11.2026 07:28 UTC, Nexus nr-27: plan professional w /api/dostep, sesja Nexusa 200, "
+            "przebieg 18.11.2026 07:28 UTC, Nexus nr-27: plan professional w /api/access, sesja Nexusa 200, "
             "a test.danaco-nexus.pl/chmura/ odsyła na /chmura/login"
         ),
     ),
     Scenariusz(
         "nexus-mail",
         scenariusz_poczta,
-        "Nexus Mail: token Home klienta nexus-mail-mobile, plan z /api/dostep, skrzynka, token poczty, JMAP "
+        "Nexus Mail: token Home klienta nexus-mail-mobile, plan z /api/access, skrzynka, token poczty, JMAP "
         "(wysyłka do siebie i odbiór), asystent; tylko staging",
         oczekuje=(
             "czeka na wydanie Nexus Home stagingu z domeną kont nexus.mail.pl (rejestracja zakłada skrzynkę, "
             "ADR-0100); przebieg 18.11.2026 07:28 UTC, Home nr-18: rejestracja nazwą w domenie kont 422; "
-            "klient nexus-mail-mobile (302), tokeny i plan z /api/dostep zielone od zmiany stagingu T1"
+            "klient nexus-mail-mobile (302), tokeny i plan z /api/access zielone od zmiany stagingu T1"
         ),
     ),
     Scenariusz(

@@ -104,7 +104,7 @@ jest `sub` konta Home. Błędy mają format RFC 9457 (`application/problem+json`
 | Śledzenie wiadomości | `GET /v1/trace`, `POST /internal/webhooks/stalwart` (podpis HMAC-SHA256 w `X-Signature`) |
 | Organizacje | `GET /v1/organizations`, `PUT /v1/organizations/{id}`, `GET /v1/organizations/{id}/members` (właściciele skrzynek w domenach organizacji) |
 | Konta Nexus Home | `POST /v1/me/mail-token` (token konta na token serwera poczty), `POST /v1/mailboxes/maintenance/sync-accounts` |
-| Trasy dla Nexus Home | `POST /v1/service/accounts/{sub}/mailbox` (token `HOME_SERVICE_TOKENS`; skrzynka `<nazwa>@nexus.mail.pl`, idempotentna; [ADR-0100](../../adr/nexus-mail/0100-mailbox-personal-creates-home.md)), `GET /v1/service/addresses/{nazwa}`, `DELETE /v1/service/accounts/{sub}`, `POST /wewnetrzne/zdarzenia-konta` (`X-Nexus-Sekret`; `konto_usuniete`, `dane_ponad_plan_do_usuniecia`; [ADR-0102](../../adr/nexus-mail/0102-deletion-accounts-home.md), [ADR-0103](../../adr/nexus-mail/0103-data-over-plan-free.md)); wszystkie tylko po pętli zwrotnej, serwer Caddy ich nie wystawia |
+| Trasy dla Nexus Home | `POST /v1/service/accounts/{sub}/mailbox` (token `HOME_SERVICE_TOKENS`; skrzynka `<nazwa>@nexus.mail.pl`, idempotentna; [ADR-0100](../../adr/nexus-mail/0100-mailbox-personal-creates-home.md)), `GET /v1/service/addresses/{nazwa}`, `DELETE /v1/service/accounts/{sub}`, `POST /internal/account-events` (`X-Nexus-Sekret`; `konto_usuniete`, `dane_ponad_plan_do_usuniecia`; [ADR-0102](../../adr/nexus-mail/0102-deletion-accounts-home.md), [ADR-0103](../../adr/nexus-mail/0103-data-over-plan-free.md)); wszystkie tylko po pętli zwrotnej, serwer Caddy ich nie wystawia |
 | Wystawca tokenów | `GET /mail-tokens/.well-known/openid-configuration`, `GET /mail-tokens/jwks`, `GET /mail-tokens/userinfo` (dla katalogu OIDC Stalwarta) |
 | Raporty | `GET /v1/reports/dmarc`, `GET /v1/reports/tls`, `POST /v1/reports/maintenance/collect` i `…/purge` (raporty zbiorcze DMARC i TLS-RPT ze skrzynek `dmarc@` i `tlsrpt@`) |
 | Kolejka i monitoring | `GET /v1/queue`, `GET /v1/queue/summary`, `DELETE /v1/queue/{id}`, `GET /v1/monitoring` (usługi, certyfikaty, kolejka) |
@@ -132,7 +132,7 @@ Zmienne środowiskowe są walidowane przy starcie (`apps/control-plane/src/confi
 | `STALWART_URL`, `STALWART_API_KEY` albo `STALWART_API_KEY_PATH` | API zarządzania Stalwarta i klucz API konta administracyjnego (z pliku: czytany przy pierwszym użyciu, bo wystawca tokenów musi działać przed Stalwartem) |
 | `SERVICE_TOKENS` | tokeny usług uprawnionych do wywołań (po przecinku, co najmniej 32 znaki) |
 | `HOME_ISSUER`, `HOME_AUDIENCE`, `HOME_CLIENTS` | wystawca Nexus Home, odbiorca (`nexus-mail`) i klienci Nexus Mail tokenów `/v1/me` |
-| `HOME_APP_KEY` | klucz aplikacji Nexus Mail w Home (`nxa_…`, `/api/dostep/konta/{sub}`) |
+| `HOME_APP_KEY` | klucz aplikacji Nexus Mail w Home (`nxa_…`, `/api/access/accounts/{sub}`) |
 | `PERSONAL_MAIL_DOMAIN` | domena adresów osobistych kont Home: `<login>@<domena>` (domyślnie `nexus.mail.pl`; [ADR-0100](../../adr/nexus-mail/0100-mailbox-personal-creates-home.md)) |
 | `HOME_SERVICE_TOKENS`, `HOME_EVENT_SECRETS` | token trasy skrzynki dla Nexus Home i sekret jego zdarzeń konta (po przecinku, co najmniej 32 znaki; puste: trasy odpowiadają 401) |
 | `MAIL_TOKEN_ISSUER`, `MAIL_TOKEN_SIGNING_KEY`, `MAIL_TOKEN_PREVIOUS_KEY` | wystawca (kończy się `/mail-tokens`) i klucze ES256 (PKCS#8) tokenów serwera poczty |

@@ -128,7 +128,7 @@ def _webhook(typ: str, obiekt: dict[str, Any], kiedy: int) -> Zapis:
 
 
 async def _powrot(database: Database, znacznik: str) -> Any:
-    """Powrót z kasy (``/api/konto/platnosci/powrot``): stan subskrypcji wprost ze Stripe."""
+    """Powrót z kasy (``/api/account/payments/return``): stan subskrypcji wprost ze Stripe."""
     return await uslugi.zsynchronizuj_po_powrocie(
         database, AtrapaStripe(), ustawienia_platnosci(), KONTO_TESTOWE, "cs_test_1"
     )

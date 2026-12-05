@@ -72,7 +72,7 @@ def client(settings: Settings) -> Iterator[TestClient]:
 
 
 def test_profil_administratora_nie_jest_kontem_klienta(client: TestClient) -> None:
-    dane = client.get("/api/konto").json()
+    dane = client.get("/api/account").json()
     assert dane == {
         "nazwa": "Administrator",
         "email": "",
@@ -80,11 +80,11 @@ def test_profil_administratora_nie_jest_kontem_klienta(client: TestClient) -> No
         "asystent": True,
         "plany": f"{ADRES}/account/plans",
         "wlasne_konto": False,
-        "panel_konta": "/api/auth/home/konto",
+        "panel_konta": "/api/auth/home/account",
     }
     # Profil i hasło zmienia się w panelu konta Nexus Home, nie tutaj.
-    assert client.patch("/api/konto", json={"name": "Inny"}, headers=HEADERS).status_code == 405
-    assert client.post("/api/konto/haslo", json={}, headers=HEADERS).status_code == 404
+    assert client.patch("/api/account", json={"name": "Inny"}, headers=HEADERS).status_code == 405
+    assert client.post("/api/account/password", json={}, headers=HEADERS).status_code == 404
 
 
 def test_profil_konta_klienta_z_pamieci_kont_home(client: TestClient, home: AtrapaHome) -> None:
@@ -97,14 +97,14 @@ def test_profil_konta_klienta_z_pamieci_kont_home(client: TestClient, home: Atra
         )
     )
     zaloguj(client, konto.sub)
-    assert client.get("/api/konto").json() == {
+    assert client.get("/api/account").json() == {
         "nazwa": "Anna Kowalska",
         "email": "anna@example.com",
         "plan": "pro",
         "asystent": True,
         "plany": f"{ADRES}/account/plans",
         "wlasne_konto": True,
-        "panel_konta": "/api/auth/home/konto",
+        "panel_konta": "/api/auth/home/account",
     }
 
 
@@ -131,11 +131,11 @@ async def _postarz_sesje(client: TestClient) -> None:
 
 
 def test_logowanie_przez_home_bierze_plan_z_decyzji_dostepu(client: TestClient, home: AtrapaHome) -> None:
-    """Token Home niesie tylko tożsamość; plan i usługi Nexus zapisuje z ``/api/dostep``."""
+    """Token Home niesie tylko tożsamość; plan i usługi Nexus zapisuje z ``/api/access``."""
     konto = home.plan(None, "ultra", "aktywna", name="Ewa", email="ewa@example.com")
     powrot = zaloguj_przez_home(client, home, konto.sub)
     assert powrot.status_code == 302 and "blad=" not in powrot.headers["location"]
-    assert ("GET", f"/api/dostep/konta/{konto.sub}") in home.wywolania
+    assert ("GET", f"/api/access/accounts/{konto.sub}") in home.wywolania
     wpis = asyncio.run(_konto_home(client, konto.sub))
     assert wpis is not None
     assert (wpis.plan, wpis.uslugi, wpis.krotnosc_agenta) == ("ultra", ["agent"], 20)
@@ -149,7 +149,7 @@ def test_logowanie_przez_home_bez_dostepu_jest_odrzucone(client: TestClient, hom
 
 
 def test_odswiezenie_sesji_konczy_ja_przy_odmowie_dostepu(client: TestClient, home: AtrapaHome) -> None:
-    """Refresh token przechodzi, ale decyzja ``/api/dostep`` odmawia: sesja Nexusa się kończy."""
+    """Refresh token przechodzi, ale decyzja ``/api/access`` odmawia: sesja Nexusa się kończy."""
     konto = home.konto()
     zaloguj_przez_home(client, home, konto.sub)
     assert client.get("/api/auth/me").status_code == 200
@@ -159,13 +159,13 @@ def test_odswiezenie_sesji_konczy_ja_przy_odmowie_dostepu(client: TestClient, ho
 
 
 def test_preferencje_maja_wartosci_domyslne_i_zapisuja_sie(client: TestClient) -> None:
-    domyslne = client.get("/api/konto/preferencje").json()
+    domyslne = client.get("/api/account/preferences").json()
     assert domyslne["motyw"] == "dark"
     assert domyslne["wysylka"] == "enter"
     assert domyslne["ograniczony_ruch"] is False
 
     zapisane = client.put(
-        "/api/konto/preferencje",
+        "/api/account/preferences",
         json={"wysylka": "ctrl-enter", "ograniczony_ruch": True},
         headers=HEADERS,
     )
@@ -173,36 +173,36 @@ def test_preferencje_maja_wartosci_domyslne_i_zapisuja_sie(client: TestClient) -
     assert zapisane.json()["wysylka"] == "ctrl-enter"
 
     # Zapis jest scaleniem, nie podmianą całości: motyw zostaje na swojej wartości.
-    po_drugim = client.put("/api/konto/preferencje", json={"motyw": "light"}, headers=HEADERS).json()
+    po_drugim = client.put("/api/account/preferences", json={"motyw": "light"}, headers=HEADERS).json()
     assert po_drugim == {**domyslne, "wysylka": "ctrl-enter", "ograniczony_ruch": True, "motyw": "light"}
-    assert client.get("/api/konto/preferencje").json()["motyw"] == "light"
+    assert client.get("/api/account/preferences").json()["motyw"] == "light"
 
 
 def test_preferencje_odrzucaja_obce_klucze_i_zle_typy(client: TestClient) -> None:
-    obcy = client.put("/api/konto/preferencje", json={"cokolwiek": "1"}, headers=HEADERS)
+    obcy = client.put("/api/account/preferences", json={"cokolwiek": "1"}, headers=HEADERS)
     assert obcy.status_code == 422
     assert "Nieznane ustawienie" in obcy.text
 
-    zly_typ = client.put("/api/konto/preferencje", json={"ograniczony_ruch": "tak"}, headers=HEADERS)
+    zly_typ = client.put("/api/account/preferences", json={"ograniczony_ruch": "tak"}, headers=HEADERS)
     assert zly_typ.status_code == 422
 
-    poza_wykazem = client.put("/api/konto/preferencje", json={"motyw": "neonowy"}, headers=HEADERS)
+    poza_wykazem = client.put("/api/account/preferences", json={"motyw": "neonowy"}, headers=HEADERS)
     assert poza_wykazem.status_code == 422
 
 
 def test_sesje_pokazuja_biezaca_przegladarke(client: TestClient) -> None:
-    sesje = client.get("/api/konto/sesje").json()
+    sesje = client.get("/api/account/sessions").json()
     assert len(sesje) == 1
     assert sesje[0]["biezaca"] is True
 
-    wynik = client.post("/api/konto/sesje/zakoncz-pozostale", headers=HEADERS).json()
+    wynik = client.post("/api/account/sessions/end-others", headers=HEADERS).json()
     assert wynik["zakonczone"] == 0
     # Bieżąca sesja ma przeżyć wylogowanie pozostałych.
-    assert client.get("/api/konto").status_code == 200
+    assert client.get("/api/account").status_code == 200
 
 
 def test_eksport_zawiera_profil_preferencje_i_spis_rozmow(client: TestClient) -> None:
-    dane = client.get("/api/konto/eksport").json()
+    dane = client.get("/api/account/export").json()
     assert set(dane) == {"wygenerowano", "profil", "preferencje", "rozmowy"}
     assert dane["profil"]["nazwa"] == "Administrator"
     assert dane["preferencje"]["motyw"] == "dark"
@@ -211,13 +211,13 @@ def test_eksport_zawiera_profil_preferencje_i_spis_rozmow(client: TestClient) ->
 
 def test_ustawienia_wymagaja_zalogowania(settings: Settings) -> None:
     with TestClient(create_app(settings)) as anonim:
-        assert anonim.get("/api/konto").status_code == 401
-        assert anonim.get("/api/konto/preferencje").status_code == 401
+        assert anonim.get("/api/account").status_code == 401
+        assert anonim.get("/api/account/preferences").status_code == 401
 
 
 def test_katalog_kitu_podaje_presety_z_polskimi_nazwami(client: TestClient) -> None:
     """Moduł Strony pokazuje gotowe układy — nazwy mają być czytelne, nie techniczne."""
-    dane = client.get("/api/strony/kit").json()
+    dane = client.get("/api/pages/kit").json()
     assert set(dane) == {"dostepny", "presety", "motywy", "szablony"}
     if not dane["dostepny"]:
         pytest.skip("Danaco Web Kit nie jest zainstalowany na tym serwerze.")
@@ -246,7 +246,7 @@ def test_katalog_kitu_podaje_sciezki_w_ukladzie_serwera(
     monkeypatch.setattr(kit_www, "KIT", web / "kit")
     monkeypatch.setattr(kit_www, "KOLEKCJA", web / "kolekcja")
 
-    dane = client.get("/api/strony/kit").json()
+    dane = client.get("/api/pages/kit").json()
 
     assert [p["sciezka"] for p in dane["presety"]] == [str(web / "kit" / "presets" / "law-firm")]
     assert [s["sciezka"] for s in dane["szablony"]] == [str(szablon)]
@@ -254,7 +254,7 @@ def test_katalog_kitu_podaje_sciezki_w_ukladzie_serwera(
 
 def test_katalog_kitu_wymaga_zalogowania(settings: Settings) -> None:
     with TestClient(create_app(settings)) as anonim:
-        assert anonim.get("/api/strony/kit").status_code == 401
+        assert anonim.get("/api/pages/kit").status_code == 401
 
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl

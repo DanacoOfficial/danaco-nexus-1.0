@@ -9,7 +9,7 @@
 // Version:          1.0.0, 2026-12-05
 // License:          see the LICENSE file or https://www.danaco-group.pl
 'use strict';
-// Połączenie lokalnego agenta z serwerem Nexusa: WebSocket /api/pulpit/ws uwierzytelniony
+// Połączenie lokalnego agenta z serwerem Nexusa: WebSocket /api/dashboard/ws uwierzytelniony
 // kluczem urządzenia (pierwszy komunikat), ping co 25 s, ponowne łączenie z narastającą przerwą.
 
 const { EventEmitter } = require('node:events');
@@ -80,7 +80,7 @@ class AgentConnection extends EventEmitter {
       this.setStatus('brak-klucza', 'Komputer nie jest połączony z Nexusem – w ustawieniach wybierz „Połącz komputer”.');
       return;
     }
-    const url = `${this.options.serverUrl().replace(/^http/, 'ws')}/api/pulpit/ws`;
+    const url = `${this.options.serverUrl().replace(/^http/, 'ws')}/api/dashboard/ws`;
     this.setStatus('laczenie', 'Łączenie z Nexusem…');
     const socket = new WebSocket(url, { handshakeTimeout: 15000, maxPayload: 32 * 1024 * 1024 });
     this.socket = socket;

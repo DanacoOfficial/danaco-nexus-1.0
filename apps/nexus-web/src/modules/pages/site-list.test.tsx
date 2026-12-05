@@ -28,8 +28,8 @@ const KATALOG = {
 
 function serwer() {
   return vi.fn(async (url: string, init?: RequestInit) => {
-    if (url === "/api/strony/kit") return new Response(JSON.stringify(KATALOG), { status: 200 });
-    if (url === "/api/strony" && init?.method === "POST") {
+    if (url === "/api/pages/kit") return new Response(JSON.stringify(KATALOG), { status: 200 });
+    if (url === "/api/pages" && init?.method === "POST") {
       const { title } = JSON.parse(String(init.body)) as { title: string };
       return new Response(JSON.stringify({ address: "kancelaria", title }), { status: 201 });
     }
@@ -81,10 +81,10 @@ describe("SiteList", () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async (url: string) => {
-        if (url === "/api/strony/_publikacja") {
+        if (url === "/api/pages/_publication") {
           return new Response(JSON.stringify({ limit: 1, opublikowane: 2, probny: false }), { status: 200 });
         }
-        if (url === "/api/strony/kit") return new Response(JSON.stringify(KATALOG), { status: 200 });
+        if (url === "/api/pages/kit") return new Response(JSON.stringify(KATALOG), { status: 200 });
         return new Response(JSON.stringify([strona]), { status: 200 });
       }),
     );

@@ -15,7 +15,7 @@ import { dokumentZNarzedziami } from "./channel-frames";
 import { PodgladWww, sciezkaWKorzeniu } from "./preview-www";
 
 afterEach(cleanup);
-const KORZEN = "/api/strony/pracownia/podglad/tok/";
+const KORZEN = "/api/pages/pracownia/preview/tok/";
 
 function wiadomosc(zrodlo: MessageEventSource | null, dane: object) {
   act(() => {

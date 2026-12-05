@@ -129,11 +129,11 @@ export class HomeClient {
   }
 
   /**
-   * Access decision for the owner of an access token (`GET /api/dostep/ja`). A signed-out or
+   * Access decision for the owner of an access token (`GET /api/access/me`). A signed-out or
    * revoked token gets 401 here: revocation shows although the token still verifies.
    */
   accessOfToken(accessToken: string, timeoutMs = REQUEST_TIMEOUT_MS): Promise<HomeAccess> {
-    const url = this.apiUrl('api/dostep/ja');
+    const url = this.apiUrl('api/access/me');
     url.searchParams.set('aplikacja', HOME_APPLICATION);
     return this.access(url, accessToken, timeoutMs);
   }
@@ -142,7 +142,7 @@ export class HomeClient {
   accessOfAccount(sub: string): Promise<HomeAccess> {
     const key = this.config.DANACO_NEXUS_1_HOME_APP_KEY;
     if (!key) throw new HomeUnavailableError('The Nexus Home application key is not configured');
-    return this.access(this.apiUrl(`api/dostep/konta/${encodeURIComponent(sub)}`), key);
+    return this.access(this.apiUrl(`api/access/accounts/${encodeURIComponent(sub)}`), key);
   }
 
   private async access(

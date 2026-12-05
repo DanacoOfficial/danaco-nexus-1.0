@@ -181,7 +181,7 @@ export default defineConfig(({ isSsrBuild }) => ({
     })]),
   ],
   server: {
-    proxy: { "/api": "http://127.0.0.1:8930", "/pobierz": "http://127.0.0.1:8930" },
+    proxy: { "/api": "http://127.0.0.1:8930", "/download": "http://127.0.0.1:8930" },
     // Test schematu zdarzeń SSE czyta `../../tools/nexus/events-sse/events-sse.json` (jedno źródło typów
     // serwera, interfejsu i Androida); bez zgody Vite odmawia plików spoza katalogu interfejsu.
     fs: { allow: [".."] },

@@ -95,7 +95,7 @@ Wykaz klientów jest w kodzie (`oidc/clients.py`), nie w bazie.
 |---|---|---|
 | `nexus-one-desktop` | Nexus One (komputer) | `<wystawca>/oauth/nexus-one/callback` |
 | `nexus-one-android` | Nexus One (Android) | `<wystawca>/oauth/nexus-one/android` |
-| `nexus-web` | Nexus (witryna) | `<adres aplikacji>/api/auth/home/powrot` z `DANACO_NEXUS_1_HOME_ADDRESSES_APP`; wylogowanie także na `/` |
+| `nexus-web` | Nexus (witryna) | `<adres aplikacji>/api/auth/home/return` z `DANACO_NEXUS_1_HOME_ADDRESSES_APP`; wylogowanie także na `/` |
 | `nexus-mail-web`, `nexus-mail-account-center`, `nexus-mail-admin`, `nexus-mail-desktop`, `nexus-mail-mobile` | Nexus Mail (przeglądarka, skrzynki, administracja, komputer, telefon) | z `DANACO_NEXUS_1_HOME_OIDC_ADDRESSES_CLIENTS` (JSON `{"<client_id>": {"powrot": […], "wylogowanie": […]}}`) |
 
 Adresy `redirect_uri` i `post_logout_redirect_uri` porównuje się dokładnie z wykazem etapu. Klient bez
@@ -121,14 +121,14 @@ Asystent w Nexus Mail działa wyłącznie przez asystenta Nexusa: klient `nexus-
 `authorize` o `nexus.assistant` (razem z `nexus.mail` albo osobno), a w wymianie kodu podaje
 `resource=nexus-api`. Dostaje wtedy access token dla odbiorcy `nexus-api` z zakresem zasobowym
 `nexus.assistant` (bez `nexus.mail`; zakresy tożsamości `openid` i `email` zostają). Usługę `agent`
-planu aplikacja odczytuje z `/api/dostep` (`nexus_uslugi`); jest tylko w planach z asystentem, bez niej
+planu aplikacja odczytuje z `/api/access` (`nexus_uslugi`); jest tylko w planach z asystentem, bez niej
 Nexus odpowiada 402. Zakresy nie
 są ograniczone do klienta: każdy klient z wykazu może poprosić o każdy, a o zakresie decyduje aplikacja
 (test `backend/tests/test_clients_mail.py`).
 
 Oświadczenia konta w `id_token` i `userinfo` są wyłącznie tożsamością konta (decyzja Danaco Official z
 15.11.2026). Plan, usługi, limity i dostęp do aplikacji nie trafiają do tokenów: aplikacja odczytuje je z
-`GET /api/dostep/ja` albo `GET /api/dostep/konta/{sub}` ([Integracja aplikacji](integration-app.md),
+`GET /api/access/me` albo `GET /api/access/accounts/{sub}` ([Integracja aplikacji](integration-app.md),
 rozdz. „Pytanie o dostęp i plan”). Dawne oświadczenia `nexus_plan`, `nexus_active`, `nexus_uslugi`,
 `nexus_krotnosc_agenta`, `nexus_apps` i `nexus_grupa` usunięto; `claims_supported` ich nie ogłasza.
 
@@ -184,7 +184,7 @@ pokaz|rotuj|sprzataj|przenies` (procedura: [Runbook](runbook.md), rozdz. „Kluc
 `/oauth/end-session` z `id_token_hint` kończy rodzinę tokenów i sesję przeglądarki tego konta. Gdy
 `post_logout_redirect_uri` jest na liście klienta, użytkownik wraca do aplikacji (z `state`); inaczej
 widzi stronę „Wylogowano”. Panel konta pozwala wylogować pojedynczą aplikację
-(`DELETE /api/konto/urzadzenia/{id}`).
+(`DELETE /api/account/devices/{id}`).
 
 ### 8.1 Wylogowanie jednokrotne (back-channel)
 
@@ -200,7 +200,7 @@ kolejce `wylogowania_zaplecza` i wysyła klientowi `POST` z polem `logout_token`
 
 Odpowiedź 2xx kończy wpis, 400 odrzuca go bez ponawiania, a inne odpowiedzi i błędy połączenia są
 ponawiane po 1, 10 i 60 minutach, po czym wpis jest porzucany. Wywołanie nie blokuje operacji na koncie;
-pewność daje pytanie `GET /api/dostep/…` przy odświeżeniu. Adresy klientów podaje
+pewność daje pytanie `GET /api/access/…` przy odświeżeniu. Adresy klientów podaje
 `DANACO_NEXUS_1_HOME_OIDC_LOGOUT_BACKEND` (JSON `{"<client_id>": "https://…"}`); klient bez wpisu niczego
 nie dostaje. Odkrywanie ogłasza `backchannel_logout_supported` i `backchannel_logout_session_supported`
 tylko przy niepustej konfiguracji. Kontrola: `nexus-home-cli wylogowania-zaplecza kontrola|ponow`.
@@ -209,7 +209,7 @@ tylko przy niepustej konfiguracji. Kontrola: `nexus-home-cli wylogowania-zaplecz
 |---|---|---|
 | `nexus-mail-*` | płaszczyzna sterowania Nexus Mail | `/v1/auth/backchannel-logout` na hoście poczty |
 | `nexus-one-desktop`, `nexus-one-android` | Sync Nexus One | `https://api.danaco-nexus.pl/nexus-one2/konto/oauth2/backchannel-logout` |
-| `nexus-web` | aplikacja Nexus (`aud=nexus-web`) | `https://app.danaco-nexus.pl/api/auth/home/wylogowanie-zaplecza` (staging: `https://test-app.danaco-nexus.pl/api/auth/home/wylogowanie-zaplecza`) |
+| `nexus-web` | aplikacja Nexus (`aud=nexus-web`) | `https://app.danaco-nexus.pl/api/auth/home/logout-backend` (staging: `https://test-app.danaco-nexus.pl/api/auth/home/logout-backend`) |
 
 ---
 

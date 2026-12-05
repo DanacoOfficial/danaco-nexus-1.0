@@ -27,9 +27,9 @@ export type RozbioryAdres = Zrodlo & {
   urzadzenie: UrzadzeniePodgladu;
 };
 
-const STRONA = /^\/api\/strony\/([^/]+)\/podglad\/([^/]+)\/(.*)$/s;
-const KOD_PODPISANY = /^\/api\/kod\/podglad\/([^/]+)\/([^/]+)\/(.*)$/s;
-const KOD_SESJA = /^\/api\/kod\/projekty\/([^/]+)\/podglad\/(.*)$/s;
+const STRONA = /^\/api\/pages\/([^/]+)\/preview\/([^/]+)\/(.*)$/s;
+const KOD_PODPISANY = /^\/api\/kod\/preview\/([^/]+)\/([^/]+)\/(.*)$/s;
+const KOD_SESJA = /^\/api\/kod\/projects\/([^/]+)\/preview\/(.*)$/s;
 
 function bezZrodla(adres: string, origin: string): string {
   const tekst = adres.trim();
@@ -56,11 +56,11 @@ export function rozbierzAdresPodgladu(adres: string, origin = window.location.or
   const tekst = bezZrodla(adres, origin);
   const strona = STRONA.exec(tekst);
   if (strona) {
-    return { rodzaj: "podpisany", korzen: `/api/strony/${strona[1]}/podglad/${strona[2]}/`, ...czystaSciezka(strona[3] ?? "") };
+    return { rodzaj: "podpisany", korzen: `/api/pages/${strona[1]}/preview/${strona[2]}/`, ...czystaSciezka(strona[3] ?? "") };
   }
   const kod = KOD_PODPISANY.exec(tekst);
   if (kod) {
-    return { rodzaj: "podpisany", korzen: `/api/kod/podglad/${kod[1]}/${kod[2]}/`, ...czystaSciezka(kod[3] ?? "") };
+    return { rodzaj: "podpisany", korzen: `/api/kod/preview/${kod[1]}/${kod[2]}/`, ...czystaSciezka(kod[3] ?? "") };
   }
   const sesja = KOD_SESJA.exec(tekst);
   if (sesja) return { rodzaj: "projektKodu", projekt: decodeURIComponent(sesja[1] ?? ""), ...czystaSciezka(sesja[2] ?? "") };

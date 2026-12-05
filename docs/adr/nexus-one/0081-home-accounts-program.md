@@ -30,7 +30,7 @@
 | **Klasa dokumentu** | Specyfikacja docelowa |
 | **Status decyzji** | Przyjęta (2026-11-15, decyzje D3–D5 planu wykonawczego Danaco Nexus 1.0); uzupełnia [Konta wyłącznie w Nexus Home](0051-accounts-only-in-nexus-home.md), nie zastępuje jej |
 | **Odbiorcy** | deweloper · administrator usług · zespół Nexus Home |
-| **Przeznaczenie** | Ustala, że logowanie, tokeny OIDC i wylogowanie jednokrotne dla Nexus One obsługuje program kont Nexus Home, a plan i dostęp Sync odczytuje z `/api/dostep` Nexus Home. |
+| **Przeznaczenie** | Ustala, że logowanie, tokeny OIDC i wylogowanie jednokrotne dla Nexus One obsługuje program kont Nexus Home, a plan i dostęp Sync odczytuje z `/api/access` Nexus Home. |
 | **Zakres** | dostawca tożsamości, zawartość tokenów, odczyt dostępu, adresy, wylogowanie zaplecza, skutki dla Sync |
 | **Poza zakresem** | rejestracja i usunięcie konta — [Konto przeglądarki to konto Nexus Home](0072-browser-account-is-the-home-account.md) |
 | **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
@@ -58,7 +58,7 @@
 |---|---|---|
 | 1 | Wystawcą tokenów dla Nexus One pozostaje `https://danaco-nexus.pl` (staging `https://test.danaco-nexus.pl`); obsługuje go program kont pod tymi samymi adresami `/.well-known/*`, `/oauth/*` | Sync i przeglądarka nie zmieniają konfiguracji wystawcy ani kluczy |
 | 2 | `id_token` i `userinfo` niosą wyłącznie `sub`, `email`, `email_verified`, `name`, `locale` (oraz `sid` w `id_token`); pola `nexus_plan`, `nexus_apps` i pokrewne nie występują | plan i dostęp zmieniają się bez nowego tokenu |
-| 3 | Plan, dostęp do Sync i limity Nexus One odczytuje z `/api/dostep` Nexus Home (klucz aplikacji) | jedno źródło decyzji o dostępie |
+| 3 | Plan, dostęp do Sync i limity Nexus One odczytuje z `/api/access` Nexus Home (klucz aplikacji) | jedno źródło decyzji o dostępie |
 | 4 | Wylogowanie jednokrotne (`POST /oauth2/backchannel-logout` w Sync) wysyła program kont | program kont prowadzi sesje i rodziny tokenów |
 | 5 | Usunięcie konta i zdarzenia konta do Sync wysyła program kont (kolejka usunięć Sync, zdarzenia aplikacji) | dane konta i kolejki są w bazie programu kont |
 

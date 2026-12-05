@@ -93,7 +93,7 @@ services:
       - '${SYNC_SEKRET_GID:?}'
     volumes:
       - ${SYNC_SEKRET_PLIK:?}:/run/secrets/nexus-one-sync-sekret:ro
-      # Secret of the account events of Nexus Home (POST /wewnetrzne/zdarzenia-konta, header X-Nexus-Sekret):
+      # Secret of the account events of Nexus Home (POST /internal/account-events, header X-Nexus-Sekret):
       # a separate secret of this application, the copy of Home's file sekrety/zdarzenia-sync (same group).
       - ${ZDARZENIA_KONTA_SEKRET_PLIK:?}:/run/secrets/nexus-one-zdarzenia-konta-sekret:ro
     environment:

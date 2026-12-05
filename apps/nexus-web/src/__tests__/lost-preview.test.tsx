@@ -107,7 +107,7 @@ describe("utracony podgląd zadania", () => {
     // jsdom nie przewija; sesja przewija się do ostatniej wiadomości.
     Element.prototype.scrollIntoView ??= () => undefined;
     const adresy = atrapa(404, (adres) =>
-      adres.endsWith("/rozmowy") ? json([{ id: "c1", title: "Sesja", updated_at: "", active: true }]) : json(ROZMOWA),
+      adres.endsWith("/conversations") ? json([{ id: "c1", title: "Sesja", updated_at: "", active: true }]) : json(ROZMOWA),
     );
     render(<SesjaKodu project="projekt" onRunFinished={() => undefined} openConversation={() => undefined} />);
     expect(await screen.findByText(UTRACONO_PODGLAD)).toBeTruthy();
@@ -143,7 +143,7 @@ describe("utracony podgląd zadania", () => {
       />,
     );
     expect(await screen.findByText(UTRACONO_PODGLAD)).toBeTruthy();
-    await waitFor(() => expect(liczba(adresy, "/api/research/badania/b1")).toBe(2));
+    await waitFor(() => expect(liczba(adresy, "/api/research/research/b1")).toBe(2));
     expect(liczba(adresy, "/api/runs/")).toBe(1);
   });
 });

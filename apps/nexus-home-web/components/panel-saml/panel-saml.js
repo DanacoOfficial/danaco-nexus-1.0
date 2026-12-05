@@ -11,7 +11,7 @@
 import { zadanie } from "../../js/api.js";
 import { el, zablokowany } from "../../js/elements.js";
 
-const ADRES = "/api/konto/organizacja/sso-saml";
+const ADRES = "/api/account/organization/sso-saml";
 
 const pole = (id, etykieta, wejscie, podpowiedz = "") => el("div", { class: "pole" },
   el("label", { for: id, tekst: etykieta }), wejscie,

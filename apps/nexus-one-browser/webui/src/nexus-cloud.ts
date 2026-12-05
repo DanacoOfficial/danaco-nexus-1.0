@@ -110,7 +110,7 @@ export interface DeviceAccess {
   haslo_aplikacji: string;
 }
 
-/** An item of the cloud's trash (`GET /api/cloud/kosz`), newest deletion first. */
+/** An item of the cloud's trash (`GET /api/cloud/trash`), newest deletion first. */
 export interface TrashItem {
   id: string;
   name: string;
@@ -122,7 +122,7 @@ export interface TrashItem {
   deleted: number | null;
 }
 
-/** A previous version of a file (`GET /api/cloud/wersje`), newest first. */
+/** A previous version of a file (`GET /api/cloud/versions`), newest first. */
 export interface FileVersion {
   id: string;
   modified: string | null;
@@ -137,15 +137,15 @@ export class NexusCloud {
   ) {}
 
   list(path: string) {
-    return this.json<CloudListing>('GET', `/api/cloud/lista?${new URLSearchParams({ path })}`);
+    return this.json<CloudListing>('GET', `/api/cloud/list?${new URLSearchParams({ path })}`);
   }
 
   quota() {
-    return this.json<CloudQuota>('GET', '/api/cloud/miejsce');
+    return this.json<CloudQuota>('GET', '/api/cloud/space');
   }
 
   search(q: string) {
-    return this.json<CloudEntry[]>('GET', `/api/cloud/szukaj?${new URLSearchParams({ q })}`);
+    return this.json<CloudEntry[]>('GET', `/api/cloud/search?${new URLSearchParams({ q })}`);
   }
 
   /** Recently changed files, newest first (the root folder and its search index have no other order). */
@@ -158,19 +158,19 @@ export class NexusCloud {
   }
 
   async download(path: string): Promise<Blob> {
-    const response = await this.send('GET', `/api/cloud/pobierz?${new URLSearchParams({ path })}`);
+    const response = await this.send('GET', `/api/cloud/download?${new URLSearchParams({ path })}`);
     return response.blob();
   }
 
   shares(path: string) {
     return this.json<CloudShare[]>(
       'GET',
-      `/api/cloud/udostepnienia?${new URLSearchParams({ path })}`,
+      `/api/cloud/shares?${new URLSearchParams({ path })}`,
     );
   }
 
   createShare(share: NewShare) {
-    return this.json<CloudShare>('POST', '/api/cloud/udostepnienia', {
+    return this.json<CloudShare>('POST', '/api/cloud/shares', {
       path: share.path,
       allow_edit: share.allowEdit,
       ...(share.password ? { password: share.password } : {}),
@@ -179,29 +179,29 @@ export class NexusCloud {
   }
 
   async deleteShare(id: string): Promise<void> {
-    await this.send('DELETE', `/api/cloud/udostepnienia/${encodeURIComponent(id)}`);
+    await this.send('DELETE', `/api/cloud/shares/${encodeURIComponent(id)}`);
   }
 
   /** Uploads `file` as `target`: one request when small, in chunks otherwise. */
   async upload(file: File, target: string, chunkSize = CHUNK_SIZE): Promise<void> {
     const query = new URLSearchParams({ path: target });
     if (file.size <= chunkSize) {
-      await this.send('PUT', `/api/cloud/plik?${query}`, file);
+      await this.send('PUT', `/api/cloud/file?${query}`, file);
       return;
     }
     const { upload_id: id } = await this.json<{ upload_id: string }>(
       'POST',
-      '/api/cloud/przesylanie',
+      '/api/cloud/uploads',
       {
         path: target,
       },
     );
-    const base = `/api/cloud/przesylanie/${encodeURIComponent(id)}`;
+    const base = `/api/cloud/uploads/${encodeURIComponent(id)}`;
     try {
       for (let start = 0, part = 1; start < file.size; start += chunkSize, part += 1) {
         await this.send('PUT', `${base}/${part}?${query}`, file.slice(start, start + chunkSize));
       }
-      await this.send('POST', `${base}/zakoncz`, {
+      await this.send('POST', `${base}/finish`, {
         path: target,
         size: file.size,
         mtime: Math.floor(file.lastModified / 1000),
@@ -217,19 +217,19 @@ export class NexusCloud {
    * the previous password of this device stops working.
    */
   deviceAccess() {
-    return this.json<DeviceAccess>('POST', '/api/nexus-one/chmura/dostep');
+    return this.json<DeviceAccess>('POST', '/api/nexus-one/cloud/access');
   }
 
   favorites() {
-    return this.json<CloudEntry[]>('GET', '/api/cloud/ulubione');
+    return this.json<CloudEntry[]>('GET', '/api/cloud/favorites');
   }
 
   async setFavorite(path: string, favorite: boolean): Promise<void> {
-    await this.send('POST', '/api/cloud/ulubione', { path, favorite });
+    await this.send('POST', '/api/cloud/favorites', { path, favorite });
   }
 
   async rename(path: string, name: string): Promise<void> {
-    await this.send('POST', '/api/cloud/zmien-nazwe', { path, name });
+    await this.send('POST', '/api/cloud/rename', { path, name });
   }
 
   /** A ZIP archive of files and folders (folders with their contents). */
@@ -239,34 +239,34 @@ export class NexusCloud {
 
   /** Moves files and folders into the folder `destination`. */
   async move(paths: string[], destination: string): Promise<void> {
-    await this.send('POST', '/api/cloud/przenies', { paths, destination });
+    await this.send('POST', '/api/cloud/move', { paths, destination });
   }
 
   /** Moves files and folders to the cloud's trash. */
   async remove(paths: string[]): Promise<void> {
-    await this.send('POST', '/api/cloud/usun', { paths });
+    await this.send('POST', '/api/cloud/delete', { paths });
   }
 
   trash() {
-    return this.json<TrashItem[]>('GET', '/api/cloud/kosz');
+    return this.json<TrashItem[]>('GET', '/api/cloud/trash');
   }
 
   async restoreTrash(id: string): Promise<void> {
-    await this.send('POST', '/api/cloud/kosz/przywroc', { id });
+    await this.send('POST', '/api/cloud/trash/restore', { id });
   }
 
   versions(path: string) {
-    return this.json<FileVersion[]>('GET', `/api/cloud/wersje?${new URLSearchParams({ path })}`);
+    return this.json<FileVersion[]>('GET', `/api/cloud/versions?${new URLSearchParams({ path })}`);
   }
 
   async downloadVersion(path: string, version: string): Promise<Blob> {
     const query = new URLSearchParams({ path, version });
-    return (await this.send('GET', `/api/cloud/wersje/pobierz?${query}`)).blob();
+    return (await this.send('GET', `/api/cloud/versions/download?${query}`)).blob();
   }
 
   /** Brings back a version; the current content stays as a version too. */
   async restoreVersion(path: string, version: string): Promise<void> {
-    await this.send('POST', '/api/cloud/wersje/przywroc', { path, version });
+    await this.send('POST', '/api/cloud/versions/restore', { path, version });
   }
 
   /** Creates the folder `path`; an existing folder is fine. */
@@ -286,7 +286,7 @@ export class NexusCloud {
   toConversation(paths: string[], text: string, conversationId?: string) {
     return this.json<{ conversation_id: string; run_id: string | null }>(
       'POST',
-      '/api/cloud/do-rozmowy',
+      '/api/cloud/to-conversation',
       { paths, text, send: true, ...(conversationId ? { conversation_id: conversationId } : {}) },
     );
   }
@@ -307,7 +307,7 @@ export class NexusCloud {
     baseSha256?: string,
   ): Promise<{ saved: true; sha256: string } | { saved: false; current: string }> {
     const response = await this.fetchImpl(
-      `${this.api}/api/cloud/plik?${new URLSearchParams({ path })}`,
+      `${this.api}/api/cloud/file?${new URLSearchParams({ path })}`,
       {
         method: 'PUT',
         headers: {

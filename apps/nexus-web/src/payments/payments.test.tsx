@@ -133,8 +133,8 @@ describe("moduł Twój plan", () => {
     expect(await screen.findByRole("heading", { level: 2, name: "Pro" })).toBeTruthy();
     expect(screen.getByText("Aktywna")).toBeTruthy();
     expect(screen.getByText("Zadania: 4 zadania naraz")).toBeTruthy();
-    expect(adresOdsylacza("Zmień plan")).toBe("/api/auth/home/konto#plan");
-    expect(adresOdsylacza("Zarządzaj kontem")).toBe("/api/auth/home/konto");
+    expect(adresOdsylacza("Zmień plan")).toBe("/api/auth/home/account#plan");
+    expect(adresOdsylacza("Zarządzaj kontem")).toBe("/api/auth/home/account");
     expect(screen.getByRole("link", { name: "Zmień plan" }).getAttribute("target")).toBe("_blank");
     await screen.findByRole("meter", { name: "Wykorzystanie dostępu" });
     expect(container.textContent).not.toMatch(/Stripe|faktur|kod rabatowy|kredyt/i);
@@ -158,7 +158,7 @@ describe("wykorzystanie dostępu", () => {
     const pasek = await screen.findByRole("meter", { name: "Wykorzystanie dostępu" });
     expect(pasek.getAttribute("aria-valuenow")).toBe("42");
     expect(container.textContent).not.toMatch(/\d/);
-    expect(adresOdsylacza("Dokup dostęp")).toBe("/api/auth/home/konto#plan");
+    expect(adresOdsylacza("Dokup dostęp")).toBe("/api/auth/home/account#plan");
     expect(screen.getByRole("link", { name: "Dokup dostęp" }).className).toContain("border-line-strong");
   });
 
@@ -193,7 +193,7 @@ describe("baner braku środków", () => {
     expect(screen.getByRole("alert").textContent).toContain("Dostęp w tym okresie się wyczerpał.");
     for (const nazwa of ["Dokup dostęp", "Zmień plan"]) {
       const odsylacz = screen.getByRole("link", { name: nazwa });
-      expect(odsylacz.getAttribute("href")).toBe("/api/auth/home/konto#plan");
+      expect(odsylacz.getAttribute("href")).toBe("/api/auth/home/account#plan");
       expect(odsylacz.getAttribute("target")).toBe("_blank");
       expect(odsylacz.getAttribute("rel")).toContain("noopener");
     }

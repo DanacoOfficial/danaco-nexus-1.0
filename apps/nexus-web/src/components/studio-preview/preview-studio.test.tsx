@@ -119,10 +119,10 @@ describe("PodgladStudia", () => {
     vi.spyOn(kanal, "pobierzPiaskownice").mockResolvedValue([GRAFIKA, FILM]);
     render(<PodgladStudia odswiezanieMs={60_000} />);
     await waitFor(() => expect(polaczenia).toHaveLength(1));
-    expect(polaczenia[0]!.adres).toContain("/piaskownice/graphics/ws");
+    expect(polaczenia[0]!.adres).toContain("/sandboxes/graphics/ws");
     fireEvent.click(screen.getByRole("button", { name: "wideo" }));
     await waitFor(() => expect(polaczenia).toHaveLength(2));
-    expect(polaczenia[1]!.adres).toContain("/piaskownice/video/ws");
+    expect(polaczenia[1]!.adres).toContain("/sandboxes/video/ws");
     expect(polaczenia[0]!.disconnect).toHaveBeenCalled();
     expect(screen.getByRole("button", { name: "wideo" }).getAttribute("aria-pressed")).toBe("true");
   });

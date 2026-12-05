@@ -76,7 +76,7 @@ zanim przeniesiesz ją na docelowy hosting.
 
 ## Od czego zacząć
 
-[Załóż konto Nexus Home](/api/auth/home/zaloz-konto), otwórz moduł Strony i opisz witrynę w pięciu
+[Załóż konto Nexus Home](/api/auth/home/create-account), otwórz moduł Strony i opisz witrynę w pięciu
 zdaniach. Pierwszy szkic
 zobaczysz w tej samej rozmowie.
 

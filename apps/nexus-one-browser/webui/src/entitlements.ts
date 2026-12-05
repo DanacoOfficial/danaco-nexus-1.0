@@ -12,7 +12,7 @@ import type { BrowserBridge } from './browser-bridge.js';
 import { nexusError } from './nexus-chat.js';
 import { authorizedFetch } from './services.js';
 
-/** Answer of `GET /api/nexus-one/uprawnienia`; accounts without a plan get one too. */
+/** Answer of `GET /api/nexus-one/permissions`; accounts without a plan get one too. */
 export interface Entitlements {
   plan: string | null;
   aktywny: boolean;
@@ -32,7 +32,7 @@ export async function fetchEntitlements(
   fetchImpl: typeof fetch,
   api: string,
 ): Promise<Entitlements> {
-  const response = await fetchImpl(`${api}/api/nexus-one/uprawnienia`);
+  const response = await fetchImpl(`${api}/api/nexus-one/permissions`);
   if (!response.ok) throw await nexusError(response);
   return (await response.json()) as Entitlements;
 }

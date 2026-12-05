@@ -64,24 +64,24 @@ export type StatusZadania = "queued" | "running" | "done" | "failed" | "cancelle
 
 export const startApi = {
   runStatus: (runId: string) => apiRequest<{ status: StatusZadania }>("GET", `/api/runs/${runId}`),
-  activeTasks: () => apiRequest<ActiveTask[]>("GET", "/api/w-toku"),
-  pushKey: () => apiRequest<PushKey>("GET", "/api/push/klucz"),
+  activeTasks: () => apiRequest<ActiveTask[]>("GET", "/api/w-progress"),
+  pushKey: () => apiRequest<PushKey>("GET", "/api/push/key"),
   pushSubscribe: (subscription: PushSubscriptionJSON, name: string) =>
-    apiRequest<{ ok: boolean }>("POST", "/api/push/subskrypcje", { ...subscription, name }),
-  pushUnsubscribe: (endpoint: string) => apiRequest<{ ok: boolean }>("POST", "/api/push/wypisz", { endpoint }),
+    apiRequest<{ ok: boolean }>("POST", "/api/push/subscriptions", { ...subscription, name }),
+  pushUnsubscribe: (endpoint: string) => apiRequest<{ ok: boolean }>("POST", "/api/push/unsubscribe", { endpoint }),
   pushTest: () => apiRequest<{ sent: number; removed: number; failed: number }>("POST", "/api/push/test"),
-  devices: () => apiRequest<Device[]>("GET", "/api/urzadzenia"),
+  devices: () => apiRequest<Device[]>("GET", "/api/devices"),
   // Klucz z modułu Sprzęt jest dla innego urządzenia: serwer nie wiąże go z sesją tego okna,
   // więc jego cofnięcie nie wyloguje przeglądarki, która go wydała.
   createDevice: (name: string, kind: DeviceKind) =>
-    apiRequest<Device & { kind: DeviceKind; token: string }>("POST", "/api/urzadzenia", { name, kind, dla_innego_urzadzenia: true }),
-  nexusOne: () => apiRequest<{ polaczony: boolean }>("GET", "/api/urzadzenia/nexus-one"),
-  revokeDevice: (id: string) => apiRequest<{ ok: boolean }>("DELETE", `/api/urzadzenia/${id}`),
+    apiRequest<Device & { kind: DeviceKind; token: string }>("POST", "/api/devices", { name, kind, dla_innego_urzadzenia: true }),
+  nexusOne: () => apiRequest<{ polaczony: boolean }>("GET", "/api/devices/nexus-one"),
+  revokeDevice: (id: string) => apiRequest<{ ok: boolean }>("DELETE", `/api/devices/${id}`),
 };
 
 /** Instalatory, bez logowania. */
 export async function fetchDownloads(): Promise<DownloadInfo[]> {
-  const response = await fetch("/pobierz", { headers: { Accept: "application/json" } });
+  const response = await fetch("/download", { headers: { Accept: "application/json" } });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   return (await response.json()) as DownloadInfo[];
 }

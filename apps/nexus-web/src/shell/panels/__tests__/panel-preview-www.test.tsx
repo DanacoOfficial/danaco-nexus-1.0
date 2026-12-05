@@ -63,15 +63,15 @@ function kontekst(dolacz = vi.fn()): OtwieraniePaneli {
 
 describe("PanelPodgladuWww", () => {
   it("adres szkicu strony otwiera podgląd z korzeniem i ścieżką", () => {
-    render(<PanelPodgladuWww zawartosc={{ rodzaj: "preview-www", adres: "/api/strony/pracownia/podglad/tok/cennik.html" }} />);
-    expect(podglad.props.at(-1)).toMatchObject({ korzen: "/api/strony/pracownia/podglad/tok/", sciezka: "cennik.html" });
+    render(<PanelPodgladuWww zawartosc={{ rodzaj: "preview-www", adres: "/api/pages/pracownia/preview/tok/cennik.html" }} />);
+    expect(podglad.props.at(-1)).toMatchObject({ korzen: "/api/pages/pracownia/preview/tok/", sciezka: "cennik.html" });
   });
 
   it("zaznaczony element trafia do rozmowy w oknie", () => {
     const dolacz = vi.fn();
     render(
       <DostawcaPaneli value={kontekst(dolacz)}>
-        <PanelPodgladuWww zawartosc={{ rodzaj: "preview-www", adres: "/api/strony/x/podglad/tok/" }} />
+        <PanelPodgladuWww zawartosc={{ rodzaj: "preview-www", adres: "/api/pages/x/preview/tok/" }} />
       </DostawcaPaneli>,
     );
     fireEvent.click(screen.getByRole("button", { name: "Popraw" }));
@@ -79,7 +79,7 @@ describe("PanelPodgladuWww", () => {
   });
 
   it("zrzuty są włączone w ramce podglądu (bez zrzuty={false})", () => {
-    render(<PanelPodgladuWww zawartosc={{ rodzaj: "preview-www", adres: "/api/strony/x/podglad/tok/" }} />);
+    render(<PanelPodgladuWww zawartosc={{ rodzaj: "preview-www", adres: "/api/pages/x/preview/tok/" }} />);
     expect(podglad.props.at(-1)?.zrzuty).not.toBe(false);
   });
 
@@ -87,7 +87,7 @@ describe("PanelPodgladuWww", () => {
     const dolacz = vi.fn();
     render(
       <DostawcaPaneli value={kontekst(dolacz)}>
-        <PanelPodgladuWww zawartosc={{ rodzaj: "preview-www", adres: "/api/strony/x/podglad/tok/" }} />
+        <PanelPodgladuWww zawartosc={{ rodzaj: "preview-www", adres: "/api/pages/x/preview/tok/" }} />
       </DostawcaPaneli>,
     );
     const zrzut = new Blob(["png"], { type: "image/png" });
@@ -114,12 +114,12 @@ describe("PanelPodgladuWww", () => {
   });
 
   it("adres projektu Kodu z sesją zamienia na adres z podpisem", async () => {
-    const pobierz = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ adres: "/api/kod/podglad/tok/sklep/" }) });
+    const pobierz = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ adres: "/api/kod/preview/tok/sklep/" }) });
     vi.stubGlobal("fetch", pobierz);
-    render(<PanelPodgladuWww zawartosc={{ rodzaj: "preview-www", adres: "/api/kod/projekty/sklep/podglad/index.html" }} />);
+    render(<PanelPodgladuWww zawartosc={{ rodzaj: "preview-www", adres: "/api/kod/projects/sklep/preview/index.html" }} />);
     expect(screen.getByText("Wczytywanie podglądu…")).toBeTruthy();
-    await waitFor(() => expect(podglad.props.at(-1)).toMatchObject({ korzen: "/api/kod/podglad/tok/sklep/", sciezka: "index.html" }));
-    expect(pobierz.mock.calls[0]?.[0]).toBe("/api/kod/projekty/sklep/podglad-adres");
+    await waitFor(() => expect(podglad.props.at(-1)).toMatchObject({ korzen: "/api/kod/preview/tok/sklep/", sciezka: "index.html" }));
+    expect(pobierz.mock.calls[0]?.[0]).toBe("/api/kod/projects/sklep/preview-address");
   });
 
   it("obcy adres nie otwiera ramki", () => {

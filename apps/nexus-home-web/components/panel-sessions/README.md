@@ -11,7 +11,7 @@
 # panel-sessions
 
 ## Cel
-Sekcja „Zalogowane przeglądarki” panelu konta Nexus Home: lista sesji w przeglądarkach (urządzenie, adres IP, daty), zakończenie jednej sesji i wszystkich poza bieżącą. Zakończenie sesji kończy też logowania aplikacji wydane z niej. Dane: `/api/konto/sesje…` (`nexus_accounts/api/sessions.py`).
+Sekcja „Zalogowane przeglądarki” panelu konta Nexus Home: lista sesji w przeglądarkach (urządzenie, adres IP, daty), zakończenie jednej sesji i wszystkich poza bieżącą. Zakończenie sesji kończy też logowania aplikacji wydane z niej. Dane: `/api/account/sessions…` (`nexus_accounts/api/sessions.py`).
 
 ## Kto korzysta
 `js/panel.js` montuje komponent w kontenerze `[data-komponent="panel-sessions"]` strony `account.html` po wczytaniu konta.

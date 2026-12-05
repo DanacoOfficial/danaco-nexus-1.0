@@ -12,8 +12,8 @@
 
 ## Cel
 Krok drugiego składnika na stronie `login.html`: po poprawnym haśle konta z włączoną aplikacją uwierzytelniającą
-`POST /api/konto/logowanie` zwraca `mfa: true`, a komponent prosi o kod z aplikacji, kod zapasowy albo klucz dostępu
-(`POST /api/konto/logowanie/mfa`, `/logowanie/mfa/klucz/opcje`, `/logowanie/klucz`). Sesja powstaje dopiero po tym kroku.
+`POST /api/account/login` zwraca `mfa: true`, a komponent prosi o kod z aplikacji, kod zapasowy albo klucz dostępu
+(`POST /api/account/login/mfa`, `/logowanie/mfa/klucz/opcje`, `/logowanie/klucz`). Sesja powstaje dopiero po tym kroku.
 
 ## Kto korzysta
 `js/login.js` montuje komponent w kontenerze `[data-komponent="login-second-factor"]` i woła `pokaz` po odpowiedzi

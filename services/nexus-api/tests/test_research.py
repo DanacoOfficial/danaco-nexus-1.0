@@ -807,14 +807,14 @@ def test_api_requires_session(tmp_path: Path) -> None:
         data_dir=tmp_path / "d", database_url=f"sqlite+aiosqlite:///{(tmp_path / 'a.db').as_posix()}"
     )
     with TestClient(create_app(settings)) as client:
-        assert client.get("/api/research/kolekcje").status_code == 401
+        assert client.get("/api/research/collections").status_code == 401
 
 
 def test_api_collections_sources_notes(api_client: tuple[TestClient, FakeKnowledge, Settings]) -> None:
     client, knowledge, _settings = api_client
-    assert client.post("/api/research/kolekcje", json={"name": "Bez CSRF"}).status_code == 403
+    assert client.post("/api/research/collections", json={"name": "Bez CSRF"}).status_code == 403
     created = client.post(
-        "/api/research/kolekcje",
+        "/api/research/collections",
         json={"name": "  Pompy   ciepła ", "description": "Temat domu"},
         headers=HEADERS,
     )
@@ -824,7 +824,7 @@ def test_api_collections_sources_notes(api_client: tuple[TestClient, FakeKnowled
     cid = collection["id"]
 
     page = client.post(
-        f"/api/research/kolekcje/{cid}/zrodla", json={"url": "https://example.com/pompy"}, headers=HEADERS
+        f"/api/research/collections/{cid}/sources", json={"url": "https://example.com/pompy"}, headers=HEADERS
     )
     assert page.status_code == 201, page.text
     source = page.json()
@@ -833,62 +833,64 @@ def test_api_collections_sources_notes(api_client: tuple[TestClient, FakeKnowled
     assert source["id"] in knowledge.entries  # indeksowanie w tle po odpowiedzi
 
     text = client.post(
-        f"/api/research/kolekcje/{cid}/zrodla",
+        f"/api/research/collections/{cid}/sources",
         json={"title": "Oferta instalatora", "content": "Cena montażu pompy 42 000 zł."},
         headers=HEADERS,
     ).json()
     assert text["kind"] == "tekst"
 
     blocked = client.post(
-        f"/api/research/kolekcje/{cid}/zrodla",
+        f"/api/research/collections/{cid}/sources",
         json={"url": "http://wewnetrzny.example.com/"},
         headers=HEADERS,
     )
     assert blocked.status_code == 422 and "zablokowane" in blocked.json()["detail"]
-    assert client.post(f"/api/research/kolekcje/{cid}/zrodla", json={}, headers=HEADERS).status_code == 422
+    assert (
+        client.post(f"/api/research/collections/{cid}/sources", json={}, headers=HEADERS).status_code == 422
+    )
 
-    listing = client.get(f"/api/research/kolekcje/{cid}/zrodla").json()
+    listing = client.get(f"/api/research/collections/{cid}/sources").json()
     assert {item["id"] for item in listing} == {source["id"], text["id"]}
-    assert all(item["indexed"] for item in client.get(f"/api/research/kolekcje/{cid}/zrodla").json())
-    full = client.get(f"/api/research/zrodla/{source['id']}").json()
+    assert all(item["indexed"] for item in client.get(f"/api/research/collections/{cid}/sources").json())
+    full = client.get(f"/api/research/sources/{source['id']}").json()
     assert "COP dobrych modeli" in full["content"]
 
     note = client.post(
-        f"/api/research/kolekcje/{cid}/notatki",
+        f"/api/research/collections/{cid}/notes",
         json={"title": "Wniosek", "content": "Montaż pompy się opłaca.", "source_id": source["id"]},
         headers=HEADERS,
     )
     assert note.status_code == 201
     note_id = note.json()["id"]
     edited = client.patch(
-        f"/api/research/notatki/{note_id}", json={"content": "Zmieniona treść"}, headers=HEADERS
+        f"/api/research/notes/{note_id}", json={"content": "Zmieniona treść"}, headers=HEADERS
     )
     assert edited.json()["content"] == "Zmieniona treść"
     assert knowledge.entries[note_id][1].endswith("Zmieniona treść")
 
-    collections = client.get("/api/research/kolekcje").json()
+    collections = client.get("/api/research/collections").json()
     assert collections[0]["sources"] == 2 and collections[0]["notes"] == 1
 
-    odpowiedz = client.get("/api/research/szukaj", params={"q": "montażu", "collection_id": cid})
+    odpowiedz = client.get("/api/research/search", params={"q": "montażu", "collection_id": cid})
     assert odpowiedz.status_code == 200, odpowiedz.text
     found = odpowiedz.json()
     assert [hit["id"] for hit in found["results"]] == [text["id"]]
     assert found["results"][0]["type"] == "source"
 
-    renamed = client.patch(f"/api/research/zrodla/{text['id']}", json={"title": "Oferta A"}, headers=HEADERS)
+    renamed = client.patch(f"/api/research/sources/{text['id']}", json={"title": "Oferta A"}, headers=HEADERS)
     assert renamed.json()["title"] == "Oferta A"
-    assert client.delete(f"/api/research/zrodla/{text['id']}", headers=HEADERS).json() == {"ok": True}
+    assert client.delete(f"/api/research/sources/{text['id']}", headers=HEADERS).json() == {"ok": True}
     assert text["id"] in knowledge.deleted
-    assert client.get(f"/api/research/zrodla/{text['id']}").status_code == 404
+    assert client.get(f"/api/research/sources/{text['id']}").status_code == 404
 
-    assert client.delete(f"/api/research/kolekcje/{cid}", headers=HEADERS).json() == {"ok": True}
+    assert client.delete(f"/api/research/collections/{cid}", headers=HEADERS).json() == {"ok": True}
     assert source["id"] in knowledge.deleted and note_id in knowledge.deleted
-    assert client.get("/api/research/kolekcje").json() == []
+    assert client.get("/api/research/collections").json() == []
 
 
 def test_api_file_source(api_client: tuple[TestClient, FakeKnowledge, Settings], tmp_path: Path) -> None:
     client, knowledge, _settings = api_client
-    cid = client.post("/api/research/kolekcje", json={"name": "Pliki"}, headers=HEADERS).json()["id"]
+    cid = client.post("/api/research/collections", json={"name": "Pliki"}, headers=HEADERS).json()["id"]
     uploaded = client.post(
         "/api/files",
         files={
@@ -897,7 +899,7 @@ def test_api_file_source(api_client: tuple[TestClient, FakeKnowledge, Settings],
         headers=HEADERS,
     ).json()
     response = client.post(
-        f"/api/research/kolekcje/{cid}/zrodla", json={"file_id": uploaded["id"]}, headers=HEADERS
+        f"/api/research/collections/{cid}/sources", json={"file_id": uploaded["id"]}, headers=HEADERS
     )
     assert response.status_code == 201, response.text
     source = response.json()
@@ -907,7 +909,7 @@ def test_api_file_source(api_client: tuple[TestClient, FakeKnowledge, Settings],
         "/api/files", files={"file": ("zdjecie.png", b"\x89PNG\r\n\x1a\n", "image/png")}, headers=HEADERS
     ).json()
     refused = client.post(
-        f"/api/research/kolekcje/{cid}/zrodla", json={"file_id": image["id"]}, headers=HEADERS
+        f"/api/research/collections/{cid}/sources", json={"file_id": image["id"]}, headers=HEADERS
     )
     assert refused.status_code == 422
 
@@ -915,10 +917,10 @@ def test_api_file_source(api_client: tuple[TestClient, FakeKnowledge, Settings],
 def test_api_preview_blocks_private_address(api_client: tuple[TestClient, FakeKnowledge, Settings]) -> None:
     client, _knowledge, _settings = api_client
     response = client.post(
-        "/api/research/podglad", json={"url": "http://wewnetrzny.example.com/"}, headers=HEADERS
+        "/api/research/preview", json={"url": "http://wewnetrzny.example.com/"}, headers=HEADERS
     )
     assert response.status_code == 422
-    preview = client.post("/api/research/podglad", json={"url": "https://example.com/pompy"}, headers=HEADERS)
+    preview = client.post("/api/research/preview", json={"url": "https://example.com/pompy"}, headers=HEADERS)
     assert preview.json()["site_name"] == "Energia Dziś"
 
 
@@ -936,7 +938,7 @@ def _database_call(settings: Settings, action: Callable[[Database], Any]) -> Any
 def test_api_research_flow(api_client: tuple[TestClient, FakeKnowledge, Settings]) -> None:
     client, _knowledge, settings = api_client
     started = client.post(
-        "/api/research/badania",
+        "/api/research/research",
         json={"question": "Czy pompa ciepła opłaca się w starym domu?", "kind": "deep", "depth": "quick"},
         headers=HEADERS,
     )
@@ -963,10 +965,10 @@ def test_api_research_flow(api_client: tuple[TestClient, FakeKnowledge, Settings
     assert "Deep Research" in prompt and "knowledge_save" in prompt
     assert prompt.endswith("Czy pompa ciepła opłaca się w starym domu?")
 
-    listing = client.get("/api/research/badania").json()
+    listing = client.get("/api/research/research").json()
     assert [item["id"] for item in listing] == [report["id"]]
     assert listing[0]["status"] == "queued"
-    collections = client.get("/api/research/kolekcje").json()
+    collections = client.get("/api/research/collections").json()
     assert [item["name"] for item in collections] == ["Badania"]
 
     async def finish(database: Database) -> None:
@@ -999,7 +1001,7 @@ def test_api_research_flow(api_client: tuple[TestClient, FakeKnowledge, Settings
             )
 
     _database_call(settings, finish)
-    detail = client.get(f"/api/research/badania/{report['id']}").json()
+    detail = client.get(f"/api/research/research/{report['id']}").json()
     assert detail["status"] == "done" and not detail["active"]
     assert (
         detail["report"]
@@ -1007,14 +1009,14 @@ def test_api_research_flow(api_client: tuple[TestClient, FakeKnowledge, Settings
     )
 
     scholar_run = client.post(
-        "/api/research/badania",
+        "/api/research/research",
         json={"question": "heat pump efficiency", "kind": "scholar", "save_sources": False},
         headers=HEADERS,
     ).json()
     assert scholar_run["collection_id"] is None
     assert scholar_run["title"].startswith("Prace naukowe: ")
-    assert client.delete(f"/api/research/badania/{report['id']}", headers=HEADERS).json() == {"ok": True}
-    assert [item["id"] for item in client.get("/api/research/badania").json()] == [scholar_run["id"]]
+    assert client.delete(f"/api/research/research/{report['id']}", headers=HEADERS).json() == {"ok": True}
+    assert [item["id"] for item in client.get("/api/research/research").json()] == [scholar_run["id"]]
 
     async def reports(database: Database) -> int:
         async with database.session() as session:
@@ -1025,22 +1027,24 @@ def test_api_research_flow(api_client: tuple[TestClient, FakeKnowledge, Settings
 
 def test_api_chat_with_documents(api_client: tuple[TestClient, FakeKnowledge, Settings]) -> None:
     client, _knowledge, settings = api_client
-    cid = client.post("/api/research/kolekcje", json={"name": "Dom"}, headers=HEADERS).json()["id"]
+    cid = client.post("/api/research/collections", json={"name": "Dom"}, headers=HEADERS).json()["id"]
     source = client.post(
-        f"/api/research/kolekcje/{cid}/zrodla",
+        f"/api/research/collections/{cid}/sources",
         json={"title": "Umowa", "content": "Termin: 30 dni."},
         headers=HEADERS,
     ).json()
     note = client.post(
-        f"/api/research/kolekcje/{cid}/notatki", json={"content": "Zapytać o gwarancję."}, headers=HEADERS
+        f"/api/research/collections/{cid}/notes", json={"content": "Zapytać o gwarancję."}, headers=HEADERS
     ).json()
 
-    assert client.post("/api/research/rozmowa", json={}, headers=HEADERS).status_code == 422
-    missing = client.post("/api/research/rozmowa", json={"source_ids": [str(uuid.uuid4())]}, headers=HEADERS)
+    assert client.post("/api/research/conversation", json={}, headers=HEADERS).status_code == 422
+    missing = client.post(
+        "/api/research/conversation", json={"source_ids": [str(uuid.uuid4())]}, headers=HEADERS
+    )
     assert missing.status_code == 404
 
     chosen = client.post(
-        "/api/research/rozmowa",
+        "/api/research/conversation",
         json={"source_ids": [source["id"]], "note_ids": [note["id"]], "question": "Jaki jest termin?"},
         headers=HEADERS,
     )
@@ -1065,14 +1069,14 @@ def test_api_chat_with_documents(api_client: tuple[TestClient, FakeKnowledge, Se
     # Plan wejściowy pozwala na cztery zadania naraz, a każda rozmowa zostawia zadanie
     # w kolejce: piąta musi poczekać, aż któreś się skończy albo zostanie anulowane.
     for _ in range(3):
-        kolejna = client.post("/api/research/rozmowa", json={"collection_id": cid}, headers=HEADERS)
+        kolejna = client.post("/api/research/conversation", json={"collection_id": cid}, headers=HEADERS)
         assert kolejna.status_code == 201, kolejna.text
-    zajete = client.post("/api/research/rozmowa", json={"collection_id": cid}, headers=HEADERS)
+    zajete = client.post("/api/research/conversation", json={"collection_id": cid}, headers=HEADERS)
     assert zajete.status_code == 409, zajete.text
     anulowane = client.post(f"/api/runs/{data['run_id']}/cancel", headers=HEADERS)
     assert anulowane.status_code == 200, anulowane.text
 
-    whole = client.post("/api/research/rozmowa", json={"collection_id": cid}, headers=HEADERS).json()
+    whole = client.post("/api/research/conversation", json={"collection_id": cid}, headers=HEADERS).json()
     assert whole["title"] == "Dokumenty: Dom"
     assert json.dumps(whole)
 
@@ -1128,9 +1132,9 @@ def test_indeksowanie_zrodla_jest_platne(
     def obciazenia() -> list[tuple[int, str]]:
         return [(-int(o["kredyty"]), str(o["opis"])) for o in home.obciazenia]
 
-    cid = client.post("/api/research/kolekcje", json={"name": "Koszty"}, headers=HEADERS).json()["id"]
+    cid = client.post("/api/research/collections", json={"name": "Koszty"}, headers=HEADERS).json()["id"]
     zrodlo = client.post(
-        f"/api/research/kolekcje/{cid}/zrodla",
+        f"/api/research/collections/{cid}/sources",
         json={"title": "Notatka", "content": "Treść do indeksu."},
         headers=HEADERS,
     ).json()
@@ -1141,7 +1145,7 @@ def test_indeksowanie_zrodla_jest_platne(
         raise RuntimeError("Qdrant niedostępny")
 
     knowledge.index = awaria  # type: ignore[method-assign]
-    assert client.post(f"/api/research/zrodla/{zrodlo['id']}/indeksuj", headers=HEADERS).status_code == 202
+    assert client.post(f"/api/research/sources/{zrodlo['id']}/indeksuj", headers=HEADERS).status_code == 202
     assert len(obciazenia()) == 1
 
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.

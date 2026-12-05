@@ -10,7 +10,7 @@
 // License:          see the LICENSE file or https://www.danaco-group.pl
 /**
  * Plans of Nexus Home and what they mean for Sync. Plans are defined and sold only by Nexus Home
- * (`KATALOG` of Home, accounts contract); Sync reads the plan code from `GET /api/dostep/ja` and the
+ * (`KATALOG` of Home, accounts contract); Sync reads the plan code from `GET /api/access/me` and the
  * limits it enforces (`synchronizacja`, `wersjonowanie`) from the same answer. The table below is the
  * fallback for an answer without `limity`; it repeats the catalog of Home and changes with it.
  */

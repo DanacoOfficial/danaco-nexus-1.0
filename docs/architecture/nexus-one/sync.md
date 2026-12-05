@@ -87,7 +87,7 @@ Klucz keystore (16 bajtów, wymagany przez protokół do inicjalizacji Nigori) j
 
 ## 4. Plan konta
 
-Plany definiuje i sprzedaje wyłącznie Nexus Home; Sync ich nie ustala. Przy każdym tokenie Home (`HomeAwareJwtVerifier`) odczytuje plan z `GET /api/dostep/ja` (token wywołującego) i trzyma go w pamięci przez minutę na `sub`.
+Plany definiuje i sprzedaje wyłącznie Nexus Home; Sync ich nie ustala. Przy każdym tokenie Home (`HomeAwareJwtVerifier`) odczytuje plan z `GET /api/access/me` (token wywołującego) i trzyma go w pamięci przez minutę na `sub`.
 `Principal.plan` ma kod planu Home (`free`, `standard`, `premium`, `professional`, `ultra`, `bez_limitu`), a `Principal.limits` limity `synchronizacja` i `wersjonowanie`: z mapy `limity` odpowiedzi Home, a gdy jej brak,
 z tabeli `PLAN_LIMITS` (`packages/service-kit/src/plans.ts`, kopia katalogu Home: `synchronizacja` i `wersjonowanie` mają `professional`, `ultra` i `bez_limitu`). Plan `null` (Home podaje go tylko dla planów z asystentem)
 oznacza `free`. Brak odpowiedzi Home daje `free` na dziesięć sekund; synchronizacja przeglądarki nie zależy od planu, więc żaden punkt Sync nie jest przez limity wyłączany. Kolumna `account.subscriptions.plan` ma ten sam
@@ -97,11 +97,11 @@ zestaw wartości (migracja `0005_plans_nexus_home.sql`, dawne `plus`, `pro`, `bu
 
 ## 5. Usunięcie konta
 
-`POST /wewnetrzne/konta/{sub}/usun` (sekret `X-Nexus-One-Sekret`) kasuje od razu konto Nexus One powiązane z `sub` razem ze wszystkimi danymi: magazyn Sync, urządzenia, sesje, powiązanie z Home i dziennik audytowy
+`POST /internal/accounts/{sub}/delete` (sekret `X-Nexus-One-Sekret`) kasuje od razu konto Nexus One powiązane z `sub` razem ze wszystkimi danymi: magazyn Sync, urządzenia, sesje, powiązanie z Home i dziennik audytowy
 ([Natychmiastowe usunięcie konta Nexus One](../../adr/nexus-one/0070-immediate-account-erasure.md)). Nic nie zostaje, także wpis o samym usunięciu. Brak opłaty nie usuwa danych Sync, bo plan bezpłatny je obejmuje
 ([Wygaśnięcie płatności i dane Sync](../../adr/nexus-one/0071-lapse-of-payment-and-sync-data.md)).
 
-Zdarzenia konta Home (`POST /wewnetrzne/zdarzenia-konta`, nagłówek `X-Nexus-Sekret`): `konto_usuniete` robi to samo (204), `dane_ponad_plan_do_usuniecia` odpowiada 200 `{ "wykonano": false }`. Trasa jest wewnętrzna
+Zdarzenia konta Home (`POST /internal/account-events`, nagłówek `X-Nexus-Sekret`): `konto_usuniete` robi to samo (204), `dane_ponad_plan_do_usuniecia` odpowiada 200 `{ "wykonano": false }`. Trasa jest wewnętrzna
 (serwer Caddy: 404).
 
 ---

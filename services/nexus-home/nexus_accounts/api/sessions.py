@@ -23,7 +23,7 @@ from nexus_accounts.api.auth import token_hash
 from nexus_home.config import Settings
 from nexus_home.models.accounts import PortalUser
 
-router = APIRouter(prefix="/api/konto", tags=["konto"])
+router = APIRouter(prefix="/api/account", tags=["konto"])
 
 
 def _biezaca(request: Request) -> str:
@@ -31,14 +31,14 @@ def _biezaca(request: Request) -> str:
     return token_hash(request.cookies.get(settings.cookie_name, ""))
 
 
-@router.get("/sesje")
+@router.get("/sessions")
 async def sesje(request: Request, user: PortalUser = Depends(konta.wymagaj_konta)) -> list[dict[str, Any]]:
     """Ważne sesje konta w przeglądarkach; ``biezaca`` oznacza tę, z której przyszło żądanie."""
     async with request.app.state.database.session() as session:
         return await sesje_przegladarki.lista(session, user.id, _biezaca(request))
 
 
-@router.delete("/sesje/pozostale")
+@router.delete("/sessions/others")
 async def zakoncz_pozostale(
     request: Request, user: PortalUser = Depends(konta.wymagaj_konta)
 ) -> dict[str, Any]:
@@ -55,7 +55,7 @@ async def zakoncz_pozostale(
     return {"ok": True, "zakonczone": liczba}
 
 
-@router.delete("/sesje/{sesja_id}")
+@router.delete("/sessions/{sesja_id}")
 async def zakoncz_sesje(
     sesja_id: str, request: Request, user: PortalUser = Depends(konta.wymagaj_konta)
 ) -> dict[str, bool]:
@@ -73,7 +73,7 @@ async def zakoncz_sesje(
     return {"ok": True}
 
 
-@router.get("/dziennik")
+@router.get("/log")
 async def dziennik(request: Request, user: PortalUser = Depends(konta.wymagaj_konta)) -> list[dict[str, Any]]:
     """Ostatnie zdarzenia bezpieczeństwa konta, od najnowszego."""
     wpisy = await dziennik_bezpieczenstwa.ostatnie(request.app.state.database, user.id)

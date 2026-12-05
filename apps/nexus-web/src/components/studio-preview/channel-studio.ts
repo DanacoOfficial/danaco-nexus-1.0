@@ -28,7 +28,7 @@ export function kluczPiaskownicy(p: Pick<PiaskownicaStudia, "rozmowa" | "rodzaj"
 }
 
 export async function pobierzPiaskownice(): Promise<PiaskownicaStudia[]> {
-  const odpowiedz = await apiRequest<{ piaskownice: PiaskownicaStudia[] }>("GET", "/api/studio/piaskownice");
+  const odpowiedz = await apiRequest<{ piaskownice: PiaskownicaStudia[] }>("GET", "/api/studio/sandboxes");
   return odpowiedz.piaskownice;
 }
 
@@ -36,7 +36,7 @@ export async function pobierzPiaskownice(): Promise<PiaskownicaStudia[]> {
 export async function pobierzHaslo(p: Pick<PiaskownicaStudia, "rozmowa" | "rodzaj">): Promise<string> {
   const odpowiedz = await apiRequest<{ haslo: string }>(
     "GET",
-    `/api/studio/rozmowy/${encodeURIComponent(p.rozmowa)}/piaskownice/${encodeURIComponent(p.rodzaj)}/dostep`,
+    `/api/studio/conversations/${encodeURIComponent(p.rozmowa)}/sandboxes/${encodeURIComponent(p.rodzaj)}/access`,
   );
   return odpowiedz.haslo;
 }
@@ -47,7 +47,7 @@ export function adresStrumienia(
   lokalizacja: Pick<Location, "protocol" | "host"> = window.location,
 ): string {
   const schemat = lokalizacja.protocol === "https:" ? "wss:" : "ws:";
-  return `${schemat}//${lokalizacja.host}/api/studio/rozmowy/${encodeURIComponent(p.rozmowa)}/piaskownice/${encodeURIComponent(p.rodzaj)}/ws`;
+  return `${schemat}//${lokalizacja.host}/api/studio/conversations/${encodeURIComponent(p.rozmowa)}/sandboxes/${encodeURIComponent(p.rodzaj)}/ws`;
 }
 
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.

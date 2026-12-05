@@ -47,7 +47,7 @@ export function previewFetch(lang: Language, plan: PlanMode): typeof fetch {
   return async (input) => {
     const url = new URL(new Request(input).url);
     switch (url.pathname) {
-      case '/api/nexus-one/uprawnienia':
+      case '/api/nexus-one/permissions':
         if (plan === 'down') return json({ detail: 'down' }, 503);
         return json({
           plan: plan === 'pro' ? 'pro' : null,
@@ -57,7 +57,7 @@ export function previewFetch(lang: Language, plan: PlanMode): typeof fetch {
           kredyty: plan === 'pro' ? 420 : null,
           zakup_url: 'https://nexus.preview/portal/cennik?z=nexus-one',
         });
-      case '/api/nexus-one/kalendarz/nastepne': {
+      case '/api/nexus-one/calendar/next': {
         const start = Date.now() + 40 * MINUTE;
         return json({
           wydarzenia: EVENTS[lang].map(([tytul, miejsce], index) => ({
@@ -69,7 +69,7 @@ export function previewFetch(lang: Language, plan: PlanMode): typeof fetch {
           pozostale_dzis: 1,
         });
       }
-      case '/api/cloud/lista':
+      case '/api/cloud/list':
         return json({
           path: '/',
           entries: FILES[lang].map((name, index) => ({
@@ -82,7 +82,7 @@ export function previewFetch(lang: Language, plan: PlanMode): typeof fetch {
             shared_link: index === 0,
           })),
         });
-      case '/api/cloud/miejsce':
+      case '/api/cloud/space':
         return json({ used: 3_400_000_000, available: 10_000_000_000 });
       case '/api/conversations':
         return json([

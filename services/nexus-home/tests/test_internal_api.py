@@ -75,7 +75,7 @@ async def _running(app: Any) -> AsyncIterator[httpx.ASGITransport]:
 def accounts(tmp_path: Path) -> Iterator[TestClient]:
     with TestClient(create_accounts_app(_settings(tmp_path, "konta"), dzienniki=False)) as klient:
         odpowiedz = klient.post(
-            "/api/konto/rejestracja",
+            "/api/account/registration",
             json={"email": EMAIL, "password": HASLO, "name": "Jan Kowalski", "zgoda": True},
             headers={"X-Nexus-Request": "1"},
         )
@@ -102,16 +102,16 @@ def registries() -> Iterator[None]:
 
 
 def test_podpis_obejmuje_czas_metode_sciezke_i_tresc() -> None:
-    naglowek = service_auth.sign(KLUCZ, "post", "/wewnetrzne/x?a=1", b"{}", timestamp=1_000)
-    assert service_auth.signature_valid(KLUCZ, "POST", "/wewnetrzne/x?a=1", b"{}", naglowek, now=1_100)
-    assert not service_auth.signature_valid(KLUCZ, "POST", "/wewnetrzne/x?a=2", b"{}", naglowek, now=1_100)
-    assert not service_auth.signature_valid(KLUCZ, "POST", "/wewnetrzne/x?a=1", b"[]", naglowek, now=1_100)
-    assert not service_auth.signature_valid(KLUCZ, "GET", "/wewnetrzne/x?a=1", b"{}", naglowek, now=1_100)
+    naglowek = service_auth.sign(KLUCZ, "post", "/internal/x?a=1", b"{}", timestamp=1_000)
+    assert service_auth.signature_valid(KLUCZ, "POST", "/internal/x?a=1", b"{}", naglowek, now=1_100)
+    assert not service_auth.signature_valid(KLUCZ, "POST", "/internal/x?a=2", b"{}", naglowek, now=1_100)
+    assert not service_auth.signature_valid(KLUCZ, "POST", "/internal/x?a=1", b"[]", naglowek, now=1_100)
+    assert not service_auth.signature_valid(KLUCZ, "GET", "/internal/x?a=1", b"{}", naglowek, now=1_100)
     assert not service_auth.signature_valid(
-        b"z" * 48, "POST", "/wewnetrzne/x?a=1", b"{}", naglowek, now=1_100
+        b"z" * 48, "POST", "/internal/x?a=1", b"{}", naglowek, now=1_100
     )
-    assert not service_auth.signature_valid(KLUCZ, "POST", "/wewnetrzne/x?a=1", b"{}", naglowek, now=1_301)
-    assert not service_auth.signature_valid(KLUCZ, "POST", "/wewnetrzne/x?a=1", b"{}", "abc.def", now=1_100)
+    assert not service_auth.signature_valid(KLUCZ, "POST", "/internal/x?a=1", b"{}", naglowek, now=1_301)
+    assert not service_auth.signature_valid(KLUCZ, "POST", "/internal/x?a=1", b"{}", "abc.def", now=1_100)
 
 
 def test_klucz_krotszy_niz_32_bajty_wylacza_api(tmp_path: Path) -> None:
@@ -125,34 +125,36 @@ def test_klucz_krotszy_niz_32_bajty_wylacza_api(tmp_path: Path) -> None:
 
 
 def test_trasy_programu_kont_wymagaja_podpisu(accounts: TestClient) -> None:
-    sciezka = f"/wewnetrzne/program-kont/konto?email={EMAIL}"
+    sciezka = f"/internal/accounts-program/account?email={EMAIL}"
     assert accounts.get(sciezka).status_code == 401
     assert _signed(accounts, "GET", sciezka, klucz=b"z" * 48).status_code == 401
     konto = _signed(accounts, "GET", sciezka).json()
     assert konto["email"] == EMAIL and konto["name"] == "Jan Kowalski"
     assert (
-        _signed(accounts, "GET", f"/wewnetrzne/program-kont/konta/{konto['id']}").json()["id"] == konto["id"]
+        _signed(accounts, "GET", f"/internal/accounts-program/accounts/{konto['id']}").json()["id"] == konto[
+            "id"
+        ]
     )
-    assert _signed(accounts, "GET", "/wewnetrzne/program-kont/liczba").json() == {"liczba": 1}
-    domena = _signed(accounts, "GET", "/wewnetrzne/program-kont/domena?domena=example.com").json()
+    assert _signed(accounts, "GET", "/internal/accounts-program/count").json() == {"liczba": 1}
+    domena = _signed(accounts, "GET", "/internal/accounts-program/domain?domena=example.com").json()
     assert domena == {"identyfikatory": [konto["id"]]}
     zdarzenie = {"typ": "dane_ponad_plan", "tresc": {"plan": "free"}, "okres": "2026-11"}
     assert (
         "liczba"
         in _signed(
-            accounts, "POST", f"/wewnetrzne/program-kont/konta/{konto['id']}/zdarzenie", zdarzenie
+            accounts, "POST", f"/internal/accounts-program/accounts/{konto['id']}/event", zdarzenie
         ).json()
     )
-    usuniecie = _signed(accounts, "DELETE", f"/wewnetrzne/program-kont/konta/{konto['id']}?bez_home=1")
+    usuniecie = _signed(accounts, "DELETE", f"/internal/accounts-program/accounts/{konto['id']}?bez_home=1")
     assert usuniecie.json() == {"usuniete": True}
-    assert _signed(accounts, "GET", f"/wewnetrzne/program-kont/konta/{konto['id']}").status_code == 404
+    assert _signed(accounts, "GET", f"/internal/accounts-program/accounts/{konto['id']}").status_code == 404
 
 
 def test_bez_pliku_klucza_trasy_wewnetrzne_nie_istnieja(tmp_path: Path) -> None:
     with TestClient(
         create_accounts_app(_settings(tmp_path, "konta", klucz=False), dzienniki=False)
     ) as klient:
-        assert _signed(klient, "GET", "/wewnetrzne/program-kont/liczba").status_code == 404
+        assert _signed(klient, "GET", "/internal/accounts-program/count").status_code == 404
 
 
 def test_katalog_kont_przez_api_programu_kont(tmp_path: Path, registries: None) -> None:
@@ -162,7 +164,7 @@ def test_katalog_kont_przez_api_programu_kont(tmp_path: Path, registries: None) 
         async with _running(create_accounts_app(_settings(tmp_path, "konta"), dzienniki=False)) as transport:
             async with httpx.AsyncClient(transport=transport, base_url="http://konta.test") as strona:
                 rejestracja = await strona.post(
-                    "/api/konto/rejestracja",
+                    "/api/account/registration",
                     json={"email": EMAIL, "password": HASLO, "name": "Jan Kowalski", "zgoda": True},
                     headers={"X-Nexus-Request": "1"},
                 )
@@ -229,7 +231,7 @@ def test_obslugi_programu_kont_wolaja_home(tmp_path: Path, registries: None) -> 
                 )
                 await home_link.after_data_change(brak, konto_id)
                 async with httpx.AsyncClient(transport=transport, base_url="http://home.test") as bez_podpisu:
-                    assert (await bez_podpisu.get("/wewnetrzne/home/plan-do-zakupu")).status_code == 401
+                    assert (await bez_podpisu.get("/internal/home/plan-do-purchase")).status_code == 401
             finally:
                 home_link._client = None
                 await klient.close()
@@ -291,10 +293,10 @@ def test_trasy_home_czytaja_konta_z_programu_kont(tmp_path: Path, registries: No
                 naglowki = {"X-Nexus-Request": "1"}
                 dane = {"email": EMAIL, "password": HASLO, "name": "Jan Kowalski", "zgoda": True}
                 assert (
-                    await strona.post("/api/konto/rejestracja", json=dane, headers=naglowki)
+                    await strona.post("/api/account/registration", json=dane, headers=naglowki)
                 ).status_code == 201
                 logowanie = await strona.post(
-                    "/api/konto/logowanie", json={"email": EMAIL, "password": HASLO}, headers=naglowki
+                    "/api/account/login", json={"email": EMAIL, "password": HASLO}, headers=naglowki
                 )
                 assert logowanie.status_code == 200, logowanie.text
                 ciasteczko = f"nexus_home={strona.cookies['nexus_home']}"
@@ -312,21 +314,21 @@ def test_trasy_home_czytaja_konta_z_programu_kont(tmp_path: Path, registries: No
 
 async def _trasy_home(transport: httpx.ASGITransport, ciasteczko: str) -> None:
     async with httpx.AsyncClient(transport=transport, base_url="http://home.test") as home:
-        kredyty = "/api/konto/platnosci/kredyty"
+        kredyty = "/api/account/payments/credits"
         assert (await home.get(kredyty)).status_code == 401
         assert (await home.get(kredyty, headers={"Cookie": "nexus_home=obcy"})).status_code == 401
         assert (await home.get(kredyty, headers={"Cookie": ciasteczko})).status_code == 200
-        bez_tokenu = await home.get("/api/dostep/ja?aplikacja=nexus")
+        bez_tokenu = await home.get("/api/access/me?aplikacja=nexus")
         assert bez_tokenu.status_code == 401
         assert bez_tokenu.headers["WWW-Authenticate"].startswith("Bearer")
         zle = {"password": "to-nie-jest-haslo-konta"}
         bez_naglowka = await home.request(
-            "DELETE", "/api/konto/sync", json=zle, headers={"Cookie": ciasteczko}
+            "DELETE", "/api/account/sync", json=zle, headers={"Cookie": ciasteczko}
         )
         assert bez_naglowka.status_code == 403
         naglowki = {"Cookie": ciasteczko, "X-Nexus-Request": "1"}
         kody = [
-            (await home.request("DELETE", "/api/konto/sync", json=zle, headers=naglowki)) for _ in range(9)
+            (await home.request("DELETE", "/api/account/sync", json=zle, headers=naglowki)) for _ in range(9)
         ]
         assert kody[0].status_code == 401 and kody[0].json()["kod"] == KOD_ZLE_HASLO
         assert kody[-1].status_code == 429

@@ -36,7 +36,7 @@ Zespół Nexusa (programiści i agenci) oraz kontrola wydań `tools/nexus/releas
 | `test_agregaty_dziennika.py` | Agregaty dziennika dostępu dla pomiaru SEO (``tools/nexus/seo/aggregates_log.py``) | zespół (git) | tak |
 | `test_android_key.py` | Klucz podpisu APK: bez klucza budowa staje, odcisk porównywany bez ujawniania hasła | zespół (git) | tak |
 | `test_api.py` | Testy API: logowanie, ochrona CSRF, pliki, rozmowy, kolejka zadań i strumień zdarzeń | zespół (git) | tak |
-| `test_api_commands.py` | API listy poleceń „/” dla menu w polu wiadomości (``GET /api/polecenia``) | zespół (git) | tak |
+| `test_api_commands.py` | API listy poleceń „/” dla menu w polu wiadomości (``GET /api/commands``) | zespół (git) | tak |
 | `test_aplikacje.py` | Szablony aplikacji: wykaz i założenie projektu w module Kod | zespół (git) | tak |
 | `test_assistant_plan.py` | Asystent według planu w Nexus Home: rozmowy i zlecenia wymagają usługi ``agent`` | zespół (git) | tak |
 | `test_database_postgres_process.py` | Testy trybu PostgreSQL w pytest-xdist: każdy proces na własnej bazie (tests/conftest.py) | zespół (git) | tak |
@@ -162,12 +162,12 @@ Zespół Nexusa (programiści i agenci) oraz kontrola wydań `tools/nexus/releas
 | `test_mailboxes.py` | Moduł skrzynek: założenie przy opłaconym planie, nazwy i kolizje, wyłączony moduł (atrapa Stalwarta) | zespół (git) | tak |
 | `test_slady.py` | Ślady OpenTelemetry: identyfikator śladu to run_id, rodzic przechodzi do serwera MCP | zespół (git) | tak |
 | `test_pagination.py` | Stronicowanie listy rozmów i historii rozmowy | zespół (git) | tak |
-| `test_mailboxes_api.py` | Trasy ``/api/poczta/skrzynki``: izolacja kont i moduł wyłączony bez ustawień Stalwarta | zespół (git) | tak |
+| `test_mailboxes_api.py` | Trasy ``/api/mail/mailboxes``: izolacja kont i moduł wyłączony bez ustawień Stalwarta | zespół (git) | tak |
 | `test_mailboxes_client.py` | Klient API zarządzania Stalwarta: kształt wywołań JMAP i obsługa błędów (atrapa HTTP) | zespół (git) | tak |
 | `test_mailboxes_reconciliation.py` | Cykl życia skrzynek: wstrzymanie po wygaśnięciu subskrypcji, eksport i skasowanie po 30 dniach | zespół (git) | tak |
 | `test_speech.py` | Testy transkrypcji mowy (faster-whisper) | zespół (git) | tak |
 | `test_srodowisko.py` | Plik `.env.example` musi dać się wczytać i powłoką, i systemd | zespół (git) | tak |
-| `test_assetlinks.py` | Testy `/.well-known/assetlinks.json` (odciski aplikacji Android) i flagi `GET /api/urzadzenia/nexus-one` | zespół (git) | tak |
+| `test_assetlinks.py` | Testy `/.well-known/assetlinks.json` (odciski aplikacji Android) i flagi `GET /api/devices/nexus-one` | zespół (git) | tak |
 | `test_start.py` | Testy modułu „start”: pobieranie instalatorów, Web Push, zadania w toku, tryb osadzony | zespół (git) | tak |
 | `test_start_cli_sprzatanie.py` | Nieudany start CLI nie zostawia otwartego mostu MCP ani katalogów zadania | zespół (git) | tak |
 | `test_checksums_programs.py` | Sumy programów agenta w rejestrze katalogu: kontrola doctor | zespół (git) | tak |

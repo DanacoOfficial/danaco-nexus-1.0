@@ -1104,7 +1104,7 @@ def _czekaj_na(ws: Any, typ: str) -> dict[str, Any]:
 
 def test_ws_bez_sesji_jest_odrzucony(ustawienia: Settings, atrapa_konta: dict) -> None:
     with TestClient(create_app(ustawienia)) as anonim:
-        with anonim.websocket_connect("/api/przegladarka-na-zywo/ws", headers=ORIGIN) as ws:
+        with anonim.websocket_connect("/api/browser-on-live/ws", headers=ORIGIN) as ws:
             with pytest.raises(WebSocketDisconnect) as blad:
                 ws.receive_json()
             assert blad.value.code == kanal.KOD_BRAK_SESJI
@@ -1112,7 +1112,7 @@ def test_ws_bez_sesji_jest_odrzucony(ustawienia: Settings, atrapa_konta: dict) -
 
 def test_ws_z_obcym_originem_jest_odrzucony(klient: TestClient, atrapa_konta: dict) -> None:
     for naglowki in ({"origin": "https://zlosliwa.example"}, {}):
-        with klient.websocket_connect("/api/przegladarka-na-zywo/ws", headers=naglowki) as ws:
+        with klient.websocket_connect("/api/browser-on-live/ws", headers=naglowki) as ws:
             with pytest.raises(WebSocketDisconnect) as blad:
                 ws.receive_json()
             assert blad.value.code == kanal.KOD_OBCY_ORIGIN
@@ -1125,7 +1125,7 @@ def test_ws_z_originem_publicznego_adresu_jest_przyjety(
     klient.app.state.settings.public_url = "https://nexus.przyklad.pl"
     try:
         with klient.websocket_connect(
-            "/api/przegladarka-na-zywo/ws", headers={"origin": "https://nexus.przyklad.pl"}
+            "/api/browser-on-live/ws", headers={"origin": "https://nexus.przyklad.pl"}
         ) as ws:
             assert _pobierz_stan(ws)["aktywna"] is True
     finally:
@@ -1134,7 +1134,7 @@ def test_ws_z_originem_publicznego_adresu_jest_przyjety(
 
 def test_ws_dziala_na_sesji_swojego_konta_i_przekazuje_klatki(klient: TestClient, atrapa_konta: dict) -> None:
     atrapa_konta[ADMIN_OWNER] = AtrapaCdp(klatek=2)
-    with klient.websocket_connect("/api/przegladarka-na-zywo/ws", headers=ORIGIN) as ws:
+    with klient.websocket_connect("/api/browser-on-live/ws", headers=ORIGIN) as ws:
         stan = _pobierz_stan(ws)
         assert stan["aktywna"] and stan["sterowanie"] == "agent" and stan["adres"] == "https://przyklad.pl/"
         klatka_klienta = _czekaj_na(ws, "klatka")
@@ -1168,7 +1168,7 @@ def test_ws_widzi_tylko_przegladarke_wlasnego_konta(
 ) -> None:
     obce = uuid.uuid4()
     atrapa_konta[obce] = AtrapaCdp()  # cudza przeglądarka istnieje, ale to nie konto admina
-    with klient.websocket_connect("/api/przegladarka-na-zywo/ws", headers=ORIGIN) as ws:
+    with klient.websocket_connect("/api/browser-on-live/ws", headers=ORIGIN) as ws:
         stan = _pobierz_stan(ws)
         assert stan["aktywna"] is False
         assert atrapa_konta[obce].wywolania == []
@@ -1190,16 +1190,16 @@ def test_ws_widzi_tylko_przegladarke_wlasnego_konta(
     token = asyncio.run(zaloz_sesje())
     inny = TestClient(klient.app)
     inny.cookies.set(ustawienia.cookie_name, token)
-    with inny.websocket_connect("/api/przegladarka-na-zywo/ws", headers=ORIGIN) as ws:
+    with inny.websocket_connect("/api/browser-on-live/ws", headers=ORIGIN) as ws:
         assert _pobierz_stan(ws)["aktywna"] is True
     assert atrapa_konta[obce].wywolania, "konto obce dostało swoją przeglądarkę"
 
 
 def test_ws_druga_sesja_tego_samego_konta_jest_odrzucona(klient: TestClient, atrapa_konta: dict) -> None:
     atrapa_konta[ADMIN_OWNER] = AtrapaCdp()
-    with klient.websocket_connect("/api/przegladarka-na-zywo/ws", headers=ORIGIN) as pierwsza:
+    with klient.websocket_connect("/api/browser-on-live/ws", headers=ORIGIN) as pierwsza:
         _pobierz_stan(pierwsza)
-        with klient.websocket_connect("/api/przegladarka-na-zywo/ws", headers=ORIGIN) as druga:
+        with klient.websocket_connect("/api/browser-on-live/ws", headers=ORIGIN) as druga:
             blad = druga.receive_json()
             assert blad["typ"] == "blad" and blad["kod"] == "zajete" and "innym oknie" in blad["komunikat"]
             with pytest.raises(WebSocketDisconnect) as rozlaczenie:
@@ -1208,7 +1208,7 @@ def test_ws_druga_sesja_tego_samego_konta_jest_odrzucona(klient: TestClient, atr
         pierwsza.send_json({"typ": "ping", "t": 1})
         assert _czekaj_na(pierwsza, "pong")
     # po zamknięciu pierwszej można otworzyć nową
-    with klient.websocket_connect("/api/przegladarka-na-zywo/ws", headers=ORIGIN) as trzecia:
+    with klient.websocket_connect("/api/browser-on-live/ws", headers=ORIGIN) as trzecia:
         assert _pobierz_stan(trzecia)["aktywna"]
 
 
@@ -1219,7 +1219,7 @@ def test_ws_bezczynnosc_zamyka_polaczenie_wg_wstrzyknietego_zegara(
     monkeypatch.setattr(kanal, "ZEGAR", zegar)
     monkeypatch.setattr(kanal, "KROK_BEZCZYNNOSCI_S", 0.05)
     atrapa_konta[ADMIN_OWNER] = AtrapaCdp()
-    with klient.websocket_connect("/api/przegladarka-na-zywo/ws", headers=ORIGIN) as ws:
+    with klient.websocket_connect("/api/browser-on-live/ws", headers=ORIGIN) as ws:
         _pobierz_stan(ws)
         zegar.teraz += 601
         assert _czekaj_na(ws, "blad")["kod"] == "bezczynnosc"
@@ -1233,7 +1233,7 @@ def test_ws_czeka_na_przegladarke_agenta_i_podlacza_sie_gdy_powstanie(
     klient: TestClient, atrapa_konta: dict, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(kanal, "ODSTEP_SZUKANIA_S", 0.05)
-    with klient.websocket_connect("/api/przegladarka-na-zywo/ws", headers=ORIGIN) as ws:
+    with klient.websocket_connect("/api/browser-on-live/ws", headers=ORIGIN) as ws:
         assert _pobierz_stan(ws)["aktywna"] is False
         atrapa_konta[ADMIN_OWNER] = AtrapaCdp(klatek=1)
         assert _pobierz_stan(ws)["aktywna"] is True
@@ -1242,7 +1242,7 @@ def test_ws_czeka_na_przegladarke_agenta_i_podlacza_sie_gdy_powstanie(
 
 def test_ws_nieczytelny_tekst_nie_zrywa_polaczenia(klient: TestClient, atrapa_konta: dict) -> None:
     atrapa_konta[ADMIN_OWNER] = AtrapaCdp()
-    with klient.websocket_connect("/api/przegladarka-na-zywo/ws", headers=ORIGIN) as ws:
+    with klient.websocket_connect("/api/browser-on-live/ws", headers=ORIGIN) as ws:
         _pobierz_stan(ws)
         ws.send_text("{nie json")
         assert _czekaj_na(ws, "blad")["kod"] == "format"
@@ -1255,7 +1255,7 @@ def test_modul_jest_rejestrowany_automatycznie_bez_zmian_w_app() -> None:
 
     assert kanal.router in routers()
     sciezki = {r.path for r in kanal.router.routes}
-    assert "/api/przegladarka-na-zywo/ws" in sciezki
+    assert "/api/browser-on-live/ws" in sciezki
 
 
 # ======================================================================================

@@ -84,7 +84,7 @@ def _available(request: Request) -> bool:
     )
 
 
-@router.get("/klucz")
+@router.get("/key")
 async def public_key(request: Request) -> dict[str, Any]:
     """Klucz publiczny VAPID (``applicationServerKey``) i liczba zapisanych subskrypcji."""
     database: Database = request.app.state.database
@@ -100,7 +100,7 @@ async def public_key(request: Request) -> dict[str, Any]:
     }
 
 
-@router.post("/subskrypcje", status_code=status.HTTP_201_CREATED)
+@router.post("/subscriptions", status_code=status.HTTP_201_CREATED)
 async def subscribe(payload: NewSubscription, request: Request) -> dict[str, Any]:
     """Zapisuje (albo odświeża) subskrypcję przeglądarki."""
     if not _available(request):
@@ -127,7 +127,7 @@ async def subscribe(payload: NewSubscription, request: Request) -> dict[str, Any
     return {"ok": True}
 
 
-@router.post("/wypisz")
+@router.post("/unsubscribe")
 async def unsubscribe(payload: RemoveSubscription, request: Request) -> dict[str, bool]:
     """Usuwa subskrypcję (wyłączenie powiadomień na tym urządzeniu)."""
     database: Database = request.app.state.database

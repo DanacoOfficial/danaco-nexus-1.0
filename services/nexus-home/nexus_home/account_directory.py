@@ -14,7 +14,7 @@ Plany, płatności i trasy Home (``platnosci``, ``lejek``, ``plany_reczne``, ``p
 ``zachowanie_danych``, ``dostep``, ``aplikacje``, ``api/{platnosci,rodzina_firma,administracja,dostep}``)
 nie importują modeli ani modułów kont, tylko ten moduł. W jednym procesie funkcje czytają wspólną bazę
 (``nexus_accounts.directory``); gdy Home ma ``accounts_url`` i klucz wewnętrznego API, ``connect``
-przełącza je na wywołania programu kont (``/wewnetrzne/program-kont/…``). Argument ``session`` dotyczy
+przełącza je na wywołania programu kont (``/internal/accounts-program/…``). Argument ``session`` dotyczy
 wtedy tylko bazy Home.
 """
 
@@ -63,7 +63,7 @@ __all__ = [
     "zmien_dawny_plan",
 ]
 
-PREFIX = "/wewnetrzne/program-kont"
+PREFIX = "/internal/accounts-program"
 MAX_HASLO = konta.MAX_HASLO
 # Odmowy programu kont przekazywane klientowi Home bez zmian (sesja, token, limit prób).
 PRZEKAZYWANE = frozenset({401, 403, 429})
@@ -125,7 +125,7 @@ async def wymagaj_konta(request: Request) -> KontoKlienta:
     if _client is None:
         sesja = await directory.session_account(request.app.state.database, token)
     else:
-        wynik = await _json("POST", "/sesja", json={"token": token})
+        wynik = await _json("POST", "/session", json={"token": token})
         sesja = SesjaKonta(KontoKlienta.from_json(wynik["konto"]), bool(wynik["haslo_do_zmiany"]))
     if request.method not in SAFE_METHODS:
         konta.sprawdz_naglowek(request)
@@ -139,7 +139,7 @@ async def token_dostepu(request: Request) -> uuid.UUID:
     if _client is None:
         return (await sprawdz_token_dostepu(request, None, odbiorca=None)).owner_id
     naglowek = request.headers.get("Authorization")
-    wynik = await _json("GET", "/token-dostepu", headers={"Authorization": naglowek} if naglowek else None)
+    wynik = await _json("GET", "/token-access", headers={"Authorization": naglowek} if naglowek else None)
     return uuid.UUID(wynik["sub"])
 
 
@@ -153,7 +153,7 @@ async def konto_z_powierzeniem(
             if konto_klienta is None:
                 return None, None
             return konto_klienta, await directory.entrustment(session, konto_id)
-    odpowiedz = await _odpowiedz("GET", f"/konta/{konto_id}/powierzenie")
+    odpowiedz = await _odpowiedz("GET", f"/accounts/{konto_id}/entrustment")
     if odpowiedz.status_code == 404:
         return None, None
     if not odpowiedz.is_success:
@@ -167,7 +167,7 @@ async def zapisz_zgody_zakupu(database: Database, konto_id: uuid.UUID, kwota_bru
     if _client is None:
         await directory.record_purchase_consents(database, konto_id, kwota_brutto_gr)
         return
-    await _json("POST", f"/konta/{konto_id}/zgody-zakupu", json={"kwota_brutto_gr": kwota_brutto_gr})
+    await _json("POST", f"/accounts/{konto_id}/consents-purchase", json={"kwota_brutto_gr": kwota_brutto_gr})
 
 
 async def potwierdz_haslo(request: Request, konto_id: uuid.UUID, haslo: str, licznik: str) -> bool:
@@ -178,33 +178,33 @@ async def potwierdz_haslo(request: Request, konto_id: uuid.UUID, haslo: str, lic
         database = request.app.state.database
         return await directory.check_password(database, konto_id, haslo, licznik, adres, prob)
     tresc = {"haslo": haslo, "licznik": licznik, "adres": adres}
-    return bool((await _json("POST", f"/konta/{konto_id}/haslo", json=tresc))["zgodne"])
+    return bool((await _json("POST", f"/accounts/{konto_id}/password", json=tresc))["zgodne"])
 
 
 async def konto(session: AsyncSession, konto_id: uuid.UUID) -> KontoKlienta | None:
     if _client is None:
         return await directory.account(session, konto_id)
-    return await _account_or_none(f"/konta/{konto_id}")
+    return await _account_or_none(f"/accounts/{konto_id}")
 
 
 async def konto_po_adresie(session: AsyncSession, email: str) -> KontoKlienta | None:
     if _client is None:
         return await directory.account_by_email(session, email)
-    return await _account_or_none("/konto", {"email": email})
+    return await _account_or_none("/account", {"email": email})
 
 
 async def identyfikatory_w_domenie(session: AsyncSession, domena: str) -> set[str]:
     """Identyfikatory (tekst) kont z adresem ``@<domena>``."""
     if _client is None:
         return await directory.ids_in_domain(session, domena)
-    wynik = await _client.call("GET", f"{PREFIX}/domena", params={"domena": domena})
+    wynik = await _client.call("GET", f"{PREFIX}/domain", params={"domena": domena})
     return set(wynik["identyfikatory"])
 
 
 async def liczba_kont(session: AsyncSession, *, tylko_aktywowane: bool = False) -> int:
     if _client is None:
         return await directory.count_accounts(session, tylko_aktywowane=tylko_aktywowane)
-    wynik = await _client.call("GET", f"{PREFIX}/liczba", params={"tylko_aktywowane": tylko_aktywowane})
+    wynik = await _client.call("GET", f"{PREFIX}/count", params={"tylko_aktywowane": tylko_aktywowane})
     return int(wynik["liczba"])
 
 
@@ -212,7 +212,7 @@ async def zmien_dawny_plan(session: AsyncSession, dawny: str, nowy: str) -> int:
     """Zmienia kod planu w dawnej kolumnie ``plan`` kont (przejście na plany platformy); zwraca liczbę."""
     if _client is None:
         return await directory.change_legacy_plan(session, dawny, nowy)
-    wynik = await _client.call("POST", f"{PREFIX}/dawny-plan", json={"dawny": dawny, "nowy": nowy})
+    wynik = await _client.call("POST", f"{PREFIX}/legacy-plan", json={"dawny": dawny, "nowy": nowy})
     return int(wynik["liczba"])
 
 
@@ -220,7 +220,7 @@ async def konta_z_dawnym_planem(session: AsyncSession, plan: str, domena: str) -
     """Konta z kodem ``plan`` w dawnej kolumnie ``plan`` i adresem ``@<domena>``."""
     if _client is None:
         return await directory.accounts_with_legacy_plan(session, plan, domena)
-    wynik = await _client.call("GET", f"{PREFIX}/dawny-plan", params={"plan": plan, "domena": domena})
+    wynik = await _client.call("GET", f"{PREFIX}/legacy-plan", params={"plan": plan, "domena": domena})
     return [uuid.UUID(wartosc) for wartosc in wynik["identyfikatory"]]
 
 
@@ -233,7 +233,7 @@ async def usun_konto(session: AsyncSession, konto_id: uuid.UUID) -> bool:
     if _client is None:
         return await directory.delete_account(session, konto_id)
     await account_events.konto_usuwane(session, konto_id)
-    wynik = await _client.call("DELETE", f"{PREFIX}/konta/{konto_id}", params={"bez_home": 1})
+    wynik = await _client.call("DELETE", f"{PREFIX}/accounts/{konto_id}", params={"bez_home": 1})
     return bool(wynik["usuniete"])
 
 
@@ -247,7 +247,7 @@ async def wyslij_raz(
     if _client is None:
         return await directory.send_once(database, klucz, kod, konto_id, zmienne)
     tresc = {"klucz": klucz, "kod": kod, "zmienne": zmienne}
-    wynik = await _client.call("POST", f"{PREFIX}/konta/{konto_id}/wiadomosc", json=tresc)
+    wynik = await _client.call("POST", f"{PREFIX}/accounts/{konto_id}/message", json=tresc)
     return bool(wynik["zakolejkowana"])
 
 
@@ -258,7 +258,7 @@ async def zglos_aplikacjom(
     if _client is None:
         return await directory.notify_apps(session, typ, konto_id, tresc, okres)
     dane = {"typ": typ, "tresc": tresc, "okres": okres}
-    wynik = await _client.call("POST", f"{PREFIX}/konta/{konto_id}/zdarzenie", json=dane)
+    wynik = await _client.call("POST", f"{PREFIX}/accounts/{konto_id}/event", json=dane)
     return int(wynik["liczba"])
 
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.

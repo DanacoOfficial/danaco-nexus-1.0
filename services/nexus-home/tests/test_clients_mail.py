@@ -107,7 +107,7 @@ def test_webmail_dostaje_token_dla_poczty(klient_poczty: TestClient) -> None:
     tozsamosc = _odczytaj(klient_poczty, wydane["id_token"], WEB)
     assert tozsamosc["sub"] == dostep["sub"] and tozsamosc["nonce"] == "jednorazowe-poczty"
     odpowiedz = klient_poczty.get(
-        "/api/dostep/ja",
+        "/api/access/me",
         params={"aplikacja": "nexus-mail"},
         headers={"Authorization": f"Bearer {wydane['access_token']}"},
     )
@@ -166,7 +166,7 @@ def test_wylogowanie_wraca_tylko_na_adres_wylogowania(klient_poczty: TestClient)
         follow_redirects=False,
     )
     assert odpowiedz.status_code == 302 and odpowiedz.headers["location"] == WYLOGOWANIE_WEB
-    assert klient_poczty.get("/api/konto/ja").status_code == 401
+    assert klient_poczty.get("/api/account/me").status_code == 401
 
     _zaloguj(klient_poczty, KLIENT)
     z_powrotem = _tokeny(klient_poczty)

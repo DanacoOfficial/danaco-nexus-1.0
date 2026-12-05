@@ -10,7 +10,7 @@
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Zapis pliku z okna (nadpisanie) – część serwera Kodu.
 
-PUT /api/kod/projekty/{name}/plik nadpisuje plik pod kontrolą ``If-Match`` (skrót z odczytu):
+PUT /api/kod/projects/{name}/file nadpisuje plik pod kontrolą ``If-Match`` (skrót z odczytu):
 zmiana w tle daje 412 z wersją serwera, trwający przebieg agenta – 409, a ścieżki spoza projektu
 i katalog ``.git`` są zamknięte.
 """
@@ -55,7 +55,7 @@ def drugi_klient(klient: TestClient) -> TestClient:
 def z_projektem(klient: TestClient, ustawienia: Settings, nazwa: str = PROJEKT) -> Path:  # noqa: F811
     przygotuj_baze(ustawienia)
     zaloguj_administratora(klient)
-    assert klient.post("/api/kod/projekty", json={"name": nazwa}, headers=HEADERS).status_code == 201
+    assert klient.post("/api/kod/projects", json={"name": nazwa}, headers=HEADERS).status_code == 201
     return ustawienia.kod_dir / nazwa
 
 
@@ -64,7 +64,7 @@ def zapisz(klient: TestClient, sciezka: str, tresc: str, if_match: str | None = 
     if if_match is not None:
         naglowki["If-Match"] = if_match
     return klient.put(
-        f"/api/kod/projekty/{nazwa}/plik",
+        f"/api/kod/projects/{nazwa}/file",
         params={"sciezka": sciezka},
         json={"tresc": tresc},
         headers=naglowki,
@@ -94,7 +94,7 @@ def dodaj_przebieg(ustawienia: Settings, projekt: str, tytul: str = "Sesja A", d
 def test_odczyt_zwraca_sha256_calego_pliku(client: TestClient, settings: Settings) -> None:  # noqa: F811
     katalog = z_projektem(client, settings)
     (katalog / "a.txt").write_bytes(b"witaj\n")
-    dane = client.get(f"/api/kod/projekty/{PROJEKT}/plik", params={"sciezka": "a.txt"}).json()
+    dane = client.get(f"/api/kod/projects/{PROJEKT}/file", params={"sciezka": "a.txt"}).json()
     assert dane["sha256"] == sha("witaj\n")
 
 

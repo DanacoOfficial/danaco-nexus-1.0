@@ -16,7 +16,7 @@
 // Strony https://admin.booking.com/… i https://app.danaco-nexus.pl/… są podstawiane przez
 // context.route (bez sieci): strona testowa z opiniami i atrapa trybu ?widok=panel.
 // Opcjonalnie DANACO_NEXUS_1_TEST_SERVER + DANACO_NEXUS_1_TEST_KEY: prawdziwy serwer testowy Nexusa
-// do sprawdzenia ekranu opcji (GET /api/rozszerzenie/konfiguracja z kluczem urządzenia).
+// do sprawdzenia ekranu opcji (GET /api/extension/configuration z kluczem urządzenia).
 
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";

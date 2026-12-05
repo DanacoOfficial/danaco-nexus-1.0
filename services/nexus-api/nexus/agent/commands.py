@@ -26,7 +26,7 @@ z trzech stanów:
 Polecenie spoza listy nie trafia do CLI (komunikat z podpowiedzią). Tekst, który tylko zaczyna
 się ukośnikiem, ale nie ma kształtu polecenia (np. ścieżka ``/usr/bin/python``), idzie dalej jako
 zwykła wiadomość. Menu poleceń w polu wpisywania pokazuje polecenia ``dozwolone``
-i ``zastapione`` z tej samej listy (``GET /api/polecenia``).
+i ``zastapione`` z tej samej listy (``GET /api/commands``).
 """
 
 from __future__ import annotations

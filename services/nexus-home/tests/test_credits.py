@@ -79,7 +79,7 @@ def zaloguj(client: TestClient, settings: Settings) -> None:
 
     asyncio.run(zaloz())
     odpowiedz = client.post(
-        "/api/konto/logowanie", json={"email": "kredyty@example.com", "password": HASLO}, headers=HEADERS
+        "/api/account/login", json={"email": "kredyty@example.com", "password": HASLO}, headers=HEADERS
     )
     assert odpowiedz.status_code == 200, odpowiedz.text
 
@@ -298,7 +298,7 @@ def test_api_kredytow_nie_wystawia_zadnych_liczb(client: TestClient, settings: S
     """Saldo, przydział i koszt pojedynczej pracy zostają po stronie serwera."""
     zaloguj(client, settings)
 
-    dane = client.get("/api/konto/platnosci/kredyty").json()
+    dane = client.get("/api/account/payments/credits").json()
     assert set(dane) == {"zuzycie", "stan", "wyczerpane", "historia", "doladowanie"}
     assert 0.0 <= dane["zuzycie"] <= 1.0
     assert dane["stan"] in {"w_porzadku", "konczy_sie", "wyczerpany"}
@@ -316,7 +316,7 @@ def test_nowe_konto_bez_komunikatu_o_wyczerpaniu(client: TestClient, settings: S
     """
     zaloguj(client, settings)
 
-    dane = client.get("/api/konto/platnosci/kredyty").json()
+    dane = client.get("/api/account/payments/credits").json()
     assert (dane["stan"], dane["wyczerpane"]) == ("w_porzadku", False)
     assert dane["zuzycie"] == 0.0
 
@@ -329,13 +329,13 @@ def test_nowe_konto_bez_komunikatu_o_wyczerpaniu(client: TestClient, settings: S
             await database.close()
 
     asyncio.run(zuzyj_przydzial())
-    dane = client.get("/api/konto/platnosci/kredyty").json()
+    dane = client.get("/api/account/payments/credits").json()
     assert (dane["stan"], dane["zuzycie"]) == ("w_porzadku", 0.8)
     asyncio.run(dociagnij(settings, 3))
-    dane = client.get("/api/konto/platnosci/kredyty").json()
+    dane = client.get("/api/account/payments/credits").json()
     assert (dane["stan"], dane["zuzycie"]) == ("konczy_sie", 0.86)
     asyncio.run(dociagnij(settings, 7))
-    dane = client.get("/api/konto/platnosci/kredyty").json()
+    dane = client.get("/api/account/payments/credits").json()
     assert (dane["stan"], dane["wyczerpane"]) == ("wyczerpany", True)
     assert [wpis["powod"] for wpis in dane["historia"]] == ["przebieg", "przebieg", "przebieg", "odnowienie"]
 

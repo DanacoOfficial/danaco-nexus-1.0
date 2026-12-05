@@ -224,8 +224,8 @@ def test_mail_tools_without_configuration(harness: ToolHarness, tmp_path: Path) 
 
 
 def test_api_state_without_configuration(api: TestClient) -> None:  # noqa: F811
-    assert api.get("/api/poczta/stan").json()["configured"] is False
-    assert api.get("/api/poczta/foldery").status_code == 503
+    assert api.get("/api/mail/state").json()["configured"] is False
+    assert api.get("/api/mail/folders").status_code == 503
 
 
 def test_api_read_and_attachment(api: TestClient, mail_server: MailServer) -> None:  # noqa: F811
@@ -233,30 +233,30 @@ def test_api_read_and_attachment(api: TestClient, mail_server: MailServer) -> No
         "INBOX",
         raw_message("Z obrazem", html='<p>Hej</p><img src="cid:logo">', attachment=("umowa.pdf", b"%PDF")),
     )
-    state = api.get("/api/poczta/stan").json()
+    state = api.get("/api/mail/state").json()
     assert state["configured"] is True
     assert (state["address"], state["name"]) == ("biuro@danaco-group.pl", "Biuro Danaco")
     assert [account["address"] for account in state["accounts"]] == ["biuro@danaco-group.pl"]
-    folders = api.get("/api/poczta/foldery").json()
+    folders = api.get("/api/mail/folders").json()
     assert folders[0]["unseen"] == 1
-    listing = api.get("/api/poczta/wiadomosci", params={"folder": "INBOX"}).json()
+    listing = api.get("/api/mail/messages", params={"folder": "INBOX"}).json()
     assert listing["messages"][0]["has_attachments"] is True
-    message = api.get("/api/poczta/wiadomosc", params={"folder": "INBOX", "uid": uid}).json()
+    message = api.get("/api/mail/message", params={"folder": "INBOX", "uid": uid}).json()
     assert message["html"].startswith("<p>Hej</p>")
     assert "\\Seen" in mail_server.boxes["INBOX"][0].flags
     index = message["attachments"][0]["index"]
-    download = api.get("/api/poczta/zalacznik", params={"folder": "INBOX", "uid": uid, "index": index})
+    download = api.get("/api/mail/attachment", params={"folder": "INBOX", "uid": uid, "index": index})
     assert download.content == b"%PDF"
     assert download.headers["content-type"] == "application/octet-stream"
     assert "umowa.pdf" in download.headers["content-disposition"]
     inline = api.get(
-        "/api/poczta/zalacznik", params={"folder": "INBOX", "uid": uid, "index": index, "inline": 1}
+        "/api/mail/attachment", params={"folder": "INBOX", "uid": uid, "index": index, "inline": 1}
     )
     assert inline.headers["content-type"] == "application/pdf"
-    flag = api.post("/api/poczta/flaga", json={"folder": "INBOX", "uid": uid, "flag": "seen", "value": False})
+    flag = api.post("/api/mail/flag", json={"folder": "INBOX", "uid": uid, "flag": "seen", "value": False})
     assert flag.status_code == 403, "zmiana stanu wymaga nagłówka CSRF"
     flag = api.post(
-        "/api/poczta/flaga",
+        "/api/mail/flag",
         json={"folder": "INBOX", "uid": uid, "flag": "seen", "value": False},
         headers=HEADERS,
     )
@@ -266,7 +266,7 @@ def test_api_read_and_attachment(api: TestClient, mail_server: MailServer) -> No
 def test_api_pending_send_flow(api: TestClient, mail_server: MailServer) -> None:  # noqa: F811
     uid = mail_server.add("INBOX", raw_message("Pytanie", message_id="<q@example.pl>"))
     created = api.post(
-        "/api/poczta/oczekujace",
+        "/api/mail/pending",
         json={
             "to": ["Jan <jan@example.pl>"],
             "subject": "Re: Pytanie",
@@ -279,29 +279,29 @@ def test_api_pending_send_flow(api: TestClient, mail_server: MailServer) -> None
     assert created.status_code == 201, created.text
     pending = created.json()
     assert pending["status"] == "pending" and pending["summary"].startswith("Do: Jan <jan@example.pl>")
-    invalid = api.patch(f"/api/poczta/oczekujace/{pending['id']}", json={"to": ["zly"]}, headers=HEADERS)
+    invalid = api.patch(f"/api/mail/pending/{pending['id']}", json={"to": ["zly"]}, headers=HEADERS)
     assert invalid.status_code == 422
     edited = api.patch(
-        f"/api/poczta/oczekujace/{pending['id']}", json={"body": "Poprawiona treść"}, headers=HEADERS
+        f"/api/mail/pending/{pending['id']}", json={"body": "Poprawiona treść"}, headers=HEADERS
     )
     assert edited.json()["payload"]["body"] == "Poprawiona treść"
-    assert [item["id"] for item in api.get("/api/poczta/oczekujace").json()] == [pending["id"]]
+    assert [item["id"] for item in api.get("/api/mail/pending").json()] == [pending["id"]]
 
-    assert api.post(f"/api/poczta/wyslij/{pending['id']}").status_code == 403, "wysyłka wymaga CSRF"
+    assert api.post(f"/api/mail/send/{pending['id']}").status_code == 403, "wysyłka wymaga CSRF"
     assert mail_server.sent == []
     mail_server.smtp_fail = True
-    failed = api.post(f"/api/poczta/wyslij/{pending['id']}", headers=HEADERS)
+    failed = api.post(f"/api/mail/send/{pending['id']}", headers=HEADERS)
     assert failed.status_code == 502
     # Zerwane połączenie w trakcie wysyłania: wiadomość mogła wyjść, więc nie wraca do „pending”.
-    niepewna = api.get("/api/poczta/oczekujace").json()[0]
+    niepewna = api.get("/api/mail/pending").json()[0]
     assert niepewna["status"] == "running" and niepewna["error"].startswith(poczta_api.WYSYLKA_NIEPEWNA)
     assert "Wysłanie nie powiodło się" in niepewna["error"]
     mail_server.smtp_fail = False
-    bez_potwierdzenia = api.post(f"/api/poczta/wyslij/{pending['id']}", headers=HEADERS)
+    bez_potwierdzenia = api.post(f"/api/mail/send/{pending['id']}", headers=HEADERS)
     assert bez_potwierdzenia.status_code == 409 and "Wysłane" in bez_potwierdzenia.json()["detail"]
     assert mail_server.sent == []
     sent = api.post(
-        f"/api/poczta/wyslij/{pending['id']}", params={"potwierdz_ponowienie": "true"}, headers=HEADERS
+        f"/api/mail/send/{pending['id']}", params={"potwierdz_ponowienie": "true"}, headers=HEADERS
     )
     assert sent.status_code == 200, sent.text
     assert sent.json()["status"] == "done"
@@ -313,25 +313,25 @@ def test_api_pending_send_flow(api: TestClient, mail_server: MailServer) -> None
     assert message["In-Reply-To"] == "<q@example.pl>"
     assert len(mail_server.boxes["Wysłane"]) == 1, "kopia w folderze Wysłane"
     assert "\\Answered" in mail_server.boxes["INBOX"][0].flags
-    again = api.post(f"/api/poczta/wyslij/{pending['id']}", headers=HEADERS)
+    again = api.post(f"/api/mail/send/{pending['id']}", headers=HEADERS)
     assert again.status_code == 409 and len(mail_server.sent) == 1
-    assert api.get("/api/poczta/oczekujace").json() == []
-    history = api.get("/api/poczta/oczekujace", params={"all": 1}).json()
+    assert api.get("/api/mail/pending").json() == []
+    history = api.get("/api/mail/pending", params={"all": 1}).json()
     assert history[0]["status"] == "done"
 
 
 def test_api_pending_cancel_and_drafts(api: TestClient, mail_server: MailServer) -> None:  # noqa: F811
     pending = api.post(
-        "/api/poczta/oczekujace", json={"to": ["a@example.pl"], "subject": "S", "body": "B"}, headers=HEADERS
+        "/api/mail/pending", json={"to": ["a@example.pl"], "subject": "S", "body": "B"}, headers=HEADERS
     ).json()
-    draft = api.post(f"/api/poczta/oczekujace/{pending['id']}/szkic", headers=HEADERS)
+    draft = api.post(f"/api/mail/pending/{pending['id']}/draft", headers=HEADERS)
     assert draft.json() == {"ok": True, "folder": "Drafts"}
     assert len(mail_server.boxes["Drafts"]) == 1
     assert (
-        api.delete(f"/api/poczta/oczekujace/{pending['id']}", headers=HEADERS).json()["status"] == "cancelled"
+        api.delete(f"/api/mail/pending/{pending['id']}", headers=HEADERS).json()["status"] == "cancelled"
     )
-    assert api.post(f"/api/poczta/wyslij/{pending['id']}", headers=HEADERS).status_code == 409
-    assert api.post(f"/api/poczta/wyslij/{uuid.uuid4()}", headers=HEADERS).status_code == 404
+    assert api.post(f"/api/mail/send/{pending['id']}", headers=HEADERS).status_code == 409
+    assert api.post(f"/api/mail/send/{uuid.uuid4()}", headers=HEADERS).status_code == 404
     assert mail_server.sent == []
 
 
@@ -344,7 +344,7 @@ def test_api_wysylka_odrzucona_przed_data_wraca_do_pending(
     import smtplib
 
     pending = api.post(
-        "/api/poczta/oczekujace", json={"to": ["a@example.pl"], "subject": "S", "body": "B"}, headers=HEADERS
+        "/api/mail/pending", json={"to": ["a@example.pl"], "subject": "S", "body": "B"}, headers=HEADERS
     ).json()
 
     def odrzuc(*_args: Any, **_kwargs: Any) -> None:
@@ -354,8 +354,8 @@ def test_api_wysylka_odrzucona_przed_data_wraca_do_pending(
             raise MailError("Serwer SMTP odrzucił login lub hasło.") from error
 
     monkeypatch.setattr(poczta_api, "send_message", odrzuc)
-    assert api.post(f"/api/poczta/wyslij/{pending['id']}", headers=HEADERS).status_code == 502
-    zapisana = api.get("/api/poczta/oczekujace").json()[0]
+    assert api.post(f"/api/mail/send/{pending['id']}", headers=HEADERS).status_code == 502
+    zapisana = api.get("/api/mail/pending").json()[0]
     assert zapisana["status"] == "pending" and "odrzucił login" in zapisana["error"]
 
 
@@ -364,13 +364,13 @@ def test_api_niepewna_wysylka_mozna_zamknac_bez_ponowienia(
     mail_server: MailServer,  # noqa: F811
 ) -> None:
     pending = api.post(
-        "/api/poczta/oczekujace", json={"to": ["a@example.pl"], "subject": "S", "body": "B"}, headers=HEADERS
+        "/api/mail/pending", json={"to": ["a@example.pl"], "subject": "S", "body": "B"}, headers=HEADERS
     ).json()
     mail_server.smtp_fail = True
-    assert api.post(f"/api/poczta/wyslij/{pending['id']}", headers=HEADERS).status_code == 502
-    zamknieta = api.delete(f"/api/poczta/oczekujace/{pending['id']}", headers=HEADERS)
+    assert api.post(f"/api/mail/send/{pending['id']}", headers=HEADERS).status_code == 502
+    zamknieta = api.delete(f"/api/mail/pending/{pending['id']}", headers=HEADERS)
     assert zamknieta.status_code == 200 and zamknieta.json()["status"] == "cancelled"
-    assert api.get("/api/poczta/oczekujace").json() == []
+    assert api.get("/api/mail/pending").json() == []
 
 
 def test_anulowana_wysylka_nie_wraca_do_pending(
@@ -426,7 +426,7 @@ def test_anulowana_wysylka_nie_wraca_do_pending(
 def test_api_reply_with_nexus_creates_conversation(api: TestClient, mail_server: MailServer) -> None:  # noqa: F811
     uid = mail_server.add("INBOX", raw_message("Rezerwacja pokoju"))
     response = api.post(
-        "/api/poczta/odpowiedz-z-nexusem",
+        "/api/mail/reply-z-nexusem",
         json={"folder": "INBOX", "uid": uid, "instruction": "Potwierdź termin"},
         headers=HEADERS,
     )
@@ -446,17 +446,17 @@ def test_remote_image_proxy(api: TestClient, monkeypatch: pytest.MonkeyPatch) ->
         return httpx.Response(200, content=b"<html>", headers={"content-type": "text/html"})
 
     api.app.state.mail_image_transport = httpx.MockTransport(handler)
-    assert api.get("/api/poczta/obraz", params={"url": "http://127.0.0.1/logo.png"}).status_code == 400
-    assert api.get("/api/poczta/obraz", params={"url": "file:///etc/passwd"}).status_code == 400
+    assert api.get("/api/mail/image", params={"url": "http://127.0.0.1/logo.png"}).status_code == 400
+    assert api.get("/api/mail/image", params={"url": "file:///etc/passwd"}).status_code == 400
     monkeypatch.setattr(poczta_api, "_public_host", lambda host, port: host == "obrazy.example.pl")
     assert (
-        api.get("/api/poczta/obraz", params={"url": "https://obrazy.example.pl:8443/x.png"}).status_code
+        api.get("/api/mail/image", params={"url": "https://obrazy.example.pl:8443/x.png"}).status_code
         == 400
     )
-    image = api.get("/api/poczta/obraz", params={"url": "https://obrazy.example.pl/przekierowanie"})
+    image = api.get("/api/mail/image", params={"url": "https://obrazy.example.pl/przekierowanie"})
     assert image.status_code == 200 and image.content == b"\x89PNG"
     assert image.headers["content-type"] == "image/png"
-    page = api.get("/api/poczta/obraz", params={"url": "https://obrazy.example.pl/strona"})
+    page = api.get("/api/mail/image", params={"url": "https://obrazy.example.pl/strona"})
     assert page.status_code == 404
 
 
@@ -476,7 +476,7 @@ def test_remote_image_laczy_sie_z_adresem_sprawdzonym_przy_polaczeniu(
         return ["127.0.0.1"]
 
     api.app.state.mail_image_resolver = rebinding
-    odp = api.get("/api/poczta/obraz", params={"url": "https://rebind.example.pl/logo.png"})
+    odp = api.get("/api/mail/image", params={"url": "https://rebind.example.pl/logo.png"})
     assert odp.status_code == 400
     assert zapytania == ["rebind.example.pl"]
 
@@ -485,7 +485,7 @@ def test_remote_image_laczy_sie_z_adresem_sprawdzonym_przy_polaczeniu(
         raise web.FetchError(f"Nie można odnaleźć serwera {host}.")
 
     api.app.state.mail_image_resolver = nieznana
-    odp = api.get("/api/poczta/obraz", params={"url": "https://brak.example.pl/logo.png"})
+    odp = api.get("/api/mail/image", params={"url": "https://brak.example.pl/logo.png"})
     assert odp.status_code == 502
 
 
@@ -578,23 +578,23 @@ def test_api_multiple_accounts_send_with_signature(
     biuro_settings: Settings,  # noqa: F811
 ) -> None:
     write_accounts(biuro_settings, mail_server.password)
-    state = api.get("/api/poczta/stan").json()
+    state = api.get("/api/mail/state").json()
     assert [(a["address"], a["signature"]) for a in state["accounts"]] == [
         ("support@danaco-group.pl", False),
         ("dn@danaco-group.pl", True),
     ]
-    assert api.get("/api/poczta/podpis", params={"konto": "dn@danaco-group.pl"}).text == SIGNATURE
-    assert api.get("/api/poczta/foldery", params={"konto": "obce@example.pl"}).status_code == 404
+    assert api.get("/api/mail/signature", params={"konto": "dn@danaco-group.pl"}).text == SIGNATURE
+    assert api.get("/api/mail/folders", params={"konto": "obce@example.pl"}).status_code == 404
     mail_server.logins.clear()
-    api.get("/api/poczta/wiadomosci", params={"konto": "dn@danaco-group.pl"})
+    api.get("/api/mail/messages", params={"konto": "dn@danaco-group.pl"})
     assert mail_server.logins == ["imap:dn@danaco-group.pl"]
     pending = api.post(
-        "/api/poczta/oczekujace",
+        "/api/mail/pending",
         json={"account": "dn@danaco-group.pl", "to": ["a@example.pl"], "subject": "S", "body": "Treść"},
         headers=HEADERS,
     ).json()
     assert pending["summary"].startswith("Od: dn@danaco-group.pl")
-    sent = api.post(f"/api/poczta/wyslij/{pending['id']}", headers=HEADERS)
+    sent = api.post(f"/api/mail/send/{pending['id']}", headers=HEADERS)
     assert sent.status_code == 200, sent.text
     assert "smtp:dn@danaco-group.pl" in mail_server.logins
     message = email.message_from_bytes(mail_server.sent[0][1], policy=default_policy)
@@ -626,15 +626,15 @@ def test_api_podlacza_skrzynke_z_aplikacji(
     """Konto dodane przez moduł ma trafić do pliku z prawami 600 i od razu działać."""
     plik = Path(biuro_settings.poczta_config_file)
     plik.write_text("{}", encoding="utf-8")
-    assert api.get("/api/poczta/stan").json()["configured"] is False
+    assert api.get("/api/mail/state").json()["configured"] is False
 
     dane = {**KONTO, "haslo": mail_server.password}
-    zapis = api.post("/api/poczta/konta", json=dane, headers=HEADERS)
+    zapis = api.post("/api/mail/accounts", json=dane, headers=HEADERS)
     assert zapis.status_code == 200, zapis.text
     assert zapis.json()["id"] == "biuro@danaco-group.pl"
     assert plik.stat().st_mode & 0o777 == 0o600, "plik z hasłem skrzynki nie może być czytelny dla innych"
 
-    stan = api.get("/api/poczta/stan").json()
+    stan = api.get("/api/mail/state").json()
     assert stan["configured"] is True
     assert stan["address"] == "biuro@danaco-group.pl"
 
@@ -646,7 +646,7 @@ def test_api_odrzuca_bledne_haslo_i_nic_nie_zapisuje(
 ) -> None:
     plik = Path(biuro_settings.poczta_config_file)
     plik.write_text("{}", encoding="utf-8")
-    odpowiedz = api.post("/api/poczta/konta", json={**KONTO, "haslo": "nie-to-haslo"}, headers=HEADERS)
+    odpowiedz = api.post("/api/mail/accounts", json={**KONTO, "haslo": "nie-to-haslo"}, headers=HEADERS)
     assert odpowiedz.status_code == 400
     assert "login" in odpowiedz.json()["detail"].lower() or "hasło" in odpowiedz.json()["detail"].lower()
     assert plik.read_text(encoding="utf-8") == "{}", "nieudane logowanie nie może nadpisać konfiguracji"
@@ -660,7 +660,7 @@ def test_api_sprawdza_polaczenie_bez_zapisu(
     plik = Path(biuro_settings.poczta_config_file)
     plik.write_text("{}", encoding="utf-8")
     wynik = api.post(
-        "/api/poczta/konta/sprawdz", json={**KONTO, "haslo": mail_server.password}, headers=HEADERS
+        "/api/mail/accounts/check", json={**KONTO, "haslo": mail_server.password}, headers=HEADERS
     )
     assert wynik.status_code == 200, wynik.text
     assert wynik.json()["imap"] is True and wynik.json()["smtp"] is True
@@ -672,22 +672,22 @@ def test_api_odlacza_skrzynke(
     mail_server: MailServer,  # noqa: F811
     biuro_settings: Settings,  # noqa: F811
 ) -> None:
-    assert api.get("/api/poczta/stan").json()["configured"] is True
-    usuniecie = api.delete("/api/poczta/konta/biuro@danaco-group.pl", headers=HEADERS)
+    assert api.get("/api/mail/state").json()["configured"] is True
+    usuniecie = api.delete("/api/mail/accounts/biuro@danaco-group.pl", headers=HEADERS)
     assert usuniecie.status_code == 200, usuniecie.text
     assert usuniecie.json()["konta"] == 0
-    assert api.get("/api/poczta/stan").json()["configured"] is False
+    assert api.get("/api/mail/state").json()["configured"] is False
 
 
 def test_api_konta_wymagaja_naglowka_csrf(api: TestClient, mail_server: MailServer) -> None:  # noqa: F811
-    assert api.post("/api/poczta/konta", json=KONTO).status_code == 403
-    assert api.delete("/api/poczta/konta/biuro@danaco-group.pl").status_code == 403
+    assert api.post("/api/mail/accounts", json=KONTO).status_code == 403
+    assert api.delete("/api/mail/accounts/biuro@danaco-group.pl").status_code == 403
 
 
 # --- serwery skrzynek wyłącznie pod adresami publicznymi (plan W3c pkt 3) ---
 
 ADRESY_NIEPUBLICZNE = ("127.0.0.1", "localhost", "10.0.0.1")
-TRASY_KONT = ("/api/poczta/konta/sprawdz", "/api/poczta/konta")
+TRASY_KONT = ("/api/mail/accounts/check", "/api/mail/accounts")
 
 
 @pytest.mark.parametrize("trasa", TRASY_KONT)
@@ -730,7 +730,7 @@ def test_zapisany_serwer_sprawdzany_przy_kazdym_polaczeniu(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Nazwa sprawdzona przy zapisie może później wskazać sieć wewnętrzną — połączenie wtedy odpada."""
-    assert api.get("/api/poczta/foldery").status_code == 200
+    assert api.get("/api/mail/folders").status_code == 200
     przed = list(mail_server.logins)
     atrapa_dns = socket.getaddrinfo
 
@@ -741,7 +741,7 @@ def test_zapisany_serwer_sprawdzany_przy_kazdym_polaczeniu(
 
     monkeypatch.setattr(socket, "getaddrinfo", dns_po_zmianie)
 
-    odpowiedz = api.get("/api/poczta/foldery")
+    odpowiedz = api.get("/api/mail/folders")
     assert odpowiedz.status_code == 502
     assert "publicznego adresu" in odpowiedz.json()["detail"]
     wiadomosc = EmailMessage()

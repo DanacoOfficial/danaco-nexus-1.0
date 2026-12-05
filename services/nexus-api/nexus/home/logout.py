@@ -10,7 +10,7 @@
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Odbiorca wylogowania jednokrotnego z Nexus Home (back-channel logout), według umowy kont.
 
-Home wywołuje adres aplikacji (``POST /api/auth/home/wylogowanie-zaplecza``, pole formularza
+Home wywołuje adres aplikacji (``POST /api/auth/home/logout-backend``, pole formularza
 ``logout_token``), gdy
 sesja konta kończy się poza Nexusem: zmiana hasła z wylogowaniem wszędzie, blokada, usunięcie konta, cofnięcie
 urządzenia. Nexus sprawdza podpis i treść tokenu (``tokeny.zweryfikuj_wylogowanie``), przyjmuje każde ``jti``

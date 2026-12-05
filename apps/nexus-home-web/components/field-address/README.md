@@ -12,13 +12,13 @@
 
 ## Cel
 Pole „Nazwa adresu” w formularzu zakładania konta: część przed `@<domena kont>` (domyślnie `@nexus.mail.pl`), podgląd
-pełnego adresu i sprawdzanie dostępności w tle (`GET /api/konto/adres/dostepnosc?nazwa=…`, odpowiedź `dostepny`
+pełnego adresu i sprawdzanie dostępności w tle (`GET /api/account/address/availability?nazwa=…`, odpowiedź `dostepny`
 i `powod`: `zajety`, `zastrzezony`, `zla_nazwa`). Adres konta jest jednocześnie loginem, skrzynką w Nexus Mail
 i kontem przeglądarki Nexus One. Odpowiedź dostępności jest podpowiedzią; o zajęciu rozstrzyga zaplecze
 przy rejestracji (409).
 
 ## Kto korzysta
-`js/create-account.js` montuje komponent w kontenerze `[data-komponent="field-address"]`, gdy `GET /api/konto/stan`
+`js/create-account.js` montuje komponent w kontenerze `[data-komponent="field-address"]`, gdy `GET /api/account/state`
 zwraca niepuste `domena_kont`. Bez domeny kont (etap bez Nexus Mail) kontener zostaje ukryty, a formularz używa pola
 „Adres e-mail”.
 

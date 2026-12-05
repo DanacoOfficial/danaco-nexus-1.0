@@ -8,7 +8,7 @@
 // Author:           Danaco Official
 // Version:          1.0.0, 2026-12-05
 // License:          see the LICENSE file or https://www.danaco-group.pl
-const ADRES_DOSTEPNOSCI = "/api/konto/adres/dostepnosc";
+const ADRES_DOSTEPNOSCI = "/api/account/address/availability";
 const ZWLOKA_MS = 400;
 
 const KOMUNIKATY_POWODOW = {
@@ -27,7 +27,7 @@ const element = (znacznik, klasa, tekst) => {
 
 /**
  * Pole „Nazwa adresu”: część przed `@<domena>`, podgląd pełnego adresu i sprawdzanie dostępności w tle.
- * `kontekst`: `domena` (z `GET /api/konto/stan`, pole `domena_kont`) i `zadanie` (funkcja z `js/api.js`).
+ * `kontekst`: `domena` (z `GET /api/account/state`, pole `domena_kont`) i `zadanie` (funkcja z `js/api.js`).
  * Pole ma nazwę `nazwa` i identyfikator `r-nazwa`, więc `podlaczFormularz` obsługuje je jak każde inne.
  * Odpowiedź dostępności jest podpowiedzią — o zajęciu adresu rozstrzyga zaplecze przy rejestracji.
  */

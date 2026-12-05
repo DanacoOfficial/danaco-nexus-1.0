@@ -13,7 +13,7 @@
 Umowa: ``repozytorium/umowy/rodzina-firma/openapi.yaml``. Home uwierzytelnia użytkownika ciasteczkiem panelu,
 a Nexusa woła przez pętlę zwrotną z sekretem współdzielonym w nagłówku ``X-Nexus-Home-Sekret``; konto,
 w imieniu którego działa, jest w ścieżce (``sub`` Home). Publiczny serwer Caddy odpowiada 404
-na ``/api/wewnetrzne``.
+na ``/api/internal``.
 """
 
 from __future__ import annotations
@@ -62,7 +62,7 @@ async def wymagaj_home(request: Request) -> None:
 
 
 router = APIRouter(
-    prefix="/api/wewnetrzne/konta/{sub}", tags=["wewnetrzne"], dependencies=[Depends(wymagaj_home)]
+    prefix="/api/internal/accounts/{sub}", tags=["internal"], dependencies=[Depends(wymagaj_home)]
 )
 
 
@@ -99,31 +99,31 @@ def _odpowiedz(dane: dict[str, Any] | None = None, status_http: int = 200) -> JS
     return JSONResponse(dane or {}, status_code=status_http, headers={"Cache-Control": "no-store"})
 
 
-@router.get("/rodzina")
+@router.get("/family")
 async def rodzina_stan(request: Request, sub: uuid.UUID, email: str = "", nazwa: str = "") -> JSONResponse:
     return _odpowiedz(await rodziny.stan(request.app.state.database, Tozsamosc(sub, email, nazwa)))
 
 
-@router.post("/rodzina")
+@router.post("/family")
 async def rodzina_utworz(request: Request, sub: uuid.UUID, dane: dict[str, Any] = Body(...)) -> JSONResponse:
     stan = await rodziny.utworz(request.app.state.database, _tozsamosc(sub, dane), dane.get("rodzina"))
     return _odpowiedz(stan, 201)
 
 
-@router.post("/rodzina/zaproszenia")
+@router.post("/family/invitations")
 async def rodzina_zaproszenie(
     request: Request, sub: uuid.UUID, dane: dict[str, Any] = Body(...)
 ) -> JSONResponse:
     return _odpowiedz(await rodziny.zaproszenie(request.app.state.database, sub, dane.get("rola")), 201)
 
 
-@router.delete("/rodzina/zaproszenia")
+@router.delete("/family/invitations")
 async def rodzina_odwolaj_zaproszenia(request: Request, sub: uuid.UUID) -> Response:
     await rodziny.odwolaj_zaproszenia(request.app.state.database, sub)
     return Response(status_code=204)
 
 
-@router.post("/rodzina/dolacz")
+@router.post("/family/join")
 async def rodzina_dolacz(request: Request, sub: uuid.UUID, dane: dict[str, Any] = Body(...)) -> JSONResponse:
     database = request.app.state.database
     return _odpowiedz(
@@ -131,27 +131,27 @@ async def rodzina_dolacz(request: Request, sub: uuid.UUID, dane: dict[str, Any] 
     )
 
 
-@router.put("/rodzina/dzieci/{dziecko}/zasady")
+@router.put("/family/children/{dziecko}/rules")
 async def rodzina_zasady_dziecka(
     request: Request, sub: uuid.UUID, dziecko: uuid.UUID, dane: dict[str, Any] = Body(...)
 ) -> JSONResponse:
     return _odpowiedz(await rodziny.ustaw_zasady_dziecka(request.app.state.database, sub, dziecko, dane))
 
 
-@router.delete("/rodzina/czlonkowie/{czlonek}")
+@router.delete("/family/members/{czlonek}")
 async def rodzina_usun_czlonka(request: Request, sub: uuid.UUID, czlonek: uuid.UUID) -> Response:
     await rodziny.usun_czlonka(request.app.state.database, sub, czlonek)
     return Response(status_code=204)
 
 
-@router.get("/organizacja")
+@router.get("/organization")
 async def organizacja_stan(
     request: Request, sub: uuid.UUID, email: str = "", nazwa: str = ""
 ) -> JSONResponse:
     return _odpowiedz(await organizacje.stan(request.app.state.database, Tozsamosc(sub, email, nazwa)))
 
 
-@router.post("/organizacja")
+@router.post("/organization")
 async def organizacja_utworz(
     request: Request, sub: uuid.UUID, dane: dict[str, Any] = Body(...)
 ) -> JSONResponse:
@@ -161,32 +161,32 @@ async def organizacja_utworz(
     return _odpowiedz(stan, 201)
 
 
-@router.patch("/organizacja")
+@router.patch("/organization")
 async def organizacja_nazwa(request: Request, sub: uuid.UUID, dane: dict[str, Any] = Body(...)) -> Response:
     await organizacje.zmien_nazwe(request.app.state.database, sub, dane.get("organizacja"))
     return Response(status_code=204)
 
 
-@router.delete("/organizacja")
+@router.delete("/organization")
 async def organizacja_usun(request: Request, sub: uuid.UUID) -> Response:
     await organizacje.usun_organizacje(request.app.state.database, sub)
     return Response(status_code=204)
 
 
-@router.post("/organizacja/zaproszenia")
+@router.post("/organization/invitations")
 async def organizacja_zaproszenie(
     request: Request, sub: uuid.UUID, dane: dict[str, Any] = Body(...)
 ) -> JSONResponse:
     return _odpowiedz(await organizacje.zaproszenie(request.app.state.database, sub, dane.get("rola")), 201)
 
 
-@router.delete("/organizacja/zaproszenia")
+@router.delete("/organization/invitations")
 async def organizacja_odwolaj_zaproszenia(request: Request, sub: uuid.UUID) -> Response:
     await organizacje.odwolaj_zaproszenia(request.app.state.database, sub)
     return Response(status_code=204)
 
 
-@router.post("/organizacja/dolacz")
+@router.post("/organization/join")
 async def organizacja_dolacz(
     request: Request, sub: uuid.UUID, dane: dict[str, Any] = Body(...)
 ) -> JSONResponse:
@@ -196,7 +196,7 @@ async def organizacja_dolacz(
     )
 
 
-@router.put("/organizacja/zasady")
+@router.put("/organization/rules")
 async def organizacja_zasady(
     request: Request, sub: uuid.UUID, dane: dict[str, Any] = Body(...)
 ) -> JSONResponse:
@@ -204,7 +204,7 @@ async def organizacja_zasady(
     return _odpowiedz({"zasady": zasady})
 
 
-@router.patch("/organizacja/czlonkowie/{czlonek}")
+@router.patch("/organization/members/{czlonek}")
 async def organizacja_rola(
     request: Request, sub: uuid.UUID, czlonek: uuid.UUID, dane: dict[str, Any] = Body(...)
 ) -> Response:
@@ -212,7 +212,7 @@ async def organizacja_rola(
     return Response(status_code=204)
 
 
-@router.delete("/organizacja/czlonkowie/{czlonek}")
+@router.delete("/organization/members/{czlonek}")
 async def organizacja_usun_czlonka(request: Request, sub: uuid.UUID, czlonek: uuid.UUID) -> Response:
     await organizacje.usun_czlonka(request.app.state.database, sub, czlonek)
     return Response(status_code=204)

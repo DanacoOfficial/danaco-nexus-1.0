@@ -40,7 +40,7 @@ Zespół Nexusa; plany, subskrypcje, faktury i kupony prowadzi Nexus Home.
 |---|---|
 | plany, ceny, zakup, webhooki Stripe, faktury, kupony, grupy, zaproszenia | Nexus Home |
 | księga kredytów (saldo, przydział, historia zmian) | Nexus Home |
-| limity planu konta | Home podaje je Nexusowi (`/api/dostep/konta/{id}/rozliczenie`); dane od klienta nigdy nie są podstawą |
+| limity planu konta | Home podaje je Nexusowi (`/api/access/accounts/{id}/settlement`); dane od klienta nigdy nie są podstawą |
 | cennik pracy agenta (ile kredytów kosztuje przebieg) i zgłoszenie obciążenia | Nexus (`kredyty.py`), księgowanie w Home |
 | zatrzymanie zlecenia przy pustym saldzie, liczba zadań naraz, przestrzeń konta, limit stron | Nexus |
 | dokumenty prawne (regulamin, polityka prywatności, cookies) | Nexus Home |
@@ -51,9 +51,9 @@ Nexus nie rozmawia ze Stripe i nie ma tabel płatności.
 
 | Trasa | Działanie |
 |---|---|
-| `GET /api/platnosci/kredyty` | saldo, sumy i ostatnie zmiany konta (z Home) |
-| `GET /api/platnosci/subskrypcja` | plan i stan subskrypcji konta (z Home) |
-| `GET /api/platnosci/cennik` | publiczny cennik Home dla strony produktu, pamiętany krótko; do limitów dopisany jest `DANACO_NEXUS_1_UPLOAD_LIMIT_MB` (rozmiar jednego pliku jest ustawieniem serwera, wspólnym dla planów) |
+| `GET /api/payments/credits` | saldo, sumy i ostatnie zmiany konta (z Home) |
+| `GET /api/payments/subscription` | plan i stan subskrypcji konta (z Home) |
+| `GET /api/payments/pricing` | publiczny cennik Home dla strony produktu, pamiętany krótko; do limitów dopisany jest `DANACO_NEXUS_1_UPLOAD_LIMIT_MB` (rozmiar jednego pliku jest ustawieniem serwera, wspólnym dla planów) |
 
 ## 3. Limity planu: kredyty i reszta katalogu
 
@@ -64,7 +64,7 @@ Najważniejszym limitem jest przydział kredytów — rozstrzyga, ile pracy kont
 |---|---|
 | `POST /api/conversations/{id}/messages` (`backend/nexus/api/conversations.py`) | `sprawdz_przed_zleceniem` zatrzymuje zlecenie przed rozpoczęciem pracy; puste konto dostaje `402` z powodem |
 | zakończony przebieg (`backend/nexus/agent/runner.py`) | `obciaz` zgłasza koszt policzony ze zużycia modelu i dopłat za ciężkie narzędzia |
-| `GET /api/platnosci/kredyty` | saldo dla widoku kredytów w interfejsie |
+| `GET /api/payments/credits` | saldo dla widoku kredytów w interfejsie |
 
 Pozostałe limity rozstrzyga `limity_uzytkownika()` (`backend/nexus/payments/permissions.py`) na podstawie
 planu z Home:

@@ -41,7 +41,7 @@ from nexus_home.payments.credits import RuchKredytow, SaldoKredytow
 KLUCZ_NEXUS = "nxa_klucz-serwera-nexus"
 KLUCZ_MAIL = "nxa_klucz-serwera-poczty"
 ADRES_NEXUSA = "https://nexus.test.danaco-nexus.pl"
-POWROT_NEXUSA = f"{ADRES_NEXUSA}/api/auth/home/powrot"
+POWROT_NEXUSA = f"{ADRES_NEXUSA}/api/auth/home/return"
 WITRYNA = "nexus-web"
 
 
@@ -139,7 +139,7 @@ def test_klient_witryny_wraca_na_adres_aplikacji_i_wylogowuje_na_strone(
 
 def test_klient_witryny_obcy_adres_powrotu_i_wylogowania(klient: TestClient, ustawienia: Settings) -> None:
     _zaloguj(klient, _konto(ustawienia))
-    assert _authorize_witryny(klient, f"{WYSTAWCA}/api/auth/home/powrot")[0] == 400
+    assert _authorize_witryny(klient, f"{WYSTAWCA}/api/auth/home/return")[0] == 400
     kod_http, adres, weryfikator = _authorize_witryny(klient)
     kod = adres.split("code=")[1].split("&")[0]
     tokeny = klient.post(
@@ -200,13 +200,15 @@ def test_wymiana_z_kluczem_aplikacji_bez_limitu_adresu(klient: TestClient) -> No
 
 def test_rozliczenie_wymaga_klucza_i_konta(klient: TestClient, ustawienia: Settings) -> None:
     konto = _id(ustawienia, _konto(ustawienia))
-    assert klient.get(f"/api/dostep/konta/{konto}/rozliczenie").status_code == 401
-    assert klient.get(f"/api/dostep/konta/{konto}/rozliczenie", headers=_klucz("nxa_zly")).status_code == 401
-    assert klient.get("/api/dostep/konta/nie-uuid/rozliczenie", headers=_klucz()).status_code == 422
-    nieznane = klient.get(f"/api/dostep/konta/{uuid.uuid4()}/rozliczenie", headers=_klucz())
+    assert klient.get(f"/api/access/accounts/{konto}/settlement").status_code == 401
+    assert (
+        klient.get(f"/api/access/accounts/{konto}/settlement", headers=_klucz("nxa_zly")).status_code == 401
+    )
+    assert klient.get("/api/access/accounts/nie-uuid/settlement", headers=_klucz()).status_code == 422
+    nieznane = klient.get(f"/api/access/accounts/{uuid.uuid4()}/settlement", headers=_klucz())
     assert nieznane.status_code == 404 and nieznane.json()["detail"] == "Nie ma takiego konta."
     zablokowane = _id(ustawienia, _konto(ustawienia, active=False))
-    odpowiedz = klient.get(f"/api/dostep/konta/{zablokowane}/rozliczenie", headers=_klucz())
+    odpowiedz = klient.get(f"/api/access/accounts/{zablokowane}/settlement", headers=_klucz())
     assert odpowiedz.status_code == 409 and odpowiedz.json()["detail"] == "Konto jest zablokowane."
 
 
@@ -222,7 +224,7 @@ def test_rozliczenie_wymaga_klucza_i_konta(klient: TestClient, ustawienia: Setti
 )
 def test_rozliczenie_planu(klient: TestClient, ustawienia: Settings, plan, status, oczekiwany) -> None:
     konto = _id(ustawienia, _konto(ustawienia, plan=plan, status=status))
-    odpowiedz = klient.get(f"/api/dostep/konta/{konto}/rozliczenie", headers=_klucz())
+    odpowiedz = klient.get(f"/api/access/accounts/{konto}/settlement", headers=_klucz())
     assert odpowiedz.status_code == 200 and odpowiedz.headers["cache-control"] == "no-store"
     dane = odpowiedz.json()
     wynik = (
@@ -242,28 +244,28 @@ def test_rozliczenie_planu(klient: TestClient, ustawienia: Settings, plan, statu
 def test_przed_zleceniem_bez_przydzialu_startowego(klient: TestClient, ustawienia: Settings) -> None:
     """Kredyty przychodzą wyłącznie z planu albo przedłużenia — nowe konto nie dostaje startu."""
     konto = _id(ustawienia, _konto(ustawienia))
-    adres = f"/api/dostep/konta/{konto}/kredyty/przed-zleceniem"
+    adres = f"/api/access/accounts/{konto}/credits/before-order"
     pierwsze = klient.post(adres, headers=_klucz())
     assert pierwsze.status_code == 200
     assert pierwsze.json() == {"wystarczy": False, "kredyty": {"saldo": 0, "przydzielone": 0, "zuzyte": 0}}
     _w_bazie(ustawienia, lambda baza: kredyty.przydziel(baza, konto, 4_000, "odnowienie", "Plan Premium"))
     obciazenie = {"klucz": "przebieg:1", "kredyty": 3_999, "opis": "Praca agenta"}
-    klient.post(f"/api/dostep/konta/{konto}/kredyty/obciazenia", json=obciazenie, headers=_klucz())
+    klient.post(f"/api/access/accounts/{konto}/credits/charges", json=obciazenie, headers=_klucz())
     assert klient.post(adres, headers=_klucz()).json() == {
         "wystarczy": True,
         "kredyty": {"saldo": 1, "przydzielone": 4_000, "zuzyte": 3_999},
     }
     klient.post(
-        f"/api/dostep/konta/{konto}/kredyty/obciazenia", json={**obciazenie, "klucz": "p2"}, headers=_klucz()
+        f"/api/access/accounts/{konto}/credits/charges", json={**obciazenie, "klucz": "p2"}, headers=_klucz()
     )
     assert klient.post(adres, headers=_klucz()).json()["wystarczy"] is False
     assert (
-        klient.post(f"/api/dostep/konta/{uuid.uuid4()}/kredyty/przed-zleceniem", headers=_klucz()).status_code
+        klient.post(f"/api/access/accounts/{uuid.uuid4()}/credits/before-order", headers=_klucz()).status_code
         == 404
     )
     assert klient.post(adres).status_code == 401
     zablokowane = _id(ustawienia, _konto(ustawienia, active=False))
-    adres_zablokowanego = f"/api/dostep/konta/{zablokowane}/kredyty/przed-zleceniem"
+    adres_zablokowanego = f"/api/access/accounts/{zablokowane}/credits/before-order"
     assert klient.post(adres_zablokowanego, headers=_klucz()).status_code == 409
 
 
@@ -272,7 +274,7 @@ def test_obciazenie_jednorazowe_po_kluczu_i_nie_ponizej_zera(
 ) -> None:
     konto = _id(ustawienia, _konto(ustawienia))
     _w_bazie(ustawienia, lambda baza: kredyty.przydziel(baza, konto, 100, "plan", "Plan"))
-    adres = f"/api/dostep/konta/{konto}/kredyty/obciazenia"
+    adres = f"/api/access/accounts/{konto}/credits/charges"
     run = str(uuid.uuid4())
     tresc = {
         "klucz": f"przebieg:{run}:0",
@@ -313,11 +315,11 @@ def test_obciazenie_konta_zablokowanego_i_nieznanego(klient: TestClient, ustawie
     _w_bazie(ustawienia, lambda baza: kredyty.przydziel(baza, zablokowane, 10, "plan", "Plan"))
     tresc = {"klucz": "k1", "kredyty": 4, "opis": "Praca agenta"}
     odpowiedz = klient.post(
-        f"/api/dostep/konta/{zablokowane}/kredyty/obciazenia", json=tresc, headers=_klucz()
+        f"/api/access/accounts/{zablokowane}/credits/charges", json=tresc, headers=_klucz()
     )
     assert odpowiedz.status_code == 200 and odpowiedz.json()["kredyty"]["saldo"] == 6
     nieznane = klient.post(
-        f"/api/dostep/konta/{uuid.uuid4()}/kredyty/obciazenia", json=tresc, headers=_klucz()
+        f"/api/access/accounts/{uuid.uuid4()}/credits/charges", json=tresc, headers=_klucz()
     )
     assert nieznane.status_code == 404
 
@@ -333,16 +335,16 @@ def test_obciazenie_konta_zablokowanego_i_nieznanego(klient: TestClient, ustawie
 )
 def test_obciazenie_walidacja(klient: TestClient, ustawienia: Settings, tresc: dict) -> None:
     konto = _id(ustawienia, _konto(ustawienia))
-    adres = f"/api/dostep/konta/{konto}/kredyty/obciazenia"
+    adres = f"/api/access/accounts/{konto}/credits/charges"
     assert klient.post(adres, json=tresc, headers=_klucz()).status_code == 422
     assert klient.post(adres, json={"klucz": "k", "kredyty": 1, "opis": "x"}).status_code == 401
 
 
 def test_punktow_kont_probnych_nie_ma(klient: TestClient, ustawienia: Settings) -> None:
     """Wejście do aplikacji wyłącznie z kontem Nexus Home (umowa planów z 07.10.2026)."""
-    assert klient.post("/api/dostep/konta-probne", headers=_klucz()).status_code in (404, 405)
+    assert klient.post("/api/access/accounts-trial", headers=_klucz()).status_code in (404, 405)
     konto = _id(ustawienia, _konto(ustawienia))
-    assert klient.delete(f"/api/dostep/konta-probne/{konto}", headers=_klucz()).status_code in (404, 405)
+    assert klient.delete(f"/api/access/accounts-trial/{konto}", headers=_klucz()).status_code in (404, 405)
 
 
 async def test_kolumna_klucza_dopisana_do_istniejacej_tabeli(tmp_path: Path) -> None:

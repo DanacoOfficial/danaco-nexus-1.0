@@ -44,7 +44,7 @@ describe("ekran /zaloguj w aplikacji", () => {
     window.history.replaceState(null, "", "/zaloguj?next=%2Fm%2Fpliki");
     render(<App />);
     const zaloguj = await screen.findByRole("link", { name: "Zaloguj się" });
-    expect(zaloguj.getAttribute("href")).toBe("/api/auth/home/zaloguj?next=%2Fm%2Fpliki");
+    expect(zaloguj.getAttribute("href")).toBe("/api/auth/home/login?next=%2Fm%2Fpliki");
     expect(screen.queryByTestId("okno-robocze")).toBeNull();
   });
 
@@ -87,7 +87,7 @@ describe("ekran /zaloguj w aplikacji", () => {
       value: { ...window.location, pathname: "/portal/konto", search: "?widok=rejestracja", replace: przejscie },
     });
     render(<App />);
-    expect(przejscie).toHaveBeenCalledWith("/api/auth/home/zaloz-konto");
+    expect(przejscie).toHaveBeenCalledWith("/api/auth/home/create-account");
   });
 });
 

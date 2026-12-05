@@ -30,7 +30,7 @@
 | **Klasa dokumentu** | Specyfikacja docelowa |
 | **Odbiorcy** | deweloper · zespoły Nexusa, Nexus Home i Nexus One |
 | **Przeznaczenie** | Opisuje zasady profilu, które przeglądarka Nexus One bierze z Nexusa, oraz punkty wewnętrzne, którymi panel konta Nexus Home zarządza rodzinami i organizacjami |
-| **Zakres** | `zasady-profilu`, `katalog-zasad`, punkty `/api/wewnetrzne/konta/{sub}/…` |
+| **Zakres** | `zasady-profilu`, `katalog-zasad`, punkty `/api/internal/accounts/{sub}/…` |
 | **Poza zakresem** | dane synchronizacji (widok i czyszczenie) — [Umowa usuwania i widoku danych Sync](../sync/README.md) |
 | **Dokument nadrzędny** | [Umowy między aplikacjami](../README.md) |
 | **Dokumenty powiązane** | [Umowa usuwania i widoku danych Sync](../sync/README.md) · [Umowa Nexus z aplikacjami](../nexus-one/README.md) · [Umowa kont Nexus Home](../accounts/README.md) |
@@ -53,17 +53,17 @@
 ## 1. Cel
 
 Opis (OpenAPI 3.1) trzech rzeczy: zasad profilu, które przeglądarka Nexus One bierze z Nexusa (`zasady-profilu`,
-`katalog-zasad`), oraz punktów wewnętrznych `/api/wewnetrzne/konta/{sub}/…`, którymi panel konta Nexus Home zarządza
+`katalog-zasad`), oraz punktów wewnętrznych `/api/internal/accounts/{sub}/…`, którymi panel konta Nexus Home zarządza
 rodzinami i organizacjami w Nexusie. Dane synchronizacji (widok i czyszczenie) opisuje
 [Umowa usuwania i widoku danych Sync](../sync/README.md).
 
 Droga panelu (decyzja o zachowaniu zasady jednego konta w Home): panel konta jest stroną statyczną na sesji Home, więc
-woła wyłącznie Home (`/api/konto/rodzina…`, `/api/konto/organizacja…`, `/api/konto/sync`), a zaplecze Home woła Nexusa
+woła wyłącznie Home (`/api/account/family…`, `/api/account/organization…`, `/api/account/sync`), a zaplecze Home woła Nexusa
 (rodziny, organizacje) i serwer Sync (dane synchronizacji) przez pętlę zwrotną z sekretami współdzielonymi.
 
 ```
-przeglądarka (panel konta) ──► Nexus Home /api/konto/* ──► Nexus /api/wewnetrzne/konta/{sub}/… (rodziny, organizacje)
-                                        └─────────────────► serwer Sync /wewnetrzne/konta/{sub}/sync (dane synchronizacji)
+przeglądarka (panel konta) ──► Nexus Home /api/account/* ──► Nexus /api/internal/accounts/{sub}/… (rodziny, organizacje)
+                                        └─────────────────► serwer Sync /internal/accounts/{sub}/sync (dane synchronizacji)
 ```
 
 Legenda: strzałki wskazują wywołania; przeglądarka klienta nie rozmawia z Nexusem ani z Sync w sprawie rodziny i

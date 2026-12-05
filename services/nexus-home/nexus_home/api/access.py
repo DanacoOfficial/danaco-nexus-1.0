@@ -8,7 +8,7 @@
 # Author:           Danaco Official
 # Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
-"""Punkty dla aplikacji: ``/api/dostep/ja`` (token konta) i ``/api/dostep/konta/…`` (klucz aplikacji).
+"""Punkty dla aplikacji: ``/api/access/me`` (token konta) i ``/api/access/accounts/…`` (klucz aplikacji).
 
 Kluczem aplikacji serwer pyta o konto znane z ``sub`` i rozlicza pracę (kredyty konta). Odpowiedzi
 nie trafiają do pamięci podręcznej serwerów proxy (``Cache-Control: no-store``).
@@ -27,7 +27,7 @@ from nexus_home import account_directory
 from nexus_home import apps as aplikacje
 from nexus_home.account_directory import APLIKACJE
 
-router = APIRouter(prefix="/api/dostep", tags=["dostep"])
+router = APIRouter(prefix="/api/access", tags=["dostep"])
 BEZ_PAMIECI = "no-store"
 
 
@@ -60,7 +60,7 @@ def _niedostepne(blad: aplikacje.KontoNiedostepne) -> HTTPException:
     return HTTPException(kod, opis)
 
 
-@router.get("/ja")
+@router.get("/me")
 async def dostep_tokenu(request: Request, response: Response, aplikacja: str = "") -> dict[str, Any]:
     """Decyzja dla konta access tokenu; token wylogowany albo konta zablokowanego daje 401."""
     if aplikacja not in APLIKACJE:
@@ -73,7 +73,7 @@ async def dostep_tokenu(request: Request, response: Response, aplikacja: str = "
     return ocena.jako_slownik()
 
 
-@router.get("/wyszukaj")
+@router.get("/search")
 async def wyszukaj_konto(request: Request, response: Response, email: str = "") -> dict[str, Any]:
     """Konto o adresie ``email`` dla zaufanej usługi (klucz aplikacji): wyłącznie ``sub`` i stan konta.
 
@@ -89,7 +89,7 @@ async def wyszukaj_konto(request: Request, response: Response, email: str = "") 
     return {"sub": str(konto.id), "konto_aktywne": konto.active}
 
 
-@router.get("/konta/{konto_id}")
+@router.get("/accounts/{konto_id}")
 async def dostep_konta(konto_id: str, request: Request, response: Response) -> dict[str, Any]:
     """Decyzja dla konta o identyfikatorze ``konto_id``; aplikacja wynika z klucza, którym pyta serwer."""
     aplikacja = _aplikacja(request, response)
@@ -97,7 +97,7 @@ async def dostep_konta(konto_id: str, request: Request, response: Response) -> d
     return ocena.jako_slownik()
 
 
-@router.get("/konta/{konto_id}/rozliczenie")
+@router.get("/accounts/{konto_id}/settlement")
 async def rozliczenie(konto_id: str, request: Request, response: Response) -> dict[str, Any]:
     """Plan, usługi, limity planu i saldo konta."""
     _aplikacja(request, response)
@@ -107,7 +107,7 @@ async def rozliczenie(konto_id: str, request: Request, response: Response) -> di
         raise _niedostepne(blad) from None
 
 
-@router.post("/konta/{konto_id}/kredyty/przed-zleceniem")
+@router.post("/accounts/{konto_id}/credits/before-order")
 async def przed_zleceniem(konto_id: str, request: Request, response: Response) -> dict[str, Any]:
     """Czy saldo konta wystarcza na nowe zlecenie."""
     _aplikacja(request, response)
@@ -125,7 +125,7 @@ class ObciazenieZadanie(BaseModel):
     szczegoly: dict[str, Any] = Field(default_factory=dict)
 
 
-@router.post("/konta/{konto_id}/kredyty/obciazenia")
+@router.post("/accounts/{konto_id}/credits/charges")
 async def obciazenie(
     konto_id: str, zadanie: ObciazenieZadanie, request: Request, response: Response
 ) -> dict[str, Any]:

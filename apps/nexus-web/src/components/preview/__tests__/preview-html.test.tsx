@@ -53,9 +53,9 @@ describe("PodgladHtml", () => {
   });
 
   it("z adresem serwera używa src (bez srcdoc)", () => {
-    render(<PodgladHtml tekst="x" nazwa="index.html" adres="/api/kod/projekty/p/podglad/index.html" opcje={opcje} />);
+    render(<PodgladHtml tekst="x" nazwa="index.html" adres="/api/kod/projects/p/preview/index.html" opcje={opcje} />);
     const ramka = screen.getByTitle("Podgląd strony index.html");
-    expect(ramka.getAttribute("src")).toBe("/api/kod/projekty/p/podglad/index.html");
+    expect(ramka.getAttribute("src")).toBe("/api/kod/projects/p/preview/index.html");
     expect(ramka.getAttribute("srcdoc")).toBeNull();
     expect(ramka.getAttribute("sandbox")).not.toContain("allow-same-origin");
   });

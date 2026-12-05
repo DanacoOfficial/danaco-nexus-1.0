@@ -53,7 +53,7 @@ jeśli je włączysz. Pełny wykaz odbiorców i podstawy prawne zawiera
 
 ## Sprawdź na własnym pliku
 
-[Załóż konto Nexus Home](/api/auth/home/zaloz-konto) na pliku, który nie jest wrażliwy, i zobacz, jaki
+[Załóż konto Nexus Home](/api/auth/home/create-account) na pliku, który nie jest wrażliwy, i zobacz, jaki
 wynik dostajesz. Aktualne plany są w [cenniku](/portal/cennik).
 
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->

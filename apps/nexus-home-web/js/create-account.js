@@ -27,8 +27,8 @@ document.querySelectorAll("[data-link-next]").forEach((link) => {
 podlaczPokazywanieHasla(formularz);
 
 const [sesja, stan] = await Promise.all([
-  zadanie("GET", adresZNext("/api/konto/sesja", next)),
-  zadanie("GET", "/api/konto/stan"),
+  zadanie("GET", adresZNext("/api/account/session", next)),
+  zadanie("GET", "/api/account/state"),
 ]);
 const captcha = zamontujCaptcha(document.querySelector('[data-komponent="captcha-turnstile"]'), {
   klucz: stan.ok ? stan.dane.captcha_klucz || "" : "",

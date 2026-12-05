@@ -11,7 +11,7 @@
 import { zadanie } from "../../js/api.js";
 import { el, formatGodziny, nazwaOsoby, odmiana, zablokowany, zPotwierdzeniem } from "../../js/elements.js";
 
-const ADRES = "/api/konto/rodzina";
+const ADRES = "/api/account/family";
 const OPIS_ODSWIEZANIA =
   "Przeglądarka dziecka pobiera zmiany przy uruchomieniu, po zalogowaniu i co 3 godziny.";
 
@@ -143,7 +143,7 @@ export function zamontuj(korzen, kontekst) {
       zdarzenie.preventDefault();
       const kod = dolacz.elements.kod.value.trim();
       if (!kod) return pokazKomunikat("Wpisz kod zaproszenia.", true);
-      return zablokowany(dolacz.querySelector("button"), () => wykonaj("POST", `${ADRES}/dolacz`, { kod }, "Dołączono do rodziny."));
+      return zablokowany(dolacz.querySelector("button"), () => wykonaj("POST", `${ADRES}/join`, { kod }, "Dołączono do rodziny."));
     });
     return [
       el("p", { class: "tekst-pomocniczy", tekst:
@@ -253,7 +253,7 @@ export function zamontuj(korzen, kontekst) {
       const wierszeBlokowane = liniePoleTekstowe(blokowane.value);
       const wierszeDozwolone = liniePoleTekstowe(dozwolone.value);
       await zablokowany(zapisz, async () => {
-        const wynik = await zadanie("PUT", `${ADRES}/dzieci/${dziecko.konto_id}/zasady`, {
+        const wynik = await zadanie("PUT", `${ADRES}/children/${dziecko.konto_id}/rules`, {
           tryb_filtra: formularz.querySelector("input[type=radio]:checked").value,
           hosty_blokowane: wierszeBlokowane.map((wpis) => wpis.linia),
           hosty_dozwolone: wierszeDozwolone.map((wpis) => wpis.linia),
@@ -296,7 +296,7 @@ export function zamontuj(korzen, kontekst) {
     const zdejmij = el("button", { class: "przycisk przycisk--drugi przycisk--maly", type: "button", tekst: "Zdejmij nadzór" });
     zdejmij.setAttribute("aria-label", `Zdejmij nadzór z konta: ${nazwaOsoby(dziecko)}`);
     zPotwierdzeniem(zdejmij, "Potwierdź zdjęcie nadzoru", () =>
-      wykonaj("DELETE", `${ADRES}/czlonkowie/${dziecko.konto_id}`, undefined, `Zdjęto nadzór z konta: ${nazwaOsoby(dziecko)}.`));
+      wykonaj("DELETE", `${ADRES}/members/${dziecko.konto_id}`, undefined, `Zdjęto nadzór z konta: ${nazwaOsoby(dziecko)}.`));
     return el("li", { class: "wiersz panel-rodzina-dziecko" },
       el("div", { class: "wiersz__opis wiersz__opis--kolumna" },
         el("strong", { tekst: nazwaOsoby(dziecko) }),
@@ -320,7 +320,7 @@ export function zamontuj(korzen, kontekst) {
     const utworz = el("button", { class: "przycisk przycisk--glowny przycisk--maly", type: "button", tekst: "Utwórz kod zaproszenia" });
     utworz.addEventListener("click", () => zablokowany(utworz, async () => {
       pokazKomunikat("");
-      const wynik = await zadanie("POST", `${ADRES}/zaproszenia`, { rola: rola.value });
+      const wynik = await zadanie("POST", `${ADRES}/invitations`, { rola: rola.value });
       if (wynik.status === 401) return kontekst.wylogowano();
       if (!wynik.ok) return pokazKomunikat(wynik.komunikat, true);
       // Widok jest odbudowywany (licznik aktywnych zaproszeń), więc kod czeka w zmiennej na nowy blok.
@@ -332,7 +332,7 @@ export function zamontuj(korzen, kontekst) {
     if (odwolaj) {
       odwolaj.addEventListener("click", () => zablokowany(odwolaj, () => {
         ostatniKod = null;
-        return wykonaj("DELETE", `${ADRES}/zaproszenia`, undefined, "Zaproszenia zostały odwołane.");
+        return wykonaj("DELETE", `${ADRES}/invitations`, undefined, "Zaproszenia zostały odwołane.");
       }));
     }
     return el("div", { class: "panel-rodzina-blok" },
@@ -346,7 +346,7 @@ export function zamontuj(korzen, kontekst) {
     const dzieci = rodzina.czlonkowie.filter((osoba) => osoba.rola === "dziecko");
     const rodzice = rodzina.czlonkowie.filter((osoba) => osoba.rola === "rodzic");
     const opusc = el("button", { class: "przycisk przycisk--drugi przycisk--maly", type: "button", tekst: "Opuść rodzinę" });
-    zPotwierdzeniem(opusc, "Potwierdź opuszczenie rodziny", () => wykonaj("DELETE", `${ADRES}/czlonkowie/${kontekst.kontoId}`, undefined, "Opuszczono rodzinę."));
+    zPotwierdzeniem(opusc, "Potwierdź opuszczenie rodziny", () => wykonaj("DELETE", `${ADRES}/members/${kontekst.kontoId}`, undefined, "Opuszczono rodzinę."));
     return [
       el("p", { class: "tekst-pomocniczy", tekst: `Rodzina: ${rodzina.nazwa}. Jesteś rodzicem.` }),
       el("div", { class: "panel-rodzina-blok" },

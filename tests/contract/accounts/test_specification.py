@@ -112,7 +112,7 @@ def test_zdarzenia_konta_maja_nazwy_i_pola_z_decyzji_35_i_36(specyfikacja: dict[
     assert specyfikacja["components"]["securitySchemes"]["sekretUslugi"]["name"] == "X-Nexus-Sekret"
     opis = webhook["description"]
     assert "natychmiast" in opis and "dziennik" in opis and "30 dniach" in opis
-    assert "/api/wewnetrzne/zdarzenia-konta" in opis and "/wewnetrzne/zdarzenia-konta" in opis
+    assert "/api/internal/account-events" in opis and "/internal/account-events" in opis
     assert "wykonano: false" in opis and "422" in opis and "200, 202 albo 204" in opis
     assert {"200", "202", "204", "401", "409", "422"} <= set(webhook["responses"])
     assert "odmowa trwała" in opis.lower() and "400, 404, 410 i 422" in opis
@@ -133,12 +133,12 @@ def test_rejestracja_wymaga_adresu_w_domenie_poczty_i_wyboru_planu(specyfikacja:
     assert warianty == {("adres",), ("nazwa",), ("email",)}
     assert rejestracja["properties"]["adres"]["pattern"] == "@nexus\\.mail\\.pl$"
     assert "enum" not in rejestracja["properties"]["plan"]
-    operacja = specyfikacja["paths"]["/api/konto/rejestracja"]["post"]
+    operacja = specyfikacja["paths"]["/api/account/registration"]["post"]
     assert {"201", "403", "409", "422", "503"} <= set(operacja["responses"])
     odpowiedz = operacja["responses"]["201"]["content"]["application/json"]["schema"]
     assert {"dalej", "plan_do_zakupu", "platnosc_url"} <= set(odpowiedz["properties"])
     assert "nie sesją Stripe" in operacja["description"]
-    dostepnosc = specyfikacja["paths"]["/api/konto/adres/dostepnosc"]["get"]
+    dostepnosc = specyfikacja["paths"]["/api/account/address/availability"]["get"]
     assert {"200", "404", "422", "429"} <= set(dostepnosc["responses"])
 
 
@@ -172,7 +172,7 @@ def test_dostep_niesie_powierzenie_a_stan_rejestracji_tresc_zgody(specyfikacja: 
     wariant = dostep["properties"]["powierzenie"]["oneOf"][0]
     assert set(wariant["required"]) == {"wersja_regulaminu", "wersja_polityki", "at"}
     assert {"type": "null"} in dostep["properties"]["powierzenie"]["oneOf"]
-    operacja = specyfikacja["paths"]["/api/konto/stan"]["get"]
+    operacja = specyfikacja["paths"]["/api/account/state"]["get"]
     stan = operacja["responses"]["200"]["content"]["application/json"]["schema"]
     assert "zgoda_rejestracji" in stan["required"]
     assert stan["properties"]["zgoda_rejestracji"]["type"] == "string"

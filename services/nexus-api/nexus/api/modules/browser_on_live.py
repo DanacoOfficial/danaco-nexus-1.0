@@ -60,7 +60,7 @@ from nexus.research.web import check_url
 
 logger = logging.getLogger(__name__)
 
-router = APIRouter(prefix="/api/przegladarka-na-zywo", tags=["przegladarka-na-zywo"])
+router = APIRouter(prefix="/api/browser-on-live", tags=["przegladarka-na-zywo"])
 
 #: Zegar czasu trwania połączenia; testy podmieniają go, żeby nie czekać 10 minut.
 ZEGAR: Callable[[], float] = time.monotonic

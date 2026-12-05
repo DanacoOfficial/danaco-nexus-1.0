@@ -28,7 +28,7 @@ export function podlaczMenu() {
 
 /** Zalogowany odwiedzający zamiast „Zaloguj się” widzi przejście do konta; zwraca, czy ktoś jest zalogowany. */
 export async function pokazStanKonta() {
-  const wynik = await zadanie("GET", "/api/konto/sesja");
+  const wynik = await zadanie("GET", "/api/account/session");
   if (!wynik.ok || !wynik.dane || !wynik.dane.konto) return false;
   document.querySelectorAll("[data-gosc]").forEach((el) => { el.hidden = true; });
   document.querySelectorAll("[data-zalogowany]").forEach((el) => { el.hidden = false; });

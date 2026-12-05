@@ -79,7 +79,7 @@ class ProcesMedia:
         self._storage = create_storage(settings)
         self._worker_id = f"{socket.gethostname()}:{os.getpid()}:{uuid.uuid4().hex[:8]}"
         self._wspolbieznosc = max(1, settings.media_wspolbieznosc)
-        self._pula = ThreadPoolExecutor(max_workers=self._wspolbieznosc, thread_name_prefix="zadanie-modulu")
+        self._pula = ThreadPoolExecutor(max_workers=self._wspolbieznosc, thread_name_prefix="task-module")
         self._miejsca = asyncio.Semaphore(self._wspolbieznosc)
         self._zatrzymanie = asyncio.Event()
         self._zadania: set[asyncio.Task[None]] = set()

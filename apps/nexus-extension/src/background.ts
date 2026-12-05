@@ -94,7 +94,7 @@ async function szybkaAkcja(
   }
   let odpowiedz: Response;
   try {
-    odpowiedz = await fetch(`${ustawienia.serwer}/api/rozszerzenie/szybka-akcja`, {
+    odpowiedz = await fetch(`${ustawienia.serwer}/api/extension/quick-action`, {
       method: "POST",
       headers: { "content-type": "application/json", authorization: `Bearer ${ustawienia.klucz}` },
       body: JSON.stringify({

@@ -227,7 +227,7 @@ async def _fetch(request: Request, url: str) -> Any:
 # --- Kolekcje -----------------------------------------------------------------------------------
 
 
-@router.get("/kolekcje")
+@router.get("/collections")
 async def list_collections(
     request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> list[dict[str, Any]]:
@@ -245,7 +245,7 @@ async def list_collections(
     return [store.collection_payload(row, *counts.get(row.id, (0, 0))) for row in rows]
 
 
-@router.post("/kolekcje", status_code=status.HTTP_201_CREATED)
+@router.post("/collections", status_code=status.HTTP_201_CREATED)
 async def create_collection(
     payload: CollectionInput, request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> dict[str, Any]:
@@ -260,7 +260,7 @@ async def create_collection(
     return store.collection_payload(record)
 
 
-@router.patch("/kolekcje/{collection_id}")
+@router.patch("/collections/{collection_id}")
 async def update_collection(
     collection_id: uuid.UUID,
     payload: CollectionPatch,
@@ -282,7 +282,7 @@ async def update_collection(
     return store.collection_payload(record, *counts)
 
 
-@router.delete("/kolekcje/{collection_id}")
+@router.delete("/collections/{collection_id}")
 async def delete_collection(
     collection_id: uuid.UUID, request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> dict[str, bool]:
@@ -310,7 +310,7 @@ async def delete_collection(
 # --- Źródła -------------------------------------------------------------------------------------
 
 
-@router.get("/kolekcje/{collection_id}/zrodla")
+@router.get("/collections/{collection_id}/sources")
 async def list_sources(
     collection_id: uuid.UUID, request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> list[dict[str, Any]]:
@@ -328,7 +328,7 @@ async def list_sources(
     return [store.source_payload(row) for row in rows]
 
 
-@router.post("/kolekcje/{collection_id}/zrodla", status_code=status.HTTP_201_CREATED)
+@router.post("/collections/{collection_id}/sources", status_code=status.HTTP_201_CREATED)
 async def add_source(
     collection_id: uuid.UUID,
     payload: SourceInput,
@@ -421,7 +421,7 @@ async def add_source(
     return store.source_payload(source)
 
 
-@router.get("/zrodla/{source_id}")
+@router.get("/sources/{source_id}")
 async def get_source(
     source_id: uuid.UUID, request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> dict[str, Any]:
@@ -430,7 +430,7 @@ async def get_source(
     return store.source_payload(record, full=True)
 
 
-@router.patch("/zrodla/{source_id}")
+@router.patch("/sources/{source_id}")
 async def update_source(
     source_id: uuid.UUID,
     payload: SourcePatch,
@@ -456,7 +456,7 @@ async def update_source(
     return store.source_payload(record)
 
 
-@router.post("/zrodla/{source_id}/indeksuj", status_code=status.HTTP_202_ACCEPTED)
+@router.post("/sources/{source_id}/indeksuj", status_code=status.HTTP_202_ACCEPTED)
 async def reindex_source(
     source_id: uuid.UUID, request: Request, tasks: BackgroundTasks, owner: uuid.UUID = Depends(wlasciciel)
 ) -> dict[str, bool]:
@@ -467,7 +467,7 @@ async def reindex_source(
     return {"ok": True}
 
 
-@router.delete("/zrodla/{source_id}")
+@router.delete("/sources/{source_id}")
 async def delete_source(
     source_id: uuid.UUID, request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> dict[str, bool]:
@@ -483,7 +483,7 @@ async def delete_source(
 # --- Notatki ------------------------------------------------------------------------------------
 
 
-@router.get("/kolekcje/{collection_id}/notatki")
+@router.get("/collections/{collection_id}/notes")
 async def list_notes(
     collection_id: uuid.UUID, request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> list[dict[str, Any]]:
@@ -501,7 +501,7 @@ async def list_notes(
     return [store.note_payload(row) for row in rows]
 
 
-@router.post("/kolekcje/{collection_id}/notatki", status_code=status.HTTP_201_CREATED)
+@router.post("/collections/{collection_id}/notes", status_code=status.HTTP_201_CREATED)
 async def add_note(
     collection_id: uuid.UUID,
     payload: NoteInput,
@@ -521,7 +521,7 @@ async def add_note(
     return store.note_payload(note)
 
 
-@router.patch("/notatki/{note_id}")
+@router.patch("/notes/{note_id}")
 async def update_note(
     note_id: uuid.UUID,
     payload: NotePatch,
@@ -544,7 +544,7 @@ async def update_note(
     return store.note_payload(record)
 
 
-@router.delete("/notatki/{note_id}")
+@router.delete("/notes/{note_id}")
 async def delete_note(
     note_id: uuid.UUID, request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> dict[str, bool]:
@@ -560,7 +560,7 @@ async def delete_note(
 # --- Wyszukiwanie i podgląd ---------------------------------------------------------------------
 
 
-@router.get("/szukaj")
+@router.get("/search")
 async def search(
     request: Request,
     q: str,
@@ -635,7 +635,7 @@ async def search(
     return {"query": query, "results": results}
 
 
-@router.post("/podglad")
+@router.post("/preview")
 async def preview(payload: PreviewInput, request: Request) -> dict[str, Any]:
     """Pobiera stronę do podglądu (bez zapisu) – widok źródła obok raportu."""
     page = await _fetch(request, payload.url)
@@ -713,7 +713,7 @@ def report_payload(report: ResearchReport, run: Run | None, title: str = "") -> 
     }
 
 
-@router.post("/badania", status_code=status.HTTP_201_CREATED)
+@router.post("/research", status_code=status.HTTP_201_CREATED)
 async def start_research(
     payload: ResearchInput, request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> dict[str, Any]:
@@ -756,7 +756,7 @@ async def start_research(
     }
 
 
-@router.get("/badania")
+@router.get("/research")
 async def list_research(request: Request, owner: uuid.UUID = Depends(wlasciciel)) -> list[dict[str, Any]]:
     """Badania konta od najnowszego ze stanem ostatniego zadania."""
     database = _database(request)
@@ -786,7 +786,7 @@ def report_text(messages: list[Message], run_id: uuid.UUID | None) -> str:
     return "\n\n".join(parts)
 
 
-@router.get("/badania/{report_id}")
+@router.get("/research/{report_id}")
 async def get_research(
     report_id: uuid.UUID, request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> dict[str, Any]:
@@ -817,7 +817,7 @@ async def get_research(
     return data
 
 
-@router.delete("/badania/{report_id}")
+@router.delete("/research/{report_id}")
 async def delete_research(
     report_id: uuid.UUID, request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> dict[str, bool]:
@@ -854,7 +854,7 @@ def chat_prompt(question: str, sources: list[KnowledgeSource], notes: list[Knowl
     return "\n".join(lines)
 
 
-@router.post("/rozmowa", status_code=status.HTTP_201_CREATED)
+@router.post("/conversation", status_code=status.HTTP_201_CREATED)
 async def chat_with_documents(
     payload: ChatInput, request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> dict[str, Any]:

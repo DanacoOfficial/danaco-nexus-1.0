@@ -44,7 +44,7 @@ export interface AccessTokenCaller {
 
 export type AccessTokenVerifier = (token: string) => Promise<AccessTokenCaller | null>;
 
-/** Decision of Nexus Home about an account (`/api/dostep`, contract `umowy/konta`). */
+/** Decision of Nexus Home about an account (`/api/access`, contract `umowy/konta`). */
 export interface HomeAccess {
   subject: string;
   access: boolean;

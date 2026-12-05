@@ -62,7 +62,7 @@ describe("co nowego", () => {
       rodzaj: "Zmieniono",
     }));
     vi.mocked(apiRequest).mockImplementation(async (_metoda: string, adres: string) =>
-      adres === "/api/nowosci" ? { pozycje, wszystkich: 6, wydanie: "2026-09-21" } : {},
+      adres === "/api/news" ? { pozycje, wszystkich: 6, wydanie: "2026-09-21" } : {},
     );
 
     render(<CoNowego />);
@@ -91,14 +91,14 @@ describe("konto i sesje logowania", () => {
     asystent: true,
     plany: "https://danaco-nexus.pl/account/plans",
     wlasne_konto: true,
-    panel_konta: "/api/auth/home/konto",
+    panel_konta: "/api/auth/home/account",
   };
 
   function odpowiedzi(sesje: unknown[], profil: object = PROFIL) {
     vi.mocked(apiRequest).mockImplementation(async (metoda: string, adres: string) => {
-      if (adres === "/api/konto/sesje") return sesje;
-      if (adres === "/api/konto" && metoda === "GET") return profil;
-      if (adres === "/api/nowosci") return { pozycje: [], wszystkich: 0, wydanie: "" };
+      if (adres === "/api/account/sessions") return sesje;
+      if (adres === "/api/account" && metoda === "GET") return profil;
+      if (adres === "/api/news") return { pozycje: [], wszystkich: 0, wydanie: "" };
       return {};
     });
   }
@@ -126,7 +126,7 @@ describe("konto i sesje logowania", () => {
     const Strona = modulUstawien.Page;
     render(<Strona openModule={() => undefined} openConversation={() => undefined} openChat={() => undefined} />);
     const zarzadzaj = await screen.findByRole("link", { name: "Zarządzaj kontem" });
-    expect(zarzadzaj.getAttribute("href")).toBe("/api/auth/home/konto");
+    expect(zarzadzaj.getAttribute("href")).toBe("/api/auth/home/account");
     expect(screen.getByText("ala@example.pl")).toBeTruthy();
     expect(screen.getByText("Professional")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Zapisz profil" })).toBeNull();

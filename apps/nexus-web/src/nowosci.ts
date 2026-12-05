@@ -54,7 +54,7 @@ export function useNieprzeczytaneNowosci(): boolean {
 
   useEffect(() => {
     let zywy = true;
-    void apiRequest<{ wydanie: string; pozycje: unknown[] }>("GET", "/api/nowosci")
+    void apiRequest<{ wydanie: string; pozycje: unknown[] }>("GET", "/api/news")
       .then((dane) => {
         if (zywy && dane.pozycje.length) setWydanie(dane.wydanie);
       })

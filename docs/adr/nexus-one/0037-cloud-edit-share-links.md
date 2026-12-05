@@ -35,7 +35,7 @@
 | **Poza zakresem** | obsługa plików w przeglądarce — [Domknięcie luk z decyzji właściciela](0047-closing-owner-gaps.md) |
 | **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
 | **Dokumenty powiązane** | [Nexus One jako część pakietu połączonych aplikacji Nexus](0043-connected-nexus-suite.md) · [Domknięcie luk z decyzji właściciela](0047-closing-owner-gaps.md) · [Zapis pobranych plików do Nexus Cloud](0032-save-downloads-to-cloud.md) |
-| **Źródła normatywne** | kontrakt udostępnień w repozytorium Nexus (`/api/cloud/udostepnienia`) · historia gałęzi repozytorium (usługa plików Nexus One usunięta) |
+| **Źródła normatywne** | kontrakt udostępnień w repozytorium Nexus (`/api/cloud/shares`) · historia gałęzi repozytorium (usługa plików Nexus One usunięta) |
 | **Zasada nadrzędna** | Udostępnianie plików osobom z zewnątrz, także z prawem edycji, obsługuje chmura Nexusa; przeglądarka korzysta z jej API. |
 
 ---
@@ -71,7 +71,7 @@ wynikają z planu właściciela.
 
 Właściciel potwierdził (2026-10-01), że udostępnianie plików z chmury osobom z zewnątrz, „tak jak ma to OneDrive”, jest
 konieczne. Implementacja w usłudze plików Nexus One odpadła razem z usługą; funkcję realizują udostępnienia chmury Nexusa
-(`/api/cloud/udostepnienia`, linki publiczne). Link może być tylko do odczytu albo z wgrywaniem (dla folderów), z hasłem,
+(`/api/cloud/shares`, linki publiczne). Link może być tylko do odczytu albo z wgrywaniem (dla folderów), z hasłem,
 datą wygaśnięcia i etykietą; prawo edycji pojedynczego pliku przez link (nowa wersja pliku z historią wersji) jest
 do dodania po stronie Nexusa. Przeglądarka udostępnia pliki z panelu Cloud i z listy pobranych przez to samo API.
 

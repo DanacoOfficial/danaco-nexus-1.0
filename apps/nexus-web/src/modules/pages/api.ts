@@ -47,7 +47,7 @@ export interface SiteDetail extends Site {
   preview_url: string;
 }
 
-const base = (address: string) => `/api/strony/${encodeURIComponent(address)}`;
+const base = (address: string) => `/api/pages/${encodeURIComponent(address)}`;
 
 /** Ile stron plan konta pozwala mieć opublikowanych naraz (`limit` = null — bez limitu). */
 export interface StanPublikacji {
@@ -94,25 +94,25 @@ export interface KatalogKitu {
 }
 
 export const sitesApi = {
-  list: () => requestJson<Site[]>("GET", "/api/strony"),
+  list: () => requestJson<Site[]>("GET", "/api/pages"),
   /** Presety branżowe zestawu Danaco Web Kit — gotowe układy na start. */
-  kit: () => requestJson<KatalogKitu>("GET", "/api/strony/kit"),
-  publikacja: () => requestJson<StanPublikacji>("GET", "/api/strony/_publikacja"),
+  kit: () => requestJson<KatalogKitu>("GET", "/api/pages/kit"),
+  publikacja: () => requestJson<StanPublikacji>("GET", "/api/pages/_publication"),
   create: (title: string, description: string, address?: string) =>
-    requestJson<Site>("POST", "/api/strony", { title, description, address: address || null }),
+    requestJson<Site>("POST", "/api/pages", { title, description, address: address || null }),
   get: (address: string) => requestJson<SiteDetail>("GET", base(address)),
   update: (address: string, values: { title?: string; description?: string }) =>
     requestJson<Site>("PATCH", base(address), values),
   remove: (address: string) => requestJson<{ ok: boolean }>("DELETE", base(address)),
-  conversation: (address: string) => requestJson<{ conversation_id: string }>("POST", `${base(address)}/rozmowa`),
+  conversation: (address: string) => requestJson<{ conversation_id: string }>("POST", `${base(address)}/conversation`),
   readFile: (address: string, path: string) =>
-    requestJson<{ path: string; content: string }>("GET", `${base(address)}/pliki/${path.split("/").map(encodeURIComponent).join("/")}`),
-  saveVersion: (address: string, note: string) => requestJson<SiteVersion>("POST", `${base(address)}/wersje`, { note }),
+    requestJson<{ path: string; content: string }>("GET", `${base(address)}/files/${path.split("/").map(encodeURIComponent).join("/")}`),
+  saveVersion: (address: string, note: string) => requestJson<SiteVersion>("POST", `${base(address)}/versions`, { note }),
   restore: (address: string, version: string) =>
-    requestJson<Site>("POST", `${base(address)}/wersje/${encodeURIComponent(version)}/przywroc`),
-  publish: (address: string) => requestJson<Site>("POST", `${base(address)}/publikuj`),
-  unpublish: (address: string) => requestJson<Site>("POST", `${base(address)}/wycofaj`),
-  rejectPublish: (address: string) => requestJson<Site>("POST", `${base(address)}/odrzuc-publikacje`),
+    requestJson<Site>("POST", `${base(address)}/versions/${encodeURIComponent(version)}/restore`),
+  publish: (address: string) => requestJson<Site>("POST", `${base(address)}/publish`),
+  unpublish: (address: string) => requestJson<Site>("POST", `${base(address)}/withdraw`),
+  rejectPublish: (address: string) => requestJson<Site>("POST", `${base(address)}/reject-publications`),
 };
 
 export function formatDate(iso: string | null): string {

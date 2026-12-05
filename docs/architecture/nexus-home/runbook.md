@@ -76,7 +76,7 @@ wynik wskazuje którą. Cykliczne uruchamianie (co godzinę) i powiadomienie e-m
 | zdarzenia do aplikacji | `CLI zdarzenia-aplikacji kontrola` |
 | zachowanie danych | `CLI zachowanie-danych kontrola` |
 
-Zdrowie zaplecza: `GET /api/konto/stan` (test dymny wydania).
+Zdrowie zaplecza: `GET /api/account/state` (test dymny wydania).
 
 ---
 
@@ -181,7 +181,7 @@ Home wróciła do wersji sprzed cen brutto, to jest jedyny krok powrotu subskryp
 `CLI lejek [--okres dzien|tydzien|miesiac] [--liczba N]` wypisuje rejestracje, aktywacje (pierwsze zalogowanie do
 aplikacji), zakupy planów, zmiany planu, rezygnacje, cofnięte rezygnacje i końce planu w okresach (UTC), zakupy według
 planu, przejścia między planami i stan bieżący; te same dane pokazuje strona `/administracja` (panel „Lejek”,
-`GET /api/konto/administracja/lejek`). Dostęp do strony mają konta z adresami w `DANACO_NEXUS_1_HOME_ADMINISTRATORZY`
+`GET /api/account/administration/funnel`). Dostęp do strony mają konta z adresami w `DANACO_NEXUS_1_HOME_ADMINISTRATORZY`
 (po przecinku, w `nexus-home.env`); przy pustej wartości panel jest wyłączony. Zestawienie nie zawiera adresów ani
 innych danych kont (tabela `lejek_zdarzenia` nie ma identyfikatora konta). Zdarzenia są zapisywane od wdrożenia
 wersji z lejkiem; pole „zdarzenia zapisujemy od” podaje początek danych.
@@ -203,9 +203,9 @@ wysyła wszystkie oczekujące od razu, także odrzucone. Zdarzenia: `konto_usuni
 
 | Aplikacja | Adres (zmienna) | Ścieżka | Sekret odbioru (plik) |
 |---|---|---|---|
-| Nexus | `DANACO_NEXUS_1_HOME_NEXUS_URL`, np. `http://127.0.0.1:8930` | `/api/wewnetrzne/zdarzenia-konta` | `DANACO_NEXUS_1_HOME_EVENTS_NEXUS_SECRET_FILE` |
-| Sync | `DANACO_NEXUS_1_HOME_SYNC_URL` | `/wewnetrzne/zdarzenia-konta` | `DANACO_NEXUS_1_HOME_EVENTS_SYNC_SECRET_FILE` |
-| Mail | `DANACO_NEXUS_1_HOME_MAIL_URL` | `/wewnetrzne/zdarzenia-konta` | `DANACO_NEXUS_1_HOME_EVENTS_MAIL_SECRET_FILE` |
+| Nexus | `DANACO_NEXUS_1_HOME_NEXUS_URL`, np. `http://127.0.0.1:8930` | `/api/internal/account-events` | `DANACO_NEXUS_1_HOME_EVENTS_NEXUS_SECRET_FILE` |
+| Sync | `DANACO_NEXUS_1_HOME_SYNC_URL` | `/internal/account-events` | `DANACO_NEXUS_1_HOME_EVENTS_SYNC_SECRET_FILE` |
+| Mail | `DANACO_NEXUS_1_HOME_MAIL_URL` | `/internal/account-events` | `DANACO_NEXUS_1_HOME_EVENTS_MAIL_SECRET_FILE` |
 
 Adresy są wewnętrzne (pętla zwrotna); publiczny serwer Caddy zwraca 404 dla tras wewnętrznych. Sekret odbioru
 ma te same bajty, co ma odbiorca, i jest inny niż sekrety pozostałych tras.
@@ -346,8 +346,8 @@ do rewizji `0001` tym samym `--migruj`: istniejące tabele zostają, brakujące 
 |---|---|
 | Klucz szyfrujący sekrety TOTP | `CLI mfa-klucz utworz` raz na etap (plik 0600, istniejącego nie nadpisuje); `CLI mfa-klucz pokaz` sprawdza plik. Bez klucza aplikacja uwierzytelniająca jest niedostępna. Utrata klucza unieważnia sekrety wszystkich kont |
 | Użytkownik zgubił telefon i kody | `CLI konto mfa-wylacz ADRES --powod "…"`: zdejmuje TOTP, kody i klucze dostępu, kończy sesje; wpis w `administracja_czynnosci` |
-| Wylogowanie jednokrotne | `DANACO_NEXUS_1_HOME_OIDC_LOGOUT_BACKEND` (JSON `{"<client_id>": "https://…"}`) dla `nexus-mail-*` (wpis domyślny `deploy/install-stage.sh`: każdy z pięciu klientów `nexus-mail-*` na `<DANACO_NEXUS_1_HOME_MAIL_URL>/v1/auth/backchannel-logout`, czyli `http://127.0.0.1:8913/…` produkcja i `http://127.0.0.1:8903/…` staging; token niesie `sub` i `sid` rodziny, więc Nexus Mail kończy tylko tę sesję), `nexus-web` (`https://app.danaco-nexus.pl/api/auth/home/wylogowanie-zaplecza`, staging `https://test-app.danaco-nexus.pl/api/auth/home/wylogowanie-zaplecza`), `nexus-one-desktop`, `nexus-one-android` (Sync: `https://api.danaco-nexus.pl/nexus-one2/konto/oauth2/backchannel-logout`, staging `https://test.danaco-nexus.pl/nexus-one2/konto/oauth2/backchannel-logout`); kontrola `CLI wylogowania-zaplecza kontrola` (kod 1 przy zaległych, porzuconych albo odrzuconych), `ponow` wysyła wszystkie oczekujące od razu |
-| Logowanie Google i Microsoft | `DANACO_NEXUS_1_HOME_SSO_GOOGLE_CLIENT_ID`, `DANACO_NEXUS_1_HOME_SSO_MICROSOFT_CLIENT_ID` (+ `…_DZIERZAWA`) i pliki sekretów `sekrety/sso-google-sekret`, `sekrety/sso-microsoft-sekret` (0600); adres powrotu u dostawcy: `<DANACO_NEXUS_1_HOME_PUBLIC_URL>/api/konto/sso/<google\|microsoft>/powrot`. Bez wartości przycisków nie ma |
+| Wylogowanie jednokrotne | `DANACO_NEXUS_1_HOME_OIDC_LOGOUT_BACKEND` (JSON `{"<client_id>": "https://…"}`) dla `nexus-mail-*` (wpis domyślny `deploy/install-stage.sh`: każdy z pięciu klientów `nexus-mail-*` na `<DANACO_NEXUS_1_HOME_MAIL_URL>/v1/auth/backchannel-logout`, czyli `http://127.0.0.1:8913/…` produkcja i `http://127.0.0.1:8903/…` staging; token niesie `sub` i `sid` rodziny, więc Nexus Mail kończy tylko tę sesję), `nexus-web` (`https://app.danaco-nexus.pl/api/auth/home/logout-backend`, staging `https://test-app.danaco-nexus.pl/api/auth/home/logout-backend`), `nexus-one-desktop`, `nexus-one-android` (Sync: `https://api.danaco-nexus.pl/nexus-one2/konto/oauth2/backchannel-logout`, staging `https://test.danaco-nexus.pl/nexus-one2/konto/oauth2/backchannel-logout`); kontrola `CLI wylogowania-zaplecza kontrola` (kod 1 przy zaległych, porzuconych albo odrzuconych), `ponow` wysyła wszystkie oczekujące od razu |
+| Logowanie Google i Microsoft | `DANACO_NEXUS_1_HOME_SSO_GOOGLE_CLIENT_ID`, `DANACO_NEXUS_1_HOME_SSO_MICROSOFT_CLIENT_ID` (+ `…_DZIERZAWA`) i pliki sekretów `sekrety/sso-google-sekret`, `sekrety/sso-microsoft-sekret` (0600); adres powrotu u dostawcy: `<DANACO_NEXUS_1_HOME_PUBLIC_URL>/api/account/sso/<google\|microsoft>/powrot`. Bez wartości przycisków nie ma |
 | Captcha Turnstile | `DANACO_NEXUS_1_HOME_TURNSTILE_KEY_SITES` i plik `sekrety/turnstile-sekret`; serwer Caddy dopuszcza `challenges.cloudflare.com` w CSP. Pusty klucz wyłącza kontrolę |
 | Klucze dostępu | `DANACO_NEXUS_1_HOME_WEBAUTHN_RP_ID` i `DANACO_NEXUS_1_HOME_WEBAUTHN_ORIGINS` (domyślnie z `PUBLIC_URL`); etap pod adresem IP ich nie oferuje |
 | SAML | konfiguracja i metadane działają, odbiór odpowiedzi jest wyłączony [BRAK] do zatwierdzenia biblioteki podpisu XML ([ADR-0006](adr/0006-saml-organization-configuration-without-acceptance.md)) |

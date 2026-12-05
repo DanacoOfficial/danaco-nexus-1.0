@@ -106,7 +106,7 @@ export class NexusPlanSection extends LitElement {
       ${this.service(t('cloudTitle'), value.chmura)}
       <div class="surface__foot">
         <nx-button
-          @click=${() => this.open(`${this.issuer ?? ''}/portal/konto`)}
+          @click=${() => this.open(`${this.issuer ?? ''}/portal/account`)}
           ?disabled=${!this.issuer}
           >${t('planManage')}</nx-button
         >

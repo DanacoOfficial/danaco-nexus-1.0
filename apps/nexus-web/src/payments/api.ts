@@ -28,7 +28,7 @@ export interface LimityPlanu {
   strony?: number;
 }
 
-/** Plan z cennika Nexus Home (`GET /api/konto/platnosci/cennik`, umowa planów platformy z 07.10.2026). */
+/** Plan z cennika Nexus Home (`GET /api/account/payments/pricing`, umowa planów platformy z 07.10.2026). */
 export interface PlanInfo {
   kod: string;
   nazwa: string;
@@ -82,7 +82,7 @@ export interface CennikPubliczny {
   doladowania_gr?: number[];
 }
 
-/** Stan planu według Nexus Home (`GET /api/platnosci/subskrypcja`): plan i limity, które Nexus stosuje. */
+/** Stan planu według Nexus Home (`GET /api/payments/subscription`): plan i limity, które Nexus stosuje. */
 export interface SubskrypcjaInfo {
   plan: string;
   nazwa_planu: string;
@@ -90,7 +90,7 @@ export interface SubskrypcjaInfo {
   limity: LimityPlanu;
 }
 
-/** Wykorzystanie dostępu (`GET /api/platnosci/kredyty`) — interfejs pokazuje pasek, nie liczby. */
+/** Wykorzystanie dostępu (`GET /api/payments/credits`) — interfejs pokazuje pasek, nie liczby. */
 export interface KredytyInfo {
   /** Udział zużycia od 0 do 1. */
   zuzycie: number;
@@ -101,10 +101,10 @@ export interface KredytyInfo {
 }
 
 export const platnosciApi = {
-  kredyty: () => apiRequest<KredytyInfo>("GET", "/api/platnosci/kredyty"),
-  subskrypcja: () => apiRequest<SubskrypcjaInfo>("GET", "/api/platnosci/subskrypcja"),
-  /** Publiczny cennik Nexus Home dla strony produktu (fasada Nexusa nad `GET /api/konto/platnosci/cennik`). */
-  cennikPubliczny: () => apiRequest<CennikPubliczny>("GET", "/api/platnosci/cennik"),
+  kredyty: () => apiRequest<KredytyInfo>("GET", "/api/payments/credits"),
+  subskrypcja: () => apiRequest<SubskrypcjaInfo>("GET", "/api/payments/subscription"),
+  /** Publiczny cennik Nexus Home dla strony produktu (fasada Nexusa nad `GET /api/account/payments/pricing`). */
+  cennikPubliczny: () => apiRequest<CennikPubliczny>("GET", "/api/payments/pricing"),
 };
 
 const WALUTA_DOMYSLNA = "pln";

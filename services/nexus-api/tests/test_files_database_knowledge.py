@@ -60,17 +60,17 @@ def test_usuniecie_zaindeksowanego_pliku_kasuje_jego_fragmenty_z_bazy_wiedzy(
     zaznaczony = wyslij(client, "aneks.txt", b"Aneks do umowy", "text/plain")
     w_katalogu = wyslij(client, "regulamin.txt", b"Regulamin lokalu", "text/plain")
     _zaindeksuj(settings, pojedynczy, zaznaczony, w_katalogu)
-    katalog = client.post("/api/pliki/katalogi", json={"nazwa": "Najem"}, headers=HEADERS).json()["id"]
+    katalog = client.post("/api/storage/directories", json={"nazwa": "Najem"}, headers=HEADERS).json()["id"]
     przypisanie = client.post(
-        "/api/pliki/przypisz", json={"pliki": [w_katalogu], "katalog_id": katalog}, headers=HEADERS
+        "/api/storage/assign", json={"pliki": [w_katalogu], "katalog_id": katalog}, headers=HEADERS
     )
     assert przypisanie.status_code == 200
     wiedza = AtrapaBazyWiedzy()
     monkeypatch.setattr(client.app.state, "knowledge", wiedza)
 
-    assert client.delete(f"/api/pliki/{pojedynczy}", headers=HEADERS).status_code == 200
-    assert client.post("/api/pliki/usun", json={"ids": [zaznaczony]}, headers=HEADERS).status_code == 200
-    usuniecie_katalogu = client.delete(f"/api/pliki/katalogi/{katalog}?z_plikami=true", headers=HEADERS)
+    assert client.delete(f"/api/storage/{pojedynczy}", headers=HEADERS).status_code == 200
+    assert client.post("/api/storage/delete", json={"ids": [zaznaczony]}, headers=HEADERS).status_code == 200
+    usuniecie_katalogu = client.delete(f"/api/storage/directories/{katalog}?z_plikami=true", headers=HEADERS)
     assert usuniecie_katalogu.status_code == 200
 
     assert wiedza.usuniete == [uuid.UUID(pojedynczy), uuid.UUID(zaznaczony), uuid.UUID(w_katalogu)]
@@ -84,7 +84,7 @@ def test_plik_zostaje_gdy_baza_wiedzy_nie_usunie_jego_fragmentow(
     _zaindeksuj(settings, plik)
     monkeypatch.setattr(client.app.state, "knowledge", AtrapaBazyWiedzy(awaria=True))
 
-    usuniecie = client.delete(f"/api/pliki/{plik}", headers=HEADERS)
+    usuniecie = client.delete(f"/api/storage/{plik}", headers=HEADERS)
 
     assert usuniecie.status_code == 503
     assert client.get(f"/api/files/{plik}/download").status_code == 200

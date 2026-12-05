@@ -13,7 +13,7 @@
 Nazwy i typy są nazwami zasad Chromium 1:1 (``components/policy/resources/templates/policy_definitions``),
 tylko zasady działające w profilu (``per_profile``). Z tego katalogu korzystają: sprawdzanie zasad
 organizacji (``sprawdz_zasady``), panel administratora organizacji w Nexus Home oraz generator szablonów
-ADMX, plist i JSON dla administratorów IT w repozytorium Nexus One (``GET /api/nexus-one/katalog-zasad``).
+ADMX, plist i JSON dla administratorów IT w repozytorium Nexus One (``GET /api/nexus-one/directory-rules``).
 """
 
 from __future__ import annotations
@@ -188,7 +188,7 @@ class BladZasad(ValueError):
 
 
 def katalog_json() -> dict[str, Any]:
-    """Treść ``GET /api/nexus-one/katalog-zasad``."""
+    """Treść ``GET /api/nexus-one/directory-rules``."""
     return {"wersja": WERSJA_KATALOGU, "zasady": [definicja.jako_slownik() for definicja in KATALOG]}
 
 

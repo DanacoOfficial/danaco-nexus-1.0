@@ -94,7 +94,7 @@ na telefonie czy rozszerzenie przeglądarki.
 
 Kontrakt (`docs/integrations/nexus-one.md` w repozytorium Nexusa): Nexus jest dostawcą OIDC (PKCE, token dostępu JWT ES256 ważny
 15 minut, JWKS, dzięki któremu Sync i serwer aktualizacji weryfikują tokeny bez dodatkowego punktu), klient `nexus-one-desktop`,
-zakresy `nexus.assistant`, `nexus.cloud` i `nexus.sync`, uprawnienia `GET /api/nexus-one/uprawnienia`, rozmowy z kontekstem
+zakresy `nexus.assistant`, `nexus.cloud` i `nexus.sync`, uprawnienia `GET /api/nexus-one/permissions`, rozmowy z kontekstem
 strony (`kontekst_strony`) i `zrodlo: "nexus-one"`. W przeglądarce działają tylko aktywne plany płatne (próbne i gość dostają
 kod 402); „plan tylko Nexus One” z [Jedno konto z Danaco Nexus i usługi w domenie danaco-nexus.pl](0041-single-account-with-danaco-nexus.md) odpada.
 

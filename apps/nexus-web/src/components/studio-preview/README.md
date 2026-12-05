@@ -30,8 +30,8 @@ przyciskiem „Pokaż ekran studia” w kroku narzędzia `srodowisko` ze strefą
 | `README.md` | opis komponentu | deweloper | tak |
 
 ## Punkty styku
-- API: `GET /api/studio/piaskownice`, `GET /api/studio/rozmowy/{rozmowa}/piaskownice/{rodzaj}/dostep`,
-  WebSocket `/api/studio/rozmowy/{rozmowa}/piaskownice/{rodzaj}/ws`.
+- API: `GET /api/studio/sandboxes`, `GET /api/studio/conversations/{rozmowa}/sandboxes/{rodzaj}/access`,
+  WebSocket `/api/studio/conversations/{rozmowa}/sandboxes/{rodzaj}/ws`.
 - Lista piaskownic odświeża się co 4 s, gdy karta przeglądarki jest widoczna; zakończona piaskownica znika z listy.
 - Deklaracje typów używanej części noVNC: `src/no-vnc.d.ts`.
 

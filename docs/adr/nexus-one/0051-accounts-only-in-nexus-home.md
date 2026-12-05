@@ -52,8 +52,8 @@
 
 Konta, hasła, logowanie i dostęp do aplikacji prowadzi Nexus Home (umowa kont w repozytorium głównym, `umowy/konta`). Home jest
 dostawcą OIDC pod tymi samymi adresami i z tymi samymi kluczami, pod którymi działał dawniej Nexus (odkrywanie, JWKS,
-`/oauth/token`, `/oauth/userinfo`), i odpowiada, kto to jest i czy konto ma dostęp do aplikacji: `GET /api/dostep/ja` (token użytkownika)
-oraz `GET /api/dostep/konta/{id}` (klucz aplikacji). Każde aktywne konto ma dostęp do wszystkich aplikacji. Decyzja
+`/oauth/token`, `/oauth/userinfo`), i odpowiada, kto to jest i czy konto ma dostęp do aplikacji: `GET /api/access/me` (token użytkownika)
+oraz `GET /api/access/accounts/{id}` (klucz aplikacji). Każde aktywne konto ma dostęp do wszystkich aplikacji. Decyzja
 [Nexus One jako część pakietu połączonych aplikacji Nexus](0043-connected-nexus-suite.md) zostawiała w fasadzie własne konta „o ile
 Nexus ich nie przejmie”.
 
@@ -66,9 +66,9 @@ Nexus ich nie przejmie”.
 | Jedno źródło kont | fasada Nexus One nie przyjmuje rejestracji ani haseł, drugiego składnika, kluczy dostępu, logowania zewnętrznymi dostawcami i SSO organizacji, nie ma planów i płatności, poczty, profilu i listy sesji konta, eksportu i usunięcia konta, awatarów ani portalu webowego; usunięty kod: `auth`, `mfa`, `passkeys`, `identity`, `billing`, `mail`, `me`, `privacy`, `avatars`, `jobs`, `internal`, `apps/portal` |
 | Co zostaje | to, co wynika z protokołów Chromium i z danych przeglądarki: fasada Gaia (wymiana tokenu Home, odświeżenie, `userinfo`, `tokeninfo`, `accountcapabilities`, `revoke`), serwer Sync, widok danych Sync (`/v1/me/sync`), urządzenia i sesje przeglądarki, zaślepka dawnych filtrów rodzinnych (`/v1/me/family/*`) |
 | Dane przeglądarki | wiszą na koncie lokalnym przypiętym do `sub` Home: nowe konto dostaje `id` równe `sub`; konta sprzed Home zostają powiązane przez `external_identities` (dostawca serwer produkcyjny, wartość zachowana, bo tak zapisano powiązania) po potwierdzonym adresie e-mail przy pierwszym logowaniu |
-| Weryfikacja tokenów | podpis, wystawca, odbiorca i ważność z JWKS Home (ES256, biblioteka `jose`); wymiana tokenu wymaga `aud=nexus-one-sync`, zakresu `nexus.sync` i `id_token` tego samego logowania, a potem pytania `GET /api/dostep/ja?aplikacja=nexus-one` tokenem użytkownika (kod 401: token wylogowany lub konto zablokowane; `dostep=false`: brak dostępu, kod 403 `access_denied`) |
-| Odświeżenie sesji Chromium | fasada pyta Home kluczem aplikacji (`GET /api/dostep/konta/{sub}`); brak dostępu, konto zablokowane lub usunięte albo sesja konta nigdy niepowiązanego z Home kończy sesję na stałe (token dostępu przez listę odrzuceń w Valkey), a osoba loguje się ponownie w Home; przy niedostępnym Home odpowiedź to 503 `temporarily_unavailable`, a sesja zostaje; imię i adres fasada bierze z odpowiedzi Home |
-| Sync i tokeny Home | Sync przyjmuje też tokeny Home (`aud=nexus-one-sync`, zakres `nexus.sync`): konto lokalne to to powiązane z `sub`, a osoba bez wcześniejszego logowania w Nexus One dostaje 403 `account_not_linked`; token odrzucony przez Home (wylogowanie, zmiana hasła, blokada, usunięcie konta) dostaje w Sync 401 `token_revoked` przy najbliższym odczycie planu (około minuty), także przed sprawdzeniem powiązania (401, nie 403); wywołanie back-channel logout i usunięcie konta (`/wewnetrzne/konta/{sub}/usun`, zdarzenie `konto_usuniete`) kończą go od razu ([Odbiorca wylogowania jednokrotnego w Sync](0063-backchannel-logout-receiver-in-sync.md)) |
+| Weryfikacja tokenów | podpis, wystawca, odbiorca i ważność z JWKS Home (ES256, biblioteka `jose`); wymiana tokenu wymaga `aud=nexus-one-sync`, zakresu `nexus.sync` i `id_token` tego samego logowania, a potem pytania `GET /api/access/me?aplikacja=nexus-one` tokenem użytkownika (kod 401: token wylogowany lub konto zablokowane; `dostep=false`: brak dostępu, kod 403 `access_denied`) |
+| Odświeżenie sesji Chromium | fasada pyta Home kluczem aplikacji (`GET /api/access/accounts/{sub}`); brak dostępu, konto zablokowane lub usunięte albo sesja konta nigdy niepowiązanego z Home kończy sesję na stałe (token dostępu przez listę odrzuceń w Valkey), a osoba loguje się ponownie w Home; przy niedostępnym Home odpowiedź to 503 `temporarily_unavailable`, a sesja zostaje; imię i adres fasada bierze z odpowiedzi Home |
+| Sync i tokeny Home | Sync przyjmuje też tokeny Home (`aud=nexus-one-sync`, zakres `nexus.sync`): konto lokalne to to powiązane z `sub`, a osoba bez wcześniejszego logowania w Nexus One dostaje 403 `account_not_linked`; token odrzucony przez Home (wylogowanie, zmiana hasła, blokada, usunięcie konta) dostaje w Sync 401 `token_revoked` przy najbliższym odczycie planu (około minuty), także przed sprawdzeniem powiązania (401, nie 403); wywołanie back-channel logout i usunięcie konta (`/internal/accounts/{sub}/delete`, zdarzenie `konto_usuniete`) kończą go od razu ([Odbiorca wylogowania jednokrotnego w Sync](0063-backchannel-logout-receiver-in-sync.md)) |
 | Konfiguracja | `DANACO_NEXUS_1_HOME_ISSUER`, `DANACO_NEXUS_1_HOME_JWKS_URL`, `DANACO_NEXUS_1_HOME_API_URL` (domyślnie wystawca), `DANACO_NEXUS_1_HOME_APP_KEY` albo `DANACO_NEXUS_1_HOME_APP_KEY_FILE`, `DANACO_NEXUS_1_HOME_CLIENT_IDS`; fasada nie startuje z wystawcą bez klucza aplikacji |
 | Tabele | schemat i migracje Drizzle bez zmian (hasła, TOTP, klucze dostępu, organizacje, płatności leżą nieużywane): ich usunięcie jest nieodwracalne i należy do decyzji właściciela |
 
@@ -78,7 +78,7 @@ Nexus ich nie przejmie”.
 
 - Zgodność z umową kont sprawdza `home-contract.test.ts` (schematy odpowiedzi, operacje, poświadczenia oraz nazwy aplikacji,
   zakresów i klientów względem `openapi.yaml`; ścieżka umowy z `DANACO_NEXUS_1_HOME_CONTRACT`).
-- Usunięcie konta w Home dochodzi do Sync przez `POST /wewnetrzne/konta/{sub}/usun` (sekret `X-Nexus-One-Sekret`): Home kolejkuje
+- Usunięcie konta w Home dochodzi do Sync przez `POST /internal/accounts/{sub}/delete` (sekret `X-Nexus-One-Sekret`): Home kolejkuje
   i wysyła to wywołanie przy usunięciu konta, a Sync kasuje całe konto Nexus One z danymi i dziennikiem audytowym natychmiast
   ([Natychmiastowe usunięcie konta Nexus One](0070-immediate-account-erasure.md)). Przebieg na stagingu nie został sprawdzony na żywo.
 - Lokalny stos z portalami konta, plików i asystenta oraz testami end-to-end opartymi na logowaniu hasłem w portalu został usunięty

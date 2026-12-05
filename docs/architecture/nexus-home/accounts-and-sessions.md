@@ -30,7 +30,7 @@
 | **Klasa dokumentu** | Stan wdrożenia |
 | **Odbiorcy** | programista Nexus Home, administrator Nexus Home |
 | **Przeznaczenie** | Opisuje, jak działają konta, sesje w przeglądarce, rejestracja ze skrzynką, usunięcie konta i brak opłaty, żeby na tej podstawie zmieniać kod i prowadzić administrację. |
-| **Zakres** | konto i jego dane; sesja; wykaz tras `/api/konto`; hasło; zmiana adresu; zgody; dane nabywcy; eksport i usunięcie; rejestracja w domenie kont; konta startowe; blokada; dziennik, konta zewnętrzne, SAML |
+| **Zakres** | konto i jego dane; sesja; wykaz tras `/api/account`; hasło; zmiana adresu; zgody; dane nabywcy; eksport i usunięcie; rejestracja w domenie kont; konta startowe; blokada; dziennik, konta zewnętrzne, SAML |
 | **Poza zakresem** | dostawca OIDC ([OIDC](oidc.md)), drugi składnik ([Drugi składnik](second-factor.md)), plany i płatności ([Plany i płatności](payments/README.md)), wiadomości ([Poczta systemowa](mail-system.md)) |
 | **Dokument nadrzędny** | [Dokumentacja Nexus Home](README.md) |
 | **Dokumenty powiązane** | [OIDC](oidc.md) · [Drugi składnik](second-factor.md) · [Integracja aplikacji](integration-app.md) · [Poczta systemowa](mail-system.md) · [Runbook](runbook.md) · [Rodzina i organizacja](family-company.md) |
@@ -98,7 +98,7 @@ w polach `plan` i `nazwa_planu`.
 
 ## 3. Wykaz tras
 
-Wszystkie trasy leżą pod `/api/konto`. „Sesja” oznacza ważne ciasteczko, „CSRF” — nagłówek
+Wszystkie trasy leżą pod `/api/account`. „Sesja” oznacza ważne ciasteczko, „CSRF” — nagłówek
 `X-Nexus-Request`.
 
 | Metoda i trasa | Ochrona | Działanie |
@@ -124,7 +124,7 @@ Wszystkie trasy leżą pod `/api/konto`. „Sesja” oznacza ważne ciasteczko, 
 | `GET`, `PUT`, `DELETE /organizacja/sso-saml` | sesja administratora organizacji | konfiguracja SAML organizacji; `GET /saml/{organizacja}/metadata` jest publiczne, `POST …/acs` zwraca 503 |
 | `GET /eksport` | sesja | plik JSON z danymi konta (rozdz. „Eksport danych i usunięcie konta”) |
 | `POST /kontakt` | CSRF, 5 na 15 minut z adresu IP | wiadomość z formularza kontaktowego do pomocy |
-| `DELETE /api/konto` | sesja + CSRF + hasło + słowo `USUWAM` | usunięcie konta (rozdz. „Eksport danych i usunięcie konta”) |
+| `DELETE /api/account` | sesja + CSRF + hasło + słowo `USUWAM` | usunięcie konta (rozdz. „Eksport danych i usunięcie konta”) |
 
 Plany i płatności: [Plany i płatności](payments/README.md). Dostawca OIDC: [OIDC](oidc.md).
 
@@ -172,7 +172,7 @@ polityki prywatności i standardowych umów powierzenia przetwarzania danych Goo
 (regulamin, rozdział 14). Każda ścieżka zakładania konta — formularz Home, w tym przejście z aplikacji Nexus Mail
 i Nexus One, oraz rejestracja kontem zewnętrznym — zapisuje dwa wpisy (`zgody.zapisz_zgody_rejestracji`):
 `rejestracja` z brzmieniem `zgody.TRESC_REJESTRACJA` i `powierzenie` z brzmieniem `zgody.TRESC_POWIERZENIE`.
-Klient własnego ekranu rejestracji pokazuje brzmienie z `GET /api/konto/stan` (`zgoda_rejestracji`). Konta
+Klient własnego ekranu rejestracji pokazuje brzmienie z `GET /api/account/state` (`zgoda_rejestracji`). Konta
 zakładane przez administratora (`konta-startowe`) i przeniesione z Nexusa (`przenies-konta`) nie mają wpisu
 `powierzenie`, bo nikt przy nich nie zaznaczał pola. Zakup planu i przedłużenie dostępu wymagają `zgoda_regulamin` i `zgoda_natychmiastowe`.
 
@@ -188,13 +188,13 @@ kod `00-000`, miejscowość — albo wszystko, albo nic) trafiają do klienta St
 
 ## 8. Eksport danych i usunięcie konta
 
-`GET /api/konto/eksport` zwraca plik JSON (`Content-Disposition: attachment`, `Cache-Control: no-store`):
+`GET /api/account/export` zwraca plik JSON (`Content-Disposition: attachment`, `Cache-Control: no-store`):
 profil, zgody z wersjami, subskrypcję, faktury, aplikacje zalogowane, sesje przeglądarki (adres IP i
 przeglądarka) oraz całą księgę kredytów. Plik nie zawiera skrótu hasła ani tokenów. Dane prowadzone w
 samych aplikacjach (rozmowy i pliki Nexusa, dane synchronizacji Nexus One, skrzynka Nexus Mail)
 eksportuje aplikacja.
 
-Usunięcie konta (`DELETE /api/konto`) wymaga hasła i słowa `USUWAM` i jest natychmiastowe, bez okresu
+Usunięcie konta (`DELETE /api/account`) wymaga hasła i słowa `USUWAM` i jest natychmiastowe, bez okresu
 karencji ([ADR-0012](adr/0012-immediate-deletion-accounts.md)).
 
 | Krok | Skutek |
@@ -270,7 +270,7 @@ Opisuje [ADR-0015](adr/0015-accounts-starter-and-plan-pro-guest.md).
 `deploy/konta-startowe.json.wzor`) i zakłada konta tą samą funkcją co rejestracja. Jest idempotentne.
 Hasło początkowe jest losowe (32 znaki), trafia wyłącznie do pliku 0600
 `konto-startowe-<nazwa>.haslo` w katalogu sekretów etapu i nigdy na ekran. Konto dostaje znacznik
-`haslo_do_zmiany`: do ustawienia własnego hasła API konta odpowiada 403 poza `/api/konto/haslo`, `/ja`,
+`haslo_do_zmiany`: do ustawienia własnego hasła API konta odpowiada 403 poza `/api/account/password`, `/ja`,
 `/sesja` i `/wylogowanie`, logowanie zwraca `dalej=/konto#bezpieczenstwo`, a `/oauth/authorize` kieruje
 na `/konto#bezpieczenstwo`. Zmiana albo odzyskanie hasła zdejmuje znacznik.
 
@@ -281,7 +281,7 @@ na `/konto#bezpieczenstwo`. Zmiana albo odzyskanie hasła zdejmuje znacznik.
 `nexus-home-cli konto pokaz|blokuj|odblokuj|plan|mfa-wylacz ADRES` (opis w [Runbook](runbook.md)).
 Blokada ustawia `active=false`, kasuje sesje i unieważnia rodziny refresh tokenów, a właściciel dostaje
 wiadomość o blokadzie i odblokowaniu (zawsze, bez powodu czynności; [ADR-0014](adr/0014-messages-about-lock-default-enabled.md)).
-Zablokowane konto dostaje 403 z komunikatem w panelu i odmowę w `/api/dostep/*`, a kodów OIDC nie wydaje
+Zablokowane konto dostaje 403 z komunikatem w panelu i odmowę w `/api/access/*`, a kodów OIDC nie wydaje
 się mu wcale. Access token wydany przed blokadą działa do końca swojego 15-minutowego życia, chyba że
 aplikacja pyta Home o dostęp przy każdym użyciu (zalecane, [Integracja aplikacji](integration-app.md)).
 Każda czynność ma wpis w `administracja_czynnosci`.

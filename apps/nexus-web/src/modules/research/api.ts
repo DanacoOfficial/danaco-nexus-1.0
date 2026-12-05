@@ -117,35 +117,35 @@ async function call<T>(method: string, url: string, body?: unknown): Promise<T> 
 const BASE = "/api/research";
 
 export const researchApi = {
-  collections: () => call<Collection[]>("GET", `${BASE}/kolekcje`),
+  collections: () => call<Collection[]>("GET", `${BASE}/collections`),
   createCollection: (name: string, description = "") =>
-    call<Collection>("POST", `${BASE}/kolekcje`, { name, description }),
+    call<Collection>("POST", `${BASE}/collections`, { name, description }),
   updateCollection: (id: string, patch: { name?: string; description?: string }) =>
-    call<Collection>("PATCH", `${BASE}/kolekcje/${id}`, patch),
-  deleteCollection: (id: string) => call<{ ok: boolean }>("DELETE", `${BASE}/kolekcje/${id}`),
+    call<Collection>("PATCH", `${BASE}/collections/${id}`, patch),
+  deleteCollection: (id: string) => call<{ ok: boolean }>("DELETE", `${BASE}/collections/${id}`),
 
-  sources: (collectionId: string) => call<Source[]>("GET", `${BASE}/kolekcje/${collectionId}/zrodla`),
+  sources: (collectionId: string) => call<Source[]>("GET", `${BASE}/collections/${collectionId}/sources`),
   addSource: (collectionId: string, input: { url?: string; file_id?: string; title?: string; content?: string }) =>
-    call<Source>("POST", `${BASE}/kolekcje/${collectionId}/zrodla`, input),
-  source: (id: string) => call<Source>("GET", `${BASE}/zrodla/${id}`),
+    call<Source>("POST", `${BASE}/collections/${collectionId}/sources`, input),
+  source: (id: string) => call<Source>("GET", `${BASE}/sources/${id}`),
   updateSource: (id: string, patch: { title?: string; collection_id?: string }) =>
-    call<Source>("PATCH", `${BASE}/zrodla/${id}`, patch),
-  reindexSource: (id: string) => call<{ ok: boolean }>("POST", `${BASE}/zrodla/${id}/indeksuj`),
-  deleteSource: (id: string) => call<{ ok: boolean }>("DELETE", `${BASE}/zrodla/${id}`),
+    call<Source>("PATCH", `${BASE}/sources/${id}`, patch),
+  reindexSource: (id: string) => call<{ ok: boolean }>("POST", `${BASE}/sources/${id}/indeksuj`),
+  deleteSource: (id: string) => call<{ ok: boolean }>("DELETE", `${BASE}/sources/${id}`),
 
-  notes: (collectionId: string) => call<Note[]>("GET", `${BASE}/kolekcje/${collectionId}/notatki`),
+  notes: (collectionId: string) => call<Note[]>("GET", `${BASE}/collections/${collectionId}/notes`),
   addNote: (collectionId: string, input: { title: string; content: string; source_id?: string | null }) =>
-    call<Note>("POST", `${BASE}/kolekcje/${collectionId}/notatki`, input),
+    call<Note>("POST", `${BASE}/collections/${collectionId}/notes`, input),
   updateNote: (id: string, patch: { title?: string; content?: string }) =>
-    call<Note>("PATCH", `${BASE}/notatki/${id}`, patch),
-  deleteNote: (id: string) => call<{ ok: boolean }>("DELETE", `${BASE}/notatki/${id}`),
+    call<Note>("PATCH", `${BASE}/notes/${id}`, patch),
+  deleteNote: (id: string) => call<{ ok: boolean }>("DELETE", `${BASE}/notes/${id}`),
 
   search: (query: string, collectionId?: string) => {
     const params = new URLSearchParams({ q: query });
     if (collectionId) params.set("collection_id", collectionId);
-    return call<{ query: string; results: SearchHit[] }>("GET", `${BASE}/szukaj?${params}`);
+    return call<{ query: string; results: SearchHit[] }>("GET", `${BASE}/search?${params}`);
   },
-  preview: (url: string) => call<PagePreview>("POST", `${BASE}/podglad`, { url }),
+  preview: (url: string) => call<PagePreview>("POST", `${BASE}/preview`, { url }),
 
   startResearch: (input: {
     question: string;
@@ -153,13 +153,13 @@ export const researchApi = {
     depth: ResearchDepth;
     collection_id?: string | null;
     save_sources: boolean;
-  }) => call<Report>("POST", `${BASE}/badania`, input),
-  reports: () => call<Report[]>("GET", `${BASE}/badania`),
-  report: (id: string) => call<ReportDetail>("GET", `${BASE}/badania/${id}`),
-  deleteReport: (id: string) => call<{ ok: boolean }>("DELETE", `${BASE}/badania/${id}`),
+  }) => call<Report>("POST", `${BASE}/research`, input),
+  reports: () => call<Report[]>("GET", `${BASE}/research`),
+  report: (id: string) => call<ReportDetail>("GET", `${BASE}/research/${id}`),
+  deleteReport: (id: string) => call<{ ok: boolean }>("DELETE", `${BASE}/research/${id}`),
 
   chat: (input: { source_ids?: string[]; note_ids?: string[]; collection_id?: string | null; question?: string }) =>
-    call<{ conversation_id: string; run_id: string; title: string }>("POST", `${BASE}/rozmowa`, input),
+    call<{ conversation_id: string; run_id: string; title: string }>("POST", `${BASE}/conversation`, input),
 };
 
 export const ACTIVE = new Set(["queued", "running"]);

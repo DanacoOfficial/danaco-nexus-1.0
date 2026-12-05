@@ -105,27 +105,27 @@ def _login(client: TestClient) -> None:
 
 
 def test_downloads_are_public_and_whitelisted(client: TestClient, settings: Settings) -> None:
-    listing = client.get("/pobierz").json()
+    listing = client.get("/download").json()
     assert {item["name"] for item in listing} == {
         "nexus-android.apk",
         "nexus-desktop-setup.exe",
         "nexus-rozszerzenie.zip",
     }
     assert not any(item["available"] for item in listing)
-    assert client.get("/pobierz/nexus-android.apk").status_code == 404
+    assert client.get("/download/nexus-android.apk").status_code == 404
 
     settings.downloads_dir.mkdir(parents=True)
     (settings.downloads_dir / "nexus-android.apk").write_bytes(b"PK\x03\x04apk")
     (settings.downloads_dir / "tajne.txt").write_text("nie do pobrania", encoding="utf-8")
 
-    response = client.get("/pobierz/nexus-android.apk")
+    response = client.get("/download/nexus-android.apk")
     assert response.status_code == 200
     assert response.content == b"PK\x03\x04apk"
     assert response.headers["content-type"] == "application/vnd.android.package-archive"
     assert response.headers["content-disposition"].startswith('attachment; filename="nexus-android.apk"')
-    assert client.head("/pobierz/nexus-android.apk").status_code == 200
+    assert client.head("/download/nexus-android.apk").status_code == 200
 
-    apk = next(item for item in client.get("/pobierz").json() if item["name"] == "nexus-android.apk")
+    apk = next(item for item in client.get("/download").json() if item["name"] == "nexus-android.apk")
     assert apk["available"] is True and apk["size"] == 7
     assert apk["sha256"] is None, "suma nie jest liczona przy żądaniu — dopiero publikacja ją zapisuje"
 
@@ -133,16 +133,16 @@ def test_downloads_are_public_and_whitelisted(client: TestClient, settings: Sett
 
     sumy = pobieranie.zapisz_sumy(settings.downloads_dir)
     assert set(sumy) == {"nexus-android.apk"}
-    apk = next(item for item in client.get("/pobierz").json() if item["name"] == "nexus-android.apk")
+    apk = next(item for item in client.get("/download").json() if item["name"] == "nexus-android.apk")
     assert apk["sha256"] == hashlib.sha256(b"PK\x03\x04apk").hexdigest()
     # Plik podmieniony po publikacji traci sumę, zamiast pokazywać cudzą.
     (settings.downloads_dir / "nexus-android.apk").write_bytes(b"PK\x03\x04nowy-apk")
-    apk = next(item for item in client.get("/pobierz").json() if item["name"] == "nexus-android.apk")
+    apk = next(item for item in client.get("/download").json() if item["name"] == "nexus-android.apk")
     assert apk["available"] is True and apk["sha256"] is None
 
-    assert client.get("/pobierz/tajne.txt").status_code == 404
-    assert client.get("/pobierz/..%2Fnexus.db").status_code == 404
-    assert client.get("/pobierz/%2E%2E/nexus.db").status_code in (404, 405)
+    assert client.get("/download/tajne.txt").status_code == 404
+    assert client.get("/download/..%2Fnexus.db").status_code == 404
+    assert client.get("/download/%2E%2E/nexus.db").status_code in (404, 405)
 
 
 def test_pobieranie_z_wydania_za_przelacznikiem(
@@ -186,11 +186,11 @@ def test_pobieranie_z_wydania_za_przelacznikiem(
     (settings.downloads_dir / "nexus-android.apk").write_bytes(b"PK apk z 19.09")
 
     def pozycja(nazwa: str) -> dict[str, Any]:
-        return next(item for item in client.get("/pobierz").json() if item["name"] == nazwa)
+        return next(item for item in client.get("/download").json() if item["name"] == nazwa)
 
     # Domyślnie wyłączony: jak dotąd, z katalogu danych i bez wersji.
     assert settings.pobieranie_z_wydania is False
-    assert client.get("/pobierz/nexus-rozszerzenie.zip").content == b"PK stare 0.1.0"
+    assert client.get("/download/nexus-rozszerzenie.zip").content == b"PK stare 0.1.0"
     assert "commit" not in pozycja("nexus-rozszerzenie.zip")
 
     settings.pobieranie_z_wydania = True
@@ -200,24 +200,24 @@ def test_pobieranie_z_wydania_za_przelacznikiem(
     assert rozszerzenie["commit"] == "c" * 40
     assert rozszerzenie["sha256"] == suma == manifest["pliki"][0]["sha256"]
     assert rozszerzenie["size"] == paczka.stat().st_size
-    odpowiedz = client.get("/pobierz/nexus-rozszerzenie.zip")
+    odpowiedz = client.get("/download/nexus-rozszerzenie.zip")
     assert odpowiedz.status_code == 200 and odpowiedz.content == paczka.read_bytes()
     assert hashlib.sha256(odpowiedz.content).hexdigest() == suma
     # APK nie ma w wersji: katalog danych nie jest czytany, więc „wkrótce”, nie plik z 19.09.
     apk = pozycja("nexus-android.apk")
     assert apk["available"] is False and "sha256" not in apk
-    assert client.get("/pobierz/nexus-android.apk").status_code == 404
+    assert client.get("/download/nexus-android.apk").status_code == 404
 
     # Instalator Windows jest serwowany także bez znacznika podpisu (Authenticode dopiero z certyfikatem).
     pulpit = pozycja("nexus-desktop-setup.exe")
     assert pulpit["available"] is True and pulpit["sha256"] == manifest["pliki"][1]["sha256"]
-    assert client.get("/pobierz/nexus-desktop-setup.exe").content == instalator.read_bytes()
+    assert client.get("/download/nexus-desktop-setup.exe").content == instalator.read_bytes()
 
     # Paczka wersji o innym rozmiarze niż w manifeście: ani z wersji, ani zastępczo z katalogu danych.
     paczka.write_bytes(b"PK\x03\x04podmieniona po budowie")
     assert pozycja("nexus-rozszerzenie.zip")["available"] is False
-    assert client.get("/pobierz/nexus-rozszerzenie.zip").status_code == 404
-    assert client.head("/pobierz/nexus-rozszerzenie.zip").status_code == 404
+    assert client.get("/download/nexus-rozszerzenie.zip").status_code == 404
+    assert client.head("/download/nexus-rozszerzenie.zip").status_code == 404
 
 
 # --- Web Push ---
@@ -255,30 +255,30 @@ def test_run_finished_message() -> None:
 
 
 def test_push_subscriptions_and_delivery(client: TestClient, settings: Settings, sender: FakeSender) -> None:
-    assert client.get("/api/push/klucz").status_code == 401
+    assert client.get("/api/push/key").status_code == 401
     _login(client)
-    key = client.get("/api/push/klucz").json()
+    key = client.get("/api/push/key").json()
     assert key["available"] is True and key["subscriptions"] == 0
     assert key["public_key"] == ensure_vapid_key(settings.vapid_file)
 
     keys = {"p256dh": "B" + "a" * 86, "auth": "c" * 22}
     for endpoint in ("https://push.example.com/telefon", "https://push.example.com/wygasla"):
         created = client.post(
-            "/api/push/subskrypcje",
+            "/api/push/subscriptions",
             json={"endpoint": endpoint, "keys": keys, "name": "Telefon"},
             headers=HEADERS,
         )
         assert created.status_code == 201, created.text
     # Ponowna subskrypcja tego samego adresu nie tworzy duplikatu.
     client.post(
-        "/api/push/subskrypcje",
+        "/api/push/subscriptions",
         json={"endpoint": "https://push.example.com/telefon", "keys": keys},
         headers=HEADERS,
     )
-    assert client.get("/api/push/klucz").json()["subscriptions"] == 2
+    assert client.get("/api/push/key").json()["subscriptions"] == 2
     assert (
         client.post(
-            "/api/push/subskrypcje",
+            "/api/push/subscriptions",
             json={"endpoint": "http://niebezpieczny.pl/x", "keys": keys},
             headers=HEADERS,
         ).status_code
@@ -287,7 +287,7 @@ def test_push_subscriptions_and_delivery(client: TestClient, settings: Settings,
     # Serwer wysyła żądanie pod adres subskrypcji, więc adres w sieci wewnętrznej jest odrzucany.
     for wewnetrzny in ("https://wewnetrzny.example/x", "https://127.0.0.1:8930/api", "https://localhost/x"):
         tresc = {"endpoint": wewnetrzny, "keys": keys}
-        odmowa = client.post("/api/push/subskrypcje", json=tresc, headers=HEADERS)
+        odmowa = client.post("/api/push/subscriptions", json=tresc, headers=HEADERS)
         assert odmowa.status_code == 400, wewnetrzny
 
     report = client.post("/api/push/test", headers=HEADERS).json()
@@ -297,10 +297,12 @@ def test_push_subscriptions_and_delivery(client: TestClient, settings: Settings,
         "https://push.example.com/wygasla",
     }
     assert sender.sent[0][1]["title"] == "Danaco Nexus"
-    assert client.get("/api/push/klucz").json()["subscriptions"] == 1
+    assert client.get("/api/push/key").json()["subscriptions"] == 1
 
-    client.post("/api/push/wypisz", json={"endpoint": "https://push.example.com/telefon"}, headers=HEADERS)
-    assert client.get("/api/push/klucz").json()["subscriptions"] == 0
+    client.post(
+        "/api/push/unsubscribe", json={"endpoint": "https://push.example.com/telefon"}, headers=HEADERS
+    )
+    assert client.get("/api/push/key").json()["subscriptions"] == 0
 
 
 def test_send_to_owner_drops_subscription_after_repeated_failures(settings: Settings) -> None:
@@ -379,18 +381,18 @@ def test_powiadomienie_trafia_tylko_na_urzadzenia_wlasciciela(settings: Settings
 
 def test_active_runs_listing(client: TestClient) -> None:
     _login(client)
-    assert client.get("/api/w-toku").json() == []
+    assert client.get("/api/w-progress").json() == []
     conversation = client.post("/api/conversations", json={"title": "Porządki w PDF"}, headers=HEADERS).json()
     run_id = client.post(
         f"/api/conversations/{conversation['id']}/messages", json={"text": "Podziel ten PDF"}, headers=HEADERS
     ).json()["run_id"]
-    listed = client.get("/api/w-toku").json()
+    listed = client.get("/api/w-progress").json()
     assert len(listed) == 1
     assert listed[0]["run_id"] == run_id
     assert listed[0]["conversation_id"] == conversation["id"]
     assert listed[0]["status"] == "queued" and listed[0]["mode"] == "chat" and listed[0]["tool"] == ""
     client.post(f"/api/runs/{run_id}/cancel", headers=HEADERS)
-    assert client.get("/api/w-toku").json() == []
+    assert client.get("/api/w-progress").json() == []
 
 
 # --- tryb osadzony ---

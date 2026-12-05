@@ -12,7 +12,7 @@ import { zadanie, przejdzZatwierdzony } from "../../js/api.js";
 import { el, zablokowany } from "../../js/elements.js";
 import { kluczeDostepuObslugiwane, uzyjKlucza } from "../../js/webauthn.js";
 
-const ADRES_KODU = "/api/konto/logowanie/mfa";
+const ADRES_KODU = "/api/account/login/mfa";
 
 /**
  * Krok drugiego składnika po poprawnym haśle: kod z aplikacji uwierzytelniającej, kod zapasowy albo klucz dostępu.
@@ -62,7 +62,7 @@ export function zamontuj(korzen, kontekst) {
       const klucz = el("button", { class: "przycisk przycisk--drugi", type: "button", tekst: "Użyj klucza dostępu" });
       klucz.addEventListener("click", () => zablokowany(klucz, async () => {
         blad.textContent = "";
-        const opcje = await zadanie("POST", "/api/konto/logowanie/mfa/klucz/opcje", { wyzwanie });
+        const opcje = await zadanie("POST", "/api/account/login/mfa/key/options", { wyzwanie });
         if (!opcje.ok) {
           blad.textContent = opcje.komunikat;
           return;
@@ -72,7 +72,7 @@ export function zamontuj(korzen, kontekst) {
           blad.textContent = odpowiedz.blad;
           return;
         }
-        const wynik = await zadanie("POST", "/api/konto/logowanie/klucz", { wyzwanie: opcje.dane.wyzwanie, ...odpowiedz.dane });
+        const wynik = await zadanie("POST", "/api/account/login/key", { wyzwanie: opcje.dane.wyzwanie, ...odpowiedz.dane });
         if (!wynik.ok) {
           blad.textContent = wynik.komunikat;
           return;

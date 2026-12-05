@@ -62,7 +62,7 @@ Dokument jest przeznaczony dla administratora IT z wymagań produktu ([Wymagania
 | Zasady komputera: rejestr Windows, profil macOS, pliki JSON Linuksa | administrator IT na komputerach | od pierwszego uruchomienia, bez logowania | komputer |
 | Zasady organizacji z konta Nexus | administrator organizacji w panelu konta Nexus Home | po zalogowaniu kontem członka, odświeżane przy starcie i co 3 godziny, zapamiętane w profilu | użytkownik (źródło „chmura”) |
 
-Zasada o tej samej nazwie, ustawiona na komputerze, ma pierwszeństwo przed zasadą z konta (zakres komputera wygrywa z zakresem użytkownika). Zasady z konta obejmują wyłącznie katalog z `GET /api/nexus-one/katalog-zasad`;
+Zasada o tej samej nazwie, ustawiona na komputerze, ma pierwszeństwo przed zasadą z konta (zakres komputera wygrywa z zakresem użytkownika). Zasady z konta obejmują wyłącznie katalog z `GET /api/nexus-one/directory-rules`;
 zasady komputera mogą być dowolnymi zasadami Chromium.
 
 ---
@@ -73,7 +73,7 @@ Szablony powstają z katalogu zasad Nexusa, więc zawsze zgadzają się z tym, c
 
 ```bash
 przegladarka/scripts/generate-policy-templates.py \
-  --catalog https://danaco-nexus.pl/api/nexus-one/katalog-zasad \
+  --catalog https://danaco-nexus.pl/api/nexus-one/directory-rules \
   --output wyniki-zasad \
   [--values wartosci.json --organization "Nazwa firmy"]
 ```

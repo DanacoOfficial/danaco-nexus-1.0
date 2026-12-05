@@ -145,7 +145,7 @@ async def dostep_tokenu(settings: Settings, token: str) -> dict[str, Any] | None
     odpowiedz = await _zadanie(
         settings,
         "GET",
-        "/api/dostep/ja",
+        "/api/access/me",
         z_kluczem=False,
         naglowki={"Authorization": f"Bearer {token}"},
         params={"aplikacja": "nexus"},
@@ -156,15 +156,15 @@ async def dostep_tokenu(settings: Settings, token: str) -> dict[str, Any] | None
 
 
 async def dostep_konta(settings: Settings, konto: uuid.UUID) -> dict[str, Any]:
-    return _json(await _zadanie(settings, "GET", f"/api/dostep/konta/{konto}"))
+    return _json(await _zadanie(settings, "GET", f"/api/access/accounts/{konto}"))
 
 
 async def rozliczenie(settings: Settings, konto: uuid.UUID) -> dict[str, Any]:
-    return _konto(await _zadanie(settings, "GET", f"/api/dostep/konta/{konto}/rozliczenie"))
+    return _konto(await _zadanie(settings, "GET", f"/api/access/accounts/{konto}/settlement"))
 
 
 async def przed_zleceniem(settings: Settings, konto: uuid.UUID) -> dict[str, Any]:
-    return _konto(await _zadanie(settings, "POST", f"/api/dostep/konta/{konto}/kredyty/przed-zleceniem"))
+    return _konto(await _zadanie(settings, "POST", f"/api/access/accounts/{konto}/credits/before-order"))
 
 
 async def obciaz(
@@ -185,13 +185,13 @@ async def obciaz(
     if przebieg is not None:
         tresc["przebieg"] = str(przebieg)
     return _konto(
-        await _zadanie(settings, "POST", f"/api/dostep/konta/{konto}/kredyty/obciazenia", json=tresc)
+        await _zadanie(settings, "POST", f"/api/access/accounts/{konto}/credits/charges", json=tresc)
     )
 
 
 async def cennik(settings: Settings) -> dict[str, Any]:
     """Publiczny cennik planów Nexus Home (strona produktu Nexusa pokazuje te same kwoty)."""
-    return _json(await _zadanie(settings, "GET", "/api/konto/platnosci/cennik", z_kluczem=False))
+    return _json(await _zadanie(settings, "GET", "/api/account/payments/pricing", z_kluczem=False))
 
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl

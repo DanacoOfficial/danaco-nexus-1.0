@@ -44,7 +44,7 @@ class AtrapaGniazda implements GniazdoSieciowe {
 const ostatnie = () => AtrapaGniazda.wszystkie[AtrapaGniazda.wszystkie.length - 1];
 
 function nowyKanal(zegar = () => 1_000_000) {
-  return new KanalNaZywo({ adres: "ws://test/api/przegladarka-na-zywo/ws", fabryka: (a) => new AtrapaGniazda(a), zegar, opoznieniaPonowien: [100, 200], odstepPingu: 5000 });
+  return new KanalNaZywo({ adres: "ws://test/api/browser-on-live/ws", fabryka: (a) => new AtrapaGniazda(a), zegar, opoznieniaPonowien: [100, 200], odstepPingu: 5000 });
 }
 
 beforeEach(() => {
@@ -55,8 +55,8 @@ afterEach(() => vi.useRealTimers());
 
 describe("adres i współrzędne", () => {
   it("wybiera ws:// dla http i wss:// dla https", () => {
-    expect(adresKanalu({ protocol: "http:", host: "localhost:8930" })).toBe("ws://localhost:8930/api/przegladarka-na-zywo/ws");
-    expect(adresKanalu({ protocol: "https:", host: "danaco-nexus.pl" })).toBe("wss://danaco-nexus.pl/api/przegladarka-na-zywo/ws");
+    expect(adresKanalu({ protocol: "http:", host: "localhost:8930" })).toBe("ws://localhost:8930/api/browser-on-live/ws");
+    expect(adresKanalu({ protocol: "https:", host: "danaco-nexus.pl" })).toBe("wss://danaco-nexus.pl/api/browser-on-live/ws");
   });
 
   it("mapuje współrzędne canvasu na piksele strony i przycina do jej granic", () => {

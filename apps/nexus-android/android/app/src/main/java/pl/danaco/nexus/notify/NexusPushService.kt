@@ -26,7 +26,7 @@ import pl.danaco.nexus.config.AppSettings
 /**
  * Odbiór powiadomień UnifiedPush: dystrybutor (np. ntfy) dostarcza zaszyfrowaną treść, biblioteka ją
  * odszyfrowuje, a usługa pokazuje powiadomienie o zakończonym zadaniu. Adres push trafia na serwer
- * (`/api/push/subskrypcje`), który wysyła powiadomienia tym samym kanałem co Web Push przeglądarek.
+ * (`/api/push/subscriptions`), który wysyła powiadomienia tym samym kanałem co Web Push przeglądarek.
  */
 class NexusPushService : PushService() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)

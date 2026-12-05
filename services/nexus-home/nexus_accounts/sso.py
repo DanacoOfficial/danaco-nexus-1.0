@@ -134,7 +134,7 @@ def dostawca_wlaczony(settings: Settings, kod: str) -> Dostawca | None:
 
 
 def adres_powrotu(settings: Settings, kod: str) -> str:
-    return f"{settings.public_url.rstrip('/')}/api/konto/sso/{kod}/powrot"
+    return f"{settings.public_url.rstrip('/')}/api/account/sso/{kod}/return"
 
 
 def _skrot(wartosc: str) -> str:

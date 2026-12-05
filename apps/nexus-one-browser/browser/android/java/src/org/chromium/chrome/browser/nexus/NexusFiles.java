@@ -81,7 +81,7 @@ final class NexusFiles {
     }
 
     List<Entry> list(String path) throws IOException, ApiException {
-        JSONObject listing = mApi.getObject("/api/cloud/lista?path=" + NexusApiClient.encode(path));
+        JSONObject listing = mApi.getObject("/api/cloud/list?path=" + NexusApiClient.encode(path));
         JSONArray entries = listing.optJSONArray("entries");
         List<Entry> result = new ArrayList<>();
         for (int i = 0; entries != null && i < entries.length(); i++) {
@@ -98,7 +98,7 @@ final class NexusFiles {
     /** Writes the file at {@code path} to {@code out}. */
     void download(String path, OutputStream out) throws IOException, ApiException {
         HttpURLConnection connection =
-                mApi.execute("GET", "/api/cloud/pobierz?path=" + NexusApiClient.encode(path), null,
+                mApi.execute("GET", "/api/cloud/download?path=" + NexusApiClient.encode(path), null,
                         null, -1, READ_TIMEOUT_MS, null);
         try (InputStream in = connection.getInputStream()) {
             copy(in, out, Long.MAX_VALUE);
@@ -115,18 +115,18 @@ final class NexusFiles {
             throws IOException, ApiException {
         String query = "?path=" + NexusApiClient.encode(target);
         if (size <= CHUNK_SIZE) {
-            finish(mApi.execute("PUT", "/api/cloud/plik" + query, "application/octet-stream",
+            finish(mApi.execute("PUT", "/api/cloud/file" + query, "application/octet-stream",
                     out -> copyFrom(source, 0, size, out), size, READ_TIMEOUT_MS, null));
             return;
         }
         String id;
         try {
-            id = mApi.postObject("/api/cloud/przesylanie", new JSONObject().put("path", target))
+            id = mApi.postObject("/api/cloud/uploads", new JSONObject().put("path", target))
                          .getString("upload_id");
         } catch (JSONException e) {
             throw new IOException("The Nexus API gave no upload id", e);
         }
-        String base = "/api/cloud/przesylanie/" + NexusApiClient.encode(id);
+        String base = "/api/cloud/uploads/" + NexusApiClient.encode(id);
         try {
             int part = 1;
             for (long start = 0; start < size; start += CHUNK_SIZE, part++) {
@@ -160,7 +160,7 @@ final class NexusFiles {
     String share(String path) throws IOException, ApiException {
         try {
             return mApi
-                    .postObject("/api/cloud/udostepnienia",
+                    .postObject("/api/cloud/shares",
                             new JSONObject().put("path", path).put("allow_edit", false))
                     .getString("url");
         } catch (JSONException e) {
@@ -171,7 +171,7 @@ final class NexusFiles {
     /** Moves the file or folder to the trash of the cloud. */
     void trash(String path) throws IOException, ApiException {
         try {
-            mApi.send("POST", "/api/cloud/usun",
+            mApi.send("POST", "/api/cloud/delete",
                     new JSONObject().put("paths", new JSONArray().put(path)));
         } catch (JSONException e) {
             throw new IOException("The request could not be built", e);
@@ -181,7 +181,7 @@ final class NexusFiles {
     /** Hands the file to a new conversation of the assistant with {@code text}. */
     Handover toConversation(String path, String text) throws IOException, ApiException {
         try {
-            JSONObject answer = mApi.postObject("/api/cloud/do-rozmowy",
+            JSONObject answer = mApi.postObject("/api/cloud/to-conversation",
                     new JSONObject()
                             .put("paths", new JSONArray().put(path))
                             .put("text", text)

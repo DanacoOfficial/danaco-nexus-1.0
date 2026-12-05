@@ -314,12 +314,12 @@ def test_przeniesione_konto_loguje_sie_a_aplikacja_odswieza_token(
     )
     with TestClient(create_app(ustawienia, dzienniki=False), base_url=WYSTAWCA) as klient:
         odpowiedz = klient.post(
-            "/api/konto/logowanie",
+            "/api/account/login",
             json={"email": "klient@example.com", "password": HASLO},
             headers={"X-Nexus-Request": "1"},
         )
         assert odpowiedz.status_code == 200, odpowiedz.text
-        assert [u["name"] for u in klient.get("/api/konto/urzadzenia").json()] == ["Laptop"]
+        assert [u["name"] for u in klient.get("/api/account/devices").json()] == ["Laptop"]
         tokeny = klient.post(
             "/oauth/token",
             data={"grant_type": "refresh_token", "refresh_token": zrodlo.refresh, "client_id": DESKTOP},
@@ -331,15 +331,15 @@ def test_przeniesione_konto_loguje_sie_a_aplikacja_odswieza_token(
         assert info.json()["sub"] == str(zrodlo.klient.id)
         # Plan „pro” z Nexusa to po przejściu na plany platformy Professional.
         dostep = klient.get(
-            "/api/dostep/ja",
+            "/api/access/me",
             params={"aplikacja": "nexus"},
             headers={"Authorization": f"Bearer {tokeny.json()['access_token']}"},
         ).json()
         assert (dostep["plan"], dostep["nexus_active"]) == ("professional", True)
-        historia = klient.get("/api/konto/platnosci/kredyty").json()["historia"]
+        historia = klient.get("/api/account/payments/credits").json()["historia"]
         assert sorted(wpis["powod"] for wpis in historia) == ["przebieg", "zakup"]
         nieaktywne = klient.post(
-            "/api/konto/logowanie",
+            "/api/account/login",
             json={"email": "drugi@example.com", "password": HASLO},
             headers={"X-Nexus-Request": "1"},
         )

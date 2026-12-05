@@ -159,7 +159,7 @@ const AccountEventSchema = z.object({
 @ApiTags('service')
 @ApiSecurity('home-event-secret')
 @UseGuards(HomeEventGuard)
-@Controller('wewnetrzne/zdarzenia-konta')
+@Controller('internal/account-events')
 export class AccountEventsController {
   private readonly logger = new Logger(AccountEventsController.name);
 

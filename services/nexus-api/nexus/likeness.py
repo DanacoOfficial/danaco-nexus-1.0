@@ -13,8 +13,8 @@
 Programy serwera rozpoznające, poprawiające, podmieniające i animujące twarze (``danaco-twarze``,
 ``python-twarze``, ``python-awatar-*``) przetwarzają dane biometryczne. Agent uruchamia je dopiero wtedy, gdy
 konto ma aktualną zgodę w rejestrze zgód (``models.zgody``): okno zgody pojawia się przy pierwszej próbie,
-zgodę zapisuje ``POST /api/wizerunek/zgoda`` (kto, kiedy, wersja treści), a wycofanie w ustawieniach
-(``DELETE /api/wizerunek/zgoda``) blokuje te programy i usuwa dane biometryczne konta: pliki wynikowe, które
+zgodę zapisuje ``POST /api/likeness/consent`` (kto, kiedy, wersja treści), a wycofanie w ustawieniach
+(``DELETE /api/likeness/consent``) blokuje te programy i usuwa dane biometryczne konta: pliki wynikowe, które
 program twarzy zostawił w przestrzeni konta (wycięte twarze, wzorce, wyniki podmiany i animacji). Zgoda znika
 z kontem razem z resztą danych (``nexus.deletion_accounts``).
 """

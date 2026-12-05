@@ -141,7 +141,7 @@ oasdiff breaking <stara> openapi.yaml --fail-on ERR   # przed zmianą wydaną ap
 
 | Zmienna | Znaczenie |
 |---|---|
-| `DANACO_NEXUS_1_HOME_KEYS_APP` | skróty kluczy serwerów aplikacji (`nexus-home-cli klucz-aplikacji <aplikacja>`); klucz otwiera `/api/dostep/konta/…`, rozliczenie, kredyty i (tylko `nexus`) konta próbne |
+| `DANACO_NEXUS_1_HOME_KEYS_APP` | skróty kluczy serwerów aplikacji (`nexus-home-cli klucz-aplikacji <aplikacja>`); klucz otwiera `/api/access/accounts/…`, rozliczenie, kredyty i (tylko `nexus`) konta próbne |
 | `DANACO_NEXUS_1_HOME_ADDRESSES_APP` | adresy aplikacji na własnych hostach, w postaci `{"nexus": "https://nexus.danaco-nexus.pl"}`; bez wpisu klient `nexus-web` nie zaloguje (authorize odpowiada 400) |
 
 ---
@@ -151,8 +151,8 @@ oasdiff breaking <stara> openapi.yaml --fail-on ERR   # przed zmianą wydaną ap
 Zmiana niezgodna wstecz z 15.11.2026 (decyzja Danaco Official; klientów jeszcze nie ma): schemat `PolaKonta`
 (`id_token`, `userinfo`) traci oświadczenia `nexus_plan`, `nexus_active`, `nexus_uslugi`, `nexus_krotnosc_agenta`,
 `nexus_apps` i `nexus_grupa`; wymagane jest tylko `sub`. Aplikacja czyta plan, usługi, limity i dostęp z
-`/api/dostep/ja` albo `/api/dostep/konta/{id}` (schemat `Dostep` bez zmian). `oasdiff breaking` zgłasza usunięcie
-właściwości odpowiedzi; Nexus (`nexus/backend/nexus/home/login.py`, `sessions.py`) pyta o decyzję `/api/dostep`
+`/api/access/me` albo `/api/access/accounts/{id}` (schemat `Dostep` bez zmian). `oasdiff breaking` zgłasza usunięcie
+właściwości odpowiedzi; Nexus (`nexus/backend/nexus/home/login.py`, `sessions.py`) pyta o decyzję `/api/access`
 przy logowaniu i przy odświeżeniu sesji, a Nexus Mail i Nexus One Sync oświadczeń planu z tokenu nie czytają.
 
 Polecenie `oasdiff breaking` względem poprzedniej wersji zgłasza dodanie `nexus-web` do wyliczenia klientów w treści
@@ -165,23 +165,23 @@ tokenów (`response-property-enum-value-added`). Token z `client_id` i `aud` ró
 
 | Obszar | Stan |
 |---|---|
-| odpowiedź dostępu | schemat `Dostep` (odpowiedzi `/api/dostep/*`) opisuje stan kodu Home w `nexus-home/`: `plan` zawsze podany dla konta aktywnego i wymagane pole `limity`; oba pola mają `x-stan: zaimplementowane` |
+| odpowiedź dostępu | schemat `Dostep` (odpowiedzi `/api/access/*`) opisuje stan kodu Home w `nexus-home/`: `plan` zawsze podany dla konta aktywnego i wymagane pole `limity`; oba pola mają `x-stan: zaimplementowane` |
 | kod Home w `nexus-home/` | umowa opisuje kod Home: drugi składnik, `acr`/`amr`, `prompt=login`, `prompt=create` (rejestracja konta Home z aplikacji, bez sesji kieruje na `/create-account`), `max_age`, `acr_values`, back-channel logout, trasy sesji, dziennika, logowania zewnętrznego i SAML, wyszukiwanie konta |
 | wskazanie kodu Home | testy zgodności czytają kod z `nexus-home/` w korzeniu monorepo; inny katalog wskazuje opcjonalna zmienna `DANACO_NEXUS_1_HOME_CODE` |
-| program kont | logowanie, sesje, drugi składnik, OIDC, SSO, SAML, rejestracja, eksport i zdarzenia konta realizuje pakiet `nexus-home/backend/nexus_accounts` (program kont, ADR-0021 Nexus Home); dostęp, plan, limity i rozliczenie (`/api/dostep/*`) zostają w `nexus_home`. Adresy i wystawca w umowie nie zmieniają się: po wdrożeniu programu kont Caddy kieruje trasy kont do usługi `danaco-nexus-accounts` (127.0.0.1:8922, staging 8923) |
+| program kont | logowanie, sesje, drugi składnik, OIDC, SSO, SAML, rejestracja, eksport i zdarzenia konta realizuje pakiet `nexus-home/backend/nexus_accounts` (program kont, ADR-0021 Nexus Home); dostęp, plan, limity i rozliczenie (`/api/access/*`) zostają w `nexus_home`. Adresy i wystawca w umowie nie zmieniają się: po wdrożeniu programu kont Caddy kieruje trasy kont do usługi `danaco-nexus-accounts` (127.0.0.1:8922, staging 8923) |
 
 ---
 
 ## 8. Rejestracja, usunięcie konta i dane ponad plan
 
-Operacje `zalozKonto` (`POST /api/konto/rejestracja`), `sprawdzDostepnoscAdresu` i webhook `zdarzeniaKonta` (zdarzenia
+Operacje `zalozKonto` (`POST /api/account/registration`), `sprawdzDostepnoscAdresu` i webhook `zdarzeniaKonta` (zdarzenia
 `konto_usuniete` i `dane_ponad_plan_do_usuniecia`) mają `x-stan: zaimplementowane`: umowa jest wyrównana do kodu Home w
 `nexus-home/`.
 
 | Aspekt | Treść |
 |---|---|
 | Rejestracja | przyjmuje `adres`, `nazwa` albo dawne `email` (`name` i `plan` opcjonalne); odpowiedź 201 niesie `dalej`, `plan_do_zakupu` i `platnosc_url` (strona planów, nie sesja Stripe) |
-| Odbiorcy zdarzeń | z nagłówkiem `X-Nexus-Sekret` (osobny sekret na aplikację) na adres każdej aplikacji: Nexus `/api/wewnetrzne/zdarzenia-konta`, Sync i Mail `/wewnetrzne/zdarzenia-konta`; Home uznaje 200, 202 i 204 |
+| Odbiorcy zdarzeń | z nagłówkiem `X-Nexus-Sekret` (osobny sekret na aplikację) na adres każdej aplikacji: Nexus `/api/internal/account-events`, Sync i Mail `/internal/account-events`; Home uznaje 200, 202 i 204 |
 | Ponawianie | po 1, 10 i 60 minutach, potem co godzinę do skutku; odmowa trwała (400, 404, 410, 422) kończy ponawianie |
 | Blokada prawna | Nexus Mail odpowiada 409 `legal-hold`, gdy po usunięciu reszty konta zostaje skrzynka pod blokadą prawną; to odpowiedź ponawialna (reszta konta jest już usunięta) |
 | Poczta | bez limitów wysyłania i odbierania, więc `LimityPlanu` nie zawiera limitów poczty |

@@ -13,7 +13,7 @@
 ``rozpocznij`` zapisuje logowanie w toku (skrót ``state``, weryfikator PKCE, ``nonce``, adres powrotu)
 i zwraca adres ``/oauth/authorize`` Home. ``dokoncz`` przyjmuje powrót: zgodny ``state`` i ``iss``,
 wymiana kodu, sprawdzenie ``id_token`` i dostępu konta do aplikacji ``nexus``. Token niesie tylko
-tożsamość (``sub``, adres, nazwa); dostęp i plan podaje ``/api/dostep`` Home po ``sub``.
+tożsamość (``sub``, adres, nazwa); dostęp i plan podaje ``/api/access`` Home po ``sub``.
 """
 
 from __future__ import annotations
@@ -38,7 +38,7 @@ from nexus.models.accounts_home import LogowanieHome
 
 ZAKRESY = "openid email profile offline_access nexus.assistant nexus.cloud"
 CZAS_LOGOWANIA = timedelta(minutes=10)
-SCIEZKA_POWROTU = "/api/auth/home/powrot"
+SCIEZKA_POWROTU = "/api/auth/home/return"
 
 
 class BladLogowania(Exception):

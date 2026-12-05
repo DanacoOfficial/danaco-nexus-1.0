@@ -158,7 +158,7 @@ async def sprawdz(settings: Settings, database: Database, sesja: UserSession) ->
 
 
 async def _zapamietaj_roszczenia(settings: Settings, database: Database, id_token: str) -> bool:
-    """Decyzja Home o koncie z nowego ``id_token``: plan i dostęp z ``/api/dostep``, nie z tokenu.
+    """Decyzja Home o koncie z nowego ``id_token``: plan i dostęp z ``/api/access``, nie z tokenu.
 
     Token przyszedł wprost z Home, więc ``sub`` czytany jest bez ponownej weryfikacji. ``False`` tylko
     przy odmowie dostępu; gdy Home nie odpowiada, sesja trwa z ostatnią znaną decyzją.

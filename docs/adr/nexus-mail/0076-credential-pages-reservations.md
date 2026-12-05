@@ -36,7 +36,7 @@ trwałego sekretu osoby (ADR-0031: token poczty żyje 5 minut).
    w tabeli `booking_grants` (migracja `0013`).
 2. Webmail pyta o token poczty strony własnym tokenem usługowym (`BOOKING_SERVICE_TOKENS`, plik sekretu `booking_service_token`):
    `POST /v1/booking-grants/{subject}/mail-token`. Token usługowy otwiera wyłącznie tę trasę i nie otwiera tras administracyjnych.
-3. Płaszczyzna sterowania pyta Home o konto (`/api/dostep/konta/{sub}`): konto zablokowane nie dostaje tokenu (403), konto nieznane traci zgodę,
+3. Płaszczyzna sterowania pyta Home o konto (`/api/access/accounts/{sub}`): konto zablokowane nie dostaje tokenu (403), konto nieznane traci zgodę,
    a zadanie `sync-accounts` usuwa zgodę razem z kontem. Token nie niesie `sid`, więc wylogowanie właściciela nie kończy strony.
 4. ADR-0061 zmienia się wyłącznie tym zapisem: konfiguracja strony nadal żyje w Valkey, ale rekord nie zawiera sesji właściciela; wolne terminy
    liczy webmail tokenem z punktu 2.

@@ -125,7 +125,7 @@ def wszystkie(settings: Settings, model: Any) -> list[Any]:
 
 
 def zacznij(client: TestClient, dostawca: str = "google", **parametry: str) -> tuple[dict[str, str], str]:
-    odpowiedz = client.get(f"/api/konto/sso/{dostawca}/start", params=parametry, follow_redirects=False)
+    odpowiedz = client.get(f"/api/account/sso/{dostawca}/start", params=parametry, follow_redirects=False)
     assert odpowiedz.status_code == 302, odpowiedz.text
     adres = urlsplit(odpowiedz.headers["location"])
     return {
@@ -140,7 +140,7 @@ def wroc(
     atrapa.nonce = zapytanie["nonce"]
     atrapa.claims = lambda nonce: claims
     return client.get(
-        f"/api/konto/sso/{dostawca}/powrot",
+        f"/api/account/sso/{dostawca}/return",
         params={"code": "kod-dostawcy", "state": zapytanie["state"]},
         follow_redirects=False,
     )
@@ -185,8 +185,8 @@ def test_bez_konfiguracji_nie_ma_dostawcow(tmp_path: Path) -> None:
         public_url="https://test.danaco-nexus.pl",
     )
     with TestClient(create_app(ustawienia, dzienniki=False)) as bez_sso:
-        assert bez_sso.get("/api/konto/sso").json() == {"dostawcy": []}
-        assert bez_sso.get("/api/konto/sso/google/start", follow_redirects=False).status_code == 404
+        assert bez_sso.get("/api/account/sso").json() == {"dostawcy": []}
+        assert bez_sso.get("/api/account/sso/google/start", follow_redirects=False).status_code == 404
 
 
 def test_dostawca_bez_pliku_sekretu_jest_wylaczony(settings: Settings, tmp_path: Path) -> None:
@@ -195,7 +195,7 @@ def test_dostawca_bez_pliku_sekretu_jest_wylaczony(settings: Settings, tmp_path:
 
 
 def test_wykaz_podaje_wlaczonych_dostawcow(client: TestClient) -> None:
-    kody = [dostawca["kod"] for dostawca in client.get("/api/konto/sso").json()["dostawcy"]]
+    kody = [dostawca["kod"] for dostawca in client.get("/api/account/sso").json()["dostawcy"]]
     assert kody == ["google", "microsoft"]
 
 
@@ -211,7 +211,7 @@ def test_start_wysyla_do_dostawcy_z_pkce_stanem_i_nonce(client: TestClient) -> N
     zapytanie, adres = zacznij(client, cel="rejestracja", zgoda="true")
     assert adres == "accounts.google.com/o/oauth2/v2/auth"
     assert zapytanie["client_id"] == GOOGLE_ID and zapytanie["code_challenge_method"] == "S256"
-    assert zapytanie["redirect_uri"] == "https://test.danaco-nexus.pl/api/konto/sso/google/powrot"
+    assert zapytanie["redirect_uri"] == "https://test.danaco-nexus.pl/api/account/sso/google/return"
     assert zapytanie["nonce"] and zapytanie["state"] and zapytanie["response_type"] == "code"
     assert "client_secret" not in zapytanie
     assert sso.CIASTECZKO_PRZEGLADARKI in client.cookies
@@ -223,7 +223,7 @@ def test_rejestracja_przez_google_zaklada_potwierdzone_konto_z_zgoda_i_loguje(
     zapytanie, _ = zacznij(client, cel="rejestracja", zgoda="true", next="/account")
     odpowiedz = wroc(client, atrapa, zapytanie, **claims_google())
     assert odpowiedz.status_code == 302 and odpowiedz.headers["location"] == "/account"
-    assert client.get("/api/konto/ja").json()["email"] == ADRES
+    assert client.get("/api/account/me").json()["email"] == ADRES
     [konto] = wszystkie(settings, PortalUser)
     assert konto.email_confirmed_at is not None and konto.name == "Osoba Testowa"
     [polaczenie] = wszystkie(settings, PowiazanieSso)
@@ -236,9 +236,9 @@ def test_rejestracja_przez_google_zaklada_potwierdzone_konto_z_zgoda_i_loguje(
     zadanie_tokenu = next(zadanie for zadanie in atrapa.zadania if zadanie.url.path.endswith("/token"))
     dane = parse_qs(zadanie_tokenu.content.decode())
     assert dane["code_verifier"][0] and dane["client_secret"] == ["sekret-google"]
-    dziennik = client.get("/api/konto/dziennik").json()
+    dziennik = client.get("/api/account/log").json()
     assert {"sso_logowanie", "konto_zalozone"} <= {wpis["zdarzenie"] for wpis in dziennik}
-    zgody_konta = client.get("/api/konto/eksport").json()["zgody"]
+    zgody_konta = client.get("/api/account/export").json()["zgody"]
     assert sorted(zgoda["rodzaj"] for zgoda in zgody_konta) == ["powierzenie", "rejestracja"]
 
 
@@ -247,13 +247,13 @@ def test_kolejne_logowanie_przez_powiazanie_nie_wymaga_zgody(
 ) -> None:
     zapytanie, _ = zacznij(client, cel="rejestracja", zgoda="true")
     wroc(client, atrapa, zapytanie, **claims_google())
-    client.post("/api/konto/wylogowanie", headers=HEADERS)
-    assert client.get("/api/konto/ja").status_code == 401
+    client.post("/api/account/logout", headers=HEADERS)
+    assert client.get("/api/account/me").status_code == 401
 
     zapytanie, _ = zacznij(client)
     odpowiedz = wroc(client, atrapa, zapytanie, **claims_google(email="zmieniony@example.com"))
     assert odpowiedz.headers["location"] == "/account"
-    assert client.get("/api/konto/ja").json()["email"] == ADRES
+    assert client.get("/api/account/me").json()["email"] == ADRES
 
 
 def test_logowanie_bez_konta_i_bez_zgody_nie_zaklada_konta(
@@ -262,20 +262,20 @@ def test_logowanie_bez_konta_i_bez_zgody_nie_zaklada_konta(
     zapytanie, _ = zacznij(client)
     odpowiedz = wroc(client, atrapa, zapytanie, **claims_google())
     assert blad(odpowiedz) == "brak_konta"
-    assert wszystkie(settings, PortalUser) == [] and client.get("/api/konto/ja").status_code == 401
+    assert wszystkie(settings, PortalUser) == [] and client.get("/api/account/me").status_code == 401
 
 
 def test_istniejace_konto_o_tym_adresie_nie_laczy_sie_z_tozsamoscia_automatycznie(
     client: TestClient, atrapa: AtrapaDostawcy, settings: Settings
 ) -> None:
     client.post(
-        "/api/konto/rejestracja", json={"email": ADRES, "password": HASLO, "zgoda": True}, headers=HEADERS
+        "/api/account/registration", json={"email": ADRES, "password": HASLO, "zgoda": True}, headers=HEADERS
     )
-    client.post("/api/konto/wylogowanie", headers=HEADERS)
+    client.post("/api/account/logout", headers=HEADERS)
     zapytanie, _ = zacznij(client, cel="rejestracja", zgoda="true")
     odpowiedz = wroc(client, atrapa, zapytanie, **claims_google())
     assert blad(odpowiedz) == "konto_istnieje"
-    assert wszystkie(settings, PowiazanieSso) == [] and client.get("/api/konto/ja").status_code == 401
+    assert wszystkie(settings, PowiazanieSso) == [] and client.get("/api/account/me").status_code == 401
 
 
 def test_microsoft_z_niepotwierdzonym_adresem_nie_zaklada_konta(
@@ -291,27 +291,29 @@ def test_polaczenie_z_panelu_odlaczenie_i_logowanie_po_polaczeniu(
     client: TestClient, atrapa: AtrapaDostawcy, settings: Settings
 ) -> None:
     client.post(
-        "/api/konto/rejestracja", json={"email": ADRES, "password": HASLO, "zgoda": True}, headers=HEADERS
+        "/api/account/registration", json={"email": ADRES, "password": HASLO, "zgoda": True}, headers=HEADERS
     )
     zapytanie, _ = zacznij(client, "microsoft", cel="polaczenie")
     odpowiedz = wroc(client, atrapa, zapytanie, **claims_microsoft())
     assert odpowiedz.headers["location"] == "/account#bezpieczenstwo"
-    [polaczenie] = client.get("/api/konto/sso/polaczenia").json()
+    [polaczenie] = client.get("/api/account/sso/connections").json()
     assert polaczenie["dostawca"] == "microsoft" and polaczenie["nazwa"] == "Microsoft"
 
-    client.post("/api/konto/wylogowanie", headers=HEADERS)
+    client.post("/api/account/logout", headers=HEADERS)
     zapytanie, _ = zacznij(client, "microsoft")
     wroc(client, atrapa, zapytanie, **claims_microsoft())
-    assert client.get("/api/konto/ja").json()["email"] == ADRES
+    assert client.get("/api/account/me").json()["email"] == ADRES
 
-    assert client.delete(f"/api/konto/sso/polaczenia/{polaczenie['id']}", headers=HEADERS).status_code == 200
-    assert client.get("/api/konto/sso/polaczenia").json() == []
-    assert client.delete(f"/api/konto/sso/polaczenia/{uuid.uuid4()}", headers=HEADERS).status_code == 404
+    assert (
+        client.delete(f"/api/account/sso/connections/{polaczenie['id']}", headers=HEADERS).status_code == 200
+    )
+    assert client.get("/api/account/sso/connections").json() == []
+    assert client.delete(f"/api/account/sso/connections/{uuid.uuid4()}", headers=HEADERS).status_code == 404
 
 
 def test_polaczenie_wymaga_zalogowanego_konta(client: TestClient) -> None:
     odpowiedz = client.get(
-        "/api/konto/sso/google/start", params={"cel": "polaczenie"}, follow_redirects=False
+        "/api/account/sso/google/start", params={"cel": "polaczenie"}, follow_redirects=False
     )
     assert blad(odpowiedz) == "sesja"
 
@@ -323,7 +325,7 @@ def test_tozsamosc_polaczona_z_innym_kontem_nie_przechodzi_na_drugie(
     wroc(client, atrapa, zapytanie, **claims_google())
     inna = TestClient(client.app, base_url="https://test.danaco-nexus.pl")
     inna.post(
-        "/api/konto/rejestracja",
+        "/api/account/registration",
         json={"email": "druga@example.com", "password": HASLO, "zgoda": True},
         headers=HEADERS,
     )
@@ -344,19 +346,19 @@ def test_powrot_z_innej_przegladarki_jest_odrzucany(client: TestClient, atrapa: 
 def test_stan_jest_jednorazowy(client: TestClient, atrapa: AtrapaDostawcy) -> None:
     zapytanie, _ = zacznij(client, cel="rejestracja", zgoda="true")
     assert wroc(client, atrapa, zapytanie, **claims_google()).status_code == 302
-    client.post("/api/konto/wylogowanie", headers=HEADERS)
+    client.post("/api/account/logout", headers=HEADERS)
     assert blad(wroc(client, atrapa, zapytanie, **claims_google())) == "wygasle"
 
 
 def test_nieznany_stan_i_odmowa_dostawcy(client: TestClient) -> None:
     zacznij(client)
     nieznany = client.get(
-        "/api/konto/sso/google/powrot", params={"code": "x", "state": "obcy"}, follow_redirects=False
+        "/api/account/sso/google/return", params={"code": "x", "state": "obcy"}, follow_redirects=False
     )
     assert blad(nieznany) == "wygasle"
     zapytanie, _ = zacznij(client)
     odmowa = client.get(
-        "/api/konto/sso/google/powrot",
+        "/api/account/sso/google/return",
         params={"error": "access_denied", "state": zapytanie["state"]},
         follow_redirects=False,
     )
@@ -407,7 +409,7 @@ def test_zablokowane_konto_nie_loguje_sie_przez_dostawce(
     uruchom(settings, lambda db: administracja_kont.blokuj(db, ADRES, ""))
     zapytanie, _ = zacznij(client)
     assert blad(wroc(client, atrapa, zapytanie, **claims_google())) == "zablokowane"
-    assert client.get("/api/konto/ja").status_code in (401, 403)
+    assert client.get("/api/account/me").status_code in (401, 403)
 
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl

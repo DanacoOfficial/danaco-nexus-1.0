@@ -10,7 +10,7 @@
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Kredyty konta: cennik pracy w Nexusie i rozliczenie w księdze Nexus Home.
 
-Nexus liczy koszt pracy i zgłasza obciążenie do Home (``/api/dostep/konta/{id}/kredyty/…``);
+Nexus liczy koszt pracy i zgłasza obciążenie do Home (``/api/access/accounts/{id}/credits/…``);
 saldo, przydziały i historię prowadzi Home. Testy idą na atrapie Home (``home_atrapa``): przebieg
 zawsze coś kosztuje, puste konto nie przyjmuje zlecenia, obciążenie jest idempotentne i nie ginie,
 gdy Home chwilowo nie odpowiada.
@@ -344,7 +344,7 @@ def test_api_kredytow_pokazuje_pasek_i_odsyla_do_panelu_home(
     przygotuj_baze(settings)
     konto = home.konto(saldo=150, przydzielone=1000, zuzyte=850)
     zaloguj(client, konto.sub)
-    dane = client.get("/api/platnosci/kredyty").json()
+    dane = client.get("/api/payments/credits").json()
     assert dane == {
         "zuzycie": 0.85,
         "stan": "konczy_sie",
@@ -354,13 +354,13 @@ def test_api_kredytow_pokazuje_pasek_i_odsyla_do_panelu_home(
         "saldo": 150,
         "przydzielone": 1000,
         "zuzyte": 850,
-        "panel_konta": "/api/auth/home/konto",
+        "panel_konta": "/api/auth/home/account",
     }
-    plan = client.get("/api/platnosci/subskrypcja").json()
+    plan = client.get("/api/payments/subscription").json()
     assert (plan["plan"], plan["nazwa_planu"], plan["panel_konta"]) == (
         "professional",
         "Professional",
-        "/api/auth/home/konto",
+        "/api/auth/home/account",
     )
     assert plan["limity"]["przestrzen_mb"] == 2048
 
@@ -377,10 +377,10 @@ def test_konto_bez_przydzialu_widzi_brak_planu(
     przygotuj_baze(settings)
     konto = home.konto(saldo=0, przydzielone=0)
     zaloguj(client, konto.sub)
-    dane = client.get("/api/platnosci/kredyty").json()
+    dane = client.get("/api/payments/credits").json()
     assert (dane["stan"], dane["wyczerpane"], dane["bez_planu"]) == ("wyczerpany", True, True)
     home.konto(konto.sub, przydzielone=50, zuzyte=50)
-    dane = client.get("/api/platnosci/kredyty").json()
+    dane = client.get("/api/payments/credits").json()
     assert (dane["stan"], dane["wyczerpane"], dane["bez_planu"]) == ("wyczerpany", True, False)
 
 
@@ -393,14 +393,14 @@ def test_cennik_z_home_pamietany_i_niedostepny_bez_home(
 
     platnosci._cennik.clear()
     home.awaria = True
-    assert client.get("/api/platnosci/cennik").status_code == 503
+    assert client.get("/api/payments/pricing").status_code == 503
     home.awaria = False
-    assert client.get("/api/platnosci/cennik").json() == {
+    assert client.get("/api/payments/pricing").json() == {
         "plany": [{"kod": "professional", "nazwa": "Professional"}]
     }
     home.awaria = True
     # Ostatnia odpowiedź Home zostaje, gdy Home chwilowo nie odpowiada.
-    assert client.get("/api/platnosci/cennik").json() == {
+    assert client.get("/api/payments/pricing").json() == {
         "plany": [{"kod": "professional", "nazwa": "Professional"}]
     }
     platnosci._cennik.clear()
@@ -427,7 +427,7 @@ def test_cennik_podaje_limit_pliku_aplikacji(
 
     monkeypatch.setattr(klient, "cennik", cennik_home)
     platnosci._cennik.clear()
-    plany = client.get("/api/platnosci/cennik").json()["plany"]
+    plany = client.get("/api/payments/pricing").json()["plany"]
     platnosci._cennik.clear()
     assert settings.upload_limit_mb == 2048
     assert plany[0]["limity"] == {"zadania_rownolegle": 4, "konta": 1, "plik_mb": 2048}

@@ -148,7 +148,7 @@ describe('configuration and crypto helpers', () => {
       PUBLIC_URL: PUBLIC,
       HOME_ISSUER: ISSUER,
       CONTROL_PLANE_URL: 'http://127.0.0.1:13002',
-      ACCOUNT_CENTER_URL: `${PUBLIC}/skrzynki`,
+      ACCOUNT_CENTER_URL: `${PUBLIC}/mailboxes`,
       JMAP_URL: 'http://127.0.0.1:12080',
       VALKEY_URL: 'redis://127.0.0.1:16379',
       SESSION_KEY: KEY.toString('base64'),

@@ -11,7 +11,7 @@
 import { zadanie } from "../../js/api.js";
 import { el, formatDaty, odmiana, zablokowany } from "../../js/elements.js";
 
-const ADRES = "/api/konto/sync";
+const ADRES = "/api/account/sync";
 const KOD_ZLE_HASLO = "haslo_nieprawidlowe";
 
 const elementy = (liczba) => `${liczba} ${odmiana(liczba, "element", "elementy", "elementów")}`;

@@ -8,7 +8,7 @@
 // Author:           Danaco Official
 // Version:          1.0.0, 2026-12-05
 // License:          see the LICENSE file or https://www.danaco-group.pl
-// Polecenia „/” rozmowy — lista z serwera (`GET /api/polecenia`, źródło: backend/nexus/agent/commands.py).
+// Polecenia „/” rozmowy — lista z serwera (`GET /api/commands`, źródło: backend/nexus/agent/commands.py).
 // Ta sama lista decyduje na serwerze, co trafia do agenta; menu pokazuje tylko polecenia,
 // które klient może wpisać (zablokowanych serwer nie wysyła).
 
@@ -34,7 +34,7 @@ let pamiec: Promise<ListaPolecen> | null = null;
 /** Lista poleceń; pobierana raz na sesję strony (błąd — następna próba przy kolejnym „/”). */
 export function wczytajPolecenia(): Promise<ListaPolecen> {
   if (!pamiec) {
-    pamiec = apiRequest<ListaPolecen>("GET", "/api/polecenia").catch((blad: unknown) => {
+    pamiec = apiRequest<ListaPolecen>("GET", "/api/commands").catch((blad: unknown) => {
       pamiec = null;
       throw blad;
     });

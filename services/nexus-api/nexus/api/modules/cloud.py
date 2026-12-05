@@ -226,7 +226,7 @@ class ToConversation(BaseModel):
 # --- przeglądanie ---
 
 
-@router.get("/lista")
+@router.get("/list")
 async def list_folder(request: Request, path: str = "/") -> dict[str, Any]:
     """Zawartość folderu."""
     return await _call(request, lambda cloud: cloud.list(path))
@@ -238,25 +238,25 @@ async def info(request: Request, path: str) -> dict[str, Any]:
     return await _call(request, lambda cloud: cloud.stat(path))
 
 
-@router.get("/miejsce")
+@router.get("/space")
 async def quota(request: Request) -> dict[str, Any]:
     """Zajęte i wolne miejsce w chmurze."""
     return await _call(request, lambda cloud: cloud.quota())
 
 
-@router.get("/szukaj")
+@router.get("/search")
 async def search(request: Request, q: str = Query(min_length=2, max_length=200)) -> list[dict[str, Any]]:
     """Wyszukiwanie po nazwie w całej chmurze."""
     return await _call(request, lambda cloud: cloud.search(q))
 
 
-@router.get("/ulubione")
+@router.get("/favorites")
 async def favorites(request: Request) -> list[dict[str, Any]]:
     """Ulubione pliki i foldery."""
     return await _call(request, lambda cloud: cloud.favorites())
 
 
-@router.post("/ulubione")
+@router.post("/favorites")
 async def set_favorite(payload: FavoriteBody, request: Request) -> dict[str, bool]:
     """Dodaje do ulubionych albo z nich usuwa."""
     await _call(request, lambda cloud: cloud.set_favorite(payload.path, payload.favorite))
@@ -311,7 +311,7 @@ async def _stream(request: Request, path: str, inline: bool, version: str | None
     )
 
 
-@router.get("/pobierz")
+@router.get("/download")
 async def download(request: Request, path: str, inline: bool = False) -> StreamingResponse:
     """Pobiera plik strumieniowo (``inline=1`` – podgląd w przeglądarce, gdy bezpieczny)."""
     return await _stream(request, path, inline)
@@ -429,7 +429,7 @@ async def create_folder(payload: PathBody, request: Request) -> dict[str, Any]:
     return await _call(request, lambda cloud: cloud.mkdir(payload.path))
 
 
-@router.post("/zmien-nazwe")
+@router.post("/rename")
 async def rename(payload: RenameBody, request: Request) -> dict[str, Any]:
     """Zmienia nazwę pliku lub folderu."""
     name = _checked(check_name, payload.name)
@@ -450,7 +450,7 @@ def _checked(function: Any, value: str) -> str:
         raise HTTPException(error.status, str(error)) from error
 
 
-@router.post("/przenies")
+@router.post("/move")
 async def move(payload: MoveBody, request: Request) -> dict[str, Any]:
     """Przenosi (albo kopiuje) pliki i foldery do wskazanego folderu."""
     destination = _checked(clean_path, payload.destination)
@@ -470,7 +470,7 @@ async def move(payload: MoveBody, request: Request) -> dict[str, Any]:
     return await _call(request, run)
 
 
-@router.post("/usun")
+@router.post("/delete")
 async def delete(payload: PathsBody, request: Request) -> dict[str, Any]:
     """Przenosi pliki i foldery do kosza chmury."""
 
@@ -482,13 +482,13 @@ async def delete(payload: PathsBody, request: Request) -> dict[str, Any]:
     return await _call(request, run)
 
 
-@router.get("/kosz")
+@router.get("/trash")
 async def trash(request: Request) -> list[dict[str, Any]]:
     """Zawartość kosza."""
     return await _call(request, lambda cloud: cloud.trash())
 
 
-@router.post("/kosz/przywroc")
+@router.post("/trash/restore")
 async def restore_trash(payload: TrashRestoreBody, request: Request) -> dict[str, bool]:
     """Przywraca element z kosza na dawne miejsce."""
     await _call(request, lambda cloud: cloud.restore_trash(payload.id))
@@ -498,19 +498,19 @@ async def restore_trash(payload: TrashRestoreBody, request: Request) -> dict[str
 # --- wersje ---
 
 
-@router.get("/wersje")
+@router.get("/versions")
 async def versions(request: Request, path: str) -> list[dict[str, Any]]:
     """Poprzednie wersje pliku."""
     return await _call(request, lambda cloud: cloud.versions(path))
 
 
-@router.get("/wersje/pobierz")
+@router.get("/versions/download")
 async def download_version(request: Request, path: str, version: str) -> StreamingResponse:
     """Pobiera poprzednią wersję pliku."""
     return await _stream(request, path, inline=False, version=version)
 
 
-@router.post("/wersje/przywroc")
+@router.post("/versions/restore")
 async def restore_version(payload: VersionBody, request: Request) -> dict[str, Any]:
     """Przywraca poprzednią wersję (bieżąca zostaje zachowana jako wersja)."""
 
@@ -524,13 +524,13 @@ async def restore_version(payload: VersionBody, request: Request) -> dict[str, A
 # --- udostępnianie ---
 
 
-@router.get("/udostepnienia")
+@router.get("/shares")
 async def shares(request: Request, path: str) -> list[dict[str, Any]]:
     """Linki publiczne do pliku lub folderu."""
     return await _call(request, lambda cloud: cloud.shares(path))
 
 
-@router.post("/udostepnienia", status_code=status.HTTP_201_CREATED)
+@router.post("/shares", status_code=status.HTTP_201_CREATED)
 async def create_share(payload: ShareCreate, request: Request) -> dict[str, Any]:
     """Tworzy link publiczny (opcjonalnie z hasłem i datą wygaśnięcia)."""
     if payload.expires and payload.expires <= date.today():
@@ -548,7 +548,7 @@ async def create_share(payload: ShareCreate, request: Request) -> dict[str, Any]
     )
 
 
-@router.patch("/udostepnienia/{share_id}")
+@router.patch("/shares/{share_id}")
 async def update_share(share_id: str, payload: ShareUpdate, request: Request) -> dict[str, Any]:
     """Zmienia hasło, datę wygaśnięcia, etykietę linku albo prawo edycji."""
     expires: date | str | None = "" if payload.clear_expiration else payload.expires
@@ -562,7 +562,7 @@ async def update_share(share_id: str, payload: ShareUpdate, request: Request) ->
     )
 
 
-@router.delete("/udostepnienia/{share_id}")
+@router.delete("/shares/{share_id}")
 async def delete_share(share_id: str, request: Request) -> dict[str, bool]:
     """Usuwa link publiczny."""
     await _call(request, lambda cloud: cloud.delete_share(share_id))
@@ -629,7 +629,7 @@ async def _skrot_z_chmury(cloud: CloudService, path: str) -> str:
     return skrot.hexdigest()
 
 
-@router.put("/plik", response_model=None)
+@router.put("/file", response_model=None)
 async def upload_file(request: Request, path: str) -> Response:
     """Zapisuje mały plik jednym żądaniem (treść żądania = zawartość pliku).
 
@@ -675,7 +675,7 @@ async def upload_file(request: Request, path: str) -> Response:
     return await _call(request, run)
 
 
-@router.post("/przesylanie", status_code=status.HTTP_201_CREATED)
+@router.post("/uploads", status_code=status.HTTP_201_CREATED)
 async def upload_start(payload: UploadStart, request: Request) -> dict[str, str]:
     """Rozpoczyna przesyłanie kawałkami; zwraca identyfikator przesyłania."""
     upload_id = f"nexus-{secrets.token_hex(12)}"
@@ -683,7 +683,7 @@ async def upload_start(payload: UploadStart, request: Request) -> dict[str, str]
     return {"upload_id": upload_id}
 
 
-@router.put("/przesylanie/{upload_id}/{number}")
+@router.put("/uploads/{upload_id}/{number}")
 async def upload_chunk(upload_id: str, number: int, request: Request, path: str) -> dict[str, bool]:
     """Przyjmuje kawałek pliku (numeracja od 1) i przekazuje go do chmury."""
     length = _length(request)
@@ -695,7 +695,7 @@ async def upload_chunk(upload_id: str, number: int, request: Request, path: str)
     return {"ok": True}
 
 
-@router.post("/przesylanie/{upload_id}/zakoncz")
+@router.post("/uploads/{upload_id}/finish")
 async def upload_finish(upload_id: str, payload: UploadFinish, request: Request) -> dict[str, Any]:
     """Składa przesłane kawałki w plik."""
     return await _call(
@@ -703,7 +703,7 @@ async def upload_finish(upload_id: str, payload: UploadFinish, request: Request)
     )
 
 
-@router.delete("/przesylanie/{upload_id}")
+@router.delete("/uploads/{upload_id}")
 async def upload_abort(upload_id: str, request: Request) -> dict[str, bool]:
     """Anuluje przesyłanie i usuwa przesłane kawałki."""
     await _call(request, lambda cloud: cloud.upload_abort(upload_id))
@@ -776,7 +776,7 @@ async def _import(
     )
 
 
-@router.post("/do-rozmowy")
+@router.post("/to-conversation")
 async def to_conversation(payload: ToConversation, request: Request) -> dict[str, Any]:
     """Dołącza pliki z chmury do rozmowy (nowej albo wskazanej) i opcjonalnie wysyła wiadomość.
 
@@ -850,7 +850,7 @@ async def to_conversation(payload: ToConversation, request: Request) -> dict[str
 # --- synchronizacja ---
 
 
-@router.get("/synchronizacja")
+@router.get("/sync")
 async def sync_info(request: Request) -> dict[str, Any]:
     """Adres serwera dla aplikacji Nextcloud (Windows, Android, iOS) z kodem QR.
 

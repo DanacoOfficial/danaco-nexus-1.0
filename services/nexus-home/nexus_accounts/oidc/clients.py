@@ -33,7 +33,7 @@ ZAKRESY = (
     "nexus.mail",
 )
 
-#: Aplikacje Nexus, o których dostęp konta można zapytać Home (``/api/dostep``).
+#: Aplikacje Nexus, o których dostęp konta można zapytać Home (``/api/access``).
 APLIKACJE = ("nexus", "nexus-one", "nexus-mail")
 
 #: Odbiorcy access tokenu (``aud``) i zakresy, które każdy z nich przyjmuje.
@@ -73,7 +73,7 @@ KLIENCI: dict[str, Klient] = {
     for klient in (
         Klient("nexus-one-desktop", "Nexus One", "/oauth/nexus-one/callback"),
         Klient("nexus-one-android", "Nexus One na Androida", "/oauth/nexus-one/android"),
-        Klient("nexus-web", "Nexus", "/api/auth/home/powrot", aplikacja="nexus", sciezka_po_wylogowaniu="/"),
+        Klient("nexus-web", "Nexus", "/api/auth/home/return", aplikacja="nexus", sciezka_po_wylogowaniu="/"),
         Klient("nexus-mail-web", "Nexus Mail"),
         Klient("nexus-mail-account-center", "Nexus Mail: skrzynki"),
         Klient("nexus-mail-admin", "Nexus Mail: administracja"),

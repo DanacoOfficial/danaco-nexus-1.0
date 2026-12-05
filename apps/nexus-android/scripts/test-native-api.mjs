@@ -40,7 +40,7 @@ function environment({ loggedIn = true } = {}) {
     const url = typeof input === "string" ? input : input.url;
     requests.push({ url, init });
     if (url === "/api/auth/me") return loggedIn ? response(200, { username: "admin" }) : response(401, {});
-    if (url === "/api/urzadzenia") return response(201, { id: "d1", token: TOKEN });
+    if (url === "/api/devices") return response(201, { id: "d1", token: TOKEN });
     if (url.endsWith("/messages")) return response(202, { run_id: RUN });
     return response(404, {});
   };
@@ -68,7 +68,7 @@ const flush = () => new Promise((resolve) => setTimeout(resolve, 20));
 
   env.bridge.onmessage({ data: JSON.stringify({ type: "key.request", name: "Android – Pixel" }) });
   await flush();
-  const create = env.requests.find((request) => request.url === "/api/urzadzenia");
+  const create = env.requests.find((request) => request.url === "/api/devices");
   assert.equal(create.init.method, "POST");
   assert.equal(create.init.headers["X-Nexus-Request"], "1");
   assert.deepEqual(JSON.parse(create.init.body), { name: "Android – Pixel", kind: "android" });
@@ -108,7 +108,7 @@ const flush = () => new Promise((resolve) => setTimeout(resolve, 20));
   env.bridge.onmessage({ data: JSON.stringify({ type: "key.request", name: "Android" }) });
   await flush();
   assert.deepEqual(env.sent.at(-1), { type: "key.nologin" });
-  assert.equal(env.requests.filter((request) => request.url === "/api/urzadzenia").length, 0);
+  assert.equal(env.requests.filter((request) => request.url === "/api/devices").length, 0);
 }
 
 // --- native-api.js bez mostka natywnego nie zmienia strony -------------------------------------

@@ -87,7 +87,7 @@ def tools(settings: Settings, tmp_path: Path) -> ToolHarness:
 
 
 def _device_key(client: TestClient, kind: str = "desktop", name: str = "Laptop") -> str:
-    created = client.post("/api/urzadzenia", json={"name": name, "kind": kind}, headers=HEADERS)
+    created = client.post("/api/devices", json={"name": name, "kind": kind}, headers=HEADERS)
     assert created.status_code == 201, created.text
     return created.json()["token"]
 
@@ -102,7 +102,7 @@ def _run_tool(tools: ToolHarness, name: str, args: dict[str, Any]) -> Future:
 
 def _wait_online(client: TestClient, count: int = 1) -> list[dict[str, Any]]:
     for _ in range(50):
-        found = client.get("/api/pulpit/komputery").json()
+        found = client.get("/api/dashboard/computers").json()
         if len(found) >= count:
             return found
         time.sleep(0.05)
@@ -121,7 +121,7 @@ def _wait_offline(client: TestClient) -> None:
     budzet = SPRZATANIE_SEKUND + 4.0
     krok = 0.05
     for _ in range(int(budzet / krok)):
-        if not client.get("/api/pulpit/komputery").json():
+        if not client.get("/api/dashboard/computers").json():
             return
         time.sleep(krok)
     raise AssertionError("Komputer został na liście podłączonych po rozłączeniu.")
@@ -134,7 +134,7 @@ def test_tool_without_computer_explains_problem(tools: ToolHarness) -> None:
 
 def test_relay_round_trip(client: TestClient, settings: Settings, tools: ToolHarness) -> None:
     token = _device_key(client)
-    with client.websocket_connect("/api/pulpit/ws") as socket:
+    with client.websocket_connect("/api/dashboard/ws") as socket:
         socket.send_json({"type": "auth", "token": token, "host": "BIURO-PC", "version": "0.1.0"})
         ready = socket.receive_json()
         assert ready["type"] == "ready" and ready["device"]["name"] == "Laptop"
@@ -178,7 +178,9 @@ def test_relay_round_trip(client: TestClient, settings: Settings, tools: ToolHar
 
 def test_upload_and_cancel(client: TestClient, settings: Settings, tools: ToolHarness) -> None:
     token = _device_key(client)
-    with client.websocket_connect("/api/pulpit/ws", headers={"Authorization": f"Bearer {token}"}) as socket:
+    with client.websocket_connect(
+        "/api/dashboard/ws", headers={"Authorization": f"Bearer {token}"}
+    ) as socket:
         assert socket.receive_json()["type"] == "ready"
         _wait_online(client)
         future = _run_tool(tools, "pc_read_file", {"path": "C:\\Users\\A\\umowa.txt", "upload": True})
@@ -210,7 +212,7 @@ def test_upload_and_cancel(client: TestClient, settings: Settings, tools: ToolHa
 def test_timeout_when_computer_is_silent(client: TestClient, settings: Settings, tools: ToolHarness) -> None:
     settings.pulpit_timeout_s = 1
     token = _device_key(client)
-    with client.websocket_connect("/api/pulpit/ws") as socket:
+    with client.websocket_connect("/api/dashboard/ws") as socket:
         socket.send_json({"type": "auth", "token": token})
         socket.receive_json()
         _wait_online(client)
@@ -223,7 +225,7 @@ def test_timeout_when_computer_is_silent(client: TestClient, settings: Settings,
 def test_rejects_invalid_and_non_desktop_keys(client: TestClient, settings: Settings) -> None:
     phone = _device_key(client, kind="android", name="Telefon")
     for token in ("nxd_zly", phone, "brak-prefiksu"):
-        with client.websocket_connect("/api/pulpit/ws") as socket:
+        with client.websocket_connect("/api/dashboard/ws") as socket:
             socket.send_json({"type": "auth", "token": token})
             message = socket.receive_json()
             assert message["type"] == "error"
@@ -231,7 +233,7 @@ def test_rejects_invalid_and_non_desktop_keys(client: TestClient, settings: Sett
                 socket.receive_json()
             assert closed.value.code == 4401
     client.cookies.clear()
-    assert client.get("/api/pulpit/komputery").status_code == 401
+    assert client.get("/api/dashboard/computers").status_code == 401
 
 
 def test_revoked_key_disconnects_on_ping(
@@ -239,13 +241,13 @@ def test_revoked_key_disconnects_on_ping(
 ) -> None:
     monkeypatch.setattr("nexus.api.modules.desktop.REVALIDATE_SECONDS", 0.0)
     token = _device_key(client)
-    device_id = client.get("/api/urzadzenia").json()[0]["id"]
-    with client.websocket_connect("/api/pulpit/ws") as socket:
+    device_id = client.get("/api/devices").json()[0]["id"]
+    with client.websocket_connect("/api/dashboard/ws") as socket:
         socket.send_json({"type": "auth", "token": token})
         assert socket.receive_json()["type"] == "ready"
         socket.send_json({"type": "ping"})
         assert socket.receive_json() == {"type": "pong"}
-        assert client.delete(f"/api/urzadzenia/{device_id}", headers=HEADERS).status_code == 200
+        assert client.delete(f"/api/devices/{device_id}", headers=HEADERS).status_code == 200
         socket.send_json({"type": "ping"})
         assert "cofnięty" in socket.receive_json()["message"]
         with pytest.raises(WebSocketDisconnect) as closed:
@@ -255,10 +257,10 @@ def test_revoked_key_disconnects_on_ping(
 
 def test_new_connection_replaces_previous(client: TestClient, settings: Settings) -> None:
     token = _device_key(client)
-    with client.websocket_connect("/api/pulpit/ws") as first:
+    with client.websocket_connect("/api/dashboard/ws") as first:
         first.send_json({"type": "auth", "token": token, "host": "A"})
         first.receive_json()
-        with client.websocket_connect("/api/pulpit/ws") as second:
+        with client.websocket_connect("/api/dashboard/ws") as second:
             second.send_json({"type": "auth", "token": token, "host": "B"})
             assert second.receive_json()["type"] == "ready"
             with pytest.raises(WebSocketDisconnect) as closed:

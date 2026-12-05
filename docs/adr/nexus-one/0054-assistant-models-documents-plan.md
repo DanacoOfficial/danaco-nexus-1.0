@@ -62,11 +62,11 @@
 |---|---|
 | Model | wyboru modelu, kluczy dostawców i trybu lokalnego w przeglądarce nie ma i nie będzie; [Doświadczenie użytkownika](../../architecture/nexus-one/architecture/ux.md) mówi to wprost |
 | Tożsamość i pamięć | każde żądanie do asystenta niesie token konta Nexus Home zalogowanego w przeglądarce (nagłówek `Authorization: Bearer`, odbiorca `assistant`, odnawiany przy 401); przeglądarka nie ma drugiej tożsamości, własnego identyfikatora użytkownika ani własnej pamięci. Rozmowy z przeglądarki trafiają do tej samej historii konta co z aplikacji Nexus (pole `zrodlo` odróżnia tylko miejsce rozpoczęcia), a rozmowy incognito powstają jako rozmowy poza historią i poza wiedzą (kontrakt Nexusa). Pamięć osoby prowadzi Nexus dla `sub` konta |
-| Otwarty PDF | mostek `getActivePageFile` pobiera dokument ponownie z jego adresu http(s) w procesie przeglądarki (z ciasteczkami profilu, limit 64 MB, wyłącznie na prośbę użytkownika w panelu asystenta); asystent wysyła go do plików Nexusa (`/Nexus One/<nazwa>.pdf`) i do rozmowy (`POST /api/cloud/do-rozmowy`) |
+| Otwarty PDF | mostek `getActivePageFile` pobiera dokument ponownie z jego adresu http(s) w procesie przeglądarki (z ciasteczkami profilu, limit 64 MB, wyłącznie na prośbę użytkownika w panelu asystenta); asystent wysyła go do plików Nexusa (`/Nexus One/<nazwa>.pdf`) i do rozmowy (`POST /api/cloud/to-conversation`) |
 | Pliki z komputera | PDF, dokumenty biurowe, tekst i CSV: spinacz w polu wiadomości; pliki trafiają do plików Nexusa i dołączają do następnej wiadomości, tak jak na nowej karcie |
 | Strony HTML | tekst strony w `kontekst_strony` |
 | Ograniczenia | pliki lokalne (`file://`) i PDF-y wymagające logowania, którego ciasteczka nie obejmują, nie są obsługiwane: mostek odpowiada „brak pliku”, a asystent pokazuje błąd |
-| Plan konta | `GET /api/nexus-one/uprawnienia` czytany przy otwarciu strony ustawień i co 15 minut (`entitlements.ts`); konto bez planu widzi „Bez planu”, wyjaśnienie i przycisk „Wybierz plan” prowadzący na `zakup_url` z odpowiedzi; asystent i nowa karta reagują nadal dopiero na odpowiedź 402 (z przyciskiem planów); odczyt przy starcie w procesie przeglądarki, poza otwartą stroną, nie jest zrobiony |
+| Plan konta | `GET /api/nexus-one/permissions` czytany przy otwarciu strony ustawień i co 15 minut (`entitlements.ts`); konto bez planu widzi „Bez planu”, wyjaśnienie i przycisk „Wybierz plan” prowadzący na `zakup_url` z odpowiedzi; asystent i nowa karta reagują nadal dopiero na odpowiedź 402 (z przyciskiem planów); odczyt przy starcie w procesie przeglądarki, poza otwartą stroną, nie jest zrobiony |
 
 ---
 

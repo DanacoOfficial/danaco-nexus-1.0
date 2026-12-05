@@ -42,7 +42,7 @@ describe('entitlements of the account', () => {
       return json(ACTIVE);
     }) as typeof fetch;
     expect(await fetchEntitlements(fetchImpl, 'https://nexus.test')).toEqual(ACTIVE);
-    expect(urls).toEqual(['https://nexus.test/api/nexus-one/uprawnienia']);
+    expect(urls).toEqual(['https://nexus.test/api/nexus-one/permissions']);
   });
 
   it('turns a refusal into an error that carries the code', async () => {

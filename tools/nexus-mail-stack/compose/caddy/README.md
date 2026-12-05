@@ -12,7 +12,7 @@
 
 ## Cel
 
-Konfiguracja Caddy (TLS i nagłówki) w pełnym stosie Compose: webmail, Account Center, portal administratora, Stalwart (JMAP i DAV), asystent oraz tylko wybrane trasy płaszczyzny sterowania; tras `/v1/service/*` i `/wewnetrzne/*` serwer Caddy nie wystawia.
+Konfiguracja Caddy (TLS i nagłówki) w pełnym stosie Compose: webmail, Account Center, portal administratora, Stalwart (JMAP i DAV), asystent oraz tylko wybrane trasy płaszczyzny sterowania; tras `/v1/service/*` i `/internal/*` serwer Caddy nie wystawia.
 
 ## Kto korzysta
 

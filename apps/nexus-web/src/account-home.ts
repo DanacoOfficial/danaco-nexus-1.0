@@ -29,18 +29,18 @@ export const DOKUMENTY_PLATFORMY = {
 /** Kod odmowy 402 dla konta, którego plan nie obejmuje asystenta Nexus. */
 export const KOD_WYMAGANY_PLAN = "wymagany_plan_z_asystentem";
 
-export const ADRES_ZALOZENIA_KONTA = `${TRASY_HOME}/zaloz-konto`;
+export const ADRES_ZALOZENIA_KONTA = `${TRASY_HOME}/create-account`;
 
 /** Kotwice sekcji na stronie `/konto` w Nexus Home. */
 export type SekcjaPaneluKonta = "profil" | "plan" | "bezpieczenstwo";
 
 export function adresPaneluKonta(sekcja?: SekcjaPaneluKonta): string {
-  return `${TRASY_HOME}/konto${sekcja ? `#${sekcja}` : ""}`;
+  return `${TRASY_HOME}/account${sekcja ? `#${sekcja}` : ""}`;
 }
 
 export function adresLogowania(dalej?: string | null): string {
   const powrot = safeNext(dalej ?? null);
-  return `${TRASY_HOME}/zaloguj${powrot ? `?${new URLSearchParams({ next: powrot })}` : ""}`;
+  return `${TRASY_HOME}/login${powrot ? `?${new URLSearchParams({ next: powrot })}` : ""}`;
 }
 
 export const BRAK_DOSTEPU = "brak-dostepu";

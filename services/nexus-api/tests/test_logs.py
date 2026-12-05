@@ -155,7 +155,7 @@ def test_format_dziennika_maskuje_slad_wyjatku() -> None:
 
 def test_format_tekstowy_maskuje_poswiadczenia_w_adresach() -> None:
     format_tekstowy = FormatBezAdresow(LOG_FORMAT)
-    komunikat = "Powrót: /home/powrot?code=tajny&state=x&access_token=inny"
+    komunikat = "Powrót: /home/return?code=tajny&state=x&access_token=inny"
     rekord = logging.LogRecord("nexus.test", logging.INFO, __file__, 1, komunikat, None, None)
     wynik = format_tekstowy.format(rekord)
     assert "tajny" not in wynik and "inny" not in wynik

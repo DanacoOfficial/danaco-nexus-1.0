@@ -11,7 +11,7 @@
 # panel-log
 
 ## Cel
-Sekcja „Dziennik bezpieczeństwa” panelu konta Nexus Home: ostatnie 100 zdarzeń konta (logowania, zmiany hasła i adresu, sesje, drugi składnik, blokady) z czasem, urządzeniem i adresem IP. Dane: `GET /api/konto/dziennik` (`nexus_accounts/api/sessions.py`); wpisy żyją 180 dni.
+Sekcja „Dziennik bezpieczeństwa” panelu konta Nexus Home: ostatnie 100 zdarzeń konta (logowania, zmiany hasła i adresu, sesje, drugi składnik, blokady) z czasem, urządzeniem i adresem IP. Dane: `GET /api/account/log` (`nexus_accounts/api/sessions.py`); wpisy żyją 180 dni.
 
 ## Kto korzysta
 `js/panel.js` montuje komponent w kontenerze `[data-komponent="panel-log"]` strony `account.html` po wczytaniu konta.

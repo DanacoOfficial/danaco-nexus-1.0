@@ -102,7 +102,7 @@ def _handler(mock: Mock) -> type[BaseHTTPRequestHandler]:
             adres = urllib.parse.urlsplit(self.path)
             mock.zadania.append(("POST", adres.path))
             basic = "Basic " + base64.b64encode(":".join(BASIC).encode()).decode()
-            if adres.path == "/api/konto/logowanie":
+            if adres.path == "/api/account/login":
                 dane = json.loads(self._tresc())
                 if self.headers.get("authorization") != basic:
                     self._odpowiedz(401)
@@ -112,7 +112,7 @@ def _handler(mock: Mock) -> type[BaseHTTPRequestHandler]:
                     self._odpowiedz(200, {"email": EMAIL}, {"set-cookie": "sesja=home; Path=/"})
                 else:
                     self._odpowiedz(401)
-            elif adres.path == "/api/konto/wylogowanie":
+            elif adres.path == "/api/account/logout":
                 self._odpowiedz(200 if self.headers.get("x-nexus-request") == "1" else 403, {"ok": True})
             elif adres.path == "/oauth/token":
                 f = self._formularz()
@@ -185,7 +185,7 @@ def test_nexus_one_cala_droga_i_sprzatanie(mock: tuple[Mock, object]) -> None:
     assert stan.zadania[-3:] == [
         ("POST", "/nexus-one2/konto/oauth2/revoke"),
         ("POST", "/oauth/revoke"),
-        ("POST", "/api/konto/wylogowanie"),
+        ("POST", "/api/account/logout"),
     ]
     assert opisy[-3:] == [
         "unieważnienie sesji Nexus One Account — HTTP 200",
@@ -199,7 +199,7 @@ def test_nexus_one_zle_haslo_konczy_bez_dalszych_krokow(mock: tuple[Mock, object
     wynik = e2e.sprawdz_nexus_one(etap, _konto("zle"))
     assert wynik.stan == "BŁĄD"
     assert wynik.kroki == [(False, "logowanie w Nexus Home — HTTP 401")]
-    assert stan.zadania == [("POST", "/api/konto/logowanie")]
+    assert stan.zadania == [("POST", "/api/account/login")]
 
 
 def test_nexus_one_bez_hasla_stagingu_nie_wchodzi(mock: tuple[Mock, object]) -> None:
@@ -215,7 +215,7 @@ def test_nexus_one_blad_po_drodze_nadal_zamyka_sesje_home(mock: tuple[Mock, obje
     assert wynik.stan == "BŁĄD"
     assert (False, "sesja Nexus One Account z tokenu Home — HTTP 500") in wynik.kroki
     assert stan.uniewaznione == ["odswiezanie-home"]
-    assert stan.zadania[-1] == ("POST", "/api/konto/wylogowanie")
+    assert stan.zadania[-1] == ("POST", "/api/account/logout")
     assert ("POST", "/nexus-one2/sync/chrome-sync/command/") not in stan.zadania
 
 

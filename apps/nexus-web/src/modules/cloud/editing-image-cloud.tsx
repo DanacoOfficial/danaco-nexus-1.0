@@ -8,7 +8,7 @@
 // Author:           Danaco Official
 // Version:          1.0.0, 2026-12-05
 // License:          see the LICENSE file or https://www.danaco-group.pl
-// Edycja obrazu PNG i JPEG z Chmury: zapis nadpisaniem pliku (`PUT /api/cloud/plik?path=`, bajty, If-Match).
+// Edycja obrazu PNG i JPEG z Chmury: zapis nadpisaniem pliku (`PUT /api/cloud/file?path=`, bajty, If-Match).
 // „Popraw z Nexusem” nie jest tu dostępne: gumka wymaga pliku rozmowy (`file_id`), a plik z chmury
 // go nie ma, dopóki nie zostanie wysłany do rozmowy.
 
@@ -56,7 +56,7 @@ export async function zapiszObrazChmury(path: string, blob: Blob, etag: string):
   const bajty = await blob.arrayBuffer();
   let odpowiedz: Response;
   try {
-    odpowiedz = await apiFetch(`/api/cloud/plik${qs({ path })}`, {
+    odpowiedz = await apiFetch(`/api/cloud/file${qs({ path })}`, {
       method: "PUT",
       headers: { "Content-Type": "application/octet-stream", "If-Match": etag },
       body: bajty,

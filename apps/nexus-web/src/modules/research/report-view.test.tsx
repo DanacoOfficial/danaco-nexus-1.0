@@ -48,7 +48,7 @@ describe("ReportView", () => {
       />,
     );
     await waitFor(() => expect(screen.getByText("Czy pompa ciepła się opłaca?")).toBeTruthy());
-    expect(fetchMock).toHaveBeenCalledWith("/api/research/badania/r1", expect.objectContaining({ method: "GET" }));
+    expect(fetchMock).toHaveBeenCalledWith("/api/research/research/r1", expect.objectContaining({ method: "GET" }));
     const cite = container.querySelector<HTMLAnchorElement>("a[data-cite='1']");
     expect(cite).not.toBeNull();
     expect(screen.getByText("Źródła (1)")).toBeTruthy();

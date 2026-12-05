@@ -8,7 +8,7 @@
 # Author:           Danaco Official
 # Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
-"""Pomiar lejka: ``POST /api/lejek/zrodlo`` — źródło pierwszego wejścia konta.
+"""Pomiar lejka: ``POST /api/funnel/source`` — źródło pierwszego wejścia konta.
 
 Interfejs wysyła je po pierwszym logowaniu. Przy wyłączonym
 ``DANACO_NEXUS_1_FUNNEL_SOURCE_INPUTS`` odpowiada ``zapisane: false`` i niczego nie zapisuje.
@@ -25,7 +25,7 @@ from nexus.api.auth import require_session
 from nexus.db import Database
 from nexus.funnel.source import zapisz_zrodlo
 
-router = APIRouter(prefix="/api/lejek", tags=["lejek"])
+router = APIRouter(prefix="/api/funnel", tags=["lejek"])
 
 
 class ZrodloWejscia(BaseModel):
@@ -39,7 +39,7 @@ class ZrodloWejscia(BaseModel):
     z: str = Field("", max_length=120)
 
 
-@router.post("/zrodlo")
+@router.post("/source")
 async def zapisz_zrodlo_wejscia(payload: ZrodloWejscia, request: Request) -> dict[str, Any]:
     konto = (await require_session(request)).owner_id
     database: Database = request.app.state.database

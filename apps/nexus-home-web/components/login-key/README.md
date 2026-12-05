@@ -12,12 +12,12 @@
 
 ## Cel
 Przycisk „Zaloguj się kluczem dostępu” na stronie `login.html`: logowanie samym kluczem dostępu (WebAuthn), bez hasła
-(`POST /api/konto/logowanie/klucz/opcje` i `/api/konto/logowanie/klucz`). Klucz z weryfikacją użytkownika to dwa składniki,
+(`POST /api/account/login/key/options` i `/api/account/login/key`). Klucz z weryfikacją użytkownika to dwa składniki,
 więc sesja dostaje `amr` z `mfa`.
 
 ## Kto korzysta
 `js/login.js` montuje komponent w kontenerze `[data-komponent="login-key"]` i woła `pokaz(true)`, gdy
-`GET /api/konto/stan` zwraca `klucze_dostepu: true`.
+`GET /api/account/state` zwraca `klucze_dostepu: true`.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

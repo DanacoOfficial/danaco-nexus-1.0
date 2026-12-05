@@ -10,7 +10,7 @@
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Wewnętrzne API Nexus Home dla programu kont (``nexus_accounts.home_link`` w osobnych programach).
 
-Trasy ``/wewnetrzne/home/…`` wykonują obsługi ``nexus_home.account_events`` zarejestrowane przez płatności
+Trasy ``/internal/home/…`` wykonują obsługi ``nexus_home.account_events`` zarejestrowane przez płatności
 i rodziny w procesie Home; wymagają podpisu kluczem usługi (``nexus_home.service_auth``).
 """
 
@@ -26,7 +26,7 @@ from pydantic import BaseModel, Field
 from nexus_home import account_events
 from nexus_home.service_auth import require_signature
 
-router = APIRouter(prefix="/wewnetrzne/home", dependencies=[Depends(require_signature)])
+router = APIRouter(prefix="/internal/home", dependencies=[Depends(require_signature)])
 
 
 class Rejestracja(BaseModel):
@@ -37,7 +37,7 @@ def _database(request: Request) -> Any:
     return request.app.state.database
 
 
-@router.post("/konta/{konto_id}/przed-usunieciem")
+@router.post("/accounts/{konto_id}/before-deletion")
 async def before_delete(request: Request, konto_id: uuid.UUID) -> dict[str, bool]:
     try:
         await account_events.konto_przed_usunieciem(request, konto_id)
@@ -46,43 +46,43 @@ async def before_delete(request: Request, konto_id: uuid.UUID) -> dict[str, bool
     return {"ok": True}
 
 
-@router.post("/konta/{konto_id}/usuniete")
+@router.post("/accounts/{konto_id}/deleted")
 async def deleted(request: Request, konto_id: uuid.UUID) -> dict[str, bool]:
     async with _database(request).session() as session:
         await account_events.konto_usuwane(session, konto_id)
     return {"ok": True}
 
 
-@router.get("/konta/{konto_id}/profil")
+@router.get("/accounts/{konto_id}/profile")
 async def profile_fields(request: Request, konto_id: uuid.UUID) -> dict[str, Any]:
     return jsonable_encoder(await account_events.profil_uzupelnij(_database(request), konto_id, {}))
 
 
-@router.get("/konta/{konto_id}/podsumowanie")
+@router.get("/accounts/{konto_id}/summary")
 async def summary(request: Request, konto_id: uuid.UUID) -> dict[str, list[str]]:
     return {"wiersze": await account_events.podsumowanie(_database(request), konto_id)}
 
 
-@router.get("/konta/{konto_id}/eksport")
+@router.get("/accounts/{konto_id}/export")
 async def export_sections(request: Request, konto_id: uuid.UUID) -> dict[str, Any]:
     return jsonable_encoder(await account_events.sekcje_eksportu(_database(request), konto_id))
 
 
-@router.post("/rejestracja")
+@router.post("/registration")
 async def registered(request: Request, dane: Rejestracja) -> dict[str, bool]:
     async with _database(request).session() as session:
         account_events.konto_zarejestrowane(session, dane.plan)
     return {"ok": True}
 
 
-@router.post("/aktywacja")
+@router.post("/activation")
 async def activated(request: Request) -> dict[str, bool]:
     async with _database(request).session() as session:
         account_events.konto_aktywowane(session)
     return {"ok": True}
 
 
-@router.get("/plan-do-zakupu")
+@router.get("/plan-do-purchase")
 async def plan_choice(kod: str = "", okres: str = "") -> dict[str, Any]:
     try:
         return {"plan": await account_events.plan_do_zakupu(kod, okres)}
@@ -90,13 +90,13 @@ async def plan_choice(kod: str = "", okres: str = "") -> dict[str, Any]:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(error)) from error
 
 
-@router.post("/konta/{konto_id}/dane-zmienione")
+@router.post("/accounts/{konto_id}/data-changed")
 async def data_changed(request: Request, konto_id: uuid.UUID) -> dict[str, bool]:
     await account_events.dane_konta_zmienione(request, konto_id)
     return {"ok": True}
 
 
-@router.get("/konta/{konto_id}/organizacja")
+@router.get("/accounts/{konto_id}/organization")
 async def organization(request: Request, konto_id: uuid.UUID, email: str, nazwa: str = "") -> dict[str, Any]:
     try:
         wynik = await account_events.organizacja_konta(

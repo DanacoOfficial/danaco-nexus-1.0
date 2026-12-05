@@ -48,7 +48,7 @@ function podstawFetch(odpowiedzObslugi: () => { status: number; dane: unknown })
     wywolania.push({ metoda, adres, dane: init.body ? JSON.parse(String(init.body)) : undefined });
     let status = 200;
     let dane: unknown = { items: [], total: 0, page: 1, pages: 1, per_page: 50 };
-    if (adres.endsWith("/admin/wiadomosci")) dane = [ZGLOSZENIE];
+    if (adres.endsWith("/admin/messages")) dane = [ZGLOSZENIE];
     if (metoda === "PATCH") ({ status, dane } = odpowiedzObslugi());
     return new Response(JSON.stringify(dane), { status, headers: { "Content-Type": "application/json" } });
   });
@@ -77,7 +77,7 @@ describe("obsługa zgłoszeń z formularza", () => {
       expect(zaznaczony.checked).toBe(true);
     });
     const zmiana = wywolania.find((wywolanie) => wywolanie.metoda === "PATCH");
-    expect(zmiana?.adres).toContain(`/api/portal/admin/wiadomosci/${ZGLOSZENIE.id}`);
+    expect(zmiana?.adres).toContain(`/api/portal/admin/messages/${ZGLOSZENIE.id}`);
     expect(zmiana?.dane).toEqual({ odpowiedziano: true });
   });
 

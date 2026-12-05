@@ -65,7 +65,7 @@ uwierzytelnionego, podpisu kwalifikowanego czy porady prawnej, za którą ktoś 
 
 ## Jak sprawdzić agenta w praktyce
 
-Najprościej na własnym pliku. [Załóż konto Nexus Home](/api/auth/home/zaloz-konto), dołącz jeden
+Najprościej na własnym pliku. [Załóż konto Nexus Home](/api/auth/home/create-account), dołącz jeden
 dokument i opisz jednym zdaniem, co ma z niego powstać. Jak ująć polecenie, żeby wynik był od
 razu dobry, podpowiada poradnik [„Jak formułować polecenia”](/portal/wiedza/jak-formulowac-polecenia).
 

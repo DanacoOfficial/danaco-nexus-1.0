@@ -45,7 +45,7 @@ ADRES_PLATFORMY = "https://danaco-nexus.pl"
 #: Dawne adresy Nexusa, które prowadzą dziś do Nexus Home (301). Wejście bez konta zastąpiło
 #: zakładanie konta Home, a dokumenty prawne i kontakt są wspólne dla całej platformy.
 PRZENIESIONE_DO_HOME: dict[str, str] = {
-    "/wyprobuj": "/api/auth/home/zaloz-konto",
+    "/wyprobuj": "/api/auth/home/create-account",
     "/portal/regulamin": f"{ADRES_PLATFORMY}/terms",
     "/portal/prywatnosc": f"{ADRES_PLATFORMY}/privacy",
     "/portal/cookies": f"{ADRES_PLATFORMY}/cookies",
@@ -65,7 +65,7 @@ ZAMKNIETE = (
     "/api/",
     "/c/",
     "/m/",
-    "/pobierz/",
+    "/download/",
     "/share-target",
     "/login",
     "/portal/konto",
@@ -80,7 +80,7 @@ ZAMKNIETE = (
 #: znaleziono” z „noindex”, a cennik bez kwot. Dokładne przedrostki: konto, sesja, stan
 #: portalu, wyszukiwarka i reszta API zostają zamknięte. Same odpowiedzi API mają
 #: ``X-Robots-Tag: noindex`` (``nexus.api.app``), więc do indeksu trafiają strony, nie JSON.
-OTWARTE_API = ("/api/portal/tresci", "/api/portal/znaczniki", "/api/platnosci/cennik")
+OTWARTE_API = ("/api/portal/contents", "/api/portal/tags", "/api/payments/pricing")
 # Adres wariantowy tej samej treści; kanoniczny wskazuje korzeń witryny (``frontend/src/seo.ts``).
 ZAMKNIETE_WZORCE = ("/*?widok=panel",)
 # Adresy zamknięte dokładnie, bez podrzędnych: ``/portal/s`` to sam przedrostek stron Twórcy (nie ma
@@ -241,7 +241,7 @@ def robots(baza: str, mapa: bool = True) -> str:
 
     ``mapa=False`` dla hosta aplikacji: bez wiersza ``Sitemap``, reguły te same.
     """
-    # Reguła dłuższa wygrywa z krótszą (RFC 9309, 2.2.2), więc „Allow: /api/portal/tresci”
+    # Reguła dłuższa wygrywa z krótszą (RFC 9309, 2.2.2), więc „Allow: /api/portal/contents”
     # otwiera ten przedrostek mimo „Disallow: /api/”.
     wiersze = ["User-agent: *", "Allow: /portal"]
     wiersze += [f"Allow: {sciezka}" for sciezka in OTWARTE_API]

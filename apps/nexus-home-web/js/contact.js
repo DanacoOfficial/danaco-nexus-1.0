@@ -14,7 +14,7 @@ import { podlaczFormularz } from "./form.js";
 const formularz = document.getElementById("kontakt-formularz");
 
 const kontakt = podlaczFormularz(formularz, async (dane) => {
-  const wynik = await zadanie("POST", "/api/konto/kontakt", {
+  const wynik = await zadanie("POST", "/api/account/contact", {
     imie: dane.imie,
     email: dane.email,
     temat: dane.temat,

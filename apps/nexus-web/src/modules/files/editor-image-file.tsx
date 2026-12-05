@@ -18,7 +18,7 @@ import { odczytaj, popraw, wczytajObraz, wyslij } from "./api";
 
 /** Nadpisuje obraz z kontrolą wersji; 412 zamienia się w `KonfliktZapisu` z aktualnym znacznikiem. */
 export async function zapiszObraz(id: string, blob: Blob, etag: string): Promise<{ etag: string }> {
-  const odpowiedz = await wyslij(`/api/files/${id}/tresc`, {
+  const odpowiedz = await wyslij(`/api/files/${id}/content`, {
     method: "PUT",
     headers: { "Content-Type": blob.type || "application/octet-stream", "If-Match": etag },
     body: blob,

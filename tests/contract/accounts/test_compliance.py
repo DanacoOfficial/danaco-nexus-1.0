@@ -155,12 +155,12 @@ def test_dostep_tokenem_i_kluczem_daja_ta_sama_decyzje(
     zaloguj(klient, email)
     token = wydaj_tokeny(klient, odpowiedzi)["access_token"]
     for aplikacja in WSZYSTKIE:
-        po_tokenie = klient.get("/api/dostep/ja", params={"aplikacja": aplikacja}, headers=_bearer(token))
-        odpowiedzi.sprawdz("/api/dostep/ja", "get", po_tokenie)
+        po_tokenie = klient.get("/api/access/me", params={"aplikacja": aplikacja}, headers=_bearer(token))
+        odpowiedzi.sprawdz("/api/access/me", "get", po_tokenie)
         assert po_tokenie.json()["dostep"] is True
         assert po_tokenie.json()["nexus_uslugi"] == uslugi
-    po_kluczu = klient.get(f"/api/dostep/konta/{konto}", headers=_bearer(KLUCZ_APLIKACJI))
-    odpowiedzi.sprawdz("/api/dostep/konta/{konto_id}", "get", po_kluczu)
+    po_kluczu = klient.get(f"/api/access/accounts/{konto}", headers=_bearer(KLUCZ_APLIKACJI))
+    odpowiedzi.sprawdz("/api/access/accounts/{konto_id}", "get", po_kluczu)
     assert (po_kluczu.json()["aplikacje"], po_kluczu.json()["nexus_uslugi"]) == (WSZYSTKIE, uslugi)
     assert po_kluczu.json()["grupa"] is None
     assert po_kluczu.json()["nexus_active"] is bool(uslugi)
@@ -173,18 +173,18 @@ def test_bledy_punktow_dostepu(klient, odpowiedzi, zaloz_konto) -> None:
     zaloguj(klient, email)
     token = wydaj_tokeny(klient, odpowiedzi)["access_token"]
     przypadki: list[tuple[Any, int]] = [
-        (klient.get("/api/dostep/ja", params={"aplikacja": "nexus"}), 401),
-        (klient.get("/api/dostep/ja", params={"aplikacja": "obca"}, headers=_bearer(token)), 422),
-        (klient.get(f"/api/dostep/konta/{uuid.uuid4()}"), 401),
-        (klient.get(f"/api/dostep/konta/{uuid.uuid4()}", headers=_bearer("nxa_obcy")), 401),
-        (klient.get("/api/dostep/konta/nie-uuid", headers=_bearer(KLUCZ_APLIKACJI)), 422),
+        (klient.get("/api/access/me", params={"aplikacja": "nexus"}), 401),
+        (klient.get("/api/access/me", params={"aplikacja": "obca"}, headers=_bearer(token)), 422),
+        (klient.get(f"/api/access/accounts/{uuid.uuid4()}"), 401),
+        (klient.get(f"/api/access/accounts/{uuid.uuid4()}", headers=_bearer("nxa_obcy")), 401),
+        (klient.get("/api/access/accounts/nie-uuid", headers=_bearer(KLUCZ_APLIKACJI)), 422),
     ]
     for odpowiedz, status in przypadki:
         assert odpowiedz.status_code == status
-        sciezka = "/api/dostep/ja" if "/ja" in str(odpowiedz.url) else "/api/dostep/konta/{konto_id}"
+        sciezka = "/api/access/me" if "/ja" in str(odpowiedz.url) else "/api/access/accounts/{konto_id}"
         odpowiedzi.sprawdz(sciezka, "get", odpowiedz)
-    nieznane = klient.get(f"/api/dostep/konta/{uuid.uuid4()}", headers=_bearer(KLUCZ_APLIKACJI))
-    odpowiedzi.sprawdz("/api/dostep/konta/{konto_id}", "get", nieznane)
+    nieznane = klient.get(f"/api/access/accounts/{uuid.uuid4()}", headers=_bearer(KLUCZ_APLIKACJI))
+    odpowiedzi.sprawdz("/api/access/accounts/{konto_id}", "get", nieznane)
     assert nieznane.json()["powod"] == "konto_nieznane"
     odpowiedz = klient.get("/oauth/userinfo")
     assert odpowiedz.status_code == 401
@@ -196,14 +196,14 @@ def test_wylogowanie_konczy_dostep_wedlug_umowy(klient, odpowiedzi, zaloz_konto)
     zaloguj(klient, email)
     tokeny = wydaj_tokeny(klient, odpowiedzi)
     sprawdz = {"params": {"aplikacja": "nexus-one"}, "headers": _bearer(tokeny["access_token"])}
-    assert klient.get("/api/dostep/ja", **sprawdz).status_code == 200
+    assert klient.get("/api/access/me", **sprawdz).status_code == 200
     unieważnienie = klient.post(
         "/oauth/revoke", data={"token": tokeny["refresh_token"], "client_id": KLIENT_OIDC}
     )
     odpowiedzi.sprawdz("/oauth/revoke", "post", unieważnienie)
-    po = klient.get("/api/dostep/ja", **sprawdz)
+    po = klient.get("/api/access/me", **sprawdz)
     assert po.status_code == 401
-    odpowiedzi.sprawdz("/api/dostep/ja", "get", po)
+    odpowiedzi.sprawdz("/api/access/me", "get", po)
     odswiezenie = klient.post(
         "/oauth/token",
         data={
@@ -220,7 +220,7 @@ def test_zmiana_hasla_i_koniec_sesji(klient, odpowiedzi, zaloz_konto) -> None:
     zaloguj(klient, email)
     token = wydaj_tokeny(klient, odpowiedzi)["access_token"]
     zmiana = klient.post(
-        "/api/konto/haslo",
+        "/api/account/password",
         json={
             "current_password": "Haslo-umowy-2026!",
             "new_password": "Nowe-haslo-umowy-2027!",
@@ -229,15 +229,15 @@ def test_zmiana_hasla_i_koniec_sesji(klient, odpowiedzi, zaloz_konto) -> None:
         headers=NAGLOWEK_CSRF,
     )
     assert zmiana.status_code == 200, zmiana.text
-    po = klient.get("/api/dostep/ja", params={"aplikacja": "nexus"}, headers=_bearer(token))
+    po = klient.get("/api/access/me", params={"aplikacja": "nexus"}, headers=_bearer(token))
     assert po.status_code == 401
-    odpowiedzi.sprawdz("/api/dostep/ja", "get", po)
+    odpowiedzi.sprawdz("/api/access/me", "get", po)
 
 
 def test_zablokowane_konto_nie_ma_dostepu_i_nie_ujawnia_danych(klient, odpowiedzi, zaloz_konto) -> None:
     _, konto = zaloz_konto("professional", active=False)
-    odpowiedz = klient.get(f"/api/dostep/konta/{konto}", headers=_bearer(KLUCZ_APLIKACJI))
-    odpowiedzi.sprawdz("/api/dostep/konta/{konto_id}", "get", odpowiedz)
+    odpowiedz = klient.get(f"/api/access/accounts/{konto}", headers=_bearer(KLUCZ_APLIKACJI))
+    odpowiedzi.sprawdz("/api/access/accounts/{konto_id}", "get", odpowiedz)
     dane = odpowiedz.json()
     assert (dane["dostep"], dane["powod"], dane["email"], dane["name"]) == (
         False,
@@ -287,9 +287,9 @@ def test_logowanie_nexus_mail_wedlug_umowy(klient, odpowiedzi, zaloz_konto) -> N
     assert odpowiedzi.schemat("TokenId").is_valid(odczytaj_token(klient, tokeny["id_token"], KLIENT_POCZTY))
 
     po_tokenie = klient.get(
-        "/api/dostep/ja", params={"aplikacja": "nexus-mail"}, headers=_bearer(tokeny["access_token"])
+        "/api/access/me", params={"aplikacja": "nexus-mail"}, headers=_bearer(tokeny["access_token"])
     )
-    odpowiedzi.sprawdz("/api/dostep/ja", "get", po_tokenie)
+    odpowiedzi.sprawdz("/api/access/me", "get", po_tokenie)
     assert po_tokenie.json()["dostep"] is True and po_tokenie.json()["email"] == email
 
     odswiezenie = klient.post(
@@ -325,10 +325,10 @@ def test_logowanie_nexus_mail_wedlug_umowy(klient, odpowiedzi, zaloz_konto) -> N
     odpowiedzi.sprawdz("/oauth/end-session", "get", wylogowanie)
     assert wylogowanie.headers["location"] == f"{WYLOGOWANIE_POCZTY}?state=po-wylogowaniu"
     po = klient.get(
-        "/api/dostep/ja", params={"aplikacja": "nexus-mail"}, headers=_bearer(tokeny["access_token"])
+        "/api/access/me", params={"aplikacja": "nexus-mail"}, headers=_bearer(tokeny["access_token"])
     )
     assert po.status_code == 401
-    odpowiedzi.sprawdz("/api/dostep/ja", "get", po)
+    odpowiedzi.sprawdz("/api/access/me", "get", po)
 
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl

@@ -26,11 +26,11 @@ token dostępu Home w nagłówku `Authorization: Bearer`.
 | staging | `https://test.danaco-nexus.pl` (hasło Basic Auth poza wyjątkami z sekcji „Caddy”) | `https://test.danaco-nexus.pl/nexus-one2/konto/*` (127.0.0.1:8980), `…/nexus-one2/sync/*` (8981), `…/nexus-one2/update/*` (8982) |
 
 Prefiks `/nexus-one2/konto`, `/nexus-one2/sync` albo `/nexus-one2/update` jest zdejmowany przed przekazaniem:
-serwer widzi ścieżki od korzenia (np. `/v1/…`). Ścieżki `/wewnetrzne/*` serwerów konta i Sync nie są osiągalne
+serwer widzi ścieżki od korzenia (np. `/v1/…`). Ścieżki `/internal/*` serwerów konta i Sync nie są osiągalne
 z zewnątrz. Dawny pierwszy tor (`/nexus-one/…`, porty 8960/8961 i 8970/8971) jest wycofany: serwer Caddy odpowiada
 na niego 404, a porty 8960–8979 zajmują wewnętrzne metryki procesów Nexusa.
 
-Chmura (WebDAV dla `/api/nexus-one/chmura/dostep`): production `https://cloud.danaco-nexus.pl`,
+Chmura (WebDAV dla `/api/nexus-one/cloud/access`): production `https://cloud.danaco-nexus.pl`,
 staging — osobny Nextcloud pod `https://test.danaco-nexus.pl/chmura` (`DANACO_NEXUS_1_CLOUD_PUBLIC_URL` etapu,
 `deploy/chmura/README.md`). Adres WebDAV konta to `<DANACO_NEXUS_1_CLOUD_PUBLIC_URL>/remote.php/dav/files/<login>/`;
 w stagingu ścieżki `/chmura/remote.php/*`, `/chmura/ocs/*` i `/chmura/status.php` nie wymagają hasła
@@ -46,7 +46,7 @@ albo `DANACO_NEXUS_1_HOME_ISSUER`, gdy różni się od adresu publicznego).
 Nexus jako zasób (`backend/nexus/home/asset.py`) przyjmuje token dostępu typu `at+jwt` z odbiorcą
 `nexus-api` (punkty Sync — także `nexus-one-sync`): podpis ES256 sprawdza JWKS Home (pamiętany godzinę,
 pobierany ponownie przy nieznanym `kid`), potem wystawcę, odbiorcę, ważność i zakres. Decyzję o koncie
-i urządzeniu (`GET /api/dostep/ja` w Home) Nexus pamięta na rodzinę tokenu (`sid`) przez 60 sekund, więc
+i urządzeniu (`GET /api/access/me` w Home) Nexus pamięta na rodzinę tokenu (`sid`) przez 60 sekund, więc
 wylogowane urządzenie i zablokowane konto tracą dostęp najpóźniej po minucie. Konto Home właściciela
 instalacji (`DANACO_NEXUS_1_ADMIN_SUB`) pracuje w przestrzeni administratora Nexusa.
 
@@ -59,19 +59,19 @@ które przyjmują wyłącznie token.
 
 | Punkt | Zakres | Uwagi |
 |---|---|---|
-| `GET /api/nexus-one/uprawnienia` | dowolny zakres Nexus One (`nexus.*`) | działa też dla kont bez aktywnego planu |
+| `GET /api/nexus-one/permissions` | dowolny zakres Nexus One (`nexus.*`) | działa też dla kont bez aktywnego planu |
 | `GET/POST /api/conversations`, `GET/PATCH/DELETE /api/conversations/{id}`, `POST /api/conversations/{id}/messages` | `nexus.assistant` | rozmowy konta `sub` |
 | `GET /api/runs/{id}`, `POST /api/runs/{id}/cancel`, `GET /api/runs/{id}/events` | `nexus.assistant` | stan, anulowanie, strumień SSE |
 | `/api/cloud/*` (lista, pobieranie, wysyłanie, linki `udostepnienia`…) | `nexus.cloud` | te same punkty co sesja (pośrednictwo Nexusa) |
-| `POST /api/nexus-one/chmura/dostep` | `nexus.cloud` | WebDAV własnego konta Nextcloud: login i hasło aplikacji urządzenia |
-| `GET /api/nexus-one/zasady-profilu` | `nexus.browser_policy` | rodzaj profilu i zasady Chromium; **bez 402** |
-| `GET /api/nexus-one/katalog-zasad` | brak (punkt publiczny) | zasady Chromium, które ustawia organizacja |
-| `GET /api/nexus-one/kalendarz/nastepne` | `nexus.calendar` | do 3 wydarzeń do końca dnia i liczba pozostałych |
-| `POST /api/nexus-one/kalendarz/wydarzenia` | `nexus.calendar`, aktywny plan | tworzy wydarzenie w domyślnym kalendarzu konta (akcja „Dodaj do kalendarza”) |
+| `POST /api/nexus-one/cloud/access` | `nexus.cloud` | WebDAV własnego konta Nextcloud: login i hasło aplikacji urządzenia |
+| `GET /api/nexus-one/rules-profile` | `nexus.browser_policy` | rodzaj profilu i zasady Chromium; **bez 402** |
+| `GET /api/nexus-one/directory-rules` | brak (punkt publiczny) | zasady Chromium, które ustawia organizacja |
+| `GET /api/nexus-one/calendar/next` | `nexus.calendar` | do 3 wydarzeń do końca dnia i liczba pozostałych |
+| `POST /api/nexus-one/calendar/events` | `nexus.calendar`, aktywny plan | tworzy wydarzenie w domyślnym kalendarzu konta (akcja „Dodaj do kalendarza”) |
 
 ### Uprawnienia
 
-`GET /api/nexus-one/uprawnienia` → 200:
+`GET /api/nexus-one/permissions` → 200:
 
 ```json
 {"plan": "professional", "aktywny": true, "asystent": true, "chmura": true, "kredyty": 420,
@@ -86,7 +86,7 @@ klientów `nexus-mail-*`. Przeglądarka odpytuje przy starcie i co 15 minut.
 
 ### Dostęp WebDAV urządzenia
 
-`POST /api/nexus-one/chmura/dostep` (bez treści, zakres `nexus.cloud`) → 200, `Cache-Control: no-store`:
+`POST /api/nexus-one/cloud/access` (bez treści, zakres `nexus.cloud`) → 200, `Cache-Control: no-store`:
 
 ```json
 {"webdav_url": "https://cloud.danaco-nexus.pl/remote.php/dav/files/nexus-0f3c…/",
@@ -128,7 +128,7 @@ curl -s -u "$LOGIN:$HASLO_APLIKACJI" -X PROPFIND -H 'Depth: 1' "$WEBDAV_URL"    
 
 ### Zasady profilu
 
-`GET /api/nexus-one/zasady-profilu` (zakres `nexus.browser_policy`) → 200 w kształcie
+`GET /api/nexus-one/rules-profile` (zakres `nexus.browser_policy`) → 200 w kształcie
 `GET /v1/browser/profile-policy` z nexus-account (klucze angielskie, przeglądarka stosuje je bez tłumaczenia):
 
 ```json
@@ -164,7 +164,7 @@ curl -s "$W/api/nexus-one/zasady-profilu" -H "Authorization: Bearer $TOKEN"
 
 ### Katalog zasad organizacji
 
-`GET /api/nexus-one/katalog-zasad` (bez uwierzytelniania, `Cache-Control: public, max-age=3600`) → 200:
+`GET /api/nexus-one/directory-rules` (bez uwierzytelniania, `Cache-Control: public, max-age=3600`) → 200:
 
 ```json
 {"wersja": 1, "zasady": [{"nazwa": "IncognitoModeAvailability", "typ": "integer", "grupa": "Prywatność",
@@ -181,9 +181,9 @@ i JSON dla administratorów IT w repozytorium Nexus One.
 Konta prowadzi Nexus Home; Nexus trzyma przynależność konta (`sub`) do rodziny albo organizacji i ustawienia
 (tabele `rodziny*`, `organizacje*`, `nadzor_zdarzenia` zakłada rewizja Alembic `0004`, krok wdrożenia
 `nexus-cli schemat --migruj`). Zarządza nimi użytkownik w panelu konta Nexus Home, który woła Nexusa
-punktami wewnętrznymi `/api/wewnetrzne/konta/{sub}/…` z sekretem `X-Nexus-Home-Sekret` (plik
+punktami wewnętrznymi `/api/internal/accounts/{sub}/…` z sekretem `X-Nexus-Home-Sekret` (plik
 `DANACO_NEXUS_1_HOME_SECRET_INTERNAL_FILE`, domyślnie `home-sekret-wewnetrzny` w katalogu konfiguracji etapu, ten sam
-co po stronie Home). Publiczny serwer Caddy zwraca 404 na `/api/wewnetrzne`. Opis punktów i błędów:
+co po stronie Home). Publiczny serwer Caddy zwraca 404 na `/api/internal`. Opis punktów i błędów:
 `repozytorium/umowy/rodzina-firma/openapi.yaml`.
 
 - Rodzic zakłada rodzinę i zaprasza kodem (10 znaków, 15 minut, w bazie tylko skrót SHA-256): dziecko wpisuje
@@ -197,7 +197,7 @@ co po stronie Home). Publiczny serwer Caddy zwraca 404 na `/api/wewnetrzne`. Opi
   dziećmi znikają, a organizacja bez członków znika razem z zasadami.
 - Godziny dostępu dziecka: panel rodziny jest w Nexus Home, więc Nexus ich nie edytuje — przechowuje je
   (`rodziny_zasady_dzieci.godziny_dostepu`, rewizja `0010`) i podaje w `access_windows`. Kontrakt dla panelu Home:
-  `PUT /api/wewnetrzne/konta/{sub}/rodzina/dzieci/{dziecko}/zasady` przyjmuje dodatkowe pole `godziny_dostepu`
+  `PUT /api/internal/accounts/{sub}/family/children/{dziecko}/rules` przyjmuje dodatkowe pole `godziny_dostepu`
   w tej samej postaci co `access_windows` (`[{"days": [1, 3, 5], "from": "15:00", "to": "18:30"}]`). Brak pola
   zostawia godziny bez zmian; `null` albo `[]` zdejmuje limit; błędne okno daje 422 z polem `godziny_dostepu`
   w `pola` (dni 1–7 bez powtórzeń, `HH:MM`, `from` < `to`, `to` ≤ `24:00`, najwyżej 28 okien — te same reguły co parser
@@ -206,7 +206,7 @@ co po stronie Home). Publiczny serwer Caddy zwraca 404 na `/api/wewnetrzne`. Opi
 
 ### Następne wydarzenia
 
-`GET /api/nexus-one/kalendarz/nastepne` (zakres `nexus.calendar`, aktywny plan) → 200, `Cache-Control: no-store`:
+`GET /api/nexus-one/calendar/next` (zakres `nexus.calendar`, aktywny plan) → 200, `Cache-Control: no-store`:
 
 ```json
 {"wydarzenia": [
@@ -233,7 +233,7 @@ curl -s "$W/api/nexus-one/kalendarz/nastepne" -H "Authorization: Bearer $TOKEN"
 
 ### Nowe wydarzenie
 
-`POST /api/nexus-one/kalendarz/wydarzenia` (zakres `nexus.calendar`, aktywny plan) tworzy wydarzenie bez
+`POST /api/nexus-one/calendar/events` (zakres `nexus.calendar`, aktywny plan) tworzy wydarzenie bez
 opuszczania przeglądarki; to alternatywa dla odnośnika z formularzem (niżej). Zakres `nexus.calendar` obejmuje
 odtąd odczyt (`kalendarz/nastepne`) **i** dodanie wydarzenia — umowa kont Nexus Home i tekst zgody dla
 `nexus.calendar` wymagają uzupełnienia o zapis (zmiana po stronie Home, poza tym repozytorium).
@@ -260,7 +260,7 @@ curl -s -X POST "$W/api/nexus-one/kalendarz/wydarzenia" -H "Authorization: Beare
 
 Lista akcji i podział zadań są w repozytorium Nexus One (`docs/integration/przenikanie-aplikacji.md`).
 Po stronie Nexusa wykonane są wszystkie trzy zadania z tego dokumentu: formularz z adresu, „Otwórz w
-Nexus One” i `POST /api/nexus-one/kalendarz/wydarzenia`:
+Nexus One” i `POST /api/nexus-one/calendar/events`:
 
 - **Formularz z adresu.** `https://app.danaco-nexus.pl/m/kalendarz?nowe=1&tytul=<tytuł>&opis=<opis>` otwiera
   w Kalendarzu formularz nowego wydarzenia z wypełnionym tytułem i opisem (adres strony). Parametry pochodzą z cudzej strony,
@@ -269,7 +269,7 @@ Nexus One” i `POST /api/nexus-one/kalendarz/wydarzenia`:
   znikają z adresu. Gdy konto nie ma kalendarza do zapisu, użytkownik dostaje komunikat zamiast formularza.
 - **„Otwórz w Nexus One”.** Przy odnośnikach http(s) w odpowiedziach asystenta, w podglądzie plików Markdown
   (np. strony zapisane przez Nexus One w `/Nexus One/Strony/`) i w panelu źródła badań pojawia się odnośnik
-  `nexus://nexus-newtab/?open=<adres zakodowany>`. Widać go tylko, gdy `GET /api/urzadzenia/nexus-one` (sesja
+  `nexus://nexus-newtab/?open=<adres zakodowany>`. Widać go tylko, gdy `GET /api/devices/nexus-one` (sesja
   przeglądarkowa, nie token) odpowiada `{"polaczony": true}`: konto ma aktywne hasło WebDAV urządzenia Nexus One
   albo rozmowę z przeglądarki (`zrodlo: "nexus-one"`). Odnośnik działa na komputerze, na którym zarejestrowano
   protokół `nexus://` (Linux: `build/linux/nexus-one.desktop`; Windows: do sprawdzenia, patrz dokument Nexus One).
@@ -279,7 +279,7 @@ Nexus One” i `POST /api/nexus-one/kalendarz/wydarzenia`:
 
 - Rozmowa utworzona z tokenem ma `zrodlo` zależne od klienta tokenu: `"nexus-one"` dla klientów `nexus-one-*`,
   `"nexus-mail"` dla klientów `nexus-mail-*` (w `Conversation.meta`, bez migracji; klient w `meta.klient`).
-  Wskaźnik „przeglądarka połączona” (`GET /api/urzadzenia/nexus-one`) liczy tylko rozmowy `nexus-one`; odpowiedzi
+  Wskaźnik „przeglądarka połączona” (`GET /api/devices/nexus-one`) liczy tylko rozmowy `nexus-one`; odpowiedzi
   `GET /api/conversations` i `GET /api/conversations/{id}` niosą pole `zrodlo` (pusty napis: rozmowa z aplikacji
   Nexusa). Rozmowy z przeglądarki są widoczne w Nexusie razem z pozostałymi (poza rozmowami incognito).
 - `POST /api/conversations/{id}/messages` przyjmuje opcjonalny kontekst strony:
@@ -311,8 +311,8 @@ POST /api/conversations
   SSE, anulowanie, pliki w rozmowie. `GET /api/conversations/{id}` zwraca `incognito: true` i
   `incognito_bezczynnosc_min`; zwykła rozmowa ma `incognito: false` i nie ma drugiego pola.
 - Nie pojawia się w `GET /api/conversations` (wyszukiwanie w aplikacjach filtruje tę listę), w eksporcie konta
-  (`GET /api/konto/eksport`), w module Pliki (`GET /api/pliki`, liczniki katalogów) ani w historii zakończonych
-  zadań (`GET /api/agenci/zadania`, `finished`). Trwające zadanie widać w „Zadaniach w toku” (`GET /api/w-toku`)
+  (`GET /api/account/export`), w module Pliki (`GET /api/storage`, liczniki katalogów) ani w historii zakończonych
+  zadań (`GET /api/agents/tasks`, `finished`). Trwające zadanie widać w „Zadaniach w toku” (`GET /api/w-progress`)
   i w `active` modułu Agenci z tytułem `Rozmowa incognito` i polem `incognito: true` — zajmuje miejsce w limicie
   zadań naraz. Powiadomienie push o końcu zadania też nie ujawnia tytułu.
 - Agent nie zapisuje z niej niczego do bazy wiedzy: `index_documents`, `knowledge_save` i `knowledge_notes`
@@ -331,15 +331,15 @@ POST /api/conversations
 
 ### Link udostępnienia z prawem edycji (chmura)
 
-Punkty `/api/cloud/udostepnienia` (sesja albo Bearer `nexus.cloud`) tworzą publiczne linki Nextcloud.
+Punkty `/api/cloud/shares` (sesja albo Bearer `nexus.cloud`) tworzą publiczne linki Nextcloud.
 
 | Żądanie | Treść | Skutek |
 |---|---|---|
-| `GET /api/cloud/udostepnienia?path=/Oferta.docx` | — | lista linków elementu |
-| `POST /api/cloud/udostepnienia` | `{"path", "password"?, "expires"? (RRRR-MM-DD), "label"?, "allow_edit": false}` | link tylko do podglądu |
-| `POST /api/cloud/udostepnienia` | `… "allow_edit": true` | plik: zapis nowej wersji przez link; folder: także wgrywanie i usuwanie |
-| `PATCH /api/cloud/udostepnienia/{id}` | `{"allow_edit": true \| false}` (obok `password`, `expires`, `clear_expiration`, `label`) | przełącza prawo istniejącego linku |
-| `DELETE /api/cloud/udostepnienia/{id}` | — | usuwa link |
+| `GET /api/cloud/shares?path=/Oferta.docx` | — | lista linków elementu |
+| `POST /api/cloud/shares` | `{"path", "password"?, "expires"? (RRRR-MM-DD), "label"?, "allow_edit": false}` | link tylko do podglądu |
+| `POST /api/cloud/shares` | `… "allow_edit": true` | plik: zapis nowej wersji przez link; folder: także wgrywanie i usuwanie |
+| `PATCH /api/cloud/shares/{id}` | `{"allow_edit": true \| false}` (obok `password`, `expires`, `clear_expiration`, `label`) | przełącza prawo istniejącego linku |
+| `DELETE /api/cloud/shares/{id}` | — | usuwa link |
 
 `allow_upload` to dawna nazwa `allow_edit` i działa tak samo. Odpowiedź linku:
 
@@ -365,8 +365,8 @@ curl -X PUT -H 'X-Requested-With: XMLHttpRequest' --data-binary @Oferta.docx \
   "https://cloud.danaco-nexus.pl/public.php/dav/files/<token>"     # 204
 ```
 
-Poprzednia zawartość trafia do historii wersji pliku (`GET /api/cloud/wersje?path=…`, przywracanie
-`POST /api/cloud/wersje/przywroc`). Zapis przez link tylko do podglądu daje 403. Sprawdzone na Nextcloud 34
+Poprzednia zawartość trafia do historii wersji pliku (`GET /api/cloud/versions?path=…`, przywracanie
+`POST /api/cloud/versions/restore`). Zapis przez link tylko do podglądu daje 403. Sprawdzone na Nextcloud 34
 production (127.0.0.1:8940 i `https://cloud.danaco-nexus.pl`): zapis 204, nowa wersja w historii, odmowa 403,
 link z hasłem bez Basic Auth 401, edycja Markdown na stronie linku w przeglądarce zapisana z nową wersją.
 
@@ -514,7 +514,7 @@ Konfiguracja serwera Caddy jest podzielona na pliki `repozytorium/platforma/cadd
   `/chmura/status.php`, `/chmura/login/v2/*`); reszta stagingu zostaje za hasłem;
 - `api.danaco-nexus.pl` i staging: `/nexus-one2/konto/*` → fasada konta, `/nexus-one2/sync/*` → Sync,
   `/nexus-one2/update/*` → serwer aktualizacji (prefiks zdejmowany; bez buforowania, `request_body` 16 MB dla
-  Sync; nagłówek `X-Nexus-One-Sekret` od klienta usuwany, `/wewnetrzne/*` → 404); `/nexus-one/*` → 404.
+  Sync; nagłówek `X-Nexus-One-Sekret` od klienta usuwany, `/internal/*` → 404); `/nexus-one/*` → 404.
 
 ## 9. Wdrożenie i ograniczenia
 
@@ -525,9 +525,9 @@ ani nie zakłada kont próbnych.
 
 - Zablokowanie konta i cofnięcie urządzenia w module Sprzęt działają w API Nexusa od razu (każde żądanie z
   tokenem sprawdza rodzinę i konto), w serwerze Sync po wygaśnięciu access tokenu (≤ 15 min).
-- `POST /api/konto/sesje/zakoncz-pozostale` nie wylogowuje urządzeń Nexus One.
+- `POST /api/account/sessions/end-others` nie wylogowuje urządzeń Nexus One.
 - Odbiorca wylogowania jednokrotnego z Home (back-channel logout, umowa kont `umowy/konta/openapi.yaml`, webhook
-  `wylogowanieZaplecza`): `POST /api/auth/home/wylogowanie-zaplecza`, pole formularza `logout_token`, bez sesji i bez
+  `wylogowanieZaplecza`): `POST /api/auth/home/logout-backend`, pole formularza `logout_token`, bez sesji i bez
   nagłówka `X-Nexus-Request`. Nexus sprawdza podpis (JWKS Home, ES256), `typ=logout+jwt`, `iss`, `aud` (klient
   `nexus-web`), zdarzenie wylogowania, obecność `exp` i brak `nonce`, odrzuca token z `iat` starszym niż dwie godziny (okno zgodne z
   ponowieniami Home) albo z przyszłości (zapas zegara 5 minut), przyjmuje każde `jti` tylko raz (Valkey, doba) i odpowiada 200;

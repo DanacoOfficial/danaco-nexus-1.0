@@ -98,7 +98,7 @@ test.describe('browser', () => {
         '--lang=en-US',
         '--no-first-run',
         `--nexus-issuer=${issuer}`,
-        `--nexus-account-origin=${issuer}/nexus-one2/konto`,
+        `--nexus-account-origin=${issuer}/nexus-one2/account`,
         `--nexus-sync-url=${issuer}/nexus-one2/sync/chrome-sync`,
         ...(process.env.DANACO_NEXUS_1_E2E_LOOPBACK ? [`--host-resolver-rules=MAP ${host} 127.0.0.1`] : []),
       ],
@@ -166,7 +166,7 @@ test.describe('Nexus API with the token of the browser client', () => {
 
   test.beforeAll(async ({ playwright }) => {
     const request = await playwright.request.newContext({ ignoreHTTPSErrors: false });
-    const login = await request.post(`${issuer}/api/konto/logowanie`, {
+    const login = await request.post(`${issuer}/api/account/login`, {
       headers: { 'x-nexus-request': '1' },
       data: { email: env.DANACO_NEXUS_1_ONE_TEST_EMAIL, password: env.DANACO_NEXUS_1_ONE_TEST_PASSWORD },
     });
@@ -270,24 +270,24 @@ test.describe('Nexus API with the token of the browser client', () => {
   test('files: upload, version, rename, trash through /api/cloud', async ({ request }) => {
     const name = `nexus-one-e2e-${randomBytes(4).toString('hex')}.txt`;
     const renamed = `renamed-${name}`;
-    const put = await request.put(`${issuer}/api/cloud/plik?path=${encodeURIComponent(`/${name}`)}`, {
+    const put = await request.put(`${issuer}/api/cloud/file?path=${encodeURIComponent(`/${name}`)}`, {
       headers: { ...bearer, 'content-type': 'text/plain' },
       data: 'Nexus One E2E',
     });
     expect(put.status()).toBe(200);
     try {
-      const versions = await request.get(`${issuer}/api/cloud/wersje?path=${encodeURIComponent(`/${name}`)}`, { headers: bearer });
+      const versions = await request.get(`${issuer}/api/cloud/versions?path=${encodeURIComponent(`/${name}`)}`, { headers: bearer });
       expect(versions.status()).toBe(200);
-      const rename = await request.post(`${issuer}/api/cloud/zmien-nazwe`, { headers: bearer, data: { path: `/${name}`, name: renamed } });
+      const rename = await request.post(`${issuer}/api/cloud/rename`, { headers: bearer, data: { path: `/${name}`, name: renamed } });
       expect(rename.status()).toBe(200);
-      const drive = await request.post(`${issuer}/api/nexus-one/chmura/dostep`, { headers: bearer, data: {} });
+      const drive = await request.post(`${issuer}/api/nexus-one/cloud/access`, { headers: bearer, data: {} });
       // Device drive access depends on the plan: 200 with WebDAV data, or 402 without cloud sync.
       expect([200, 402]).toContain(drive.status());
     } finally {
-      const removed = await request.post(`${issuer}/api/cloud/usun`, { headers: bearer, data: { paths: [`/${renamed}`, `/${name}`] } });
+      const removed = await request.post(`${issuer}/api/cloud/delete`, { headers: bearer, data: { paths: [`/${renamed}`, `/${name}`] } });
       expect([200, 404]).toContain(removed.status());
     }
-    const trash = await request.get(`${issuer}/api/cloud/kosz`, { headers: bearer });
+    const trash = await request.get(`${issuer}/api/cloud/trash`, { headers: bearer });
     expect(trash.status()).toBe(200);
     expect(((await trash.json()) as { name: string }[]).some((item) => item.name === renamed)).toBe(true);
   });

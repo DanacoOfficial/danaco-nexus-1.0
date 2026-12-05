@@ -220,7 +220,7 @@ class Przegladarka:
         """Sterownik w piaskownicy agenta; Chromium nie założy w niej własnej (EPERM) — izoluje bwrap."""
         siec = Lacze()
         self._siec = siec
-        katalog = self._katalog_sterownika = Path(tempfile.mkdtemp(prefix="nexus-sterownik-"))
+        katalog = self._katalog_sterownika = Path(tempfile.mkdtemp(prefix="nexus-driver-"))
         sterownik = katalog / STEROWNIK.name
         shutil.copyfile(STEROWNIK, sterownik)
         siec.otworz()

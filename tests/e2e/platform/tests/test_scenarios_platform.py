@@ -256,7 +256,7 @@ def test_wyprobuj_witryna_moze_przekierowac_na_aplikacje() -> None:
     """Witryna oddaje /wyprobuj aplikacji (301 na app.); obcy cel z /wyprobuj nadal psuje wynik."""
     app, nexus = "https://test-app.danaco-nexus.pl", "https://test-nexus.danaco-nexus.pl"
     tabela = {
-        ("GET", f"{app}/wyprobuj"): Odp(301, {"Location": "/api/auth/home/zaloz-konto"}),
+        ("GET", f"{app}/wyprobuj"): Odp(301, {"Location": "/api/auth/home/create-account"}),
         ("GET", f"{app}/api/demo"): Odp(404),
         ("GET", f"{app}/api/demo/session"): Odp(404),
         ("GET", f"{app}/api/auth/me"): Odp(401),
@@ -270,8 +270,8 @@ def test_wyprobuj_witryna_moze_przekierowac_na_aplikacje() -> None:
 def test_konto_bez_asystenta_dostaje_402_z_odeslaniem_do_planow() -> None:
     home, app = "https://test.danaco-nexus.pl", "https://test-app.danaco-nexus.pl"
     tabela = {
-        ("POST", f"{home}/api/konto/logowanie"): Odp(200),
-        ("GET", f"{app}/api/auth/home/zaloguj?next=/"): Odp(200),
+        ("POST", f"{home}/api/account/login"): Odp(200),
+        ("GET", f"{app}/api/auth/home/login?next=/"): Odp(200),
         ("GET", f"{app}/api/auth/me"): Odp(200),
         ("GET", f"{app}/api/conversations"): Odp(
             402,
@@ -285,7 +285,7 @@ def test_konto_bez_asystenta_dostaje_402_z_odeslaniem_do_planow() -> None:
             ).encode(),
         ),
         ("POST", f"{app}/api/auth/logout"): Odp(200),
-        ("POST", f"{home}/api/konto/wylogowanie"): Odp(200),
+        ("POST", f"{home}/api/account/logout"): Odp(200),
     }
     import uuid
 
@@ -293,7 +293,7 @@ def test_konto_bez_asystenta_dostaje_402_z_odeslaniem_do_planow() -> None:
     klient = Mock(tabela)
     wynik = sc.scenariusz_bez_asystenta(kontekst(klient, konto_bez_asystenta=("a@example.com", "x")))
     assert wynik.stan == "OK", [k for k in wynik.kroki if not k[0]]
-    assert klient.zadania[-1][:2] == ("POST", f"{home}/api/konto/wylogowanie")
+    assert klient.zadania[-1][:2] == ("POST", f"{home}/api/account/logout")
 
     tabela[("GET", f"{app}/api/conversations")] = Odp(200)
     wynik = sc.scenariusz_bez_asystenta(kontekst(Mock(tabela), konto_bez_asystenta=("a@example.com", "x")))
@@ -440,7 +440,7 @@ class MockPlatnosci:
         self.zadania.append((metoda, sciezka))
         naglowki = {k.lower(): v for k, v in (naglowki or {}).items()}
         home, nexus = self.home, self.nexus
-        if (metoda, sciezka) == ("POST", f"{home}/api/konto/rejestracja"):
+        if (metoda, sciezka) == ("POST", f"{home}/api/account/registration"):
             if not (json_ or {}).get("zgoda"):
                 return Odp(422)
             self.rejestracje.append(dict(json_ or {}))
@@ -455,22 +455,22 @@ class MockPlatnosci:
                 roszczenia["nexus_plan"] = self.plan
             id_token = self._jwt(roszczenia)
             return Odp(200, tresc=json.dumps({"access_token": "a", "id_token": id_token}).encode())
-        if (metoda, sciezka) == ("GET", f"{home}/api/dostep/ja"):
+        if (metoda, sciezka) == ("GET", f"{home}/api/access/me"):
             if naglowki.get("authorization") != "Bearer a":
                 return Odp(401)
             return Odp(200, tresc=json.dumps(self._pola_planu()).encode())
-        if (metoda, sciezka) == ("POST", f"{home}/api/konto/platnosci/webhook"):
+        if (metoda, sciezka) == ("POST", f"{home}/api/account/payments/webhook"):
             if self.zepsuty_webhook and not dane:
                 return Odp(400)
             return self._webhook(dane or b"", naglowki)
-        if (metoda, sciezka) == ("POST", f"{home}/api/konto/logowanie"):
+        if (metoda, sciezka) == ("POST", f"{home}/api/account/login"):
             self.zalogowano = True
             return Odp(200)
         if (metoda, sciezka) == ("GET", f"{home}/chmura/"):
             return Odp(302, {"Location": f"{home}/chmura/apps/files/"}) if self.zalogowano else Odp(401)
         if (metoda, sciezka) == ("GET", f"{home}/chmura/status.php"):
             return Odp(200, tresc=b'{"installed": true}')
-        if (metoda, sciezka) == ("GET", f"{nexus}/api/auth/home/zaloguj"):
+        if (metoda, sciezka) == ("GET", f"{nexus}/api/auth/home/login"):
             return Odp(200)
         if (metoda, sciezka) == ("GET", f"{nexus}/api/auth/me"):
             return Odp(200)
@@ -478,7 +478,7 @@ class MockPlatnosci:
             return Odp(200 if self.plan != "free" else 402)
         if (metoda, sciezka) == ("POST", f"{nexus}/api/auth/logout"):
             return Odp(200)
-        if (metoda, sciezka) == ("DELETE", f"{home}/api/konto"):
+        if (metoda, sciezka) == ("DELETE", f"{home}/api/account"):
             if self.plan != "free" or json_ != {"password": json_["password"], "potwierdzenie": "USUWAM"}:
                 return Odp(409)
             self.konto_istnieje = False
@@ -592,7 +592,7 @@ def test_chmura_sso_plan_z_dostepu_wejscie_bez_hasla_i_sprzatanie(tmp_path: Path
     wynik = sc.scenariusz_chmura_sso(kontekst_platnosci(tmp_path, mock))
     assert wynik.stan == "OK", [k for k in wynik.kroki if not k[0]]
     opisy = [opis for _, opis in wynik.kroki]
-    assert any("/api/dostep/ja?aplikacja=nexus " in o and "plan professional" in o for o in opisy)
+    assert any("/api/access/me?aplikacja=nexus " in o and "plan professional" in o for o in opisy)
     assert any("bez sesji chmura nie wpuszcza — HTTP 401" in o for o in opisy)
     assert [z["type"] for z in mock.zdarzenia][-1] == "customer.subscription.deleted"
     # Plan z synchronizacją plików (Professional): Personal Premium nie dostaje konta chmury (T3).
@@ -602,7 +602,7 @@ def test_chmura_sso_plan_z_dostepu_wejscie_bez_hasla_i_sprzatanie(tmp_path: Path
 
 
 def test_plan_aplikacji_z_dostepu_przy_koncie() -> None:
-    adres = "https://test.danaco-nexus.pl/api/dostep/ja?aplikacja=nexus-mail"
+    adres = "https://test.danaco-nexus.pl/api/access/me?aplikacja=nexus-mail"
     ok = Mock({("GET", adres): Odp(200, tresc=b'{"dostep": true, "plan": "premium"}')})
     wynik = sc.Rezultat("x")
     assert sc.sprawdz_plan_aplikacji(kontekst(ok), ok, wynik, "t", "nexus-mail", "premium")

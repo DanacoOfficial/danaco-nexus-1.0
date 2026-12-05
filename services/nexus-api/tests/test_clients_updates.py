@@ -70,17 +70,17 @@ def test_czlony_wersji_pomijaja_przyrostek() -> None:
 
 
 def test_wersja_ponizej_minimum_dostaje_komunikat_a_nie_blad(client: TestClient) -> None:
-    odpowiedz = client.get("/api/klienci/wersja-minimalna", params={"klient": "desktop", "wersja": "1.0.0"})
+    odpowiedz = client.get("/api/clients/minimum-version", params={"klient": "desktop", "wersja": "1.0.0"})
     assert odpowiedz.status_code == 200
     dane = odpowiedz.json()
     assert dane["wymagana_aktualizacja"] is True
     assert dane["wersja_minimalna"] == "1.2.0"
     assert "1.2.0" in dane["komunikat"] and "Nexus Desktop" in dane["komunikat"]
-    assert dane["adres_pobierania"] == "/pobierz/nexus-desktop-setup.exe"
+    assert dane["adres_pobierania"] == "/download/nexus-desktop-setup.exe"
 
 
 def test_wersja_aktualna_nie_wymaga_aktualizacji(client: TestClient) -> None:
-    dane = client.get("/api/klienci/wersja-minimalna", params={"klient": "android", "wersja": "1.0.0"}).json()
+    dane = client.get("/api/clients/minimum-version", params={"klient": "android", "wersja": "1.0.0"}).json()
     assert dane["wymagana_aktualizacja"] is False and dane["komunikat"] == ""
 
 
@@ -90,14 +90,14 @@ def test_rozszerzenie_korzysta_z_tego_samego_minimum(client: TestClient, setting
 
 
 def test_nieznany_klient_i_zla_wersja_sa_odrzucane(client: TestClient) -> None:
-    nieznany = client.get("/api/klienci/wersja-minimalna", params={"klient": "ios", "wersja": "1.0.0"})
+    nieznany = client.get("/api/clients/minimum-version", params={"klient": "ios", "wersja": "1.0.0"})
     assert nieznany.status_code == 404
-    zla = client.get("/api/klienci/wersja-minimalna", params={"klient": "desktop", "wersja": "1.0; DROP"})
+    zla = client.get("/api/clients/minimum-version", params={"klient": "desktop", "wersja": "1.0; DROP"})
     assert zla.status_code == 422
 
 
 def test_punkt_wersji_jest_publiczny(client: TestClient) -> None:
-    odpowiedz = client.get("/api/klienci/wersja-minimalna", params={"klient": "desktop", "wersja": "9.9.9"})
+    odpowiedz = client.get("/api/clients/minimum-version", params={"klient": "desktop", "wersja": "9.9.9"})
     assert odpowiedz.status_code == 200
 
 
@@ -111,17 +111,17 @@ def test_kanal_aktualizacji_serwuje_tylko_pliki_electron_builder(
     (katalog / "Nexus-Desktop-Setup-1.3.0.exe.blockmap").write_bytes(b"mapa")
     (katalog / "inny.txt").write_text("poufne", encoding="utf-8")
 
-    latest = client.get("/aktualizacje/desktop/latest.yml")
+    latest = client.get("/updates/desktop/latest.yml")
     assert latest.status_code == 200 and "version: 1.3.0" in latest.text
     assert latest.headers["cache-control"] == "no-cache"
-    instalator = client.get("/aktualizacje/desktop/Nexus-Desktop-Setup-1.3.0.exe")
+    instalator = client.get("/updates/desktop/Nexus-Desktop-Setup-1.3.0.exe")
     assert instalator.status_code == 200 and instalator.content == b"MZ-instalator"
-    zakres = client.get("/aktualizacje/desktop/Nexus-Desktop-Setup-1.3.0.exe", headers={"Range": "bytes=0-1"})
+    zakres = client.get("/updates/desktop/Nexus-Desktop-Setup-1.3.0.exe", headers={"Range": "bytes=0-1"})
     assert zakres.status_code == 206 and zakres.content == b"MZ"
-    assert client.get("/aktualizacje/desktop/Nexus-Desktop-Setup-1.3.0.exe.blockmap").status_code == 200
-    assert client.get("/aktualizacje/desktop/inny.txt").status_code == 404
-    assert client.get("/aktualizacje/desktop/..%2Flatest.yml").status_code == 404
-    assert client.get("/aktualizacje/desktop/Nexus-Desktop-Setup-9.9.9.exe").status_code == 404
+    assert client.get("/updates/desktop/Nexus-Desktop-Setup-1.3.0.exe.blockmap").status_code == 200
+    assert client.get("/updates/desktop/inny.txt").status_code == 404
+    assert client.get("/updates/desktop/..%2Flatest.yml").status_code == 404
+    assert client.get("/updates/desktop/Nexus-Desktop-Setup-9.9.9.exe").status_code == 404
 
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl

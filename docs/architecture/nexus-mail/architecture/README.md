@@ -69,7 +69,7 @@ Diagram pokazuje składniki Nexus Mail, ich połączenia i porty.
                  └───────────────────│ control-plane│◄─┼───┼───┤  domeny, skrzynki, DNS, ślad
                                      │  (NestJS)    │  │   │   │
                                      └──────▲───────┘  │   │   │
-┌───────────────┐  OIDC, /api/dostep ┌─────┴──────┐  │   │   │
+┌───────────────┐  OIDC, /api/access ┌─────┴──────┐  │   │   │
 │ Nexus Home    │◄───────────────────│  admin-api  │◄─┼───┼───┤  role, audyt
 │ (konta, OIDC, │                    └─────────────┘  │   │   │
 │ MFA, plany)   │◄──────────── BFF: webmail (13100), Account Center (13101), portal (13102)
@@ -106,7 +106,7 @@ i sesje; liczby w nawiasach to porty usług w sieci Compose.
 | Dostęp do Stalwarta | krótki token serwera poczty wydany przez control-plane za token Home (`POST /v1/me/mail-token`; `email` to skrzynka logowania); katalog OIDC Stalwarta wskazuje `/mail-tokens` |
 | Aplikacje web | tokeny nie trafiają do przeglądarki: BFF, ciasteczko sesji `__Host-`, sesja AES-256-GCM w Valkey |
 | Aplikacje natywne | PKCE i bezpieczny magazyn systemu |
-| Usługi między sobą | tokeny usługowe control-plane; Nexus Home — klucz aplikacji `nexus-mail` (`/api/dostep/konta/{sub}`); Stalwart — klucz API tworzony przez `stalwart-init` |
+| Usługi między sobą | tokeny usługowe control-plane; Nexus Home — klucz aplikacji `nexus-mail` (`/api/access/accounts/{sub}`); Stalwart — klucz API tworzony przez `stalwart-init` |
 | Nexus Home wobec control-plane | token usługowy trasy skrzynki (`HOME_SERVICE_TOKENS`) i osobny sekret zdarzeń konta (`HOME_EVENT_SECRETS`); trasy tylko po pętli zwrotnej |
 | Portal administratora | rola sprawdzana w admin-api wobec organizacji celu, wziętej z danych celu, nie z żądania |
 

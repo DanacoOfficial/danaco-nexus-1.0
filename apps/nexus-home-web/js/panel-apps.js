@@ -10,7 +10,7 @@
 // License:          see the LICENSE file or https://www.danaco-group.pl
 import { zadanie } from "./api.js";
 
-const ADRES_APLIKACJI = "/api/konto/aplikacje";
+const ADRES_APLIKACJI = "/api/account/apps";
 
 // Strony produktów w Home; stan i wejście zawsze pochodzą z konfiguracji etapu, odsyłacz do strony jest stały.
 const STRONY_PRODUKTOW = { "nexus-mail": "/nexus-mail" };
@@ -77,7 +77,7 @@ function wierszAplikacji(aplikacja) {
   return wiersz;
 }
 
-/** Sekcja „Aplikacje” panelu: stan i wejścia z konfiguracji etapu (`GET /api/konto/aplikacje`). */
+/** Sekcja „Aplikacje” panelu: stan i wejścia z konfiguracji etapu (`GET /api/account/apps`). */
 export async function wczytajAplikacje() {
   const ladowanie = szukaj("[data-aplikacje-ladowanie]");
   const blad = szukaj("[data-aplikacje-blad]");

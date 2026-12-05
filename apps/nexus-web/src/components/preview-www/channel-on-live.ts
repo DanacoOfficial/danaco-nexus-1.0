@@ -23,7 +23,7 @@
 
 import type { WezelDom, WpisKonsoli, WpisSieci, ZdarzenieInspekcji, ZrodloInspekcji } from "./types";
 
-export const SCIEZKA_KANALU = "/api/przegladarka-na-zywo/ws";
+export const SCIEZKA_KANALU = "/api/browser-on-live/ws";
 
 /** Kody zamknięcia zgodne z serwerem (api/modules/browser_on_live.py). */
 export const KOD = {

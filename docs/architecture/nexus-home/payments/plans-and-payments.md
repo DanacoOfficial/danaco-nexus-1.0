@@ -118,18 +118,18 @@ publicznym cennikiem; trasy zmieniające stan wymagają też nagłówka `X-Nexus
 
 | Metoda | Trasa | Ochrona | Działanie |
 |---|---|---|---|
-| GET | `/api/konto/platnosci/cennik` | brak | plany z kwotami netto i brutto, krotność pracy asystenta, przydział kredytów, przestrzeń, limity, możliwość zakupu, kwoty przedłużenia dostępu |
-| GET | `/api/konto/platnosci/plany` | sesja | cennik i `subskrypcja` konta ze stanem sprzedaży |
-| GET | `/api/konto/platnosci/subskrypcja` | sesja | subskrypcja, limity planu, `stan`, zaległa faktura |
-| POST | `/api/konto/platnosci/checkout` | sesja + CSRF | zakup planu; przy opłaconym planie `tryb: "portal"` i adres zmiany planu; wymaga `zgoda_regulamin` i `zgoda_natychmiastowe` (bez obu 422, Stripe nietknięty); zgody trafiają do rejestru z wersjami dokumentów |
-| POST | `/api/konto/platnosci/portal` | sesja + CSRF | sesja portalu rozliczeniowego Stripe |
-| POST | `/api/konto/platnosci/rezygnacja` | sesja + CSRF | portal otwarty na rezygnacji |
-| POST | `/api/konto/platnosci/kupon` | sesja + CSRF | sprawdzenie kodu rabatowego |
-| POST | `/api/konto/platnosci/powrot` | sesja + CSRF | uzgodnienie stanu po powrocie z kasy, bez czekania na webhook |
-| GET | `/api/konto/platnosci/faktury` | sesja | faktury; `?odswiez=1` pobiera je najpierw ze Stripe |
-| GET | `/api/konto/platnosci/kredyty` | sesja | wykorzystanie dostępu (udział 0–1, stan słowny, historia bez wartości) i możliwość przedłużenia |
-| POST | `/api/konto/platnosci/doladowanie/checkout` | sesja + CSRF | przedłużenie dostępu kwotą z cennika (20, 50, 100, 150, 200 zł); kwoty z cennika są netto, do Stripe idzie brutto (VAT ze stawki z konfiguracji); tylko w planach z asystentem; te same dwie zgody co przy zakupie planu i zatwierdzenie kwoty brutto (`zgoda_kwota_brutto`, `kwota_brutto_gr`) |
-| POST | `/api/konto/platnosci/webhook` | podpis Stripe | zdarzenia Stripe; bez sesji i ciasteczek, treść najwyżej 1 MB (413 powyżej) |
+| GET | `/api/account/payments/pricing` | brak | plany z kwotami netto i brutto, krotność pracy asystenta, przydział kredytów, przestrzeń, limity, możliwość zakupu, kwoty przedłużenia dostępu |
+| GET | `/api/account/payments/plans` | sesja | cennik i `subskrypcja` konta ze stanem sprzedaży |
+| GET | `/api/account/payments/subscription` | sesja | subskrypcja, limity planu, `stan`, zaległa faktura |
+| POST | `/api/account/payments/checkout` | sesja + CSRF | zakup planu; przy opłaconym planie `tryb: "portal"` i adres zmiany planu; wymaga `zgoda_regulamin` i `zgoda_natychmiastowe` (bez obu 422, Stripe nietknięty); zgody trafiają do rejestru z wersjami dokumentów |
+| POST | `/api/account/payments/portal` | sesja + CSRF | sesja portalu rozliczeniowego Stripe |
+| POST | `/api/account/payments/cancellation` | sesja + CSRF | portal otwarty na rezygnacji |
+| POST | `/api/account/payments/coupon` | sesja + CSRF | sprawdzenie kodu rabatowego |
+| POST | `/api/account/payments/return` | sesja + CSRF | uzgodnienie stanu po powrocie z kasy, bez czekania na webhook |
+| GET | `/api/account/payments/invoices` | sesja | faktury; `?odswiez=1` pobiera je najpierw ze Stripe |
+| GET | `/api/account/payments/credits` | sesja | wykorzystanie dostępu (udział 0–1, stan słowny, historia bez wartości) i możliwość przedłużenia |
+| POST | `/api/account/payments/top-up/checkout` | sesja + CSRF | przedłużenie dostępu kwotą z cennika (20, 50, 100, 150, 200 zł); kwoty z cennika są netto, do Stripe idzie brutto (VAT ze stawki z konfiguracji); tylko w planach z asystentem; te same dwie zgody co przy zakupie planu i zatwierdzenie kwoty brutto (`zgoda_kwota_brutto`, `kwota_brutto_gr`) |
+| POST | `/api/account/payments/webhook` | podpis Stripe | zdarzenia Stripe; bez sesji i ciasteczek, treść najwyżej 1 MB (413 powyżej) |
 
 Kody warte uwagi: 409 — sprzedaż niewłączona, plan bezpłatny, spoza sprzedaży albo już aktywny, brak
 zakupu, rezygnacja już złożona, przedłużenie dostępu w planie bez asystenta; 400 — nieznany plan albo
@@ -285,21 +285,21 @@ ustawiony w `.env`.
    faktury, język polski. **Faktury**: automatyczne wystawianie i PDF.
 3. **Kupony**: kod promocyjny (moduł szuka przez `/v1/promotion_codes`, kupon dociąga z
    `/v1/coupons/{id}`).
-4. **Webhook** (Developers → Webhooks): adres `https://danaco-nexus.pl/api/konto/platnosci/webhook` i
+4. **Webhook** (Developers → Webhooks): adres `https://danaco-nexus.pl/api/account/payments/webhook` i
    zdarzenia z `zdarzenia.OBSLUGIWANE` (rozdz. „Mapa zdarzeń Stripe, ponawianie i kontrola”). Sekret do pliku
    `DANACO_NEXUS_1_HOME_PAYMENTS_WEBHOOK_SECRET_FILE`. Przełączenie adresu z punktu Nexusa na punkt Nexus Home w
    panelu Stripe wykonuje właściciel.
 5. **Restart API**: katalog planów i kwoty wczytują się przy starcie.
 
 Próba na koncie testowym Stripe: `stripe listen --events … --forward-to
-http://127.0.0.1:<port>/api/konto/platnosci/webhook`, klucz w `STRIPE_API_KEY`, nigdy w poleceniu.
+http://127.0.0.1:<port>/api/account/payments/webhook`, klucz w `STRIPE_API_KEY`, nigdy w poleceniu.
 
 ---
 
 ## 10. Plan w aplikacjach: decyzja dostępu i limity
 
 Tokeny logowania (`id_token`, `/oauth/userinfo`) niosą wyłącznie tożsamość konta (decyzja Danaco Official
-z 15.11.2026). Plan aplikacja odczytuje z odpowiedzi `/api/dostep/ja` i `/api/dostep/konta/{sub}`
+z 15.11.2026). Plan aplikacja odczytuje z odpowiedzi `/api/access/me` i `/api/access/accounts/{sub}`
 (`dostep.ocen_dostep`):
 
 | Pole | Wartość |
@@ -312,9 +312,9 @@ z 15.11.2026). Plan aplikacja odczytuje z odpowiedzi `/api/dostep/ja` i `/api/do
 | `grupa` | zawsze `null` — pole zostaje dla zgodności aplikacji |
 
 Limity planu (`uprawnienia.limity_uzytkownika`: zadania naraz, przestrzeń, skrzynki, wersje,
-synchronizacja, automatyzacje, liczba kont) podaje `GET /api/konto/platnosci/subskrypcja` w polu
+synchronizacja, automatyzacje, liczba kont) podaje `GET /api/account/payments/subscription` w polu
 `limity`; egzekwują je aplikacje. Rozmiar jednego pliku nie jest cechą planu — to ustawienie serwera
-aplikacji. Aplikacje pytają też serwer kluczem aplikacji: `GET /api/dostep/konta/{id}/rozliczenie`
+aplikacji. Aplikacje pytają też serwer kluczem aplikacji: `GET /api/access/accounts/{id}/settlement`
 (plan, usługi, limity, saldo), `POST …/kredyty/przed-zleceniem` i `POST …/kredyty/obciazenia`
 ([Integracja aplikacji](../integration-app.md)).
 

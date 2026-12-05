@@ -77,42 +77,42 @@ export interface SyncInfo {
 }
 
 export const cloudApi = {
-  list: (path: string) => call<CloudListing>("GET", `/api/cloud/lista${qs({ path })}`),
-  quota: () => call<{ used: number | null; available: number | null }>("GET", "/api/cloud/miejsce"),
-  search: (q: string) => call<CloudEntry[]>("GET", `/api/cloud/szukaj${qs({ q })}`),
-  favorites: () => call<CloudEntry[]>("GET", "/api/cloud/ulubione"),
+  list: (path: string) => call<CloudListing>("GET", `/api/cloud/list${qs({ path })}`),
+  quota: () => call<{ used: number | null; available: number | null }>("GET", "/api/cloud/space"),
+  search: (q: string) => call<CloudEntry[]>("GET", `/api/cloud/search${qs({ q })}`),
+  favorites: () => call<CloudEntry[]>("GET", "/api/cloud/favorites"),
   setFavorite: (path: string, favorite: boolean) =>
-    call<{ ok: boolean }>("POST", "/api/cloud/ulubione", { path, favorite }),
+    call<{ ok: boolean }>("POST", "/api/cloud/favorites", { path, favorite }),
   mkdir: (path: string) => call<CloudEntry>("POST", "/api/cloud/folder", { path }),
-  rename: (path: string, name: string) => call<CloudEntry>("POST", "/api/cloud/zmien-nazwe", { path, name }),
+  rename: (path: string, name: string) => call<CloudEntry>("POST", "/api/cloud/rename", { path, name }),
   move: (paths: string[], destination: string, copy = false) =>
-    call<{ paths: string[] }>("POST", "/api/cloud/przenies", { paths, destination, copy }),
-  remove: (paths: string[]) => call<{ deleted: number }>("POST", "/api/cloud/usun", { paths }),
-  trash: () => call<TrashEntry[]>("GET", "/api/cloud/kosz"),
-  restoreTrash: (id: string) => call<{ ok: boolean }>("POST", "/api/cloud/kosz/przywroc", { id }),
-  versions: (path: string) => call<CloudVersion[]>("GET", `/api/cloud/wersje${qs({ path })}`),
+    call<{ paths: string[] }>("POST", "/api/cloud/move", { paths, destination, copy }),
+  remove: (paths: string[]) => call<{ deleted: number }>("POST", "/api/cloud/delete", { paths }),
+  trash: () => call<TrashEntry[]>("GET", "/api/cloud/trash"),
+  restoreTrash: (id: string) => call<{ ok: boolean }>("POST", "/api/cloud/trash/restore", { id }),
+  versions: (path: string) => call<CloudVersion[]>("GET", `/api/cloud/versions${qs({ path })}`),
   restoreVersion: (path: string, version: string) =>
-    call<CloudEntry>("POST", "/api/cloud/wersje/przywroc", { path, version }),
-  shares: (path: string) => call<CloudShare[]>("GET", `/api/cloud/udostepnienia${qs({ path })}`),
+    call<CloudEntry>("POST", "/api/cloud/versions/restore", { path, version }),
+  shares: (path: string) => call<CloudShare[]>("GET", `/api/cloud/shares${qs({ path })}`),
   createShare: (body: { path: string; password?: string; expires?: string; allow_edit?: boolean }) =>
-    call<CloudShare>("POST", "/api/cloud/udostepnienia", body),
+    call<CloudShare>("POST", "/api/cloud/shares", body),
   updateShare: (id: string, body: { password?: string; expires?: string; clear_expiration?: boolean; allow_edit?: boolean }) =>
-    call<CloudShare>("PATCH", `/api/cloud/udostepnienia/${id}`, body),
-  deleteShare: (id: string) => call<{ ok: boolean }>("DELETE", `/api/cloud/udostepnienia/${id}`),
+    call<CloudShare>("PATCH", `/api/cloud/shares/${id}`, body),
+  deleteShare: (id: string) => call<{ ok: boolean }>("DELETE", `/api/cloud/shares/${id}`),
   toConversation: (body: { paths: string[]; conversation_id?: string | null; text?: string; send?: boolean }) =>
-    call<{ conversation_id: string; run_id: string | null; files: FileInfo[] }>("POST", "/api/cloud/do-rozmowy", body),
+    call<{ conversation_id: string; run_id: string | null; files: FileInfo[] }>("POST", "/api/cloud/to-conversation", body),
   /**
    * Import plików z Chmury na konto bez wysyłki (`tylko_pliki`). Bez `conversationId` rozmowa nie
    * powstaje (`conversation_id` null): pliki dopina do niej pierwsza wiadomość, jak wgrane z dysku.
    */
   importujPliki: (paths: string[], conversationId: string | null) =>
-    call<{ conversation_id: string | null; run_id: null; files: FileInfo[] }>("POST", "/api/cloud/do-rozmowy", {
+    call<{ conversation_id: string | null; run_id: null; files: FileInfo[] }>("POST", "/api/cloud/to-conversation", {
       paths,
       conversation_id: conversationId,
       send: false,
       tylko_pliki: true,
     }),
-  syncInfo: () => call<SyncInfo>("GET", "/api/cloud/synchronizacja"),
+  syncInfo: () => call<SyncInfo>("GET", "/api/cloud/sync"),
 };
 
 /** Typ danych przeciąganych z listy Chmury (np. do rozmowy): JSON `{"paths": ["/Dok/a.txt", …]}`. */
@@ -150,11 +150,11 @@ export async function zipCloud(paths: string[]): Promise<void> {
 }
 
 export function downloadUrl(path: string, inline = false): string {
-  return `/api/cloud/pobierz${qs({ path, inline })}`;
+  return `/api/cloud/download${qs({ path, inline })}`;
 }
 
 export function versionUrl(path: string, version: string): string {
-  return `/api/cloud/wersje/pobierz${qs({ path, version })}`;
+  return `/api/cloud/versions/download${qs({ path, version })}`;
 }
 
 export function thumbnailUrl(entry: CloudEntry, size = 128): string | null {
@@ -224,9 +224,9 @@ export async function uploadToCloud(file: Blob & { name?: string; lastModified?:
   const { onProgress, signal } = options;
   const chunkSize = options.chunkSize ?? CHUNK_SIZE;
   if (file.size <= chunkSize) {
-    return (await sendBlob("PUT", `/api/cloud/plik${qs({ path: target })}`, file, onProgress, signal)) as CloudEntry;
+    return (await sendBlob("PUT", `/api/cloud/file${qs({ path: target })}`, file, onProgress, signal)) as CloudEntry;
   }
-  const { upload_id } = await call<{ upload_id: string }>("POST", "/api/cloud/przesylanie", { path: target }, signal);
+  const { upload_id } = await call<{ upload_id: string }>("POST", "/api/cloud/uploads", { path: target }, signal);
   const ranges = chunkRanges(file.size, chunkSize);
   let sent = 0;
   try {
@@ -236,7 +236,7 @@ export async function uploadToCloud(file: Blob & { name?: string; lastModified?:
         () =>
           sendBlob(
             "PUT",
-            `/api/cloud/przesylanie/${upload_id}/${index + 1}${qs({ path: target })}`,
+            `/api/cloud/uploads/${upload_id}/${index + 1}${qs({ path: target })}`,
             part,
             (fraction) => onProgress?.((sent + fraction * part.size) / file.size),
             signal,
@@ -249,12 +249,12 @@ export async function uploadToCloud(file: Blob & { name?: string; lastModified?:
     const mtime = file.lastModified ? Math.floor(file.lastModified / 1000) : undefined;
     return await call<CloudEntry>(
       "POST",
-      `/api/cloud/przesylanie/${upload_id}/zakoncz`,
+      `/api/cloud/uploads/${upload_id}/finish`,
       { path: target, size: file.size, mtime },
       signal,
     );
   } catch (error) {
-    call("DELETE", `/api/cloud/przesylanie/${upload_id}`).catch(() => undefined);
+    call("DELETE", `/api/cloud/uploads/${upload_id}`).catch(() => undefined);
     throw error;
   }
 }

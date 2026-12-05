@@ -62,7 +62,7 @@ def _device_token(client: TestClient, settings: Settings) -> str:
     asyncio.run(run())
     zaloguj_administratora(client)
     created = client.post(
-        "/api/urzadzenia", json={"name": "Chrome – biuro", "kind": "rozszerzenie"}, headers=HEADERS
+        "/api/devices", json={"name": "Chrome – biuro", "kind": "rozszerzenie"}, headers=HEADERS
     )
     assert created.status_code == 201
     client.cookies.clear()
@@ -70,14 +70,14 @@ def _device_token(client: TestClient, settings: Settings) -> str:
 
 
 def test_configuration_requires_key(client: TestClient) -> None:
-    assert client.get("/api/rozszerzenie/konfiguracja").status_code == 401
-    bad = client.get("/api/rozszerzenie/konfiguracja", headers={"Authorization": "Bearer nxd_zly"})
+    assert client.get("/api/extension/configuration").status_code == 401
+    bad = client.get("/api/extension/configuration", headers={"Authorization": "Bearer nxd_zly"})
     assert bad.status_code == 401
 
 
 def test_configuration_with_device_key(client: TestClient, settings: Settings) -> None:
     token = _device_token(client, settings)
-    response = client.get("/api/rozszerzenie/konfiguracja", headers={"Authorization": f"Bearer {token}"})
+    response = client.get("/api/extension/configuration", headers={"Authorization": f"Bearer {token}"})
     assert response.status_code == 200
     data = response.json()
     assert data["wersja"] == __version__
@@ -87,7 +87,7 @@ def test_configuration_with_device_key(client: TestClient, settings: Settings) -
     assert data["rozszerzenie"] == {"wersja_minimalna": "0.1.0"}
     # CORS pozostaje zamknięty – rozszerzenie korzysta z uprawnień hosta, nie z nagłówków CORS.
     preflight = client.get(
-        "/api/rozszerzenie/konfiguracja",
+        "/api/extension/configuration",
         headers={"Authorization": f"Bearer {token}", "Origin": "chrome-extension://abcdefghijklmnop"},
     )
     assert "access-control-allow-origin" not in preflight.headers

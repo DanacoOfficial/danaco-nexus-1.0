@@ -67,7 +67,7 @@ def test_mapa_pomija_adresy_zamkniete() -> None:
 
 
 def test_czy_zamkniety_odsiewa_panele_i_przepuszcza_strony_publiczne() -> None:
-    zamkniete = ("/portal/szukaj", "/portal/szukaj?q=faktura", "/portal/konto", "/api/portal/tresci")
+    zamkniete = ("/portal/szukaj", "/portal/szukaj?q=faktura", "/portal/konto", "/api/portal/contents")
     for sciezka in (*zamkniete, "/s/wizytowka"):
         assert kanaly.czy_zamkniety(sciezka) is True
     for sciezka in (*ZGODNOSC, "/", "/wyprobuj", "/portal/cennik", "/portal/blog/pierwsze-kroki"):
@@ -116,21 +116,21 @@ def test_robots_otwiera_zrodla_tresci_i_zamyka_reszte_api() -> None:
     """Renderer wyszukiwarki musi pobrać treść artykułów i cennik, ale nic poza tym z API."""
     tresc = kanaly.robots(BAZA)
     for sciezka in (
-        "/api/portal/tresci?typ=blog",
-        "/api/portal/tresci/blog/plany-nexusa",
-        "/api/portal/znaczniki?typ=wiedza",
-        "/api/platnosci/cennik",
+        "/api/portal/contents?typ=blog",
+        "/api/portal/contents/blog/plans-nexusa",
+        "/api/portal/tags?typ=wiedza",
+        "/api/payments/pricing",
         "/portal/blog/plany-nexusa",
         "/",
     ):
         assert _dozwolony(tresc, sciezka), sciezka
     for sciezka in (
-        "/api/portal/stan",
-        "/api/portal/konto/sesja",
-        "/api/portal/szukaj?q=x",
-        "/api/portal/kontakt",
+        "/api/portal/state",
+        "/api/portal/account/session",
+        "/api/portal/search?q=x",
+        "/api/portal/contact",
         "/api/auth/wyprobuj",
-        "/api/platnosci/zakup",
+        "/api/payments/zakup",
         "/api/conversations",
         "/portal/szukaj",
     ):

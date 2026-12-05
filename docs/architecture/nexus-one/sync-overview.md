@@ -75,7 +75,7 @@ node apps/api/dist/sync-main.js       # serwer Sync na SYNC_PORT (domyślnie 808
 ```
 
 Zmienne środowiskowe są walidowane przy starcie schematem `accountEnvSchema` (`apps/api/src/config.ts`). Konto Nexus Home włączają: `DANACO_NEXUS_1_HOME_ISSUER` (wystawca), `DANACO_NEXUS_1_HOME_APP_KEY` albo `DANACO_NEXUS_1_HOME_APP_KEY_FILE`
-(klucz aplikacji Nexus One z `nexus-home-cli klucz-aplikacji nexus-one`), opcjonalnie `DANACO_NEXUS_1_HOME_JWKS_URL`, `DANACO_NEXUS_1_HOME_API_URL` (adres `/api/dostep`, domyślnie wystawca) i `DANACO_NEXUS_1_HOME_CLIENT_IDS`. Bez `DANACO_NEXUS_1_HOME_ISSUER`
+(klucz aplikacji Nexus One z `nexus-home-cli klucz-aplikacji nexus-one`), opcjonalnie `DANACO_NEXUS_1_HOME_JWKS_URL`, `DANACO_NEXUS_1_HOME_API_URL` (adres `/api/access`, domyślnie wystawca) i `DANACO_NEXUS_1_HOME_CLIENT_IDS`. Bez `DANACO_NEXUS_1_HOME_ISSUER`
 nie ma logowania; API z wystawcą bez klucza nie startuje.
 
 ## 4. Kontrakty

@@ -65,20 +65,20 @@ function app(overrides: (seen: Seen) => Response | undefined = () => undefined) 
     if (custom) return custom;
     const { pathname, searchParams } = seen.url;
     const route = `${request.method} ${pathname}`;
-    if (route === 'GET /api/cloud/lista') {
+    if (route === 'GET /api/cloud/list') {
       const path = searchParams.get('path')!;
       return json({ path, folder: null, entries: folders[path] ?? [] });
     }
-    if (route === 'GET /api/cloud/miejsce') return json(quota);
-    if (route === 'GET /api/cloud/szukaj')
+    if (route === 'GET /api/cloud/space') return json(quota);
+    if (route === 'GET /api/cloud/search')
       return json(
         Object.values(folders)
           .flat()
           .filter((item) => item.name.includes(searchParams.get('q')!)),
       );
-    if (route === 'GET /api/cloud/pobierz') return new Response('pdf-bytes');
-    if (route === 'GET /api/cloud/udostepnienia') return json(shares);
-    if (route === 'POST /api/cloud/udostepnienia') {
+    if (route === 'GET /api/cloud/download') return new Response('pdf-bytes');
+    if (route === 'GET /api/cloud/shares') return json(shares);
+    if (route === 'POST /api/cloud/shares') {
       const sent = JSON.parse(await body!.text()) as { allow_edit: boolean; password?: string };
       const share = {
         id: String(shares.length + 1),
@@ -90,9 +90,9 @@ function app(overrides: (seen: Seen) => Response | undefined = () => undefined) 
       shares.push(share);
       return json(share, 201);
     }
-    if (request.method === 'DELETE' && pathname.startsWith('/api/cloud/udostepnienia/'))
+    if (request.method === 'DELETE' && pathname.startsWith('/api/cloud/shares/'))
       return json({ ok: true });
-    if (route === 'PUT /api/cloud/plik') return json(entry(searchParams.get('path')!, 'file'));
+    if (route === 'PUT /api/cloud/file') return json(entry(searchParams.get('path')!, 'file'));
     return json({ detail: 'Not found' }, 404);
   }) as typeof fetch;
   return element;
@@ -225,9 +225,9 @@ describe('cloud panel', () => {
 
   it('reports sharing failures', async () => {
     const element = app(({ method, url }) =>
-      url.pathname.startsWith('/api/cloud/udostepnienia') && method !== 'GET'
+      url.pathname.startsWith('/api/cloud/shares') && method !== 'GET'
         ? json({ detail: 'Nope' }, 500)
-        : url.pathname === '/api/cloud/udostepnienia' && url.searchParams.get('path') === '/x'
+        : url.pathname === '/api/cloud/shares' && url.searchParams.get('path') === '/x'
           ? json({ detail: 'Nope' }, 500)
           : undefined,
     );
@@ -254,7 +254,7 @@ describe('cloud panel', () => {
     let cloudText = 'first draft';
     const element = app((seen) => {
       const { method, url } = seen;
-      if (method === 'GET' && url.pathname === '/api/cloud/pobierz') return new Response(cloudText);
+      if (method === 'GET' && url.pathname === '/api/cloud/download') return new Response(cloudText);
       return undefined;
     });
     await until(() => textOf(element).includes('notes.md'));
@@ -368,9 +368,9 @@ describe('cloud panel', () => {
 
   it('uploads files into the open folder, large ones in chunks, and refreshes', async () => {
     const element = app(({ method, url }) => {
-      if (method === 'POST' && url.pathname === '/api/cloud/przesylanie')
+      if (method === 'POST' && url.pathname === '/api/cloud/uploads')
         return json({ upload_id: 'u1' }, 201);
-      if (url.pathname.startsWith('/api/cloud/przesylanie/u1')) return json({ ok: true });
+      if (url.pathname.startsWith('/api/cloud/uploads/u1')) return json({ ok: true });
       return undefined;
     });
     await until(() => textOf(element).includes('report.pdf'));
@@ -387,7 +387,7 @@ describe('cloud panel', () => {
     expect(
       requests.filter((r) => r.method === 'PUT').map((r) => r.url.searchParams.get('path')),
     ).toEqual(['/Projects/a.txt', '/Projects/b.bin']);
-    expect(requests.at(-2)!.url.pathname).toBe('/api/cloud/lista');
+    expect(requests.at(-2)!.url.pathname).toBe('/api/cloud/list');
 
     const { NexusCloud } = await import('../src/nexus-cloud.js');
     const cloud = new NexusCloud(element.fetchImpl, 'https://nexus.test');
@@ -395,11 +395,11 @@ describe('cloud panel', () => {
     requests = [];
     await cloud.upload(big, '/big.bin', 4);
     expect(requests.map((r) => `${r.method} ${r.url.pathname}`)).toEqual([
-      'POST /api/cloud/przesylanie',
-      'PUT /api/cloud/przesylanie/u1/1',
-      'PUT /api/cloud/przesylanie/u1/2',
-      'PUT /api/cloud/przesylanie/u1/3',
-      'POST /api/cloud/przesylanie/u1/zakoncz',
+      'POST /api/cloud/uploads',
+      'PUT /api/cloud/uploads/u1/1',
+      'PUT /api/cloud/uploads/u1/2',
+      'PUT /api/cloud/uploads/u1/3',
+      'POST /api/cloud/uploads/u1/finish',
     ]);
     expect(JSON.parse(await requests.at(-1)!.body!.text())).toEqual({
       path: '/big.bin',
@@ -411,11 +411,11 @@ describe('cloud panel', () => {
 
   it('aborts a failed chunked upload and reports the plan limit', async () => {
     const element = app(({ method, url }) => {
-      if (method === 'POST' && url.pathname === '/api/cloud/przesylanie')
+      if (method === 'POST' && url.pathname === '/api/cloud/uploads')
         return json({ upload_id: 'u2' }, 201);
-      if (method === 'PUT' && url.pathname === '/api/cloud/przesylanie/u2/2')
+      if (method === 'PUT' && url.pathname === '/api/cloud/uploads/u2/2')
         return json({ detail: 'Space' }, 402);
-      if (url.pathname.startsWith('/api/cloud/przesylanie/u2')) return json({ ok: true });
+      if (url.pathname.startsWith('/api/cloud/uploads/u2')) return json({ ok: true });
       if (method === 'PUT') return json({ detail: 'Space' }, 402);
       return undefined;
     });
@@ -433,7 +433,7 @@ describe('cloud panel', () => {
 
   it('tells when the Nexus file service is down', async () => {
     const element = app(({ url }) =>
-      url.pathname === '/api/cloud/lista'
+      url.pathname === '/api/cloud/list'
         ? new Response('Bad gateway', { status: 502 })
         : undefined,
     );
@@ -442,7 +442,7 @@ describe('cloud panel', () => {
 
   it('offers the plans page when the account has no Nexus plan', async () => {
     const element = app(({ url }) =>
-      url.pathname === '/api/cloud/lista'
+      url.pathname === '/api/cloud/list'
         ? json({ kod: 'wymagana_usluga_nexus', zakup_url: 'https://nexus.test/cennik' }, 402)
         : undefined,
     );
@@ -454,7 +454,7 @@ describe('cloud panel', () => {
   it('shows errors with retry, the signed-out state and a missing configuration', async () => {
     let offline = true;
     const element = app(({ url }) => {
-      if (offline && url.pathname === '/api/cloud/lista') throw new TypeError('offline');
+      if (offline && url.pathname === '/api/cloud/list') throw new TypeError('offline');
       return undefined;
     });
     await until(() => textOf(element).includes('Cannot reach Nexus services'));
@@ -502,9 +502,9 @@ describe('cloud panel file management', () => {
   function manage(seen: Seen): Response | undefined {
     const route = `${seen.method} ${seen.url.pathname}`;
     if (route === 'POST /api/cloud/folder') return json({}, 201);
-    if (route === 'POST /api/cloud/zmien-nazwe') return json(entry('/renamed.pdf', 'file'));
-    if (route === 'POST /api/cloud/usun') return json({ ok: true, deleted: 1 });
-    if (route === 'GET /api/cloud/kosz') {
+    if (route === 'POST /api/cloud/rename') return json(entry('/renamed.pdf', 'file'));
+    if (route === 'POST /api/cloud/delete') return json({ ok: true, deleted: 1 });
+    if (route === 'GET /api/cloud/trash') {
       return json([
         {
           id: 'old.txt.d1',
@@ -517,15 +517,15 @@ describe('cloud panel file management', () => {
         { id: 'Dir.d2', name: 'Dir', original: '/Dir', type: 'folder', size: null, deleted: 2 },
       ]);
     }
-    if (route === 'POST /api/cloud/kosz/przywroc') return json({ ok: true });
-    if (route === 'GET /api/cloud/wersje') {
+    if (route === 'POST /api/cloud/trash/restore') return json({ ok: true });
+    if (route === 'GET /api/cloud/versions') {
       return json([
         { id: '1700000000', modified: '2026-09-29T10:00:00Z', size: 10 },
         { id: '1600000000', modified: null, size: null },
       ]);
     }
-    if (route === 'GET /api/cloud/wersje/pobierz') return new Response('old-bytes');
-    if (route === 'POST /api/cloud/wersje/przywroc') return json(entry('/report.pdf', 'file'));
+    if (route === 'GET /api/cloud/versions/download') return new Response('old-bytes');
+    if (route === 'POST /api/cloud/versions/restore') return json(entry('/report.pdf', 'file'));
     return undefined;
   }
 
@@ -557,7 +557,7 @@ describe('cloud panel file management', () => {
     const rename = element.querySelector<HTMLFormElement>('.item__actions')!;
     rename.requestSubmit();
     await settle(element);
-    expect(requests.some((r) => r.url.pathname === '/api/cloud/zmien-nazwe')).toBe(false);
+    expect(requests.some((r) => r.url.pathname === '/api/cloud/rename')).toBe(false);
     click(element.querySelector<HTMLElement>('[aria-label="More for report.pdf"]')!);
     click(element.querySelector<HTMLElement>('[aria-label="More for report.pdf"]')!);
     await settle(element);
@@ -566,8 +566,8 @@ describe('cloud panel file management', () => {
     const field = element.querySelector<HTMLInputElement>('.item__actions [name=name]')!;
     field.value = 'renamed.pdf';
     element.querySelector<HTMLFormElement>('.item__actions')!.requestSubmit();
-    await until(() => requests.some((r) => r.url.pathname === '/api/cloud/zmien-nazwe'));
-    expect(await bodyOf('POST /api/cloud/zmien-nazwe')).toEqual({
+    await until(() => requests.some((r) => r.url.pathname === '/api/cloud/rename'));
+    expect(await bodyOf('POST /api/cloud/rename')).toEqual({
       path: '/report.pdf',
       name: 'renamed.pdf',
     });
@@ -578,10 +578,10 @@ describe('cloud panel file management', () => {
     expect(element.querySelector('.item__actions')!.textContent).not.toContain('Versions');
     click(button(element, 'Delete'));
     await settle(element);
-    expect(requests.some((r) => r.url.pathname === '/api/cloud/usun')).toBe(false);
+    expect(requests.some((r) => r.url.pathname === '/api/cloud/delete')).toBe(false);
     click(button(element, 'Move to trash?'));
-    await until(() => requests.some((r) => r.url.pathname === '/api/cloud/usun'));
-    expect(await bodyOf('POST /api/cloud/usun')).toEqual({ paths: ['/Projects'] });
+    await until(() => requests.some((r) => r.url.pathname === '/api/cloud/delete'));
+    expect(await bodyOf('POST /api/cloud/delete')).toEqual({ paths: ['/Projects'] });
   });
 
   it('restores from the trash and brings back versions', async () => {
@@ -593,8 +593,8 @@ describe('cloud panel file management', () => {
     await until(() => textOf(element).includes('old.txt'));
     expect(textOf(element)).toContain('/Dir');
     click(button(element, 'Restore'));
-    await until(() => requests.some((r) => r.url.pathname === '/api/cloud/kosz/przywroc'));
-    expect(await bodyOf('POST /api/cloud/kosz/przywroc')).toEqual({ id: 'old.txt.d1' });
+    await until(() => requests.some((r) => r.url.pathname === '/api/cloud/trash/restore'));
+    expect(await bodyOf('POST /api/cloud/trash/restore')).toEqual({ id: 'old.txt.d1' });
     await until(() => element.trashItems?.length === 1);
     click(button(element, 'Trash'));
     await settle(element);
@@ -617,8 +617,8 @@ describe('cloud panel file management', () => {
         (b) => textOf(b).trim() === 'Restore',
       )!,
     );
-    await until(() => requests.some((r) => r.url.pathname === '/api/cloud/wersje/przywroc'));
-    expect(await bodyOf('POST /api/cloud/wersje/przywroc')).toEqual({
+    await until(() => requests.some((r) => r.url.pathname === '/api/cloud/versions/restore'));
+    expect(await bodyOf('POST /api/cloud/versions/restore')).toEqual({
       path: '/report.pdf',
       version: '1700000000',
     });
@@ -632,13 +632,13 @@ describe('cloud panel file management', () => {
     const element = app((seen) => {
       if (
         failing &&
-        seen.url.pathname !== '/api/cloud/lista' &&
-        seen.url.pathname !== '/api/cloud/miejsce'
+        seen.url.pathname !== '/api/cloud/list' &&
+        seen.url.pathname !== '/api/cloud/space'
       ) {
         return json({ detail: 'down' }, 500);
       }
-      if (seen.url.pathname === '/api/cloud/kosz') return json([]);
-      if (seen.url.pathname === '/api/cloud/wersje') return json([]);
+      if (seen.url.pathname === '/api/cloud/trash') return json([]);
+      if (seen.url.pathname === '/api/cloud/versions') return json([]);
       return undefined;
     });
     await until(() => textOf(element).includes('report.pdf'));
@@ -684,10 +684,10 @@ describe('cloud panel favourites', () => {
     let favorite = false;
     const element = app((seen) => {
       const route = `${seen.method} ${seen.url.pathname}`;
-      if (route === 'GET /api/cloud/ulubione') {
+      if (route === 'GET /api/cloud/favorites') {
         return json(favorite ? [{ ...entry('/report.pdf', 'file', 2048), favorite: true }] : []);
       }
-      if (route === 'POST /api/cloud/ulubione') {
+      if (route === 'POST /api/cloud/favorites') {
         favorite = !favorite;
         return json({ ok: true, favorite });
       }
@@ -702,7 +702,7 @@ describe('cloud panel favourites', () => {
     await settle(element);
     click(button(element, 'Add to favourites'));
     await until(() =>
-      requests.some((r) => r.url.pathname === '/api/cloud/ulubione' && r.method === 'POST'),
+      requests.some((r) => r.url.pathname === '/api/cloud/favorites' && r.method === 'POST'),
     );
     click(button(element, 'Favourites'));
     await until(() => element.querySelector('.item__favorite') !== null);
@@ -717,7 +717,7 @@ describe('cloud panel favourites', () => {
 
   it('reports failures of favourites', async () => {
     const element = app((seen) =>
-      seen.url.pathname === '/api/cloud/ulubione' ? json({ detail: 'down' }, 500) : undefined,
+      seen.url.pathname === '/api/cloud/favorites' ? json({ detail: 'down' }, 500) : undefined,
     );
     await until(() => textOf(element).includes('report.pdf'));
     await element.toggleFavorites();
@@ -732,7 +732,7 @@ describe('cloud panel move', () => {
   it('moves an item to another folder', async () => {
     let failing = false;
     const element = app((seen) =>
-      seen.url.pathname === '/api/cloud/przenies'
+      seen.url.pathname === '/api/cloud/move'
         ? failing
           ? json({ detail: 'down' }, 500)
           : json({ ok: true, paths: ['/Projects/report.pdf'] })
@@ -747,7 +747,7 @@ describe('cloud panel move', () => {
     expect(form.querySelector<HTMLInputElement>('[name=folder]')!.value).toBe('/');
     form.requestSubmit();
     await settle(element);
-    expect(requests.some((r) => r.url.pathname === '/api/cloud/przenies')).toBe(false);
+    expect(requests.some((r) => r.url.pathname === '/api/cloud/move')).toBe(false);
     click(element.querySelector<HTMLElement>('[aria-label="More for report.pdf"]')!);
     click(element.querySelector<HTMLElement>('[aria-label="More for report.pdf"]')!);
     await settle(element);
@@ -755,8 +755,8 @@ describe('cloud panel move', () => {
     await settle(element);
     element.querySelector<HTMLInputElement>('.item__actions [name=folder]')!.value = 'Projects/';
     element.querySelector<HTMLFormElement>('.item__actions')!.requestSubmit();
-    await until(() => requests.some((r) => r.url.pathname === '/api/cloud/przenies'));
-    const sent = requests.find((r) => r.url.pathname === '/api/cloud/przenies')!;
+    await until(() => requests.some((r) => r.url.pathname === '/api/cloud/move'));
+    const sent = requests.find((r) => r.url.pathname === '/api/cloud/move')!;
     expect(JSON.parse(await sent.body!.text())).toEqual({
       paths: ['/report.pdf'],
       destination: '/Projects',
@@ -771,7 +771,7 @@ describe('cloud panel drive on this computer', () => {
   it('issues WebDAV access with copy buttons and explains a missing plan', async () => {
     let plan = true;
     const element = app((seen) => {
-      if (seen.url.pathname !== '/api/nexus-one/chmura/dostep') return undefined;
+      if (seen.url.pathname !== '/api/nexus-one/cloud/access') return undefined;
       return plan
         ? json({
             webdav_url: 'https://cloud.nexus.test/remote.php/dav/files/nexus-1/',
@@ -790,7 +790,7 @@ describe('cloud panel drive on this computer', () => {
     await settle(element);
     click(button(element, 'Issue access'));
     await until(() => textOf(element).includes('nexus-1/'));
-    expect(requests.find((r) => r.url.pathname === '/api/nexus-one/chmura/dostep')!.method).toBe(
+    expect(requests.find((r) => r.url.pathname === '/api/nexus-one/cloud/access')!.method).toBe(
       'POST',
     );
     const section = element.querySelector('[aria-labelledby="cloud-device"]')!;
@@ -820,7 +820,7 @@ describe('cloud panel drive on this computer', () => {
 
   it('reports other failures of the drive access', async () => {
     const element = app((seen) =>
-      seen.url.pathname === '/api/nexus-one/chmura/dostep'
+      seen.url.pathname === '/api/nexus-one/cloud/access'
         ? json({ detail: 'down' }, 500)
         : undefined,
     );

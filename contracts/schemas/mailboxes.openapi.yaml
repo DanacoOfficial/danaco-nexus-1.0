@@ -15,10 +15,10 @@ info:
   summary: Skrzynkę osobistą zakłada Nexus Home przez trasę usługową Nexus Mail; stan obecny - dwie aplikacje zakładają skrzynki na Stalwarcie.
   description: |
     ## Stan docelowy (decyzje 33, 34, 35, 37, 43, 44; trasy usługowe zaimplementowane w `nexus-mail/`)
-    Skrzynkę osobistą zakłada **Nexus Home** przy rejestracji konta (umowa `konta/`, `POST /api/konto/rejestracja`), wywołując trasę usługową płaszczyzny
+    Skrzynkę osobistą zakłada **Nexus Home** przy rejestracji konta (umowa `konta/`, `POST /api/account/registration`), wywołując trasę usługową płaszczyzny
     sterowania Nexus Mail: `POST /v1/service/accounts/{sub}/mailbox` (operacja `zalozSkrzynkeKonta` niżej; Home ją woła). Adres skrzynki to
     jednocześnie login konta Nexus Home i konto przeglądarki Nexus One. **Nexus nie zakłada skrzynek** (moduł `backend/nexus/mailboxes` i trasy
-    `/api/poczta/skrzynki` są wycofywane), a **Account Center i aplikacje Nexus Mail ich nie zakładają** (rejestracja z aplikacji Nexus Mail to ta sama
+    `/api/mail/mailboxes` są wycofywane), a **Account Center i aplikacje Nexus Mail ich nie zakładają** (rejestracja z aplikacji Nexus Mail to ta sama
     rejestracja w Home). Poczta nie ma limitów wysyłania, odbierania ani korzystania ze skrzynki, także w planie bezpłatnym (decyzja 37): Nexus Mail nie
     ustawia dla skrzynki osobistej limitu miejsca zależnego od planu, a lista `nowe-skrzynki` nie obniża limitów wysyłki. Usunięcie konta (decyzja 35) kończy
     się natychmiastowym usunięciem skrzynki ze wszystkimi wiadomościami przez zdarzenie `konto_usuniete` (umowa `konta/`, webhook `zdarzeniaKonta`).
@@ -32,7 +32,7 @@ info:
     własnymi regułami i własnym uzgodnieniem, na tym samym serwerze poczty Stalwart (jednostka `danaco-mail-server`, API zarządzania wyłącznie
     na `127.0.0.1:8080`):
 
-    1. **Nexus** (moduł `backend/nexus/mailboxes`, trasy `/api/poczta/skrzynki`) - skrzynka jako część planu konta Nexus Home; wycofywany (decyzja 34).
+    1. **Nexus** (moduł `backend/nexus/mailboxes`, trasy `/api/mail/mailboxes`) - skrzynka jako część planu konta Nexus Home; wycofywany (decyzja 34).
     2. **Nexus Mail** (płaszczyzna sterowania `serwer/apps/control-plane`, `v1/me/mailboxes`) - skrzynka w domenach samoobsługowych
        (`SELF_SERVICE_DOMAINS=nexus.mail.pl`), niezależnie od planu; po decyzji 34 zakłada skrzynki wyłącznie na żądanie Home (trasa usługowa), a nie osoba w Account Center.
 
@@ -140,7 +140,7 @@ paths:
       summary: Usunięcie skrzynki i wszystkich śladów konta, którego Home nie zapisał (i zdarzenie konto_usuniete)
       description: |
         Decyzje 35, 43, 44. Ten sam kod usuwa dane konta, gdy Home nie zapisał konta po założeniu skrzynki (wycofanie rejestracji) i gdy przychodzi zdarzenie
-        `konto_usuniete` (odbiornik `POST /wewnetrzne/zdarzenia-konta` w umowie `konta/`): skrzynkę ze wszystkimi wiadomościami, kolejkę wysyłki, listy,
+        `konto_usuniete` (odbiornik `POST /internal/account-events` w umowie `konta/`): skrzynkę ze wszystkimi wiadomościami, kolejkę wysyłki, listy,
         klucze, konta zewnętrzne, wpisy dziennika audytowego. Wywołanie jest idempotentne: konto bez danych też daje 204.
         **Blokada prawna wygrywa (decyzja 43):** gdy którakolwiek skrzynka konta jest pod blokadą prawną, reszta konta jest usuwana, zostaje wyłącznie ta skrzynka, a odpowiedź to 409 `legal-hold`.
         Dla zdarzenia `konto_usuniete` jest to odpowiedź ponawialna: Home ponawia (1, 10, 60 minut, potem co godzinę), a skrzynka (jedyne, co zostało z konta) zostaje do zdjęcia blokady.
@@ -163,7 +163,7 @@ paths:
       summary: Czy nazwa jest wolna dla nowego konta (jedno źródło reguł nazw dla Home)
       description: |
         Decyzja 33. Home pyta tutaj, czy `<nazwa>@nexus.mail.pl` może trafić do nowego konta, zamiast trzymać własną kopię reguł (formularz rejestracji,
-        `GET /api/konto/adres/dostepnosc` w umowie `konta/`). `powod` jest `null`, gdy nazwa jest wolna; w przeciwnym razie kodem odmowy. Odpowiedź nie mówi,
+        `GET /api/account/address/availability` w umowie `konta/`). `powod` jest `null`, gdy nazwa jest wolna; w przeciwnym razie kodem odmowy. Odpowiedź nie mówi,
         kto zajął adres ani czy blokuje go okres rezerwacji po usunięciu (365 dni).
       x-stan: zaimplementowane
       x-klienci: [nexus-home]

@@ -8,7 +8,7 @@
 # Author:           Danaco Official
 # Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
-"""Skrzynki w domenie Nexusa w module Poczta: ``/api/poczta/skrzynki``.
+"""Skrzynki w domenie Nexusa w module Poczta: ``/api/mail/mailboxes``.
 
 Każda trasa działa na koncie z sesji (``wlasciciel``); skrzynka innego konta odpowiada 404
 tak samo jak nieistniejąca. Nexus nie zakłada skrzynek: skrzynkę ma konto Nexus
@@ -35,7 +35,7 @@ from nexus.mailboxes import services as uslugi
 from nexus.mailboxes.client import KlientSerweraPoczty, KlientStalwart
 from nexus.mailboxes.configuration import UstawieniaSkrzynek, ustawienia_skrzynek
 
-router = APIRouter(prefix="/api/poczta/skrzynki", tags=["poczta"], dependencies=[Depends(require_session)])
+router = APIRouter(prefix="/api/mail/mailboxes", tags=["poczta"], dependencies=[Depends(require_session)])
 
 
 def _ustawienia(request: Request) -> UstawieniaSkrzynek:
@@ -77,7 +77,7 @@ class NoweHaslo(BaseModel):
     etykieta: str = Field(default="", max_length=100)
 
 
-@router.post("/{identyfikator}/hasla", status_code=status.HTTP_201_CREATED)
+@router.post("/{identyfikator}/passwords", status_code=status.HTTP_201_CREATED)
 async def nowe_haslo(
     identyfikator: uuid.UUID, payload: NoweHaslo, request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> dict[str, Any]:
@@ -108,7 +108,7 @@ async def nowe_haslo(
     }
 
 
-@router.delete("/{identyfikator}/hasla/{haslo_id}")
+@router.delete("/{identyfikator}/passwords/{haslo_id}")
 async def odwolaj_haslo(
     identyfikator: uuid.UUID, haslo_id: uuid.UUID, request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> dict[str, bool]:
@@ -134,7 +134,7 @@ class Potwierdzenie(BaseModel):
     adres: str = Field(min_length=1, max_length=320)
 
 
-@router.post("/{identyfikator}/usun")
+@router.post("/{identyfikator}/delete")
 async def usun(
     identyfikator: uuid.UUID, payload: Potwierdzenie, request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> dict[str, bool]:
@@ -155,7 +155,7 @@ async def usun(
     return {"ok": True, "zakonczone": zakonczone}
 
 
-@router.post("/{identyfikator}/eksport", status_code=status.HTTP_202_ACCEPTED)
+@router.post("/{identyfikator}/export", status_code=status.HTTP_202_ACCEPTED)
 async def eksport(
     identyfikator: uuid.UUID, request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> dict[str, Any]:

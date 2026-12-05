@@ -14,7 +14,7 @@ Moduły kont wołają ``nexus_home.account_events``; płatności rejestrują tam
 czytają konta przez ``nexus_home.account_directory`` (identyfikator, adres, nazwa, wiadomość), bez modeli
 i modułów kont. Formatowanie wiadomości płatności (kody szablonów, daty, kwoty) jest w czystym module
 ``nexus_home.message_format``; poczta systemowa (``nexus_accounts.mail``) należy do programu kont.
-Trasy Home (sesja konta, ``/api/dostep``, rozliczenie aplikacji) też idą przez ``account_directory``
+Trasy Home (sesja konta, ``/api/access``, rozliczenie aplikacji) też idą przez ``account_directory``
 (porcja 4e, część 2b), by w osobnych programach nie czytać tabel kont z bazy Home.
 """
 

@@ -83,7 +83,7 @@ test("nowy odsyłacz potwierdzający i usunięcie konta w panelu", async ({ page
 
   const { tresc } = await odsylaczZPoczty(page.request, email, "zostało usunięte");
   expect(tresc.Text).toContain(`Konto ${email} usunięto`);
-  const logowanie = await page.request.post("/api/konto/logowanie", {
+  const logowanie = await page.request.post("/api/account/login", {
     data: { email, password: HASLO },
     headers: { "X-Nexus-Request": "1" },
   });

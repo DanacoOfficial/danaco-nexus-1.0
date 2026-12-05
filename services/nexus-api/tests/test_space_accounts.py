@@ -97,7 +97,7 @@ def pliki_na_dysku(ustawienia: Settings) -> set[Path]:
 
 
 def zawartosc(klient: TestClient) -> dict[str, Any]:
-    odpowiedz = klient.get("/api/pliki")
+    odpowiedz = klient.get("/api/storage")
     assert odpowiedz.status_code == 200, odpowiedz.text
     return odpowiedz.json()
 
@@ -341,9 +341,9 @@ def test_import_z_chmury_mowi_tym_samym_komunikatem(
     zajete = limity.przestrzen_mb * MB - 3
     zapelnij_przestrzen(biuro_settings, uuid.UUID(pierwszy.json()["id"]), zajete)
 
-    api.put("/api/cloud/plik", params={"path": "/Notatka.txt"}, content=b"Tekst", headers=HEADERS_BIURO)
+    api.put("/api/cloud/file", params={"path": "/Notatka.txt"}, content=b"Tekst", headers=HEADERS_BIURO)
     odrzucony = api.post(
-        "/api/cloud/do-rozmowy", json={"paths": ["/Notatka.txt"], "send": False}, headers=HEADERS_BIURO
+        "/api/cloud/to-conversation", json={"paths": ["/Notatka.txt"], "send": False}, headers=HEADERS_BIURO
     )
     assert odrzucony.status_code == 413, odrzucony.text
     assert odrzucony.json()["detail"] == komunikat_braku_miejsca(limity, zajete, "Notatka.txt")

@@ -425,7 +425,7 @@ zostają w katalogu danych:
 | `DANACO_NEXUS_1_USERS_DIR` | Dane kont: `pliki/`, `kod/`, `strony/`, `poczta-konta/`, `chmura-konta/` | pliki, kod i strony w `DANACO_NEXUS_1_DATA_DIR` (`files/`, `kod/`, `strony/`), skrzynki klientów w `mail/` obok pliku poczty właściciela, hasła kont chmury obok tokenu chmury |
 | `DANACO_NEXUS_1_WORK_DIR` | Katalogi robocze `work/` i `agent/` | `DANACO_NEXUS_1_DATA_DIR` |
 | `DANACO_NEXUS_1_CACHE_DIR` | Pamięć podręczna | `<DANACO_NEXUS_1_DATA_DIR>/cache` |
-| `DANACO_NEXUS_1_DOWNLOAD_DIR` | Instalatory udostępniane pod `/pobierz/<plik>` | `<DANACO_NEXUS_1_DATA_DIR>/pobieranie` |
+| `DANACO_NEXUS_1_DOWNLOAD_DIR` | Instalatory udostępniane pod `/download/<plik>` | `<DANACO_NEXUS_1_DATA_DIR>/pobieranie` |
 | `DANACO_NEXUS_1_VERSIONS_DIR` | Magazyn wersji (`doctor` liczy w nim wersje; skrypty wydań wyznaczają go z `deploy/server-release/nexus.conf`) | `$DANACO_NEXUS_1_PROJECT_DIR/releases/nexus` |
 | `DANACO_NEXUS_1_CLOUD_OCC` | Skrypt `occ` do zakładania kont chmury klientów | `$DANACO_NEXUS_1_PROJECT_DIR/environments/production/nexus/current/deploy/chmura/occ.sh` |
 

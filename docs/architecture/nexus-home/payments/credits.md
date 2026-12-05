@@ -55,7 +55,7 @@ kredytów ani „pakiety kredytów”.
 Nexus Home prowadzi saldo i księgę (`payments/credits.py`): przydziały z planu i z doładowań,
 obciążenia oraz historię. Ile kredytów kosztuje praca (żetony modelu, narzędzia, minuty maszyn), liczy
 aplikacja własnym cennikiem i obciąża konto kwotą (`kredyty.obciaz(database, konto, ile, opis,
-run_id, szczegoly)`). Aplikacje wołają Home przez `POST /api/dostep/konta/{sub}/kredyty/przed-zleceniem`
+run_id, szczegoly)`). Aplikacje wołają Home przez `POST /api/access/accounts/{sub}/credits/before-order`
 i `POST …/kredyty/obciazenia` ([Integracja aplikacji](../integration-app.md), rozdz. „Rozliczenie pracy: kredyty”).
 
 ---
@@ -99,7 +99,7 @@ Praca zawsze schodzi z salda tego samego konta.
   zadania, daje komunikat „nie wystarczą”, a nie „wyczerpały się”.
 - **Każda zmiana salda ma wpis w księdze** (`platnosci_kredyty_ruchy`): kiedy, ile, za co, z jakim
   saldem po operacji, identyfikator zadania aplikacji i dane rozliczenia.
-- **Pasek wykorzystania** (`GET /api/konto/platnosci/kredyty`): udział zużycia 0–1, stan `w_porzadku`,
+- **Pasek wykorzystania** (`GET /api/account/payments/credits`): udział zużycia 0–1, stan `w_porzadku`,
   `konczy_sie` (od 85%) albo `wyczerpany`, historia bez wartości. Konto bez żadnego przydziału nie jest
   „wyczerpane”; `doladowanie.dostepne` mówi, czy plan pozwala przedłużyć dostęp.
 - **Alarm przydziału.** Płatność (faktura subskrypcji powyżej 0 zł albo doładowanie) bez wpisu w

@@ -26,7 +26,7 @@ from nexus.creative.tasks import anuluj_zadanie, stan_zadania, start_tool_job
 from nexus.creative.translation import LANGUAGES, STYLES, ClaudeTranslator, TranslationError
 from nexus.payments import credits as kredyty
 
-router = APIRouter(prefix="/api/tlumacz", tags=["tlumacz"], dependencies=[Depends(require_session)])
+router = APIRouter(prefix="/api/translator", tags=["tlumacz"], dependencies=[Depends(require_session)])
 
 MAX_TEXT_CHARS = 30_000
 SINGLE_SEGMENT_CHARS = 5000
@@ -62,7 +62,7 @@ def translator_for(request: Request, payload: TextRequest) -> ClaudeTranslator:
     )
 
 
-@router.get("/jezyki")
+@router.get("/languages")
 async def languages() -> dict[str, Any]:
     """Obsługiwane języki i style tłumaczenia."""
     return {
@@ -71,7 +71,7 @@ async def languages() -> dict[str, Any]:
     }
 
 
-@router.post("/tekst")
+@router.post("/text")
 async def translate_text(payload: TextRequest, request: Request) -> dict[str, str]:
     """Tłumaczy tekst; zwraca tłumaczenie i wykryty język źródłowy.
 
@@ -102,7 +102,7 @@ async def translate_text(payload: TextRequest, request: Request) -> dict[str, st
     }
 
 
-@router.post("/dokument", status_code=status.HTTP_202_ACCEPTED)
+@router.post("/document", status_code=status.HTTP_202_ACCEPTED)
 async def translate_document(payload: DocumentRequest, request: Request) -> dict[str, Any]:
     """Tłumaczy dokument (DOCX, PPTX, PDF, TXT, MD) z zachowaniem układu – zadanie w tle."""
     arguments = {
@@ -115,13 +115,13 @@ async def translate_document(payload: DocumentRequest, request: Request) -> dict
     return await start_tool_job(request, "translate_document", arguments, [payload.file_id])
 
 
-@router.get("/zadania/{job_id}")
+@router.get("/tasks/{job_id}")
 async def job_status(job_id: str, request: Request) -> dict[str, Any]:
     """Stan zadania tłumaczenia dokumentu."""
     return await stan_zadania(request, job_id)
 
 
-@router.delete("/zadania/{job_id}")
+@router.delete("/tasks/{job_id}")
 async def cancel_job(job_id: str, request: Request) -> dict[str, Any]:
     """Anuluje tłumaczenie dokumentu."""
     return await anuluj_zadanie(request, job_id)

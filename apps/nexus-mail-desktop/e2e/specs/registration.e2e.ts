@@ -53,7 +53,7 @@ describe('Registration from the desktop app', function () {
     const next = new URL(lastOpened()).searchParams.get('next') ?? '';
     const name = `d${randomBytes(4).toString('hex')}`;
 
-    const registered = await fetch(`${home}/api/konto/rejestracja`, {
+    const registered = await fetch(`${home}/api/account/registration`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-nexus-request': '1' },
       body: JSON.stringify({

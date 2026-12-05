@@ -15,7 +15,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { module as modulUstawien } from "..";
 
 vi.mock("../../../api", () => ({
-  apiRequest: vi.fn(async (_metoda: string, adres: string) => (adres === "/api/nowosci" ? { pozycje: [], wszystkich: 0, wydanie: "" } : [])),
+  apiRequest: vi.fn(async (_metoda: string, adres: string) => (adres === "/api/news" ? { pozycje: [], wszystkich: 0, wydanie: "" } : [])),
   api: { voiceConfig: vi.fn(async () => Promise.reject(new Error("brak głosu w teście"))), logout: vi.fn() },
   speakText: vi.fn(),
 }));

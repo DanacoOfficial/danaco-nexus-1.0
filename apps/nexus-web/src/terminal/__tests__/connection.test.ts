@@ -50,9 +50,9 @@ afterEach(() => vi.useRealTimers());
 
 describe("adres", () => {
   it("wss przy https, ws przy http, nazwa zakodowana, sesja w zapytaniu", () => {
-    expect(adresTerminala("a b", undefined, HTTPS)).toBe("wss://danaco-nexus.pl/api/terminal/projekty/a%20b");
+    expect(adresTerminala("a b", undefined, HTTPS)).toBe("wss://danaco-nexus.pl/api/terminal/projects/a%20b");
     expect(adresTerminala("x", "abc", { protocol: "http:", host: "127.0.0.1:18946" })).toBe(
-      "ws://127.0.0.1:18946/api/terminal/projekty/x?sesja=abc",
+      "ws://127.0.0.1:18946/api/terminal/projects/x?sesja=abc",
     );
   });
 });

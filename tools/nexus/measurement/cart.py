@@ -395,15 +395,15 @@ def _zadanie_tlumacza(
 ) -> dict[str, Any]:
     plik = _wyslij_plik(klient, sciezka_pliku(zadanie["pliki"][0], katalog), None)
     parametry = {"source": "auto", "target": "pl", "style": "neutralny", **zadanie.get("parametry", {})}
-    praca = _json(klient.post("/api/tlumacz/dokument", json={"file_id": plik, **parametry}), "tłumaczenie")
+    praca = _json(klient.post("/api/translator/document", json={"file_id": plik, **parametry}), "tłumaczenie")
     stan, zdazyl = _czekaj(
-        lambda: _json(klient.get(f"/api/tlumacz/zadania/{praca['id']}"), "stan tłumaczenia"),
+        lambda: _json(klient.get(f"/api/translator/tasks/{praca['id']}"), "stan tłumaczenia"),
         lambda s: s.get("status") != "running",
         limit_s,
         odstep_s,
     )
     if not zdazyl:
-        klient.delete(f"/api/tlumacz/zadania/{praca['id']}")
+        klient.delete(f"/api/translator/tasks/{praca['id']}")
         return {"job_id": praca["id"], "status": "przekroczony-czas"}
     wynik = stan.get("result") or {}
     return {

@@ -137,14 +137,14 @@ def zaloguj_redaktora(client: TestClient, settings: Settings) -> None:
 
 def utworz_tresc(client: TestClient, **pola: Any) -> dict[str, Any]:
     dane = {"kind": "blog", "title": "Pierwszy wpis", "body": "Treść wpisu o pompach ciepła."} | pola
-    odpowiedz = client.post("/api/portal/admin/tresci", json=dane, headers=HEADERS)
+    odpowiedz = client.post("/api/portal/admin/contents", json=dane, headers=HEADERS)
     assert odpowiedz.status_code == 201, odpowiedz.text
     return odpowiedz.json()
 
 
 def opublikuj(client: TestClient, identyfikator: str) -> dict[str, Any]:
     odpowiedz = client.post(
-        f"/api/portal/admin/tresci/{identyfikator}/publikacja",
+        f"/api/portal/admin/contents/{identyfikator}/publication",
         json={"status": "opublikowany"},
         headers=HEADERS,
     )
@@ -218,16 +218,16 @@ def test_adres_pocztowy_walidowany() -> None:
 
 
 def test_edycja_wymaga_sesji_administratora(client: TestClient) -> None:
-    assert client.get("/api/portal/admin/tresci").status_code == 401
-    assert client.post("/api/portal/admin/tresci", json={"kind": "blog", "title": "X"}).status_code == 401
+    assert client.get("/api/portal/admin/contents").status_code == 401
+    assert client.post("/api/portal/admin/contents", json={"kind": "blog", "title": "X"}).status_code == 401
 
 
 def test_edycja_wymaga_naglowka_csrf(client: TestClient, settings: Settings) -> None:
     zaloguj_redaktora(client, settings)
-    bez_naglowka = client.post("/api/portal/admin/tresci", json={"kind": "blog", "title": "Wpis"})
+    bez_naglowka = client.post("/api/portal/admin/contents", json={"kind": "blog", "title": "Wpis"})
     assert bez_naglowka.status_code == 403
     z_naglowkiem = client.post(
-        "/api/portal/admin/tresci", json={"kind": "blog", "title": "Wpis"}, headers=HEADERS
+        "/api/portal/admin/contents", json={"kind": "blog", "title": "Wpis"}, headers=HEADERS
     )
     assert z_naglowkiem.status_code == 201
 
@@ -240,12 +240,12 @@ def test_szkic_jest_niewidoczny_publicznie(client: TestClient, settings: Setting
     wpis = utworz_tresc(client)
     assert wpis["status"] == "szkic"
     assert wpis["published_at"] is None
-    assert client.get("/api/portal/tresci", params={"typ": "blog"}).json()["total"] == 0
-    assert client.get(f"/api/portal/tresci/blog/{wpis['slug']}").status_code == 404
+    assert client.get("/api/portal/contents", params={"typ": "blog"}).json()["total"] == 0
+    assert client.get(f"/api/portal/contents/blog/{wpis['slug']}").status_code == 404
     opublikowany = opublikuj(client, wpis["id"])
     assert opublikowany["published_at"] is not None
-    assert client.get("/api/portal/tresci", params={"typ": "blog"}).json()["total"] == 1
-    assert client.get(f"/api/portal/tresci/blog/{wpis['slug']}").status_code == 200
+    assert client.get("/api/portal/contents", params={"typ": "blog"}).json()["total"] == 1
+    assert client.get(f"/api/portal/contents/blog/{wpis['slug']}").status_code == 200
 
 
 def test_filtr_statusu_w_panelu_dziala_przed_stronicowaniem(client: TestClient, settings: Settings) -> None:
@@ -254,11 +254,11 @@ def test_filtr_statusu_w_panelu_dziala_przed_stronicowaniem(client: TestClient, 
         utworz_tresc(client, title=f"Szkic {numer}")
     opublikuj(client, utworz_tresc(client, title="Gotowy")["id"])
     opublikowane = client.get(
-        "/api/portal/admin/tresci", params={"status": "opublikowany", "na_stronie": 1}
+        "/api/portal/admin/contents", params={"status": "opublikowany", "na_stronie": 1}
     ).json()
     assert (opublikowane["total"], [p["title"] for p in opublikowane["items"]]) == (1, ["Gotowy"])
     parametry = {"status": "szkic", "na_stronie": 2, "strona": 2}
-    szkice = client.get("/api/portal/admin/tresci", params=parametry).json()
+    szkice = client.get("/api/portal/admin/contents", params=parametry).json()
     assert (szkice["total"], szkice["pages"], len(szkice["items"])) == (3, 2, 1)
 
 
@@ -277,7 +277,7 @@ def test_zmiana_tresci_aktualizuje_zajawke_i_metadane(client: TestClient, settin
     zaloguj_redaktora(client, settings)
     wpis = utworz_tresc(client)
     zmiana = client.patch(
-        f"/api/portal/admin/tresci/{wpis['id']}",
+        f"/api/portal/admin/contents/{wpis['id']}",
         json={
             "body": "Nowa treść o instalacji fotowoltaiki.",
             "tags": ["Energia", "Energia", "Dom"],
@@ -296,7 +296,7 @@ def test_metadane_seo_odrzucaja_obcy_schemat(client: TestClient, settings: Setti
     zaloguj_redaktora(client, settings)
     wpis = utworz_tresc(client)
     odpowiedz = client.patch(
-        f"/api/portal/admin/tresci/{wpis['id']}",
+        f"/api/portal/admin/contents/{wpis['id']}",
         json={"seo": {"canonical": "javascript:alert(1)"}},
         headers=HEADERS,
     )
@@ -306,20 +306,20 @@ def test_metadane_seo_odrzucaja_obcy_schemat(client: TestClient, settings: Setti
 def test_nieznany_rodzaj_i_status_sa_odrzucane(client: TestClient, settings: Settings) -> None:
     zaloguj_redaktora(client, settings)
     assert client.post(
-        "/api/portal/admin/tresci", json={"kind": "cennik", "title": "X"}, headers=HEADERS
+        "/api/portal/admin/contents", json={"kind": "cennik", "title": "X"}, headers=HEADERS
     ).status_code == 422
     wpis = utworz_tresc(client)
     assert client.post(
-        f"/api/portal/admin/tresci/{wpis['id']}/publikacja", json={"status": "gotowe"}, headers=HEADERS
+        f"/api/portal/admin/contents/{wpis['id']}/publication", json={"status": "gotowe"}, headers=HEADERS
     ).status_code == 422
 
 
 def test_usuniecie_pozycji(client: TestClient, settings: Settings) -> None:
     zaloguj_redaktora(client, settings)
     wpis = utworz_tresc(client)
-    assert client.delete(f"/api/portal/admin/tresci/{wpis['id']}", headers=HEADERS).status_code == 200
-    assert client.get(f"/api/portal/admin/tresci/{wpis['id']}").status_code == 404
-    assert client.delete("/api/portal/admin/tresci/nie-uuid", headers=HEADERS).status_code == 404
+    assert client.delete(f"/api/portal/admin/contents/{wpis['id']}", headers=HEADERS).status_code == 200
+    assert client.get(f"/api/portal/admin/contents/{wpis['id']}").status_code == 404
+    assert client.delete("/api/portal/admin/contents/nie-uuid", headers=HEADERS).status_code == 404
 
 
 # --- wyszukiwanie ---------------------------------------------------------------------------------
@@ -334,13 +334,13 @@ def test_wyszukiwanie_pelnotekstowe(client: TestClient, settings: Settings) -> N
     trzeci = utworz_tresc(client, title="Szkic o pompach", body="Pompy ciepła – wersja robocza.")
     for wpis in (pierwszy, drugi):
         opublikuj(client, wpis["id"])
-    wyniki = client.get("/api/portal/szukaj", params={"q": "pompy ciepła"}).json()
+    wyniki = client.get("/api/portal/search", params={"q": "pompy ciepła"}).json()
     assert [pozycja["slug"] for pozycja in wyniki["items"]] == [pierwszy["slug"]]
     assert trzeci["slug"] not in [pozycja["slug"] for pozycja in wyniki["items"]]
     # Zapytanie bez znaków diakrytycznych trafia w ten sam wpis.
-    assert client.get("/api/portal/szukaj", params={"q": "pompy cieplA"}).json()["total"] == 1
-    assert client.get("/api/portal/szukaj", params={"q": "dom", "typ": "wiedza"}).json()["total"] == 1
-    assert client.get("/api/portal/szukaj", params={"q": ""}).json()["total"] == 0
+    assert client.get("/api/portal/search", params={"q": "pompy cieplA"}).json()["total"] == 1
+    assert client.get("/api/portal/search", params={"q": "dom", "typ": "wiedza"}).json()["total"] == 1
+    assert client.get("/api/portal/search", params={"q": ""}).json()["total"] == 0
 
 
 def test_wyszukiwanie_nie_trafia_w_srodek_wyrazu(client: TestClient, settings: Settings) -> None:
@@ -355,19 +355,19 @@ def test_wyszukiwanie_nie_trafia_w_srodek_wyrazu(client: TestClient, settings: S
     )
     opublikuj(client, wpis["id"])
 
-    assert client.get("/api/portal/szukaj", params={"q": "or"}).json()["total"] == 0
+    assert client.get("/api/portal/search", params={"q": "or"}).json()["total"] == 0
     # Początek wyrazu nadal jest trafieniem — na tym stoi wyszukiwanie po rdzeniu słowa.
-    assert client.get("/api/portal/szukaj", params={"q": "modul"}).json()["total"] == 1
-    assert client.get("/api/portal/szukaj", params={"q": "ktory"}).json()["total"] == 1
+    assert client.get("/api/portal/search", params={"q": "modul"}).json()["total"] == 1
+    assert client.get("/api/portal/search", params={"q": "ktory"}).json()["total"] == 1
 
 
 def test_lista_z_filtrem_znacznika(client: TestClient, settings: Settings) -> None:
     zaloguj_redaktora(client, settings)
     wpis = utworz_tresc(client, tags=["Energia"])
     opublikuj(client, wpis["id"])
-    assert client.get("/api/portal/tresci", params={"tag": "Energia"}).json()["total"] == 1
-    assert client.get("/api/portal/tresci", params={"tag": "Podatki"}).json()["total"] == 0
-    assert client.get("/api/portal/znaczniki").json() == [{"tag": "Energia", "count": 1}]
+    assert client.get("/api/portal/contents", params={"tag": "Energia"}).json()["total"] == 1
+    assert client.get("/api/portal/contents", params={"tag": "Podatki"}).json()["total"] == 0
+    assert client.get("/api/portal/tags").json() == [{"tag": "Energia", "count": 1}]
 
 
 # --- kanały SEO -----------------------------------------------------------------------------------
@@ -452,11 +452,11 @@ def test_formularz_kontaktu_trafia_do_panelu(client: TestClient, settings: Setti
         "subject": "Pytanie o wdrożenie",
         "message": "Proszę o kontakt w sprawie wdrożenia dla zespołu.",
     }
-    assert client.post("/api/portal/kontakt", json=wiadomosc, headers=HEADERS).status_code == 201
-    assert client.post("/api/portal/kontakt", json=wiadomosc).status_code == 403
-    assert client.get("/api/portal/admin/wiadomosci").status_code == 401
+    assert client.post("/api/portal/contact", json=wiadomosc, headers=HEADERS).status_code == 201
+    assert client.post("/api/portal/contact", json=wiadomosc).status_code == 403
+    assert client.get("/api/portal/admin/messages").status_code == 401
     zaloguj_redaktora(client, settings)
-    skrzynka = client.get("/api/portal/admin/wiadomosci").json()
+    skrzynka = client.get("/api/portal/admin/messages").json()
     assert skrzynka[0]["email"] == "anna@example.com"
 
 
@@ -465,8 +465,8 @@ def test_formularz_kontaktu_ma_ograniczone_tempo(
 ) -> None:
     monkeypatch.setenv("DANACO_NEXUS_1_PORTAL_CONTACT_ATTEMPTS_15MIN", "1")
     wiadomosc = {"name": "Anna", "email": "anna@example.com", "message": "Treść zapytania o ofertę."}
-    assert client.post("/api/portal/kontakt", json=wiadomosc, headers=HEADERS).status_code == 201
-    assert client.post("/api/portal/kontakt", json=wiadomosc, headers=HEADERS).status_code == 429
+    assert client.post("/api/portal/contact", json=wiadomosc, headers=HEADERS).status_code == 201
+    assert client.post("/api/portal/contact", json=wiadomosc, headers=HEADERS).status_code == 429
 
 
 # --- konfiguracja ---------------------------------------------------------------------------------
@@ -704,13 +704,13 @@ def test_stan_portalu_widzi_konto_systemowe_bez_skrzynki_wlasciciela(
     monkeypatch.setenv("DANACO_NEXUS_1_PORTAL_MAIL_SENDER", "smtp")
     monkeypatch.setenv("DANACO_NEXUS_1_PORTAL_MAIL_ACCOUNT", KONTO_SYSTEMOWE)
     monkeypatch.setenv("DANACO_NEXUS_1_PORTAL_MAIL_ACCOUNT_FILE", str(plik))
-    assert client.get("/api/portal/stan").json()["poczta_dziala"] is False
+    assert client.get("/api/portal/state").json()["poczta_dziala"] is False
 
     zapisz_konto_systemowe(plik)
-    assert client.get("/api/portal/stan").json()["poczta_dziala"] is True
+    assert client.get("/api/portal/state").json()["poczta_dziala"] is True
 
     monkeypatch.setenv("DANACO_NEXUS_1_PORTAL_MAIL_SENDER", "dziennik")
-    assert client.get("/api/portal/stan").json()["poczta_dziala"] is False
+    assert client.get("/api/portal/state").json()["poczta_dziala"] is False
 
 
 def test_diagnostyka_pilnuje_zgodnosci_naglowka_from_z_koperta(

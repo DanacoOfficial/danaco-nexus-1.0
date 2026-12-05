@@ -10,7 +10,7 @@
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Usługa Nexus w aplikacji Nexus One: odmowa 402 i zależność sprawdzająca plan z decyzji Home.
 
-Żądania z tokenem Nexus One przechodzą przez sprawdzenie ``nexus_active`` z ``/api/dostep/ja``;
+Żądania z tokenem Nexus One przechodzą przez sprawdzenie ``nexus_active`` z ``/api/access/me``;
 sesje przeglądarkowe i klucze urządzeń nie są dotykane.
 """
 

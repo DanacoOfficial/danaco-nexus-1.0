@@ -42,7 +42,7 @@ Dewelopersi usług konta i Sync oraz kontrola wydań.
 | `home-sync-token.test.ts` | token Sync z wymiany tokenu Home               | człowiek   | tak    |
 | `oauth.test.ts`           | punkty OAuth fasady Gaia                       | człowiek   | tak    |
 | `sync.test.ts`            | dwa profile przeglądarki na poziomie protokołu | człowiek   | tak    |
-| `sync-internal.test.ts`   | trasy `/wewnetrzne/*` i zdarzenia konta        | człowiek   | tak    |
+| `sync-internal.test.ts`   | trasy `/internal/*` i zdarzenia konta        | człowiek   | tak    |
 | `family.test.ts`          | dawne trasy rodzinne (410)                     | człowiek   | tak    |
 | `edge-cases.test.ts`      | przypadki brzegowe                             | człowiek   | tak    |
 

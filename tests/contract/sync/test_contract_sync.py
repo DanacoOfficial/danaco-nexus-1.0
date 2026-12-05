@@ -45,7 +45,7 @@ def specyfikacja() -> dict[str, Any]:
 
 @pytest.fixture(scope="module")
 def usuwanie(specyfikacja: dict[str, Any]) -> dict[str, Any]:
-    return specyfikacja["paths"]["/wewnetrzne/konta/{sub}/usun"]["post"]
+    return specyfikacja["paths"]["/internal/accounts/{sub}/delete"]["post"]
 
 
 def _zrodlo(sciezka: Path) -> str:
@@ -87,15 +87,15 @@ def test_potwierdzenia_i_limit_czasu_klienta(usuwanie: dict[str, Any]) -> None:
 
 def test_trasa_i_odpowiedz_serwera(usuwanie: dict[str, Any]) -> None:
     serwer = _zrodlo(SERWER)
-    assert "@Controller('wewnetrzne')" in serwer
+    assert "@Controller('internal')" in serwer
     assert "@Post('konta/:sub/usun')" in serwer
     assert "@HttpCode(204)" in serwer
     assert "204" in usuwanie["responses"]
-    assert "/wewnetrzne/konta/{owner}/usun" in _zrodlo(KLIENT)
+    assert "/internal/accounts/{owner}/delete" in _zrodlo(KLIENT)
 
 
 def test_odbiornik_zdarzen_konta_zgodny_z_serwerem_i_klientem_home(specyfikacja: dict[str, Any]) -> None:
-    operacja = specyfikacja["paths"]["/wewnetrzne/zdarzenia-konta"]["post"]
+    operacja = specyfikacja["paths"]["/internal/account-events"]["post"]
     schemat = specyfikacja["components"]["securitySchemes"]["sekretZdarzenKonta"]
     assert schemat["in"] == "header" and schemat["name"] == "X-Nexus-Sekret"
     assert operacja["security"] == [{"sekretZdarzenKonta": []}]
@@ -111,7 +111,7 @@ def test_odbiornik_zdarzen_konta_zgodny_z_serwerem_i_klientem_home(specyfikacja:
     assert sprawdzenie_sekretu < serwer.index("accountEventSchema).transform(body)")
     klient = _zrodlo(HOME.parent / "nexus_accounts/app_events.py")
     assert 'NAGLOWEK_SEKRETU = "X-Nexus-Sekret"' in klient
-    assert 'CEL_SYNC: "/wewnetrzne/zdarzenia-konta"' in klient
+    assert 'CEL_SYNC: "/internal/account-events"' in klient
     zdarzenie = operacja["requestBody"]["content"]["application/json"]["schema"]
     nazwy_zdarzen = set(zdarzenie["properties"]["zdarzenie"]["enum"])
     assert nazwy_zdarzen == {"konto_usuniete", "dane_ponad_plan_do_usuniecia"}
@@ -119,13 +119,13 @@ def test_odbiornik_zdarzen_konta_zgodny_z_serwerem_i_klientem_home(specyfikacja:
 
 
 def test_trasy_panelu_zgodne_z_serwerem_i_klientem(specyfikacja: dict[str, Any]) -> None:
-    sciezka = specyfikacja["paths"]["/wewnetrzne/konta/{sub}/sync"]
+    sciezka = specyfikacja["paths"]["/internal/accounts/{sub}/sync"]
     assert set(sciezka) >= {"get", "delete"}
     assert sciezka["delete"]["responses"].keys() >= {"204", "403"}
     serwer = _zrodlo(SERWER)
     assert "@Get('konta/:sub/sync')" in serwer
     assert "@Delete('konta/:sub/sync')" in serwer
-    assert "/wewnetrzne/konta/{sub}/sync" in _zrodlo(PANEL_KLIENT)
+    assert "/internal/accounts/{sub}/sync" in _zrodlo(PANEL_KLIENT)
     assert 'NAGLOWEK_SYNC = "X-Nexus-One-Sekret"' in _zrodlo(PANEL_KLIENT)
 
 

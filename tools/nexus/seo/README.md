@@ -145,7 +145,7 @@ dobę. Harmonogram, konto i katalog wyników należą do konfiguracji środowisk
 
 Wyniki: `<katalog z opcji --wyniki>/<RRRR-MM-DD>.json`. Przegląd tygodniowy: suma
 `404_wg_sciezki` (adresy z mapy witryny nie mogą się tam powtarzać), `roboty.Googlebot.api`
-(po poprawce robots.txt renderer ma pobierać `/api/portal/tresci`), `wejscia_z_wyszukiwarek_i_ai`.
+(po poprawce robots.txt renderer ma pobierać `/api/portal/contents`), `wejscia_z_wyszukiwarek_i_ai`.
 Retencja surowego dziennika zależy od `roll_keep` w konfiguracji serwera HTTP (decyzja właściciela;
 rekomendacja: 14 dni surowych, agregaty bez limitu). Agregaty przeżywają obrót dziennika, bo
 każdy dzień ma osobny plik.
@@ -173,7 +173,7 @@ PLAYWRIGHT_BROWSERS_PATH=$DANACO_NEXUS_1_PROGRAMS_DIR/web/playwright TMPDIR=/tmp
    właściciela, przed i po każdej zmianie technicznej witryny.
 4. **Test adresu na żywo** po wdrożeniu poprawek: `/portal/blog/plany-nexusa`, `/portal/cennik`,
    `/portal/wiedza/skany-na-dane` — w wyrenderowanym HTML ma być treść artykułu i kwoty,
-   a w „Więcej informacji → Zasoby strony” brak zablokowanych `/api/portal/tresci`.
+   a w „Więcej informacji → Zasoby strony” brak zablokowanych `/api/portal/contents`.
 5. **Bing Webmaster Tools**: „Importuj z Google Search Console” (weryfikacja przechodzi razem
    z usługą Google), potem ta sama mapa witryny.
 

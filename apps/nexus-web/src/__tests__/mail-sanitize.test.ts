@@ -18,7 +18,7 @@ import { sanitizeEmailHtml } from "../modules/mail/sanitize";
 const OPCJE = {
   showImages: false,
   cidUrl: () => null,
-  proxyUrl: (adres: string) => `/api/poczta/obraz?u=${encodeURIComponent(adres)}`,
+  proxyUrl: (adres: string) => `/api/mail/image?u=${encodeURIComponent(adres)}`,
 };
 
 const ZDALNE: Record<string, string> = {
@@ -78,7 +78,7 @@ describe("sanitizer poczty: zasoby zdalne", () => {
       '<img src="https://example.org/a.png"><div style="background:url(https://tracker.example/a.png)">x</div>',
       { ...OPCJE, showImages: true },
     );
-    expect(wynik.html).toContain(`/api/poczta/obraz?u=${encodeURIComponent("https://example.org/a.png")}`);
+    expect(wynik.html).toContain(`/api/mail/image?u=${encodeURIComponent("https://example.org/a.png")}`);
     expect(wynik.html).not.toContain("tracker.example");
   });
 });

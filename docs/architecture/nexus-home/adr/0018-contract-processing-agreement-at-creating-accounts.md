@@ -22,7 +22,7 @@ Danaco świadczy usługę z udziałem podmiotów przetwarzających: Anthropic (s
 
 | Nr | Decyzja | Uzasadnienie |
 |---|---|---|
-| 1 | Jedno pole `zgoda` (kontrakt rejestracji bez zmiany) oznacza akceptację regulaminu, polityki prywatności i warunków świadczenia usługi z umowami powierzenia. Brzmienie: `zgody.TRESC_REJESTRACJA`, to samo na stronie `create-account.html` (pilnuje tego test) i w `GET /api/konto/stan` | klienci Mail i Nexus One używają tego samego żądania; osobne pole łamałoby ich kontrakt |
+| 1 | Jedno pole `zgoda` (kontrakt rejestracji bez zmiany) oznacza akceptację regulaminu, polityki prywatności i warunków świadczenia usługi z umowami powierzenia. Brzmienie: `zgody.TRESC_REJESTRACJA`, to samo na stronie `create-account.html` (pilnuje tego test) i w `GET /api/account/state` | klienci Mail i Nexus One używają tego samego żądania; osobne pole łamałoby ich kontrakt |
 | 2 | Rejestr zgód dostaje przy rejestracji dwa wpisy: `rejestracja` (warunki usługi) i `powierzenie` (umowy powierzenia), oba z wersją regulaminu i polityki oraz czasem | osobny ślad dla powierzenia, widoczny w eksporcie danych |
 | 3 | Wykaz podmiotów i odsyłacze do ich standardowych umów jest w regulaminie (rozdz. 14), a role i zakres danych — w polityce prywatności (rozdz. 5–7). Odsyłacze sprawdzono 12.10.2026 odczytem stron: Anthropic `legal/data-processing-addendum`, Google Cloud `terms/data-processing-addendum`, Stripe `legal/dpa`, OVHcloud `terms-and-conditions/contracts` (lista umów z umową powierzenia) | brak wymyślonych adresów |
 | 4 | Ścieżki: formularz Home (także przejście z aplikacji), rejestracja kontem zewnętrznym; konta startowe i przeniesione z Nexusa nie dostają wpisu `powierzenie` | zgody nie wolno zapisać za osobę |

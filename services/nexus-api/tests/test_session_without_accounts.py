@@ -56,7 +56,7 @@ def test_sesja_i_klucz_konta_bez_rekordu_dostaja_401(
     assert client.get("/api/auth/me", headers={"Authorization": f"Bearer {klucz}"}).status_code == 401
     client.cookies.set(settings.cookie_name, token)
     assert client.get("/api/auth/me").status_code == 401
-    assert client.get("/api/konto").status_code == 401
+    assert client.get("/api/account").status_code == 401
 
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl

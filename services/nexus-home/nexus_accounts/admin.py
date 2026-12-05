@@ -11,7 +11,7 @@
 """Czynności administratora na kontach klientów: ``nexus-home-cli konto pokaz|blokuj|odblokuj``.
 
 Blokada kończy sesje przeglądarki i logowania aplikacji (refresh tokeny), a odrzucenie dostępu reszta
-systemu dostaje od razu: ``konta.konto_sesji``, ``/api/dostep/*`` i ``/oauth/*`` pytają o ``active``.
+systemu dostaje od razu: ``konta.konto_sesji``, ``/api/access/*`` i ``/oauth/*`` pytają o ``active``.
 Każda czynność zostawia wpis w ``administracja_czynnosci``. Plan nadawany ręcznie (``konto plan``) jest
 w ``plany_reczne``; plan, Stripe i kredyty w podsumowaniu konta dopisują płatności (``account_events``).
 """

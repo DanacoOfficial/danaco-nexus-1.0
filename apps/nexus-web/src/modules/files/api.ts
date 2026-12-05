@@ -67,22 +67,22 @@ function zapytanie(parametry: Record<string, string | number | boolean | undefin
 }
 
 export const plikiApi = {
-  katalogi: () => call<Katalog[]>("GET", "/api/pliki/katalogi"),
+  katalogi: () => call<Katalog[]>("GET", "/api/storage/directories"),
   utworzKatalog: (dane: { nazwa: string; rodzaj?: string; opis?: string; kolor?: string }) =>
-    call<Katalog>("POST", "/api/pliki/katalogi", dane),
+    call<Katalog>("POST", "/api/storage/directories", dane),
   zmienKatalog: (id: string, dane: Partial<Pick<Katalog, "nazwa" | "opis" | "kolor" | "przypiety">>) =>
-    call<Katalog>("PATCH", `/api/pliki/katalogi/${id}`, dane),
+    call<Katalog>("PATCH", `/api/storage/directories/${id}`, dane),
   usunKatalog: (id: string, zPlikami = false) =>
-    call<{ ok: boolean; usuniete_pliki: number }>("DELETE", `/api/pliki/katalogi/${id}${zPlikami ? "?z_plikami=true" : ""}`),
+    call<{ ok: boolean; usuniete_pliki: number }>("DELETE", `/api/storage/directories/${id}${zPlikami ? "?z_plikami=true" : ""}`),
   zawartosc: (parametry: { katalog_id?: string; rodzaj?: RodzajTresci; q?: string; bez_katalogu?: boolean }) =>
-    call<Zawartosc>("GET", `/api/pliki${zapytanie(parametry)}`),
+    call<Zawartosc>("GET", `/api/storage${zapytanie(parametry)}`),
   /** Metadane jednego pliku konta (404, gdy nie istnieje albo jest cudzy) – dla plików spoza okna listy. */
-  opis: (id: string) => call<PlikPrzestrzeni>("GET", `/api/pliki/${encodeURIComponent(id)}`),
+  opis: (id: string) => call<PlikPrzestrzeni>("GET", `/api/storage/${encodeURIComponent(id)}`),
   przypisz: (pliki: string[], katalog_id: string | null) =>
-    call<{ ok: boolean; przeniesione: number }>("POST", "/api/pliki/przypisz", { pliki, katalog_id }),
-  zmienTytul: (id: string, tytul: string) => call<PlikPrzestrzeni>("PATCH", `/api/pliki/${id}`, { tytul }),
-  usun: (id: string) => call<{ ok: boolean }>("DELETE", `/api/pliki/${id}`),
-  usunPliki: (ids: string[]) => call<{ ok: boolean; usuniete: number }>("POST", "/api/pliki/usun", { ids }),
+    call<{ ok: boolean; przeniesione: number }>("POST", "/api/storage/assign", { pliki, katalog_id }),
+  zmienTytul: (id: string, tytul: string) => call<PlikPrzestrzeni>("PATCH", `/api/storage/${id}`, { tytul }),
+  usun: (id: string) => call<{ ok: boolean }>("DELETE", `/api/storage/${id}`),
+  usunPliki: (ids: string[]) => call<{ ok: boolean; usuniete: number }>("POST", "/api/storage/delete", { ids }),
 };
 
 /** Adres miniatury; `wersja` (sha256 po zapisie) omija pamięć podręczną przeglądarki. */
@@ -109,7 +109,7 @@ export async function wyslij(url: string, init: RequestInit): Promise<Response> 
 
 /** Archiwum ZIP z zaznaczonych plików (składa je serwer). */
 export async function pobierzZip(ids: string[]): Promise<Blob> {
-  const odpowiedz = await wyslij("/api/pliki/zip", {
+  const odpowiedz = await wyslij("/api/storage/zip", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ ids }),
@@ -129,14 +129,14 @@ export async function wgrajPlik(plik: File, katalogId: string | null): Promise<P
 
 /** Surowe bajty obrazu i ich znacznik (`ETag`) do edycji. */
 export async function wczytajObraz(id: string): Promise<{ blob: Blob; etag: string }> {
-  const odpowiedz = await odczytaj(await wyslij(`/api/files/${id}/tresc`, {}));
+  const odpowiedz = await odczytaj(await wyslij(`/api/files/${id}/content`, {}));
   return { blob: await odpowiedz.blob(), etag: odpowiedz.headers.get("ETag") ?? "" };
 }
 
 /** Zleca usunięcie zamalowanego obszaru (maska PNG jako data URL) i czeka na nowy plik. */
 export async function popraw(idPliku: string, maska: string, sygnal?: AbortSignal): Promise<JobState> {
-  const zlecenie = await requestJson<JobState>("POST", "/api/obrazy/gumka", { file_id: idPliku, mask: maska }, sygnal);
-  return waitForJob("/api/obrazy", zlecenie, () => undefined, sygnal);
+  const zlecenie = await requestJson<JobState>("POST", "/api/images/eraser", { file_id: idPliku, mask: maska }, sygnal);
+  return waitForJob("/api/images", zlecenie, () => undefined, sygnal);
 }
 
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.

@@ -11,8 +11,8 @@
 # plan-selection
 
 ## Cel
-Wybór planu i okresu rozliczeniowego (miesiąc albo rok, dla planu płatnego) w formularzu zakładania konta: plany z cennika serwera (`GET /api/konto/platnosci/cennik`), wybór w ukrytych polach `plan` i `okres`
-żądania `POST /api/konto/rejestracja`. Strona planów (`/account/plans?plan=…&okres=…`) podświetla wybrany plan
+Wybór planu i okresu rozliczeniowego (miesiąc albo rok, dla planu płatnego) w formularzu zakładania konta: plany z cennika serwera (`GET /api/account/payments/pricing`), wybór w ukrytych polach `plan` i `okres`
+żądania `POST /api/account/registration`. Strona planów (`/account/plans?plan=…&okres=…`) podświetla wybrany plan
 i zaznacza wybrany okres. Plan płatny nie obciąża karty przy
 rejestracji: konto działa na planie bezpłatnym, a odpowiedź niesie `platnosc_url` i `dalej` na stronę planów, gdzie
 użytkownik akceptuje zgody zakupu i płaci przez Stripe.

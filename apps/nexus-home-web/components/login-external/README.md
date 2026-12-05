@@ -11,7 +11,7 @@
 # login-external
 
 ## Cel
-Przyciski „Zaloguj się przez Google/Microsoft” na stronie logowania i „Załóż konto przez …” na stronie zakładania konta oraz komunikat błędu powrotu od dostawcy (`?sso_blad=`). Dostawców podaje `GET /api/konto/sso`; bez skonfigurowanego dostawcy komponent się nie pokazuje. Przy rejestracji wymaga zaznaczonej akceptacji regulaminu. Konto z włączonym drugim składnikiem wraca na `/login#mfa=…`, gdzie `js/login.js` pokazuje krok z kodem.
+Przyciski „Zaloguj się przez Google/Microsoft” na stronie logowania i „Załóż konto przez …” na stronie zakładania konta oraz komunikat błędu powrotu od dostawcy (`?sso_blad=`). Dostawców podaje `GET /api/account/sso`; bez skonfigurowanego dostawcy komponent się nie pokazuje. Przy rejestracji wymaga zaznaczonej akceptacji regulaminu. Konto z włączonym drugim składnikiem wraca na `/login#mfa=…`, gdzie `js/login.js` pokazuje krok z kodem.
 
 ## Kto korzysta
 `js/login.js` i `js/create-account.js` w kontenerze `[data-komponent="login-external"]`.

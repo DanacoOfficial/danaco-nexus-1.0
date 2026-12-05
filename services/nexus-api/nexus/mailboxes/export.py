@@ -81,7 +81,7 @@ async def eksportuj(
     nie zostawia w przestrzeni konta połowy archiwum.
     """
     settings.data_dir.mkdir(parents=True, exist_ok=True)
-    katalog = Path(tempfile.mkdtemp(prefix="eksport-skrzynki-", dir=settings.data_dir))
+    katalog = Path(tempfile.mkdtemp(prefix="export-mailboxes-", dir=settings.data_dir))
     try:
         cel = katalog / "archiwum.zip"
         liczba = await asyncio.to_thread(archiwum_skrzynki, konto, cel, settings.poczta_timeout_s)

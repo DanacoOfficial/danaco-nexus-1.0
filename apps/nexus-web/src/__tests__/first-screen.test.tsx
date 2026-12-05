@@ -108,13 +108,13 @@ describe("Wezwanie końcowe na końcu strony produktu", () => {
 describe("nagłówek portalu", () => {
   it("pasek portalu to pasek witryny: logowanie kontem Home i „Pobierz Nexus” jak na stronie produktu", async () => {
     vi.stubGlobal("fetch", async (adres: string) => {
-      const dane = adres.includes("/konto/ja")
+      const dane = adres.includes("/account/me")
         ? { detail: "Wymagane logowanie." }
-        : adres.includes("/stan")
+        : adres.includes("/state")
           ? { admin: false }
           : { items: [], total: 0, page: 1, pages: 1, per_page: 10 };
       return new Response(JSON.stringify(dane), {
-        status: adres.includes("/konto/ja") ? 401 : 200,
+        status: adres.includes("/account/me") ? 401 : 200,
         headers: { "Content-Type": "application/json" },
       });
     });
@@ -125,7 +125,7 @@ describe("nagłówek portalu", () => {
     const aplikacja = within(naglowek).getByRole("link", { name: "Zaloguj się" });
     const pobierz = within(naglowek).getByRole("link", { name: "Pobierz Nexus" });
     expect(within(naglowek).queryByRole("link", { name: /Wypróbuj/ })).toBeNull();
-    expect(aplikacja.getAttribute("href")).toBe("/api/auth/home/zaloguj?next=%2Fczat");
+    expect(aplikacja.getAttribute("href")).toBe("/api/auth/home/login?next=%2Fczat");
     expect(pobierz.getAttribute("href")).toBe("/#instalacja");
     // Kolejność w pasku jak na stronie produktu: logowanie, instalacja.
     expect(aplikacja.compareDocumentPosition(pobierz) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();

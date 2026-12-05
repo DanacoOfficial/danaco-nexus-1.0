@@ -28,7 +28,7 @@ from nexus_home import account_directory
 from nexus_home import family_company as rodzina_firma
 from nexus_home.account_directory import MAX_HASLO, KontoKlienta, wymagaj_konta
 
-router = APIRouter(prefix="/api/konto", tags=["rodzina-firma"])
+router = APIRouter(prefix="/api/account", tags=["rodzina-firma"])
 
 BEZ_PAMIECI = {"Cache-Control": "no-store"}
 KOD_ZLE_HASLO = "haslo_nieprawidlowe"
@@ -132,44 +132,44 @@ async def _nexus(
 # --- rodzina ---
 
 
-@router.get("/rodzina")
+@router.get("/family")
 async def rodzina(request: Request, user: KontoKlienta = Depends(wymagaj_konta)) -> Response:
-    return await _nexus(request, user, "GET", "/rodzina", params=_tozsamosc(user))
+    return await _nexus(request, user, "GET", "/family", params=_tozsamosc(user))
 
 
-@router.post("/rodzina", status_code=status.HTTP_201_CREATED)
+@router.post("/family", status_code=status.HTTP_201_CREATED)
 async def zaloz_rodzine(
     payload: NowaRodzina, request: Request, user: KontoKlienta = Depends(wymagaj_konta)
 ) -> Response:
     return await _nexus(
-        request, user, "POST", "/rodzina", json={"rodzina": payload.nazwa, **_tozsamosc(user)}
+        request, user, "POST", "/family", json={"rodzina": payload.nazwa, **_tozsamosc(user)}
     )
 
 
-@router.post("/rodzina/zaproszenia", status_code=status.HTTP_201_CREATED)
+@router.post("/family/invitations", status_code=status.HTTP_201_CREATED)
 async def zaproszenie_do_rodziny(
     payload: Zaproszenie, request: Request, user: KontoKlienta = Depends(wymagaj_konta)
 ) -> Response:
-    return await _nexus(request, user, "POST", "/rodzina/zaproszenia", json={"rola": payload.rola})
+    return await _nexus(request, user, "POST", "/family/invitations", json={"rola": payload.rola})
 
 
-@router.delete("/rodzina/zaproszenia")
+@router.delete("/family/invitations")
 async def odwolaj_zaproszenia_rodziny(
     request: Request, user: KontoKlienta = Depends(wymagaj_konta)
 ) -> Response:
-    return await _nexus(request, user, "DELETE", "/rodzina/zaproszenia")
+    return await _nexus(request, user, "DELETE", "/family/invitations")
 
 
-@router.post("/rodzina/dolacz")
+@router.post("/family/join")
 async def dolacz_do_rodziny(
     payload: Dolaczenie, request: Request, user: KontoKlienta = Depends(wymagaj_konta)
 ) -> Response:
     return await _nexus(
-        request, user, "POST", "/rodzina/dolacz", json={"kod": payload.kod, **_tozsamosc(user)}
+        request, user, "POST", "/family/join", json={"kod": payload.kod, **_tozsamosc(user)}
     )
 
 
-@router.put("/rodzina/dzieci/{dziecko}/zasady")
+@router.put("/family/children/{dziecko}/rules")
 async def zasady_dziecka(
     dziecko: uuid.UUID,
     payload: UstawieniaDziecka,
@@ -180,25 +180,25 @@ async def zasady_dziecka(
     if "godziny_dostepu" not in payload.model_fields_set:
         # Starszy panel nie zna godzin dostępu: Nexus ma ich wtedy nie zmieniać.
         del tresc["godziny_dostepu"]
-    return await _nexus(request, user, "PUT", f"/rodzina/dzieci/{dziecko}/zasady", json=tresc)
+    return await _nexus(request, user, "PUT", f"/family/children/{dziecko}/rules", json=tresc)
 
 
-@router.delete("/rodzina/czlonkowie/{czlonek}")
+@router.delete("/family/members/{czlonek}")
 async def usun_z_rodziny(
     czlonek: uuid.UUID, request: Request, user: KontoKlienta = Depends(wymagaj_konta)
 ) -> Response:
-    return await _nexus(request, user, "DELETE", f"/rodzina/czlonkowie/{czlonek}")
+    return await _nexus(request, user, "DELETE", f"/family/members/{czlonek}")
 
 
 # --- organizacja ---
 
 
-@router.get("/organizacja")
+@router.get("/organization")
 async def organizacja(request: Request, user: KontoKlienta = Depends(wymagaj_konta)) -> Response:
-    return await _nexus(request, user, "GET", "/organizacja", params=_tozsamosc(user))
+    return await _nexus(request, user, "GET", "/organization", params=_tozsamosc(user))
 
 
-@router.get("/organizacja/katalog-zasad")
+@router.get("/organization/directory-rules")
 async def katalog_zasad(request: Request, user: KontoKlienta = Depends(wymagaj_konta)) -> Response:
     try:
         return _przekaz(
@@ -210,58 +210,58 @@ async def katalog_zasad(request: Request, user: KontoKlienta = Depends(wymagaj_k
         return _blad_uslugi(blad)
 
 
-@router.post("/organizacja", status_code=status.HTTP_201_CREATED)
+@router.post("/organization", status_code=status.HTTP_201_CREATED)
 async def zaloz_organizacje(
     payload: NowaOrganizacja, request: Request, user: KontoKlienta = Depends(wymagaj_konta)
 ) -> Response:
     return await _nexus(
-        request, user, "POST", "/organizacja", json={"organizacja": payload.nazwa, **_tozsamosc(user)}
+        request, user, "POST", "/organization", json={"organizacja": payload.nazwa, **_tozsamosc(user)}
     )
 
 
-@router.patch("/organizacja")
+@router.patch("/organization")
 async def zmien_nazwe_organizacji(
     payload: NowaOrganizacja, request: Request, user: KontoKlienta = Depends(wymagaj_konta)
 ) -> Response:
-    return await _nexus(request, user, "PATCH", "/organizacja", json={"organizacja": payload.nazwa})
+    return await _nexus(request, user, "PATCH", "/organization", json={"organizacja": payload.nazwa})
 
 
-@router.delete("/organizacja")
+@router.delete("/organization")
 async def usun_organizacje(request: Request, user: KontoKlienta = Depends(wymagaj_konta)) -> Response:
-    return await _nexus(request, user, "DELETE", "/organizacja")
+    return await _nexus(request, user, "DELETE", "/organization")
 
 
-@router.post("/organizacja/zaproszenia", status_code=status.HTTP_201_CREATED)
+@router.post("/organization/invitations", status_code=status.HTTP_201_CREATED)
 async def zaproszenie_do_organizacji(
     payload: Zaproszenie, request: Request, user: KontoKlienta = Depends(wymagaj_konta)
 ) -> Response:
-    return await _nexus(request, user, "POST", "/organizacja/zaproszenia", json={"rola": payload.rola})
+    return await _nexus(request, user, "POST", "/organization/invitations", json={"rola": payload.rola})
 
 
-@router.delete("/organizacja/zaproszenia")
+@router.delete("/organization/invitations")
 async def odwolaj_zaproszenia_organizacji(
     request: Request, user: KontoKlienta = Depends(wymagaj_konta)
 ) -> Response:
-    return await _nexus(request, user, "DELETE", "/organizacja/zaproszenia")
+    return await _nexus(request, user, "DELETE", "/organization/invitations")
 
 
-@router.post("/organizacja/dolacz")
+@router.post("/organization/join")
 async def dolacz_do_organizacji(
     payload: Dolaczenie, request: Request, user: KontoKlienta = Depends(wymagaj_konta)
 ) -> Response:
     return await _nexus(
-        request, user, "POST", "/organizacja/dolacz", json={"kod": payload.kod, **_tozsamosc(user)}
+        request, user, "POST", "/organization/join", json={"kod": payload.kod, **_tozsamosc(user)}
     )
 
 
-@router.put("/organizacja/zasady")
+@router.put("/organization/rules")
 async def zasady_organizacji(
     payload: ZasadyOrganizacji, request: Request, user: KontoKlienta = Depends(wymagaj_konta)
 ) -> Response:
-    return await _nexus(request, user, "PUT", "/organizacja/zasady", json={"zasady": payload.zasady})
+    return await _nexus(request, user, "PUT", "/organization/rules", json={"zasady": payload.zasady})
 
 
-@router.patch("/organizacja/czlonkowie/{czlonek}")
+@router.patch("/organization/members/{czlonek}")
 async def zmien_role_czlonka(
     czlonek: uuid.UUID,
     payload: RolaCzlonka,
@@ -269,15 +269,15 @@ async def zmien_role_czlonka(
     user: KontoKlienta = Depends(wymagaj_konta),
 ) -> Response:
     return await _nexus(
-        request, user, "PATCH", f"/organizacja/czlonkowie/{czlonek}", json={"rola": payload.rola}
+        request, user, "PATCH", f"/organization/members/{czlonek}", json={"rola": payload.rola}
     )
 
 
-@router.delete("/organizacja/czlonkowie/{czlonek}")
+@router.delete("/organization/members/{czlonek}")
 async def usun_z_organizacji(
     czlonek: uuid.UUID, request: Request, user: KontoKlienta = Depends(wymagaj_konta)
 ) -> Response:
-    return await _nexus(request, user, "DELETE", f"/organizacja/czlonkowie/{czlonek}")
+    return await _nexus(request, user, "DELETE", f"/organization/members/{czlonek}")
 
 
 # --- dane synchronizacji Nexus One ---

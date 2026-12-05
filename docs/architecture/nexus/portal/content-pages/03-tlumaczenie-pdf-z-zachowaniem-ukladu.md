@@ -77,7 +77,7 @@ do rozmów przekład z Nexusa wystarcza. Liczby, jednostki i ostrzeżenia spra
 
 ## Sprawdź na jednym dokumencie
 
-[Załóż konto Nexus Home](/api/auth/home/zaloz-konto), dołącz PDF i napisz: „Przetłumacz na polski
+[Załóż konto Nexus Home](/api/auth/home/create-account), dołącz PDF i napisz: „Przetłumacz na polski
 z zachowaniem układu”. Szczegóły dla plików PDF opisuje poradnik
 [tłumaczenie PDF z angielskiego na polski](/portal/wiedza/tlumaczenie-pdf-z-angielskiego),
 a dla umów – [tłumaczenie umów i plików DOCX](/portal/wiedza/tlumaczenie-dokumentow).

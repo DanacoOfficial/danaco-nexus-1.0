@@ -99,7 +99,7 @@ export type DoTla =
 export type AdresyPlanu = { dostep: string; plany: string };
 
 export function adresyPlanu(serwer: string): AdresyPlanu {
-  const plan = `${serwer}/api/auth/home/konto#plan`;
+  const plan = `${serwer}/api/auth/home/account#plan`;
   return { dostep: plan, plany: plan };
 }
 

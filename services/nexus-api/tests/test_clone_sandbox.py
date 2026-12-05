@@ -54,7 +54,7 @@ def test_klon_repozytorium_w_piaskownicy(
     zaloguj_administratora(client)
 
     odpowiedz = client.post(
-        "/api/kod/projekty", json={"repo_url": "https://example.com/zespol/biblioteka.git"}, headers=HEADERS
+        "/api/kod/projects", json={"repo_url": "https://example.com/zespol/biblioteka.git"}, headers=HEADERS
     )
 
     assert odpowiedz.status_code == 201, odpowiedz.text

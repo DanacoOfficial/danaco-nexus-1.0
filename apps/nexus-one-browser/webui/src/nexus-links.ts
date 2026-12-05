@@ -24,7 +24,7 @@ export function calendarEventUrl(issuer: string, title: string, address: string)
     tytul: title.slice(0, MAX_TITLE),
     opis: address,
   });
-  return `${issuer}/m/kalendarz?${query}`;
+  return `${issuer}/m/calendar?${query}`;
 }
 
 export function pageAsMarkdown(page: { title: string; url: string; text: string }): File {

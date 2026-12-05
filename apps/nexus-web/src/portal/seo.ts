@@ -210,7 +210,7 @@ export function oferta(dane: {
   };
 }
 
-/** Plan z odpowiedzi `GET /api/platnosci/cennik` — tylko pola, z których powstaje oferta. */
+/** Plan z odpowiedzi `GET /api/payments/pricing` — tylko pola, z których powstaje oferta. */
 export interface PlanCennika {
   kod: string;
   nazwa: string;

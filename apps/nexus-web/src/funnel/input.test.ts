@@ -34,10 +34,10 @@ afterEach(() => {
 
 describe("źródło wejścia", () => {
   it("bierze kampanię, wezwanie, stronę i samą domenę odsyłającą", () => {
-    expect(parametryWejscia("?utm_source=ads&utm_medium=cpc&x=1", "https://www.google.pl/search?q=tajne", "/api/auth/home/zaloz-konto")).toEqual({
+    expect(parametryWejscia("?utm_source=ads&utm_medium=cpc&x=1", "https://www.google.pl/search?q=tajne", "/api/auth/home/create-account")).toEqual({
       utm_source: "ads",
       utm_medium: "cpc",
-      strona: "/api/auth/home/zaloz-konto",
+      strona: "/api/auth/home/create-account",
       odsylajacy: "www.google.pl",
     });
     expect(parametryWejscia("", "nie-adres", "")).toBeNull();
@@ -51,14 +51,14 @@ describe("źródło wejścia", () => {
 
   it("dopisuje parametry tylko do zakładania konta w tej samej witrynie", () => {
     const search = "?utm_source=ads&utm_campaign=proba&z=hero";
-    expect(zParametramiWejscia("/api/auth/home/zaloz-konto", search, ORIGIN)).toBe("/api/auth/home/zaloz-konto?utm_source=ads&utm_campaign=proba&z=hero");
-    expect(zParametramiWejscia("/api/auth/home/zaloz-konto#start", search, ORIGIN)).toBe("/api/auth/home/zaloz-konto?utm_source=ads&utm_campaign=proba&z=hero#start");
+    expect(zParametramiWejscia("/api/auth/home/create-account", search, ORIGIN)).toBe("/api/auth/home/create-account?utm_source=ads&utm_campaign=proba&z=hero");
+    expect(zParametramiWejscia("/api/auth/home/create-account#start", search, ORIGIN)).toBe("/api/auth/home/create-account?utm_source=ads&utm_campaign=proba&z=hero#start");
     // Parametr już obecny w odsyłaczu ma pierwszeństwo.
-    expect(zParametramiWejscia("/api/auth/home/zaloz-konto?z=stopka", search, ORIGIN)).toBe("/api/auth/home/zaloz-konto?z=stopka&utm_source=ads&utm_campaign=proba");
-    for (const href of ["/portal/cennik", "/portal/konto?widok=rejestracja", "https://obca.pl/api/auth/home/zaloz-konto", "/api/auth/home/zaloz-kontoo", "mailto:x@y.pl"]) {
+    expect(zParametramiWejscia("/api/auth/home/create-account?z=stopka", search, ORIGIN)).toBe("/api/auth/home/create-account?z=stopka&utm_source=ads&utm_campaign=proba");
+    for (const href of ["/portal/cennik", "/portal/konto?widok=rejestracja", "https://obca.pl/api/auth/home/create-account", "/api/auth/home/create-kontoo", "mailto:x@y.pl"]) {
       expect(zParametramiWejscia(href, search, ORIGIN)).toBe(href);
     }
-    expect(zParametramiWejscia("/api/auth/home/zaloz-konto", "", ORIGIN)).toBe("/api/auth/home/zaloz-konto");
+    expect(zParametramiWejscia("/api/auth/home/create-account", "", ORIGIN)).toBe("/api/auth/home/create-account");
   });
 
   it("kliknięty odsyłacz zakładania konta niesie kampanię dalej", () => {
@@ -67,11 +67,11 @@ describe("źródło wejścia", () => {
     // jsdom nie przechodzi między dokumentami — sprawdzamy sam adres odsyłacza po kliknięciu.
     const bezNawigacji = (zdarzenie: Event) => zdarzenie.preventDefault();
     document.addEventListener("click", bezNawigacji);
-    document.body.innerHTML = '<a href="/api/auth/home/zaloz-konto"><span>Załóż konto</span></a><a href="/portal/oferta">Oferta</a>';
+    document.body.innerHTML = '<a href="/api/auth/home/create-account"><span>Załóż konto</span></a><a href="/portal/oferta">Oferta</a>';
     const [zaloz, oferta] = Array.from(document.querySelectorAll("a"));
     zaloz.querySelector("span")?.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
     oferta.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
-    expect(zaloz.getAttribute("href")).toBe("/api/auth/home/zaloz-konto?utm_source=Newsletter&utm_campaign=jesien&z=cennik-pro");
+    expect(zaloz.getAttribute("href")).toBe("/api/auth/home/create-account?utm_source=Newsletter&utm_campaign=jesien&z=cennik-pro");
     expect(oferta.getAttribute("href")).toBe("/portal/oferta");
     zdejmij();
     document.removeEventListener("click", bezNawigacji);

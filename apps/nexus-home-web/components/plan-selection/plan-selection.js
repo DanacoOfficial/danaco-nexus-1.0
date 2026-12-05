@@ -8,7 +8,7 @@
 // Author:           Danaco Official
 // Version:          1.0.0, 2026-12-05
 // License:          see the LICENSE file or https://www.danaco-group.pl
-const ADRES_CENNIKA = "/api/konto/platnosci/cennik";
+const ADRES_CENNIKA = "/api/account/payments/pricing";
 const PLAN_DOMYSLNY = "free";
 const OKRESY = [
   { kod: "miesiac", etykieta: "Miesięcznie" },
@@ -32,7 +32,7 @@ const ukryte = (nazwa, wartosc) => {
 
 /**
  * Wybór planu i okresu rozliczeniowego przy rejestracji. Plany pochodzą z cennika serwera
- * (`GET /api/konto/platnosci/cennik`); wybór trafia do ukrytych pól `plan` i `okres` formularza. Plan płatny nie
+ * (`GET /api/account/payments/pricing`); wybór trafia do ukrytych pól `plan` i `okres` formularza. Plan płatny nie
  * obciąża karty przy rejestracji: konto działa na planie bezpłatnym, a płatność zaczyna się na stronie planów po
  * założeniu konta, gdzie wybrany plan i okres są podświetlone.
  * Bez odpowiedzi cennika komponent się nie pokazuje, a rejestracja zakłada konto na planie bezpłatnym.

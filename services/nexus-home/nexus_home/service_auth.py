@@ -13,7 +13,7 @@
 Klucz leży w pliku ``Settings.internal_key_file`` (ta sama treść w obu programach, co najmniej 32 bajty).
 Nagłówek ``X-Nexus-Podpis: <czas unix>.<hmac>`` obejmuje czas, metodę, ścieżkę z zapytaniem i skrót treści;
 podpis starszy albo nowszy o ``WINDOW_S`` sekund jest odrzucany. Klucz nie przechodzi przez sieć. Trasy leżą
-pod ``/wewnetrzne/…``, której Caddy nie przekazuje na zewnątrz; bez pliku klucza odpowiadają 404.
+pod ``/internal/…``, której Caddy nie przekazuje na zewnątrz; bez pliku klucza odpowiadają 404.
 """
 
 from __future__ import annotations
@@ -71,7 +71,7 @@ def _request_path(request: Request) -> str:
 
 
 async def require_signature(request: Request) -> None:
-    """Zależność tras ``/wewnetrzne/…``: 404 bez klucza (API wyłączone), 401 przy złym podpisie."""
+    """Zależność tras ``/internal/…``: 404 bez klucza (API wyłączone), 401 przy złym podpisie."""
     key = load_key(request.app.state.settings.internal_key_file)
     if key is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND)

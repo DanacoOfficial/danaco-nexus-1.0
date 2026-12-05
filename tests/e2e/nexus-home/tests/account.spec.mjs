@@ -61,7 +61,7 @@ async function zalozKontoFormularzem(page, email = nowyAdres()) {
 }
 
 test("założenie konta z adresem aplikacji wraca do aplikacji", async ({ page }) => {
-  const powrot = `${ADRES_APLIKACJI}/api/auth/home/zaloguj`;
+  const powrot = `${ADRES_APLIKACJI}/api/auth/home/login`;
   await page.route(`${ADRES_APLIKACJI}/**`, (trasa) =>
     trasa.fulfill({ status: 200, contentType: "text/html", body: "<!doctype html><title>Aplikacja</title>" }),
   );
@@ -180,7 +180,7 @@ test("zajęty adres przy rejestracji daje komunikat zaplecza [bez kontroli konso
 });
 
 test("wstrzymane zakładanie kont pokazuje komunikat zamiast formularza [bez kontroli konsoli]", async ({ page }) => {
-  await page.route("**/api/account/stan", (trasa) => trasa.fulfill({ json: { registration_open: false } }));
+  await page.route("**/api/account/state", (trasa) => trasa.fulfill({ json: { registration_open: false } }));
   await page.goto("/create-account");
   await expect(page.getByRole("heading", { name: "Zakładanie kont jest wstrzymane" })).toBeVisible();
   await expect(page.locator("#rejestracja-formularz")).toBeHidden();
@@ -188,7 +188,7 @@ test("wstrzymane zakładanie kont pokazuje komunikat zamiast formularza [bez kon
 
 test("awaria sieci przy logowaniu daje zrozumiały komunikat [bez kontroli konsoli]", async ({ page }) => {
   await page.goto("/login");
-  await page.route("**/api/account/logowanie", (trasa) => trasa.abort());
+  await page.route("**/api/account/login", (trasa) => trasa.abort());
   await page.getByLabel("Adres e-mail").fill("ktos@example.com");
   await page.getByLabel("Hasło", { exact: true }).fill(HASLO);
   await page.getByRole("button", { name: "Zaloguj się" }).click();
@@ -242,17 +242,17 @@ test("zmiana hasła z wylogowaniem wszędzie kończy sesję", async ({ page }) =
 
 test("błąd wczytania konta i listy aplikacji ma ponowienie [bez kontroli konsoli]", async ({ page }) => {
   await zalozKontoPrzezApi(page.request);
-  await page.route("**/api/account/ja", (trasa) => trasa.abort());
+  await page.route("**/api/account/me", (trasa) => trasa.abort());
   await page.goto("/account");
   await expect(page.getByRole("heading", { name: "Nie udało się wczytać konta" })).toBeVisible();
-  await page.unroute("**/api/account/ja");
-  await page.route("**/api/account/urzadzenia", (trasa) => trasa.fulfill({ status: 500, json: { detail: "wewnętrzny błąd" } }));
+  await page.unroute("**/api/account/me");
+  await page.route("**/api/account/devices", (trasa) => trasa.fulfill({ status: 500, json: { detail: "wewnętrzny błąd" } }));
   await page.getByRole("button", { name: "Spróbuj ponownie" }).click();
   await expect(page.getByRole("heading", { name: "Twoje konto" })).toBeVisible();
   const komunikat = page.getByRole("alert").filter({ hasText: "Coś poszło nie tak po naszej stronie" });
   await expect(komunikat).toBeVisible();
   await expect(page.getByText("wewnętrzny błąd")).toHaveCount(0);
-  await page.unroute("**/api/account/urzadzenia");
+  await page.unroute("**/api/account/devices");
   await page.getByRole("button", { name: "Spróbuj ponownie" }).click();
   await expect(page.getByText("Żadna aplikacja nie jest teraz zalogowana tym kontem.")).toBeVisible();
 });

@@ -8,7 +8,7 @@
 # Author:           Danaco Official
 # Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
-"""Publiczne pobieranie instalatorów: ``/pobierz/<plik>`` (bez logowania).
+"""Publiczne pobieranie instalatorów: ``/download/<plik>`` (bez logowania).
 
 Pliki leżą w ``<data_dir>/pobieranie``; serwowane są wyłącznie nazwy z białej listy,
 więc katalog nie może posłużyć do udostępnienia niczego innego. Sumy SHA-256 tych plików liczy
@@ -17,7 +17,7 @@ publikacja (``nexus-cli pobieranie --sumy`` zapisuje ``SUMY.json``), nie żądan
 Klienci z wydania: kontrola wydań buduje klientów do ``<wersja>/pobieranie`` razem
 z ``MANIFEST.json`` (commit, wersja, rozmiar i sha256 każdego pliku, ``podpisany`` przy APK
 i przy instalatorze podpisanym Authenticode; ``tools/nexus/release-checks/clients.sh``). Przy
-``DANACO_NEXUS_1_DOWNLOAD_FROM_RELEASES=1`` ``/pobierz`` serwuje wyłącznie pliki wersji, na której stoi etap,
+``DANACO_NEXUS_1_DOWNLOAD_FROM_RELEASES=1`` ``/download`` serwuje wyłącznie pliki wersji, na której stoi etap,
 i podaje
 jej wersję oraz commit. Publikacja zmienia się wtedy razem z wersją — przy promocji i przy cofnięciu,
 jednym przełączeniem dowiązania, bez kopiowania. Katalog danych nie jest wtedy czytany: APK bez znacznika
@@ -50,7 +50,7 @@ from nexus.repo_layout import CODE_ROOT
 
 logger = logging.getLogger(__name__)
 
-router = APIRouter(prefix="/pobierz", tags=["pobieranie"])
+router = APIRouter(prefix="/download", tags=["pobieranie"])
 
 # Nazwa pliku -> (typ MIME, opis).
 DOWNLOADS: dict[str, tuple[str, str]] = {

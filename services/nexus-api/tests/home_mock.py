@@ -269,14 +269,14 @@ class AtrapaHome:
             return httpx.Response(200, json=self.jwks())
         if sciezka == "/oauth/token":
             return self._token(dict(parse_qs(zadanie.content.decode())))
-        if sciezka == "/api/dostep/ja":
+        if sciezka == "/api/access/me":
             return self._dostep_tokenu(zadanie)
-        if sciezka == "/api/konto/platnosci/cennik":
+        if sciezka == "/api/account/payments/pricing":
             return httpx.Response(200, json={"plany": [{"kod": "professional", "nazwa": "Professional"}]})
         if zadanie.headers.get("authorization") != f"Bearer {KLUCZ_APLIKACJI}":
             return httpx.Response(401, json={"detail": "Wymagany klucz aplikacji."})
         czesci = sciezka.strip("/").split("/")
-        if czesci[:3] != ["api", "dostep", "konta"] or len(czesci) < 4:
+        if czesci[:3] != ["api", "access", "accounts"] or len(czesci) < 4:
             return httpx.Response(404, json={"detail": "Nie ma takiego punktu."})
         sub = uuid.UUID(czesci[3])
         if len(czesci) == 4:
@@ -285,16 +285,16 @@ class AtrapaHome:
         if not wpis.istnieje:
             return httpx.Response(404, json={"detail": "Nie ma takiego konta."})
         reszta = "/".join(czesci[4:])
-        if reszta == "rozliczenie":
+        if reszta == "settlement":
             if not wpis.aktywne:
                 return httpx.Response(409, json={"detail": "Konto jest zablokowane."})
             return httpx.Response(200, json=self._rozliczenie(wpis))
-        if reszta == "kredyty/przed-zleceniem":
+        if reszta == "credits/before-order":
             if not wpis.aktywne:
                 return httpx.Response(409, json={"detail": "Konto jest zablokowane."})
             kredyty = self._kredyty(wpis)
             return httpx.Response(200, json={"wystarczy": kredyty["saldo"] >= 1, "kredyty": kredyty})
-        if reszta == "kredyty/obciazenia":
+        if reszta == "credits/charges":
             return self._obciaz(wpis, json.loads(zadanie.content))
         return httpx.Response(404, json={"detail": "Nie ma takiego punktu."})
 

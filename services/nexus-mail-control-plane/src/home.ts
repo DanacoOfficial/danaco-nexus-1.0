@@ -110,7 +110,7 @@ async function access(response: Response): Promise<HomeAccess> {
   };
 }
 
-/** `/api/dostep` of Nexus Home: with the person's token, or with the application key and `sub`. */
+/** `/api/access` of Nexus Home: with the person's token, or with the application key and `sub`. */
 export function homeAccounts(config: HomeConfig, fetchImpl: typeof fetch = fetch): HomeAccounts {
   const ask = async (path: string, bearer: string): Promise<Response> => {
     try {
@@ -124,13 +124,13 @@ export function homeAccounts(config: HomeConfig, fetchImpl: typeof fetch = fetch
   };
   return {
     async byToken(token) {
-      const response = await ask(`/api/dostep/ja?aplikacja=${APPLICATION}`, token);
+      const response = await ask(`/api/access/me?aplikacja=${APPLICATION}`, token);
       if (response.status === 401) return null;
       if (!response.ok) throw new HomeUnavailableError(response.status);
       return access(response);
     },
     async bySubject(subject) {
-      const response = await ask(`/api/dostep/konta/${encodeURIComponent(subject)}`, config.HOME_APP_KEY);
+      const response = await ask(`/api/access/accounts/${encodeURIComponent(subject)}`, config.HOME_APP_KEY);
       if (!response.ok) throw new HomeUnavailableError(response.status);
       return access(response);
     },

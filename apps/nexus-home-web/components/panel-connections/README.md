@@ -11,7 +11,7 @@
 # panel-connections
 
 ## Cel
-Sekcja „Konta zewnętrzne” panelu konta Nexus Home: połączenia z kontami Google i Microsoft (lista, połączenie, odłączenie) oraz komunikat o błędzie powrotu od dostawcy (`?sso_blad=`). Dane: `/api/konto/sso…` (`nexus_accounts/api/sso.py`). Dostawca bez konfiguracji etapu nie ma przycisku.
+Sekcja „Konta zewnętrzne” panelu konta Nexus Home: połączenia z kontami Google i Microsoft (lista, połączenie, odłączenie) oraz komunikat o błędzie powrotu od dostawcy (`?sso_blad=`). Dane: `/api/account/sso…` (`nexus_accounts/api/sso.py`). Dostawca bez konfiguracji etapu nie ma przycisku.
 
 ## Kto korzysta
 `js/panel.js` montuje komponent w kontenerze `[data-komponent="panel-connections"]` strony `account.html` po wczytaniu konta.

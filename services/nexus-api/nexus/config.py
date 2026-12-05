@@ -481,10 +481,10 @@ class Settings(BaseSettings):
     home_wystawca: str = ""
     home_klient: str = "nexus-web"
     home_klucz_file: Path = Field(default_factory=_w_sekretach("home-app-key"))
-    # Sekret, którym Home wywołuje wewnętrzne punkty rodzin i organizacji (``/api/wewnetrzne``); bez pliku
+    # Sekret, którym Home wywołuje wewnętrzne punkty rodzin i organizacji (``/api/internal``); bez pliku
     # albo z pustym plikiem każde takie wywołanie dostaje 401 (``sekret_niezgodny``).
     home_sekret_wewnetrzny_file: Path = Field(default_factory=_w_sekretach("home-sekret-wewnetrzny"))
-    # Sekret zdarzeń konta z Home (``POST /api/wewnetrzne/zdarzenia-konta``, nagłówek ``X-Nexus-Sekret``):
+    # Sekret zdarzeń konta z Home (``POST /api/internal/account-events``, nagłówek ``X-Nexus-Sekret``):
     # osobny na aplikację, nie wspólny z punktami rodzin i organizacji; bez pliku albo z pustym plikiem
     # zdarzenie dostaje 401.
     home_zdarzenia_sekret_file: Path = Field(default_factory=_w_sekretach("home-zdarzenia-sekret"))
@@ -678,7 +678,7 @@ class Settings(BaseSettings):
 
     @property
     def downloads_dir(self) -> Path:
-        """Katalog instalatorów udostępnianych pod ``/pobierz/<plik>``."""
+        """Katalog instalatorów udostępnianych pod ``/download/<plik>``."""
         return self.pobieranie_dir or self.data_dir / "pobieranie"
 
     # --- moduł tworczy ---

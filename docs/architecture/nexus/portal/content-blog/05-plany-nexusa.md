@@ -75,7 +75,7 @@ płatnych: rozmowy asystenta, zadania, bazę wiedzy i pliki ponad przydział teg
 
 ## Od czego zacząć
 
-[Załóż konto Nexus Home](/api/auth/home/zaloz-konto), wybierz plan z asystentem i zleć jedno własne
+[Załóż konto Nexus Home](/api/auth/home/create-account), wybierz plan z asystentem i zleć jedno własne
 zadanie. Po nim będziesz wiedzieć, czy wystarczą Ci cztery zadania naraz, czy potrzebujesz od razu ośmiu.
 
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->

@@ -61,9 +61,9 @@ afterAll(async () => {
 
 describe('Nexus One against the accounts contract', () => {
   it('uses only operations the contract declares, with the credential the contract names', () => {
-    const own = spec.paths['/api/dostep/ja']!.get!;
+    const own = spec.paths['/api/access/me']!.get!;
     expect(own.security).toEqual([{ tokenDostepu: [] }]);
-    const byAccount = spec.paths['/api/dostep/konta/{konto_id}']!.get!;
+    const byAccount = spec.paths['/api/access/accounts/{konto_id}']!.get!;
     expect(byAccount.security).toEqual([{ kluczAplikacji: [] }]);
     expect(spec.paths['/.well-known/jwks.json']!.get).toBeDefined();
     // `aplikacja` is required on /ja; /konta takes the application from the key.
@@ -153,7 +153,7 @@ describe('Nexus One against the accounts contract', () => {
       expect(request.authorization).toMatch(/^Bearer \S+$/);
     }
     const [own, byAccount] = home.requests.slice(-2);
-    expect(own).toMatchObject({ path: '/api/dostep/ja', application: HOME_APPLICATION });
+    expect(own).toMatchObject({ path: '/api/access/me', application: HOME_APPLICATION });
     expect(byAccount!.authorization).toMatch(/^Bearer nxa_[A-Za-z0-9_-]{43}$/);
   });
 });

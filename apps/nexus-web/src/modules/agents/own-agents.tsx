@@ -83,7 +83,7 @@ function Formularz({
 
   useEffect(() => {
     if (dane.tryb !== "code") return;
-    request<{ name: string }[]>("GET", "/api/kod/projekty")
+    request<{ name: string }[]>("GET", "/api/kod/projects")
       .then((pozycje) => {
         setProjekty(pozycje.map((pozycja) => pozycja.name));
         setDane((biezace) => ({ ...biezace, projekt: biezace.projekt || pozycje[0]?.name || "" }));

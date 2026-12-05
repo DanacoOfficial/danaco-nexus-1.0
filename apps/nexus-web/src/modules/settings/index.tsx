@@ -37,7 +37,7 @@ import { OknoZgodyWizerunku, useZgodaWizerunku } from "../likeness/consent-liken
 /** Klucz głosu — ten sam, którego używa okno rozmowy głosowej. */
 const KLUCZ_GLOSU = "nexus-voice";
 
-/** Profil z `GET /api/konto` — dane konta Nexus Home. */
+/** Profil z `GET /api/account` — dane konta Nexus Home. */
 interface Profil {
   nazwa: string;
   email: string;
@@ -460,7 +460,7 @@ function Bezpieczenstwo() {
   const [stan, setStan] = useState("");
 
   const wczytaj = useCallback(() => {
-    apiRequest<Sesja[]>("GET", "/api/konto/sesje")
+    apiRequest<Sesja[]>("GET", "/api/account/sessions")
       .then(setSesje)
       .catch(() => setSesje([]));
   }, []);
@@ -470,7 +470,7 @@ function Bezpieczenstwo() {
   const zakoncz = async () => {
     setStan("Wylogowywanie…");
     try {
-      const wynik = await apiRequest<{ zakonczone: number }>("POST", "/api/konto/sesje/zakoncz-pozostale");
+      const wynik = await apiRequest<{ zakonczone: number }>("POST", "/api/account/sessions/end-others");
       setStan(
         wynik.zakonczone === 0
           ? "Nie było innych zalogowanych przeglądarek."
@@ -483,7 +483,7 @@ function Bezpieczenstwo() {
   };
 
   const pobierz = async () => {
-    const dane = await apiRequest<unknown>("GET", "/api/konto/eksport");
+    const dane = await apiRequest<unknown>("GET", "/api/account/export");
     const plik = new Blob([JSON.stringify(dane, null, 2)], { type: "application/json" });
     const adres = URL.createObjectURL(plik);
     const odsylacz = document.createElement("a");
@@ -540,7 +540,7 @@ export function CoNowego() {
   const [wszystkie, setWszystkie] = useState(false);
 
   useEffect(() => {
-    void apiRequest<{ pozycje: Nowosc[]; wszystkich: number; wydanie: string }>("GET", "/api/nowosci")
+    void apiRequest<{ pozycje: Nowosc[]; wszystkich: number; wydanie: string }>("GET", "/api/news")
       .then(setDane)
       .catch(() => setDane({ pozycje: [], wszystkich: 0, wydanie: "" }));
   }, []);
@@ -621,7 +621,7 @@ function UstawieniaPage({ openModule }: ModulePageProps) {
 
   useEffect(() => {
     wczytajPreferencje().then(setDane).catch(() => undefined);
-    apiRequest<Profil>("GET", "/api/konto").then(setProfil).catch(() => setProfil(null));
+    apiRequest<Profil>("GET", "/api/account").then(setProfil).catch(() => setProfil(null));
   }, []);
 
   const ustaw = useCallback((zmiany: Partial<Preferencje>) => {

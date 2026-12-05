@@ -389,7 +389,7 @@ def _na_ekran_logowania(kod: str, dalej: str = "/") -> RedirectResponse:
     return RedirectResponse(f"/zaloguj?blad={kod}&next={quote(dalej, safe='')}", status_code=302)
 
 
-@router.get("/home/zaloguj", include_in_schema=False)
+@router.get("/home/login", include_in_schema=False)
 async def zaloguj_home(request: Request, next: str = "/") -> Response:
     """Logowanie kontem Home; ``state`` w domenie nadrzędnej (strona ``nexus.`` wraca na ``app.``)."""
     settings = request.app.state.settings
@@ -410,7 +410,7 @@ async def zaloguj_home(request: Request, next: str = "/") -> Response:
     return odpowiedz
 
 
-@router.get("/home/powrot", include_in_schema=False)
+@router.get("/home/return", include_in_schema=False)
 async def powrot_home(request: Request) -> Response:
     """Powrót z Home: sesja Nexusa dla przestrzeni konta i przejście pod zapamiętany adres."""
     settings = request.app.state.settings
@@ -443,13 +443,13 @@ async def powrot_home(request: Request) -> Response:
     return odpowiedz
 
 
-@router.get("/home/konto", include_in_schema=False)
+@router.get("/home/account", include_in_schema=False)
 async def konto_home(request: Request) -> Response:
     """Panel konta w Nexus Home: profil, hasło, plan, płatności i grupa."""
     return RedirectResponse(f"{request.app.state.settings.home_url.rstrip('/')}/account", status_code=302)
 
 
-@router.post("/home/wylogowanie-zaplecza", include_in_schema=False)
+@router.post("/home/logout-backend", include_in_schema=False)
 async def wylogowanie_zaplecza(request: Request) -> Response:
     """Back-channel logout z Nexus Home (OpenID Connect Back-Channel Logout 1.0, umowa kont).
 
@@ -471,14 +471,14 @@ async def wylogowanie_zaplecza(request: Request) -> Response:
     return Response(status_code=200, headers=naglowki)
 
 
-@router.get("/home/zaloz-konto", include_in_schema=False)
+@router.get("/home/create-account", include_in_schema=False)
 async def zaloz_konto_home(request: Request) -> Response:
     """Zakładanie konta w Home z powrotem do logowania Nexusa (adres z DANACO_NEXUS_1_HOME_RETURN_ALLOWED)."""
     settings = request.app.state.settings
     adres = f"{settings.home_url.rstrip('/')}/create-account"
     parametry = {}
     if settings.public_url:
-        parametry["next"] = f"{settings.public_url.rstrip('/')}/api/auth/home/zaloguj"
+        parametry["next"] = f"{settings.public_url.rstrip('/')}/api/auth/home/login"
     parametry |= {nazwa: tekst[:200] for nazwa, tekst in request.query_params.items() if nazwa in KAMPANIA}
     if parametry:
         adres = f"{adres}?{urlencode(parametry, quote_via=quote, safe='')}"

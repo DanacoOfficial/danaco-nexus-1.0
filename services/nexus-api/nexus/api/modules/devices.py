@@ -47,7 +47,7 @@ from nexus.api.auth import (
 from nexus.db import Conversation, Database, DeviceToken, UserSession, utcnow
 from nexus.models.nexus_one import OidcHasloChmury
 
-router = APIRouter(prefix="/api/urzadzenia", tags=["urzadzenia"], dependencies=[Depends(require_session)])
+router = APIRouter(prefix="/api/devices", tags=["urzadzenia"], dependencies=[Depends(require_session)])
 
 
 class NewDevice(BaseModel):

@@ -16,8 +16,8 @@ Trzy moduły aplikacji wykrywane automatycznie przez wspólny szkielet
 | Moduł | Interfejs | API | Narzędzia agenta |
 |---|---|---|---|
 | Cloud | `frontend/src/modules/cloud/` | `/api/cloud/*` (`nexus/api/modules/cloud.py`) | istniejące `cloud_browse`, `cloud_import`, `cloud_save` |
-| Poczta | `frontend/src/modules/mail/` | `/api/poczta/*` (`nexus/api/modules/mail.py`) | `mail_list`, `mail_search`, `mail_read`, `mail_draft`, `mail_send` |
-| Kalendarz | `frontend/src/modules/calendar/` | `/api/kalendarz/*` (`nexus/api/modules/calendar.py`) | `calendar_list`, `calendar_create`, `calendar_update`, `calendar_delete` |
+| Poczta | `frontend/src/modules/mail/` | `/api/mail/*` (`nexus/api/modules/mail.py`) | `mail_list`, `mail_search`, `mail_read`, `mail_draft`, `mail_send` |
+| Kalendarz | `frontend/src/modules/calendar/` | `/api/calendar/*` (`nexus/api/modules/calendar.py`) | `calendar_list`, `calendar_create`, `calendar_update`, `calendar_delete` |
 
 Wspólne elementy interfejsu trzech modułów leżą w `frontend/src/modules/_office/` (katalog bez
 `index.tsx`, więc rejestr go pomija): klient HTTP z nagłówkiem CSRF, ikony, okna, potwierdzenia.
@@ -29,9 +29,9 @@ zapisują propozycję w tabeli `biuro_oczekujace` (`nexus/models/office.py`, obs
 `nexus/pending.py`). Wykonuje ją dopiero użytkownik:
 
 - Poczta → „Oczekujące” → „Sprawdź i wyślij” (edycja adresatów i treści) → „Wyślij” → potwierdzenie
-  adresatów → `POST /api/poczta/wyslij/<id>` (sesja + nagłówek `X-Nexus-Request`).
+  adresatów → `POST /api/mail/send/<id>` (sesja + nagłówek `X-Nexus-Request`).
 - Kalendarz → pasek „Nexus prosi o usunięcie…” → „Usuń” → potwierdzenie →
-  `POST /api/kalendarz/oczekujace/<id>/zatwierdz`.
+  `POST /api/calendar/pending/<id>/zatwierdz`.
 
 Wysyłka jest chroniona przed podwójnym kliknięciem (stan `running` ustawiany atomowo), błąd SMTP
 przywraca wiadomość do oczekujących z opisem błędu. Szkic w skrzynce (`mail_draft`, folder Szkice przez
@@ -80,18 +80,18 @@ Format pliku (`DANACO_NEXUS_1_MAIL_CONFIG_FILE`, domyślnie `poczta.json` w kata
 
 Serwery skrzynki muszą mieć adresy publiczne i porty poczty (993, 143, 465, 587, 25): łączy się
 z nimi maszyna Nexusa, więc formularz konta nie może posłużyć do sondowania usług na `127.0.0.1`
-ani w sieci wewnętrznej. `POST /api/poczta/konta/sprawdz` i `POST /api/poczta/konta` odrzucają
+ani w sieci wewnętrznej. `POST /api/mail/accounts/check` i `POST /api/mail/accounts` odrzucają
 inne serwery kodem 400 (`_konto`), a `nexus.mail` powtarza tę kontrolę przy każdym połączeniu IMAP
 i SMTP (`sprawdz_serwer`) — zapisana nazwa może później wskazać inny adres.
 
 Bezpieczeństwo czytania: treść HTML oczyszcza DOMPurify (osobna instancja, bez skryptów, formularzy,
 ramek i zdarzeń) i jest wyświetlana w Shadow DOM (style e-maila nie wpływają na aplikację).
 Zdalne obrazy są domyślnie zablokowane; „Pokaż obrazy” ładuje je przez proxy
-`GET /api/poczta/obraz?url=` (tylko publiczne adresy IP, porty 80/443, typy obrazów, do 5 MB,
+`GET /api/mail/image?url=` (tylko publiczne adresy IP, porty 80/443, typy obrazów, do 5 MB,
 najwyżej 3 przekierowania – bez ujawniania nadawcy adresu IP użytkownika). Obrazy `cid:` wskazują
 załączniki wiadomości. Treść e-maili to dla agenta dane, nie polecenia (opis `mail_read`).
 
-„Odpowiedz z Nexusem” (`POST /api/poczta/odpowiedz-z-nexusem`) otwiera rozmowę, w której asystent czyta
+„Odpowiedz z Nexusem” (`POST /api/mail/reply-z-nexusem`) otwiera rozmowę, w której asystent czyta
 wiadomość i przygotowuje odpowiedź narzędziem `mail_send` – trafia ona do „Oczekujących”.
 
 ## Kalendarz
@@ -105,7 +105,7 @@ w telefonie daje komunikat „Wydarzenie zmieniło się w międzyczasie”.
 
 Interfejs: widok tygodnia (siatka godzin, nakładające się wydarzenia obok siebie), miesiąca i listy na 14 dni
 (domyślny na telefonie), filtr kalendarzy, dodawanie/zmiana/usuwanie, przypomnienia (VALARM), powtarzanie
-(RRULE), „Zaplanuj z Nexusem” (`POST /api/kalendarz/zaplanuj` – rozmowa, w której asystent sprawdza terminy
+(RRULE), „Zaplanuj z Nexusem” (`POST /api/calendar/schedule` – rozmowa, w której asystent sprawdza terminy
 i dodaje wydarzenia) oraz instrukcja synchronizacji: Android przez DAVx⁵ (lub aplikację Nextcloud →
 „Synchronizuj kalendarz i kontakty”), iPhone (konto CalDAV), Thunderbird. Adres CalDAV:
 `https://cloud.danaco-nexus.pl/remote.php/dav`.

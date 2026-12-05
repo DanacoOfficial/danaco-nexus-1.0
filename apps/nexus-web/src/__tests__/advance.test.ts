@@ -52,7 +52,7 @@ describe("wejście do aplikacji ze strony produktu", () => {
   afterEach(() => zapamietajZalogowanie(false));
 
   it("gość dostaje logowanie, zalogowany — okno aplikacji", () => {
-    expect(wejscieDoAplikacji()).toEqual({ adres: "/api/auth/home/zaloguj?next=%2Fczat", etykieta: "Zaloguj się" });
+    expect(wejscieDoAplikacji()).toEqual({ adres: "/api/auth/home/login?next=%2Fczat", etykieta: "Zaloguj się" });
     zapamietajZalogowanie(true);
     expect(wejscieDoAplikacji()).toEqual({ adres: "/czat", etykieta: "Otwórz aplikację" });
   });

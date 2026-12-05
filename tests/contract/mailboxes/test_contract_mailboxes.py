@@ -198,7 +198,7 @@ def test_trasy_uslugowe_mail_istnieja_w_kodzie_tylko_gdy_umowa_je_opisuje() -> N
     assert "@Controller('v1/service/accounts')" in zrodlo and "@Post(':sub/mailbox')" in zrodlo
     assert "@Delete(':sub')" in zrodlo and "@HttpCode(204)" in zrodlo
     assert "@Controller('v1/service/addresses')" in zrodlo and "@Get(':nazwa')" in zrodlo
-    assert "@Controller('wewnetrzne/zdarzenia-konta')" in zrodlo
+    assert "@Controller('internal/account-events')" in zrodlo
     usuwanie = MAIL / "serwer/apps/control-plane/src/mailboxes/account-purge.service.ts"
     assert "409, 'legal-hold'" in usuwanie.read_text(encoding="utf-8")
     assert "ADDRESS_GRACE_DAYS: z.coerce.number().int().min(0).default(365)" in (

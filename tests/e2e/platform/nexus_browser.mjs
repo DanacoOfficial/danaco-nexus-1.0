@@ -58,7 +58,7 @@ const kontekst = await przegladarka.newContext({
 });
 const strona = await kontekst.newPage();
 try {
-  await strona.goto(`${nexus}/api/auth/home/zaloguj?next=/`, { waitUntil: "domcontentloaded" });
+  await strona.goto(`${nexus}/api/auth/home/login?next=/`, { waitUntil: "domcontentloaded" });
   await strona.waitForURL(/\/zaloguj/, { timeout: LIMIT_MS });
   const home = new URL(strona.url()).origin;
   krok(true, `strona logowania Nexus Home: ${bezZapytania(strona.url())}`);
@@ -95,7 +95,7 @@ try {
   }
   if (krok(adresWylogowania.startsWith(home), "adres wylogowania z Nexus Home")) {
     await strona.goto(adresWylogowania, { waitUntil: "domcontentloaded" });
-    const stanHome = await strona.goto(`${home}/api/konto/sesja`);
+    const stanHome = await strona.goto(`${home}/api/account/session`);
     const konto = stanHome && stanHome.ok() ? (await stanHome.json()).konto : undefined;
     krok(konto === null, "sesja Nexus Home po wylogowaniu zamknięta");
   }

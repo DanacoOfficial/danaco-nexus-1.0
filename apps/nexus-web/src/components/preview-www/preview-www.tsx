@@ -29,7 +29,7 @@ const MAX_SZEROKOSC = 2560;
 export interface PodgladWwwProps {
   /** Tytuł ramki (dla czytników ekranu). */
   tytul: string;
-  /** Adres główny serwera podglądu zakończony ukośnikiem, np. /api/strony/x/podglad/TOKEN/. */
+  /** Adres główny serwera podglądu zakończony ukośnikiem, np. /api/pages/x/preview/TOKEN/. */
   korzen?: string;
   /** Ścieżka początkowa w obrębie korzenia. */
   sciezka?: string;

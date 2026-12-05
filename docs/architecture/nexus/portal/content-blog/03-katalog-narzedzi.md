@@ -63,7 +63,7 @@ chcą wiedzieć, co dokładnie się z nimi stanie.
 Otwórz [katalog narzędzi](/portal/narzedzia) i wpisz w wyszukiwarkę nazwę swojego zadania –
 „faktury”, „napisy”, „logo”. Gotowe sytuacje z poleceniem i wynikiem pokazują
 [zastosowania Nexusa](/portal/zastosowania). Potem
-[załóż konto Nexus Home](/api/auth/home/zaloz-konto) i zleć to samo zadanie na własnym pliku.
+[załóż konto Nexus Home](/api/auth/home/create-account) i zleć to samo zadanie na własnym pliku.
 
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->

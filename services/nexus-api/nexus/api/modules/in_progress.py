@@ -23,13 +23,13 @@ from nexus.db import Conversation, Database, Run, RunEvent
 from nexus.incognito import tytul
 from nexus.queue_tasks import migawka_kolejki
 
-router = APIRouter(prefix="/api/w-toku", tags=["w-toku"], dependencies=[Depends(require_session)])
+router = APIRouter(prefix="/api/w-progress", tags=["w-toku"], dependencies=[Depends(require_session)])
 
 ACTIVE_STATUSES = ("queued", "running")
 TOOL_EVENTS = ("tool.started", "tool.pending")
 
 
-@router.get("/kolejka")
+@router.get("/queue")
 async def queue_overview(request: Request) -> dict[str, Any]:
     """Stan całej kolejki bez treści zadań: głębokość, wiek najstarszego, podział i zadania martwe.
 

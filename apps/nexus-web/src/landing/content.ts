@@ -599,7 +599,7 @@ export const PYTANIA = [
   },
   {
     pytanie: PYTANIE_O_CENE,
-    // Kwoty dopisuje `landing/prices.ts` z `GET /api/platnosci/cennik` – tu tylko zdanie,
+    // Kwoty dopisuje `landing/prices.ts` z `GET /api/payments/pricing` – tu tylko zdanie,
     // które jest prawdą także wtedy, gdy cennik się nie wczyta.
     odpowiedz:
       "Plany wybierasz w Nexus Home: od bezpłatnego, przez plany z miejscem na pliki, po plany z asystentem Nexus o coraz większym zakresie pracy. Płacisz miesięcznie albo rocznie. Aktualne ceny wszystkich planów są w cenniku na tej stronie.",

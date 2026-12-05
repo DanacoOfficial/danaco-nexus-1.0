@@ -13,7 +13,7 @@
 // Motyw i głos siedziały dotąd wyłącznie w `localStorage`. Po zalogowaniu na telefonie
 // albo po wyczyszczeniu danych witryny wszystko wracało do stanu fabrycznego, a rzeczy,
 // które dotyczą pracy (czym wysyła się wiadomość, od czego zaczyna się dzień), nie miały
-// gdzie zamieszkać. Źródłem prawdy jest teraz konto (`/api/konto/preferencje`).
+// gdzie zamieszkać. Źródłem prawdy jest teraz konto (`/api/account/preferences`).
 //
 // Kopia w `localStorage` zostaje, bo część miejsc potrzebuje odpowiedzi natychmiast,
 // jeszcze przed pierwszym żądaniem: okno wysyła wiadomość Enterem, zanim serwer zdąży
@@ -71,7 +71,7 @@ function zapamietaj(nowe: Preferencje): Preferencje {
 
 /** Pobiera preferencje konta i zapisuje kopię lokalną. */
 export async function wczytajPreferencje(): Promise<Preferencje> {
-  const dane = await apiRequest<Partial<Preferencje>>("GET", "/api/konto/preferencje");
+  const dane = await apiRequest<Partial<Preferencje>>("GET", "/api/account/preferences");
   return zapamietaj({ ...DOMYSLNE, ...dane });
 }
 
@@ -79,7 +79,7 @@ export async function wczytajPreferencje(): Promise<Preferencje> {
 export async function zapiszPreferencje(zmiany: Partial<Preferencje>): Promise<Preferencje> {
   // Kopia lokalna idzie od razu: przełącznik ma zadziałać pod palcem, a nie po odpowiedzi.
   zapamietaj({ ...preferencje(), ...zmiany });
-  const dane = await apiRequest<Partial<Preferencje>>("PUT", "/api/konto/preferencje", zmiany);
+  const dane = await apiRequest<Partial<Preferencje>>("PUT", "/api/account/preferences", zmiany);
   return zapamietaj({ ...DOMYSLNE, ...dane });
 }
 

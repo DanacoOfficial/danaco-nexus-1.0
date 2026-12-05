@@ -128,16 +128,17 @@ def test_wygasly_i_obcy_token_to_401(client: TestClient, home: AtrapaHome) -> No
 
 def test_token_nie_otwiera_innych_czesci_api(client: TestClient, home: AtrapaHome) -> None:
     naglowek = _bearer(home.token_dostepu(_konto(home)))
-    for sciezka in ("/api/urzadzenia", "/api/konto/sesje", "/api/pliki/katalogi", "/api/poczta/skrzynki"):
+    sciezki = ("/api/devices", "/api/account/sessions", "/api/storage/directories", "/api/mail/mailboxes")
+    for sciezka in sciezki:
         assert client.get(sciezka, headers=naglowek).status_code == 401, sciezka
 
 
 def test_token_na_chmurze_wymaga_zakresu_i_planu(client: TestClient, home: AtrapaHome) -> None:
     bez_planu = _bearer(home.token_dostepu(_konto(home, None)))
-    odpowiedz = client.get("/api/cloud/miejsce", headers=bez_planu)
+    odpowiedz = client.get("/api/cloud/space", headers=bez_planu)
     assert odpowiedz.status_code == 402 and odpowiedz.json()["kod"] == "wymagana_usluga_nexus"
     tylko_asystent = _bearer(home.token_dostepu(_konto(home), "nexus.assistant"))
-    assert client.get("/api/cloud/miejsce", headers=tylko_asystent).status_code == 403
+    assert client.get("/api/cloud/space", headers=tylko_asystent).status_code == 403
 
 
 def test_402_bez_aktywnego_planu(client: TestClient, home: AtrapaHome) -> None:
@@ -162,7 +163,7 @@ def test_konto_bez_planu_bez_uslugi_nexus_one(client: TestClient, home: AtrapaHo
     naglowek = _bearer(home.token_dostepu(bez_planu.sub))
     odpowiedz = client.get("/api/conversations", headers=naglowek)
     assert odpowiedz.status_code == 402 and odpowiedz.json()["zakup_url"] == ZAKUP
-    uprawnienia = client.get("/api/nexus-one/uprawnienia", headers=naglowek).json()
+    uprawnienia = client.get("/api/nexus-one/permissions", headers=naglowek).json()
     assert uprawnienia["aktywny"] is False and uprawnienia["kredyty"] is None
 
 
@@ -302,7 +303,7 @@ def test_uprawnienia_wedlug_planu(
     client: TestClient, home: AtrapaHome, plan: str | None, aktywny: bool
 ) -> None:
     konto = _konto(home, plan, saldo=42)
-    odpowiedz = client.get("/api/nexus-one/uprawnienia", headers=_bearer(home.token_dostepu(konto)))
+    odpowiedz = client.get("/api/nexus-one/permissions", headers=_bearer(home.token_dostepu(konto)))
     assert odpowiedz.status_code == 200
     assert odpowiedz.json() == {
         "plan": plan,
@@ -316,11 +317,11 @@ def test_uprawnienia_wedlug_planu(
 
 def test_uprawnienia_bez_bearer_i_zakresu(client: TestClient, home: AtrapaHome) -> None:
     konto = _konto(home)
-    assert client.get("/api/nexus-one/uprawnienia").status_code == 401
+    assert client.get("/api/nexus-one/permissions").status_code == 401
     tozsamosc = home.token_dostepu(konto, "openid email")
-    assert client.get("/api/nexus-one/uprawnienia", headers=_bearer(tozsamosc)).status_code == 403
+    assert client.get("/api/nexus-one/permissions", headers=_bearer(tozsamosc)).status_code == 403
     sync = home.token_dostepu(konto, "openid nexus.sync", aud="nexus-one-sync")
-    assert client.get("/api/nexus-one/uprawnienia", headers=_bearer(sync)).status_code == 200
+    assert client.get("/api/nexus-one/permissions", headers=_bearer(sync)).status_code == 200
 
 
 def test_uprawnienia_czlonka_grupy_licza_kredyty_zalozyciela(client: TestClient, home: AtrapaHome) -> None:
@@ -331,7 +332,7 @@ def test_uprawnienia_czlonka_grupy_licza_kredyty_zalozyciela(client: TestClient,
         konto_rozliczeniowe=zalozyciel.sub,
         grupa={"id": str(uuid.uuid4()), "rola": "czlonek"},
     )
-    dane = client.get("/api/nexus-one/uprawnienia", headers=_bearer(home.token_dostepu(czlonek.sub))).json()
+    dane = client.get("/api/nexus-one/permissions", headers=_bearer(home.token_dostepu(czlonek.sub))).json()
     assert (dane["plan"], dane["aktywny"], dane["kredyty"]) == ("ultra", True, 77)
 
 
@@ -341,7 +342,7 @@ def test_administrator_instalacji_przez_konto_home(
     konto = home.konto(plan="bez_limitu")
     client.app.state.settings = settings.model_copy(update={"admin_sub": str(konto.sub)})
     naglowek = _bearer(home.token_dostepu(konto.sub))
-    assert client.get("/api/nexus-one/uprawnienia", headers=naglowek).json()["plan"] == "bez_limitu"
+    assert client.get("/api/nexus-one/permissions", headers=naglowek).json()["plan"] == "bez_limitu"
     utworzona = client.post("/api/conversations", json={}, headers=naglowek).json()
 
     async def wlasciciel(database: Database) -> uuid.UUID:

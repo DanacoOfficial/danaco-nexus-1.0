@@ -9,7 +9,7 @@
 // Version:          1.0.0, 2026-12-05
 // License:          see the LICENSE file or https://www.danaco-group.pl
 // Treść stron stałych portalu (Oferta, Funkcje, Kontakt) i pytań na stronie cennika.
-// Samych planów tu nie ma: cennik bierze je z serwera (`/api/platnosci/cennik`), bo cena,
+// Samych planów tu nie ma: cennik bierze je z serwera (`/api/payments/pricing`), bo cena,
 // dostępność i zakres planu zmieniają się w katalogu płatności, a nie w tekście strony.
 // Materiał redakcyjny trzymany osobno od układu – zmiana tekstu nie wymaga zmian w komponentach.
 
@@ -265,7 +265,7 @@ export const PYTANIA: { pytanie: string; odpowiedz: string }[] = [
   },
   {
     pytanie: PYTANIE_O_CENE_PORTALU,
-    // Kwoty dopisuje strona cennika z `GET /api/platnosci/cennik` (ta sama funkcja co na stronie
+    // Kwoty dopisuje strona cennika z `GET /api/payments/pricing` (ta sama funkcja co na stronie
     // produktu, `landing/prices.ts`) — tu zdanie, które jest prawdą także bez odpowiedzi serwera.
     odpowiedz:
       "Plany zaczynają się od bezpłatnego. Plany z asystentem Nexus obejmują rozmowę, pracę na plikach, rozpoznawanie tekstu ze skanów, wyszukiwanie i chmurę osobistą, a wyższe z nich – wielokrotność zakresu pracy i więcej miejsca na pliki. Ceny podajemy netto. Aktualne ceny wszystkich planów są w cenniku na tej stronie.",

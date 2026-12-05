@@ -50,8 +50,8 @@ describe("brak sieci", () => {
 
   it("ten sam komunikat dają klienty modułów Poczta/Pliki i Strony/Obrazy", async () => {
     siecPada();
-    await expect(call("GET", "/api/pliki/katalogi")).rejects.toMatchObject({ message: BRAK_POLACZENIA });
-    await expect(requestJson("GET", "/api/strony")).rejects.toMatchObject({ message: BRAK_POLACZENIA });
+    await expect(call("GET", "/api/storage/directories")).rejects.toMatchObject({ message: BRAK_POLACZENIA });
+    await expect(requestJson("GET", "/api/pages")).rejects.toMatchObject({ message: BRAK_POLACZENIA });
   });
 
   it("przerwanie żądania (AbortError) nie jest brakiem sieci", async () => {
@@ -78,11 +78,11 @@ describe("brak sieci", () => {
 describe("pozostałe klienty HTTP modułów", () => {
   it("Agenci i Badania też zamieniają brak sieci i awarię serwera na komunikaty po polsku", async () => {
     siecPada();
-    await expect(zapytanieAgentow("GET", "/api/agenci/zadania")).rejects.toMatchObject({ message: BRAK_POLACZENIA });
+    await expect(zapytanieAgentow("GET", "/api/agents/tasks")).rejects.toMatchObject({ message: BRAK_POLACZENIA });
     await expect(researchApi.collections()).rejects.toMatchObject({ message: BRAK_POLACZENIA });
 
     odpowiedz(500, "Internal Server Error", "text/plain");
-    await expect(zapytanieAgentow("GET", "/api/agenci/zadania")).rejects.toMatchObject({ message: SERWER_NIE_ODPOWIADA });
+    await expect(zapytanieAgentow("GET", "/api/agents/tasks")).rejects.toMatchObject({ message: SERWER_NIE_ODPOWIADA });
     await expect(researchApi.collections()).rejects.toMatchObject({ message: SERWER_NIE_ODPOWIADA });
   });
 });

@@ -40,7 +40,7 @@ def _wyslij_obraz(client: TestClient) -> str:  # noqa: F811
 def test_gumka_z_maska_data_url_zwraca_202_i_tworzy_nowy_plik(client: TestClient) -> None:  # noqa: F811
     plik = _wyslij_obraz(client)
     zlecenie = client.post(
-        "/api/obrazy/gumka",
+        "/api/images/eraser",
         json={
             "file_id": plik,
             "mask": _maska_data_url((80, 60), (35, 25, 45, 35)),
@@ -50,7 +50,7 @@ def test_gumka_z_maska_data_url_zwraca_202_i_tworzy_nowy_plik(client: TestClient
         headers=HEADERS,
     )
     assert zlecenie.status_code == 202, zlecenie.text
-    stan = _wait(client, f"/api/obrazy/zadania/{zlecenie.json()['id']}")
+    stan = _wait(client, f"/api/images/tasks/{zlecenie.json()['id']}")
     assert stan["status"] == "done", stan
     wynik = stan["result"]["files"][0]
     assert wynik["name"] == "zdjecie_gumka.png"
@@ -61,11 +61,11 @@ def test_gumka_z_maska_data_url_zwraca_202_i_tworzy_nowy_plik(client: TestClient
 def test_gumka_odrzuca_maske_bez_obrazu_i_nieznany_plik(client: TestClient) -> None:  # noqa: F811
     plik = _wyslij_obraz(client)
     zla = client.post(
-        "/api/obrazy/gumka", json={"file_id": plik, "mask": "data:image/png;base64,AAAA"}, headers=HEADERS
+        "/api/images/eraser", json={"file_id": plik, "mask": "data:image/png;base64,AAAA"}, headers=HEADERS
     )
     assert zla.status_code == 422
     brak = client.post(
-        "/api/obrazy/gumka",
+        "/api/images/eraser",
         json={
             "file_id": "00000000-0000-0000-0000-000000000000",
             "mask": _maska_data_url((80, 60), (1, 1, 5, 5)),

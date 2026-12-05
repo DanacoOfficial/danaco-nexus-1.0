@@ -11,7 +11,7 @@
 import { zadanie } from "../../js/api.js";
 import { el, formatDaty, odmiana, zablokowany } from "../../js/elements.js";
 
-const ADRES = "/api/konto/sesje";
+const ADRES = "/api/account/sessions";
 
 /**
  * Sekcja „Zalogowane przeglądarki” panelu konta: lista sesji w przeglądarkach (urządzenie, adres IP, aktywność),
@@ -61,7 +61,7 @@ export function zamontuj(korzen, kontekst) {
     const inne = wynik.dane.filter((sesja) => !sesja.biezaca).length;
     const wszystkie = el("button", { class: "przycisk przycisk--drugi", type: "button", tekst: "Zakończ pozostałe sesje" });
     wszystkie.addEventListener("click", () => zablokowany(wszystkie, async () => {
-      const koniec = await zadanie("DELETE", `${ADRES}/pozostale`);
+      const koniec = await zadanie("DELETE", `${ADRES}/others`);
       if (koniec.status === 401) return kontekst.wylogowano();
       if (!koniec.ok) return pokaz(koniec.komunikat, true);
       await wczytaj(false);

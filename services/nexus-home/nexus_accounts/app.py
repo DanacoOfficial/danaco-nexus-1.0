@@ -10,7 +10,7 @@
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Aplikacja FastAPI programu kont: konto, sesje, drugi składnik, dostawca OIDC, SSO i SAML.
 
-Punkt wejścia ``uvicorn --factory nexus_accounts.app:create_app``. Bez tras planów, płatności, ``/api/dostep``
+Punkt wejścia ``uvicorn --factory nexus_accounts.app:create_app``. Bez tras planów, płatności, ``/api/access``
 i rodzin; bez pętli Stripe i przeglądu zachowania danych (to Nexus Home). Pętle kont: poczta systemowa,
 usunięcia w Sync, wylogowanie zaplecza, zdarzenia konta do aplikacji — współdzielą kolejki w bazie
 z procesami Nexus Home bez podwójnej wysyłki.

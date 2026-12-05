@@ -12,7 +12,7 @@ import { zadanie } from "../../js/api.js";
 import { el, formatDaty, odmiana, zablokowany } from "../../js/elements.js";
 import { kluczeDostepuObslugiwane, utworzKlucz } from "../../js/webauthn.js";
 
-const ADRES = "/api/konto/klucze-dostepu";
+const ADRES = "/api/account/keys-access";
 
 const pole = (id, etykieta, atrybuty = {}, podpowiedz = "") => {
   const wejscie = el("input", { id, name: id, "aria-describedby": podpowiedz ? `${id}-podp` : null, ...atrybuty });
@@ -56,7 +56,7 @@ export function zamontuj(korzen, kontekst) {
       }
       przycisk.textContent = "Czekam na urządzenie…";
       await zablokowany(przycisk, async () => {
-        const opcje = await zadanie("POST", `${ADRES}/opcje`, { password: haslo.wejscie.value });
+        const opcje = await zadanie("POST", `${ADRES}/options`, { password: haslo.wejscie.value });
         if (sesjaWygasla(opcje)) return kontekst.wylogowano();
         if (!opcje.ok) {
           blad.textContent = opcje.komunikat;
@@ -130,7 +130,7 @@ export function zamontuj(korzen, kontekst) {
   async function wczytaj(czysc = true) {
     if (czysc) pokazKomunikat("");
     zawartosc.replaceChildren(el("p", { class: "stan-listy", role: "status", tekst: "Wczytuję klucze…" }));
-    const [lista, stan] = await Promise.all([zadanie("GET", ADRES), zadanie("GET", "/api/konto/mfa")]);
+    const [lista, stan] = await Promise.all([zadanie("GET", ADRES), zadanie("GET", "/api/account/mfa")]);
     if (lista.status === 401) return kontekst.wylogowano();
     if (!lista.ok) {
       const ponow = el("button", { class: "przycisk przycisk--drugi przycisk--maly", type: "button", tekst: "Spróbuj ponownie" });

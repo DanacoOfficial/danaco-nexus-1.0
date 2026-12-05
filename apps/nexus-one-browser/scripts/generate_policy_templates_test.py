@@ -73,7 +73,7 @@ class CatalogTest(unittest.TestCase):
 
   def test_refuses_other_schemes(self):
     with self.assertRaises(templates.TemplateError):
-      templates.load_catalog("http://danaco-nexus.pl/api/nexus-one/katalog-zasad")
+      templates.load_catalog("http://danaco-nexus.pl/api/nexus-one/directory-rules")
 
 
 class ValuesTest(unittest.TestCase):

@@ -57,7 +57,7 @@ Opis (OpenAPI 3.1) tras API Nexusa, które przeglądarka Nexus One wywołuje tok
 
 | Obszar | Trasy |
 |---|---|
-| uprawnienia konta | `/api/nexus-one/uprawnienia` |
+| uprawnienia konta | `/api/nexus-one/permissions` |
 | zasady profilu | zasady profilu przeglądarki |
 | dostęp WebDAV urządzenia do chmury | WebDAV urządzenia |
 | kalendarz | następne wydarzenia i dodanie wydarzenia (zakres `nexus.calendar`) |
@@ -103,7 +103,7 @@ Testy czytają źródła Nexusa (`nexus/`), Nexus Home (`nexus-home/`) i Nexus O
 nadpisania: `DANACO_NEXUS_1_CODE`, `DANACO_NEXUS_1_HOME_CODE`, `DANACO_NEXUS_1_ONE_CODE`), nie uruchamiają ich: zgodność tras i zakresów z routerami, kody odmów, ograniczenia pól, zdarzenia strumienia i obecność wywołań w
 kodzie przeglądarki.
 
-Trasa `GET /api/nexus-one/katalog-zasad` leży w routerze Nexus One, ale jej właścicielem jest umowa `rodzina-firma/`
+Trasa `GET /api/nexus-one/directory-rules` leży w routerze Nexus One, ale jej właścicielem jest umowa `rodzina-firma/`
 (`pobierzKatalogZasad`): tej umowy nie duplikuje, a test tras odejmuje od tras kodu operacje umowy `rodzina-firma`.
 
 ```bash

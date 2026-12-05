@@ -15,25 +15,25 @@ const ORIGIN = "https://nexus.test";
 
 describe("rozbierzAdresPodgladu", () => {
   it("adres szkicu strony", () => {
-    expect(rozbierzAdresPodgladu("/api/strony/pracownia/podglad/tok/cennik/index.html?a=1", ORIGIN)).toEqual({
+    expect(rozbierzAdresPodgladu("/api/pages/pracownia/preview/tok/cennik/index.html?a=1", ORIGIN)).toEqual({
       rodzaj: "podpisany",
-      korzen: "/api/strony/pracownia/podglad/tok/",
+      korzen: "/api/pages/pracownia/preview/tok/",
       sciezka: "cennik/index.html?a=1",
       urzadzenie: "komputer",
     });
   });
 
   it("adres podpisany projektu Kodu, także z pełnym źródłem i parametrem narzędzi", () => {
-    expect(rozbierzAdresPodgladu(`${ORIGIN}/api/kod/podglad/12.u.sig/sklep/?narzedzia=1`, ORIGIN)).toEqual({
+    expect(rozbierzAdresPodgladu(`${ORIGIN}/api/kod/preview/12.u.sig/sklep/?narzedzia=1`, ORIGIN)).toEqual({
       rodzaj: "podpisany",
-      korzen: "/api/kod/podglad/12.u.sig/sklep/",
+      korzen: "/api/kod/preview/12.u.sig/sklep/",
       sciezka: "",
       urzadzenie: "komputer",
     });
   });
 
   it("adres z sesją aplikacji wymaga adresu z podpisem", () => {
-    expect(rozbierzAdresPodgladu("/api/kod/projekty/sklep/podglad/index.html", ORIGIN)).toEqual({
+    expect(rozbierzAdresPodgladu("/api/kod/projects/sklep/preview/index.html", ORIGIN)).toEqual({
       rodzaj: "projektKodu",
       projekt: "sklep",
       sciezka: "index.html",
@@ -42,11 +42,11 @@ describe("rozbierzAdresPodgladu", () => {
   });
 
   it("szerokość urządzenia z parametru nie trafia do ścieżki strony", () => {
-    expect(rozbierzAdresPodgladu("/api/strony/x/podglad/tok/a.html?q=1&urzadzenie=telefon", ORIGIN)).toMatchObject({
+    expect(rozbierzAdresPodgladu("/api/pages/x/preview/tok/a.html?q=1&urzadzenie=telefon", ORIGIN)).toMatchObject({
       sciezka: "a.html?q=1",
       urzadzenie: "telefon",
     });
-    expect(rozbierzAdresPodgladu("/api/strony/x/podglad/tok/?urzadzenie=inne", ORIGIN)).toMatchObject({ sciezka: "", urzadzenie: "komputer" });
+    expect(rozbierzAdresPodgladu("/api/pages/x/preview/tok/?urzadzenie=inne", ORIGIN)).toMatchObject({ sciezka: "", urzadzenie: "komputer" });
   });
 
   it("odrzuca obce adresy", () => {

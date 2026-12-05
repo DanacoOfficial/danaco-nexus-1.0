@@ -535,7 +535,7 @@ def test_usluga_wysyla_usuniecie_do_serwera_sync(tmp_path: Path, atrapa_sync: At
     settings = _settings(tmp_path, sync_url=atrapa_sync.adres, sync_odstep_s=0.05)
     with TestClient(create_app(settings, dzienniki=False)) as client:
         odpowiedz = client.post(
-            "/api/konto/rejestracja",
+            "/api/account/registration",
             json={"email": "klient@example.com", "password": "klient-portalu-2026", "zgoda": True},
             headers=HEADERS,
         )

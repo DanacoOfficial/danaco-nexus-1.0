@@ -35,7 +35,7 @@
 | **Poza zakresem** | Rodziny i organizacje po stronie Nexusa — [Rodziny i organizacje w Nexusie, zasady jako zasady Chromium](0059-families-and-organisations-in-nexus.md); godziny dostępu dziecka — [Kontrola czasu u dziecka](0060-child-screen-time-control.md) |
 | **Dokument nadrzędny** | [Rejestr decyzji](decisions.md) |
 | **Dokumenty powiązane** | [Rodzaje profili](0028-profile-kinds-and-family-filter.md) · [Rodziny i organizacje w Nexusie, zasady jako zasady Chromium](0059-families-and-organisations-in-nexus.md) · [Kontrola czasu u dziecka](0060-child-screen-time-control.md) · [Zasady profilu](../../../apps/nexus-one-browser/docs/profiles.md) |
-| **Źródła normatywne** | `przegladarka/browser/profiles/profile_policy_provider.cc` · `przegladarka/patches/160-profile-policy.patch` · `przegladarka/browser/account/nexus_account_core.cc` · kontrakt `GET /api/nexus-one/zasady-profilu` w repozytorium Nexus |
+| **Źródła normatywne** | `przegladarka/browser/profiles/profile_policy_provider.cc` · `przegladarka/patches/160-profile-policy.patch` · `przegladarka/browser/account/nexus_account_core.cc` · kontrakt `GET /api/nexus-one/rules-profile` w repozytorium Nexus |
 | **Zasada nadrzędna** | Odpowiedź inna niż 200 zostawia dotychczasowe zasady; wylogowanie ich nie zdejmuje. |
 
 ---
@@ -51,7 +51,7 @@
 ## 1. Kontekst
 
 Wymagania obejmują profile osobiste, służbowe (zasady organizacji) i rodzinne (ochrona rodzicielska). Kontrakt Nexusa ma
-`GET /api/nexus-one/zasady-profilu` (zakres `nexus.browser_policy`, odpowiedź `{kind, organization, policies}`): `policies` to zasady
+`GET /api/nexus-one/rules-profile` (zakres `nexus.browser_policy`, odpowiedź `{kind, organization, policies}`): `policies` to zasady
 Chromium o nazwach jeden do jednego (`URLBlocklist`, `ExtensionInstallForcelist`, `IncognitoModeAvailability`), stosowane jako
 zasady obowiązkowe profilu. Konto bez organizacji i bez nadzoru dostaje profil zwykły z pustymi zasadami. Odpowiedź inna niż 200
 zostawia poprzednie zasady, a punkt nie zwraca kodu 402.

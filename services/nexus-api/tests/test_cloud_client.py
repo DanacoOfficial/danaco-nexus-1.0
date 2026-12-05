@@ -10,7 +10,7 @@
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Chmura: zapis pliku z kontrolą wersji tak, jak wysyła go wspólny podgląd plików.
 
-Adapter `chmura` podglądu zapisuje `PUT /api/cloud/plik?path=` surowymi bajtami
+Adapter `chmura` podglądu zapisuje `PUT /api/cloud/file?path=` surowymi bajtami
 (`application/octet-stream`) z `If-Match` równym skrótem SHA-256 wczytanej treści. Edytor
 obrazów wysyła ETag z nagłówka pobrania. Serwer przyjmuje oba znaczniki.
 """
@@ -81,7 +81,7 @@ def chmura(api: TestClient) -> Webdav:  # noqa: F811
 
 def zapisz(api: TestClient, tresc: bytes, **naglowki: str) -> httpx.Response:  # noqa: F811
     naglowek = {**OCTET, **naglowki}
-    return api.put("/api/cloud/plik", params={"path": "/Dok/a.txt"}, content=tresc, headers=naglowek)
+    return api.put("/api/cloud/file", params={"path": "/Dok/a.txt"}, content=tresc, headers=naglowek)
 
 
 def test_zapis_ze_skrotem_wczytanej_tresci_nadpisuje_plik(api: TestClient, chmura: Webdav) -> None:  # noqa: F811
@@ -132,7 +132,7 @@ def test_konflikt_obrazu_niesie_skrot_bez_tresci(api: TestClient, chmura: Webdav
     plik = konto("/Dok/zdjecie.png")
     chmura.files[plik] = b"\x89PNG-nowy"
     konflikt = api.put(
-        "/api/cloud/plik", params={"path": "/Dok/zdjecie.png"}, content=b"x",
+        "/api/cloud/file", params={"path": "/Dok/zdjecie.png"}, content=b"x",
         headers={**OCTET, "If-Match": sha(b"\x89PNG-stary")},
     )
     assert konflikt.status_code == 412
@@ -143,15 +143,15 @@ def test_konflikt_obrazu_niesie_skrot_bez_tresci(api: TestClient, chmura: Webdav
 def test_etag_z_pobrania_dziala_jak_dotad_dla_edytora_obrazow(api: TestClient, chmura: Webdav) -> None:  # noqa: F811
     plik = konto("/Dok/zdjecie.png")
     chmura.files[plik] = b"\x89PNG-1"
-    etag = api.get("/api/cloud/pobierz", params={"path": "/Dok/zdjecie.png"}).headers["etag"]
+    etag = api.get("/api/cloud/download", params={"path": "/Dok/zdjecie.png"}).headers["etag"]
     zapis = api.put(
-        "/api/cloud/plik", params={"path": "/Dok/zdjecie.png"}, content=b"\x89PNG-2",
+        "/api/cloud/file", params={"path": "/Dok/zdjecie.png"}, content=b"\x89PNG-2",
         headers={**OCTET, "If-Match": etag},
     )
     assert zapis.status_code == 200
     assert chmura.files[plik] == b"\x89PNG-2"
     stary = api.put(
-        "/api/cloud/plik", params={"path": "/Dok/zdjecie.png"}, content=b"\x89PNG-3",
+        "/api/cloud/file", params={"path": "/Dok/zdjecie.png"}, content=b"\x89PNG-3",
         headers={**OCTET, "If-Match": etag},
     )
     assert stary.status_code == 412
@@ -166,7 +166,7 @@ def test_bez_if_match_nadpisuje_bez_sprawdzania(api: TestClient, chmura: Webdav)
     assert odpowiedz.status_code == 200
     assert chmura.files[plik] == b"nowa"
     assert chmura.if_match[-1] is None
-    nowy = api.put("/api/cloud/plik", params={"path": "/Dok/nowy.txt"}, content=b"abc", headers=OCTET)
+    nowy = api.put("/api/cloud/file", params={"path": "/Dok/nowy.txt"}, content=b"abc", headers=OCTET)
     assert nowy.status_code == 200 and chmura.files[konto("/Dok/nowy.txt")] == b"abc"
 
 

@@ -60,7 +60,7 @@ function KartyTerminala({ projekt, naZamknij }: TerminalPowlokiProps) {
   // Wykaz programów piaskownicy; bez odpowiedzi (starszy serwer, błąd) wszystkie polecenia zostają aktywne.
   useEffect(() => {
     const przerwij = new AbortController();
-    void fetch("/api/terminal/polecenia", { signal: przerwij.signal, credentials: "same-origin" })
+    void fetch("/api/terminal/commands", { signal: przerwij.signal, credentials: "same-origin" })
       .then((odpowiedz) => (odpowiedz.ok ? odpowiedz.json() : null))
       .then((dane) => setDostepne(nazwyProgramow(dane)))
       .catch(() => undefined);

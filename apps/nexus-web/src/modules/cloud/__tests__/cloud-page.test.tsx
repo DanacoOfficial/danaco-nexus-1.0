@@ -67,9 +67,9 @@ function atrapaSerwera() {
     vi.fn(async (url: string, init?: RequestInit) => {
       wywolania.push({ url, init });
       const json = (dane: unknown, status = 200) => new Response(JSON.stringify(dane), { status, headers: { "Content-Type": "application/json" } });
-      if (url.startsWith("/api/cloud/lista")) return json({ path: "/", folder: null, entries: WPISY });
-      if (url.startsWith("/api/cloud/miejsce")) return json({ used: 1, available: 2 });
-      if (url.startsWith("/api/cloud/usun")) return json({ deleted: 1 });
+      if (url.startsWith("/api/cloud/list")) return json({ path: "/", folder: null, entries: WPISY });
+      if (url.startsWith("/api/cloud/space")) return json({ used: 1, available: 2 });
+      if (url.startsWith("/api/cloud/delete")) return json({ deleted: 1 });
       if (url.startsWith("/api/cloud/zip")) return new Response(new Blob(["PK"]), { status: 200 });
       return json([]);
     }),
@@ -188,10 +188,10 @@ describe("Chmura: klawiatura listy", () => {
     el.focus();
     fireEvent.keyDown(el, { key: "Delete" });
     const okno = await screen.findByRole("dialog", { name: "Przenieść do kosza?" });
-    expect(wywolania.some((w) => w.url.startsWith("/api/cloud/usun"))).toBe(false);
+    expect(wywolania.some((w) => w.url.startsWith("/api/cloud/delete"))).toBe(false);
     fireEvent.click(within(okno).getByRole("button", { name: "Przenieś do kosza" }));
-    await waitFor(() => expect(wywolania.some((w) => w.url.startsWith("/api/cloud/usun"))).toBe(true));
-    const zadanie = wywolania.find((w) => w.url.startsWith("/api/cloud/usun"));
+    await waitFor(() => expect(wywolania.some((w) => w.url.startsWith("/api/cloud/delete"))).toBe(true));
+    const zadanie = wywolania.find((w) => w.url.startsWith("/api/cloud/delete"));
     expect(JSON.parse(String(zadanie?.init?.body))).toEqual({ paths: ["/skrypt.py"] });
   });
 
@@ -215,8 +215,8 @@ describe("Chmura: działania zbiorcze", () => {
     fireEvent.click(within(pasek).getByRole("button", { name: /Usuń/ }));
     const okno = await screen.findByRole("dialog", { name: "Przenieść do kosza?" });
     fireEvent.click(within(okno).getByRole("button", { name: "Przenieś do kosza" }));
-    await waitFor(() => expect(wywolania.some((w) => w.url.startsWith("/api/cloud/usun"))).toBe(true));
-    const zadanie = wywolania.find((w) => w.url.startsWith("/api/cloud/usun"));
+    await waitFor(() => expect(wywolania.some((w) => w.url.startsWith("/api/cloud/delete"))).toBe(true));
+    const zadanie = wywolania.find((w) => w.url.startsWith("/api/cloud/delete"));
     expect(JSON.parse(String(zadanie?.init?.body)).paths.sort()).toEqual(["/notatka.md", "/skrypt.py"]);
   });
 

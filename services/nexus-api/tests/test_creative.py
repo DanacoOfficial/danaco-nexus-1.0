@@ -180,19 +180,19 @@ def test_slugify_polish_titles() -> None:
 
 
 def test_site_api_preview_and_publication(client: TestClient, settings: Settings) -> None:
-    created = client.post("/api/strony", json={"title": "Pensjonat Żuraw"}, headers=HEADERS)
+    created = client.post("/api/pages", json={"title": "Pensjonat Żuraw"}, headers=HEADERS)
     assert created.status_code == 201, created.text
     site = created.json()
     assert site["address"] == "pensjonat-zuraw"
     conversation = client.get(f"/api/conversations/{site['conversation_id']}")
     assert conversation.status_code == 200
-    again = client.post("/api/strony", json={"title": "Pensjonat Żuraw"}, headers=HEADERS).json()
+    again = client.post("/api/pages", json={"title": "Pensjonat Żuraw"}, headers=HEADERS).json()
     assert again["address"] == "pensjonat-zuraw-2"
 
     store = SiteStore(settings.data_dir / "strony")
     store.write_text("pensjonat-zuraw", "index.html", "<h1>Szkic</h1>")
     store.write_text("pensjonat-zuraw", "css/style.css", "h1{}")
-    detail = client.get("/api/strony/pensjonat-zuraw").json()
+    detail = client.get("/api/pages/pensjonat-zuraw").json()
     assert [item["path"] for item in detail["files"]] == ["css/style.css", "index.html"]
 
     anonymous = TestClient(client.app)
@@ -204,15 +204,15 @@ def test_site_api_preview_and_publication(client: TestClient, settings: Settings
     assert (
         anonymous.get(detail["preview_url"] + "css/style.css").headers["content-type"].startswith("text/css")
     )
-    forged = detail["preview_url"].replace("/podglad/", "/podglad/9")
+    forged = detail["preview_url"].replace("/preview/", "/preview/9")
     assert anonymous.get(forged).status_code == 403
     other = anonymous.get(detail["preview_url"].replace("pensjonat-zuraw/", "pensjonat-zuraw-2/"))
     assert other.status_code == 403
-    assert anonymous.get("/api/strony").status_code == 401
+    assert anonymous.get("/api/pages").status_code == 401
 
     assert anonymous.get("/s/pensjonat-zuraw/").status_code == 404
-    assert client.post("/api/strony/pensjonat-zuraw/publikuj").status_code == 403
-    published = client.post("/api/strony/pensjonat-zuraw/publikuj", headers=HEADERS).json()
+    assert client.post("/api/pages/pensjonat-zuraw/publish").status_code == 403
+    published = client.post("/api/pages/pensjonat-zuraw/publish", headers=HEADERS).json()
     assert published["published_at"] and published["versions"][0]["note"] == "Publikacja"
     store.write_text("pensjonat-zuraw", "index.html", "<h1>Nowy szkic</h1>")
     public = anonymous.get("/s/pensjonat-zuraw/")
@@ -222,17 +222,17 @@ def test_site_api_preview_and_publication(client: TestClient, settings: Settings
     assert anonymous.get("/s/pensjonat-zuraw/..%2F..%2F.klucz").status_code == 404
     assert anonymous.get("/s/pensjonat-zuraw/nie-ma.html").status_code == 404
 
-    source = client.get("/api/strony/pensjonat-zuraw/pliki/index.html").json()
+    source = client.get("/api/pages/pensjonat-zuraw/files/index.html").json()
     assert source["content"] == "<h1>Nowy szkic</h1>"
     restored = client.post(
-        f"/api/strony/pensjonat-zuraw/wersje/{published['versions'][0]['id']}/przywroc", headers=HEADERS
+        f"/api/pages/pensjonat-zuraw/versions/{published['versions'][0]['id']}/restore", headers=HEADERS
     )
     assert restored.status_code == 200
     assert store.read_text("pensjonat-zuraw", "index.html") == "<h1>Szkic</h1>"
-    client.post("/api/strony/pensjonat-zuraw/wycofaj", headers=HEADERS)
+    client.post("/api/pages/pensjonat-zuraw/withdraw", headers=HEADERS)
     assert anonymous.get("/s/pensjonat-zuraw/").status_code == 404
-    assert client.delete("/api/strony/pensjonat-zuraw", headers=HEADERS).json() == {"ok": True}
-    assert client.get("/api/strony/pensjonat-zuraw").status_code == 404
+    assert client.delete("/api/pages/pensjonat-zuraw", headers=HEADERS).json() == {"ok": True}
+    assert client.get("/api/pages/pensjonat-zuraw").status_code == 404
 
 
 def test_preview_token_expires(tmp_path: Path) -> None:
@@ -332,15 +332,15 @@ def test_image_api_jobs(client: TestClient, tmp_path: Path) -> None:
     _cutout().save(buffer, format="PNG")
     uploaded = client.post("/api/files", files={"file": ("wycinek.png", buffer.getvalue())}, headers=HEADERS)
     file_id = uploaded.json()["id"]
-    assert client.get("/api/obrazy/mozliwosci").json() == {"remove_background": False, "upscale": False}
+    assert client.get("/api/images/capabilities").json() == {"remove_background": False, "upscale": False}
 
     job = client.post(
-        "/api/obrazy/zmien-tlo",
+        "/api/images/change-background",
         json={"file_id": file_id, "mode": "gradient", "color": "#101010", "color2": "#fafafa"},
         headers=HEADERS,
     )
     assert job.status_code == 202, job.text
-    state = _wait(client, f"/api/obrazy/zadania/{job.json()['id']}")
+    state = _wait(client, f"/api/images/tasks/{job.json()['id']}")
     assert state["status"] == "done", state
     result_file = state["result"]["files"][0]
     assert result_file["name"] == "wycinek_nowe_tlo.png"
@@ -353,17 +353,19 @@ def test_image_api_jobs(client: TestClient, tmp_path: Path) -> None:
     import base64
 
     data_url = "data:image/png;base64," + base64.b64encode(mask_buffer.getvalue()).decode()
-    erase = client.post("/api/obrazy/gumka", json={"file_id": file_id, "mask": data_url}, headers=HEADERS)
-    assert _wait(client, f"/api/obrazy/zadania/{erase.json()['id']}")["status"] == "done"
+    erase = client.post("/api/images/eraser", json={"file_id": file_id, "mask": data_url}, headers=HEADERS)
+    assert _wait(client, f"/api/images/tasks/{erase.json()['id']}")["status"] == "done"
     assert not list((client.app.state.settings.work_dir / "tworczy-maski").glob("*.png"))
 
-    bad = client.post("/api/obrazy/gumka", json={"file_id": file_id, "mask": "nie-png"}, headers=HEADERS)
+    bad = client.post("/api/images/eraser", json={"file_id": file_id, "mask": "nie-png"}, headers=HEADERS)
     assert bad.status_code == 422
     missing = client.post(
-        "/api/obrazy/usun-tlo", json={"file_id": "00000000-0000-0000-0000-000000000000"}, headers=HEADERS
+        "/api/images/delete-background",
+        json={"file_id": "00000000-0000-0000-0000-000000000000"},
+        headers=HEADERS,
     )
     assert missing.status_code == 404
-    assert client.get("/api/obrazy/zadania/nieznane").status_code == 404
+    assert client.get("/api/images/tasks/nieznane").status_code == 404
 
 
 def _wyslij_wycinek(client: TestClient) -> str:
@@ -375,7 +377,7 @@ def _wyslij_wycinek(client: TestClient) -> str:
 
 def _zmien_tlo(client: TestClient, file_id: str):  # noqa: ANN202
     tresc = {"file_id": file_id, "mode": "color", "color": "#ffffff"}
-    return client.post("/api/obrazy/zmien-tlo", json=tresc, headers=HEADERS)
+    return client.post("/api/images/change-background", json=tresc, headers=HEADERS)
 
 
 def _konto_klienta(client: TestClient, home: AtrapaHome, saldo: int = 1_000) -> KontoAtrapy:
@@ -396,7 +398,7 @@ def test_zadanie_modulu_obciaza_konto_kosztem_narzedzia(client: TestClient, home
     konto = _konto_klienta(client, home)
     zadanie = _zmien_tlo(client, _wyslij_wycinek(client))
     assert zadanie.status_code == 202, zadanie.text
-    assert _wait(client, f"/api/obrazy/zadania/{zadanie.json()['id']}")["status"] == "done"
+    assert _wait(client, f"/api/images/tasks/{zadanie.json()['id']}")["status"] == "done"
     koszt = kredyty.KOSZT_NARZEDZI["change_background"]
     assert _obciazenia_zadania(home, zadanie.json()["id"]) == [koszt]
     assert konto.saldo == 1_000 - koszt
@@ -435,7 +437,7 @@ def test_dluzsze_zadanie_modulu_doplaca_za_czas(
     _konto_klienta(client, home)
     zadanie = _zmien_tlo(client, _wyslij_wycinek(client))
     assert zadanie.status_code == 202, zadanie.text
-    assert _wait(client, f"/api/obrazy/zadania/{zadanie.json()['id']}")["status"] == "done"
+    assert _wait(client, f"/api/images/tasks/{zadanie.json()['id']}")["status"] == "done"
     assert _obciazenia_zadania(home, zadanie.json()["id"]) == [50]
 
 
@@ -768,7 +770,7 @@ def test_tlumaczenie_tekstu_kosztuje_i_wymaga_srodkow(
     monkeypatch.setattr(tlumacz_api, "translator_for", lambda request, payload: Fake())
     monkeypatch.setattr(kredyty, "obciaz", obciaz)
     tresc = {"text": "Dzień dobry", "target": "en"}
-    assert client.post("/api/tlumacz/tekst", json=tresc, headers=HEADERS).status_code == 200
+    assert client.post("/api/translator/text", json=tresc, headers=HEADERS).status_code == 200
     assert obciazenia == [kredyty.KOSZT_NARZEDZI["translate_document"]]
 
     async def brak(_settings, _owner):  # noqa: ANN001, ANN202
@@ -776,7 +778,7 @@ def test_tlumaczenie_tekstu_kosztuje_i_wymaga_srodkow(
 
     monkeypatch.setattr(kredyty, "sprawdz_przed_zleceniem", brak)
     wywolane.clear()
-    odmowa = client.post("/api/tlumacz/tekst", json=tresc, headers=HEADERS)
+    odmowa = client.post("/api/translator/text", json=tresc, headers=HEADERS)
     assert odmowa.status_code == 402 and wywolane == []
     assert obciazenia == [kredyty.KOSZT_NARZEDZI["translate_document"]]
 
@@ -789,14 +791,14 @@ def test_translation_api(client: TestClient, monkeypatch: pytest.MonkeyPatch) ->
             return fake_translate(texts)
 
     monkeypatch.setattr(tlumacz_api, "translator_for", lambda request, payload: Fake())
-    languages = client.get("/api/tlumacz/jezyki").json()
+    languages = client.get("/api/translator/languages").json()
     assert {"code": "en", "name": "angielski"} in languages["languages"]
     response = client.post(
-        "/api/tlumacz/tekst", json={"text": "Dzień dobry", "target": "en"}, headers=HEADERS
+        "/api/translator/text", json={"text": "Dzień dobry", "target": "en"}, headers=HEADERS
     )
     assert response.json() == {"translation": "DZIEŃ DOBRY", "source_language": "pl"}
     assert (
-        client.post("/api/tlumacz/tekst", json={"text": "", "target": "en"}, headers=HEADERS).status_code
+        client.post("/api/translator/text", json={"text": "", "target": "en"}, headers=HEADERS).status_code
         == 422
     )
 
@@ -805,9 +807,9 @@ def test_translation_api(client: TestClient, monkeypatch: pytest.MonkeyPatch) ->
         "/api/files", files={"file": ("notatka.txt", "Spotkanie o dziesiątej.".encode())}, headers=HEADERS
     ).json()
     job = client.post(
-        "/api/tlumacz/dokument", json={"file_id": uploaded["id"], "target": "de"}, headers=HEADERS
+        "/api/translator/document", json={"file_id": uploaded["id"], "target": "de"}, headers=HEADERS
     )
-    state = _wait(client, f"/api/tlumacz/zadania/{job.json()['id']}")
+    state = _wait(client, f"/api/translator/tasks/{job.json()['id']}")
     assert state["status"] == "done", state
     produced = state["result"]["files"][0]
     assert produced["name"] == "notatka_de.txt"

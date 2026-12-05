@@ -34,6 +34,7 @@ from nexus_home.models.mail import WiadomoscPoczty
 HASLO = "klient-portalu-2026"
 HEADERS = {"X-Nexus-Request": "1"}
 ADRES = "klient@example.com"
+INNE_HASLO = "inne-haslo-2026"
 PRZEGLADARKA = {"user-agent": "Mozilla/5.0 (X11; Linux x86_64; rv:130.0) Gecko/20100101 Firefox/130.0"}
 
 
@@ -56,7 +57,7 @@ def client(settings: Settings) -> Iterator[TestClient]:
 
 def zarejestruj(client: TestClient, email: str = ADRES) -> dict[str, Any]:
     odpowiedz = client.post(
-        "/api/konto/rejestracja",
+        "/api/account/registration",
         json={"email": email, "password": HASLO, "zgoda": True},
         headers={**HEADERS, **PRZEGLADARKA},
     )
@@ -76,7 +77,7 @@ def uruchom(settings: Settings, praca: Any) -> Any:
 
 
 def zdarzenia(client: TestClient) -> list[str]:
-    odpowiedz = client.get("/api/konto/dziennik")
+    odpowiedz = client.get("/api/account/log")
     assert odpowiedz.status_code == 200, odpowiedz.text
     return [wpis["zdarzenie"] for wpis in odpowiedz.json()]
 
@@ -90,17 +91,17 @@ def kolejka(settings: Settings) -> list[WiadomoscPoczty]:
 
 
 def test_dziennik_wymaga_logowania(client: TestClient) -> None:
-    assert client.get("/api/konto/dziennik").status_code == 401
-    assert client.get("/api/konto/sesje").status_code == 401
+    assert client.get("/api/account/log").status_code == 401
+    assert client.get("/api/account/sessions").status_code == 401
 
 
 def test_rejestracja_i_logowanie_zostawiaja_wpisy_z_adresem_i_przegladarka(client: TestClient) -> None:
     zarejestruj(client)
     odpowiedz = client.post(
-        "/api/konto/logowanie", json={"email": ADRES, "password": HASLO}, headers={**HEADERS, **PRZEGLADARKA}
+        "/api/account/login", json={"email": ADRES, "password": HASLO}, headers={**HEADERS, **PRZEGLADARKA}
     )
     assert odpowiedz.status_code == 200
-    wpisy = client.get("/api/konto/dziennik").json()
+    wpisy = client.get("/api/account/log").json()
     assert [wpis["zdarzenie"] for wpis in wpisy] == [
         dziennik_bezpieczenstwa.LOGOWANIE,
         dziennik_bezpieczenstwa.KONTO_ZALOZONE,
@@ -114,14 +115,14 @@ def test_nieudane_logowanie_do_istniejacego_konta_jest_w_dzienniku_mimo_odmowy(
 ) -> None:
     zarejestruj(client)
     zle = client.post(
-        "/api/konto/logowanie", json={"email": ADRES, "password": "inne-haslo-2026"}, headers=HEADERS
+        "/api/account/login", json={"email": ADRES, "password": INNE_HASLO}, headers=HEADERS
     )
     assert zle.status_code == 401
     # Logowanie nieistniejącego konta nie zostawia wpisu, bo nie ma do kogo go przypisać.
     client.post(
-        "/api/konto/logowanie", json={"email": "nikt@example.com", "password": HASLO}, headers=HEADERS
+        "/api/account/login", json={"email": "nikt@example.com", "password": HASLO}, headers=HEADERS
     )
-    wpisy = client.get("/api/konto/dziennik").json()
+    wpisy = client.get("/api/account/log").json()
     nieudane = [wpis for wpis in wpisy if wpis["zdarzenie"] == dziennik_bezpieczenstwa.LOGOWANIE_NIEUDANE]
     assert len(nieudane) == 1 and nieudane[0]["szczegoly"] == {"powod": "haslo"}
 
@@ -129,18 +130,18 @@ def test_nieudane_logowanie_do_istniejacego_konta_jest_w_dzienniku_mimo_odmowy(
 def test_zmiana_hasla_i_adresu_trafiaja_do_dziennika_bez_haslel(client: TestClient) -> None:
     zarejestruj(client)
     haslo = client.post(
-        "/api/konto/haslo",
+        "/api/account/password",
         json={"current_password": HASLO, "new_password": "nowe-haslo-portalu-2026"},
         headers=HEADERS,
     )
     assert haslo.status_code == 200
     adres = client.post(
-        "/api/konto/zmiana-adresu",
+        "/api/account/change-address",
         json={"nowy_email": "nowy@example.com", "password": "nowe-haslo-portalu-2026"},
         headers=HEADERS,
     )
     assert adres.status_code == 202
-    wpisy = client.get("/api/konto/dziennik").json()
+    wpisy = client.get("/api/account/log").json()
     nazwy = [wpis["zdarzenie"] for wpis in wpisy]
     assert dziennik_bezpieczenstwa.HASLO_ZMIENIONE in nazwy and dziennik_bezpieczenstwa.ADRES_PROSBA in nazwy
     assert "nowe-haslo-portalu-2026" not in str(wpisy) and HASLO not in str(wpisy)
@@ -150,7 +151,7 @@ def test_zmiana_hasla_i_adresu_trafiaja_do_dziennika_bez_haslel(client: TestClie
 
 def test_wylogowanie_zostawia_wpis(client: TestClient, settings: Settings) -> None:
     konto = zarejestruj(client)
-    client.post("/api/konto/wylogowanie", headers=HEADERS)
+    client.post("/api/account/logout", headers=HEADERS)
 
     async def praca(database: Database) -> list[str]:
         async with database.session() as session:
@@ -198,8 +199,8 @@ def test_stare_wpisy_sa_sprzatane_przy_logowaniu(client: TestClient, settings: S
             )
 
     uruchom(settings, postarz)
-    client.post("/api/konto/logowanie", json={"email": ADRES, "password": HASLO}, headers=HEADERS)
-    wpisy = client.get("/api/konto/dziennik").json()
+    client.post("/api/account/login", json={"email": ADRES, "password": HASLO}, headers=HEADERS)
+    wpisy = client.get("/api/account/log").json()
     assert [wpis["zdarzenie"] for wpis in wpisy] == [dziennik_bezpieczenstwa.LOGOWANIE]
     assert konto["id"]
 
@@ -207,7 +208,7 @@ def test_stare_wpisy_sa_sprzatane_przy_logowaniu(client: TestClient, settings: S
 def test_usuniecie_konta_kasuje_dziennik(client: TestClient, settings: Settings) -> None:
     zarejestruj(client)
     odpowiedz = client.request(
-        "DELETE", "/api/konto", json={"password": HASLO, "potwierdzenie": "USUWAM"}, headers=HEADERS
+        "DELETE", "/api/account", json={"password": HASLO, "potwierdzenie": "USUWAM"}, headers=HEADERS
     )
     assert odpowiedz.status_code == 200, odpowiedz.text
 
@@ -220,7 +221,7 @@ def test_usuniecie_konta_kasuje_dziennik(client: TestClient, settings: Settings)
 
 def test_eksport_zawiera_dziennik_i_polaczenia(client: TestClient) -> None:
     zarejestruj(client)
-    dane = client.get("/api/konto/eksport").json()
+    dane = client.get("/api/account/export").json()
     assert dane["dziennik_bezpieczenstwa"][0]["zdarzenie"] == dziennik_bezpieczenstwa.KONTO_ZALOZONE
     assert dane["polaczenia_zewnetrzne"] == []
 
@@ -231,7 +232,7 @@ def test_eksport_zawiera_dziennik_i_polaczenia(client: TestClient) -> None:
 def druga_sesja(client: TestClient) -> TestClient:
     inna = TestClient(client.app)
     odpowiedz = inna.post(
-        "/api/konto/logowanie", json={"email": ADRES, "password": HASLO}, headers={**HEADERS, **PRZEGLADARKA}
+        "/api/account/login", json={"email": ADRES, "password": HASLO}, headers={**HEADERS, **PRZEGLADARKA}
     )
     assert odpowiedz.status_code == 200
     return inna
@@ -242,7 +243,7 @@ def test_lista_sesji_oznacza_biezaca_i_nie_ujawnia_klucza_sesji(
 ) -> None:
     zarejestruj(client)
     druga_sesja(client)
-    sesje = client.get("/api/konto/sesje").json()
+    sesje = client.get("/api/account/sessions").json()
     assert [sesja["biezaca"] for sesja in sesje] == [True, False]
     assert sesje[1]["urzadzenie"] == "Firefox na Linuksie"
 
@@ -259,30 +260,32 @@ def test_lista_sesji_oznacza_biezaca_i_nie_ujawnia_klucza_sesji(
 def test_zakonczenie_cudzej_sesji_wylogowuje_ja_i_zostawia_wpis(client: TestClient) -> None:
     zarejestruj(client)
     inna = druga_sesja(client)
-    cudza = next(sesja for sesja in client.get("/api/konto/sesje").json() if not sesja["biezaca"])
+    cudza = next(sesja for sesja in client.get("/api/account/sessions").json() if not sesja["biezaca"])
 
-    assert client.delete(f"/api/konto/sesje/{cudza['id']}", headers=HEADERS).status_code == 200
-    assert inna.get("/api/konto/ja").status_code == 401
-    assert len(client.get("/api/konto/sesje").json()) == 1
+    assert client.delete(f"/api/account/sessions/{cudza['id']}", headers=HEADERS).status_code == 200
+    assert inna.get("/api/account/me").status_code == 401
+    assert len(client.get("/api/account/sessions").json()) == 1
     assert dziennik_bezpieczenstwa.SESJA_ZAKONCZONA in zdarzenia(client)
 
 
 def test_biezacej_sesji_nie_konczy_sie_z_listy_a_nieznanej_nie_ma(client: TestClient) -> None:
     zarejestruj(client)
-    biezaca = client.get("/api/konto/sesje").json()[0]
-    assert client.delete(f"/api/konto/sesje/{biezaca['id']}", headers=HEADERS).status_code == 409
-    assert client.delete("/api/konto/sesje/nieistniejaca", headers=HEADERS).status_code == 404
-    assert client.get("/api/konto/ja").status_code == 200
+    biezaca = client.get("/api/account/sessions").json()[0]
+    assert client.delete(f"/api/account/sessions/{biezaca['id']}", headers=HEADERS).status_code == 409
+    assert client.delete("/api/account/sessions/nieistniejaca", headers=HEADERS).status_code == 404
+    assert client.get("/api/account/me").status_code == 200
 
 
 def test_zakonczenie_pozostalych_zostawia_biezaca(client: TestClient) -> None:
     zarejestruj(client)
     inna = druga_sesja(client)
     trzecia = druga_sesja(client)
-    odpowiedz = client.delete("/api/konto/sesje/pozostale", headers=HEADERS)
+    odpowiedz = client.delete("/api/account/sessions/others", headers=HEADERS)
     assert odpowiedz.json() == {"ok": True, "zakonczone": 2}
-    assert inna.get("/api/konto/ja").status_code == 401 and trzecia.get("/api/konto/ja").status_code == 401
-    assert client.get("/api/konto/ja").status_code == 200
+    assert (
+        inna.get("/api/account/me").status_code == 401 and trzecia.get("/api/account/me").status_code == 401
+    )
+    assert client.get("/api/account/me").status_code == 200
     assert dziennik_bezpieczenstwa.SESJE_ZAKONCZONE in zdarzenia(client)
 
 
@@ -290,18 +293,18 @@ def test_sesje_innego_konta_nie_sa_widoczne_ani_do_zakonczenia(client: TestClien
     zarejestruj(client)
     obca = TestClient(client.app)
     obca.post(
-        "/api/konto/rejestracja",
+        "/api/account/registration",
         json={"email": "obca@example.com", "password": HASLO, "zgoda": True},
         headers=HEADERS,
     )
-    cudza = obca.get("/api/konto/sesje").json()[0]
-    assert client.delete(f"/api/konto/sesje/{cudza['id']}", headers=HEADERS).status_code == 404
-    assert obca.get("/api/konto/ja").status_code == 200
+    cudza = obca.get("/api/account/sessions").json()[0]
+    assert client.delete(f"/api/account/sessions/{cudza['id']}", headers=HEADERS).status_code == 404
+    assert obca.get("/api/account/me").status_code == 200
 
 
 def test_zakonczenie_sesji_wymaga_naglowka_aplikacji(client: TestClient) -> None:
     zarejestruj(client)
-    assert client.delete("/api/konto/sesje/pozostale").status_code == 403
+    assert client.delete("/api/account/sessions/others").status_code == 403
 
 
 # --- konta zablokowane ---------------------------------------------------------------------------
@@ -336,7 +339,7 @@ def test_zablokowane_konto_z_poprawnym_haslem_dostaje_ogolny_blad_a_powod_trafia
 ) -> None:
     zarejestruj(client)
     uruchom(settings, lambda db: administracja_kont.blokuj(db, ADRES, ""))
-    odpowiedz = client.post("/api/konto/logowanie", json={"email": ADRES, "password": HASLO}, headers=HEADERS)
+    odpowiedz = client.post("/api/account/login", json={"email": ADRES, "password": HASLO}, headers=HEADERS)
     assert odpowiedz.status_code == 401 and "zablokowane" not in odpowiedz.json()["detail"]
 
     async def praca(database: Database) -> list[WpisDziennikaBezpieczenstwa]:
