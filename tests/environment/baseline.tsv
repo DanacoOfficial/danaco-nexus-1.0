@@ -73,7 +73,6 @@ services/nexus-api/nexus/portal/prerender.py	port	1	dług zamrożony: adres loka
 services/nexus-api/nexus/portal/settings.py	domain	4	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
 services/nexus-api/nexus/push_service.py	domain	1	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
 services/nexus-api/nexus/research/web.py	domain	1	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
-services/nexus-api/nexus/tools/mail.py	domain	1	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
 services/nexus-api/nexus/tools/programs.py	port	1	dług zamrożony: adres lokalny z portem do przeniesienia do konfiguracji (zmienna w .env.example)
 services/nexus-home/nexus_accounts/config.py	database	1	dług zamrożony: adres bazy domyślny w module konfiguracji; docelowo wyłącznie ze zmiennej środowiskowej
 services/nexus-home/nexus_accounts/config.py	port	1	dług zamrożony: adres lokalny z portem do przeniesienia do konfiguracji (zmienna w .env.example)
@@ -120,7 +119,6 @@ tools/nexus-one-stack/monitoring/otel-collector.yaml	port	2	dług zamrożony: ad
 tools/nexus-one-stack/scripts/publish-android.sh	domain	2	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
 tools/nexus-one-stack/scripts/publish-packages.sh	domain	3	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
 tools/nexus-one-stack/scripts/publish-windows.sh	domain	2	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
-tools/nexus/mail/build.py	domain	1	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
 tools/nexus/mail/content.py	domain	20	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
 tools/nexus/mail/dispatch_sample.py	domain	2	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej
 tools/nexus/mail/system.py	domain	1	dług zamrożony: domena publiczna produktu w kodzie; docelowo adres publiczny ze zmiennej środowiskowej

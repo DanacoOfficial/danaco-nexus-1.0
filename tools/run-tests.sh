@@ -72,10 +72,14 @@ for cel in "${wybor[@]}"; do
     fast)
       krok lint lint
       krok secrets secrets
+      krok standard standard
+      krok environment environment
       ;;
     full)
       krok lint lint
       krok secrets secrets
+      krok standard standard
+      krok environment environment
       krok contracts contracts
       krok api api
       krok home home

@@ -62,7 +62,7 @@ LEVEL_ZERO = re.compile(
 LEVEL_RATCHET = {
     "port": re.compile(r"(?:localhost|127\.0\.0\.1|0\.0\.0\.0):\d{2,5}"),
     "database": re.compile(r"postgres(?:ql)?(?:\+\w+)?://"),
-    "domain": re.compile(r"(?<![\w-])(?:[\w-]+\.)?(?:danaco-nexus\.pl|nexus\.mail\.pl)|(?<![\w.-])danaco-group\.pl"),
+    "domain": re.compile(r"(?<![\w-])(?:[\w-]+\.)?(?:danaco-nexus\.pl|nexus\.mail\.pl)|(?<![\w.@-])danaco-group\.pl"),
 }
 
 
