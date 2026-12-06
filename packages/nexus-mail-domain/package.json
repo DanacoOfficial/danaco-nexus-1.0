@@ -17,7 +17,7 @@
   },
   "dependencies": {
     "@nexus-mail/jmap-client": "workspace:*",
-    "dompurify": "3.4.16"
+    "dompurify": "3.5.0"
   },
   "devDependencies": {
     "@types/jsdom": "^30.0.0",
