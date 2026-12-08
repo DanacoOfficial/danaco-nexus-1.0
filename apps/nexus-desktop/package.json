@@ -15,7 +15,7 @@
   },
   "dependencies": {
     "electron-updater": "6.8.9",
-    "ws": "^8.21.3"
+    "ws": "^8.23.0"
   },
   "devDependencies": {
     "electron": "^44.9.1",
@@ -71,5 +71,12 @@
       "artifactName": "Nexus-Desktop-Setup-${version}.${ext}",
       "deleteAppDataOnUninstall": false
     }
+  },
+  "overrides": {
+    "cross-spawn@^7": "^7.1.1",
+    "glob@^14": "^14.0.6",
+    "minimatch@^11": "^11.0.8",
+    "tar@^7": "^7.5.24",
+    "tar@^8": "^8.0.2"
   }
 }

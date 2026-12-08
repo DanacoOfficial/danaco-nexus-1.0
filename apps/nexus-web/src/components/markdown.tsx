@@ -102,6 +102,7 @@ export function renderMarkdown(source: string, lamiWiersze = true, nexusOne = fa
     FORBID_TAGS: ["style", "form", "input"],
     RETURN_DOM_FRAGMENT: true,
   });
+  if (!czyste) return "";
   if (nexusOne) dodajOtworzWNexusOne(czyste);
   return dostepnePrzewijanie(czyste);
 }
