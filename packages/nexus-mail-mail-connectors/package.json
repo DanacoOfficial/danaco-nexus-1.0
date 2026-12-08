@@ -17,8 +17,8 @@
   },
   "dependencies": {
     "imapflow": "2.1.2",
-    "nodemailer": "10.0.12",
-    "zod": "4.6.6"
+    "nodemailer": "10.1.4",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@types/nodemailer": "^7.0.0"
