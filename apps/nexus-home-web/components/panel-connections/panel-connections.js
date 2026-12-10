@@ -9,7 +9,7 @@
 // Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 import { zadanie } from "../../js/api.js";
-import { el, formatDaty, zablokowany } from "../../js/elements.js";
+import { el, formatDaty, replaceContent, zablokowany } from "../../js/elements.js";
 
 const ADRES = "/api/account/sso";
 
@@ -76,7 +76,8 @@ export function zamontuj(korzen, kontekst) {
     const przyciski = dostawcy.dane.dostawcy
       .filter((dostawca) => !polaczone.has(dostawca.kod))
       .map((dostawca) => el("a", { class: "przycisk przycisk--drugi", href: `${ADRES}/${dostawca.kod}/start?cel=polaczenie`, tekst: `Połącz z kontem ${dostawca.nazwa}` }));
-    zawartosc.replaceChildren(
+    replaceContent(
+      zawartosc,
       el("p", { class: "tekst-pomocniczy", tekst: "Połączone konto Google albo Microsoft pozwala zalogować się bez wpisywania hasła. Jeśli masz włączony drugi składnik, nadal poprosimy o kod." }),
       lista.dane.length
         ? el("ul", { class: "wiersze" }, lista.dane.map(wiersz))

@@ -20,8 +20,21 @@ export function el(nazwa, wlasciwosci = {}, ...dzieci) {
     else if (klucz.startsWith("on")) wezel.addEventListener(klucz.slice(2), wartosc);
     else wezel.setAttribute(klucz, wartosc === true ? "" : wartosc);
   }
-  wezel.append(...dzieci.flat().filter((dziecko) => dziecko !== undefined && dziecko !== null && dziecko !== false));
+  wezel.append(...presentChildren(dzieci));
   return wezel;
+}
+
+/** Dzieci węzła bez wartości pustych: `undefined`, `null` i `false` oznaczają brak elementu, a nie tekst. */
+function presentChildren(dzieci) {
+  return dzieci.flat().filter((dziecko) => dziecko !== undefined && dziecko !== null && dziecko !== false);
+}
+
+/**
+ * Zastępuje zawartość węzła, pomijając wartości puste jak `el()`. Samo `replaceChildren` zamienia `null`
+ * na tekst „null”, który użytkownik widziałby w panelu.
+ */
+export function replaceContent(wezel, ...dzieci) {
+  wezel.replaceChildren(...presentChildren(dzieci));
 }
 
 /** Odmiana rzeczownika przy liczbie: 1 strona, 2 strony, 5 stron. */

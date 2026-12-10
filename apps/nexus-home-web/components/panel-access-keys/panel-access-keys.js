@@ -9,7 +9,7 @@
 // Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 import { zadanie } from "../../js/api.js";
-import { el, formatDaty, odmiana, zablokowany } from "../../js/elements.js";
+import { el, formatDaty, odmiana, replaceContent, zablokowany } from "../../js/elements.js";
 import { kluczeDostepuObslugiwane, utworzKlucz } from "../../js/webauthn.js";
 
 const ADRES = "/api/account/keys-access";
@@ -140,7 +140,8 @@ export function zamontuj(korzen, kontekst) {
     }
     const dostepne = kluczeDostepuObslugiwane() && stan.ok && stan.dane.klucze_dostepne;
     const liczba = lista.dane.length;
-    zawartosc.replaceChildren(
+    replaceContent(
+      zawartosc,
       el("p", { class: "tekst-pomocniczy", tekst: "Klucz dostępu pozwala zalogować się bez hasła: potwierdzasz się odciskiem palca, twarzą, PIN-em albo kluczem sprzętowym. Samo hasło dalej będzie wymagało kodu z aplikacji, jeśli ją włączysz." }),
       liczba
         ? el("ul", { class: "wiersze" }, lista.dane.map(wierszKlucza))

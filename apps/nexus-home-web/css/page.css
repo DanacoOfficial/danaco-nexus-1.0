@@ -9,7 +9,7 @@
 /* Version:          1.0.0 */
 /* License:          see the LICENSE file or https://www.danaco-group.pl */
 @font-face { font-family: Figtree; src: url(../typefaces/figtree.woff2) format("woff2"); font-weight: 500 800; font-display: swap; }
-@font-face { font-family: Inter; src: url(../../nexus-desktop/assets/typefaces/inter.woff2) format("woff2"); font-weight: 400 600; font-display: swap; }
+@font-face { font-family: Inter; src: url(../typefaces/inter.woff2) format("woff2"); font-weight: 400 600; font-display: swap; }
 
 :root {
   color-scheme: light;
