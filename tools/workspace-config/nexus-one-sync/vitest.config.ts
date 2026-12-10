@@ -60,7 +60,7 @@ export default defineConfig({
     ],
     coverage: {
       provider: 'v8',
-      include: ['packages/nexus-one-service-kit/src/**', 'services/nexus-one-sync/src/**'],
+      include: ['packages/nexus-one-service-kit/src/**/*.ts', 'services/nexus-one-sync/src/**/*.ts'],
       exclude: [
         '**/index.ts',
         '**/*.d.ts',
