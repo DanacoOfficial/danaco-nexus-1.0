@@ -159,7 +159,9 @@ export function SekcjaKroki() {
       <ol
         ref={element}
         data-widoczny={widoczne ? "true" : "false"}
-        className="kroki-siatka relative mt-16 grid gap-4 md:grid-cols-2 xl:grid-cols-4"
+        className={`kroki-siatka relative mt-16 grid gap-4 md:grid-cols-2 xl:grid-cols-4 ${KARUZELA_TELEFONU}`}
+        tabIndex={0}
+        aria-label="Kroki pracy Nexusa"
       >
         {KROKI.map((krok, indeks) => (
           <li
@@ -207,7 +209,12 @@ export function SekcjaRoznice() {
       <MediumSekcji klucz="dzialanie" />
       {/* Cztery karty w jednym rzędzie na pełną szerokość pasma; każda w innej barwie marki,
           która pod kursorem zapala obwódkę i poświatę karty. */}
-      <ul ref={element} className="mt-14 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <ul
+        ref={element}
+        className={`mt-14 grid gap-4 sm:grid-cols-2 xl:grid-cols-4 ${KARUZELA_TELEFONU}`}
+        tabIndex={0}
+        aria-label="Co wyróżnia Nexusa"
+      >
         {ROZNICE.map(({ tytul, opis }, indeks) => {
           const akcent = AKCENTY_ROZNIC[indeks % AKCENTY_ROZNIC.length];
           return (
@@ -281,7 +288,13 @@ export function SekcjaRuch() {
     <Sekcja id={WSTEPY_SEKCJI.rutyna.id}>
       <Naglowek nad="Prosto i wygodnie" {...wstep("rutyna")} />
       <MediumSekcji klucz="rutyna" />
-      <div ref={siatka} className="mt-14 grid gap-4 sm:grid-cols-2">
+      <div
+        ref={siatka}
+        className={`mt-14 grid gap-4 sm:grid-cols-2 ${KARUZELA_TELEFONU}`}
+        role="group"
+        tabIndex={0}
+        aria-label="Nagrania działania Nexusa"
+      >
         {NAGRANIA.map((nagranie, indeks) => (
           <figure
             key={nagranie.plik}
@@ -490,7 +503,13 @@ export function SekcjaPrywatnosc() {
         />
         <DrogaDanych />
       </div>
-      <div ref={gwarancje} className="mt-12 grid gap-4 sm:grid-cols-2 lg:mt-16 xl:grid-cols-4">
+      <div
+        ref={gwarancje}
+        className={`mt-12 grid gap-4 sm:grid-cols-2 lg:mt-16 xl:grid-cols-4 ${KARUZELA_TELEFONU}`}
+        role="group"
+        tabIndex={0}
+        aria-label="Gwarancje prywatności"
+      >
         {GWARANCJE.map(({ tytul, opis }, indeks) => (
           <div key={tytul} className="ui-ujawnij" data-widoczny={widoczne ? "true" : "false"} style={kaskada(indeks)}>
             <div className="landing-karta group h-full p-6">
@@ -511,7 +530,7 @@ export function SekcjaPrywatnosc() {
 function PrzykladyDoPobrania() {
   return (
     <div className="mt-14">
-      <ul className="grid gap-4 md:grid-cols-3">
+      <ul className={`grid gap-4 md:grid-cols-3 ${KARUZELA_TELEFONU}`} tabIndex={0} aria-label="Przykładowe pliki do pobrania">
         {PRZYKLADY_DO_POBRANIA.map(({ tytul, opis, format, adres }) => (
           <li key={adres} className="landing-karta group flex flex-col p-6">
             <span className="flex items-center justify-between">
@@ -551,7 +570,8 @@ export function SekcjaZaufanie() {
       />
       <PrzykladyDoPobrania />
       {/* Liczby odliczają się od zera przy wejściu w widok (`Licznik`). */}
-      <dl ref={liczby} className="mt-10 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      {/* Na telefonie liczby stoją po dwie w rzędzie: kafel to krótka liczba i podpis, kolumna jedna pod drugą wydłużała sekcję. */}
+      <dl ref={liczby} className="mt-10 grid grid-cols-2 gap-4 xl:grid-cols-3">
         {LICZBY.map(({ liczba, podpis }, indeks) => (
           // Kafel stoi od razu, a odsłania się jego treść: `<dl>` dopuszcza wokół pary dt/dd tylko
           // jeden `<div>`, a klasa odsłaniania na tym samym elemencie co `landing-karta` przejmuje
@@ -610,6 +630,7 @@ export function SekcjaZaufanie() {
 
 import { KartaPlanu, PLAN_POLECANY, podzielPlany, PrzelicznikZakresu } from "./plans-pricing";
 import { zdanieOPlanieWiekszym } from "./converter";
+import { KARUZELA_TELEFONU } from "./phone-carousel";
 
 /** Cennik – plany, ceny i dostępność bierzemy z cennika Nexus Home, nie z treści strony.
  *
@@ -641,7 +662,12 @@ export function SekcjaCennik() {
       <div ref={plany}>
         {platne.length > 0 ? (
           <>
-            <div className="mt-16 grid gap-6 md:grid-cols-2 lg:grid-cols-4 lg:items-stretch lg:gap-5">
+            <div
+              className={`mt-16 grid gap-6 md:grid-cols-2 lg:grid-cols-4 lg:items-stretch lg:gap-5 ${KARUZELA_TELEFONU}`}
+              role="group"
+              tabIndex={0}
+              aria-label="Plany płatne"
+            >
               {platne.map((plan, indeks) => (
                 <KartaPlanu
                   key={plan.kod}

@@ -24,6 +24,7 @@ import { Naglowek, Sekcja, wstep } from "./sections";
 import { WSTEPY_SEKCJI, type Karta } from "./content";
 import "./action.css";
 import { MediumSekcji } from "./animations/media-sections";
+import { KARUZELA_TELEFONU } from "./phone-carousel";
 
 /** Barwy legendy kart: Apricot znaczy życie, Sky pracę (tokeny marki, bez wartości własnych). */
 const BARWA_ZYCIE = "var(--color-brand-apricot)";
@@ -219,7 +220,12 @@ function RzadGrupy({ grupa, karty, indeks }: { grupa: GrupaFunkcji; karty: Karta
         <KartaPracy grupa={grupa} kroki={kroki} akcent={akcent} />
       </div>
       {/* Karty jedną kolumną obok tekstu i pokazu, na tablecie dwiema; rząd siatki wyrównuje ich wysokość. */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:col-span-7 lg:grid-cols-1">
+      <div
+        className={`grid gap-4 sm:grid-cols-2 lg:col-span-7 lg:grid-cols-1 ${KARUZELA_TELEFONU}`}
+        role="group"
+        tabIndex={0}
+        aria-label={`Przykłady: ${grupa.tytul}`}
+      >
         {karty.map((karta, pozycja) => (
           <KartaFunkcji key={karta.naglowek} karta={karta} grupa={grupa} indeks={pozycja} widoczne={widoczne} />
         ))}
