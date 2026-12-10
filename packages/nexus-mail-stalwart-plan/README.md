@@ -16,7 +16,7 @@ Generator deklaratywnego planu konfiguracji Stalwarta (NDJSON dla `stalwart-cli 
 
 ## Kto korzysta
 
-`serwer/docker/stalwart-init`, `serwer/scripts/render-host-plan.sh` i testy pakietu.
+`tools/nexus-mail-server/docker/stalwart-init`, `tools/nexus-mail-server/render-host-plan.sh` i testy pakietu.
 
 ## Wykaz
 

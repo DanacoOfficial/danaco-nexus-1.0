@@ -9,7 +9,7 @@
 <!-- Version:          1.0.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
-# przegladarka/webui/src/ui — Wspólne części stron WebUI
+# apps/nexus-one-browser/webui/src/ui — Wspólne części stron WebUI
 
 |               |                                                                                                                                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -50,7 +50,7 @@ Klasy `panel*`, `item*`, `turn*`, `chat-input*` w `../page.css` (asystent, Cloud
 
 ---
 
-_Koniec dokumentu. przegladarka/webui/src/ui — Wspólne części stron WebUI — Nawigacja, wersja 1.0, 2026-10-12._
+_Koniec dokumentu. apps/nexus-one-browser/webui/src/ui — Wspólne części stron WebUI — Nawigacja, wersja 1.0, 2026-10-12._
 
 ---
 

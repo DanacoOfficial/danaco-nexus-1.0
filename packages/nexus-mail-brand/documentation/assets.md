@@ -34,7 +34,7 @@
 | **Poza zakresem** | wybór znaku ([Kierunki znaku](../../../design/brand/nexus-mail/design-system/mark-directions.md)), reguły użycia znaku ([Księga znaku](../../../design/brand/nexus-mail/design-system/brand-book.md)), polecenia generatora ([Pakiet brand](../README.md)) |
 | **Dokument nadrzędny** | [Pakiet brand](../README.md) |
 | **Dokumenty powiązane** | [Pakiet brand](../README.md) · [Pięć kierunków do wyboru](../../../design/brand/nexus-mail/directions/round-1/README.md) · [Ikonografia](../../../design/brand/nexus-mail/design-system/iconography.md) · [Zasoby znaku w aplikacjach web](../../../docs/adr/nexus-mail/0091-assets-mark-in-apps-web.md) |
-| **Źródła normatywne** | `aplikacja/packages/nexus-mail-brand/scripts/build-assets.py` · `aplikacja/packages/nexus-mail-brand/scripts/sync-web.mjs` |
+| **Źródła normatywne** | `packages/nexus-mail-brand/scripts/build-assets.py` · `packages/nexus-mail-brand/scripts/sync-web.mjs` |
 | **Zasada nadrzędna** | Gdy wykaz i wyjście generatora różnią się, obowiązuje `dist/<id>/index.json`. |
 
 ## Spis treści

@@ -34,7 +34,7 @@
 | **Poza zakresem** | decyzja o wzorcu — [Wzorzec wizualny stron WebUI, motywy na stronach i strona ostrzeżenia ochrony](../../../../docs/adr/nexus-one/0053-webui-visual-pattern.md); tokeny i komponenty systemu projektowego — [Dokumentacja systemu projektowego](../design-system/guide.md) |
 | **Dokument nadrzędny** | [Projekt wizualny Nexus One](README.md) |
 | **Dokumenty powiązane** | [Wzorzec wizualny stron WebUI, motywy na stronach i strona ostrzeżenia ochrony](../../../../docs/adr/nexus-one/0053-webui-visual-pattern.md) · [Strona startowa z rozmową z Nexus i pasek narzędzi Nexus](../../../../docs/adr/nexus-one/0042-start-page-and-toolbar-design.md) · [Dokumentacja systemu projektowego](../design-system/guide.md) |
-| **Źródła normatywne** | `przegladarka/webui/src/page.css` · `przegladarka/webui/src/brand.css` · `przegladarka/webui/src/ui/` · `przegladarka/webui/src/theme.ts` |
+| **Źródła normatywne** | `apps/nexus-one-browser/webui/src/page.css` · `apps/nexus-one-browser/webui/src/brand.css` · `apps/nexus-one-browser/webui/src/ui/` · `apps/nexus-one-browser/webui/src/theme.ts` |
 | **Zasada nadrzędna** | Kolory tekstu, obrysu, statusu i powierzchni pochodzą wyłącznie z tokenów; stała jest tylko paleta marki „Laguna”. |
 
 ---
@@ -98,7 +98,7 @@ Kolory tekstu, obrysu, statusu i powierzchni pochodzą wyłącznie z tokenów. W
 ## 5. Zrzuty
 
 `screenshots/<strona>-<motyw>-<język>.png`: strony `newtab`, `welcome`, `settings`, `history`, `notes`, `collections`, `assistant`, `cloud`, `protection-warning`; motywy `light`, `dark`, `amoled`,
-`midnight`; języki `pl`, `en`. Zrzuty powstają z serwera podglądu (`przegladarka/webui/preview`) z danymi pokazowymi i usługami podstawionymi w `fetch`. Nie są zrzutami zbudowanej przeglądarki: układ okna
+`midnight`; języki `pl`, `en`. Zrzuty powstają z serwera podglądu (`apps/nexus-one-browser/webui/preview`) z danymi pokazowymi i usługami podstawionymi w `fetch`. Nie są zrzutami zbudowanej przeglądarki: układ okna
 (ramę, pasek modułów) pokazuje dopiero przebieg w Chromium. Strona godzin dostępu (`access-blocked`) nie ma jeszcze zrzutów.
 
 Zrzuty odtwarza się po każdej zmianie wyglądu strony; stare nie zostają obok nowych.

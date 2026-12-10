@@ -28,7 +28,7 @@ Komponenty `<nx-*>` dla stron WebUI przeglądarki w Lit, z tym samym wyglądem i
 
 ## Kto korzysta
 
-Strony WebUI przeglądarki (`przegladarka/webui`) i dewelopersi systemu projektowego.
+Strony WebUI przeglądarki (`apps/nexus-one-browser/webui`) i dewelopersi systemu projektowego.
 
 ## Wykaz
 

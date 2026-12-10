@@ -9,7 +9,7 @@
 <!-- Version:          1.0.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
-# przegladarka/overrides/chrome/app/theme/chromium — Znak i nazwa produktu
+# apps/nexus-one-browser/overrides/chrome/app/theme/chromium — Znak i nazwa produktu
 
 | | |
 |---|---|
@@ -44,7 +44,7 @@ Pliki odtwarza `pnpm -C system-projektowy/packages/brand build`; nie edytuje si�
 
 ---
 
-*Koniec dokumentu. przegladarka/overrides/chrome/app/theme/chromium — Znak i nazwa produktu — Nawigacja, wersja 1.0, 2026-10-12.*
+*Koniec dokumentu. apps/nexus-one-browser/overrides/chrome/app/theme/chromium — Znak i nazwa produktu — Nawigacja, wersja 1.0, 2026-10-12.*
 
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*

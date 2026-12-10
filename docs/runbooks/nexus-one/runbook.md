@@ -34,7 +34,7 @@
 | **Poza zakresem** | układ stosu — [Stos etapu i wydania](../../../tools/nexus-one-stack/README.md); testy na żywo — [E2E Nexus One](../../../tests/e2e/nexus-one/README.md) |
 | **Dokument nadrzędny** | [Infrastruktura Nexus One](../../../tools/nexus-one-stack/README.md) |
 | **Dokumenty powiązane** | [Stos etapu i wydania](../../../tools/nexus-one-stack/README.md) · [Wdrożenie usług](deployment.md) · [E2E Nexus One](../../../tests/e2e/nexus-one/README.md) · [Natychmiastowe usunięcie konta Nexus One](../../adr/nexus-one/0070-immediate-account-erasure.md) |
-| **Źródła normatywne** | `infrastruktura/deploy/stos/` · `infrastruktura/deploy/publish-packages.sh` · `infrastruktura/e2e/nexus-staging-smoke.py` |
+| **Źródła normatywne** | `infrastruktura/deploy/stos/` · `tools/nexus-one-stack/scripts/publish-packages.sh` · `tests/e2e/nexus-one/nexus-staging-smoke.py` |
 | **Zasada nadrzędna** | Nexus One nie wprowadza własnych kopii zapasowych ani celów odtwarzania; kopia profilu użytkownika jest funkcją produktu, a nie kopią operacyjną. |
 
 ---

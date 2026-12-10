@@ -34,7 +34,7 @@
 | **Poza zakresem** | model bezpieczeństwa stron — [Badanie Chromium: izolacja witryn](site-isolation.md); sandbox — [Badanie Chromium: sandbox](sandbox.md) |
 | **Dokument nadrzędny** | [Badania kodu Chromium](README.md) |
 | **Dokumenty powiązane** | [Badanie Chromium: izolacja witryn](site-isolation.md) · [Badanie Chromium: sandbox](sandbox.md) · [Budowa stron WebUI i panel boczny](../../../adr/nexus-one/0026-webui-build-and-side-panel.md) |
-| **Źródła normatywne** | drzewo Chromium 157.0.8103.78 (`content/browser/`, `content/renderer/`, `services/`, `mojo/`; ścieżki sprawdzone 2026-11-15, opis mechanizmów z badania wersji 154.0.8037.57) · `przegladarka/browser/ui/webui/nexus_bridge_handler.cc` |
+| **Źródła normatywne** | drzewo Chromium 157.0.8103.78 (`content/browser/`, `content/renderer/`, `services/`, `mojo/`; ścieżki sprawdzone 2026-11-15, opis mechanizmów z badania wersji 154.0.8037.57) · `apps/nexus-one-browser/browser/ui/webui/nexus_bridge_handler.cc` |
 | **Zasada nadrzędna** | Logika konta, Sync i przestrzeni roboczych działa w procesie przeglądarki; strony WebUI komunikują się z nim wyłącznie wiadomościami mostka. |
 
 ---

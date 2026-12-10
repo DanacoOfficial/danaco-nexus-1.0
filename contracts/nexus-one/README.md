@@ -34,7 +34,7 @@
 | **Poza zakresem** | asystent w Nexus Mail — [Umowa asystenta](../assistant/README.md); logowanie i tokeny — [Umowa kont Nexus Home](../accounts/README.md); zasady rodzin i organizacji — [Umowa rodzin i organizacji](../family-organization/README.md) |
 | **Dokument nadrzędny** | [Umowy między aplikacjami](../README.md) |
 | **Dokumenty powiązane** | [Umowa asystenta](../assistant/README.md) · [Umowa kont Nexus Home](../accounts/README.md) · [Umowa rodzin i organizacji](../family-organization/README.md) |
-| **Źródła normatywne** | `umowy/nexus-one/openapi.yaml` · `umowy/nexus-one/testy/` · routery Nexusa (`DANACO_NEXUS_1_CODE`) · kod Nexus Home (`DANACO_NEXUS_1_HOME_CODE`) · kod przeglądarki (`DANACO_NEXUS_1_ONE_CODE`) |
+| **Źródła normatywne** | `contracts/nexus-one/openapi.yaml` · `contracts/nexus-one/testy/` · routery Nexusa (`DANACO_NEXUS_1_CODE`) · kod Nexus Home (`DANACO_NEXUS_1_HOME_CODE`) · kod przeglądarki (`DANACO_NEXUS_1_ONE_CODE`) |
 | **Zasada nadrzędna** | Pole `x-stan` oddziela to, co działa w Nexusie, od propozycji; `x-klient` mówi, czy przeglądarka już wywołuje punkt |
 
 ---
@@ -107,7 +107,7 @@ Trasa `GET /api/nexus-one/directory-rules` leży w routerze Nexus One, ale jej w
 (`pobierzKatalogZasad`): tej umowy nie duplikuje, a test tras odejmuje od tras kodu operacje umowy `rodzina-firma`.
 
 ```bash
-cd umowy/nexus-one
+cd contracts/nexus-one
 uv venv .venv
 uv pip install --python .venv/bin/python -r pyproject.toml
 .venv/bin/pytest

@@ -9,7 +9,7 @@
 <!-- Version:          1.0.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
-# przegladarka/browser/ui/color — Kolory ramy
+# apps/nexus-one-browser/browser/ui/color — Kolory ramy
 
 | | |
 |---|---|
@@ -42,7 +42,7 @@ Rama okna przeglądarki (łatka `050-color-mixers.patch`).
 
 ---
 
-*Koniec dokumentu. przegladarka/browser/ui/color — Kolory ramy — Nawigacja, wersja 1.0, 2026-10-12.*
+*Koniec dokumentu. apps/nexus-one-browser/browser/ui/color — Kolory ramy — Nawigacja, wersja 1.0, 2026-10-12.*
 
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*

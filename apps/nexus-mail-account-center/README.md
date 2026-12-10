@@ -34,7 +34,7 @@
 | **Poza zakresem** | zakładanie konta i hasło (Nexus Home), skrzynki i limity poczty (płaszczyzna sterowania poczty), portal administratora ([Panel administratora](../nexus-mail-admin/README.md)) |
 | **Dokument nadrzędny** | Aplikacje klienckie |
 | **Dokumenty powiązane** | [Panel administratora](../nexus-mail-admin/README.md) · [Pakiet design-system](../../packages/nexus-mail-design-system/README.md) · [Pakiet i18n](../../packages/nexus-mail-i18n/README.md) · [Pakiet brand](../../packages/nexus-mail-brand/README.md) |
-| **Źródła normatywne** | `aplikacja/apps/nexus-mail-account-center/src/server/config.ts` · `aplikacja/apps/nexus-mail-account-center/src/proxy.ts` · [Account Center bez zakładania skrzynki](../../docs/adr/nexus-mail/0105-account-center-without-creation-mailboxes.md) |
+| **Źródła normatywne** | `apps/nexus-mail-account-center/src/server/config.ts` · `apps/nexus-mail-account-center/src/proxy.ts` · [Account Center bez zakładania skrzynki](../../docs/adr/nexus-mail/0105-account-center-without-creation-mailboxes.md) |
 | **Zasada nadrzędna** | Gdy opis w tym dokumencie i kod aplikacji różnią się, rozstrzyga kod aplikacji. |
 
 ## Spis treści

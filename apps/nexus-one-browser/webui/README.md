@@ -9,7 +9,7 @@
 <!-- Version:          1.0.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
-# przegladarka/webui — Strony WebUI przeglądarki
+# apps/nexus-one-browser/webui — Strony WebUI przeglądarki
 
 |               |                                                                                                                                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -51,7 +51,7 @@ Dewelopersi stron WebUI i projektanci. Panel boczny: [Panel boczny](../docs/side
 
 ---
 
-_Koniec dokumentu. przegladarka/webui — Strony WebUI przeglądarki — Nawigacja, wersja 1.0, 2026-10-12._
+_Koniec dokumentu. apps/nexus-one-browser/webui — Strony WebUI przeglądarki — Nawigacja, wersja 1.0, 2026-10-12._
 
 ---
 

@@ -526,7 +526,7 @@ ani nie zakłada kont próbnych.
 - Zablokowanie konta i cofnięcie urządzenia w module Sprzęt działają w API Nexusa od razu (każde żądanie z
   tokenem sprawdza rodzinę i konto), w serwerze Sync po wygaśnięciu access tokenu (≤ 15 min).
 - `POST /api/account/sessions/end-others` nie wylogowuje urządzeń Nexus One.
-- Odbiorca wylogowania jednokrotnego z Home (back-channel logout, umowa kont `umowy/konta/openapi.yaml`, webhook
+- Odbiorca wylogowania jednokrotnego z Home (back-channel logout, umowa kont `contracts/accounts/openapi.yaml`, webhook
   `wylogowanieZaplecza`): `POST /api/auth/home/logout-backend`, pole formularza `logout_token`, bez sesji i bez
   nagłówka `X-Nexus-Request`. Nexus sprawdza podpis (JWKS Home, ES256), `typ=logout+jwt`, `iss`, `aud` (klient
   `nexus-web`), zdarzenie wylogowania, obecność `exp` i brak `nonce`, odrzuca token z `iat` starszym niż dwie godziny (okno zgodne z

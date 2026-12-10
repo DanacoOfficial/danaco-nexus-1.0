@@ -31,10 +31,10 @@
 | **Odbiorcy** | deweloper · administrator usług |
 | **Przeznaczenie** | Opisuje schemat bazy PostgreSQL usług Nexus One (fasada konta i Sync) z podziałem na tabele używane i nieużywane, oraz dane po stronie przeglądarki. |
 | **Zakres** | schemat `account`, schemat `sync`, tabele używane i nieużywane, dane przeglądarki i ich ochrona |
-| **Poza zakresem** | dane kont, planów i płatności — Nexus Home; dane plików i rozmów — Nexus; migracje — `sync/apps/api/drizzle/` |
+| **Poza zakresem** | dane kont, planów i płatności — Nexus Home; dane plików i rozmów — Nexus; migracje — `services/nexus-one-sync/drizzle/` |
 | **Dokument nadrzędny** | [Dokumentacja Nexus One](../README.md) |
 | **Dokumenty powiązane** | [Architektura techniczna](technical-architecture.md) · [Konta wyłącznie w Nexus Home](../../../adr/nexus-one/0051-accounts-only-in-nexus-home.md) · [Dostęp do Sync a plan płatny](../../../adr/nexus-one/0062-access-plan-and-leftover-account-tables.md) · [Natychmiastowe usunięcie konta Nexus One](../../../adr/nexus-one/0070-immediate-account-erasure.md) |
-| **Źródła normatywne** | `sync/apps/api/src/database/schema.ts` · `sync/apps/api/drizzle/` · `przegladarka/browser/collections/collections_store.cc` · `przegladarka/browser/workspaces/workspaces_store.cc` |
+| **Źródła normatywne** | `services/nexus-one-sync/src/database/schema.ts` · `services/nexus-one-sync/drizzle/` · `apps/nexus-one-browser/browser/collections/collections_store.cc` · `apps/nexus-one-browser/browser/workspaces/workspaces_store.cc` |
 | **Zasada nadrzędna** | Dane przeglądarki są przypięte do konta lokalnego równego identyfikatorowi `sub` konta Nexus Home; usunięcie konta kasuje je kaskadą. |
 
 ---

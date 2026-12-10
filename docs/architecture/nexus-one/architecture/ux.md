@@ -34,7 +34,7 @@
 | **Poza zakresem** | wymagania produktu — [Wymagania produktu](prd.md); wygląd — [Wzorzec wizualny stron Nexus One: nowa karta](../../../../design/brand/nexus-one/patterns/pattern-new-card.md); widoki WebUI — [Widoki WebUI](pages-webui.md) |
 | **Dokument nadrzędny** | [Dokumentacja Nexus One](../README.md) |
 | **Dokumenty powiązane** | [Wymagania produktu](prd.md) · [Widoki WebUI](pages-webui.md) · [Wzorzec wizualny stron Nexus One: nowa karta](../../../../design/brand/nexus-one/patterns/pattern-new-card.md) · [Panel boczny](../../../../apps/nexus-one-browser/docs/sidebar.md) |
-| **Źródła normatywne** | `przegladarka/webui/src/pages/` · `przegladarka/browser/ui/` · `przegladarka/patches/040-side-panel.patch` · `przegladarka/docs/sidebar.md` |
+| **Źródła normatywne** | `apps/nexus-one-browser/webui/src/pages/` · `apps/nexus-one-browser/browser/ui/` · `apps/nexus-one-browser/patches/040-side-panel.patch` · `apps/nexus-one-browser/docs/sidebar.md` |
 | **Zasada nadrzędna** | Tam, gdzie Chromium ma dojrzałą stronę, zostaje ona z motywem i tekstami Nexus; własne strony powstają tylko dla funkcji Nexus. |
 
 ---
@@ -105,7 +105,7 @@ Portali konta, plików i asystenta nie ma: konto prowadzi Nexus Home ([Konta wy�
 
 ## 5. Weryfikacja
 
-- WebUI przeglądarki: testy Lit z axe (`pnpm -C przegladarka/webui test`) i `browser_tests Nexus*`.
+- WebUI przeglądarki: testy Lit z axe (`pnpm -C apps/nexus-one-browser/webui test`) i `browser_tests Nexus*`.
 - Wygląd stron WebUI wymaga zrzutów zbudowanych zasobów ([Stan weryfikacji](../validation/gates.md)).
 - Pomiar wydajności widoków: [Wydajność](../../../../apps/nexus-one-browser/docs/performance.md).
 

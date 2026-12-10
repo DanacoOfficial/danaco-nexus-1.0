@@ -34,7 +34,7 @@
 | **Poza zakresem** | zagrożenia i środki — [Model zagrożeń](threat-model.md); uwierzytelnianie hasłem, drugi składnik, klucze dostępu i eksport danych — Nexus Home |
 | **Dokument nadrzędny** | [Dokumentacja Nexus One](../README.md) |
 | **Dokumenty powiązane** | [Model zagrożeń](threat-model.md) · [Stan weryfikacji](../validation/gates.md) · [Konta wyłącznie w Nexus Home](../../../adr/nexus-one/0051-accounts-only-in-nexus-home.md) |
-| **Źródła normatywne** | `sync/apps/api/test/` · `przegladarka/browser/` · `infrastruktura/update-server/test/` · `validation/gates.md` |
+| **Źródła normatywne** | `services/nexus-one-sync/test/` · `apps/nexus-one-browser/browser/` · `services/nexus-one-update-server/test/` · `validation/gates.md` |
 | **Zasada nadrzędna** | Dowód z daty oznacza wynik uruchomienia z tej daty, niepowtórzony po późniejszych zmianach kodu; brak dowodu oznacza stan „otwarte”. |
 
 ---
@@ -68,7 +68,7 @@ Nexus Home i tam wymagają osobnych dowodów.
 | V6 Uwierzytelnianie | hasła, drugi składnik, klucze dostępu i kody zapasowe zostały usunięte z Nexus One ([Konta wyłącznie w Nexus Home](../../../adr/nexus-one/0051-accounts-only-in-nexus-home.md)) | | nieaktualne w Nexus One; otwarte w Nexus Home |
 | V7 Sesje | token Home ważny 15 minut, odświeżanie około 10 minut z pytaniem `/api/access`; token odrzucony przez Home dostaje w Sync 401 `token_revoked` w ciągu minuty (`home-token.verifier.ts`); odbiorca back-channel logout (`POST /oauth2/backchannel-logout`) kończy sesję od razu | `home-plan.test.ts`, `backchannel-logout.test.ts` (napisane, nieuruchomione) | otwarte: nadawca w Nexus Home nie wysyła `logout_token` |
 | V8 Autoryzacja | zakresy tokenów Home (`nexus.sync`), konto lokalne przypięte do `sub` Home | testy integracyjne `sync/` | dowód z 2026-10-10 |
-| V9 Tokeny samowystarczalne | weryfikacja JWT Home przez JWKS (ES256, `sync/apps/api/src/home/home.client.ts`), `aud` równe `nexus-one-sync` | testy tokenów Home | dowód z 2026-10-10 |
+| V9 Tokeny samowystarczalne | weryfikacja JWT Home przez JWKS (ES256, `services/nexus-one-sync/src/home/home.client.ts`), `aud` równe `nexus-one-sync` | testy tokenów Home | dowód z 2026-10-10 |
 | V10 OAuth i OIDC | przeglądarka jako klient publiczny Home (`nexus-one-desktop`): PKCE S256, `state`, rotacja tokenu odświeżania, szyfrowanie `OSCrypt`, wymiana tokenu RFC 8693 w `sync/`; `nonce` wysyłany i sprawdzany w `id_token` po wymianie kodu (`nexus_oidc.cc`, `nexus_account_core.cc`) | `nexus_oidc_unittest`, `nexus_account_core_unittest`, `NexusAccountBrowserTest` (napisane, nieuruchomione po zmianie); `nexus-staging-smoke.py` dotyczył stanu sprzed przejścia na Home | otwarte: uruchomienie testów i sprawdzenie na żywo po przejściu na Home |
 | V11 Kryptografia | klucz KEK dla sekretów w bazie, TLS 1.3, CUP P-256 (klucz 2), podpis pakietów OpenPGP, token odświeżania w `OSCrypt` | konfiguracja serwera Caddy, testy CUP, `apt` i `dnf` z weryfikacją podpisu (2026-10-01) | dowód z 2026-10-01; otwarte: podpis kodu Authenticode i Developer ID (Blokady) |
 | V12 Komunikacja | TLS 1.3 na brzegu, HSTS preload | serwer Caddy (repozytorium platformy) | poza zakresem tego repozytorium |

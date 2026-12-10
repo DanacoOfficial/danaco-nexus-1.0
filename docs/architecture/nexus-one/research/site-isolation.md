@@ -34,7 +34,7 @@
 | **Poza zakresem** | sandbox — [Badanie Chromium: sandbox](sandbox.md); model zagrożeń produktu — [Model zagrożeń](../security/threat-model.md) |
 | **Dokument nadrzędny** | [Badania kodu Chromium](README.md) |
 | **Dokumenty powiązane** | [Schemat nexus://](../../../adr/nexus-one/0011-nexus-url-scheme.md) · [Dostęp paneli WebUI Nexus do sieci](../../../adr/nexus-one/0035-webui-network-access.md) · [Model zagrożeń](../security/threat-model.md) |
-| **Źródła normatywne** | drzewo Chromium 157.0.8103.78 (`content/browser/`, `services/network/public/cpp/orb/`; ścieżki sprawdzone 2026-11-15, opis mechanizmów z badania wersji 154.0.8037.57) · `przegladarka/browser/ui/webui/nexus_bridge_handler.cc` |
+| **Źródła normatywne** | drzewo Chromium 157.0.8103.78 (`content/browser/`, `services/network/public/cpp/orb/`; ścieżki sprawdzone 2026-11-15, opis mechanizmów z badania wersji 154.0.8037.57) · `apps/nexus-one-browser/browser/ui/webui/nexus_bridge_handler.cc` |
 | **Zasada nadrzędna** | Strony `nexus://` dziedziczą izolację WebUI i nie dostają uprawnień spoza mostka. |
 
 ---

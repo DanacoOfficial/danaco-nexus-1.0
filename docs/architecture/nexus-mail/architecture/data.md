@@ -34,7 +34,7 @@
 | **Poza zakresem** | opis składników i przepływów — [Architektura](README.md); trasy usunięcia konta — [API](../api.md) |
 | **Dokument nadrzędny** | [Architektura](README.md) |
 | **Dokumenty powiązane** | [Architektura](README.md) · [Diagramy kontekstu i kontenerów](c4.md) · [Sekwencje](sequences.md) · [API](../api.md) |
-| **Źródła normatywne** | `serwer/apps/control-plane/src/database/migrations.ts` · `administracja/apps/admin-api/src/database.ts` |
+| **Źródła normatywne** | `services/nexus-mail-control-plane/src/database/migrations.ts` · `services/nexus-mail-admin-api/src/database.ts` |
 | **Zasada nadrzędna** | Gdy opis i migracje różnią się, rozstrzygają migracje. |
 
 ---
@@ -52,8 +52,8 @@
 ## 1. Zakres
 
 Dwie bazy PostgreSQL stosu Nexus Mail: `control` (płaszczyzna sterowania) i `admin` (API portalu administratora). Schematy tworzą migracje uruchamiane
-przy starcie usług: `serwer/apps/control-plane/src/database/migrations.ts` (tablica `schema_migrations`) i
-`administracja/apps/admin-api/src/database.ts`. Poczta, kalendarze, kontakty i notatki leżą w magazynie Stalwarta, nie w PostgreSQL. Tożsamość
+przy starcie usług: `services/nexus-mail-control-plane/src/database/migrations.ts` (tablica `schema_migrations`) i
+`services/nexus-mail-admin-api/src/database.ts`. Poczta, kalendarze, kontakty i notatki leżą w magazynie Stalwarta, nie w PostgreSQL. Tożsamość
 (`sub` konta Home) jest jedynym kluczem osoby; Nexus Mail nie przechowuje haseł ani danych profilu.
 
 ---

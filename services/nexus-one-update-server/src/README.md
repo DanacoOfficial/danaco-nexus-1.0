@@ -9,7 +9,7 @@
 <!-- Version:          1.0.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
-# infrastruktura/update-server/src — Kod serwera aktualizacji
+# services/nexus-one-update-server/src — Kod serwera aktualizacji
 
 |               |                                                                                                                                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -50,7 +50,7 @@ Wynik kompilacji trafia do `../dist/` (poza repozytorium).
 
 ---
 
-_Koniec dokumentu. infrastruktura/update-server/src — Kod serwera aktualizacji — Nawigacja, wersja 1.0, 2026-10-12._
+_Koniec dokumentu. services/nexus-one-update-server/src — Kod serwera aktualizacji — Nawigacja, wersja 1.0, 2026-10-12._
 
 ---
 

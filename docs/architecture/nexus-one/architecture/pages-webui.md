@@ -34,7 +34,7 @@
 | **Poza zakresem** | wygląd — [Wzorzec wizualny stron Nexus One: nowa karta](../../../../design/brand/nexus-one/patterns/pattern-new-card.md); zakres widoków i decyzja o stronach upstream — rozdz. 3 [Wymagań produktu](prd.md) |
 | **Dokument nadrzędny** | [Dokumentacja Nexus One](../README.md) |
 | **Dokumenty powiązane** | [Wymagania produktu](prd.md) · [Doświadczenie użytkownika](ux.md) · [Budowa stron WebUI i panel boczny](../../../adr/nexus-one/0026-webui-build-and-side-panel.md) · [Wzorzec wizualny stron WebUI, motywy na stronach i strona ostrzeżenia ochrony](../../../adr/nexus-one/0053-webui-visual-pattern.md) |
-| **Źródła normatywne** | `przegladarka/webui/src/pages/` · `przegladarka/browser/ui/webui/nexus_panel_ui.h` · `przegladarka/patches/040-side-panel.patch` · `przegladarka/patches/045-pages.patch` |
+| **Źródła normatywne** | `apps/nexus-one-browser/webui/src/pages/` · `apps/nexus-one-browser/browser/ui/webui/nexus_panel_ui.h` · `apps/nexus-one-browser/patches/040-side-panel.patch` · `apps/nexus-one-browser/patches/045-pages.patch` |
 | **Zasada nadrzędna** | Tam, gdzie Chromium ma dojrzałą stronę wewnętrzną, Nexus One ją zachowuje i zmienia motyw oraz teksty; własne strony powstają tylko dla funkcji Nexus. |
 
 ---

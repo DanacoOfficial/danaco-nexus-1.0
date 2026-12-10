@@ -9,7 +9,7 @@
 <!-- Version:          1.0.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
-# przegladarka/browser/android/java/res/values-pl — Teksty polskie
+# apps/nexus-one-browser/browser/android/java/res/values-pl — Teksty polskie
 
 | | |
 |---|---|
@@ -39,7 +39,7 @@ Katalog nie zawiera plików tymczasowych.
 
 ---
 
-*Koniec dokumentu. przegladarka/browser/android/java/res/values-pl — Teksty polskie — Nawigacja, wersja 1.0, 2026-10-12.*
+*Koniec dokumentu. apps/nexus-one-browser/browser/android/java/res/values-pl — Teksty polskie — Nawigacja, wersja 1.0, 2026-10-12.*
 
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*

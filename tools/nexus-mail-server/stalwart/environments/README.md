@@ -16,7 +16,7 @@ Pliki środowisk, z których generator planu tworzy konfigurację Stalwarta (gen
 
 ## Kto korzysta
 
-`serwer/packages/nexus-mail-stalwart-plan`, `serwer/scripts/render-host-plan.sh`, `serwer/scripts/dev-environment.mjs` i zespół Nexus Mail.
+`packages/nexus-mail-stalwart-plan`, `tools/nexus-mail-server/render-host-plan.sh`, `tools/nexus-mail-server/dev-environment.mjs` i zespół Nexus Mail.
 
 ## Wykaz
 

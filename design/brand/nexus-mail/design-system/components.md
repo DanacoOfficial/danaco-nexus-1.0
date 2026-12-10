@@ -34,7 +34,7 @@
 | **Poza zakresem** | wartości tokenów ([Kolor, typografia i układ](color-typography-layout.md)), składanie komponentów w ekrany ([Wzorce](patterns.md)), pomiary dostępności ([Dostępność](accessibility.md)) |
 | **Dokument nadrzędny** | [Księga systemu projektowego](README.md) |
 | **Dokumenty powiązane** | [Wzorce](patterns.md) · [Dostępność](accessibility.md) · [Kolor, typografia i układ](color-typography-layout.md) · [Ikonografia](iconography.md) · [Pakiet design-system](../../../../packages/nexus-mail-design-system/README.md) |
-| **Źródła normatywne** | `aplikacja/packages/design-system/src/web/` · `aplikacja/packages/design-system/src/native/` · `aplikacja/packages/i18n/` |
+| **Źródła normatywne** | `packages/nexus-mail-design-system/src/web/` · `packages/nexus-mail-design-system/src/native/` · `packages/nexus-mail-i18n/` |
 | **Zasada nadrzędna** | Gdy opis w tym dokumencie i kod komponentu różnią się, rozstrzyga kod komponentu. |
 
 ## Spis treści
@@ -194,10 +194,10 @@ parametrów, liczebniki, rozmiary) dostarcza `@nexus-mail/i18n`, także panelom.
 
 | Warunek | Sposób sprawdzenia |
 |---|---|
-| Każdy komponent z rozdziału „Przegląd” ma plik wskazany w kolumnie „Web” lub „React Native” | porównanie tabeli z `aplikacja/packages/design-system/src/web` i `src/native` |
+| Każdy komponent z rozdziału „Przegląd” ma plik wskazany w kolumnie „Web” lub „React Native” | porównanie tabeli z `packages/nexus-mail-design-system/src/web` i `src/native` |
 | Każdy komponent web ma historię w Storybooku | `pnpm --filter @nexus-mail/design-system build-storybook` |
 | Zaznaczanie i akcje natywnej listy działają | `pnpm test` w korzeniu `aplikacja` (plik `native-components.test.tsx`) |
-| Account Center i panel administratora nie mają własnych przycisków, pól, kart, tabel ani nagłówka | przegląd `aplikacja/apps/account-center/src` i `aplikacja/apps/admin/src`: brak elementów `button`, `input`, `select`, `table` i klas ramek wpisanych wprost |
+| Account Center i panel administratora nie mają własnych przycisków, pól, kart, tabel ani nagłówka | przegląd `apps/nexus-mail-account-center/src` i `apps/nexus-mail-admin/src`: brak elementów `button`, `input`, `select`, `table` i klas ramek wpisanych wprost |
 
 ---
 

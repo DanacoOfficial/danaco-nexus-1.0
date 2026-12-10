@@ -34,7 +34,7 @@
 | **Poza zakresem**       | decyzje i uzasadnienia — [Serwer protokołu Sync](../../adr/nexus-one/0005-sync-protocol-server.md); stos i uruchomienie — [Stos etapu i wydania](../../../tools/nexus-one-stack/README.md)                                                                                                                                                                                                                      |
 | **Dokument nadrzędny**  | [Konto i Sync Nexus One](sync-overview.md)                                                                                                                                                                                                                                                                                                                                                                       |
 | **Dokumenty powiązane** | [Serwer protokołu Sync](../../adr/nexus-one/0005-sync-protocol-server.md) · [Umiejscowienie modułu Sync](../../adr/nexus-one/0012-sync-module-placement.md) · [Szyfrowanie end-to-end hasłem synchronizacji](../../adr/nexus-one/0021-sync-end-to-end-passphrase.md) · [Natychmiastowe usunięcie konta Nexus One](../../adr/nexus-one/0070-immediate-account-erasure.md) · [Model danych](architecture/data-model.md) |
-| **Źródła normatywne**   | `sync/apps/api/src/sync/` · `sync/apps/api/src/sync-main.ts` · `sync/packages/service-kit/src/plans.ts` · `sync/apps/api/test/integration/sync.test.ts`                                                                                                                                                                                                                                                      |
+| **Źródła normatywne**   | `services/nexus-one-sync/src/sync/` · `services/nexus-one-sync/src/sync-main.ts` · `packages/nexus-one-service-kit/src/plans.ts` · `services/nexus-one-sync/test/integration/sync.test.ts`                                                                                                                                                                                                                                                      |
 | **Zasada nadrzędna**    | Serwer Sync przechowuje dane wrażliwe wyłącznie jako szyfrogram z hasłem synchronizacji, a plany i konta należą do Nexus Home.                                                                                                                                                                                                                                                                               |
 
 ---
@@ -118,7 +118,7 @@ wydane do chwili wylogowania (zapisy w Valkey, `apps/api/src/home/home-logout.ts
 
 `apps/api/test/integration/sync.test.ts` obejmuje dwa profile przeglądarki na poziomie protokołu przez lokalny serwer: zakładki z konfliktem wersji i usunięciem poddrzewa, hasła odrzucane bez hasła synchronizacji
 i przyjmowane jako szyfrogram (sprawdzenie w bazie, że jawna treść nie występuje), typy Nexus, stronicowanie, czyszczenie danych, uwierzytelnienie. Test z dwiema rzeczywistymi przeglądarkami to
-`infrastruktura/e2e/sync-two-browsers.mjs` (napisany, nieuruchomiony; [Stan weryfikacji](validation/gates.md)).
+`tests/e2e/nexus-one/sync-two-browsers.mjs` (napisany, nieuruchomiony; [Stan weryfikacji](validation/gates.md)).
 
 ---
 

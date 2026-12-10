@@ -9,7 +9,7 @@
 <!-- Version:          1.0.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
-# przegladarka/build — Konfiguracja budowy i pakietów
+# apps/nexus-one-browser/build — Konfiguracja budowy i pakietów
 
 | | |
 |---|---|
@@ -42,7 +42,7 @@ Katalog nie zawiera plików tymczasowych.
 
 ---
 
-*Koniec dokumentu. przegladarka/build — Konfiguracja budowy i pakietów — Nawigacja, wersja 1.0, 2026-10-12.*
+*Koniec dokumentu. apps/nexus-one-browser/build — Konfiguracja budowy i pakietów — Nawigacja, wersja 1.0, 2026-10-12.*
 
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*

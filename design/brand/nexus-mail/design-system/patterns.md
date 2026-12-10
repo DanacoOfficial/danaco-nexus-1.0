@@ -34,7 +34,7 @@
 | **Poza zakresem** | opis pojedynczych komponentów ([Katalog komponentów](components.md)), wartości tokenów ([Kolor, typografia i układ](color-typography-layout.md)), wymagania dostępności ([Dostępność](accessibility.md)) |
 | **Dokument nadrzędny** | [Księga systemu projektowego](README.md) |
 | **Dokumenty powiązane** | [Katalog komponentów](components.md) · [Kolor, typografia i układ](color-typography-layout.md) · [Dostępność](accessibility.md) · [Pakiet i18n](../../../../packages/nexus-mail-i18n/README.md) |
-| **Źródła normatywne** | `aplikacja/packages/design-system/src/web/` · `aplikacja/packages/i18n/` |
+| **Źródła normatywne** | `packages/nexus-mail-design-system/src/web/` · `packages/nexus-mail-i18n/` |
 | **Zasada nadrzędna** | Wzorzec określa, co robi komponent, a co aplikacja; w razie sporu o podział odpowiedzialności rozstrzyga ten dokument. |
 
 ## Spis treści
@@ -140,7 +140,7 @@ według reguł języka (`1 wiadomość`, `2 wiadomości`, `5 wiadomości`, `22 w
 
 | Warunek | Sposób sprawdzenia |
 |---|---|
-| Każde pole formularza ma widoczną etykietę i komunikat błędu powiązany z polem | przegląd formularzy w `aplikacja/apps/account-center/src` i `aplikacja/apps/admin/src` |
+| Każde pole formularza ma widoczną etykietę i komunikat błędu powiązany z polem | przegląd formularzy w `apps/nexus-mail-account-center/src` i `apps/nexus-mail-admin/src` |
 | Operacja nieodwracalna wymaga okna `ConfirmAction` z nazwą działania na przycisku | przegląd użyć operacji nieodwracalnych w panelach |
 | Pole tekstowe na telefonie ma co najmniej 16 px | pomiar rozmiaru tekstu pól w szerokości 375 px |
 | Wszystkie teksty ekranu pochodzą z `@nexus-mail/i18n` | wyszukanie tekstów wpisanych na stałe w komponentach |

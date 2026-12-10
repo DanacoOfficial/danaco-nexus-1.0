@@ -26,14 +26,14 @@
 Opis wyglądu stron WebUI przeglądarki i zrzuty, na których wygląd jest sprawdzany. Katalog istnieje osobno, bo dokument wzorca i zrzuty zmieniają się razem przy każdej zmianie wyglądu.
 
 ## Kto korzysta
-Wykonawca widoków, kontrola wyglądu przed scaleniem i właściciel przy akceptacji. Wzorzec pisze człowiek; zrzuty tworzy serwer podglądu `przegladarka/webui/preview`.
+Wykonawca widoków, kontrola wyglądu przed scaleniem i właściciel przy akceptacji. Wzorzec pisze człowiek; zrzuty tworzy serwer podglądu `apps/nexus-one-browser/webui/preview`.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | ten wykaz | człowiek | tak |
 | `pattern-new-card.md` | obowiązujący wzorzec wyglądu stron WebUI | człowiek | tak |
-| `zrzuty-2026-10/` | zrzuty stron w czterech motywach i dwóch językach z serwera podglądu | `przegladarka/webui/preview` | tak, do następnej zmiany wyglądu |
+| `zrzuty-2026-10/` | zrzuty stron w czterech motywach i dwóch językach z serwera podglądu | `apps/nexus-one-browser/webui/preview` | tak, do następnej zmiany wyglądu |
 
 ## Sprzątanie
 Makiet z `propozycje-2026-10-01/` w repozytorium nie ma i nie wracają: wzorcem jest nowa karta. Przy zmianie wyglądu strony jej zrzuty zastępuje się nowymi, a stare usuwa człowiek przez kosz.

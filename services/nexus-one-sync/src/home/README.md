@@ -9,7 +9,7 @@
 <!-- Version:          1.0.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
-# sync/services/nexus-one-sync/src/home — Integracja z Nexus Home
+# services/nexus-one-sync/src/home — Integracja z Nexus Home
 
 |               |                                                                                                                                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -47,7 +47,7 @@ Katalog nie zawiera plików tymczasowych.
 
 ---
 
-_Koniec dokumentu. sync/services/nexus-one-sync/src/home — Integracja z Nexus Home — Nawigacja, wersja 1.0, 2026-10-12._
+_Koniec dokumentu. services/nexus-one-sync/src/home — Integracja z Nexus Home — Nawigacja, wersja 1.0, 2026-10-12._
 
 ---
 

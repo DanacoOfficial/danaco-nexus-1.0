@@ -34,7 +34,7 @@
 | **Poza zakresem** | tekst i wartości księgi ([Księga znaku](../../../../design/brand/nexus-mail/design-system/brand-book.md)), makiety użycia ([Portfolio](../portfolio/README.md)) |
 | **Dokument nadrzędny** | [Marka: księga znaku i portfolio](../README.md) |
 | **Dokumenty powiązane** | [Księga znaku](../../../../design/brand/nexus-mail/design-system/brand-book.md) · [Portfolio](../portfolio/README.md) · [Pakiet brand](../../../../packages/nexus-mail-brand/README.md) |
-| **Źródła normatywne** | `aplikacja/packages/brand/scripts/build-book.py` · `aplikacja/packages/brand/directions/dispatch-depth.json` |
+| **Źródła normatywne** | `packages/nexus-mail-brand/scripts/build-book.py` · `packages/nexus-mail-brand/directions/dispatch-depth.json` |
 | **Zasada nadrzędna** | Wartości liczbowe na planszach pochodzą z tekstu księgi znaku; gdy się różnią, obowiązuje tekst. |
 
 ## Spis treści
@@ -81,7 +81,7 @@ Zespół Nexus Mail (programiści, projektanci i agenci) oraz osoby przygotowuj�
 ## 4. Odtworzenie
 
 ```bash
-python3 aplikacja/packages/brand/scripts/build-book.py docs/architecture/nexus/marka/ksiega-znaku
+python3 packages/nexus-mail-brand/scripts/build-book.py docs/architecture/nexus/marka/ksiega-znaku
 ```
 
 Polecenie wymaga `rsvg-convert` i `pdfunite` i tworzy katalog roboczy `.robocze/`, którego nie dodaje się do repozytorium.

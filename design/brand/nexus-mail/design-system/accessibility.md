@@ -34,7 +34,7 @@
 | **Poza zakresem** | wartości kontrastu poszczególnych ról ([Kolor, typografia i układ](color-typography-layout.md)), opis klawiatury i ARIA komponentów ([Katalog komponentów](components.md)), testy aplikacji (`docs/architecture/nexus/testy-e2e.md`) |
 | **Dokument nadrzędny** | [Księga systemu projektowego](README.md) |
 | **Dokumenty powiązane** | [Katalog komponentów](components.md) · [Kolor, typografia i układ](color-typography-layout.md) · [Wzorce](patterns.md) · [Ikonografia](iconography.md) |
-| **Źródła normatywne** | `aplikacja/packages/design-system/src/themes.test.ts` · `aplikacja/packages/design-system/src/web/` · pomiar arkuszem podglądu studia z 2026-10-11 |
+| **Źródła normatywne** | `packages/nexus-mail-design-system/src/themes.test.ts` · `packages/nexus-mail-design-system/src/web/` · pomiar arkuszem podglądu studia z 2026-10-11 |
 | **Zasada nadrzędna** | Gdy wynik pomiaru i opis realizacji różnią się, obowiązuje wynik pomiaru. |
 
 ## Spis treści

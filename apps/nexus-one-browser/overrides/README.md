@@ -9,7 +9,7 @@
 <!-- Version:          1.0.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
-# przegladarka/overrides — Nadpisania plików Chromium
+# apps/nexus-one-browser/overrides — Nadpisania plików Chromium
 
 | | |
 |---|---|
@@ -41,7 +41,7 @@ Pliki generowane odtwarza generator marki; ręcznie edytuje się tylko `chrome/V
 
 ---
 
-*Koniec dokumentu. przegladarka/overrides — Nadpisania plików Chromium — Nawigacja, wersja 1.0, 2026-10-12.*
+*Koniec dokumentu. apps/nexus-one-browser/overrides — Nadpisania plików Chromium — Nawigacja, wersja 1.0, 2026-10-12.*
 
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*

@@ -15,7 +15,7 @@ Sekcja „Rodzina” panelu konta Nexus Home: założenie rodziny, zaproszenia k
 (strony zablokowane albo dozwolone, bezpieczne wyszukiwanie, blokada trybu incognito, godziny dostępu: do 28 okien
 z dniami tygodnia i godzinami od–do w czasie lokalnym przeglądarki dziecka), zdjęcie nadzoru i opuszczenie
 rodziny; dziecko widzi swoje ograniczenia tylko do odczytu. Dane: `/api/account/family…` (Home woła Nexusa,
-`umowy/rodzina-firma`).
+`contracts/family-organization`).
 
 ## Kto korzysta
 `js/panel.js` montuje komponent w kontenerze `[data-komponent="panel-family"]` strony `account.html` po wczytaniu konta.

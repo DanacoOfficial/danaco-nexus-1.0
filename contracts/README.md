@@ -132,11 +132,11 @@ argon2-cffi, SQLAlchemy i aiosqlite):
 uv run --no-project --with 'pytest>=9' --with 'pytest-xdist>=3' --with 'pyyaml>=6' --with 'jsonschema>=4.26' \
   --with 'openapi-spec-validator>=0.7' \
   python -m pytest -n 4 -q -p no:cacheprovider --import-mode=importlib \
-  umowy/sync umowy/asystent umowy/nexus-one umowy/rodzina-firma umowy/skrzynki
+  contracts/sync contracts/assistant contracts/nexus-one contracts/family-organization contracts/mailboxes
 uv run --no-project --with 'pytest>=9' --with 'pytest-xdist>=3' --with 'pyyaml>=6' --with 'jsonschema>=4.26' \
   --with 'openapi-spec-validator>=0.7' --with 'schemathesis>=4.28,<5' --with 'httpx>=0.28,<1' \
   --with 'pyjwt[crypto]>=2.10,<3' --with aiosqlite --with-editable nexus-home/backend \
-  python -m pytest -n 4 -q -p no:cacheprovider umowy/konta
+  python -m pytest -n 4 -q -p no:cacheprovider contracts/accounts
 ```
 
 Bez pakietu `nexus-home/backend` testy umowy `konta/` są pomijane (skip) z podaniem powodu, a pozostałe umowy działają

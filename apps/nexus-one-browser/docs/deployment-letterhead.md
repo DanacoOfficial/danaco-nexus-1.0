@@ -34,7 +34,7 @@
 | **Poza zakresem** | budowa instalatora — [Instalator MSI Nexus One](../windows-msi/README.md); rodzaje profili — [Profile](profiles.md) |
 | **Dokument nadrzędny** | [Przeglądarka Nexus One](../README.md) |
 | **Dokumenty powiązane** | [Profile](profiles.md) · [Pakowanie przeglądarki](packaging.md) · [Rodziny i organizacje w Nexusie](../../../docs/adr/nexus-one/0059-families-and-organisations-in-nexus.md) · [Szablony zasad i instalator MSI dla administratorów IT](../../../docs/adr/nexus-one/0061-enterprise-deployment-templates.md) · [Własny klucz zasad Windows](../../../docs/adr/nexus-one/0075-own-windows-policy-key.md) · [Instalator MSI instaluje też Nexus One Updater](../../../docs/adr/nexus-one/0076-msi-with-updater.md) |
-| **Źródła normatywne** | `przegladarka/scripts/generate-policy-templates.py` · `przegladarka/windows-msi/` · `przegladarka/patches/090-profiles.patch` |
+| **Źródła normatywne** | `apps/nexus-one-browser/scripts/generate-policy-templates.py` · `apps/nexus-one-browser/windows-msi/` · `apps/nexus-one-browser/patches/090-profiles.patch` |
 | **Zasada nadrzędna** | Zasady komputera mają pierwszeństwo przed zasadami z konta Nexus, a szablony powstają zawsze z katalogu zasad Nexusa. |
 
 ---
@@ -72,7 +72,7 @@ zasady komputera mogą być dowolnymi zasadami Chromium.
 Szablony powstają z katalogu zasad Nexusa, więc zawsze zgadzają się z tym, co organizacja ustawia w panelu:
 
 ```bash
-przegladarka/scripts/generate-policy-templates.py \
+apps/nexus-one-browser/scripts/generate-policy-templates.py \
   --catalog https://danaco-nexus.pl/api/nexus-one/directory-rules \
   --output wyniki-zasad \
   [--values wartosci.json --organization "Nazwa firmy"]

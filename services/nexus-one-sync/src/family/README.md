@@ -9,7 +9,7 @@
 <!-- Version:          1.0.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
-# sync/services/nexus-one-sync/src/family — Dawny panel rodzica
+# services/nexus-one-sync/src/family — Dawny panel rodzica
 
 |               |                                                                                                                                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -44,7 +44,7 @@ Katalog do usunięcia razem ze starymi tabelami po decyzji właściciela.
 
 ---
 
-_Koniec dokumentu. sync/services/nexus-one-sync/src/family — Dawny panel rodzica — Nawigacja, wersja 1.0, 2026-10-12._
+_Koniec dokumentu. services/nexus-one-sync/src/family — Dawny panel rodzica — Nawigacja, wersja 1.0, 2026-10-12._
 
 ---
 

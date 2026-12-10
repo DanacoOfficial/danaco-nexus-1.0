@@ -16,7 +16,7 @@ Usługa NestJS (127.0.0.1:13004) panelu administratora: weryfikacja tokenów Nex
 
 ## Kto korzysta
 
-Portal administratora (`aplikacja/apps/nexus-mail-admin`), zespół Nexus Mail (programiści i agenci) oraz kontrola wydań Nexus Mail.
+Portal administratora (`apps/nexus-mail-admin`), zespół Nexus Mail (programiści i agenci) oraz kontrola wydań Nexus Mail.
 
 ## Wykaz
 

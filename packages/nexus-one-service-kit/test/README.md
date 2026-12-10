@@ -9,7 +9,7 @@
 <!-- Version:          1.0.0, 2026-12-05 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
-# sync/packages/nexus-one-service-kit/test — Testy biblioteki usług
+# packages/nexus-one-service-kit/test — Testy biblioteki usług
 
 |               |                                                                                                                                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -45,7 +45,7 @@ Kontenery testowe znikają po przebiegu.
 
 ---
 
-_Koniec dokumentu. sync/packages/nexus-one-service-kit/test — Testy biblioteki usług — Nawigacja, wersja 1.0, 2026-10-12._
+_Koniec dokumentu. packages/nexus-one-service-kit/test — Testy biblioteki usług — Nawigacja, wersja 1.0, 2026-10-12._
 
 ---
 

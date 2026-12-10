@@ -34,7 +34,7 @@
 | **Poza zakresem** | wdrożenie i aktualizacje — [Wdrożenie](deployment.md); powrót wersji — [Powrót wersji i skutki braku kopii](dr.md); instalacja od zera — [Instalacja od zera](installation-from-zero.md) |
 | **Dokument nadrzędny** | [Spis dokumentacji](README.md) |
 | **Dokumenty powiązane** | [Wdrożenie](deployment.md) · [Powrót wersji i skutki braku kopii](dr.md) · [Instalacja od zera](installation-from-zero.md) · [Architektura](architecture/README.md) · [API](api.md) |
-| **Źródła normatywne** | `infrastruktura/compose` · `infrastruktura/scripts/maintenance.sh` · [README serwera](server-overview.md) |
+| **Źródła normatywne** | `tools/nexus-mail-stack/compose` · `tools/nexus-mail-stack/scripts/maintenance.sh` · [README serwera](server-overview.md) |
 | **Zasada nadrzędna** | Gdy polecenie z tego dokumentu i skrypt różnią się, rozstrzyga skrypt. |
 
 ---
@@ -62,7 +62,7 @@
 
 ## 1. Zasady użycia
 
-Dokument opisuje codzienną obsługę instalacji Compose (`infrastruktura/compose`). Na serwerze produkcyjnym stos etapu uruchamia jednostka
+Dokument opisuje codzienną obsługę instalacji Compose (`tools/nexus-mail-stack/compose`). Na serwerze produkcyjnym stos etapu uruchamia jednostka
 `danaco-nexus-mail@<etap>` ([stos etapu](../../../tools/nexus-mail-stack/README.md)), a serwer poczty to usługa hosta `danaco-poczta`. Polecenia wydaje się
 z katalogu `infrastruktura`; `dc` oznacza `docker compose -f compose/compose.yaml`.
 
@@ -183,7 +183,7 @@ Uwagi eksploatacyjne:
 |---|---|
 | Folder założony w skrzynce współdzielonej po nadaniu dostępu „odczyt” nie jest widoczny dla członków | ponowne „Nadaj dostęp” z tymi samymi uprawnieniami rozszerza je na nowe foldery |
 | Pierwsze nadanie na świeżo założonej skrzynce może skończyć się błędem 409, jeśli serwer poczty nie utworzył jeszcze folderów konta grupowego | ponowić po chwili (niesprawdzone na działającym Stalwarcie) |
-| „Odczyt i wysyłka” czyni członka członkiem konta grupowego Stalwarta (`memberGroupIds`): członek ma w swoim koncie tożsamość z adresem skrzynki i pełny dostęp do jej folderów, także nowych (zakładanie i usuwanie folderów i wiadomości; zakres przyjęty decyzją, ADR-0030) — nadawać tylko osobom, które mogą zarządzać całą skrzynką | wysyłka jako skrzynka: tożsamość z adresem skrzynki w koncie członka; przy samym „odczycie” serwer odrzuca nadawcę (`501 5.5.4`); test `serwer/tests/integration/shared-mailbox.test.ts` |
+| „Odczyt i wysyłka” czyni członka członkiem konta grupowego Stalwarta (`memberGroupIds`): członek ma w swoim koncie tożsamość z adresem skrzynki i pełny dostęp do jej folderów, także nowych (zakładanie i usuwanie folderów i wiadomości; zakres przyjęty decyzją, ADR-0030) — nadawać tylko osobom, które mogą zarządzać całą skrzynką | wysyłka jako skrzynka: tożsamość z adresem skrzynki w koncie członka; przy samym „odczycie” serwer odrzuca nadawcę (`501 5.5.4`); test `tests/nexus-mail-server/integration/shared-mailbox.test.ts` |
 | Wstrzymanie wysyłki i blokadę prawną skrzynki współdzielonej ustawia operator platformy (`PUT /v1/mailboxes/{id}/…` płaszczyzny sterowania), nie portal | — |
 
 ---

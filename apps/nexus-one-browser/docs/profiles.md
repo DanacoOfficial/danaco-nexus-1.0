@@ -34,7 +34,7 @@
 | **Poza zakresem** | wdrożenie w organizacji — [Wdrożenie Nexus One w organizacji](deployment-letterhead.md); panel rodzica — usługi Nexusa |
 | **Dokument nadrzędny** | [Przeglądarka Nexus One](../README.md) |
 | **Dokumenty powiązane** | [Rodzaje profili](../../../docs/adr/nexus-one/0028-profile-kinds-and-family-filter.md) · [Rodziny i organizacje w Nexusie](../../../docs/adr/nexus-one/0059-families-and-organisations-in-nexus.md) · [Zasady profilu z konta Nexus jako zasady Chromium](../../../docs/adr/nexus-one/0048-nexus-profile-policies.md) · [Kontrola czasu u dziecka](../../../docs/adr/nexus-one/0060-child-screen-time-control.md) |
-| **Źródła normatywne** | `przegladarka/browser/profiles/` · `przegladarka/patches/090-profiles.patch` · `przegladarka/patches/160-profile-policy.patch` |
+| **Źródła normatywne** | `apps/nexus-one-browser/browser/profiles/` · `apps/nexus-one-browser/patches/090-profiles.patch` · `apps/nexus-one-browser/patches/160-profile-policy.patch` |
 | **Zasada nadrzędna** | Przeglądarka nie ma własnego filtra stron dziecka; filtr to zasady Chromium składane przez Nexus. |
 
 ---

@@ -31,7 +31,7 @@
 | **Odbiorcy** | deweloper · Operator |
 | **Przeznaczenie** | Opisuje API panelu administratora Nexus Mail, macierz ról portalu, konfigurację i polecenia pracy. |
 | **Zakres** | wykaz katalogu, operacje i trasy portalu, zasady, konfiguracja admin-api, polecenia |
-| **Poza zakresem** | interfejs portalu — `aplikacja/apps/admin`; model uprawnień — Dokumentacja administracji; decyzja o rolach — [ADR-0025](../../adr/nexus-mail/0025-panel-admin-rbac.md) |
+| **Poza zakresem** | interfejs portalu — `apps/nexus-mail-admin`; model uprawnień — Dokumentacja administracji; decyzja o rolach — [ADR-0025](../../adr/nexus-mail/0025-panel-admin-rbac.md) |
 | **Dokument nadrzędny** | [Spis dokumentacji](README.md) |
 | **Dokumenty powiązane** | Dokumentacja administracji · [API](api.md) · [Architektura](architecture/README.md) |
 | **Źródła normatywne** | `packages/rbac/src/rbac.ts` · `apps/admin-api/openapi.json` · `apps/admin-api/src` |

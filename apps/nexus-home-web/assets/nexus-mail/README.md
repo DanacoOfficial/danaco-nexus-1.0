@@ -14,7 +14,7 @@
 
 Zasoby znaku Nexus Mail „Wysyłka” w palecie „Głębia” używane na stronie produktu `/nexus-mail`: logo poziome, favicon, ikona ekranu głównego i obraz udostępniania (Open Graph). Znak do kafelków (strona główna, panel konta) jest symbolem `nexus-mail` w `../marks.svg`.
 
-Pochodzenie: repozytorium `nexus-mail`, gałąź `main`, commit `1afd7fe`, katalog `aplikacja/packages/brand/assets/dispatch-depth/` (zestaw w wersji 0.1.0; pliki skopiowane bez zmian). Zasady użycia: `docs/architecture/nexus/design-system/brand-book.md` tego repozytorium (pole ochronne — jedna czwarta boku kafla, rozmiary minimalne — znak 24 px, logo poziome 20 px wysokości).
+Pochodzenie: repozytorium `nexus-mail`, gałąź `main`, commit `1afd7fe`, katalog `packages/nexus-mail-brand/assets/dispatch-depth/` (zestaw w wersji 0.1.0; pliki skopiowane bez zmian). Zasady użycia: `docs/architecture/nexus/design-system/brand-book.md` tego repozytorium (pole ochronne — jedna czwarta boku kafla, rozmiary minimalne — znak 24 px, logo poziome 20 px wysokości).
 
 ## Kto korzysta
 

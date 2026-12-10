@@ -9,7 +9,7 @@
 <!-- Version:          1.0.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
-# infrastruktura/update-server/test — Testy serwera aktualizacji
+# services/nexus-one-update-server/test — Testy serwera aktualizacji
 
 |               |                                                                                                                                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -47,7 +47,7 @@ Testy nie zostawiają plików poza katalogami tymczasowymi systemu.
 
 ---
 
-_Koniec dokumentu. infrastruktura/update-server/test — Testy serwera aktualizacji — Nawigacja, wersja 1.0, 2026-10-12._
+_Koniec dokumentu. services/nexus-one-update-server/test — Testy serwera aktualizacji — Nawigacja, wersja 1.0, 2026-10-12._
 
 ---
 

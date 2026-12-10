@@ -34,7 +34,7 @@
 | **Poza zakresem** | zdarzenia konta w pełnym brzmieniu — [Umowa kont Nexus Home](../accounts/README.md); wylogowanie jednokrotne — odbiorcą jest konto Nexus One, opis w umowie kont |
 | **Dokument nadrzędny** | [Umowy między aplikacjami](../README.md) |
 | **Dokumenty powiązane** | [Umowa kont Nexus Home](../accounts/README.md) · [Umowa rodzin i organizacji](../family-organization/README.md) |
-| **Źródła normatywne** | `umowy/sync/openapi.yaml` · `umowy/sync/testy/` · `nexus_accounts/sync_deletion.py` · `nexus_accounts/app_events.py` · `sync/apps/api/src/sync/internal.controller.ts` |
+| **Źródła normatywne** | `contracts/sync/openapi.yaml` · `contracts/sync/testy/` · `nexus_accounts/sync_deletion.py` · `nexus_accounts/app_events.py` · `services/nexus-one-sync/src/sync/internal.controller.ts` |
 | **Zasada nadrzędna** | Pola `x-stan`, `x-potwierdzenia` i `x-limit-czasu-s` przy operacjach są wiążące dla klienta |
 
 ---
@@ -91,7 +91,7 @@ współdzielonym sekretem. Pliki sekretów obu stron i adresy etapów są w opis
 Testy czytają źródła Nexus Home (`DANACO_NEXUS_1_HOME_CODE`) i serwera Sync (`DANACO_NEXUS_1_ONE_CODE`), nie uruchamiają ich.
 
 ```bash
-cd umowy/sync
+cd contracts/sync
 uv venv .venv
 uv pip install --python .venv/bin/python -r pyproject.toml
 .venv/bin/pytest

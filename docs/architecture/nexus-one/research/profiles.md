@@ -34,7 +34,7 @@
 | **Poza zakresem** | rodzaje profili — [Rodzaje profili](../../../adr/nexus-one/0028-profile-kinds-and-family-filter.md); zasady z konta — [Zasady profilu z konta Nexus jako zasady Chromium](../../../adr/nexus-one/0048-nexus-profile-policies.md) |
 | **Dokument nadrzędny** | [Badania kodu Chromium](README.md) |
 | **Dokumenty powiązane** | [Rodzaje profili](../../../adr/nexus-one/0028-profile-kinds-and-family-filter.md) · [Zasady profilu z konta Nexus jako zasady Chromium](../../../adr/nexus-one/0048-nexus-profile-policies.md) · [Zasady profilu](../../../../apps/nexus-one-browser/docs/profiles.md) |
-| **Źródła normatywne** | drzewo Chromium 157.0.8103.78 (`chrome/browser/profiles/`, `components/supervised_user/`; ścieżki sprawdzone 2026-11-15, opis mechanizmów z badania wersji 154.0.8037.57) · `przegladarka/browser/profiles/` · `przegladarka/patches/160-profile-policy.patch` |
+| **Źródła normatywne** | drzewo Chromium 157.0.8103.78 (`chrome/browser/profiles/`, `components/supervised_user/`; ścieżki sprawdzone 2026-11-15, opis mechanizmów z badania wersji 154.0.8037.57) · `apps/nexus-one-browser/browser/profiles/` · `apps/nexus-one-browser/patches/160-profile-policy.patch` |
 | **Zasada nadrzędna** | Rodzaj profilu jest znacznikiem; ograniczenia profili służbowych i rodzinnych wynikają z zasad Chromium dostarczanych przez `ProfilePolicyProvider`. |
 
 ---
@@ -62,7 +62,7 @@
 
 ## 2. Wnioski dla Nexus
 
-- Rodzaj profilu (osobisty, służbowy, rodzinny) jest przechowywany w preferencjach profilu (`nexus.profile.kind`) i opisany w `przegladarka/browser/profiles/profile_kind.h`.
+- Rodzaj profilu (osobisty, służbowy, rodzinny) jest przechowywany w preferencjach profilu (`nexus.profile.kind`) i opisany w `apps/nexus-one-browser/browser/profiles/profile_kind.h`.
 - Profil służbowy i rodzinny dostają zasady z konta Nexus przez własny dostawca zasad `ProfilePolicyProvider` na poziomie profilu (łatka `160-profile-policy.patch`).
 - Filtr dziecka to zasady Chromium (`URLBlocklist`, `URLAllowlist` i pokrewne), a nie `components/supervised_user/`, które zależy od usług Google
   ([Rodziny i organizacje w Nexusie, zasady jako zasady Chromium](../../../adr/nexus-one/0059-families-and-organisations-in-nexus.md)).

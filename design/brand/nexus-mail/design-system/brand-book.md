@@ -31,10 +31,10 @@
 | **Odbiorcy** | projektant, deweloper aplikacji web, desktop i mobile, osoba przygotowująca materiały z logo |
 | **Przeznaczenie** | Rozstrzyga ideę, konstrukcję, wersje, barwy, pole ochronne, rozmiary i zakazy użycia znaku Nexus Mail, na podstawie których powstają zasoby, interfejsy i materiały marki. |
 | **Zakres** | idea i rodzina Nexus, konstrukcja, pole ochronne, rozmiary minimalne, wersje i pliki, barwy i typografia, zakazy, zastosowania w produkcie, zakres wdrożenia w aplikacjach |
-| **Poza zakresem** | historia wyboru kierunków ([Kierunki znaku](mark-directions.md)), wykaz plików zasobów i ich ścieżki (`aplikacja/packages/brand/documentation/assets.md`), ikony interfejsu ([Ikonografia](iconography.md)), wartości tokenów interfejsu ([Kolor, typografia i układ](color-typography-layout.md)) |
+| **Poza zakresem** | historia wyboru kierunków ([Kierunki znaku](mark-directions.md)), wykaz plików zasobów i ich ścieżki (`packages/nexus-mail-brand/documentation/assets.md`), ikony interfejsu ([Ikonografia](iconography.md)), wartości tokenów interfejsu ([Kolor, typografia i układ](color-typography-layout.md)) |
 | **Dokument nadrzędny** | [Księga systemu projektowego](README.md) |
 | **Dokumenty powiązane** | [Plansze księgi znaku i portfolio](../../../../design/brand/nexus-mail/README.md) · [Kierunki znaku](mark-directions.md) · [Ikonografia](iconography.md) · [Kolor, typografia i układ](color-typography-layout.md) · [Dostępność](accessibility.md) · [Pakiet brand](../../../../packages/nexus-mail-brand/README.md) · [Wybór znaku Nexus Mail](../../../../docs/adr/nexus-mail/0089-mark-nexus-mail-selection.md) |
-| **Źródła normatywne** | `aplikacja/packages/brand/directions/dispatch-depth.json` · `aplikacja/packages/brand/scripts/` · `repository/nexus/brand/logo/LOGO_CONCEPTS.md` · `aplikacja/packages/design-system/tokens/` |
+| **Źródła normatywne** | `packages/nexus-mail-brand/directions/dispatch-depth.json` · `packages/nexus-mail-brand/scripts/` · `repository/nexus/brand/logo/LOGO_CONCEPTS.md` · `packages/nexus-mail-design-system/tokens/` |
 | **Zasada nadrzędna** | Gdy opis w tej księdze i definicja `dispatch-depth.json` różnią się, rozstrzyga definicja, a księga podlega poprawce. |
 
 ## Spis treści
@@ -81,7 +81,7 @@ Kierunki odrzucone i zestawy z wcześniejszych rund opisuje [Kierunki znaku](mar
 
 Niezmienne we wszystkich znakach: kafel, grubość i zakończenia linii, rodzaj gradientu (liniowy 135°, cztery
 przystanki, blask), pole ochronne. Zmienne: barwy gradientu i forma pomysłu. Rozbiór reguł rodziny:
-`aplikacja/packages/brand/documentation/kierunki-2026-10-m3/README.md`, rozdz. 2.
+`packages/nexus-mail-brand/documentation/kierunki-2026-10-m3/README.md`, rozdz. 2.
 
 ---
 
@@ -129,7 +129,7 @@ Logo pionowe: na ekranie najmniej 64 px wysokości, w druku najmniej 18 mm szero
 
 ## 6. Wersje znaku i pliki
 
-Pliki w `aplikacja/packages/brand/assets/dispatch-depth/` (kopia kompletu z generatora) i w `dist/<kierunek>/`.
+Pliki w `packages/nexus-mail-brand/assets/dispatch-depth/` (kopia kompletu z generatora) i w `dist/<kierunek>/`.
 
 | Wersja | Plik | Zastosowanie |
 |---|---|---|
@@ -168,7 +168,7 @@ znaku, nie interfejsu.
 
 ### 7.2 Akcent interfejsu
 
-Skala `teal` (tokeny `aplikacja/packages/design-system/tokens/primitives.tokens.json`) wynika z gradientu: 500 to
+Skala `teal` (tokeny `packages/nexus-mail-design-system/tokens/primitives.tokens.json`) wynika z gradientu: 500 to
 pierwszy przystanek, 800 ostatni.
 
 | Stopień | Barwa | Zastosowanie |
@@ -194,7 +194,7 @@ pierwszy przystanek, 800 ostatni.
 | Midnight | `#0B1230` | `#E8ECFF` | `#2FB0AB` | 6,9:1; tekst akcentu od 7,7:1 |
 
 Kontrast każdej roli tekstu na każdym tle i elementów (obramowania, fokus, akcent) policzono według WCAG 2.2 AA
-(tekst 4,5:1, elementy 3:1) dla czterech motywów; wymagania zapisuje `aplikacja/packages/design-system/src/themes.ts`.
+(tekst 4,5:1, elementy 3:1) dla czterech motywów; wymagania zapisuje `packages/nexus-mail-design-system/src/themes.ts`.
 Barwy stanów (błąd, sukces, ostrzeżenie) pozostają bez zmian.
 
 ---
@@ -243,7 +243,7 @@ Przykłady: [Zakazane użycia](../../../../design/brand/nexus-mail/brand-book/07
 | sklepy | `store/app-store-1024.png`, `store/play-store-icon-512.png`, grafiki funkcji |
 
 Account Center i panel administratora pobierają znak i ikony karty poleceniem `pnpm sync-brand`
-(`aplikacja/packages/brand/scripts/sync-web.mjs`); zmiana znaku nie zmienia kodu aplikacji.
+(`packages/nexus-mail-brand/scripts/sync-web.mjs`); zmiana znaku nie zmienia kodu aplikacji.
 
 ---
 
@@ -276,7 +276,7 @@ Account Center i panel administratora pobierają znak i ikony karty poleceniem `
 Całość w jednym pliku: `docs/architecture/nexus/marka/brand-book/brand-book.pdf`. Portfolio (makiety użycia):
 `docs/architecture/nexus/marka/portfolio/` (przegląd, ikona na pulpicie i telefonie, ekran logowania, wiadomość e-mail,
 strona produktu, sklepy, materiały firmowe). Plansze powstają poleceniami
-`python3 aplikacja/packages/brand/scripts/build-book.py <katalog>` i `build-portfolio.py <katalog>`.
+`python3 packages/nexus-mail-brand/scripts/build-book.py <katalog>` i `build-portfolio.py <katalog>`.
 
 ---
 
@@ -286,7 +286,7 @@ strona produktu, sklepy, materiały firmowe). Plansze powstają poleceniami
 |---|---|
 | Znak ma kontrast co najmniej 3:1 z powierzchnią, na której stoi | pomiar kontrastu znaku względem tła w każdym motywie |
 | Kierunek `dispatch-depth` jest jedynym zatwierdzonym i aktywnym | `directions/active.txt` i pole `status` w `directions/*.json` |
-| Komplet zasobów jest zbudowany i zgodny z definicją | `pnpm --filter @nexus-mail/brand build` i porównanie z `aplikacja/packages/brand/assets/dispatch-depth/index.json` |
+| Komplet zasobów jest zbudowany i zgodny z definicją | `pnpm --filter @nexus-mail/brand build` i porównanie z `packages/nexus-mail-brand/assets/dispatch-depth/index.json` |
 | Akcent interfejsu spełnia WCAG 2.2 AA w czterech motywach | `pnpm test` w korzeniu `aplikacja` (plik `themes.test.ts`) |
 | Account Center i panel administratora pokazują nowy znak | `pnpm sync-brand` i obejrzenie nagłówka oraz karty przeglądarki |
 

@@ -34,7 +34,7 @@
 | **Poza zakresem** | treść standardów — dokumenty RFC i specyfikacje |
 | **Dokument nadrzędny** | [Badania](README.md) |
 | **Dokumenty powiązane** | [Wymagania produktowe](../prd.md) · [Architektura](../architecture/README.md) · [Badania](README.md) |
-| **Źródła normatywne** | RFC i specyfikacje wymienione w tabelach; kod w serwer/ i aplikacja/packages/jmap-client |
+| **Źródła normatywne** | RFC i specyfikacje wymienione w tabelach; kod w serwer/ i packages/nexus-mail-jmap-client |
 | **Zasada nadrzędna** | Standard bez wpisu w kolumnie realizacji nie jest realizowany. |
 
 ---
@@ -54,7 +54,7 @@
 ## 1. Przeznaczenie
 
 Lista standardów, które Nexus Mail realizuje, z miejscem realizacji. Serwer: Stalwart 0.16.24 z planem
-Nexusa (`serwer/packages/stalwart-plan`); klienci: `aplikacja/packages/jmap-client`.
+Nexusa (`packages/nexus-mail-stalwart-plan`); klienci: `packages/nexus-mail-jmap-client`.
 
 ---
 
@@ -134,7 +134,7 @@ Nexusa (`serwer/packages/stalwart-plan`); klienci: `aplikacja/packages/jmap-clie
 
 | Standard | Temat | Realizacja |
 |---|---|---|
-| RFC 6186 | rekordy SRV dla IMAP/POP3/submission | generator rekordów (`serwer/packages/dns-zone`), kreator DNS |
+| RFC 6186 | rekordy SRV dla IMAP/POP3/submission | generator rekordów (`packages/nexus-mail-dns-zone`), kreator DNS |
 | Autoconfig (Thunderbird), Autodiscover | automatyczna konfiguracja klientów | ADR-0035 (domeny klientów), ADR-0070 (konta zewnętrzne) |
 | draft-koch-openpgp-webkey-service | Web Key Directory (metoda zaawansowana) | płaszczyzna sterowania, ADR-0078 |
 | RFC 8058 | one-click unsubscribe | nagłówki list dystrybucyjnych |

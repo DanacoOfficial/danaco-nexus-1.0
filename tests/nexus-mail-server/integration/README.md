@@ -12,7 +12,7 @@
 
 ## Cel
 
-Testy serwera poczty i płaszczyzny sterowania na działającym Stalwarcie (stos `serwer/scripts/dev-stack.sh`): doręczenie, DKIM, SPF i DMARC, antywirus, protokoły, katalog OIDC, kwarantanna, retencja, skrzynki współdzielone, kolejka.
+Testy serwera poczty i płaszczyzny sterowania na działającym Stalwarcie (stos `tools/nexus-mail-server/dev-stack.sh`): doręczenie, DKIM, SPF i DMARC, antywirus, protokoły, katalog OIDC, kwarantanna, retencja, skrzynki współdzielone, kolejka.
 
 ## Kto korzysta
 

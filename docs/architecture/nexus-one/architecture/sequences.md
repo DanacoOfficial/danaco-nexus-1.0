@@ -34,7 +34,7 @@
 | **Poza zakresem** | pola komunikatów — [Kontrakty API](api-contracts.md); model danych — [Model danych usług](data-model.md) |
 | **Dokument nadrzędny** | [Dokumentacja Nexus One](../README.md) |
 | **Dokumenty powiązane** | [Architektura techniczna](technical-architecture.md) · [Kontrakty API](api-contracts.md) · [Logowanie przeglądarki kontem Nexus (OIDC)](../../../adr/nexus-one/0045-nexus-oidc-in-the-browser.md) · [Konta wyłącznie w Nexus Home](../../../adr/nexus-one/0051-accounts-only-in-nexus-home.md) |
-| **Źródła normatywne** | `przegladarka/browser/account/nexus_account_core.cc` · `sync/apps/api/src/oauth/oauth.service.ts` · `sync/apps/api/src/sync/sync.service.ts` · `przegladarka/browser/ui/access/nexus_access_window.cc` · `infrastruktura/update-server/src/omaha.ts` |
+| **Źródła normatywne** | `apps/nexus-one-browser/browser/account/nexus_account_core.cc` · `services/nexus-one-sync/src/oauth/oauth.service.ts` · `services/nexus-one-sync/src/sync/sync.service.ts` · `apps/nexus-one-browser/browser/ui/access/nexus_access_window.cc` · `services/nexus-one-update-server/src/omaha.ts` |
 | **Zasada nadrzędna** | Diagramy opisują przebiegi zgodne z kodem; nazwy uczestników odpowiadają usługom z architektury technicznej. |
 
 ---

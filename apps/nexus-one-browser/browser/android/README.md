@@ -9,7 +9,7 @@
 <!-- Version:          1.0.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
-# przegladarka/browser/android — Konto Nexus na Androidzie
+# apps/nexus-one-browser/browser/android — Konto Nexus na Androidzie
 
 | | |
 |---|---|
@@ -44,7 +44,7 @@ Katalog nie zawiera plików tymczasowych.
 
 ---
 
-*Koniec dokumentu. przegladarka/browser/android — Konto Nexus na Androidzie — Nawigacja, wersja 1.0, 2026-10-12.*
+*Koniec dokumentu. apps/nexus-one-browser/browser/android — Konto Nexus na Androidzie — Nawigacja, wersja 1.0, 2026-10-12.*
 
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*

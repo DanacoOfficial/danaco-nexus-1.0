@@ -9,7 +9,7 @@
 <!-- Version:          1.0.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
-# przegladarka/webui/preview — Podgląd stron WebUI
+# apps/nexus-one-browser/webui/preview — Podgląd stron WebUI
 
 |               |                                                                                                                                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -56,7 +56,7 @@ Katalog zostaje w repozytorium; nic w nim nie jest generowane.
 
 ---
 
-_Koniec dokumentu. przegladarka/webui/preview — Podgląd stron WebUI — Nawigacja, wersja 1.0, 2026-10-12._
+_Koniec dokumentu. apps/nexus-one-browser/webui/preview — Podgląd stron WebUI — Nawigacja, wersja 1.0, 2026-10-12._
 
 ---
 

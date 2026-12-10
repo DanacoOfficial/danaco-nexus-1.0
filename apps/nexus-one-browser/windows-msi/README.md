@@ -9,7 +9,7 @@
 <!-- Version:          1.0.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
-# przegladarka/windows-msi — Instalator MSI Nexus One dla organizacji
+# apps/nexus-one-browser/windows-msi — Instalator MSI Nexus One dla organizacji
 
 | | |
 |---|---|
@@ -55,7 +55,7 @@ Pliki `.msi`, `.wixpdb` i `.sha256` powstają w katalogu wyjściowym budowy, nie
 
 ---
 
-*Koniec dokumentu. przegladarka/windows-msi — Instalator MSI Nexus One dla organizacji — Nawigacja, wersja 1.0, 2026-10-12.*
+*Koniec dokumentu. apps/nexus-one-browser/windows-msi — Instalator MSI Nexus One dla organizacji — Nawigacja, wersja 1.0, 2026-10-12.*
 
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*

@@ -34,7 +34,7 @@
 | **Poza zakresem** | edycja aplikacji Nexus — wykonuje ją zespół tego repozytorium; logowanie w przeglądarce — [Logowanie przeglądarki kontem Nexus (OIDC)](../../../adr/nexus-one/0045-nexus-oidc-in-the-browser.md) |
 | **Dokument nadrzędny** | [Integracje Nexus One z innymi aplikacjami](README.md) |
 | **Dokumenty powiązane** | [Logowanie przeglądarki kontem Nexus (OIDC)](../../../adr/nexus-one/0045-nexus-oidc-in-the-browser.md) · [Usługi Danaco Nexus dla Nexus One](nexus-staging.md) · Blokady |
-| **Źródła normatywne** | `sw.js` aplikacji Nexus (Workbox) · `infrastruktura/e2e/sync-two-browsers.mjs` |
+| **Źródła normatywne** | `sw.js` aplikacji Nexus (Workbox) · `tests/e2e/nexus-one/sync-two-browsers.mjs` |
 | **Zasada nadrzędna** | Nawigacja do `/oauth/` i `/.well-known/` musi trafiać do serwera, a nie do routera aplikacji jednostronicowej. |
 
 ---
@@ -81,7 +81,7 @@ Dopisać do `navigateFallbackDenylist` albo do `denylist` obiektu `NavigationRou
 |---|---|
 | 1 | wdrożyć poprawkę na staging |
 | 2 | `curl -s https://test.danaco-nexus.pl/sw.js \| grep -o 'denylist:\[[^]]*'` zawiera `oauth` |
-| 3 | z repozytorium Nexus One: `node infrastruktura/e2e/sync-two-browsers.mjs chromium/src/out/linux-x64/chrome` (logowanie dwóch przeglądarek i synchronizacja zakładki); oczekiwane `OK` we wszystkich krokach |
+| 3 | z repozytorium Nexus One: `node tests/e2e/nexus-one/sync-two-browsers.mjs chromium/src/out/linux-x64/chrome` (logowanie dwóch przeglądarek i synchronizacja zakładki); oczekiwane `OK` we wszystkich krokach |
 
 ---
 

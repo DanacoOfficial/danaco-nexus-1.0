@@ -34,7 +34,7 @@
 | **Poza zakresem** | polecenia i układ stosu — [Stos etapu i wydania](../../../tools/nexus-one-stack/README.md); zdarzenia operacyjne — [Runbook usług](runbook.md) |
 | **Dokument nadrzędny** | [Infrastruktura Nexus One](../../../tools/nexus-one-stack/README.md) |
 | **Dokumenty powiązane** | [Stos etapu i wydania](../../../tools/nexus-one-stack/README.md) · [Runbook usług](runbook.md) · [Kontrola wydań](check-releases.md) · [Usługi na stagingu i production Danaco Nexus oraz jedno logowanie](../../adr/nexus-one/0046-nexus-one2-staging-services.md) |
-| **Źródła normatywne** | `infrastruktura/deploy/stos/compose.yaml` · `infrastruktura/monitoring/alerts.yaml` · `infrastruktura/monitoring/otel-collector.yaml` · `infrastruktura/scripts/host-prereqs.sh` |
+| **Źródła normatywne** | `infrastruktura/deploy/stos/compose.yaml` · `tools/nexus-one-stack/monitoring/alerts.yaml` · `tools/nexus-one-stack/monitoring/otel-collector.yaml` · `infrastruktura/scripts/host-prereqs.sh` |
 | **Zasada nadrzędna** | Wdrażane są tylko usługi przeglądarki, po jednym stosie na etap, przez systemd i Docker Compose za serwerem Caddy Nexusa. |
 
 ---

@@ -31,10 +31,10 @@
 | **Odbiorcy** | deweloper · zespoły Nexusa i Nexus Mail |
 | **Przeznaczenie** | Opisuje drugi odcinek asystenta w Nexus Mail (usługa asystenta woła API Nexusa tokenem Nexus Home osoby) oraz zasadę jednego asystenta na użytkownika we wszystkich aplikacjach |
 | **Zakres** | rozmowa zapisywana na koncie, polecenie z materiałem poczty w `kontekst_strony`, strumień odpowiedzi, wymagany token, odwzorowanie odmów, skutki planu, wspólna pamięć i kontekst asystenta per `sub` konta Home, pole `zrodlo`, izolacja między użytkownikami |
-| **Poza zakresem** | pierwszy odcinek (przeglądarka do usługi, `POST /v1/assistant/{task}`) — `asystent/apps/assistant/openapi.json` w repozytorium Nexus Mail; te same punkty dla przeglądarki Nexus One — [Umowa Nexus z aplikacjami](../nexus-one/README.md) |
+| **Poza zakresem** | pierwszy odcinek (przeglądarka do usługi, `POST /v1/assistant/{task}`) — `services/nexus-mail-assistant/openapi.json` w repozytorium Nexus Mail; te same punkty dla przeglądarki Nexus One — [Umowa Nexus z aplikacjami](../nexus-one/README.md) |
 | **Dokument nadrzędny** | [Umowy między aplikacjami](../README.md) |
 | **Dokumenty powiązane** | [Umowa Nexus z aplikacjami](../nexus-one/README.md) · [Umowa kont Nexus Home](../accounts/README.md) |
-| **Źródła normatywne** | `umowy/asystent/openapi.yaml` · `umowy/asystent/testy/` · kod Nexusa (`DANACO_NEXUS_1_CODE`), Nexus Home (`DANACO_NEXUS_1_HOME_CODE`) i usługi asystenta Nexus Mail (`DANACO_NEXUS_1_MAIL_CODE`) |
+| **Źródła normatywne** | `contracts/assistant/openapi.yaml` · `contracts/assistant/testy/` · kod Nexusa (`DANACO_NEXUS_1_CODE`), Nexus Home (`DANACO_NEXUS_1_HOME_CODE`) i usługi asystenta Nexus Mail (`DANACO_NEXUS_1_MAIL_CODE`) |
 | **Zasada nadrzędna** | Gdzie użytkownik jest, tam jest jego osobisty asystent: ten sam Nexus z kontekstem izolowanym na pamięci per użytkownik; w Nexus Mail wyłącznie asystent Nexusa, bez Ollamy, trybu lokalnego i innych proxy modeli |
 
 ---
@@ -52,7 +52,7 @@
 
 ## 1. Cel
 
-Opis (OpenAPI 3.1) drugiego odcinka asystenta w Nexus Mail: usługa asystenta Nexus Mail (`asystent/apps/assistant`, port
+Opis (OpenAPI 3.1) drugiego odcinka asystenta w Nexus Mail: usługa asystenta Nexus Mail (`services/nexus-mail-assistant`, port
 13003) woła API Nexusa tokenem Nexus Home osoby (zakres `nexus.assistant`, odbiorca `nexus-api`).
 
 | Krok jednego zadania | Trasa |
@@ -111,7 +111,7 @@ i `nexus-mail/` z korzenia monorepo; opcjonalne nadpisania `DANACO_NEXUS_1_CODE`
 uruchamiają ich.
 
 ```bash
-cd umowy/asystent
+cd contracts/assistant
 uv venv .venv
 uv pip install --python .venv/bin/python -r pyproject.toml
 .venv/bin/pytest

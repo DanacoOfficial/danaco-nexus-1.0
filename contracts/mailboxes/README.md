@@ -34,7 +34,7 @@
 | **Poza zakresem** | zdarzenia konta w pełnym brzmieniu — [Umowa kont Nexus Home](../accounts/README.md); polityka DNS poczty — CAA i egzekwowanie poczty |
 | **Dokument nadrzędny** | [Umowy między aplikacjami](../README.md) |
 | **Dokumenty powiązane** | [Umowa kont Nexus Home](../accounts/README.md) · CAA i egzekwowanie poczty |
-| **Źródła normatywne** | `umowy/skrzynki/openapi.yaml` · `umowy/skrzynki/testy/` · kod Nexus Mail (`DANACO_NEXUS_1_MAIL_CODE`) i Nexusa (`DANACO_NEXUS_1_CODE`) |
+| **Źródła normatywne** | `contracts/mailboxes/openapi.yaml` · `contracts/mailboxes/testy/` · kod Nexus Mail (`DANACO_NEXUS_1_MAIL_CODE`) i Nexusa (`DANACO_NEXUS_1_CODE`) |
 | **Zasada nadrzędna** | Skrzynkę osobistą zakłada wyłącznie Nexus Home trasą usługową Nexus Mail; Nexus skrzynek nie zakłada |
 
 ---
@@ -79,7 +79,7 @@ właściciela skrzynek wyznaczyły decyzje właściciela: właścicielem jest Ne
 | Odbiorca | Rola |
 |---|---|
 | Nexus Home | klient trasy usługowej Nexus Mail |
-| Nexus Mail (`serwer/apps/control-plane`, pakiet `serwer/packages/stalwart-client`) | klient Stalwarta |
+| Nexus Mail (`services/nexus-mail-control-plane`, pakiet `packages/nexus-mail-stalwart-client`) | klient Stalwarta |
 | Nexus (`services/nexus-api/nexus/mailboxes`) | do wycofania |
 | Operator serwera poczty (`danaco-mail-server`) | serwer poczty |
 
@@ -114,7 +114,7 @@ Co sprawdzają testy: obiekty Stalwarta po obu stronach, wspólna domena i lista
 tabeli, warunek założenia skrzynki.
 
 ```bash
-cd umowy/skrzynki
+cd contracts/mailboxes
 uv venv .venv
 uv pip install --python .venv/bin/python -r pyproject.toml
 .venv/bin/pytest

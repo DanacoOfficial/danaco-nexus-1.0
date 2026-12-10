@@ -34,7 +34,7 @@
 | **Poza zakresem** | aktualizacje na Windows — [Automatyczne aktualizacje Nexus One na Windows](../../../adr/nexus-one/0050-windows-auto-update.md); podpis CUP — [Badanie Chromium: serwer aktualizacji i podpis CUP](update-server-notes.md) |
 | **Dokument nadrzędny** | [Badania kodu Chromium](README.md) |
 | **Dokumenty powiązane** | [Nexus Updater](../../../adr/nexus-one/0007-updater.md) · [Automatyczne aktualizacje Nexus One na Windows](../../../adr/nexus-one/0050-windows-auto-update.md) · [Badanie Chromium: serwer aktualizacji i podpis CUP](update-server-notes.md) |
-| **Źródła normatywne** | drzewo Chromium 157.0.8103.78 (`chrome/updater/`, `components/update_client/`, `chrome/installer/`; ścieżki sprawdzone 2026-11-15, opis mechanizmów z badania wersji 154.0.8037.57) · `przegladarka/patches/080-updater.patch` |
+| **Źródła normatywne** | drzewo Chromium 157.0.8103.78 (`chrome/updater/`, `components/update_client/`, `chrome/installer/`; ścieżki sprawdzone 2026-11-15, opis mechanizmów z badania wersji 154.0.8037.57) · `apps/nexus-one-browser/patches/080-updater.patch` |
 | **Zasada nadrzędna** | Marka aktualizatora i adres serwera pochodzą z łatki `chrome/updater/branding.gni`, a nie z kodu aktualizatora. |
 
 ---
@@ -66,7 +66,7 @@
 
 - Marka aktualizatora pochodzi z łatki `chrome/updater/branding.gni` (nazwa „Nexus One Updater”, firma „Danaco”, adres serwera z `nexus_services.gni`, klucz publiczny CUP)
   ([Nexus Updater](../../../adr/nexus-one/0007-updater.md)).
-- Serwer aktualizacji w `infrastruktura/update-server` odpowiada w Omaha 4 z podpisem CUP.
+- Serwer aktualizacji w `services/nexus-one-update-server` odpowiada w Omaha 4 z podpisem CUP.
 - Linux: pakiety `nexus-one` z `chrome/installer/linux`, repozytoria apt i dnf podpisane OpenPGP.
 
 ---

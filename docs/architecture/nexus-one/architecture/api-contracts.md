@@ -31,10 +31,10 @@
 | **Odbiorcy** | deweloper · tester · zespół Nexusa · zespół Nexus Home |
 | **Przeznaczenie** | Zbiera zasady wspólne i przegląd punktów API usług Nexus One oraz punktów usług Nexusa i Nexus Home, z których korzysta przeglądarka. |
 | **Zakres** | zasady wspólne, fasada konta Gaia, Sync, punkty wewnętrzne, serwer aktualizacji, punkty Nexusa i Nexus Home używane przez Nexus One, mostek WebUI |
-| **Poza zakresem** | pola żądań i odpowiedzi — specyfikacja OpenAPI `sync/apps/api/openapi.json` i kontrakty repozytoriów Nexusa oraz Nexus Home |
+| **Poza zakresem** | pola żądań i odpowiedzi — specyfikacja OpenAPI `services/nexus-one-sync/openapi.json` i kontrakty repozytoriów Nexusa oraz Nexus Home |
 | **Dokument nadrzędny** | [Dokumentacja Nexus One](../README.md) |
 | **Dokumenty powiązane** | [Architektura techniczna](technical-architecture.md) · [Diagramy sekwencji](sequences.md) · [Konta wyłącznie w Nexus Home](../../../adr/nexus-one/0051-accounts-only-in-nexus-home.md) · [Usługi Danaco Nexus dla Nexus One](../integration/nexus-staging.md) |
-| **Źródła normatywne** | `sync/apps/api/openapi.json` · `sync/apps/api/src/oauth/oauth.controller.ts` · `sync/apps/api/src/sync/internal.controller.ts` · `infrastruktura/update-server/src/server.ts` · umowa kont (`umowy/konta/openapi.yaml`) |
+| **Źródła normatywne** | `services/nexus-one-sync/openapi.json` · `services/nexus-one-sync/src/oauth/oauth.controller.ts` · `services/nexus-one-sync/src/sync/internal.controller.ts` · `services/nexus-one-update-server/src/server.ts` · umowa kont (`contracts/accounts/openapi.yaml`) |
 | **Zasada nadrzędna** | Źródłem prawdy są specyfikacje OpenAPI 3.1 generowane z kodu i umowy kont; ten dokument opisuje zasady i przegląd, a nie pola. |
 
 ---
@@ -55,7 +55,7 @@
 
 | Zasada | Reguła |
 |---|---|
-| Specyfikacja | OpenAPI 3.1 generowane z kodu NestJS (`pnpm openapi`) do `sync/apps/api/openapi.json`; `contract.test.ts` sprawdza zgodność odpowiedzi ze schematami; serwer aktualizacji mówi protokołem Omaha 4 ([Serwer aktualizacji](../../../adr/nexus-one/0029-update-server.md)) |
+| Specyfikacja | OpenAPI 3.1 generowane z kodu NestJS (`pnpm openapi`) do `services/nexus-one-sync/openapi.json`; `contract.test.ts` sprawdza zgodność odpowiedzi ze schematami; serwer aktualizacji mówi protokołem Omaha 4 ([Serwer aktualizacji](../../../adr/nexus-one/0029-update-server.md)) |
 | Uwierzytelnianie | `Authorization: Bearer <JWT>`; fasada akceptuje `OAuth <token>` w `userinfo` (nagłówek Gaia); tokeny Home (ES256, `aud` `nexus-one-sync`, zakres `nexus.sync`) w Sync |
 | Błędy | `application/problem+json` (RFC 9457): `type`, `title`, `status`, `detail`, `instance`, `code`, `traceId`; punkty OAuth odpowiadają błędami RFC 6749 (`error`, `error_description`) |
 | Limity | limity żądań na punkt (Valkey), nagłówek `Retry-After` przy 429 |
@@ -133,8 +133,8 @@
 
 ## 7. Mostek WebUI i przeglądarki (wiadomości `chrome.send`)
 
-Strony WebUI wołają proces przeglądarki wiadomościami JSON obsługiwanymi przez `NexusBridgeHandler` (`przegladarka/browser/ui/webui/nexus_bridge_handler.cc`, typy po stronie TypeScript w
-`przegladarka/webui/src/browser-bridge.ts`); zakres `kThemeOnly` dostaje tylko motyw i język.
+Strony WebUI wołają proces przeglądarki wiadomościami JSON obsługiwanymi przez `NexusBridgeHandler` (`apps/nexus-one-browser/browser/ui/webui/nexus_bridge_handler.cc`, typy po stronie TypeScript w
+`apps/nexus-one-browser/webui/src/browser-bridge.ts`); zakres `kThemeOnly` dostaje tylko motyw i język.
 
 | Wiadomość | Rola |
 |---|---|

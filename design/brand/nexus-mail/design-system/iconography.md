@@ -31,10 +31,10 @@
 | **Odbiorcy** | deweloper aplikacji web, desktop i mobile, projektant interfejsu, osoba budująca zasoby znaku |
 | **Przeznaczenie** | Rozstrzyga zasady ikony aplikacji i ikon interfejsu, na podstawie których powstają zasoby znaku i ikony w komponentach. |
 | **Zakres** | ikona aplikacji na platformach (iOS, Android, Windows i Linux, macOS, web, sklepy, poczta), ikony interfejsu: rysunek, rozmiary, dostępność, źródło zestawu |
-| **Poza zakresem** | wybór i rysunek znaku ([Kierunki znaku](mark-directions.md)), wykaz plików zasobów i ich ścieżki (`aplikacja/packages/brand/documentation/assets.md`), reguły użycia znaku ([Księga znaku](brand-book.md)) |
+| **Poza zakresem** | wybór i rysunek znaku ([Kierunki znaku](mark-directions.md)), wykaz plików zasobów i ich ścieżki (`packages/nexus-mail-brand/documentation/assets.md`), reguły użycia znaku ([Księga znaku](brand-book.md)) |
 | **Dokument nadrzędny** | [Księga systemu projektowego](README.md) |
 | **Dokumenty powiązane** | [Księga znaku](brand-book.md) · [Dostępność](accessibility.md) · [Katalog komponentów](components.md) · [Kierunki znaku](mark-directions.md) |
-| **Źródła normatywne** | `aplikacja/packages/brand/scripts/build-assets.py` · `packages/nexus-design-tokens/icons.json` (system ikon Nexusa) · `repository/nexus/brand/ui-kit/icons` |
+| **Źródła normatywne** | `packages/nexus-mail-brand/scripts/build-assets.py` · `packages/nexus-design-tokens/icons.json` (system ikon Nexusa) · `repository/nexus/brand/ui-kit/icons` |
 | **Zasada nadrzędna** | Ikona spoza zestawu ikon Nexusa powstaje według zasad z rozdziału „Ikony interfejsu”. |
 
 ## Spis treści
@@ -101,7 +101,7 @@ Rozmiary według systemu ikon Nexusa (`packages/nexus-design-tokens/icons.json`)
 | Warunek | Sposób sprawdzenia |
 |---|---|
 | Generator tworzy komplet z rozdziału „Ikona aplikacji” dla wskazanego kierunku | `pnpm --filter @nexus-mail/brand build` i porównanie `dist/<kierunek>/` z tabelą |
-| Ikona interfejsu ma nazwę dostępną albo `aria-hidden` | przegląd komponentów z `icon` w `aplikacja/packages/design-system/src/web` |
+| Ikona interfejsu ma nazwę dostępną albo `aria-hidden` | przegląd komponentów z `icon` w `packages/nexus-mail-design-system/src/web` |
 | Ikony mają rozmiary i obrys z rozdziału „Ikony interfejsu” | przegląd rysunków względem `packages/nexus-design-tokens/icons.json` |
 
 ---

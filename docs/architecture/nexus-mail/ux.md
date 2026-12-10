@@ -34,7 +34,7 @@
 | **Poza zakresem** | tokeny i komponenty wizualne ([design-system](../../../packages/nexus-mail-design-system/)), decyzje o znaku ([ADR-0089](../../adr/nexus-mail/0089-mark-nexus-mail-selection.md)), ekrany Account Center i portalu administratora poza ścieżkami z rozdziału „Kluczowe ścieżki” |
 | **Dokument nadrzędny** | [Wymagania produktu](prd.md) |
 | **Dokumenty powiązane** | [Testy end-to-end](tests-e2e.md) · [Rejestr decyzji architektonicznych](../../adr/nexus-mail/README.md) |
-| **Źródła normatywne** | kod w `aplikacja/apps/web`, `aplikacja/apps/desktop`, `aplikacja/apps/mobile` i `aplikacja/packages/client-core`; decyzje właściciela o asystencie Nexus, planach w Nexus Home, koncie zaczynającym się w Home, rejestracji z aplikacji, poczcie bez limitów, znaku Nexus Mail i szyfrowaniu na życzenie |
+| **Źródła normatywne** | kod w `apps/nexus-mail-web`, `apps/nexus-mail-desktop`, `apps/nexus-mail-mobile` i `packages/nexus-mail-client-core`; decyzje właściciela o asystencie Nexus, planach w Nexus Home, koncie zaczynającym się w Home, rejestracji z aplikacji, poczcie bez limitów, znaku Nexus Mail i szyfrowaniu na życzenie |
 | **Zasada nadrzędna** | Gdy opis i kod się różnią, rozstrzyga kod; opis poprawia się w tym samym commicie. |
 
 ## Spis treści

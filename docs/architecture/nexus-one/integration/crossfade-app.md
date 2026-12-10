@@ -34,7 +34,7 @@
 | **Poza zakresem** | kontrakt punktów API — repozytorium Nexus (`docs/architecture/nexus/integrations/nexus-one.md`); decyzja o pakiecie aplikacji — [Nexus One jako część pakietu połączonych aplikacji Nexus](../../../adr/nexus-one/0043-connected-nexus-suite.md) |
 | **Dokument nadrzędny** | [Integracje Nexus One z innymi aplikacjami](README.md) |
 | **Dokumenty powiązane** | [Nexus One jako część pakietu połączonych aplikacji Nexus](../../../adr/nexus-one/0043-connected-nexus-suite.md) · [„@nexus” w pasku adresu zamiast „@gemini”](../../../adr/nexus-one/0049-nexus-keyword-in-address-bar.md) · [Zapis pobranych plików do Nexus Cloud](../../../adr/nexus-one/0032-save-downloads-to-cloud.md) · [Usługi Danaco Nexus dla Nexus One](nexus-staging.md) |
-| **Źródła normatywne** | `przegladarka/webui/src/pages/assistant/` · `przegladarka/patches/020-url-scheme.patch` · `przegladarka/patches/045-pages.patch` · `przegladarka/windows-msi/nexus-one.wxs` · aplikacja Nexus (`apps/nexus-web/src/shell/route.ts`) |
+| **Źródła normatywne** | `apps/nexus-one-browser/webui/src/pages/assistant/` · `apps/nexus-one-browser/patches/020-url-scheme.patch` · `apps/nexus-one-browser/patches/045-pages.patch` · `apps/nexus-one-browser/windows-msi/nexus-one.wxs` · aplikacja Nexus (`apps/nexus-web/src/shell/route.ts`) |
 | **Zasada nadrzędna** | Przeglądarka nie dostaje nowych uprawnień do API Nexusa; treść strony trafia do Nexusa wyłącznie na jawną akcję użytkownika. |
 
 ---

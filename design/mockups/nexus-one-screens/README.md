@@ -27,7 +27,7 @@ Zrzuty kontrolne wyglądu stron WebUI w czterech motywach i dwóch językach. Zr
 budową ([Wzorzec wizualny stron Nexus One: nowa karta](../../brand/nexus-one/patterns/pattern-new-card.md)).
 
 ## Kto korzysta
-Kontrola wyglądu i właściciel przy akceptacji. Zrzuty tworzy `przegladarka/webui/preview`; nikt inny tu nie pisze.
+Kontrola wyglądu i właściciel przy akceptacji. Zrzuty tworzy `apps/nexus-one-browser/webui/preview`; nikt inny tu nie pisze.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

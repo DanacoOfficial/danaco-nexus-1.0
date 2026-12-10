@@ -13,7 +13,7 @@
 ## Cel
 Sekcja „Organizacja” panelu konta Nexus Home: założenie organizacji, zaproszenia kodem, członkowie i role, edytor zasad
 przeglądarki Nexus One (pola z katalogu `GET /api/account/organization/directory-rules`) oraz widok zasad dla członka. Dane:
-`/api/account/organization…` (Home woła Nexusa, `umowy/rodzina-firma`).
+`/api/account/organization…` (Home woła Nexusa, `contracts/family-organization`).
 
 ## Kto korzysta
 `js/panel.js` montuje komponent w kontenerze `[data-komponent="panel-organization"]` strony `account.html`.

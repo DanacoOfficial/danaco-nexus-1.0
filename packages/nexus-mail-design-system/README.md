@@ -34,7 +34,7 @@
 | **Poza zakresem** | reguły systemu (kolor, typografia, komponenty, wzorce, dostępność) w [Księdze systemu projektowego](../../design/brand/nexus-mail/design-system/README.md), znak ([Pakiet brand](../nexus-mail-brand/README.md)), teksty ([Pakiet i18n](../nexus-mail-i18n/README.md)) |
 | **Dokument nadrzędny** | Pakiety klienckie |
 | **Dokumenty powiązane** | [Księga systemu projektowego](../../design/brand/nexus-mail/design-system/README.md) · [Katalog komponentów](../../design/brand/nexus-mail/design-system/components.md) · [Pakiet i18n](../nexus-mail-i18n/README.md) · [Pakiet brand](../nexus-mail-brand/README.md) |
-| **Źródła normatywne** | `aplikacja/packages/nexus-mail-design-system/tokens/` · `aplikacja/packages/nexus-mail-design-system/src/` · `aplikacja/packages/nexus-mail-design-system/package.json` |
+| **Źródła normatywne** | `packages/nexus-mail-design-system/tokens/` · `packages/nexus-mail-design-system/src/` · `packages/nexus-mail-design-system/package.json` |
 | **Zasada nadrzędna** | Gdy opis w tym dokumencie i kod pakietu różnią się, rozstrzyga kod pakietu. |
 
 ## Spis treści

@@ -9,7 +9,7 @@
 <!-- Version:          1.0.0, 2026-12-05 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
-# sync/services/nexus-one-sync/drizzle — Migracje bazy danych
+# services/nexus-one-sync/drizzle — Migracje bazy danych
 
 |               |                                                                                                                                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -49,7 +49,7 @@ Zastosowanych migracji nie zmienia się ani nie usuwa; każda zmiana schematu to
 
 ---
 
-_Koniec dokumentu. sync/services/nexus-one-sync/drizzle — Migracje bazy danych — Nawigacja, wersja 1.0, 2026-10-12._
+_Koniec dokumentu. services/nexus-one-sync/drizzle — Migracje bazy danych — Nawigacja, wersja 1.0, 2026-10-12._
 
 ---
 

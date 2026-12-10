@@ -34,7 +34,7 @@
 | **Poza zakresem** | usuwanie danych Sync — [Umowa usuwania i widoku danych Sync](../sync/README.md); skrzynki — [Umowa skrzynek](../mailboxes/README.md) |
 | **Dokument nadrzędny** | [Umowy między aplikacjami](../README.md) |
 | **Dokumenty powiązane** | [Umowa usuwania i widoku danych Sync](../sync/README.md) · [Umowa skrzynek](../mailboxes/README.md) · [Umowa Nexus z aplikacjami](../nexus-one/README.md) · [Umowa asystenta](../assistant/README.md) · [Umowa rodzin i organizacji](../family-organization/README.md) · [Testy end-to-end platformy](../../tests/e2e/platform/README.md) |
-| **Źródła normatywne** | `umowy/konta/openapi.yaml` · `umowy/konta/testy/` · kod Nexus Home (`DANACO_NEXUS_1_HOME_CODE`) |
+| **Źródła normatywne** | `contracts/accounts/openapi.yaml` · `contracts/accounts/testy/` · kod Nexus Home (`DANACO_NEXUS_1_HOME_CODE`) |
 | **Zasada nadrzędna** | Specyfikacja i zaplecze Home zmieniają się razem; niezgodność wykrywają testy zgodności |
 
 ---
@@ -110,14 +110,14 @@ argon2, SQLAlchemy i aiosqlite; bez niego testy konta są pomijane z podaniem po
 `$TMPDIR` i porównują odpowiedzi ze specyfikacją.
 
 ```bash
-cd umowy/konta
+cd contracts/accounts
 uv venv .venv
 uv pip install --python .venv/bin/python -e ../../nexus-home/backend aiosqlite -r pyproject.toml
 .venv/bin/pytest
 ```
 
 `DANACO_NEXUS_1_HOME_CODE` jest opcjonalnym nadpisaniem katalogu `nexus-home` (domyślnie `nexus-home/` w korzeniu monorepo; tak czyta
-kod `test_specification.py`). Kontrola: `QUALITY_CHECK_PYTHON=$PWD/.venv/bin/python danaco-quality-check umowy/konta`.
+kod `test_specification.py`). Kontrola: `QUALITY_CHECK_PYTHON=$PWD/.venv/bin/python danaco-quality-check contracts/accounts`.
 
 | Plik testu | Co sprawdza |
 |---|---|

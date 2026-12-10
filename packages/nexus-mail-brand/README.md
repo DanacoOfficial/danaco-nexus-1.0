@@ -34,7 +34,7 @@
 | **Poza zakresem** | reguły użycia znaku ([Księga znaku](../../design/brand/nexus-mail/design-system/brand-book.md)), ocena kierunków ([Kierunki znaku](../../design/brand/nexus-mail/design-system/mark-directions.md)), komponent `Logo` ([Pakiet design-system](../nexus-mail-design-system/README.md)) |
 | **Dokument nadrzędny** | Pakiety klienckie |
 | **Dokumenty powiązane** | [Wykaz zasobów marki](documentation/assets.md) · [Pięć kierunków do wyboru](../../design/brand/nexus-mail/directions/round-1/README.md) · [Cztery pomysły w gramatyce rodziny](../../design/brand/nexus-mail/directions/round-2/README.md) · [Kierunki znaku](../../design/brand/nexus-mail/design-system/mark-directions.md) · [Księga znaku](../../design/brand/nexus-mail/design-system/brand-book.md) · [Pakiet design-system](../nexus-mail-design-system/README.md) |
-| **Źródła normatywne** | `aplikacja/packages/nexus-mail-brand/directions/` · `aplikacja/packages/nexus-mail-brand/scripts/` · [Logotyp Nexus Mail](../../docs/adr/nexus-mail/0013-logo.md) · [Wybór znaku Nexus Mail](../../docs/adr/nexus-mail/0089-mark-nexus-mail-selection.md) |
+| **Źródła normatywne** | `packages/nexus-mail-brand/directions/` · `packages/nexus-mail-brand/scripts/` · [Logotyp Nexus Mail](../../docs/adr/nexus-mail/0013-logo.md) · [Wybór znaku Nexus Mail](../../docs/adr/nexus-mail/0089-mark-nexus-mail-selection.md) |
 | **Zasada nadrzędna** | Znak wybrał właściciel (12.10.2026); w użyciu jest wyłącznie kierunek `dispatch-depth`, a zmiana znaku wymaga nowej decyzji właściciela. |
 
 ## Spis treści

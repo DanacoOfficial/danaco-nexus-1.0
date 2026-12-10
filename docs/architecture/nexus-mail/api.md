@@ -54,10 +54,10 @@ Każda usługa z własnym API ma dokument OpenAPI 3.1 w repozytorium; zgodność
 
 | Usługa | Dokument | Pilnowanie zgodności | Uwierzytelnianie |
 |---|---|---|---|
-| Nexus Home (konta) | umowa kont w repozytorium platformy (`umowy/konta/openapi.yaml`) | testy zgodności umowy | OIDC; `/api/access` tokenem konta albo kluczem aplikacji |
-| control-plane (13002) | `serwer/apps/control-plane/openapi.json` | `pnpm openapi:check` | token usługi (`SERVICE_TOKENS`) z nagłówkiem `x-nexus-actor` albo token Nexus Home dla `nexus-mail` (`/v1/me`); `/mail-tokens` bez uwierzytelnienia (dokument wykrywania i klucze JWKS) |
-| assistant (13003) | `asystent/apps/assistant/openapi.json` | test `openapi.test.ts` (trasy kontrolerów równe ścieżkom dokumentu) | token Nexus Home dla `nexus-mail` (klienci webmail i mobile) z zakresami `nexus.mail` i `nexus.assistant`; odpowiedzi pochodzą wyłącznie z asystenta Nexusa ([ADR-0073](../../adr/nexus-mail/0073-assistant-only-via-assistant-nexus.md)) |
-| admin-api (13004) | `administracja/apps/admin-api/openapi.json` | test `openapi.test.ts` | token Nexus Home klienta `nexus-mail-admin` |
+| Nexus Home (konta) | umowa kont w repozytorium platformy (`contracts/accounts/openapi.yaml`) | testy zgodności umowy | OIDC; `/api/access` tokenem konta albo kluczem aplikacji |
+| control-plane (13002) | `services/nexus-mail-control-plane/openapi.json` | `pnpm openapi:check` | token usługi (`SERVICE_TOKENS`) z nagłówkiem `x-nexus-actor` albo token Nexus Home dla `nexus-mail` (`/v1/me`); `/mail-tokens` bez uwierzytelnienia (dokument wykrywania i klucze JWKS) |
+| assistant (13003) | `services/nexus-mail-assistant/openapi.json` | test `openapi.test.ts` (trasy kontrolerów równe ścieżkom dokumentu) | token Nexus Home dla `nexus-mail` (klienci webmail i mobile) z zakresami `nexus.mail` i `nexus.assistant`; odpowiedzi pochodzą wyłącznie z asystenta Nexusa ([ADR-0073](../../adr/nexus-mail/0073-assistant-only-via-assistant-nexus.md)) |
+| admin-api (13004) | `services/nexus-mail-admin-api/openapi.json` | test `openapi.test.ts` | token Nexus Home klienta `nexus-mail-admin` |
 | Stalwart | JMAP (RFC 8620 i 8621, kalendarze, kontakty), CalDAV, CardDAV, IMAP, POP3, SMTP, ManageSieve | standardy | token serwera poczty z płaszczyzny sterowania (katalog OIDC) albo hasło aplikacji |
 
 ---
@@ -109,7 +109,7 @@ Osoba nie zakłada skrzynki osobistej w Nexus Mail: trasy `POST /v1/me/mailboxes
 | Zabezpieczenia przed nadużyciem | płaszczyzna sterowania, admin-api i asystent odpowiadają 429 `rate-limited` z nagłówkiem `Retry-After` i polem `retryAfterSeconds`: osoba 600 żądań na minutę, wymiana tokenu poczty 30 na minutę, odrzucone tokeny 60 na minutę na adres klienta, wykrywanie ustawień konta zewnętrznego 20 na minutę ([ADR-0081](../../adr/nexus-mail/0081-limits-pace-tasks-and-address-client.md)); BFF aplikacji web limituje logowanie i proxy na adres klienta; rejestracja i logowanie należą do Nexus Home |
 | Poczta bez limitów planu | odpowiedzi skrzynek nie mają pola `probationUntil`; `quotaBytes` zawsze 0 (brak przydziału); nie ma tras `…/limits` ani `PUT /v1/mailboxes/{id}/quota` ([ADR-0101](../../adr/nexus-mail/0101-mail-without-limits-plan.md)) |
 | Webhooki Stalwarta | podpis HMAC (`WEBHOOK_SECRET`), limit ciała 64 MB (własny odczyt trasy `/internal/webhooks/stalwart`; pozostałe trasy JSON: 8 MB) |
-| Klienci | aplikacje web wołają te API z serwera (BFF, `aplikacja/packages/bff`), JMAP przez `aplikacja/packages/jmap-client` |
+| Klienci | aplikacje web wołają te API z serwera (BFF, `packages/nexus-mail-bff`), JMAP przez `packages/nexus-mail-jmap-client` |
 
 ---
 

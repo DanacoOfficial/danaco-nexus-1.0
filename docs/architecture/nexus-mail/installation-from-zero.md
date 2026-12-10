@@ -34,7 +34,7 @@
 | **Poza zakresem** | wdrożenie produkcyjne — [Wdrożenie](deployment.md); testy end-to-end — [Testy end-to-end](tests-e2e.md) |
 | **Dokument nadrzędny** | [Spis dokumentacji](README.md) |
 | **Dokumenty powiązane** | [Wdrożenie](deployment.md) · [Testy end-to-end](tests-e2e.md) · [Runbook operacyjny](operations.md) |
-| **Źródła normatywne** | pliki `package.json` części · `infrastruktura/Makefile` · `infrastruktura/tools/nexus/release-checks/aplikacja.sh` |
+| **Źródła normatywne** | pliki `package.json` części · `tools/nexus-mail-stack/Makefile` · `infrastruktura/tools/nexus/release-checks/aplikacja.sh` |
 | **Zasada nadrzędna** | Gdy wymagania opisu i plików konfiguracji różnią się, rozstrzygają pliki konfiguracji. |
 
 ---
@@ -65,8 +65,8 @@ i `infrastruktura/`; polecenia wydaje się w katalogu danej części.
 | GNU make, shellcheck | aktualne | `infrastruktura` (`make check`) |
 | Python 3 | aktualne | skrypt scenariusza poczty (`mail-scenario.py`) |
 | Nexus Home z `.venv` zaplecza | wydanie z repozytorium Nexus Home | stos end-to-end i logowanie (`DANACO_NEXUS_1_HOME_CODE`) |
-| Rust (stable) i zależności Tauri 2 | tylko desktop | `aplikacja/apps/desktop` |
-| JDK 21, Android SDK | tylko mobile | `aplikacja/apps/mobile` |
+| Rust (stable) i zależności Tauri 2 | tylko desktop | `apps/nexus-mail-desktop` |
+| JDK 21, Android SDK | tylko mobile | `apps/nexus-mail-mobile` |
 
 ---
 
@@ -111,7 +111,7 @@ for część in serwer asystent administracja; do (cd "$część" && pnpm instal
 ```
 
 Próg 95% linii i gałęzi dla każdej części jest w jej `vitest.config.ts`; przebieg kończy się błędem, gdy pokrycie jest niższe. Testy integracyjne serwera wymagają Dockera:
-`serwer/scripts/dev-stack.sh up`, `pnpm test:integration`, `serwer/scripts/dev-stack.sh down`; z Home tylko przy testach end-to-end klientów ([Testy end-to-end](tests-e2e.md)).
+`tools/nexus-mail-server/dev-stack.sh up`, `pnpm test:integration`, `tools/nexus-mail-server/dev-stack.sh down`; z Home tylko przy testach end-to-end klientów ([Testy end-to-end](tests-e2e.md)).
 Kod `aplikacja/` ma osobne środowisko (`pnpm install` w `aplikacja/`) i własny przebieg `pnpm test:cov`.
 Hak jednokrotnych testów sesji koordynatora blokuje powtórzenie przebiegu; zgoda na jego ominięcie należy do koordynatora.
 

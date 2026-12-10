@@ -34,7 +34,7 @@
 | **Poza zakresem** | pomiary czytelności i test rodziny ([Kierunki znaku](../../../../../design/brand/nexus-mail/design-system/mark-directions.md)), reguły użycia znaku ([Księga znaku](../../../../../design/brand/nexus-mail/design-system/brand-book.md)), polecenia generatora ([Pakiet brand](../../../../../packages/nexus-mail-brand/README.md)) |
 | **Dokument nadrzędny** | [Pakiet brand](../../../../../packages/nexus-mail-brand/README.md) |
 | **Dokumenty powiązane** | [Pakiet brand](../../../../../packages/nexus-mail-brand/README.md) · [Wykaz zasobów marki](../../../../../packages/nexus-mail-brand/documentation/assets.md) · [Kierunki znaku](../../../../../design/brand/nexus-mail/design-system/mark-directions.md) · [Wybór znaku Nexus Mail](../../../../../docs/adr/nexus-mail/0089-mark-nexus-mail-selection.md) |
-| **Źródła normatywne** | `aplikacja/packages/nexus-mail-brand/directions/` · `aplikacja/packages/nexus-mail-brand/scripts/build-directions.py` · Zlecenie Nexus Mail |
+| **Źródła normatywne** | `packages/nexus-mail-brand/directions/` · `packages/nexus-mail-brand/scripts/build-directions.py` · Zlecenie Nexus Mail |
 | **Zasada nadrzędna** | Decyzję o znaku podejmuje wyłącznie właściciel; rekomendacja robocza nie jest decyzją. |
 
 ## Spis treści

@@ -34,7 +34,7 @@
 | **Poza zakresem** | wygląd stron panelu — [Wzorzec wizualny: nowa karta](../../../design/brand/nexus-one/patterns/pattern-new-card.md); katalog komponentów — [Komponenty](../../../design/brand/nexus-one/design-system/components.md) |
 | **Dokument nadrzędny** | [Przeglądarka Nexus One](../README.md) |
 | **Dokumenty powiązane** | [Budowa stron WebUI i panel boczny](../../../docs/adr/nexus-one/0026-webui-build-and-side-panel.md) · [Dostęp do modułów panelu bocznego z menu i klawiatury](../../../docs/adr/nexus-one/0038-sidebar-module-access.md) · [Dostęp paneli WebUI Nexus do sieci](../../../docs/adr/nexus-one/0035-webui-network-access.md) · [Schemat nexus:// dla stron wewnętrznych](../../../docs/adr/nexus-one/0011-nexus-url-scheme.md) |
-| **Źródła normatywne** | `przegladarka/browser/ui/side_panel/` · `przegladarka/browser/ui/webui/` · `przegladarka/webui/src/pages/` · `przegladarka/patches/040-side-panel.patch` |
+| **Źródła normatywne** | `apps/nexus-one-browser/browser/ui/side_panel/` · `apps/nexus-one-browser/browser/ui/webui/` · `apps/nexus-one-browser/webui/src/pages/` · `apps/nexus-one-browser/patches/040-side-panel.patch` |
 | **Zasada nadrzędna** | Strony paneli nie wysyłają żądań sieciowych poza wyjątkiem paneli Cloud i asystenta; resztę obsługuje most przeglądarki. |
 
 ---

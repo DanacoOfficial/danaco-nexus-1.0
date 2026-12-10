@@ -34,7 +34,7 @@
 | **Poza zakresem** | role i operacje po stronie `admin-api`, hasła i zasady logowania (Nexus Home), konta osobiste ([Account Center](../nexus-mail-account-center/README.md)) |
 | **Dokument nadrzędny** | Aplikacje klienckie |
 | **Dokumenty powiązane** | [Account Center](../nexus-mail-account-center/README.md) · [Pakiet design-system](../../packages/nexus-mail-design-system/README.md) · [Pakiet i18n](../../packages/nexus-mail-i18n/README.md) · [Pakiet brand](../../packages/nexus-mail-brand/README.md) |
-| **Źródła normatywne** | `aplikacja/apps/nexus-mail-admin/src/server/config.ts` · `aplikacja/apps/nexus-mail-admin/src/server/admin-proxy.ts` · `aplikacja/apps/nexus-mail-admin/src/proxy.ts` · [Role portalu administratora](../../docs/adr/nexus-mail/0025-panel-admin-rbac.md) |
+| **Źródła normatywne** | `apps/nexus-mail-admin/src/server/config.ts` · `apps/nexus-mail-admin/src/server/admin-proxy.ts` · `apps/nexus-mail-admin/src/proxy.ts` · [Role portalu administratora](../../docs/adr/nexus-mail/0025-panel-admin-rbac.md) |
 | **Zasada nadrzędna** | Gdy opis w tym dokumencie i kod portalu różnią się, rozstrzyga kod portalu. |
 
 ## Spis treści

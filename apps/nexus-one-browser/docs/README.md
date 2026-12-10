@@ -9,7 +9,7 @@
 <!-- Version:          1.0.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
-# przegladarka/docs — Dokumentacja przeglądarki
+# apps/nexus-one-browser/docs — Dokumentacja przeglądarki
 
 | | |
 |---|---|
@@ -43,7 +43,7 @@ Katalog zawiera tylko dokumenty; nieaktualne usuwa się razem z odsyłaczami do 
 
 ---
 
-*Koniec dokumentu. przegladarka/docs — Dokumentacja przeglądarki — Nawigacja, wersja 1.0, 2026-10-12.*
+*Koniec dokumentu. apps/nexus-one-browser/docs — Dokumentacja przeglądarki — Nawigacja, wersja 1.0, 2026-10-12.*
 
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*

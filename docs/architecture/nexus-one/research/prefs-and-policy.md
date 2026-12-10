@@ -34,7 +34,7 @@
 | **Poza zakresem** | dostawca zasad z konta Nexus — [Zasady profilu z konta Nexus jako zasady Chromium](../../../adr/nexus-one/0048-nexus-profile-policies.md); szablony — [Szablony zasad i instalator MSI dla administratorów IT](../../../adr/nexus-one/0061-enterprise-deployment-templates.md) |
 | **Dokument nadrzędny** | [Badania kodu Chromium](README.md) |
 | **Dokumenty powiązane** | [Zasady profilu z konta Nexus jako zasady Chromium](../../../adr/nexus-one/0048-nexus-profile-policies.md) · [Szablony zasad i instalator MSI dla administratorów IT](../../../adr/nexus-one/0061-enterprise-deployment-templates.md) · [Własny klucz zasad Windows](../../../adr/nexus-one/0075-own-windows-policy-key.md) |
-| **Źródła normatywne** | drzewo Chromium 157.0.8103.78 (`components/prefs/`, `components/policy/`; ścieżki sprawdzone 2026-11-15, opis mechanizmów z badania wersji 154.0.8037.57) · `przegladarka/patches/090-profiles.patch` |
+| **Źródła normatywne** | drzewo Chromium 157.0.8103.78 (`components/prefs/`, `components/policy/`; ścieżki sprawdzone 2026-11-15, opis mechanizmów z badania wersji 154.0.8037.57) · `apps/nexus-one-browser/patches/090-profiles.patch` |
 | **Zasada nadrzędna** | Zasady z konta Nexus są zasadami obowiązkowymi użytkownika; zasady komputera mają pierwszeństwo. |
 
 ---

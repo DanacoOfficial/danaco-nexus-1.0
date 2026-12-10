@@ -9,7 +9,7 @@
 <!-- Version:          1.0.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
-# przegladarka/overrides/chrome/android/java/res_chromium_base/drawable — Ikona tematyczna
+# apps/nexus-one-browser/overrides/chrome/android/java/res_chromium_base/drawable — Ikona tematyczna
 
 | | |
 |---|---|
@@ -39,7 +39,7 @@ Plik odtwarza `scripts/android-icons.py`.
 
 ---
 
-*Koniec dokumentu. przegladarka/overrides/chrome/android/java/res_chromium_base/drawable — Ikona tematyczna — Nawigacja, wersja 1.0, 2026-10-12.*
+*Koniec dokumentu. apps/nexus-one-browser/overrides/chrome/android/java/res_chromium_base/drawable — Ikona tematyczna — Nawigacja, wersja 1.0, 2026-10-12.*
 
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*

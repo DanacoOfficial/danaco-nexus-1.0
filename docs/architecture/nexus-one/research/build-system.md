@@ -34,15 +34,15 @@
 | **Poza zakresem** | procedura wydania — [Kontrola wydań](../../../runbooks/nexus-one/check-releases.md) |
 | **Dokument nadrzędny** | [Badania kodu Chromium](README.md) |
 | **Dokumenty powiązane** | [Środowisko budujące i przypięta wersja Chromium](environment.md) · [Model nakładki na Chromium](../../../adr/nexus-one/0001-chromium-overlay-model.md) · [Pakowanie](../../../../apps/nexus-one-browser/docs/packaging.md) |
-| **Źródła normatywne** | `przegladarka/build/args/` · `przegladarka/scripts/build.sh` · `przegladarka/scripts/env.sh` |
-| **Zasada nadrzędna** | Warianty budowy Nexus zmieniają się wyłącznie przez pliki `przegladarka/build/args/`, a nie przez ręczne argumenty GN. |
+| **Źródła normatywne** | `apps/nexus-one-browser/build/args/` · `apps/nexus-one-browser/scripts/build.sh` · `apps/nexus-one-browser/scripts/env.sh` |
+| **Zasada nadrzędna** | Warianty budowy Nexus zmieniają się wyłącznie przez pliki `apps/nexus-one-browser/build/args/`, a nie przez ręczne argumenty GN. |
 
 ---
 
 ## Spis treści
 
 1. [Elementy systemu budowy Chromium](#1-elementy-systemu-budowy-chromium)
-2. [Warianty Nexus (`przegladarka/build/args/`)](#2-warianty-nexus-przegladarkabuildargs)
+2. [Warianty Nexus (`apps/nexus-one-browser/build/args/`)](#2-warianty-nexus-przegladarkabuildargs)
 3. [Obserwacje z hosta](#3-obserwacje-z-hosta)
 
 ---
@@ -62,7 +62,7 @@
 
 ---
 
-## 2. Warianty Nexus (`przegladarka/build/args/`)
+## 2. Warianty Nexus (`apps/nexus-one-browser/build/args/`)
 
 | Plik | Użycie |
 |---|---|

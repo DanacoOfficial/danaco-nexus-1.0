@@ -9,7 +9,7 @@
 <!-- Version:          1.0.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
-# przegladarka/scripts — Skrypty budowy i wydań
+# apps/nexus-one-browser/scripts — Skrypty budowy i wydań
 
 | | |
 |---|---|
@@ -56,7 +56,7 @@ Skrypty piszą do `out/`, `../dist` i katalogów tymczasowych. Katalog `__pycach
 
 ---
 
-*Koniec dokumentu. przegladarka/scripts — Skrypty budowy i wydań — Nawigacja, wersja 1.0, 2026-10-12.*
+*Koniec dokumentu. apps/nexus-one-browser/scripts — Skrypty budowy i wydań — Nawigacja, wersja 1.0, 2026-10-12.*
 
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*

@@ -34,7 +34,7 @@
 | **Poza zakresem** | zgodność z listą ASVS — [OWASP ASVS 5.0 poziom 2](asvs-l2.md); zagrożenia usług Nexusa i Nexus Home — ich repozytoria |
 | **Dokument nadrzędny** | [Dokumentacja Nexus One](../README.md) |
 | **Dokumenty powiązane** | [OWASP ASVS 5.0 poziom 2](asvs-l2.md) · [Stan weryfikacji](../validation/gates.md) · [Dostęp paneli WebUI Nexus do sieci](../../../adr/nexus-one/0035-webui-network-access.md) · [Konta wyłącznie w Nexus Home](../../../adr/nexus-one/0051-accounts-only-in-nexus-home.md) |
-| **Źródła normatywne** | `przegladarka/browser/ui/webui/nexus_bridge_handler.cc` · `przegladarka/browser/account/` · `sync/apps/api/src/` · `infrastruktura/update-server/src/` |
+| **Źródła normatywne** | `apps/nexus-one-browser/browser/ui/webui/nexus_bridge_handler.cc` · `apps/nexus-one-browser/browser/account/` · `services/nexus-one-sync/src/` · `services/nexus-one-update-server/src/` |
 | **Zasada nadrzędna** | Konto, asystent i pliki to usługi Nexusa i Nexus Home; granice zaufania Nexus One obejmują przeglądarkę, Sync, fasadę konta i serwer aktualizacji. |
 
 ---

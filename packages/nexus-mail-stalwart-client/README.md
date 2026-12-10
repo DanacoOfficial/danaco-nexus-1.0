@@ -16,7 +16,7 @@ Typowany klient API zarządzania Stalwarta 0.16 (JMAP z obiektami `x:*`): konta,
 
 ## Kto korzysta
 
-`serwer/services/nexus-mail-control-plane` oraz testy pakietu.
+`services/nexus-mail-control-plane` oraz testy pakietu.
 
 ## Wykaz
 

@@ -9,7 +9,7 @@
 <!-- Version:          1.0.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
-# infrastruktura/update-server — Serwer aktualizacji Nexus One
+# services/nexus-one-update-server — Serwer aktualizacji Nexus One
 
 |               |                                                                                                                                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -91,7 +91,7 @@ komentarz). Najbliższa dobowa aktualizacja pomija w liście dokładnie te hosty
 
 ## 4. Klucze
 
-Klucz deweloperski: `dev-keys/cup-1.pem` (poza repozytorium). Klucz publiczny trafia do przeglądarki przez `nexus_cup_public_key` w `przegladarka/build/config/nexus_services.gni`. Klucz produkcyjny (CUP 2) leży
+Klucz deweloperski: `dev-keys/cup-1.pem` (poza repozytorium). Klucz publiczny trafia do przeglądarki przez `nexus_cup_public_key` w `apps/nexus-one-browser/build/config/nexus_services.gni`. Klucz produkcyjny (CUP 2) leży
 w katalogu sekretów etapu ([Stos etapu i wydania](../../tools/nexus-one-stack/README.md)).
 
 ## 5. Testy
@@ -104,7 +104,7 @@ w katalogu sekretów etapu ([Stos etapu i wydania](../../tools/nexus-one-stack/R
 
 ---
 
-_Koniec dokumentu. infrastruktura/update-server — Serwer aktualizacji Nexus One — Nawigacja, wersja 1.0, 2026-10-12._
+_Koniec dokumentu. services/nexus-one-update-server — Serwer aktualizacji Nexus One — Nawigacja, wersja 1.0, 2026-10-12._
 
 ---
 

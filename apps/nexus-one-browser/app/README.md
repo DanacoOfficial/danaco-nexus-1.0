@@ -9,7 +9,7 @@
 <!-- Version:          1.0.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
-# przegladarka/app — Zasoby tekstowe i ikony wektorowe
+# apps/nexus-one-browser/app — Zasoby tekstowe i ikony wektorowe
 
 | | |
 |---|---|
@@ -43,7 +43,7 @@ Pliki generowane powstają tylko z `scripts/generate-strings.py`; nie formatuje 
 
 ---
 
-*Koniec dokumentu. przegladarka/app — Zasoby tekstowe i ikony wektorowe — Nawigacja, wersja 1.0, 2026-10-12.*
+*Koniec dokumentu. apps/nexus-one-browser/app — Zasoby tekstowe i ikony wektorowe — Nawigacja, wersja 1.0, 2026-10-12.*
 
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*

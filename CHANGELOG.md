@@ -296,7 +296,7 @@ Wydanie `2026-10-14_1945_nr-14`, rewizja `a6585df74`; poprzednie wydanie: nr-11.
 - **Katalog zasad** `GET /api/nexus-one/katalog-zasad` (publiczny) — zasady Chromium ustawiane przez organizację;
   źródło szablonów ADMX, plist i JSON dla administratorów IT.
 - **Punkty wewnętrzne dla panelu Nexus Home** `/api/wewnetrzne/konta/{sub}/…` z sekretem
-  `NEXUS_HOME_SEKRET_WEWNETRZNY_FILE`; opis w `umowy/rodzina-firma`.
+  `NEXUS_HOME_SEKRET_WEWNETRZNY_FILE`; opis w `contracts/family-organization`.
 
 #### Zabezpieczenia i audyt (11.10.2026)
 

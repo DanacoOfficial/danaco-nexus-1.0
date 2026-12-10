@@ -34,7 +34,7 @@
 | **Poza zakresem** | budowa i dystrybucja aplikacji Android — Android — plan; edycja pliku w repozytorium Nexus Home — wykonuje ją zespół tego repozytorium |
 | **Dokument nadrzędny** | [Integracje Nexus One z innymi aplikacjami](README.md) |
 | **Dokumenty powiązane** | Android — plan · [Usługi Danaco Nexus dla Nexus One](nexus-staging.md) · Blokady |
-| **Źródła normatywne** | `przegladarka/browser/android/` (`NexusSignInCallbackActivity`) · `przegladarka/patches/200-android-account.patch` · kontrakt Nexusa (`docs/architecture/nexus/integrations/nexus-one.md`) |
+| **Źródła normatywne** | `apps/nexus-one-browser/browser/android/` (`NexusSignInCallbackActivity`) · `apps/nexus-one-browser/patches/200-android-account.patch` · kontrakt Nexusa (`docs/architecture/nexus/integrations/nexus-one.md`) |
 | **Zasada nadrzędna** | Plik zawiera wyłącznie odciski certyfikatów podpisu aplikacji, nigdy klucze, i jest publiczny. |
 
 ---

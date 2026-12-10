@@ -34,7 +34,7 @@
 | **Poza zakresem** | wdrożenie — [Wdrożenie](deployment.md); eksploatacja — [Runbook operacyjny](operations.md); dokumenty API — pliki `openapi.json` |
 | **Dokument nadrzędny** | [Spis dokumentacji](README.md) |
 | **Dokumenty powiązane** | [API](api.md) · [Architektura](architecture/README.md) · [Model danych](architecture/data.md) · [Runbook operacyjny](operations.md) |
-| **Źródła normatywne** | `apps/control-plane/src/config.ts` · `apps/control-plane/openapi.json` · `infrastruktura/scripts/maintenance.sh` |
+| **Źródła normatywne** | `apps/control-plane/src/config.ts` · `apps/control-plane/openapi.json` · `tools/nexus-mail-stack/scripts/maintenance.sh` |
 | **Zasada nadrzędna** | Gdy opis i kod różnią się, rozstrzyga kod, a opis poprawia się razem z nim. |
 
 ---

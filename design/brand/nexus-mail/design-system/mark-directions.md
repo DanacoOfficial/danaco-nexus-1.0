@@ -31,10 +31,10 @@
 | **Odbiorcy** | właściciel produktu, projektant marki, deweloper zasobów znaku |
 | **Przeznaczenie** | Zachowuje pierwszą rundę wyboru znaku: pięć kierunków, ich pomiary i oceny, aby było wiadomo, na jakiej podstawie właściciel wybrał znak, z którego powstała księga znaku i zasoby. |
 | **Zakres** | rozstrzygnięcia dotychczasowe, metoda pracy, pięć kierunków, pomiary czytelności, test rodziny, ocena według kryteriów zlecenia, czynności po wyborze |
-| **Poza zakresem** | plansze i pliki SVG kierunków (`aplikacja/packages/brand/documentation/kierunki-2026-10/`), reguły użycia wybranego znaku ([Księga znaku](brand-book.md)), warianty litery m z kolejnych rund (`aplikacja/packages/brand/dokumentacja/`) |
+| **Poza zakresem** | plansze i pliki SVG kierunków (`packages/nexus-mail-brand/documentation/kierunki-2026-10/`), reguły użycia wybranego znaku ([Księga znaku](brand-book.md)), warianty litery m z kolejnych rund (`packages/nexus-mail-brand/dokumentacja/`) |
 | **Dokument nadrzędny** | [Księga systemu projektowego](README.md) |
 | **Dokumenty powiązane** | [Księga znaku](brand-book.md) · [Ikonografia](iconography.md) · [Wybór znaku Nexus Mail](../../../../docs/adr/nexus-mail/0089-mark-nexus-mail-selection.md) · [Logotyp Nexus Mail](../../../../docs/adr/nexus-mail/0013-logo.md) |
-| **Źródła normatywne** | `aplikacja/packages/brand/documentation/kierunki-2026-10/README.md` · `aplikacja/packages/brand/directions/` · `repository/nexus/brand/logo/LOGO_CONCEPTS.md` · Zlecenie Nexus Mail |
+| **Źródła normatywne** | `packages/nexus-mail-brand/documentation/kierunki-2026-10/README.md` · `packages/nexus-mail-brand/directions/` · `repository/nexus/brand/logo/LOGO_CONCEPTS.md` · Zlecenie Nexus Mail |
 | **Zasada nadrzędna** | Wybór znaku należał do właściciela produktu; dokument jest historią wyboru i nie zmienia zatwierdzonego znaku. |
 
 ## Spis treści
@@ -55,9 +55,9 @@
 Stan na 2026-10-12: dokument jest historią wyboru. Pięć kierunków z 2026-10-11 nie zostało wybranych;
 właściciel odrzucił je i trzy kolejne zestawy (warianty litery m, konstrukcje litery m) i zatwierdził
 12.10.2026 kierunek „Wysyłka” w palecie „Głębia” z zestawu pomysłów w gramatyce rodziny
-(`aplikacja/packages/brand/documentation/kierunki-2026-10-m3/`). Zasady zatwierdzonego znaku:
+(`packages/nexus-mail-brand/documentation/kierunki-2026-10-m3/`). Zasady zatwierdzonego znaku:
 [Księga znaku](brand-book.md). Poniżej opis pierwszej rundy: pięć kierunków, ich ocena i wyniki pomiarów.
-Plansze, SVG i makiety: `aplikacja/packages/brand/documentation/kierunki-2026-10/`.
+Plansze, SVG i makiety: `packages/nexus-mail-brand/documentation/kierunki-2026-10/`.
 
 | Fakt | Źródło |
 |---|---|
@@ -76,7 +76,7 @@ wszystkich znaków (Danaco Nexus, Nexus One, dotychczasowy znak Mail), strategia
 bo wywiadu z właścicielem nie było), przegląd 72 wzorców (logotypy, ikony aplikacji), kierunki
 różniące się ideą, test czytelności i test rodziny. Niezależność przebiegów była symulowana
 (kolejne przebiegi w jednej sesji, bez podagentów). Karta strategii i lista banałów:
-`aplikacja/packages/brand/documentation/kierunki-2026-10/README.md`.
+`packages/nexus-mail-brand/documentation/kierunki-2026-10/README.md`.
 
 Z rodziny wynikają dwa pytania, na które każdy kierunek odpowiada inaczej:
 
@@ -153,7 +153,7 @@ Po wyborze powstały:
 
 1. księga znaku: pole ochronne, rozmiary minimalne, zakazy użycia ([Księga znaku](brand-book.md));
 2. decyzja zastępująca [decyzję o logotypie](../../../../docs/adr/nexus-mail/0013-logo.md): [wybór znaku](../../../../docs/adr/nexus-mail/0089-mark-nexus-mail-selection.md);
-3. wdrożenie plików do `apps/*` według `aplikacja/packages/brand/documentation/assets.md` (Account Center i panel administratora: `pnpm sync-brand`);
+3. wdrożenie plików do `apps/*` według `packages/nexus-mail-brand/documentation/assets.md` (Account Center i panel administratora: `pnpm sync-brand`);
 4. komponent `Logo` z zatwierdzonym znakiem.
 
 ---
@@ -162,7 +162,7 @@ Po wyborze powstały:
 
 | Warunek | Sposób sprawdzenia |
 |---|---|
-| Każdy z pięciu kierunków ma planszę, pliki SVG i definicję | porównanie wykazu z rozdziału „Kierunki” z `aplikacja/packages/brand/documentation/kierunki-2026-10/` i `aplikacja/packages/brand/directions/` |
+| Każdy z pięciu kierunków ma planszę, pliki SVG i definicję | porównanie wykazu z rozdziału „Kierunki” z `packages/nexus-mail-brand/documentation/kierunki-2026-10/` i `packages/nexus-mail-brand/directions/` |
 | Pomiary z rozdziału „Pomiary” są odtwarzalne | ponowne uruchomienie arkusza podglądu studia na znakach jasnych kierunków |
 | Wybrany kierunek jest zapisany | [Wybór znaku Nexus Mail](../../../../docs/adr/nexus-mail/0089-mark-nexus-mail-selection.md) ze statusem „przyjęta” |
 

@@ -34,7 +34,7 @@
 | **Poza zakresem** | instrukcja użytkownika — [Instalacja i pierwsze uruchomienie](installation-user.md); instalator MSI dla organizacji — [Wdrożenie firmowe](../../../apps/nexus-one-browser/docs/deployment-letterhead.md) |
 | **Dokument nadrzędny** | [Dokumentacja Nexus One](README.md) |
 | **Dokumenty powiązane** | [Instalacja i pierwsze uruchomienie](installation-user.md) · [Wdrożenie firmowe](../../../apps/nexus-one-browser/docs/deployment-letterhead.md) · [Stan weryfikacji](validation/gates.md) · Blokady |
-| **Źródła normatywne** | `przegladarka/scripts/package-windows.sh` · `infrastruktura/update-server/README.md` · `infrastruktura/deploy/publish-packages.sh` |
+| **Źródła normatywne** | `apps/nexus-one-browser/scripts/package-windows.sh` · `services/nexus-one-update-server/README.md` · `tools/nexus-one-stack/scripts/publish-packages.sh` |
 | **Zasada nadrzędna** | Instalacja na Windows jest niepodpisana do czasu dostarczenia certyfikatu Authenticode (opcjonalnego); SmartScreen pokazuje wtedy ostrzeżenie. |
 
 ---
@@ -51,7 +51,7 @@
 
 ## 1. Windows
 
-1. Uruchom `dist/windows/NexusOneSetup.exe` (wynik `przegladarka/scripts/package-windows.sh`; instalacja dla bieżącego użytkownika, bez uprawnień administratora; instaluje aktualizator i pobiera przeglądarkę
+1. Uruchom `dist/windows/NexusOneSetup.exe` (wynik `apps/nexus-one-browser/scripts/package-windows.sh`; instalacja dla bieżącego użytkownika, bez uprawnień administratora; instaluje aktualizator i pobiera przeglądarkę
    z serwera aktualizacji, więc wymaga opublikowanego wydania) albo pełny instalator `NexusOne-<wersja>-win-x64.exe`. Bez certyfikatu Authenticode (Blokady) pakowanie też tworzy
    `NexusOneSetup.exe`: oznaczenie aplikacji dostaje on w podpisie nośnikowym ([Windows bez podpisu Authenticode do czasu certyfikatu](../../adr/nexus-one/0080-windows-unsigned-release.md); działanie niesprawdzone w maszynie Windows). Instalator nie jest jeszcze podpisany,
    więc SmartScreen pokaże ostrzeżenie: „Więcej informacji”, potem „Uruchom mimo to”. Stare pliki wydań 1001–1004 nazywają się `NexusOne2-…`.

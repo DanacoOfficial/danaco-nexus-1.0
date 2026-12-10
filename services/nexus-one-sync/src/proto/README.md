@@ -9,7 +9,7 @@
 <!-- Version:          1.0.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
-# sync/services/nexus-one-sync/src/proto — Klasy protokołu Sync
+# services/nexus-one-sync/src/proto — Klasy protokołu Sync
 
 |               |                                                                                                                                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -43,7 +43,7 @@ Przy podniesieniu wersji Chromium pliki generuje się ponownie; klasy po usunię
 
 ---
 
-_Koniec dokumentu. sync/services/nexus-one-sync/src/proto — Klasy protokołu Sync — Nawigacja, wersja 1.0, 2026-10-12._
+_Koniec dokumentu. services/nexus-one-sync/src/proto — Klasy protokołu Sync — Nawigacja, wersja 1.0, 2026-10-12._
 
 ---
 

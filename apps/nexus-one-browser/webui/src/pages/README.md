@@ -9,7 +9,7 @@
 <!-- Version:          1.0.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
-# przegladarka/webui/src/pages — Strony WebUI
+# apps/nexus-one-browser/webui/src/pages — Strony WebUI
 
 |               |                                                                                                                                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -52,7 +52,7 @@ Katalog nie zawiera plików tymczasowych.
 
 ---
 
-_Koniec dokumentu. przegladarka/webui/src/pages — Strony WebUI — Nawigacja, wersja 1.0, 2026-10-12._
+_Koniec dokumentu. apps/nexus-one-browser/webui/src/pages — Strony WebUI — Nawigacja, wersja 1.0, 2026-10-12._
 
 ---
 

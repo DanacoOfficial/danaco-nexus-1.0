@@ -34,7 +34,7 @@
 | **Poza zakresem** | bieżąca przypięta wersja 157 — [Raport konfliktów Chromium 157.0.8103.78](../../../runbooks/nexus-one/chromium-releases/chromium-157.0.8103.78-conflicts.md); procedura przejścia — [Procedura przejścia na nową wersję Chromium](../../../adr/nexus-one/0058-chromium-update-procedure.md) |
 | **Dokument nadrzędny** | [Badania kodu Chromium](README.md) |
 | **Dokumenty powiązane** | [Raport konfliktów Chromium 157.0.8103.78](../../../runbooks/nexus-one/chromium-releases/chromium-157.0.8103.78-conflicts.md) · [Przejście na Chromium 156](../../../adr/nexus-one/0073-chromium-156.md) · [System budowy](build-system.md) · Blokady |
-| **Źródła normatywne** | `przegladarka/CHROMIUM_VERSION` · `przegladarka/CHROMIUM_REVISION` · `przegladarka/scripts/env.sh` |
+| **Źródła normatywne** | `apps/nexus-one-browser/CHROMIUM_VERSION` · `apps/nexus-one-browser/CHROMIUM_REVISION` · `apps/nexus-one-browser/scripts/env.sh` |
 | **Zasada nadrzędna** | Dane tego dokumentu pochodzą z weryfikacji 2026-09-29; przypięta wersja Chromium jest od 2026-11-15 inna (157.0.8103.78). |
 
 ---
@@ -102,7 +102,7 @@ Kompilacja Nexus One jest uruchamiana z `nice` i `ionice`, a czasy kompilacji w 
 | Pozycja gałęzi main | 1689415 |
 | Źródło | `https://chromiumdash.appspot.com/fetch_releases?channel=Stable&platform=Linux` |
 
-Wersja przypięta w `przegladarka/CHROMIUM_VERSION`, a commit w `przegladarka/CHROMIUM_REVISION` (tag może zostać przesunięty, skrót commitu nie; `scripts/sync.sh`
+Wersja przypięta w `apps/nexus-one-browser/CHROMIUM_VERSION`, a commit w `apps/nexus-one-browser/CHROMIUM_REVISION` (tag może zostać przesunięty, skrót commitu nie; `scripts/sync.sh`
 porównuje oba po pobraniu). Od 2026-10-12 pin wskazywał 156.0.8078.25 ([Przejście na Chromium 156](../../../adr/nexus-one/0073-chromium-156.md)), od 2026-11-15 wskazuje 157.0.8103.78
 ([Raport konfliktów Chromium 157.0.8103.78](../../../runbooks/nexus-one/chromium-releases/chromium-157.0.8103.78-conflicts.md)); drzewo 157 do budowy leży w
 `$DANACO_NEXUS_1_PROJECT_DIR/build/nexus-one/chromium/src` (commit `4b3d0dabb8250b6f152d2d85d79e7706e309d087`) i od 2026-11-15

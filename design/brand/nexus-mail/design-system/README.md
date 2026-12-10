@@ -34,7 +34,7 @@
 | **Poza zakresem** | wartości tokenów i komponentów (dokumenty szczegółowe z rozdziału „Spis dokumentów”), kod pakietów (`aplikacja/packages/`), architektura aplikacji (`docs/architecture/nexus/architektura/`) |
 | **Dokument nadrzędny** | [Dokumentacja Nexus Mail](../README.md) |
 | **Dokumenty powiązane** | [Kierunki znaku](mark-directions.md) · [Księga znaku](brand-book.md) · [Kolor, typografia i układ](color-typography-layout.md) · [Katalog komponentów](components.md) · [Wzorce](patterns.md) · [Ikonografia](iconography.md) · [Dostępność](accessibility.md) · [Pakiet design-system](../../../../packages/nexus-mail-design-system/README.md) · [Pakiet brand](../../../../packages/nexus-mail-brand/README.md) · [Pakiet i18n](../../../../packages/nexus-mail-i18n/README.md) |
-| **Źródła normatywne** | `aplikacja/packages/design-system/` · `aplikacja/packages/brand/` · `aplikacja/packages/i18n/` · Zlecenie Nexus Mail |
+| **Źródła normatywne** | `packages/nexus-mail-design-system/` · `packages/nexus-mail-brand/` · `packages/nexus-mail-i18n/` · Zlecenie Nexus Mail |
 | **Zasada nadrzędna** | Gdy ten dokument i kod pakietu różnią się, rozstrzyga kod pakietu, a dokument podlega poprawce. |
 
 ## Spis treści
@@ -53,10 +53,10 @@
 ## 1. Przeznaczenie i stan
 
 Księga opisuje system projektowy Nexus Mail: tokeny, motywy, komponenty web i React Native, katalog
-Storybook i pakiet tekstów. Źródła kodu: `aplikacja/packages/design-system`
+Storybook i pakiet tekstów. Źródła kodu: `packages/nexus-mail-design-system`
 ([decyzja: system projektowy jako rozszerzenie tokenów Danaco Nexus](../../../../docs/adr/nexus-mail/0009-design-system.md) ·
-[decyzja: budowa tokenów](../../../../docs/adr/nexus-mail/0014-tokens.md)), `aplikacja/packages/brand` (znak) i
-`aplikacja/packages/i18n` (teksty).
+[decyzja: budowa tokenów](../../../../docs/adr/nexus-mail/0014-tokens.md)), `packages/nexus-mail-brand` (znak) i
+`packages/nexus-mail-i18n` (teksty).
 
 Stan na 2026-10-12: tokeny, motywy, komponenty web i React Native, Storybook i pakiet tekstów mają
 oznaczenie [DZIAŁA]. Znak jest zatwierdzony: właściciel wybrał 12.10.2026 kierunek „Wysyłka”
@@ -91,7 +91,7 @@ w palecie „Głębia”. Jego zasady opisuje [Księga znaku](brand-book.md), a 
 | Katalog | `.storybook`, `src/**/*.stories.tsx` | stories każdego komponentu i widok „AllThemes” w czterech motywach |
 | Teksty | `packages/i18n` | klucze, liczebniki, formatowanie; etykiety komponentów (`componentLabels`) |
 
-Miejsca w tabeli są względne wobec `aplikacja/packages/design-system`, z wyjątkiem wiersza „Teksty”.
+Miejsca w tabeli są względne wobec `packages/nexus-mail-design-system`, z wyjątkiem wiersza „Teksty”.
 
 ---
 
@@ -151,7 +151,7 @@ Zakres zlecenia: Zlecenie Nexus Mail, część o marce i systemie projektowym.
 | komponenty web i React Native | [DZIAŁA] | w tym `ConfirmAction`, `Tabs` pionowe i natywna `MessageList`; wdrożenie w aplikacjach należy do zespołów aplikacji; Account Center i panel administratora używają `ConfirmAction`, `Tabs`, `Logo`, `ThemeSwitcher` i `DnsRecords` |
 | Storybook w czterech motywach | [DZIAŁA CZĘŚCIOWO] | historia każdego komponentu web, build sprawdzony, testy interakcji nie uruchomione |
 | testy wizualne | [DZIAŁA CZĘŚCIOWO] | napisane, nie uruchomione, brak obrazów wzorcowych |
-| znak: kierunki, makiety, zasoby | [DZIAŁA] | znak zatwierdzony 12.10.2026; komplet zasobów w `aplikacja/packages/brand/assets/dispatch-depth`; wdrożony w Account Center i panelu administratora, pozostałe aplikacje czekają na wdrożenie |
+| znak: kierunki, makiety, zasoby | [DZIAŁA] | znak zatwierdzony 12.10.2026; komplet zasobów w `packages/nexus-mail-brand/assets/dispatch-depth`; wdrożony w Account Center i panelu administratora, pozostałe aplikacje czekają na wdrożenie |
 | księga znaku | [DZIAŁA] | [Księga znaku](brand-book.md) i plansze w `docs/architecture/nexus/marka/ksiega-znaku/` |
 
 ---
@@ -161,7 +161,7 @@ Zakres zlecenia: Zlecenie Nexus Mail, część o marce i systemie projektowym.
 | Warunek | Sposób sprawdzenia |
 |---|---|
 | Każdy dokument z rozdziału „Spis dokumentów” istnieje w katalogu i jest wymieniony w polu „Dokumenty powiązane” | `ls docs/architecture/nexus/system-projektowy` i porównanie z metryką |
-| Liczba komponentów web w rozdziale „Warstwy” zgadza się z kodem | liczba plików `*.tsx` bez testów i stories w `aplikacja/packages/design-system/src/web` |
+| Liczba komponentów web w rozdziale „Warstwy” zgadza się z kodem | liczba plików `*.tsx` bez testów i stories w `packages/nexus-mail-design-system/src/web` |
 | Polecenia z rozdziału „Polecenia” kończą się powodzeniem | uruchomienie poleceń w `aplikacja` |
 | Kontrast i kompletność motywów są potwierdzone | `pnpm test` w korzeniu `aplikacja` |
 

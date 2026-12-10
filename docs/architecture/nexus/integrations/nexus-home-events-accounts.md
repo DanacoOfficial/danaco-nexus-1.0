@@ -12,7 +12,7 @@
 
 | | |
 |---|---|
-| **Stan** | zaimplementowane po stronie Nexusa (12.10.2026); nadawca w Nexus Home — zakres zespołu Nexus Home, kontrakt: `umowy/konta/openapi.yaml`, webhook `zdarzeniaKonta` |
+| **Stan** | zaimplementowane po stronie Nexusa (12.10.2026); nadawca w Nexus Home — zakres zespołu Nexus Home, kontrakt: `contracts/accounts/openapi.yaml`, webhook `zdarzeniaKonta` |
 | **Decyzje właściciela** | 33 i 34 (skrzynki), 35 (usunięcie konta), 36 (brak opłaty), 37 (poczta bez limitów), 42 (cennik przestrzeni) |
 | **Kod** | `services/nexus-api/nexus/api/modules/accounts_internal.py`, `services/nexus-api/nexus/deletion_accounts.py`, `services/nexus-api/nexus/audit.py`, rewizje Alembic `0008` i `0009` |
 | **Testy** | `services/nexus-api/tests/test_events_accounts_home.py`, `services/nexus-api/tests/test_deletion_accounts.py` |

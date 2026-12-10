@@ -34,7 +34,7 @@
 | **Poza zakresem** | kompilacja i testy przeglądarki (plan wykonawczy Nexus 1.0, decyzja: tylko łatki i konfiguracja) |
 | **Dokument nadrzędny** | [Wydania Nexus One](README.md) |
 | **Dokumenty powiązane** | [Raport konfliktów łatek: Chromium 156.0.8078.25](chromium-156.0.8078.25-conflicts.md) · [Procedura przejścia na nową wersję Chromium](../../../adr/nexus-one/0058-chromium-update-procedure.md) · Android — plan |
-| **Źródła normatywne** | `przegladarka/scripts/update-chromium.py` · `przegladarka/patches/series` · `przegladarka/patches/areas.txt` · `przegladarka/BUILD.gn` |
+| **Źródła normatywne** | `apps/nexus-one-browser/scripts/update-chromium.py` · `apps/nexus-one-browser/patches/series` · `apps/nexus-one-browser/patches/areas.txt` · `apps/nexus-one-browser/BUILD.gn` |
 | **Zasada nadrzędna** | Tabela łatek w rozdziale 3 opisuje stan sprzed przeniesienia; po przeniesieniu wszystkie 22 łatki nakładają się na drzewo 157.0.8103.78, a `gn gen` i `gn check '//nexus/*'` kończą się kodem 0 dla `linux-x64`, `win-x64` i `android-arm64`; kodu nie skompilowano. |
 
 ---
@@ -122,7 +122,7 @@ Brak zmian.
 
 | Łatka | Zmiana w Chromium 157 | Przeniesienie |
 |---|---|---|
-| `010` | `//chrome/browser/ui:ui` (biblioteka z cyklicznymi dołączeniami) nie istnieje; `//chrome/browser:browser` tylko agreguje zależności; w `chrome/test/BUILD.gn` zmieniły się listy `sources` celów `browser_tests` i `interactive_ui_tests` | źródła `nexus_chrome_browser_ui_sources` kompiluje nowy cel `//nexus:chrome_browser_ui` (`przegladarka/BUILD.gn`, tylko poza Androidem) z jawnymi zależnościami nagłówków Chromium; `//chrome/browser:browser` zależy od niego (`chrome/browser/BUILD.gn`); import `sources.gni` w `chrome/browser/ui/BUILD.gn` usunięty; listy testów przeniesione na nowy układ |
+| `010` | `//chrome/browser/ui:ui` (biblioteka z cyklicznymi dołączeniami) nie istnieje; `//chrome/browser:browser` tylko agreguje zależności; w `chrome/test/BUILD.gn` zmieniły się listy `sources` celów `browser_tests` i `interactive_ui_tests` | źródła `nexus_chrome_browser_ui_sources` kompiluje nowy cel `//nexus:chrome_browser_ui` (`apps/nexus-one-browser/BUILD.gn`, tylko poza Androidem) z jawnymi zależnościami nagłówków Chromium; `//chrome/browser:browser` zależy od niego (`chrome/browser/BUILD.gn`); import `sources.gni` w `chrome/browser/ui/BUILD.gn` usunięty; listy testów przeniesione na nowy układ |
 | `040` | `IDC_SHOW_TABS_FROM_OTHER_DEVICES_SIDE_PANEL` i akcja `kActionSidePanelShowTabsFromOtherDevices` usunięte; nowy skrót w `accelerator_table.cc` | identyfikatory 49902–49907 po `IDC_SHOW_TTC_MENU`, akcje Nexus po `kActionSidePanelShowMerchantTrust`, skróty po `IDC_FOCUS_LOCATION`, moduły panelu po bloku listy czytelniczej |
 | `090` | wcięcie słownika `PLATFORM_STRINGS` w `generate_policy_source.py` | ten sam wiersz `CHROMIUM_POLICY_KEY` (klucz `SOFTWARE\Policies\Danaco\NexusOne`) |
 | `190` | usunięte sugestie IPH (`kIphRelevance`) | `kNexusAskRelevance = 450` po `kFeaturedEnterpriseSearchRelevance`; `GetFeaturedKeywordMode()`, `FindStarterPackTemplateURL`, `kSearchOtherEngine` istnieją w 157 |
@@ -130,7 +130,7 @@ Brak zmian.
 
 Po przeniesieniu `scripts/apply-patches.sh` nałożył 22 z 22 łatek, a `scripts/export-patches.sh` zapisał wszystkie
 łatki na nowo z drzewa 157 (kontekst i numery wierszy). Kodu nie skompilowano: zgodność wywołań interfejsów Chromium
-157 w kodzie `przegladarka/browser` potwierdzi dopiero budowa (etap następny planu).
+157 w kodzie `apps/nexus-one-browser/browser` potwierdzi dopiero budowa (etap następny planu).
 
 ---
 

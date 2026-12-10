@@ -24,7 +24,7 @@ Zespół Nexus Mail (programiści i agenci) oraz kontrola wydań Nexus Mail.
 |---|---|---|---|
 | `README.md` | ten opis | zespół (git) | tak |
 | `dev-keys.sh` | lokalny urząd certyfikacji, certyfikat serwera poczty i klucze DKIM dla instalacji deweloperskiej lub testowej | zespół (git) | tak |
-| `maintenance.sh` | zadania okresowe płaszczyzny sterowania (`serwer/README.md`, „Zadania okresowe”): godzinowe, dobowe i pętla `loop` w Compose | zespół (git) | tak |
+| `maintenance.sh` | zadania okresowe płaszczyzny sterowania (`tools/nexus-mail-server/README.md`, „Zadania okresowe”): godzinowe, dobowe i pętla `loop` w Compose | zespół (git) | tak |
 | `smoke.sh` | test dymny: stos Compose zdrowy na izolowanym projekcie (bez publikowanych portów) | zespół (git) | tak |
 
 ## Sprzątanie

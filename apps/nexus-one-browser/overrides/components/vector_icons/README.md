@@ -9,7 +9,7 @@
 <!-- Version:          1.0.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
-# przegladarka/overrides/components/vector_icons — Ikony wektorowe
+# apps/nexus-one-browser/overrides/components/vector_icons — Ikony wektorowe
 
 | | |
 |---|---|
@@ -39,7 +39,7 @@ Katalog nie zawiera plików tymczasowych.
 
 ---
 
-*Koniec dokumentu. przegladarka/overrides/components/vector_icons — Ikony wektorowe — Nawigacja, wersja 1.0, 2026-10-12.*
+*Koniec dokumentu. apps/nexus-one-browser/overrides/components/vector_icons — Ikony wektorowe — Nawigacja, wersja 1.0, 2026-10-12.*
 
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*

@@ -9,7 +9,7 @@
 <!-- Version:          1.0.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
-# przegladarka/webui/src — Kod stron WebUI
+# apps/nexus-one-browser/webui/src — Kod stron WebUI
 
 |               |                                                                                                                                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -52,7 +52,7 @@ Strony WebUI i testy.
 
 ---
 
-_Koniec dokumentu. przegladarka/webui/src — Kod stron WebUI — Nawigacja, wersja 1.0, 2026-10-12._
+_Koniec dokumentu. apps/nexus-one-browser/webui/src — Kod stron WebUI — Nawigacja, wersja 1.0, 2026-10-12._
 
 ---
 

@@ -9,7 +9,7 @@
 <!-- Version:          1.0.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
-# przegladarka/webui/src/pages/history — Panel historii
+# apps/nexus-one-browser/webui/src/pages/history — Panel historii
 
 |               |                                                                                                                                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -44,7 +44,7 @@ Katalog nie zawiera plików tymczasowych.
 
 ---
 
-_Koniec dokumentu. przegladarka/webui/src/pages/history — Panel historii — Nawigacja, wersja 1.0, 2026-10-12._
+_Koniec dokumentu. apps/nexus-one-browser/webui/src/pages/history — Panel historii — Nawigacja, wersja 1.0, 2026-10-12._
 
 ---
 

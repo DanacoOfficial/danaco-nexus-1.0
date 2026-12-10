@@ -34,7 +34,7 @@
 | **Poza zakresem** | katalogi kluczy Account Center i panelu administratora (`src/` każdej aplikacji), etykiety komponentów poza `componentLabels` ([Katalog komponentów](../../design/brand/nexus-mail/design-system/components.md)) |
 | **Dokument nadrzędny** | Pakiety klienckie |
 | **Dokumenty powiązane** | [Pakiet design-system](../nexus-mail-design-system/README.md) · [Account Center](../../apps/nexus-mail-account-center/README.md) · [Panel administratora](../../apps/nexus-mail-admin/README.md) · [Wzorce](../../design/brand/nexus-mail/design-system/patterns.md) |
-| **Źródła normatywne** | `aplikacja/packages/nexus-mail-i18n/src/` · [Wspólna logika tekstów paneli](../../docs/adr/nexus-mail/0088-common-logic-texts-panels.md) |
+| **Źródła normatywne** | `packages/nexus-mail-i18n/src/` · [Wspólna logika tekstów paneli](../../docs/adr/nexus-mail/0088-common-logic-texts-panels.md) |
 | **Zasada nadrzędna** | Gdy opis w tym dokumencie i kod pakietu różnią się, rozstrzyga kod pakietu. |
 
 ## Spis treści

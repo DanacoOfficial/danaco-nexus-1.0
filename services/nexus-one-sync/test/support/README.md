@@ -9,7 +9,7 @@
 <!-- Version:          1.0.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
-# sync/services/nexus-one-sync/test/support — Wsparcie testów
+# services/nexus-one-sync/test/support — Wsparcie testów
 
 |               |                                                                                                                                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -47,7 +47,7 @@ Kontenery testowe znikają po przebiegu.
 
 ---
 
-_Koniec dokumentu. sync/services/nexus-one-sync/test/support — Wsparcie testów — Nawigacja, wersja 1.0, 2026-10-12._
+_Koniec dokumentu. services/nexus-one-sync/test/support — Wsparcie testów — Nawigacja, wersja 1.0, 2026-10-12._
 
 ---
 

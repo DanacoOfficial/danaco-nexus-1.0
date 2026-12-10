@@ -52,7 +52,7 @@ Właściciel produktu, dewelopersi przeglądarki i usług, administratorzy usłu
 | `przegladarka/` | `scripts/sync.sh`, `scripts/apply-patches.sh`, `scripts/build.sh`, `scripts/package.sh`; strony WebUI: `pnpm -C webui test` |
 | `system-projektowy/` | `pnpm build`, `pnpm test` |
 | `sync/` | `pnpm test`, `pnpm test:int` |
-| `infrastruktura/` | `deploy/stos/stack.sh`, `pnpm -C infrastruktura/update-server test` |
+| `infrastruktura/` | `deploy/stos/stack.sh`, `pnpm -C services/nexus-one-update-server test` |
 
 Wydania usług przechodzą przez lokalną kontrolę skryptów wydań repozytorium głównego, bez GitHub Actions ([Wydania przez lokalną kontrolę skryptów wydań, bez GitHub Actions](../../adr/nexus-one/0074-releases-through-the-local-gate.md)).
 

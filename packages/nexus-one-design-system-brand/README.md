@@ -42,7 +42,7 @@ Autorzy wydań i projektanci marki (`pnpm -C packages/nexus-one-design-system-br
 
 ## Sprzątanie
 
-Zasoby generuje polecenie `build`; nadpisania instaluje ono w `przegladarka/overrides/chrome/app/theme/chromium/`.
+Zasoby generuje polecenie `build`; nadpisania instaluje ono w `apps/nexus-one-browser/overrides/chrome/app/theme/chromium/`.
 
 ---
 

@@ -34,7 +34,7 @@
 | **Poza zakresem** | publikacja wydań na etapy — [Stos etapu i wydania](../../../tools/nexus-one-stack/README.md); decyzje o platformach — [Platformy i formaty pierwszego wydania](../../../docs/adr/nexus-one/0057-first-release-platforms.md) |
 | **Dokument nadrzędny** | [Przeglądarka Nexus One](../README.md) |
 | **Dokumenty powiązane** | [Kontrola wydań](../../../docs/runbooks/nexus-one/check-releases.md) · [Budowa, podpis i notaryzacja na macOS](../../../docs/adr/nexus-one/0056-macos-build-and-signing.md) · [Automatyczne aktualizacje na Windows](../../../docs/adr/nexus-one/0050-windows-auto-update.md) · Plan wersji Android · Blokady |
-| **Źródła normatywne** | `przegladarka/scripts/package.sh` · `przegladarka/scripts/package-windows.sh` · `przegladarka/scripts/package-macos.sh` · `przegladarka/scripts/package-android.sh` · `przegladarka/scripts/sign-windows.sh` |
+| **Źródła normatywne** | `apps/nexus-one-browser/scripts/package.sh` · `apps/nexus-one-browser/scripts/package-windows.sh` · `apps/nexus-one-browser/scripts/package-macos.sh` · `apps/nexus-one-browser/scripts/package-android.sh` · `apps/nexus-one-browser/scripts/sign-windows.sh` |
 | **Zasada nadrzędna** | Wersja pakietu wynika z wersji Chromium i numeru wydania Nexus, a każdy instalator Windows ma wyższą wersję niż zainstalowana. |
 
 ---
@@ -136,7 +136,7 @@ scripts/publish-play.sh ../dist/android/NexusOne-<wersja>-android-arm64.aab   # 
 ../infrastruktura/deploy/publish-android.sh staging ../dist/android      # plik APK na serwer: staging, potem production
 ```
 
-Wynik w `../dist/android`: APK (klucz wydania), AAB (klucz wysyłkowy) i `SHA256SUMS-android-arm64`. APK na serwer publikuje `infrastruktura/deploy/publish-android.sh`
+Wynik w `../dist/android`: APK (klucz wydania), AAB (klucz wysyłkowy) i `SHA256SUMS-android-arm64`. APK na serwer publikuje `tools/nexus-one-stack/scripts/publish-android.sh`
 ([Publikacja pliku APK Androida na serwer i wpis w wykazie pobrań](../../../docs/adr/nexus-one/0077-android-apk-publication.md)); AAB trafia do Google Play przez `publish-play.sh`. Klucze i konto usługi Google Play to pliki (`DANACO_NEXUS_1_ONE_ANDROID_*`, `DANACO_NEXUS_1_ONE_PLAY_KEY`). Nie zbudowano
 (pierwszy etap planu Androida niewykonany; wiersz „Android” w Blokady).
 

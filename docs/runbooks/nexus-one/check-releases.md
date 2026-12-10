@@ -64,11 +64,11 @@ Kroki w `infrastruktura/tools/nexus/release-checks/aplikacja.sh` (`zbuduj_aplika
 | Obszar | Kroki |
 |---|---|
 | `system-projektowy` (pierwszy: WebUI przeglądarki linkuje system projektowy po ścieżce, a `typecheck` buduje tokeny `@nexus/tokens`) | `pnpm install --frozen-lockfile`, lint, typy, testy z progami pokrycia 95% (decyzja z 15.11.2026); testy komponentów w Chromium Playwright (`PLAYWRIGHT_BROWSERS_PATH=$DANACO_NEXUS_1_PROGRAMS_DIR/web/playwright`) |
-| `sync/`, `infrastruktura/update-server/`, `przegladarka/webui/` | `pnpm install --frozen-lockfile`, lint, typy, testy z progami pokrycia |
+| `sync/`, `services/nexus-one-update-server/`, `apps/nexus-one-browser/webui/` | `pnpm install --frozen-lockfile`, lint, typy, testy z progami pokrycia |
 | skrypty wdrożenia | `shellcheck`, `shfmt`; składnia testu dymnego; `docker compose config` obu etapów |
 | obrazy | `nexus-account-api` i `nexus-update-server` oznaczone nazwą wydania |
 
-Kontrola nie buduje i nie testuje Chromium: `nexus_unittests`, `browser_tests`, `interactive_ui_tests`, kontrolę łatek (`przegladarka/scripts/export-patches.sh --check`,
+Kontrola nie buduje i nie testuje Chromium: `nexus_unittests`, `browser_tests`, `interactive_ui_tests`, kontrolę łatek (`apps/nexus-one-browser/scripts/export-patches.sh --check`,
 `update-chromium.py conflicts`) i pakowanie (`package.sh`, `package-windows.sh`) wykonuje się na maszynach budujących (rozdział „Maszyny budujące Chromium”), a wynik trafia do [Stan weryfikacji](../../architecture/nexus-one/validation/gates.md).
 
 ---
@@ -90,7 +90,7 @@ Wymagania maszyny Linux: co najmniej 32 rdzenie, 64 GB RAM i 500 GB SSD; zmienna
 
 ## 4. Sekrety podpisu
 
-Podpis Windows (Authenticode) wykonuje `przegladarka/scripts/sign-windows.sh` z certyfikatem w katalogu sekretów `$DANACO_NEXUS_1_SECRETS_DIR/nexus-one/`; podpis macOS (Developer ID,
+Podpis Windows (Authenticode) wykonuje `apps/nexus-one-browser/scripts/sign-windows.sh` z certyfikatem w katalogu sekretów `$DANACO_NEXUS_1_SECRETS_DIR/nexus-one/`; podpis macOS (Developer ID,
 notaryzacja) wymaga konta Apple i maszyny macOS (Blokady). Do czasu ich otrzymania binarki powstają bez podpisu.
 
 ---

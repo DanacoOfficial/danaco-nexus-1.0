@@ -31,10 +31,10 @@
 | **Odbiorcy** | deweloper komponentów i aplikacji web oraz React Native, projektant interfejsu |
 | **Przeznaczenie** | Podaje role semantyczne kolorów, motywy, skalę typografii, odstępów, promieni, rozmiarów i ruchu, z których deweloper buduje interfejs bez wartości wpisanych na sztywno. |
 | **Zakres** | role semantyczne, cztery motywy, typografia, odstępy, promienie, rozmiary kontrolek, warstwy, siatka i układ, ruch |
-| **Poza zakresem** | pełny wykaz prymitywów (`aplikacja/packages/design-system/tokens/primitives.tokens.json`), zachowanie komponentów ([Katalog komponentów](components.md)), wymagania dostępności ([Dostępność](accessibility.md)) |
+| **Poza zakresem** | pełny wykaz prymitywów (`packages/nexus-mail-design-system/tokens/primitives.tokens.json`), zachowanie komponentów ([Katalog komponentów](components.md)), wymagania dostępności ([Dostępność](accessibility.md)) |
 | **Dokument nadrzędny** | [Księga systemu projektowego](README.md) |
 | **Dokumenty powiązane** | [Katalog komponentów](components.md) · [Wzorce](patterns.md) · [Dostępność](accessibility.md) |
-| **Źródła normatywne** | `aplikacja/packages/design-system/tokens/primitives.tokens.json` · `aplikacja/packages/design-system/tokens/themes/` · `aplikacja/packages/design-system/src/web/avatar.css` |
+| **Źródła normatywne** | `packages/nexus-mail-design-system/tokens/primitives.tokens.json` · `packages/nexus-mail-design-system/tokens/themes/` · `packages/nexus-mail-design-system/src/web/avatar.css` |
 | **Zasada nadrzędna** | Gdy wartość w tym dokumencie różni się od tokenu, obowiązuje token. |
 
 ## Spis treści
@@ -52,7 +52,7 @@
 
 ## 1. Zasada wartości z tokenów
 
-Wszystkie wartości pochodzą z tokenów (`aplikacja/packages/design-system/tokens`). Kod komponentów
+Wszystkie wartości pochodzą z tokenów (`packages/nexus-mail-design-system/tokens`). Kod komponentów
 nie zawiera kolorów, odstępów ani czasów wpisanych wprost. Jedyny wyjątek to biały tekst awatara
 (`avatar.css`) na kolorach z `AVATAR_COLORS`, każdym sprawdzonym względem bieli (4,5:1).
 
@@ -158,7 +158,7 @@ pulsowanie szkieletu i kursor odpowiedzi asystenta są wyłączone.
 | Warunek | Sposób sprawdzenia |
 |---|---|
 | Każdy motyw definiuje te same role, a kontrast ról spełnia WCAG 2.2 AA | `pnpm test` w korzeniu `aplikacja` (plik `themes.test.ts`) |
-| Kod komponentów nie zawiera kolorów wpisanych wprost poza `avatar.css` | wyszukanie wartości `#` w `aplikacja/packages/design-system/src/**/*.css` |
+| Kod komponentów nie zawiera kolorów wpisanych wprost poza `avatar.css` | wyszukanie wartości `#` w `packages/nexus-mail-design-system/src/**/*.css` |
 | Żadna reguła `transition` ani `animation` nie dotyka koloru, obramowania ani widoczności | przegląd plików `*.css` w `src/web` |
 
 ---

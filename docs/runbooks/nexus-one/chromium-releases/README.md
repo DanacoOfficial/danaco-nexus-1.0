@@ -28,7 +28,7 @@ przy wydaniu i nie zmieniają się po nim.
 
 ## Kto korzysta
 Użytkownicy i właściciel (opisy wydań), wydawca przeglądarki i deweloperzy (raporty konfliktów). Opisy wydań pisze człowiek; raporty konfliktów powstają z wyniku
-`przegladarka/scripts/update-chromium.py conflicts <wersja>` i są uzupełniane ręcznie o wynik przeniesienia.
+`apps/nexus-one-browser/scripts/update-chromium.py conflicts <wersja>` i są uzupełniane ręcznie o wynik przeniesienia.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

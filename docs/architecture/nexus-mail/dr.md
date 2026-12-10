@@ -34,7 +34,7 @@
 | **Poza zakresem** | codzienna obsługa — [Runbook operacyjny](operations.md); wdrożenie — [Wdrożenie](deployment.md) |
 | **Dokument nadrzędny** | [Spis dokumentacji](README.md) |
 | **Dokumenty powiązane** | [Runbook operacyjny](operations.md) · [Wdrożenie](deployment.md) · Rejestr blokad |
-| **Źródła normatywne** | [ADR-0034](../../adr/nexus-mail/0034-without-helm-terraform-and-backup.md) · `infrastruktura/tools/nexus/release-checks` · `infrastruktura/scripts/smoke.sh` |
+| **Źródła normatywne** | [ADR-0034](../../adr/nexus-mail/0034-without-helm-terraform-and-backup.md) · `infrastruktura/tools/nexus/release-checks` · `tools/nexus-mail-stack/scripts/smoke.sh` |
 | **Zasada nadrzędna** | Production nie ma kopii zapasowych, a powrót wersji nie przywraca danych. |
 
 ---
@@ -82,7 +82,7 @@ Brak kopii oznacza przyjęcie ryzyka utraty poczty użytkowników po awarii dysk
 
 ## 4. Test stosu
 
-`infrastruktura/scripts/smoke.sh` sprawdza na izolowanym projekcie Compose wyłącznie start stosu do zdrowia; nie dotyczy production.
+`tools/nexus-mail-stack/scripts/smoke.sh` sprawdza na izolowanym projekcie Compose wyłącznie start stosu do zdrowia; nie dotyczy production.
 Wynik z 30.09.2026: start stosu.
 
 ---

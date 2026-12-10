@@ -34,7 +34,7 @@
 | **Poza zakresem** | instalacja dla właściciela i administratora — [Instalacja i sprawdzenie](installation-owner.md); wdrożenie firmowe — [Wdrożenie firmowe](../../../apps/nexus-one-browser/docs/deployment-letterhead.md) |
 | **Dokument nadrzędny** | [Dokumentacja Nexus One](README.md) |
 | **Dokumenty powiązane** | [Instalacja i sprawdzenie](installation-owner.md) · [Konto przeglądarki to konto Nexus Home](../../adr/nexus-one/0072-browser-account-is-the-home-account.md) · [Platformy i formaty pierwszego wydania](../../adr/nexus-one/0057-first-release-platforms.md) · Android: plan i stan |
-| **Źródła normatywne** | `infrastruktura/update-server/README.md` · `przegladarka/scripts/package-windows.sh` · `infrastruktura/deploy/publish-android.sh` |
+| **Źródła normatywne** | `services/nexus-one-update-server/README.md` · `apps/nexus-one-browser/scripts/package-windows.sh` · `tools/nexus-one-stack/scripts/publish-android.sh` |
 | **Zasada nadrzędna** | Pliki instalacyjne pojawiają się na stronie produktu w Nexus Home po opublikowaniu wydania; instrukcja nie podaje adresów plików ani repozytoriów, których strona jeszcze nie oferuje. |
 
 ---

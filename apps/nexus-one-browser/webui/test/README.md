@@ -9,7 +9,7 @@
 <!-- Version:          1.0.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
-# przegladarka/webui/test — Testy stron WebUI
+# apps/nexus-one-browser/webui/test — Testy stron WebUI
 
 |               |                                                                                                                                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -48,7 +48,7 @@ Testy nie zostawiają plików.
 
 ---
 
-_Koniec dokumentu. przegladarka/webui/test — Testy stron WebUI — Nawigacja, wersja 1.0, 2026-10-12._
+_Koniec dokumentu. apps/nexus-one-browser/webui/test — Testy stron WebUI — Nawigacja, wersja 1.0, 2026-10-12._
 
 ---
 

@@ -16,7 +16,7 @@ Obraz inicjujący serwer poczty w Compose: uruchamia Stalwart w trybie recovery 
 
 ## Kto korzysta
 
-Pliki Compose stosu (`infrastruktura/compose`) i kontrola wydań Nexus Mail.
+Pliki Compose stosu (`tools/nexus-mail-stack/compose`) i kontrola wydań Nexus Mail.
 
 ## Wykaz
 

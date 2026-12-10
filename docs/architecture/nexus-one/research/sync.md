@@ -34,7 +34,7 @@
 | **Poza zakresem** | implementacja serwera — [Nexus Sync](../sync.md); decyzje — [Serwer protokołu Chromium Sync](../../../adr/nexus-one/0005-sync-protocol-server.md) |
 | **Dokument nadrzędny** | [Badania kodu Chromium](README.md) |
 | **Dokumenty powiązane** | [Serwer protokołu Chromium Sync](../../../adr/nexus-one/0005-sync-protocol-server.md) · [Uwierzytelnianie przeglądarki przez punkty zgodne z Gaia](../../../adr/nexus-one/0019-browser-authentication.md) · [Nexus Sync](../sync.md) |
-| **Źródła normatywne** | drzewo Chromium 157.0.8103.78 (`components/sync/`; ścieżki sprawdzone 2026-11-15, opis mechanizmów z badania wersji 154.0.8037.57) · `sync/apps/api/proto/chromium/REVISION` |
+| **Źródła normatywne** | drzewo Chromium 157.0.8103.78 (`components/sync/`; ścieżki sprawdzone 2026-11-15, opis mechanizmów z badania wersji 154.0.8037.57) · `services/nexus-one-sync/proto/chromium/REVISION` |
 | **Zasada nadrzędna** | Serwer implementuje semantykę referencyjnego serwera `loopback_server.cc`: wersjonowanie, konflikty i `store_birthday`. |
 
 ---
@@ -87,8 +87,8 @@ Definicje: `components/sync/protocol/sync.proto` (`ClientToServerMessage`, `Clie
 - Uwierzytelnianie: moduł synchronizacji pobiera token z `IdentityManager`, a konto trafia tam przez punkty zgodne z Gaia i wymianę tokenu Nexus Home
   ([Uwierzytelnianie przeglądarki przez punkty zgodne z Gaia](../../../adr/nexus-one/0019-browser-authentication.md)); `SyncAuthManager` nie jest zmieniany.
 - Serwer implementuje semantykę `loopback_server.cc` (wersjonowanie, konflikty, `store_birthday`) na PostgreSQL.
-- Definicje protokołu w `sync/apps/api/proto/chromium/` pochodzą z Chromium 157.0.8103.78 (`proto/chromium/REVISION`, odświeżone
-  2026-11-15 skryptem `sync/apps/api/scripts/sync-proto.sh`); ścieżki tego dokumentu sprawdzono na drzewie 157.0.8103.78, opis mechanizmów pochodzi z badania wersji 154.0.8037.57.
+- Definicje protokołu w `services/nexus-one-sync/proto/chromium/` pochodzą z Chromium 157.0.8103.78 (`proto/chromium/REVISION`, odświeżone
+  2026-11-15 skryptem `services/nexus-one-sync/scripts/sync-proto.sh`); ścieżki tego dokumentu sprawdzono na drzewie 157.0.8103.78, opis mechanizmów pochodzi z badania wersji 154.0.8037.57.
 
 ---
 

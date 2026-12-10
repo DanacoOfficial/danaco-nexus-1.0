@@ -34,7 +34,7 @@
 | **Poza zakresem** | opis przeniesienia i wykaz poprawek interfejsu — [Przejście na Chromium 156](../../../adr/nexus-one/0073-chromium-156.md) |
 | **Dokument nadrzędny** | [Wydania Nexus One](README.md) |
 | **Dokumenty powiązane** | [Przejście na Chromium 156](../../../adr/nexus-one/0073-chromium-156.md) · [Raport konfliktów łatek: Chromium 155.0.8059.39](chromium-155.0.8059.39-conflicts.md) · [Procedura przejścia na nową wersję Chromium](../../../adr/nexus-one/0058-chromium-update-procedure.md) · Android — plan |
-| **Źródła normatywne** | `przegladarka/scripts/update-chromium.py` · `przegladarka/patches/series` |
+| **Źródła normatywne** | `apps/nexus-one-browser/scripts/update-chromium.py` · `apps/nexus-one-browser/patches/series` |
 | **Zasada nadrzędna** | Tabela łatek opisuje stan sprzed przeniesienia; po przeniesieniu każdy hunk wszystkich łatek jest dopasowany do plików 156, niepotwierdzone budową. |
 
 ---

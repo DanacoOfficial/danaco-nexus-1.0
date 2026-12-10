@@ -34,7 +34,7 @@
 | **Poza zakresem** | model danych — [Model danych usług](data-model.md); kontrakty API — [Kontrakty API](api-contracts.md); przebiegi — [Diagramy sekwencji](sequences.md) |
 | **Dokument nadrzędny** | [Dokumentacja Nexus One](../README.md) |
 | **Dokumenty powiązane** | [Wymagania produktu](prd.md) · [Model danych usług](data-model.md) · [Kontrakty API](api-contracts.md) · [Diagramy sekwencji](sequences.md) · [Nexus One jako część pakietu połączonych aplikacji Nexus](../../../adr/nexus-one/0043-connected-nexus-suite.md) |
-| **Źródła normatywne** | `sync/apps/api/src/` · `infrastruktura/deploy/stos/compose.yaml` · `infrastruktura/update-server/src/` · `przegladarka/browser/` · `przegladarka/services/` |
+| **Źródła normatywne** | `services/nexus-one-sync/src/` · `infrastruktura/deploy/stos/compose.yaml` · `services/nexus-one-update-server/src/` · `apps/nexus-one-browser/browser/` · `apps/nexus-one-browser/services/` |
 | **Zasada nadrzędna** | Nexus One jest klientem usług Nexusa i Nexus Home; własne usługi obejmują tylko Sync, punkty OAuth dla Chromium i serwer aktualizacji. |
 
 ---
@@ -43,8 +43,8 @@
 
 1. [Kontekst systemu](#1-kontekst-systemu)
 2. [Kontenery](#2-kontenery)
-3. [Komponenty fasady konta i Sync (`sync/apps/api/src/`)](#3-komponenty-fasady-konta-i-sync-syncappsapisrc)
-4. [Komponenty serwera aktualizacji (`infrastruktura/update-server/src/`)](#4-komponenty-serwera-aktualizacji-infrastrukturaupdate-serversrc)
+3. [Komponenty fasady konta i Sync (`services/nexus-one-sync/src/`)](#3-komponenty-fasady-konta-i-sync-syncappsapisrc)
+4. [Komponenty serwera aktualizacji (`services/nexus-one-update-server/src/`)](#4-komponenty-serwera-aktualizacji-infrastrukturaupdate-serversrc)
 5. [Komponenty przeglądarki (`przegladarka/`)](#5-komponenty-przeglądarki-przegladarka)
 6. [Przekroje](#6-przekroje)
    - [6.1 Bezpieczeństwo](#61-bezpieczeństwo)
@@ -101,7 +101,7 @@ Serwer Caddy platformy zdejmuje prefiks `/nexus-one2` i zwraca 404 na trasy `/in
 
 ---
 
-## 3. Komponenty fasady konta i Sync (`sync/apps/api/src/`)
+## 3. Komponenty fasady konta i Sync (`services/nexus-one-sync/src/`)
 
 ```mermaid
 flowchart LR
@@ -130,12 +130,12 @@ flowchart LR
   accounts --> audit
 ```
 
-Wspólny pakiet `sync/packages/service-kit` dostarcza konfigurację, błędy RFC 9457, logi `pino`, telemetrię, weryfikację JWT, limity, kontrolę zdrowia, OpenAPI i plany
+Wspólny pakiet `packages/nexus-one-service-kit` dostarcza konfigurację, błędy RFC 9457, logi `pino`, telemetrię, weryfikację JWT, limity, kontrolę zdrowia, OpenAPI i plany
 ([Wspólny pakiet usług](../../../adr/nexus-one/0022-shared-service-kit.md)).
 
 ---
 
-## 4. Komponenty serwera aktualizacji (`infrastruktura/update-server/src/`)
+## 4. Komponenty serwera aktualizacji (`services/nexus-one-update-server/src/`)
 
 | Plik | Rola |
 |---|---|
@@ -196,7 +196,7 @@ Systemd i Docker Compose na serwerze produkcyjnym, po jednym stosie na etap, za 
 
 ### 6.4 Wersjonowanie API
 
-Punkty konta mają prefiks `/v1` tam, gdzie wymaga tego protokół; punkty OAuth zachowują ścieżki Gaia (`/oauth2/...`). OpenAPI 3.1 generuje `pnpm openapi` do `sync/apps/api/openapi.json`, a test kontraktu pilnuje zgodności
+Punkty konta mają prefiks `/v1` tam, gdzie wymaga tego protokół; punkty OAuth zachowują ścieżki Gaia (`/oauth2/...`). OpenAPI 3.1 generuje `pnpm openapi` do `services/nexus-one-sync/openapi.json`, a test kontraktu pilnuje zgodności
 ([Kontrakty API](api-contracts.md)).
 
 ---

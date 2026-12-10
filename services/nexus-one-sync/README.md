@@ -9,7 +9,7 @@
 <!-- Version:          1.0.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
-# sync/services/nexus-one-sync — Fasada konta Chromium i serwer Sync
+# services/nexus-one-sync — Fasada konta Chromium i serwer Sync
 
 |               |                                                                                                                                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -53,7 +53,7 @@ Dewelopersi usług konta i Sync oraz kontrola wydań. Opis serwera Sync: [Serwer
 
 ---
 
-_Koniec dokumentu. sync/services/nexus-one-sync — Fasada konta Chromium i serwer Sync — Nawigacja, wersja 1.0, 2026-10-12._
+_Koniec dokumentu. services/nexus-one-sync — Fasada konta Chromium i serwer Sync — Nawigacja, wersja 1.0, 2026-10-12._
 
 ---
 

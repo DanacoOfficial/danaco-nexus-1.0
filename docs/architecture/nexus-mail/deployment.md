@@ -34,7 +34,7 @@
 | **Poza zakresem** | obsługa codzienna — [Runbook operacyjny](operations.md); powrót wersji — [Powrót wersji i skutki braku kopii](dr.md); kolejność kroków na serwerze produkcyjnym — [Stos etapu](../../../tools/nexus-mail-stack/README.md) |
 | **Dokument nadrzędny** | [Spis dokumentacji](README.md) |
 | **Dokumenty powiązane** | [Runbook operacyjny](operations.md) · [Powrót wersji i skutki braku kopii](dr.md) · [Instalacja od zera](installation-from-zero.md) · [Stos etapu](../../../tools/nexus-mail-stack/README.md) |
-| **Źródła normatywne** | `infrastruktura/compose` · `infrastruktura/deploy` · `serwer/stalwart/environments/host-production.json` |
+| **Źródła normatywne** | `tools/nexus-mail-stack/compose` · `infrastruktura/deploy` · `serwer/stalwart/environments/host-production.json` |
 | **Zasada nadrzędna** | Gdy opis i pliki Compose różnią się, rozstrzygają pliki Compose. |
 
 ---
