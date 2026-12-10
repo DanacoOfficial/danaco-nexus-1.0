@@ -55,6 +55,17 @@ test("karta poczty podaje limity z cennika, a Nexus Mail jest w przygotowaniu", 
   await expect(page.locator("[data-poczta-skrzynki]")).toHaveText("Jeden adres @nexus.mail.pl na konto, w każdym planie.");
 });
 
+test("karta poczty na stronie głównej pokazuje „Dostępna”, gdy etap podaje wejście Nexus Mail", async ({ page }) => {
+  // Konfigurację etapu (`DANACO_NEXUS_1_HOME_APPS_INPUTS`) zastępuje odpowiedź wykazu aplikacji.
+  await page.route("**/api/account/apps", (trasa) =>
+    trasa.fulfill({ json: [{ kod: "nexus-mail", nazwa: "Nexus Mail", dostepna: true, adres: "https://poczta.example.pl/" }] }),
+  );
+  await page.goto("/");
+  const stan = page.locator("#nexus-mail [data-nexus-mail-stan]");
+  await expect(stan).toHaveText("Dostępna");
+  await expect(stan).toHaveClass(/stan--dostepny/);
+});
+
 test("formularz kontaktowy przyjmuje wiadomość i pokazuje potwierdzenie", async ({ page }) => {
   await page.goto("/contact");
   const formularz = page.locator("#kontakt-formularz");

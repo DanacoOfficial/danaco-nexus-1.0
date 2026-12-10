@@ -31,6 +31,7 @@ Strony z `strona/` (HTML ładuje moduły przez `<script type="module">`) i testy
 | `account-forms.js` | formularze logowania i zakładania konta | zespół (git) | tak |
 | `menu-session.js` | menu nawigacji i przełączenie „Zaloguj się” na „Twoje konto” | zespół (git) | tak |
 | `nexus-one.js`, `nexus-one-index.js`, `nexus-one-state.js` | strona produktu Nexus One: lista pobrań z sumami, odczyt wykazu pobrań, etykieta „Dostępny” | zespół (git) | tak |
+| `nexus-mail-state.js` | etykieta „Dostępna” przy Nexus Mail na stronie głównej, gdy konfiguracja etapu (`GET /api/account/apps`) podaje adres wejścia poczty | zespół (git) | tak |
 | `new-password.js`, `recover-password.js`, `confirm-address.js`, `confirm-change-address.js`, `token-odsylacza.js` | strony z odsyłaczy w wiadomościach; `token-odsylacza.js` czyta token z fragmentu adresu i usuwa go z paska adresu | zespół (git) | tak |
 | `panel.js`, `panel-apps.js` | panel konta i jego sekcja „Aplikacje” | zespół (git) | tak |
 | `administration.js` | strona `/administration`: montaż panelu „Lejek” (komponent `panel-funnel`) | zespół (git) | tak |
