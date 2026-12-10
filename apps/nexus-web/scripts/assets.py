@@ -533,7 +533,11 @@ def z_naglowkiem(sciezka: Path, tresc: str) -> str:
     uzupełnione tym narzędziem. Rok bierzemy z dotychczasowego nagłówka, żeby zmiana roku
     kalendarzowego nie przepisywała spisów bez zmiany treści.
     """
-    spec = importlib.util.spec_from_file_location("add_headers", REPO / "tools" / "standard" / "add-headers.py")
+    # Narzędzie leży w repozytorium skryptu, nie w `REPO` (testy podstawiają za `REPO` katalog tymczasowy).
+    narzedzie = Path(__file__).resolve().parents[3] / "tools" / "standard" / "add-headers.py"
+    if not narzedzie.is_file():
+        return tresc
+    spec = importlib.util.spec_from_file_location("add_headers", narzedzie)
     assert spec is not None and spec.loader is not None
     modul = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(modul)
