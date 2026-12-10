@@ -10,26 +10,7 @@
 # License:          see the LICENSE file or https://www.danaco-group.pl
 # Wyjątki osv-scanner dla blokady interfejsu (kontrola wydań i CI). Każdy wpis ma termin: po nim podatność
 # znów zatrzymuje budowę i trzeba ją ocenić ponownie (albo podnieść zależność, gdy pojawi się poprawka).
-
-[[IgnoredVulns]]
-id = "GHSA-rj75-hqrm-r3gf"
-ignoreUntil = 2026-12-31
-reason = "postcss-selector-parser 6.0.10 przypięty dokładnie przez @tailwindcss/typography 0.5.20 (najnowsze wydanie, 06.10.2026); wersja naprawiona 7.1.6 to inna gałąź główna. Zależność budowy: selektory parsowane są tylko z własnego CSS podczas budowy interfejsu, nigdy z danych użytkownika"
-
-[[IgnoredVulns]]
-id = "GHSA-3g3m-2fjr-6pw4"
-ignoreUntil = 2026-12-31
-reason = "glob 11.1.0 przypięty przez workbox-build 7.4.1 (vite-plugin-pwa) jako ^11.0.1; wersja naprawiona 14.0.2 to inna gałąź główna, niezgodna z wymaganiem rodzica. Zależność budowy: glob wyszukuje pliki wyłącznie w katalogu wyjściowym budowy interfejsu, nigdy ze wzorcami od użytkownika"
-
-[[IgnoredVulns]]
-id = "GHSA-g3hv-75wg-m249"
-ignoreUntil = 2026-12-31
-reason = "minimatch 10.2.6 wymagany jako ^10.1.1 przez glob 11.1.0 (workbox-build); wersja naprawiona 11.0.1 to inna gałąź główna, niezgodna z wymaganiem rodzica. Zależność budowy: wzorce pochodzą z własnej konfiguracji workbox, nie od użytkownika"
-
-[[IgnoredVulns]]
-id = "GHSA-gcqx-w48m-w2h4"
-ignoreUntil = 2026-12-31
-reason = "deepmerge 4.3.1 bez wersji naprawionej (@rollup/plugin-node-resolve -> workbox-build); zależność budowy łączy wyłącznie własną konfigurację budowy, bez danych od użytkownika"
+# Stan na 2026-12-10: blokada interfejsu nie wymaga wyjątków.
 
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl

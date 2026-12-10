@@ -28,6 +28,7 @@ Zespół Nexusa (programiści i agenci) oraz kontrola wydań `tools/nexus/releas
 | `www/` | strona wbudowana w APK: start i ekran błędu połączenia (serwowana z aplikacji, bez README) | zespół (git) | tak |
 | `capacitor.config.json` | ustawienia Capacitor: identyfikator `pl.danaco.nexus`, adres serwera | zespół (git) | tak |
 | `package-lock.json` | zamrożone wersje zależności npm (generuje npm) | zespół (git) | tak |
+| `osv-scanner.toml` | wyjątki skanera podatności zależności, każdy z terminem i powodem | zespół (git) | tak |
 | `package.json` | manifest pakietu npm: zależności i skrypty | zespół (git) | tak |
 
 ## Sprzątanie

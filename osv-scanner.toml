@@ -1,0 +1,32 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           osv-scanner.toml
+# Responsibility:   Configures osv-scanner.toml.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0
+# License:          see the LICENSE file or https://www.danaco-group.pl
+# Wyjątki osv-scanner dla blokady obszaru pnpm (pnpm-lock.yaml w katalogu głównym). Każdy wpis ma termin: po nim
+# podatność znów zatrzymuje kontrolę. Wyjątki dotyczą tylko aplikacji mobilnej Nexus Mail (Expo); serwery i aplikacje
+# webowe nie mają wyjątków.
+
+[[IgnoredVulns]]
+id = "GHSA-mrhx-c7xc-m3w5"
+ignoreUntil = 2027-01-31
+reason = "zod 3.25.76 wymagany przez @expo/cli 57.0.27 (Expo SDK 57, narzędzie budowy aplikacji mobilnej); poprawka jest tylko w zod 4.6.6, innej gałęzi głównej o zmienionym API. Zależność budowy: waliduje własną konfigurację projektu Expo, nie dane użytkownika"
+
+[[IgnoredVulns]]
+id = "GHSA-qr28-fpjm-wq7f"
+ignoreUntil = 2027-01-31
+reason = "decode-uri-component 0.2.2 wymagany przez query-string 7.1.3 (expo-router 57.0.25, aplikacja mobilna Nexus Mail); poprawka 0.5.1 jest wyłącznie ESM i niezgodna z wywołaniem CommonJS w query-string 7. Ryzyko: odmowa usługi tylko we własnej aplikacji przy złośliwym odnośniku głębokim; do usunięcia po przejściu na expo-router z query-string 9"
+
+[[IgnoredVulns]]
+id = "GHSA-vcc3-ghjq-m6fr"
+ignoreUntil = 2027-01-31
+reason = "decode-uri-component 0.2.2 wymagany przez query-string 7.1.3 (expo-router 57.0.25, aplikacja mobilna Nexus Mail); poprawka 0.5.1 jest wyłącznie ESM i niezgodna z wywołaniem CommonJS w query-string 7. Ryzyko: odmowa usługi tylko we własnej aplikacji przy złośliwym odnośniku głębokim; do usunięcia po przejściu na expo-router z query-string 9"
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

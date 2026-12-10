@@ -11,10 +11,10 @@
 # License:          see the LICENSE file or https://www.danaco-group.pl
 # Kontrole i testy repozytorium. Każdy składnik ma własne polecenia (README składnika); ten skrypt uruchamia je zbiorczo.
 #   tools/run-tests.sh fast    analiza statyczna, sekrety, standard projektu i wartości środowiska (minuty)
-#   tools/run-tests.sh full    fast, testy umów, testy jednostkowe usług i aplikacji oraz e2e Nexus Home (kilkanaście minut)
-#   tools/run-tests.sh <składnik>...  tylko wskazane kroki (nazwy: lint, secrets, standard, environment, migrations, contracts, api,
+#   tools/run-tests.sh full    fast, podatności zależności, testy umów, testy jednostkowe usług i aplikacji oraz e2e Nexus Home (kilkanaście minut)
+#   tools/run-tests.sh <składnik>...  tylko wskazane kroki (nazwy: lint, secrets, standard, environment, migrations, dependencies, contracts, api,
 #                              home, e2e, web, extension, desktop, mail, one)
-# Wymagania: uv, node >= 24, pnpm 12 (corepack), shellcheck, gitleaks, a dla e2e caddy, mailpit i openssl. Brakujące narzędzie kończy krok błędem.
+# Wymagania: uv, node >= 24, pnpm 12 (corepack), shellcheck, gitleaks, osv-scanner, a dla e2e caddy, mailpit i openssl. Brakujące narzędzie kończy krok błędem.
 # Zmienne z pliku .env w korzeniu (jeśli istnieje) są wczytywane przed krokami. Przeglądarki Playwright leżą w
 # PLAYWRIGHT_BROWSERS_PATH, a bez tej zmiennej w $DANACO_NEXUS_1_PROGRAMS_DIR/web/playwright. Natywny moduł SWC
 # wymaga katalogu pamięci podręcznej bez praw zapisu innych kont: SWC_NATIVE_BINDING_CACHE, domyślnie katalog
@@ -62,6 +62,33 @@ secrets() { bash tools/secret-scan.sh --tree; }
 standard() { bash tests/standard/test-standard.sh && python3 -I tools/standard/check-project-standard.py --root "$KORZEN" --full; }
 environment() { python3 -I -m unittest discover -s tests/environment -p 'test_*.py'; }
 migrations() { python3 -I -m unittest discover -s tests/migrations -p 'test_*.py'; }
+# Podatności zależności (osv-scanner, wszystkie pliki blokad): krok kończy się błędem przy ocenie >= 7.0, której nie
+# obejmuje wyjątek z terminem w osv-scanner.toml obok pliku blokady. Wymaga dostępu do api.osv.dev.
+dependencies() {
+  local raport
+  raport="$(mktemp)"
+  osv-scanner scan source -r . --experimental-exclude 'g:**/node_modules/**' --experimental-exclude 'g:**/target/**' \
+    --format json --output-file "$raport" >/dev/null 2>&1
+  python3 -I -c '
+import json, sys
+wyniki = json.load(open(sys.argv[1], encoding="utf-8")).get("results") or []
+wysokie = []
+for wynik in wyniki:
+    for pakiet in wynik.get("packages", []):
+        for grupa in pakiet.get("groups", []):
+            try:
+                ocena = float(grupa.get("max_severity") or 0)
+            except ValueError:
+                ocena = 0.0
+            if ocena >= 7.0:
+                wysokie.append(f"{wynik["source"]["path"]}: {pakiet["package"]["name"]}@{pakiet["package"]["version"]} {grupa["ids"][0]} ({ocena})")
+print("\n".join(wysokie) or "osv-scanner: brak podatności >= 7.0 poza wyjątkami")
+sys.exit(1 if wysokie else 0)
+' "$raport"
+  local wynik=$?
+  rm -f "$raport"
+  return "$wynik"
+}
 # Testy umów: każdy katalog tests/contract/<umowa> osobno, w środowisku z Nexus Home i zależnościami umowy kont.
 contracts() {
   local umowa wynik=0
@@ -117,9 +144,16 @@ mail() {
   pnpm_workspace &&
     pnpm_suites test:nexus-mail test:nexus-mail-admin test:nexus-mail-assistant test:nexus-mail-server
 }
+# Strony wbudowane Nexus One (apps/nexus-one-browser/webui, osobny obszar pnpm) używają zbudowanych pakietów
+# @nexus/lit, @nexus/styles i @nexus/tokens; pakiet marki nie jest budowany, bo nadpisuje śledzone pliki znaku.
 one() {
-  pnpm_workspace &&
-    pnpm_suites test:nexus-one-sync test:nexus-one-design-system
+  local wynik=0
+  pnpm_workspace || return 1
+  pnpm_suites test:nexus-one-sync test:nexus-one-design-system || wynik=1
+  pnpm -r --filter @nexus/lit --filter @nexus/styles --filter @nexus/tokens run build >/dev/null &&
+    in_dir apps/nexus-one-browser/webui sh -c 'pnpm install --frozen-lockfile >/dev/null && pnpm run typecheck && pnpm test' ||
+    wynik=1
+  return "$wynik"
 }
 
 wybor=("$@")
@@ -139,6 +173,7 @@ for cel in "${wybor[@]}"; do
       krok standard standard
       krok environment environment
       krok migrations migrations
+      krok dependencies dependencies
       krok contracts contracts
       krok api api
       krok home home
@@ -149,7 +184,7 @@ for cel in "${wybor[@]}"; do
       krok mail mail
       krok one one
       ;;
-    lint | secrets | standard | environment | migrations | contracts | api | home | e2e | web | extension | desktop | mail | one) krok "$cel" "$cel" ;;
+    lint | secrets | standard | environment | migrations | dependencies | contracts | api | home | e2e | web | extension | desktop | mail | one) krok "$cel" "$cel" ;;
     *)
       echo "run-tests: nieznany cel: $cel" >&2
       exit 2
