@@ -41,6 +41,8 @@ test("rejestracja, panel, wylogowanie i ponowne logowanie", async ({ page }) => 
   await expect(page.getByLabel("Imię i nazwisko")).toHaveValue("Anna Nowak");
   await expect(page.getByLabel("Adres e-mail", { exact: true })).toHaveValue(email);
 
+  // Panel wczytuje sesję i urządzenia osobnymi żądaniami; wylogowanie w ich trakcie daje 401 w konsoli.
+  await page.waitForLoadState("networkidle");
   await wyloguj(page);
   await expect(page).toHaveURL(/\/$/);
 
