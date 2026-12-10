@@ -59,7 +59,7 @@ const kontekst = await przegladarka.newContext({
 const strona = await kontekst.newPage();
 try {
   await strona.goto(`${nexus}/api/auth/home/login?next=/`, { waitUntil: "domcontentloaded" });
-  await strona.waitForURL(/\/zaloguj/, { timeout: LIMIT_MS });
+  await strona.waitForURL((adres) => adres.pathname.replace(/\/$/, "") === "/login", { timeout: LIMIT_MS });
   const home = new URL(strona.url()).origin;
   krok(true, `strona logowania Nexus Home: ${bezZapytania(strona.url())}`);
 

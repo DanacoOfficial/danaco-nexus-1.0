@@ -116,7 +116,7 @@ try {
     krok(nastepny !== "" && zAplikacji, "adres zakładania konta niesie parametr next z powrotem do aplikacji");
 
     await strona.getByRole("link", { name: "Zaloguj się" }).first().click();
-    await strona.waitForURL((adres) => adres.pathname.replace(/\/$/, "") === "/zaloguj", { timeout: LIMIT_MS });
+    await strona.waitForURL((adres) => adres.pathname.replace(/\/$/, "") === "/login", { timeout: LIMIT_MS });
     krok(Boolean(new URL(strona.url()).searchParams.get("next")), "parametr next przechodzi na stronę logowania");
 
     await strona.getByLabel("Adres e-mail").fill(email);
@@ -131,7 +131,7 @@ try {
     const [aplikacja] = argumenty;
     const app = new URL(aplikacja).origin;
     await strona.goto(`${app}/api/auth/home/login?next=/`, { waitUntil: "domcontentloaded" });
-    await strona.waitForURL(/\/zaloguj/, { timeout: LIMIT_MS });
+    await strona.waitForURL((adres) => adres.pathname.replace(/\/$/, "") === "/login", { timeout: LIMIT_MS });
     await strona.getByLabel("Adres e-mail").fill(email);
     await strona.getByLabel("Hasło", { exact: true }).fill(haslo);
     await strona.getByRole("button", { name: "Zaloguj się", exact: true }).click();

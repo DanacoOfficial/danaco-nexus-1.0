@@ -24,7 +24,7 @@ na końcu zamykają.
 
 Scenariusze platformy (umowa planów i dostępu z 07.10.2026: wejście do aplikacji wyłącznie z kontem Nexus Home):
 
-Stan według przebiegu `deploy/server-release/e2e.sh staging --oczekujace` z 18.11.2026 (staging: Nexus `nr-27`, Nexus Home
+Ostatni przebieg: 10.12.2026 15:14 UTC (staging, `e2e_platform.py staging` przez `sudo`, Nexus Mail `20261210-112722-a7e753f`): zielone 8, błędy 0, oczekujące 4. Stan oczekujących według przebiegu z `--oczekujace` z 18.11.2026 (staging: Nexus `nr-27`, Nexus Home
 `nr-18`, Nexus One `nr-9`; wyniki scenariuszy oczekujących bez zmian od 15.11.2026).
 
 | Scenariusz | Co sprawdza | Stan |
@@ -78,7 +78,7 @@ jest warunkiem promocji na production (`danaco-release` sam testów platformy ni
 repozytorium:
 
 ```bash
-sudo -n env DANACO_NEXUS_1_SECRETS_DIR="$DANACO_NEXUS_1_SECRETS_DIR" \
+sudo -n env DANACO_NEXUS_1_SECRETS_DIR="$DANACO_NEXUS_1_SECRETS_DIR" DANACO_NEXUS_1_PROGRAMS_DIR="$DANACO_NEXUS_1_PROGRAMS_DIR" \
   PLAYWRIGHT_BROWSERS_PATH="$PLAYWRIGHT_BROWSERS_PATH" E2E_NODE="$(command -v node)" \
   E2E_DOMENA_KONT=nexus.mail.pl \
   python3 -I tests/e2e/platform/e2e_platform.py staging   # albo production; opcje: --tylko scenariusze, --oczekujace
