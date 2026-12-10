@@ -207,6 +207,9 @@ Rejestracja z desktopu i aplikacji mobilnej („Utwórz konto Nexus”) ma włas
 | telefon, Android 15 (emulator, APK release `x86_64`) | `maestro test .maestro/launch.yaml`; Maestro łączy się z serwerem adb na `127.0.0.1:5037`, więc na czas testu `socat TCP-LISTEN:5037,bind=127.0.0.1,reuseaddr,fork TCP:127.0.0.1:<port adb emulatora>` (`ANDROID_ADB_SERVER_PORT` Maestro pomija) | `launch.yaml` zaliczony (1/1) |
 | telefon, przepływy z kontem (16 z 17) | — | nieuruchomione: usługi stosu słuchają na `127.0.0.1` serwera, a `10.0.2.2` emulatora to pętla jego kontenera (`adb reverse` też kończy się w kontenerze); czekają na przekazanie portów 13002, 13200, 12080 i 13003 do kontenera emulatora (decyzja Danaco Official z 15.11.2026); razem z nimi `react-native-quick-crypto` na urządzeniu i pomiar z rozdziału 6 |
 | webmail z kontem | `playwright test encryption.spec.ts registration-home.spec.ts` | oba zaliczone |
+| webmail i portale (10.12.2026, układ monorepo) | `pnpm run test:nexus-mail:e2e` na stosie `tests/nexus-mail-client/e2e/stack.sh` | 22 z 22 zaliczone |
+| logowanie kontem Home bez serwera poczty (10.12.2026) | `tests/nexus-mail-client/e2e/login-home/run.sh` | 3 z 3 zaliczone |
+| desktop, Linux (10.12.2026) | — | nieuruchomiony ponownie: host bez `gnome-keyring` (Secret Service); przyczyna pustego `#root` usunięta w kodzie (komenda `open_compose` asynchroniczna), potwierdzenie przebiegiem na maszynie z magazynem kluczy |
 
 ---
 
