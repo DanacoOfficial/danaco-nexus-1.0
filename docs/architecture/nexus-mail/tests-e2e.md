@@ -217,6 +217,17 @@ Rejestracja z desktopu i aplikacji mobilnej („Utwórz konto Nexus”) ma włas
 
 Pomiary na tym samym stosie: `pnpm run test:nexus-mail:perf` (`tests/nexus-mail-client/perf`, konfiguracja `tests/nexus-mail-client/playwright.perf.config.ts`) — skrzynka 10 000 wiadomości dostarczonych przez SMTP, 10 powtórzeń listy, listy wątków i wyszukiwania pełnotekstowego przez serwer aplikacji webmaila; wynik w `.run/perf/mailbox.jsonl`.
 
+Przebieg 10.12.2026 (stos deweloperski na serwerze deweloperskim, Stalwart 0.16.24, 10 powtórzeń przez serwer aplikacji webmaila):
+
+| Pomiar | Mediana | p95 |
+|---|---|---|
+| dostarczenie SMTP 10 000 wiadomości, 20 połączeń (111 wiadomości/s) | 179 ms | 184 ms |
+| lista 50 wiadomości | 9,9 ms | 15,5 ms |
+| lista 50 wątków | 10,0 ms | 20,7 ms |
+| wyszukiwanie pełnotekstowe | 12,3 ms | 21,8 ms |
+
+W tym przebiegu webhook Stalwarta nie zgłosił żadnego błędu (wcześniejsze 401 i 413 wynikały z różnych sekretów webhooka w stosie e2e i z limitu 8 MB trasy webhooka; oba poprawione 10.12.2026).
+
 Pomiar „zmiana widoczna w drugim kliencie w mniej niż 2 s” robi `latency.spec.ts` na stosie webmaila; pomiar na urządzeniu mobilnym i w desktopie jest niepotwierdzony uruchomieniem.
 
 ---
