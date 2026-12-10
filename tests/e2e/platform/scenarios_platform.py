@@ -1338,9 +1338,12 @@ def scenariusz_poczta(kontekst: Kontekst) -> Rezultat:
             naglowki=home,
         )
         tresc = asystent.tresc.decode("utf-8", errors="replace")
+        # Przy odmowie treść niesie kod odmowy, na przykład brak_kredytow; bez niego błąd 402 nie mówi, której zasady dotyczy.
+        odmowa = "" if asystent.status == 200 else f", treść: {tresc[:200]}"
         wynik.krok(
             asystent.status == 200 and "event: start" in tresc and "event: done" in tresc,
-            f"asystent Nexusa w Nexus Mail na planie Premium (strumień start…done) — HTTP {asystent.status}",
+            f"asystent Nexusa w Nexus Mail na planie Premium (strumień start…done) — HTTP {asystent.status}"
+            + odmowa,
         )
     except (urllib.error.URLError, TimeoutError, OSError) as blad:
         wynik.krok(False, f"brak połączenia: {getattr(blad, 'reason', blad)}")
