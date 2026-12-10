@@ -108,7 +108,7 @@ Osoba nie zakłada skrzynki osobistej w Nexus Mail: trasy `POST /v1/me/mailboxes
 | Wersjonowanie | ścieżką (`/v1`); zmiany niekompatybilne tylko w nowej wersji |
 | Zabezpieczenia przed nadużyciem | płaszczyzna sterowania, admin-api i asystent odpowiadają 429 `rate-limited` z nagłówkiem `Retry-After` i polem `retryAfterSeconds`: osoba 600 żądań na minutę, wymiana tokenu poczty 30 na minutę, odrzucone tokeny 60 na minutę na adres klienta, wykrywanie ustawień konta zewnętrznego 20 na minutę ([ADR-0081](../../adr/nexus-mail/0081-limits-pace-tasks-and-address-client.md)); BFF aplikacji web limituje logowanie i proxy na adres klienta; rejestracja i logowanie należą do Nexus Home |
 | Poczta bez limitów planu | odpowiedzi skrzynek nie mają pola `probationUntil`; `quotaBytes` zawsze 0 (brak przydziału); nie ma tras `…/limits` ani `PUT /v1/mailboxes/{id}/quota` ([ADR-0101](../../adr/nexus-mail/0101-mail-without-limits-plan.md)) |
-| Webhooki Stalwarta | podpis HMAC (`WEBHOOK_SECRET`), limit ciała 8 MB |
+| Webhooki Stalwarta | podpis HMAC (`WEBHOOK_SECRET`), limit ciała 64 MB (własny odczyt trasy `/internal/webhooks/stalwart`; pozostałe trasy JSON: 8 MB) |
 | Klienci | aplikacje web wołają te API z serwera (BFF, `aplikacja/packages/bff`), JMAP przez `aplikacja/packages/jmap-client` |
 
 ---

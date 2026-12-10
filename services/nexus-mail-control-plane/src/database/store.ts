@@ -116,6 +116,18 @@ export interface TraceQuery {
 
 const asDate = (value: unknown): Date => (value instanceof Date ? value : new Date(String(value)));
 
+/** Rows per INSERT statement: 500 rows of up to 9 values stay far below the 65 535 parameters PostgreSQL allows. */
+const INSERT_BATCH = 500;
+
+/** `($1, $2), ($3, $4)` for `rows` rows of `columns` values. */
+function valuesList(rows: number, columns: number): string {
+  return Array.from(
+    { length: rows },
+    (_, row) =>
+      `(${Array.from({ length: columns }, (_, column) => `$${String(row * columns + column + 1)}`).join(', ')})`,
+  ).join(', ');
+}
+
 /** SQL access for the control plane. Every method is a single statement, so none needs a transaction. */
 @Injectable()
 export class ControlPlaneStore {
@@ -666,12 +678,14 @@ export class ControlPlaneStore {
 
   // Message trace
 
+  /** A webhook batch of a burst of mail holds tens of thousands of events: rows go in multi-row statements. */
   async insertTrace(events: readonly TraceEvent[]): Promise<void> {
-    for (const event of events) {
+    for (let start = 0; start < events.length; start += INSERT_BATCH) {
+      const chunk = events.slice(start, start + INSERT_BATCH);
       await this.db.query(
         `INSERT INTO message_trace (at, event, queue_id, message_id, sender, recipient, remote_host, status, details)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
-        [
+         VALUES ${valuesList(chunk.length, 9)}`,
+        chunk.flatMap((event) => [
           event.at,
           event.event,
           event.queueId,
@@ -681,7 +695,7 @@ export class ControlPlaneStore {
           event.remoteHost,
           event.status,
           JSON.stringify(event.details),
-        ],
+        ]),
       );
     }
   }
@@ -728,11 +742,19 @@ export class ControlPlaneStore {
   // Security log (ADR-0093)
 
   async insertSecurityEvents(events: readonly SecurityEvent[]): Promise<void> {
-    for (const event of events) {
+    for (let start = 0; start < events.length; start += INSERT_BATCH) {
+      const chunk = events.slice(start, start + INSERT_BATCH);
       await this.db.query(
         `INSERT INTO security_events (at, event, remote_ip, account, protocol, details)
-         VALUES ($1, $2, $3, $4, $5, $6)`,
-        [event.at, event.event, event.remoteIp, event.account, event.protocol, JSON.stringify(event.details)],
+         VALUES ${valuesList(chunk.length, 6)}`,
+        chunk.flatMap((event) => [
+          event.at,
+          event.event,
+          event.remoteIp,
+          event.account,
+          event.protocol,
+          JSON.stringify(event.details),
+        ]),
       );
     }
   }

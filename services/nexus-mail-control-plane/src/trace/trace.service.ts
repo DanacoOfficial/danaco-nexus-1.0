@@ -45,7 +45,9 @@ const WebhookPayloadSchema = z.object({
         data: z.record(z.string(), z.unknown()).default({}),
       }),
     )
-    .max(10_000),
+    // A burst of mail (10 000 messages, several events each) gives batches above 10 000 events; the body limit of
+    // the webhook route (64 MB) bounds the batch, the count only stops absurd input.
+    .max(250_000),
 });
 
 /** Stalwart signs the raw body: `X-Signature: base64(HMAC-SHA256(secret, body))`. */

@@ -96,7 +96,7 @@ Konta, hasła, drugi składnik i passkeys należą do Nexus Home ([ADR-0031](../
 | S | fałszywe webhooki | podpis HMAC webhooków Stalwarta (wdrożone) |
 | T | otwarty przekaźnik (open relay) | przekazanie tylko po uwierzytelnieniu (test — open-relay) |
 | I | przechwycenie poczty w transporcie | TLS 1.2 i 1.3 na wszystkich listenerach (test — testssl), MTA-STS (wdrożone) |
-| D | zalew webhooków | limit ciała 8 MB, błędy parsera jako 4xx (wdrożone) |
+| D | zalew webhooków | limit ciała 64 MB na trasie webhooka (partie zdarzeń przy fali poczty przekraczały 8 MB; wdrożone 2026-12-10), 413 powyżej limitu, błędy parsera jako 4xx (wdrożone) |
 | E | usługa z nadmiernymi uprawnieniami | tokeny usług (`SERVICE_TOKENS`) i zakres `mail:admin`; klucz API Stalwarta tylko w płaszczyźnie sterowania (wdrożone) |
 
 ---

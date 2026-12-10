@@ -14,6 +14,7 @@ import { DocumentBuilder, type OpenAPIObject, SwaggerModule } from '@nestjs/swag
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule, type ControlPlaneDependencies } from './app.module.js';
 import type { AppConfig } from './config.js';
+import { WEBHOOK_PATH, webhookBody } from './trace/webhook-body.js';
 
 /** Structured JSON lines on stdout; callers must not pass message content or personal data. */
 export class JsonLogger implements LoggerService {
@@ -58,6 +59,8 @@ export async function createApp(
     rawBody: true,
     logger,
   });
+  // Stalwart batches of webhook events have their own reader and limit, ahead of the parsers of the API.
+  app.use(WEBHOOK_PATH, webhookBody());
   // Stalwart delivers webhook events in batches that exceed the 100 kB default of body-parser.
   app.useBodyParser('json', { limit: '8mb' });
   // Outlook autodiscover posts its request as XML.

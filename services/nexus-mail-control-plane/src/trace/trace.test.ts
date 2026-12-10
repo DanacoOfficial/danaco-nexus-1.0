@@ -63,6 +63,29 @@ function ingest(body = payload, signature = sign(body)) {
 }
 
 describe('message trace', () => {
+  it('accepts a webhook batch above the 8 MB limit of the JSON API', async () => {
+    // A burst of mail gives Stalwart batches of many megabytes (10 000 messages in the performance run).
+    const events = Array.from({ length: 40_000 }, (_, index) => ({
+      type: 'auth.success',
+      data: { accountName: `user-${String(index)}`, padding: 'x'.repeat(200) },
+    }));
+    const large = JSON.stringify({ events });
+    expect(large.length).toBeGreaterThan(8 * 1024 * 1024);
+    expect((await ingest(large).expect(200)).body).toEqual({ accepted: 0 });
+  });
+
+  it('stores every event of a batch larger than one insert statement', async () => {
+    const events = Array.from({ length: 1_201 }, (_, index) => ({
+      createdAt: '2026-09-15T09:00:00Z',
+      type: 'delivery.delivered',
+      data: { queueId: index, messageId: `<m${String(index)}@example.com>`, from: 'jan@example.com' },
+    }));
+    const batch = JSON.stringify({ events });
+    expect((await ingest(batch).expect(200)).body).toEqual({ accepted: 1_201 });
+    const rows = await h.pool.query('SELECT count(*) AS n FROM message_trace');
+    expect(Number(rows.rows[0].n)).toBe(1_201);
+  });
+
   it('stores routing metadata of traced events only', async () => {
     const response = await ingest().expect(200);
     expect(response.body).toEqual({ accepted: 2 });
