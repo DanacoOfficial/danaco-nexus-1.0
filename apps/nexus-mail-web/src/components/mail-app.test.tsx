@@ -664,7 +664,8 @@ describe('connection', () => {
     act(() => {
       controller.set({ outbox: 2 });
     });
-    expect(screen.getByText(t.outboxWaiting.replace('{count}', '2'))).toBeTruthy();
+    // The notice appears after the controller state reaches the view, which can take longer on a loaded machine.
+    expect(await screen.findByText(t.outboxWaiting.replace('{count}', '2'))).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: t.outboxShow }));
     expect(await screen.findByRole('heading', { name: t.settingsOffline })).toBeTruthy();
     expect(await screen.findByText(t.connectionOnline)).toBeTruthy();

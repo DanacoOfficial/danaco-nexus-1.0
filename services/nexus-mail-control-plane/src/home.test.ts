@@ -174,7 +174,7 @@ describe('Nexus Home access decisions', () => {
   it('asks about an account with the application key', async () => {
     const deleted = { ...decision, dostep: false, powod: 'konto_nieznane', email: null, name: null };
     const { calls, accounts } = home(200, deleted);
-    expect(await accounts.bySubject('konto/1')).toMatchObject({ access: false, reason: 'konto_nieznane' });
+    expect(await accounts.bySubject('account/1')).toMatchObject({ access: false, reason: 'konto_nieznane' });
     expect(calls[0]).toEqual({
       url: `${HOME_ISSUER}/api/access/accounts/account%2F1`,
       authorization: `Bearer nxa_${'k'.repeat(43)}`,
