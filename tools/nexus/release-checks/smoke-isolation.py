@@ -13,7 +13,11 @@
 Do tego piaskownica terminala modułu Kod (KR-2): polecenie konta A nie dosięga usług na pętli
 zwrotnej serwera (API, Qdrant, chmura), adresów samego serwera ani portów spoza listy proxy.
 
-Użycie: python smoke-isolation.py [--api https://danaco-nexus.pl] --adres-serwera <adres IP serwera>
+Konta zakłada i usuwa Nexus Home (`/api/account/registration`, `DELETE /api/account`); do Nexusa konto
+wchodzi tą drogą co przeglądarka: `/api/auth/home/login` i przekierowania przez Home.
+
+Użycie: python smoke-isolation.py [--api https://danaco-nexus.pl] [--home <adres Nexus Home>]
+    [--account-domain <domena>] --adres-serwera <adres IP serwera>
 """
 
 import argparse
@@ -26,6 +30,10 @@ import sys
 import httpx
 
 API = os.environ.get("DANACO_NEXUS_1_PUBLIC_URL", "")
+#: Adres Nexus Home, w którym powstają i są usuwane konta (opcja `--home`).
+HOME = os.environ.get("DANACO_NEXUS_1_HOME_URL", "")
+#: Domena kont Home (`poczta_domena_kont`): z nią konto dostaje skrzynkę `<nazwa>@<domena>`.
+ACCOUNT_DOMAIN = os.environ.get("DANACO_NEXUS_1_ACCOUNT_DOMAIN", "")
 #: Publiczny adres serwera, na którym działa sprawdzana instalacja (opcja `--adres-serwera`).
 ADRES_SERWERA = os.environ.get("DANACO_NEXUS_1_SERVER_ADDRESS", "")
 H = {"X-Nexus-Request": "1"}
@@ -34,20 +42,26 @@ USLUGI_SERWERA = (8930, 6335, 8940)
 PROJEKT_KOD = "dym-izolacji-siec"
 #: Wyjście gita, gdy połączenie w ogóle nie powstało (pusta przestrzeń sieciowa piaskownicy).
 BRAK_POLACZENIA = ("Failed to connect", "Could not connect", "Couldn't connect")
+DELETION_CONFIRMATION = "USUWAM"
 
 
-async def konto(nazwa: str) -> tuple[httpx.AsyncClient, httpx.AsyncClient, str, str]:
-    email = f"dym-{nazwa}-{secrets.token_hex(3)}@example.com"
+async def konto(nazwa: str) -> tuple[httpx.AsyncClient, str]:
+    """Konto testowe w Home i jego sesja w Nexusie; jeden klient niesie ciasteczka obu adresów."""
+    login = f"dym-{nazwa}-{secrets.token_hex(3)}"
     haslo = "Dym-Izolacji-" + secrets.token_hex(6)
-    portal = httpx.AsyncClient(base_url=API, timeout=120)
-    r = await portal.post(
-        "/api/portal/account/registration", json={"email": email, "password": haslo, "name": nazwa}, headers=H
-    )
+    rejestracja: dict[str, object] = {"password": haslo, "name": nazwa, "zgoda": True}
+    if ACCOUNT_DOMAIN:
+        rejestracja["nazwa"] = login
+    else:
+        rejestracja["email"] = f"{login}@example.com"
+    klient = httpx.AsyncClient(base_url=API, timeout=120, follow_redirects=True)
+    r = await klient.post(f"{HOME}/api/account/registration", json=rejestracja, headers=H)
     assert r.status_code == 201, r.text
-    okno = httpx.AsyncClient(base_url=API, timeout=120)
-    r = await okno.post("/api/auth/login", json={"username": email, "password": haslo}, headers=H)
-    assert r.status_code == 200, r.text
-    return portal, okno, email, haslo
+    # Rejestracja loguje konto w Home; wejście do Nexusa przechodzi przez Home i wraca z sesją.
+    await klient.get("/api/auth/home/login", params={"next": "/"})
+    r = await klient.get("/api/auth/me")
+    assert r.status_code == 200, f"brak sesji Nexusa po logowaniu przez Home: {r.status_code} {r.text[:200]}"
+    return klient, haslo
 
 
 async def piaskownica_kod(klient: httpx.AsyncClient, adres_serwera: str) -> list[tuple[str, bool]]:
@@ -89,8 +103,8 @@ async def piaskownica_kod(klient: httpx.AsyncClient, adres_serwera: str) -> list
 
 async def main() -> int:
     wyniki: list[tuple[str, bool]] = []
-    pa, a, _, haslo_a = await konto("a")
-    pb, b, _, haslo_b = await konto("b")
+    a, haslo_a = await konto("a")
+    b, haslo_b = await konto("b")
     try:
         rozmowa = (await a.post("/api/conversations", json={"title": "Poufne A"}, headers=H)).json()["id"]
         plik = (
@@ -107,12 +121,8 @@ async def main() -> int:
         )
         szkice = await b.get("/api/mail/pending")
         wyniki.append(("lista szkiców poczty B pusta", szkice.status_code == 200 and szkice.json() == []))
-        wyniki.append(
-            ("B nie dostaje loginu chmury", "admin" not in (await b.get("/api/cloud/sync")).text)
-        )
-        wyniki.append(
-            ("B nie dostaje CalDAV", (await b.get("/api/calendar/sync")).status_code == 403)
-        )
+        wyniki.append(("B nie dostaje loginu chmury", "admin" not in (await b.get("/api/cloud/sync")).text))
+        wyniki.append(("B nie dostaje CalDAV", (await b.get("/api/calendar/sync")).status_code == 403))
         kosz = await b.get("/api/cloud/trash")
         wyniki.append(("kosz B pusty albo niedostępny", kosz.status_code != 200 or kosz.json() == []))
         wyniki.append(
@@ -120,14 +130,18 @@ async def main() -> int:
         )
         wyniki += await piaskownica_kod(a, ADRES_SERWERA)
     finally:
-        for portal, okno, haslo in ((pa, a, haslo_a), (pb, b, haslo_b)):
-            r = await portal.post(
-                "/api/portal/account/deletion", json={"password": haslo, "confirmation": "USUWAM"}, headers=H
+        for klient, haslo in ((a, haslo_a), (b, haslo_b)):
+            r = await klient.request(
+                "DELETE",
+                f"{HOME}/api/account",
+                json={"password": haslo, "potwierdzenie": DELETION_CONFIRMATION},
+                headers=H,
             )
-            wyniki.append((f"usunięcie konta ({r.status_code})", r.status_code == 200))
-            wyniki.append(("sesja okna wygasła", (await okno.get("/api/conversations")).status_code == 401))
-            await portal.aclose()
-            await okno.aclose()
+            wyniki.append((f"usunięcie konta w Home ({r.status_code})", r.status_code == 200))
+            wyniki.append(
+                ("sesja Nexusa wygasła", (await klient.get("/api/conversations")).status_code == 401)
+            )
+            await klient.aclose()
     for opis, ok in wyniki:
         print(("OK   " if ok else "BŁĄD ") + opis)
     return 0 if all(ok for _, ok in wyniki) else 1
@@ -136,13 +150,26 @@ async def main() -> int:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--api", default=API, help="adres instalacji (domyślnie DANACO_NEXUS_1_PUBLIC_URL)")
+    parser.add_argument("--home", default=HOME, help="adres Nexus Home (domyślnie DANACO_NEXUS_1_HOME_URL)")
     parser.add_argument(
-        "--adres-serwera", default=ADRES_SERWERA, help="publiczny adres serwera (domyślnie DANACO_NEXUS_1_SERVER_ADDRESS)"
+        "--account-domain",
+        default=ACCOUNT_DOMAIN,
+        help="domena kont Home (domyślnie DANACO_NEXUS_1_ACCOUNT_DOMAIN)",
+    )
+    parser.add_argument(
+        "--adres-serwera",
+        default=ADRES_SERWERA,
+        help="publiczny adres serwera (domyślnie DANACO_NEXUS_1_SERVER_ADDRESS)",
     )
     argumenty = parser.parse_args()
-    if not argumenty.api or not argumenty.adres_serwera:
-        parser.error("brak adresu instalacji lub serwera: opcje --api i --adres-serwera albo DANACO_NEXUS_1_PUBLIC_URL i DANACO_NEXUS_1_SERVER_ADDRESS")
+    if not argumenty.api or not argumenty.home or not argumenty.adres_serwera:
+        parser.error(
+            "brak adresu instalacji, Home lub serwera: opcje --api, --home i --adres-serwera albo "
+            "DANACO_NEXUS_1_PUBLIC_URL, DANACO_NEXUS_1_HOME_URL i DANACO_NEXUS_1_SERVER_ADDRESS"
+        )
     API = argumenty.api.rstrip("/")
+    HOME = argumenty.home.rstrip("/")
+    ACCOUNT_DOMAIN = argumenty.account_domain
     ADRES_SERWERA = argumenty.adres_serwera
     sys.exit(asyncio.run(main()))
 
