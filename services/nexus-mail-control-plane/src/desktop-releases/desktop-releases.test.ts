@@ -21,8 +21,14 @@ const manifest = {
   notes: 'Poprawki',
   pub_date: '2026-10-11T12:00:00Z',
   platforms: {
-    'linux-x86_64': { url: 'https://releases.example.com/nexus-mail_0.3.0_amd64.AppImage.tar.gz', signature: 'sig-linux' },
-    'windows-x86_64': { url: 'https://releases.example.com/nexus-mail_0.3.0_x64.msi.zip', signature: 'sig-win' },
+    'linux-x86_64': {
+      url: 'https://releases.example.com/nexus-mail_0.3.0_amd64.AppImage.tar.gz',
+      signature: 'sig-linux',
+    },
+    'windows-x86_64': {
+      url: 'https://releases.example.com/nexus-mail_0.3.0_x64.msi.zip',
+      signature: 'sig-win',
+    },
   },
 };
 
@@ -34,7 +40,9 @@ afterEach(async () => {
 
 async function serve(content?: unknown): Promise<ReturnType<typeof request>> {
   const directory = mkdtempSync(join(tmpdir(), 'releases-'));
-  onTestFinished(() => rmSync(directory, { recursive: true, force: true }));
+  onTestFinished(() => {
+    rmSync(directory, { recursive: true, force: true });
+  });
   mkdirSync(directory, { recursive: true });
   if (content !== undefined) writeFileSync(join(directory, 'latest.json'), JSON.stringify(content));
   h = await createHarness({ DESKTOP_RELEASES_DIR: directory });
@@ -85,7 +93,10 @@ describe('desktop update route', () => {
   });
 
   it('answers 404 for a manifest that does not hold up, and 400 for a malformed request', async () => {
-    const broken = await serve({ ...manifest, platforms: { 'linux-x86_64': { url: 'http://x', signature: '' } } });
+    const broken = await serve({
+      ...manifest,
+      platforms: { 'linux-x86_64': { url: 'http://x', signature: '' } },
+    });
     await broken.get('/desktop-releases/linux-x86_64/0.2.0').expect(404);
     await h?.app.close();
     const api = await serve(manifest);

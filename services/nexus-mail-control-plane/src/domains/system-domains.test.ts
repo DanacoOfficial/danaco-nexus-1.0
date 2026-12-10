@@ -43,14 +43,14 @@ function serverWithPlanKeys(): void {
     selector: 'r202609',
     stage: 'active',
     algorithm: 'rsa-sha256',
-    dnsPublicKey: dkimPublicKeyValue(String(rsa), 'rsa-sha256'),
+    dnsPublicKey: dkimPublicKeyValue(rsa, 'rsa-sha256'),
   });
   h.stalwart.dkim.set('k-e', {
     domain: 'example.com',
     selector: 'e202609',
     stage: 'active',
     algorithm: 'ed25519-sha256',
-    dnsPublicKey: `v=DKIM1; k=ed25519; p=${dkimPublicKeyValue(String(ed), 'ed25519-sha256')}`,
+    dnsPublicKey: `v=DKIM1; k=ed25519; p=${dkimPublicKeyValue(ed, 'ed25519-sha256')}`,
   });
 }
 
@@ -75,8 +75,8 @@ describe('DKIM keys of a system domain', () => {
       .filter((entry) => entry.purpose === 'dkim')
       .map((entry) => (entry.record as { text: string }).text);
     expect(texts).toHaveLength(2);
-    expect(texts.some((text) => text.includes(dkimPublicKeyValue(String(rsa), 'rsa-sha256')))).toBe(true);
-    expect(texts.some((text) => text.includes(dkimPublicKeyValue(String(ed), 'ed25519-sha256')))).toBe(true);
+    expect(texts.some((text) => text.includes(dkimPublicKeyValue(rsa, 'rsa-sha256')))).toBe(true);
+    expect(texts.some((text) => text.includes(dkimPublicKeyValue(ed, 'ed25519-sha256')))).toBe(true);
   });
 
   it('rotates adopted keys: a new pair first, then it signs and the old pair retires', async () => {
@@ -113,7 +113,7 @@ describe('DKIM keys of a system domain', () => {
       selector: 'x0',
       stage: 'retired',
       algorithm: 'rsa-sha256',
-      dnsPublicKey: dkimPublicKeyValue(String(rsa), 'rsa-sha256'),
+      dnsPublicKey: dkimPublicKeyValue(rsa, 'rsa-sha256'),
     });
     h.stalwart.failNext = new StalwartError('Could not create x:Domain', 'primaryKeyViolation', 409);
     const { body } = await api().post('/v1/domains').set(h.auth).send({ name: 'example.com' }).expect(201);
@@ -174,15 +174,17 @@ describe('MTA-STS settings of the domain records', () => {
   it('include the openpgpkey host served by the control plane', async () => {
     await api().post('/v1/domains').set(h.auth).send({ name: 'example.com' }).expect(201);
     const { body } = await api().get('/v1/domains/example.com/dns').set(h.auth).expect(200);
-    expect((body.records as ZoneRecord[]).some((entry) => entry.record.name === 'openpgpkey.example.com.')).toBe(
-      true,
-    );
+    expect(
+      (body.records as ZoneRecord[]).some((entry) => entry.record.name === 'openpgpkey.example.com.'),
+    ).toBe(true);
   });
 });
 
 describe('DANE record of the mail host', () => {
   const directory = mkdtempSync(join(tmpdir(), 'dane-'));
-  afterAll(() => rmSync(directory, { recursive: true, force: true }));
+  afterAll(() => {
+    rmSync(directory, { recursive: true, force: true });
+  });
   const certificatePath = join(directory, 'cert.pem');
   execFileSync(
     'openssl',

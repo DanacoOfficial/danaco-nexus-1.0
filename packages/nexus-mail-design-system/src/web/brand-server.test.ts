@@ -16,7 +16,9 @@ import { iconLinks, readLogoMark } from './brand-server.js';
 
 function application(files: Record<string, string>): string {
   const root = mkdtempSync(join(tmpdir(), 'nm-brand-'));
-  onTestFinished(() => rmSync(root, { recursive: true, force: true }));
+  onTestFinished(() => {
+    rmSync(root, { recursive: true, force: true });
+  });
   for (const [name, content] of Object.entries(files)) {
     mkdirSync(join(root, 'public', name.split('/').slice(0, -1).join('/')), { recursive: true });
     writeFileSync(join(root, 'public', name), content);
@@ -44,7 +46,11 @@ describe('brand files of an application', () => {
     expect(iconLinks('/admin', root)).toEqual({
       icon: [
         { url: '/admin/icons/favicon.svg', type: 'image/svg+xml', media: '(prefers-color-scheme: light)' },
-        { url: '/admin/icons/favicon-dark.svg', type: 'image/svg+xml', media: '(prefers-color-scheme: dark)' },
+        {
+          url: '/admin/icons/favicon-dark.svg',
+          type: 'image/svg+xml',
+          media: '(prefers-color-scheme: dark)',
+        },
         { url: '/admin/icons/favicon.ico', sizes: '48x48' },
       ],
       apple: '/admin/icons/apple-touch-icon.png',

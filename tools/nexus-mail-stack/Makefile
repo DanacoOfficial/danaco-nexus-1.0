@@ -12,7 +12,7 @@ check:
 	$(COMPOSE) -f compose/compose.dev.yaml config --quiet
 	$(COMPOSE) -f compose/compose.test.yaml config --quiet
 	$(COMPOSE) -f compose/compose.observability.yaml config --quiet
-	docker run --rm -v "$$PWD:/mnt:ro" -w /mnt koalaman/shellcheck:stable -x scripts/*.sh *.sh tools/nexus/release-checks/*.sh
+	shellcheck -x scripts/*.sh *.sh ../nexus/release-checks/*.sh
 	docker run --rm -v "$$PWD/compose/observability:/etc/prometheus:ro" --entrypoint promtool prom/prometheus:v3.7.3 check config /etc/prometheus/prometheus.yml
 
 # Random secrets for a fresh installation; existing files are kept. The directory (0700) guards them on
@@ -42,15 +42,23 @@ secrets:
 	done
 	@chmod 644 compose/secrets/*
 
-# Images from sibling checkouts (no BuildKit required); REGISTRY and TAG as in compose/.env.
+# Images with the same Dockerfiles as deploy/steps/build-mail (no BuildKit required); REGISTRY and TAG as in compose/.env.
+# The build context is a copy of the files known to git (tracked and new, without ignored ones), like the clean source of a
+# release: the working tree with node_modules and .run would send several gigabytes to the Docker daemon.
 REGISTRY ?= nexus-mail
 TAG ?= dev
-BUILD := DOCKER_BUILDKIT=0 docker build -q
+ROOT := $(abspath ../..)
+CONTEXT := $(ROOT)/.run/nexus-mail-images
+BUILD := cd $(CONTEXT) && DOCKER_BUILDKIT=0 docker build -q
 images:
-	$(BUILD) -t $(REGISTRY)/control-plane:$(TAG) ../serwer
-	$(BUILD) -t $(REGISTRY)/stalwart-init:$(TAG) -f ../nexus-mail-server/docker/stalwart-init/Dockerfile ../serwer
-	$(BUILD) -t $(REGISTRY)/assistant:$(TAG) ../asystent
-	$(BUILD) -t $(REGISTRY)/admin-api:$(TAG) ../administracja
+	rm -rf $(CONTEXT) && mkdir -p $(CONTEXT)
+	cd $(ROOT) && git ls-files -z -co --exclude-standard | tar --null --ignore-failed-read -T - -cf - | tar -x -C $(CONTEXT)
+	chmod -R u=rwX,go=rX $(CONTEXT)
+	$(BUILD) -t $(REGISTRY)/control-plane:$(TAG) -f tools/nexus-mail-stack/docker/Dockerfile.control-plane .
+	$(BUILD) -t $(REGISTRY)/stalwart-init:$(TAG) -f tools/nexus-mail-server/docker/stalwart-init/Dockerfile .
+	$(BUILD) -t $(REGISTRY)/assistant:$(TAG) -f tools/nexus-mail-stack/docker/Dockerfile.assistant .
+	$(BUILD) -t $(REGISTRY)/admin-api:$(TAG) -f tools/nexus-mail-stack/docker/Dockerfile.admin-api .
 	for app in web account-center admin; do \
-	  $(BUILD) --build-arg APP=$$app -t $(REGISTRY)/$$app:$(TAG) ../aplikacja || exit 1; \
+	  ( $(BUILD) -f tools/nexus-mail-stack/docker/Dockerfile.client --build-arg APP=$$app -t $(REGISTRY)/$$app:$(TAG) . ) || exit 1; \
 	done
+	rm -rf $(CONTEXT)

@@ -54,12 +54,19 @@ export default tseslint.config(
   },
   // Expo config plugins and the Metro configuration are CommonJS modules read by the Expo CLI.
   {
-    files: ['apps/nexus-mail-mobile/plugins/*.js', 'apps/nexus-mail-mobile/targets/**/*.js', 'apps/nexus-mail-mobile/metro.config.js'],
+    files: [
+      'apps/nexus-mail-mobile/plugins/*.js',
+      'apps/nexus-mail-mobile/targets/**/*.js',
+      'apps/nexus-mail-mobile/metro.config.js',
+    ],
     rules: { '@typescript-eslint/no-require-imports': 'off' },
   },
   // Build scripts report to the terminal; the sanitizer entry runs inside the WebView of the app.
   {
-    files: ['apps/nexus-mail-{web,admin,account-center,desktop,mobile}/scripts/**/*.mjs', 'packages/nexus-mail-brand/scripts/**/*.mjs'],
+    files: [
+      'apps/nexus-mail-{web,admin,account-center,desktop,mobile}/scripts/**/*.mjs',
+      'packages/nexus-mail-brand/scripts/**/*.mjs',
+    ],
     rules: { 'no-console': 'off' },
   },
   {
@@ -92,8 +99,8 @@ export default tseslint.config(
       'apps/nexus-mail-mobile/metro.config.js',
       'tests/nexus-mail-client/e2e/**/*.ts',
       'tests/nexus-mail-client/perf/**/*.ts',
-      'playwright.config.ts',
-      'playwright.perf.config.ts',
+      'tests/nexus-mail-client/playwright.config.ts',
+      'tests/nexus-mail-client/playwright.perf.config.ts',
     ],
     ...tseslint.configs.disableTypeChecked,
   },

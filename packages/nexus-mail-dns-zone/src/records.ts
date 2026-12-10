@@ -144,9 +144,7 @@ export function publicKeyPemFromDkim(value: string, algorithm: 'rsa-sha256' | 'e
   const encoded = /(?:^|;)\s*p=([A-Za-z0-9+/=]+)/.exec(value)?.[1] ?? value.trim();
   const bytes = Buffer.from(encoded, 'base64');
   const der = algorithm === 'rsa-sha256' ? bytes : Buffer.concat([ED25519_SPKI_PREFIX, bytes]);
-  return createPublicKey({ key: der, format: 'der', type: 'spki' })
-    .export({ type: 'spki', format: 'pem' })
-    .toString();
+  return createPublicKey({ key: der, format: 'der', type: 'spki' }).export({ type: 'spki', format: 'pem' });
 }
 
 /**

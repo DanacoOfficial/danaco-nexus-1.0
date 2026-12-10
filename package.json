@@ -8,14 +8,16 @@
     "node": ">=24"
   },
   "scripts": {
-    "lint:nexus-mail": "eslint -c tools/workspace-config/nexus-mail/eslint.config.mjs --max-warnings 0 apps/nexus-mail-{web,admin,account-center,desktop,mobile} packages/nexus-mail-{bff,brand,client-core,design-system,domain,i18n,jmap-client,sync} tests/nexus-mail-client",
+    "lint:nexus-mail": "pnpm --dir apps/nexus-mail-mobile run build:sanitizer >/dev/null && eslint -c tools/workspace-config/nexus-mail/eslint.config.mjs --max-warnings 0 apps/nexus-mail-web apps/nexus-mail-admin apps/nexus-mail-account-center apps/nexus-mail-desktop apps/nexus-mail-mobile packages/nexus-mail-bff packages/nexus-mail-brand packages/nexus-mail-client-core packages/nexus-mail-design-system packages/nexus-mail-domain packages/nexus-mail-i18n packages/nexus-mail-jmap-client packages/nexus-mail-sync tests/nexus-mail-client",
     "test:nexus-mail": "vitest run -c tools/workspace-config/nexus-mail/vitest.config.ts --project unit",
     "test:nexus-mail:integration": "vitest run -c tools/workspace-config/nexus-mail/vitest.config.ts --project integration",
+    "test:nexus-mail:e2e": "playwright test -c tests/nexus-mail-client/playwright.config.ts",
+    "test:nexus-mail:perf": "playwright test -c tests/nexus-mail-client/playwright.perf.config.ts",
     "lint:nexus-mail-admin": "eslint -c tools/workspace-config/nexus-mail-admin/eslint.config.mjs --max-warnings 0 services/nexus-mail-admin-api packages/nexus-mail-rbac",
     "test:nexus-mail-admin": "vitest run -c tools/workspace-config/nexus-mail-admin/vitest.config.ts --project unit",
     "lint:nexus-mail-assistant": "eslint -c tools/workspace-config/nexus-mail-assistant/eslint.config.mjs --max-warnings 0 services/nexus-mail-assistant",
     "test:nexus-mail-assistant": "vitest run -c tools/workspace-config/nexus-mail-assistant/vitest.config.ts",
-    "lint:nexus-mail-server": "eslint -c tools/workspace-config/nexus-mail-server/eslint.config.mjs --max-warnings 0 services/nexus-mail-control-plane packages/nexus-mail-{dns-zone,mail-connectors,stalwart-client,stalwart-plan}",
+    "lint:nexus-mail-server": "eslint -c tools/workspace-config/nexus-mail-server/eslint.config.mjs --max-warnings 0 services/nexus-mail-control-plane packages/nexus-mail-dns-zone packages/nexus-mail-mail-connectors packages/nexus-mail-stalwart-client packages/nexus-mail-stalwart-plan",
     "test:nexus-mail-server": "vitest run -c tools/workspace-config/nexus-mail-server/vitest.config.ts --project unit",
     "lint:nexus-one-sync": "eslint -c tools/workspace-config/nexus-one-sync/eslint.config.js services/nexus-one-sync packages/nexus-one-service-kit",
     "test:nexus-one-sync": "vitest run -c tools/workspace-config/nexus-one-sync/vitest.config.ts --coverage",

@@ -18,14 +18,15 @@ import {
   type Mailbox,
   type StateChange,
   subscribe,
-} from '../../packages/nexus-mail-jmap-client/src/index.js';
+} from '../../../packages/nexus-mail-jmap-client/src/index.js';
 
 /**
  * The shared JMAP client against the local Stalwart stack of nexus-mail-server
- * (`scripts/dev-stack.sh up`). Mailboxes are created through the management API with passwords, so
+ * (`tools/nexus-mail-server/dev-stack.sh up`). Mailboxes are created through the management API with passwords, so
  * the test authenticates with Basic; production clients send Nexus Accounts bearer tokens.
  */
-const run = process.env['DANACO_NEXUS_1_STACK_RUN'] ?? join(import.meta.dirname, '../../../serwer/.run');
+const run =
+  process.env['DANACO_NEXUS_1_STACK_RUN'] ?? join(import.meta.dirname, '../../../.run/nexus-mail-server');
 const settings = existsSync(join(run, 'stack.env'))
   ? Object.fromEntries(
       readFileSync(join(run, 'stack.env'), 'utf8')

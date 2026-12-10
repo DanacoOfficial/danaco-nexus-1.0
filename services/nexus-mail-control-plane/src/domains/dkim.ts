@@ -45,14 +45,14 @@ export function generateDkimPair(now: Date, sequence: number): GeneratedDkimKey[
     {
       algorithm: 'rsa-sha256',
       selector: names.rsa,
-      privateKeyPem: rsa.privateKey.export({ type: 'pkcs8', format: 'pem' }).toString(),
-      publicKeyPem: rsa.publicKey.export({ type: 'spki', format: 'pem' }).toString(),
+      privateKeyPem: rsa.privateKey.export({ type: 'pkcs8', format: 'pem' }),
+      publicKeyPem: rsa.publicKey.export({ type: 'spki', format: 'pem' }),
     },
     {
       algorithm: 'ed25519-sha256',
       selector: names.ed25519,
-      privateKeyPem: ed25519.privateKey.export({ type: 'pkcs8', format: 'pem' }).toString(),
-      publicKeyPem: ed25519.publicKey.export({ type: 'spki', format: 'pem' }).toString(),
+      privateKeyPem: ed25519.privateKey.export({ type: 'pkcs8', format: 'pem' }),
+      publicKeyPem: ed25519.publicKey.export({ type: 'spki', format: 'pem' }),
     },
   ];
 }

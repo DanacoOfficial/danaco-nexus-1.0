@@ -78,6 +78,7 @@ dist/
 /services/nexus-api/dane/
 /services/nexus-home/dane/
 tools/nexus/release-checks/*.env
+/tools/nexus-mail-stack/compose/secrets/
 /apps/nexus-one-browser/chromium/
 storybook-static/
 # Pliki generowane przez apps/nexus-web/scripts/assets.py (tracked pliki tego katalogu pozostają śledzone)

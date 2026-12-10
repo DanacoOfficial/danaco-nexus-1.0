@@ -37,7 +37,9 @@ describe('withFileSecrets', () => {
 
   it('reads real files by default', () => {
     const directory = mkdtempSync(join(tmpdir(), 'secrets-'));
-    onTestFinished(() => rmSync(directory, { recursive: true, force: true }));
+    onTestFinished(() => {
+      rmSync(directory, { recursive: true, force: true });
+    });
     writeFileSync(join(directory, 'issuer'), 'https://home.example.com');
     expect(
       loadConfig({ ...base, HOME_ISSUER_FILE: join(directory, 'issuer'), HOME_ISSUER: undefined })

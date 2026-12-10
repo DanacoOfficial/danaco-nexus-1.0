@@ -96,7 +96,9 @@ describe('configuration', () => {
       ),
     ).toMatchObject({ SERVICE_TOKENS: 't'.repeat(32), WEBHOOK_SECRET: 'set' });
     const directory = mkdtempSync(join(tmpdir(), 'secrets-'));
-    onTestFinished(() => rmSync(directory, { recursive: true, force: true }));
+    onTestFinished(() => {
+      rmSync(directory, { recursive: true, force: true });
+    });
     writeFileSync(join(directory, 'webhook'), 'w'.repeat(40));
     writeFileSync(join(directory, 'mail-token-key'), `${MAIL_TOKEN_KEY}\n`);
     const config = loadConfig({

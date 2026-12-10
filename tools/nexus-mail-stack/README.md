@@ -34,7 +34,7 @@
 | **Poza zakresem** | kolejność kroków na serwerze produkcyjnym — [Stos etapu](README.md); wdrożenie samodzielnego hosta — [Wdrożenie](../../docs/architecture/nexus-mail/deployment.md) |
 | **Dokument nadrzędny** | [Spis dokumentacji](../../docs/architecture/nexus-mail/README.md) |
 | **Dokumenty powiązane** | [Stos etapu](README.md) · [Wdrożenie](../../docs/architecture/nexus-mail/deployment.md) · [Runbook operacyjny](../../docs/architecture/nexus-mail/operations.md) · [Serwer](../../docs/architecture/nexus-mail/server-overview.md) |
-| **Źródła normatywne** | `Makefile` · `compose/` · `deploy/` · `scripts/maintenance.sh` |
+| **Źródła normatywne** | `Makefile` · `compose/` · `stack.sh` · `docker/` · `scripts/maintenance.sh` · `deploy/steps/build-mail` |
 | **Zasada nadrzędna** | Gdy opis i pliki Compose lub skrypty różnią się, rozstrzygają pliki Compose i skrypty. |
 
 ---
@@ -57,11 +57,11 @@
 
 ## 1. Przeznaczenie
 
-Wdrożenie Nexus Mail na jednym hoście: Docker Compose (`compose/`), stos etapów na serwerze produkcyjnym i haki wydań (`deploy/`), skrypty kontrolne i konserwacyjne (`scripts/`), pomiary (`perf/`).
+Wdrożenie Nexus Mail na jednym hoście: Docker Compose (`compose/`), sterowanie stosem wydania (`stack.sh`), pliki Dockerfile obrazów (`docker/`), skrypty kontrolne i konserwacyjne (`scripts/`), pomiary (`perf/`). Obrazy wydania buduje krok `deploy/steps/build-mail` w katalogu głównym repozytorium.
 Kto korzysta: administrator hosta, skrypty wydań (`wydania` w repozytorium platformy) i programiści stosu lokalnego.
 
 Nie ma i nie jest obiecywane: Helm i Terraform ([ADR-0034](../../docs/adr/nexus-mail/0034-without-helm-terraform-and-backup.md)), kopii zapasowych (decyzja właściciela z 11.10.2026),
-GitHub Actions ani CI zdalnego; wydania i kontrole wykonuje lokalna kontrola wydań (`tools/nexus/release-checks/aplikacja.sh`, [ADR-0038](../../docs/adr/nexus-mail/0038-check-local-instead-ci.md)).
+GitHub Actions ani CI zdalnego; wydania i kontrole wykonuje lokalna kontrola wydań (`tools/run-tests.sh` w katalogu głównym repozytorium i `make check`, [ADR-0038](../../docs/adr/nexus-mail/0038-check-local-instead-ci.md)).
 
 ---
 
@@ -72,12 +72,12 @@ GitHub Actions ani CI zdalnego; wydania i kontrole wykonuje lokalna kontrola wyd
 | `README.md` | ten opis | zespół (git) | tak |
 | `Makefile` | sekrety, obrazy, kontrole statyczne | zespół (git) | tak |
 | `compose/` | modele Compose, Caddy, monitoring, TLS i klucze deweloperskie | zespół (git) | tak |
-| `deploy/` | stos etapów na serwerze produkcyjnym i haki wydań | zespół (git) | tak |
+| `stack.sh`, `secrets-permissions.sh` | sterowanie stosem wydania i prawa plików sekretów (kopiowane do wydania) | zespół (git) | tak |
+| `docker/` | pliki Dockerfile obrazów control-plane, admin-api, assistant i klientów | zespół (git) | tak |
 | `scripts/` | konserwacja, klucze deweloperskie, test dymny | zespół (git) | tak |
 | `perf/` | generatory obciążenia i procedura pomiarów | zespół (git) | tak |
-| `docs/architecture/nexus/` | opis katalogu dokumentacji infrastruktury | zespół (git) | tak |
-| `CHANGELOG.md`, `LICENSE` | historia zmian i licencja | zespół (git) | tak |
-| `.github/CODEOWNERS`, `.gitignore` | właściciele kodu i wzorce ignorowanych plików | zespół (git) | tak |
+| `stalwart-trials.sh`, `stalwart-trials.mjs` | próby API zarządzania Stalwarta etapu | zespół (git) | tak |
+| `.env.example` | wzór zmiennych Compose | zespół (git) | tak |
 
 ---
 
@@ -86,7 +86,7 @@ GitHub Actions ani CI zdalnego; wydania i kontrole wykonuje lokalna kontrola wyd
 | Cel | Polecenie |
 |---|---|
 | Sekrety (losowe, `compose/secrets`, 0600; istniejące zostają) | `make secrets` |
-| Obrazy z sąsiednich katalogów (bez BuildKit) | `make images` (`REGISTRY`, `TAG`) |
+| Obrazy z plików znanych gitowi, tymi samymi plikami Dockerfile co wydanie (bez BuildKit; kontekst w `.run/nexus-mail-images` katalogu głównego, usuwany po budowie) | `make images` (`REGISTRY`, `TAG`) |
 | Kontrole statyczne: modele Compose, shellcheck skryptów, konfiguracja Prometheusa | `make check` |
 | Uruchomienie produkcyjne | `cp compose/.env.example compose/.env`, uzupełnić, `docker compose -f compose/compose.yaml up -d` |
 | Uruchomienie deweloperskie (porty 127.0.0.1 z tabeli w `CLAUDE.md`, bez Caddy) | `docker compose -f compose/compose.yaml -f compose/compose.dev.yaml up -d` |
@@ -157,7 +157,7 @@ Sekrety trafiają do usług wyłącznie jako pliki (`*_FILE`, `/run/secrets`); `
 ## 8. Stos deweloperski na hoście produkcyjnym
 
 Host serwer produkcyjny jest produkcyjny dla innych usług, ale stos deweloperski wolno na nim uruchomić, bo słucha wyłącznie na 127.0.0.1 (tabela portów w `CLAUDE.md`).
-Po pracy należy go zatrzymać: `serwer/scripts/dev-stack.sh down`, a kontenery `nexus-mail-postgres` (127.0.0.1:15432) i `nexus-mail-valkey` (127.0.0.1:16379) przez
+Po pracy należy go zatrzymać: `tools/nexus-mail-server/dev-stack.sh down`, a kontenery `nexus-mail-postgres` (127.0.0.1:15432) i `nexus-mail-valkey` (127.0.0.1:16379) przez
 `docker compose -f compose/compose.yaml -f compose/compose.dev.yaml down`. Sprawdzenie, czy nic nie zostało: `docker ps --filter name=nexus-mail`
 (poza kontenerami etapów `nexus-mail-staging` i `nexus-mail-production`).
 

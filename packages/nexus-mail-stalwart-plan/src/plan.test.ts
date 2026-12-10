@@ -537,7 +537,9 @@ describe('cli', () => {
 
   it('renders a plan from an environment file', () => {
     const directory = mkdtempSync(join(tmpdir(), 'plan-'));
-    onTestFinished(() => rmSync(directory, { recursive: true, force: true }));
+    onTestFinished(() => {
+      rmSync(directory, { recursive: true, force: true });
+    });
     const path = join(directory, 'env.json');
     writeFileSync(path, JSON.stringify(baseEnvironment()));
     let output = '';

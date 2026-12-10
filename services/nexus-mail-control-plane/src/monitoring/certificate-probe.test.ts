@@ -18,7 +18,9 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { tlsCertificateProbe } from './certificate-probe.js';
 
 const directory = mkdtempSync(join(tmpdir(), 'certificate-probe-'));
-afterAll(() => rmSync(directory, { recursive: true, force: true }));
+afterAll(() => {
+  rmSync(directory, { recursive: true, force: true });
+});
 let server: Server;
 let port: number;
 

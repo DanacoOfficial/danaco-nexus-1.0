@@ -199,7 +199,9 @@ describe('container secrets', () => {
       ),
     ).toMatchObject({ SESSION_KEY: 'k', VALKEY_URL: 'set' });
     const directory = mkdtempSync(join(tmpdir(), 'secrets-'));
-    onTestFinished(() => rmSync(directory, { recursive: true, force: true }));
+    onTestFinished(() => {
+      rmSync(directory, { recursive: true, force: true });
+    });
     writeFileSync(join(directory, 'key'), 'from-file');
     expect(withFileSecrets({ SESSION_KEY_FILE: join(directory, 'key') })['SESSION_KEY']).toBe('from-file');
   });
@@ -630,10 +632,13 @@ describe('JMAP proxy', () => {
           headers: { 'content-type': 'text/html', 'content-disposition': 'inline; filename="a.html"' },
         }),
     );
-    const download = await proxyJmap(new Request(`${PUBLIC}/bff/jmap/download/a1/b1/a.html?accept=text%2Fhtml`), {
-      ...base,
-      sessionId,
-    });
+    const download = await proxyJmap(
+      new Request(`${PUBLIC}/bff/jmap/download/a1/b1/a.html?accept=text%2Fhtml`),
+      {
+        ...base,
+        sessionId,
+      },
+    );
     expect(download.headers.get('content-disposition')).toBe('attachment; filename="a.html"');
     expect(download.headers.get('content-security-policy')).toBe("default-src 'none'; sandbox");
     expect(download.headers.get('x-content-type-options')).toBe('nosniff');
@@ -679,7 +684,8 @@ describe('JMAP proxy', () => {
       (await proxyJmap(new Request(`${PUBLIC}/bff/jmap/session`), { ...base, sessionId: undefined })).status,
     ).toBe(401);
     expect(
-      (await proxyJmap(new Request(`${PUBLIC}/bff/.well-known/jmap`), { ...base, sessionId: 'expired' })).status,
+      (await proxyJmap(new Request(`${PUBLIC}/bff/.well-known/jmap`), { ...base, sessionId: 'expired' }))
+        .status,
     ).toBe(401);
   });
 
@@ -697,9 +703,9 @@ describe('JMAP proxy', () => {
       ...base,
       sessions: { mailToken: () => Promise.reject(new Error('valkey down')) } as unknown as SessionStore,
     };
-    await expect(proxyJmap(new Request(`${PUBLIC}/bff/jmap/session`), { ...broken, sessionId })).rejects.toThrow(
-      'valkey down',
-    );
+    await expect(
+      proxyJmap(new Request(`${PUBLIC}/bff/jmap/session`), { ...broken, sessionId }),
+    ).rejects.toThrow('valkey down');
   });
 });
 

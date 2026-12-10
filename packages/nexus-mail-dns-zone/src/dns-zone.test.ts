@@ -37,11 +37,13 @@ import { fromAnswer, queryDns, toAnswer } from './wire.js';
 
 const rsa = generateKeyPairSync('rsa', { modulusLength: 2048 });
 const ed = generateKeyPairSync('ed25519');
-const rsaPem = rsa.publicKey.export({ type: 'spki', format: 'pem' }).toString();
-const edPem = ed.publicKey.export({ type: 'spki', format: 'pem' }).toString();
+const rsaPem = rsa.publicKey.export({ type: 'spki', format: 'pem' });
+const edPem = ed.publicKey.export({ type: 'spki', format: 'pem' });
 
 const directory = mkdtempSync(join(tmpdir(), 'dns-zone-'));
-afterAll(() => rmSync(directory, { recursive: true, force: true }));
+afterAll(() => {
+  rmSync(directory, { recursive: true, force: true });
+});
 execFileSync(
   'openssl',
   [
@@ -129,7 +131,9 @@ describe('generateMailZone', () => {
 
   it('points openpgpkey at the web host, where the control plane serves the key directory', () => {
     expect(
-      records.filter((entry) => entry.record.name === 'openpgpkey.nexus-mail.test.' && entry.record.type === 'CNAME'),
+      records.filter(
+        (entry) => entry.record.name === 'openpgpkey.nexus-mail.test.' && entry.record.type === 'CNAME',
+      ),
     ).toHaveLength(1);
   });
 

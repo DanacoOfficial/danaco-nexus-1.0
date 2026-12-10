@@ -140,9 +140,11 @@ pnpm_suites() {
   done
   return "$wynik"
 }
+# Krok mail: lint (ESLint z typami) i testy jednostkowe czterech obszarów Nexus Mail.
 mail() {
   pnpm_workspace &&
-    pnpm_suites test:nexus-mail test:nexus-mail-admin test:nexus-mail-assistant test:nexus-mail-server
+    pnpm_suites lint:nexus-mail lint:nexus-mail-admin lint:nexus-mail-assistant lint:nexus-mail-server \
+      test:nexus-mail test:nexus-mail-admin test:nexus-mail-assistant test:nexus-mail-server
 }
 # Strony wbudowane Nexus One (apps/nexus-one-browser/webui, osobny obszar pnpm) używają zbudowanych pakietów
 # @nexus/lit, @nexus/styles i @nexus/tokens; pakiet marki nie jest budowany, bo nadpisuje śledzone pliki znaku.

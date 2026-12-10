@@ -32,7 +32,9 @@ describe('withFileSecrets', () => {
 
   it('loads the configuration with secrets from real files', () => {
     const directory = mkdtempSync(join(tmpdir(), 'secrets-'));
-    onTestFinished(() => rmSync(directory, { recursive: true, force: true }));
+    onTestFinished(() => {
+      rmSync(directory, { recursive: true, force: true });
+    });
     writeFileSync(join(directory, 'db'), 'postgres://u:p@127.0.0.1:15432/admin\n');
     writeFileSync(join(directory, 'key'), `nxa_${'k'.repeat(43)}\n`);
     const config = loadConfig({
