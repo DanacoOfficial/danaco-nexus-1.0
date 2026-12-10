@@ -25,6 +25,22 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersjonowanie:
 ### Dodane
 - Kontrola standardu projektu (`tools/standard`, profil `wieloskladnikowy`, `.github/project-standard.json`) w hakach `pre-commit` i `pre-push`.
 - Kontrola wartości zależnych od środowiska (`tests/environment`): zero ścieżek serwera, zapadka dla adresów z portem, adresów baz i domen własnych.
+- Krok `links` w `tools/run-tests.sh` (`fast` i `full`): odnośniki lokalne i kotwice w plikach Markdown śledzonych przez git (lychee offline).
+- Krok `mail` w `tools/run-tests.sh` z lintem czterech obszarów Nexus Mail; skrypty `test:nexus-mail:e2e` i `test:nexus-mail:perf`.
+- Strona główna Nexus Home pokazuje stan „Dostępna” Nexus Mail według `GET /api/account/apps`.
+
+### Naprawione
+- Budowa wydania Nexusa (`deploy/steps/build-nexus`) znów robi prerender stron mapy witryny i kontrolę języka witryny; bez tego wydanie podawało robotom pustą powłokę.
+- Płaszczyzna sterowania Nexus Mail przyjmuje partie webhooka Stalwarta do 64 MB i 250 000 zdarzeń (wcześniej 413 powyżej 8 MB i ponowienia w pętli) i zapisuje je wielowierszowo.
+- Wykaz pobrań Nexus One trafia do `apps/nexus-home-web/download/nexus-one.json` (wcześniej poza stronę).
+- Plan Stalwarta serwera poczty hosta z pliku wskazanego `DANACO_NEXUS_1_MAIL_HOST_ENVIRONMENT`.
+- Okno nowej wiadomości Nexus Mail desktop otwiera się bez blokady wątku głównego (komenda `open_compose` asynchroniczna).
+- Test dymny izolacji kont przez Nexus Home (rejestracja, logowanie SSO, usunięcie konta).
+- Skrypty `lint:nexus-mail*` działają w `sh` pnpm (bez rozwijania nawiasów); 41 zgłoszeń lintu poprawionych.
+
+### Bezpieczeństwo
+- Aktualizacje zależności z podatnościami: nodemailer 10.1.4, fastify 5.12.6, vitest 5.0.5, fast-xml-parser 5.12.1, crate'y Rust klienta desktop (rustls, tokio, url i inne).
+- Obrazy Nexus Mail i `stalwart-init` aktualizują pakiety Debiana przy budowie: 0 naprawialnych podatności HIGH i CRITICAL (Trivy).
 
 ### Usunięte
 - Pliki zależne od konkretnego serwera: jednostki systemd, strony serwera HTTP, instalatory hosta, skrypty dotychczasowego systemu wydań, pliki ze zmiennymi etapów.
