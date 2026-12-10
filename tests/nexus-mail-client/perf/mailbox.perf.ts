@@ -11,7 +11,7 @@
 import { execFileSync } from 'node:child_process';
 import { appendFileSync } from 'node:fs';
 import { expect, type Page, test } from '@playwright/test';
-import { createUser } from '../e2e/accounts';
+import { createUser, signInToMail } from '../e2e/accounts';
 
 const MESSAGES = Number(process.env['PERF_MESSAGES'] ?? 10_000);
 const RUNS = Number(process.env['PERF_RUNS'] ?? 10);
@@ -71,11 +71,8 @@ test('mailbox of 10 000 messages: list and search latency', async ({ page }) => 
     { stdio: 'inherit' },
   );
 
-  await page.goto('/');
-  await page.getByLabel('Adres e-mail').fill(user.email);
-  await page.getByLabel('Hasło').fill(user.password);
-  await page.getByRole('button', { name: 'Dalej' }).click();
-  await expect(page.getByRole('navigation', { name: 'Foldery' })).toBeVisible();
+  // The same sign-in as the e2e scenarios: webmail start page, Nexus Home form, mailbox.
+  await signInToMail(page, user);
 
   // Delivery finishes asynchronously; wait until every message is in the store.
   await expect(async () => {
