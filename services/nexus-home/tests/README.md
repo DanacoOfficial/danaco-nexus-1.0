@@ -56,7 +56,7 @@ Zespół Nexus Home (programiści i agenci) oraz kontrola wydań Nexus Home.
 | `test_move_plans.py` | Przejście bazy na plany platformy z 07.10.2026: ``nexus-home-cli plany-platformy`` | zespół (git) | tak |
 | `test_family_company.py` | Panel konta: rodzina, organizacja i dane Sync (Home jako proxy do Nexusa i Sync, atrapy usług) | zespół (git) | tak |
 | `test_deletion_sync.py` | Usuwanie danych Sync Nexus One po usunięciu konta (``nexus_home.sync_usuwanie``) | zespół (git) | tak |
-| `test_index_nexus_one.py` | Kopiowanie wykazu pobrań Nexus One na stronę (`deploy/wykaz-nexus-one.py`): apk i sklep, odrzucenie błędnych wpisów, sprawdzenie zgodności | zespół (git) | tak |
+| `test_index_nexus_one.py` | Kopiowanie wykazu pobrań Nexus One na stronę (`tools/nexus-home/index-nexus-one.py`): apk i sklep, odrzucenie błędnych wpisów, sprawdzenie zgodności | zespół (git) | tak |
 
 ## Sprzątanie
 

@@ -9,7 +9,7 @@
 # Author:           Danaco Official
 # Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
-"""Kopiuje wykaz pobrań Nexus One (``wydania.json`` z repozytorium wydań) do ``strona/download/nexus-one.json``.
+"""Kopiuje wykaz pobrań Nexus One (``wydania.json`` z repozytorium wydań) do ``apps/nexus-home-web/download/nexus-one.json``.
 
 Wykaz zapisują skrypty publikacji Nexus One (``catalog-releases.py strona``): ``{"wersje": [{"wersja", "data",
 "kanal", "zmiany", "pliki": [{"system", "architektura", "rodzaj", "nazwa", "adres", "sha256", "rozmiar"}]}]}``.
@@ -17,7 +17,7 @@ Strona produktu czyta z ``pliki[]`` rodzaje ``metainstalator`` i ``instalator`` 
 adres, rozmiar i sumę SHA-256) oraz ``sklep`` (Google Play; sam adres ``https``, bez pliku). Skrypt sprawdza te
 założenia przed zapisem, więc błędny wykaz nie trafia na stronę; innych rodzajów nie przenosi.
 
-  deploy/wykaz-nexus-one.py ŚCIEŻKA/wydania.json [--sprawdz]
+  tools/nexus-home/index-nexus-one.py ŚCIEŻKA/wydania.json [--sprawdz]
 
 Bez ``--sprawdz`` zapisuje plik strony (zmianę trzeba zatwierdzić i wydać Nexus Home: strona działa z niezmiennej
 wersji). ``--sprawdz`` kończy kodem 1, gdy plik strony różni się od wygenerowanego. Skrypt nie wywołuje sieci.
@@ -30,7 +30,7 @@ import re
 import sys
 from pathlib import Path
 
-CEL = Path(__file__).resolve().parents[1] / "strona" / "download" / "nexus-one.json"
+CEL = Path(__file__).resolve().parents[2] / "apps" / "nexus-home-web" / "download" / "nexus-one.json"
 RODZAJE = ("metainstalator", "instalator", "apk", "sklep")
 RODZAJE_Z_PLIKIEM = ("metainstalator", "instalator", "apk")
 SUMA = re.compile(r"[0-9a-f]{64}")

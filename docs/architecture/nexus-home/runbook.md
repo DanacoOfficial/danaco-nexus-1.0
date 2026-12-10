@@ -226,9 +226,9 @@ ręcznych.
 
 ### 6.3 Rejestracja z adresem w domenie kont
 
-Domenę `nexus.mail.pl` na obu etapach dopisuje `install-stage.sh` (`DANACO_NEXUS_1_HOME_MAIL_DOMAIN_ACCOUNTS`);
-adres Nexus Mail dopisuje tak samo (`DANACO_NEXUS_1_HOME_MAIL_URL`: `http://127.0.0.1:8913` na production,
-`http://127.0.0.1:8903` w stagingu; nadpisanie opcją `--mail`, Wdrożenie). Rejestracja wymaga
+Domenę `nexus.mail.pl` na obu etapach ustawia administrator w pliku środowiska etapu (`DANACO_NEXUS_1_HOME_MAIL_DOMAIN_ACCOUNTS`);
+adres Nexus Mail tak samo (`DANACO_NEXUS_1_HOME_MAIL_URL`: `http://127.0.0.1:8913` na production,
+`http://127.0.0.1:8903` w stagingu). Rejestracja wymaga
 `DANACO_NEXUS_1_HOME_MAIL_DOMAIN_ACCOUNTS`, `DANACO_NEXUS_1_HOME_MAIL_URL` i pliku `DANACO_NEXUS_1_HOME_MAIL_SECRET_FILE` (klucz
 usługi Home dla płaszczyzny sterowania Nexus Mail). Bez Mail rejestracja odpowiada 503
 `poczta_niedostepna` i nie zakłada konta ([ADR-0010](../../adr/nexus-home/0010-address-accounts-is-mailbox-nexus-mail.md)).
@@ -299,7 +299,7 @@ tekstem statycznym) oraz teksty „w przygotowaniu” w `payments/plans.py` (pla
 panel; ręcznie zostają w niej tylko stany aplikacji na komputer i telefon
 (`strona/nexus-mail.html`, sekcja `#aplikacje`).
 
-Wykaz pobrań Nexus One (Windows x64 i Android: pliki `metainstalator`, `instalator`, `apk` oraz wpis `sklep` z adresem `https` Google Play) trafia na stronę po publikacji skryptami Nexus One (`catalog-releases.py strona`): `deploy/wykaz-nexus-one.py ŚCIEŻKA/wydania.json` sprawdza wpisy (adres `https`, suma SHA-256 i rozmiar plików) i zapisuje `strona/download/nexus-one.json`; zmianę zatwierdza się w repozytorium i wydaje razem z kolejną wersją Home (strona działa z niezmiennej wersji). Instalatory Windows nie są podpisane, strona mówi o tym wprost. Powrót logowania Androida (`/oauth/nexus-one/android`, klient `nexus-one-android`) wymaga na domenie głównej pliku `/.well-known/assetlinks.json` z odciskami podpisu aplikacji; plik podaje API Nexusa po uzupełnieniu odcisków przez właściciela, a serwer Caddy musi kierować tę ścieżkę do niego.
+Wykaz pobrań Nexus One (Windows x64 i Android: pliki `metainstalator`, `instalator`, `apk` oraz wpis `sklep` z adresem `https` Google Play) trafia na stronę po publikacji skryptami Nexus One (`catalog-releases.py strona`): `tools/nexus-home/index-nexus-one.py ŚCIEŻKA/wydania.json` sprawdza wpisy (adres `https`, suma SHA-256 i rozmiar plików) i zapisuje `apps/nexus-home-web/download/nexus-one.json`; zmianę zatwierdza się w repozytorium i wydaje razem z kolejną wersją Home (strona działa z niezmiennej wersji). Instalatory Windows nie są podpisane, strona mówi o tym wprost. Powrót logowania Androida (`/oauth/nexus-one/android`, klient `nexus-one-android`) wymaga na domenie głównej pliku `/.well-known/assetlinks.json` z odciskami podpisu aplikacji; plik podaje API Nexusa po uzupełnieniu odcisków przez właściciela, a serwer Caddy musi kierować tę ścieżkę do niego.
 
 ---
 
@@ -346,7 +346,7 @@ do rewizji `0001` tym samym `--migruj`: istniejące tabele zostają, brakujące 
 |---|---|
 | Klucz szyfrujący sekrety TOTP | `CLI mfa-klucz utworz` raz na etap (plik 0600, istniejącego nie nadpisuje); `CLI mfa-klucz pokaz` sprawdza plik. Bez klucza aplikacja uwierzytelniająca jest niedostępna. Utrata klucza unieważnia sekrety wszystkich kont |
 | Użytkownik zgubił telefon i kody | `CLI konto mfa-wylacz ADRES --powod "…"`: zdejmuje TOTP, kody i klucze dostępu, kończy sesje; wpis w `administracja_czynnosci` |
-| Wylogowanie jednokrotne | `DANACO_NEXUS_1_HOME_OIDC_LOGOUT_BACKEND` (JSON `{"<client_id>": "https://…"}`) dla `nexus-mail-*` (wpis domyślny `deploy/install-stage.sh`: każdy z pięciu klientów `nexus-mail-*` na `<DANACO_NEXUS_1_HOME_MAIL_URL>/v1/auth/backchannel-logout`, czyli `http://127.0.0.1:8913/…` produkcja i `http://127.0.0.1:8903/…` staging; token niesie `sub` i `sid` rodziny, więc Nexus Mail kończy tylko tę sesję), `nexus-web` (`https://app.danaco-nexus.pl/api/auth/home/logout-backend`, staging `https://test-app.danaco-nexus.pl/api/auth/home/logout-backend`), `nexus-one-desktop`, `nexus-one-android` (Sync: `https://api.danaco-nexus.pl/nexus-one2/konto/oauth2/backchannel-logout`, staging `https://test.danaco-nexus.pl/nexus-one2/konto/oauth2/backchannel-logout`); kontrola `CLI wylogowania-zaplecza kontrola` (kod 1 przy zaległych, porzuconych albo odrzuconych), `ponow` wysyła wszystkie oczekujące od razu |
+| Wylogowanie jednokrotne | `DANACO_NEXUS_1_HOME_OIDC_LOGOUT_BACKEND` (JSON `{"<client_id>": "https://…"}`) dla `nexus-mail-*` (wartość w pliku środowiska etapu: każdy z pięciu klientów `nexus-mail-*` na `<DANACO_NEXUS_1_HOME_MAIL_URL>/v1/auth/backchannel-logout`, czyli `http://127.0.0.1:8913/…` produkcja i `http://127.0.0.1:8903/…` staging; token niesie `sub` i `sid` rodziny, więc Nexus Mail kończy tylko tę sesję), `nexus-web` (`https://app.danaco-nexus.pl/api/auth/home/logout-backend`, staging `https://test-app.danaco-nexus.pl/api/auth/home/logout-backend`), `nexus-one-desktop`, `nexus-one-android` (Sync: `https://api.danaco-nexus.pl/nexus-one2/konto/oauth2/backchannel-logout`, staging `https://test.danaco-nexus.pl/nexus-one2/konto/oauth2/backchannel-logout`); kontrola `CLI wylogowania-zaplecza kontrola` (kod 1 przy zaległych, porzuconych albo odrzuconych), `ponow` wysyła wszystkie oczekujące od razu |
 | Logowanie Google i Microsoft | `DANACO_NEXUS_1_HOME_SSO_GOOGLE_CLIENT_ID`, `DANACO_NEXUS_1_HOME_SSO_MICROSOFT_CLIENT_ID` (+ `…_DZIERZAWA`) i pliki sekretów `sekrety/sso-google-sekret`, `sekrety/sso-microsoft-sekret` (0600); adres powrotu u dostawcy: `<DANACO_NEXUS_1_HOME_PUBLIC_URL>/api/account/sso/<google\|microsoft>/powrot`. Bez wartości przycisków nie ma |
 | Captcha Turnstile | `DANACO_NEXUS_1_HOME_TURNSTILE_KEY_SITES` i plik `sekrety/turnstile-sekret`; serwer Caddy dopuszcza `challenges.cloudflare.com` w CSP. Pusty klucz wyłącza kontrolę |
 | Klucze dostępu | `DANACO_NEXUS_1_HOME_WEBAUTHN_RP_ID` i `DANACO_NEXUS_1_HOME_WEBAUTHN_ORIGINS` (domyślnie z `PUBLIC_URL`); etap pod adresem IP ich nie oferuje |

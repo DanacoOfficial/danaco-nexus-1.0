@@ -8,7 +8,7 @@
 # Author:           Danaco Official
 # Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
-"""Kopiowanie wykazu pobrań Nexus One na stronę: ``deploy/wykaz-nexus-one.py``."""
+"""Kopiowanie wykazu pobrań Nexus One na stronę: ``tools/nexus-home/index-nexus-one.py``."""
 
 from __future__ import annotations
 
@@ -92,6 +92,17 @@ def test_sprawdzenie_wykrywa_rozbieznosc(skrypt: ModuleType, tmp_path: Path) -> 
     zrodlo.write_text(json.dumps(_wykaz([_apk()])), encoding="utf-8")
     skrypt.CEL.write_text('{"wersje": []}\n', encoding="utf-8")
     assert skrypt.main([str(zrodlo), "--sprawdz"]) == 1
+
+
+def test_domyslny_cel_to_plik_strony() -> None:
+    """Bez podmiany skrypt pisze do wykazu, który czyta strona Home, a nie obok katalogu narzędzi."""
+    specyfikacja = importlib.util.spec_from_file_location("wykaz_nexus_one_cel", SKRYPT)
+    assert specyfikacja is not None and specyfikacja.loader is not None
+    modul = importlib.util.module_from_spec(specyfikacja)
+    specyfikacja.loader.exec_module(modul)
+    assert modul.CEL == product_root() / "strona" / "download" / "nexus-one.json"
+    assert modul.CEL.is_file()
+
 
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl

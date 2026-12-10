@@ -109,7 +109,7 @@ hasła.
 
 | Zmienna | Znaczenie |
 |---|---|
-| `DANACO_NEXUS_1_HOME_NEXUS_URL`, `DANACO_NEXUS_1_HOME_NEXUS_SECRET_FILE` | adres Nexusa w pętli zwrotnej i plik sekretu; zapisuje je `deploy/install-stage.sh --nexus URL`; sekret ma te same bajty co `home-sekret-wewnetrzny` Nexusa |
+| `DANACO_NEXUS_1_HOME_NEXUS_URL`, `DANACO_NEXUS_1_HOME_NEXUS_SECRET_FILE` | adres Nexusa w pętli zwrotnej i plik sekretu; ustawia je administrator w pliku środowiska etapu; sekret ma te same bajty co `home-sekret-wewnetrzny` Nexusa |
 | `DANACO_NEXUS_1_HOME_SYNC_URL`, `DANACO_NEXUS_1_HOME_SYNC_SECRET_FILE` | adres serwera Sync i plik sekretu; wspólne z usuwaniem danych Sync |
 
 ---

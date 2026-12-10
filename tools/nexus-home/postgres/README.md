@@ -16,7 +16,7 @@ Skrypt roli i bazy Nexus Home w klastrze PostgreSQL Nexusa (`danaco-nexus-postgr
 
 ## Kto korzysta
 
-`deploy/install-stage.sh` (wywołuje skrypt rolą administracyjną klastra przy instalacji etapu).
+Administrator środowiska przy zakładaniu etapu: skrypt uruchamia rola administracyjna klastra (repozytorium nie zawiera instalatora etapu; wydania prowadzi `danaco-release`, opis w `deploy/README.md`).
 
 ## Wykaz
 

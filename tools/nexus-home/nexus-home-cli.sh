@@ -93,7 +93,7 @@ if [ -z "$WERSJA" ] || [ ! -x "$CLI" ]; then
   exit 1
 fi
 if [ ! -f "$KONFIGURACJA/nexus-home.env" ]; then
-  echo "Nie ma pliku $KONFIGURACJA/nexus-home.env — najpierw deploy/install-stage.sh $ETAP." >&2
+  echo "Nie ma pliku $KONFIGURACJA/nexus-home.env — plik środowiska etapu zakłada administrator środowiska według .env.example." >&2
   exit 1
 fi
 
