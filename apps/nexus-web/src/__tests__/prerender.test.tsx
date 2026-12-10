@@ -193,7 +193,12 @@ describe("prerender: tekst i hydratacja", () => {
     expect([...hero.querySelectorAll(".aurora-tekst")].every((element) => element.closest("h1"))).toBe(true);
     const tekstHero = spacje(hero.textContent ?? "");
     expect(tekstHero).toContain("Technologia, która pracuje za Ciebie.");
-    expect(tekstHero).toContain("Pobierz Nexus");
+    // Pierwszy ekran ma dwie osobne drogi: główną „Otwórz Nexusa” (w przeglądarce, bez instalacji) i obok „Pobierz”.
+    const przyciski = [...hero.querySelectorAll("a, button")].map((element) => spacje(element.textContent ?? ""));
+    expect(przyciski).toContain("Otwórz Nexusa");
+    expect(przyciski).toContain("Pobierz");
+    expect(przyciski.indexOf("Otwórz Nexusa")).toBeLessThan(przyciski.indexOf("Pobierz"));
+    expect(tekstHero).not.toContain("Zaloguj się");
     expect(tekstHero).not.toContain("Pobieram");
     for (const odznaka of ["Bez instalacji", "Działa w przeglądarce", "Windows · Android · iPhone"]) {
       expect(tekstHero).toContain(odznaka);

@@ -74,8 +74,10 @@ function platformaGoscia(): Platforma {
   return /Android/i.test(navigator.userAgent) ? "android" : "windows";
 }
 
-const GLOWNY =
+export const GLOWNY =
   "ui-nacisk inline-flex items-center justify-center gap-2 rounded-full bg-accent-fill font-medium text-on-accent transition-colors hover:bg-accent-fill-hover";
+const DRUGI =
+  "ui-nacisk inline-flex items-center justify-center gap-2 rounded-full border border-line-strong font-medium transition-colors hover:bg-hover";
 
 /**
  * Moment „instalacja zakończona”: znak ląduje w miejscu przycisku po zdarzeniu `appinstalled`.
@@ -99,18 +101,26 @@ function MomentInstalacji() {
 export function PrzyciskInstalacji({
   rozmiar = "duzy",
   adres = "#instalacja",
+  nazwa = "Pobierz Nexus",
+  drugorzedny = false,
 }: {
   rozmiar?: "duzy" | "maly";
   /** Kroki instalacji: kotwica na stronie produktu, z innych stron „/#instalacja”. */
   adres?: string;
+  /** Etykieta przycisku; pierwszy ekran ma obok „Otwórz Nexusa”, więc wystarcza mu „Pobierz”. */
+  nazwa?: string;
+  /** Wygląd drugiego przycisku (obrys), gdy główną akcją obok jest otwarcie aplikacji. */
+  drugorzedny?: boolean;
 }) {
   const pwa = usePwa();
   // W pasku (`maly`) przycisk jest niższy i nie łamie się — dwa słowa mieszczą się także na telefonie.
   const maly = rozmiar === "maly";
   const wymiar = maly ? "h-9 shrink-0 whitespace-nowrap px-4 text-sm" : "h-12 w-full px-6 sm:w-auto";
-  const nazwa = "Pobierz Nexus";
+  const styl = drugorzedny ? DRUGI : GLOWNY;
 
   if (isStandalone()) {
+    // Aplikacja zainstalowana: obok „Otwórz Nexusa” drugi przycisk otwarcia byłby powtórzeniem.
+    if (drugorzedny) return null;
     return (
       <a href={SCIEZKA.czat} className={`${GLOWNY} ${wymiar}`}>
         Otwórz<span className={maly ? "hidden sm:inline" : ""}> aplikację</span>
@@ -119,13 +129,13 @@ export function PrzyciskInstalacji({
   }
   if (pwa.canInstall) {
     return (
-      <button type="button" className={`${GLOWNY} ${wymiar}`} onClick={() => void pwa.install()}>
+      <button type="button" className={`${styl} ${wymiar}`} onClick={() => void pwa.install()}>
         <InstallIcon size={maly ? 16 : 18} /> {nazwa}
       </button>
     );
   }
   return (
-    <a href={adres} className={`${GLOWNY} ${wymiar}`}>
+    <a href={adres} className={`${styl} ${wymiar}`}>
       {nazwa}
     </a>
   );

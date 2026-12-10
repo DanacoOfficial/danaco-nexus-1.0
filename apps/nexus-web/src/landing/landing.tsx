@@ -17,7 +17,7 @@ import { useReducedMotion } from "../ui/use-reduced-motion";
 import { useSamaAktualizacja } from "../pwa";
 import { GlobeIcon, PhoneIcon } from "../shell/icons";
 import { ScenaHero } from "./scene-hero";
-import { InstallSection, PrzyciskInstalacji } from "./install-section";
+import { GLOWNY, InstallSection, PrzyciskInstalacji } from "./install-section";
 import {
   WezwanieKoncowe,
   SEKCJE_NAWIGACJI,
@@ -227,13 +227,12 @@ function Hero() {
           className="wejscie mt-5 flex flex-col items-center justify-center gap-3 sm:flex-row"
           style={{ "--opoznienie": opoznienieKroku(3) } as React.CSSProperties}
         >
-          <PrzyciskInstalacji />
-          <a
-            href={wejscie.adres}
-            className="ui-nacisk inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-line-strong px-6 font-medium transition-colors hover:bg-hover sm:w-auto"
-          >
-            {wejscie.etykieta}
+          {/* Dwie osobne drogi: Nexus działa od razu w przeglądarce („Otwórz Nexusa”, bez instalacji),
+              a „Pobierz” instaluje go jako aplikację. Logowanie zostaje w pasku nawigacji. */}
+          <a href={wejscie.adres} className={`${GLOWNY} h-12 w-full px-6 sm:w-auto`}>
+            Otwórz Nexusa
           </a>
+          <PrzyciskInstalacji nazwa="Pobierz" drugorzedny />
         </div>
         <div className="wejscie mt-6" style={{ "--opoznienie": opoznienieKroku(4) } as React.CSSProperties}>
           <OdznakiHero />
