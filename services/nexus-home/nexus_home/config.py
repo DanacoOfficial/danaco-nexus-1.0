@@ -44,7 +44,12 @@ def _adres_klienta(adres: str) -> bool:
     return "." in czesci.scheme and bool(czesci.netloc or czesci.path)
 
 
-KORZEN_SEKRETOW = Path(os.environ.get("DANACO_NEXUS_1_HOME_ROOT_SECRETS") or "$DANACO_NEXUS_1_SECRETS_DIR")
+#: Korzeń sekretów: ``DANACO_NEXUS_1_HOME_ROOT_SECRETS``, a bez niej wspólny
+#: ``DANACO_NEXUS_1_SECRETS_DIR`` (wartość zmiennej, nie jej nazwa — dosłowny napis ``$DANACO_…``
+#: dawał ścieżkę względną do nieistniejącego katalogu).
+KORZEN_SEKRETOW = Path(
+    os.environ.get("DANACO_NEXUS_1_HOME_ROOT_SECRETS") or os.environ.get("DANACO_NEXUS_1_SECRETS_DIR") or "."
+)
 ETAPY_SRODOWISK = ("production", "staging")
 #: Podkatalog sekretów elementu w ``KORZEN_SEKRETOW`` (nazwa katalogu na serwerze, nie nazwa wydania).
 KATALOG_SEKRETOW = "nexus-home"
