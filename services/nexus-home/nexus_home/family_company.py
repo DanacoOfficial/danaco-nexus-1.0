@@ -157,9 +157,16 @@ async def organizacja_konta(
     """Organizacja konta w Nexusie (do SAML organizacji) albo ``None``, gdy konto do żadnej nie należy."""
     try:
         odpowiedz = await nexus(
-            settings, "GET", sub, "/organizacja", params={"email": email, "nazwa": nazwa}, transport=transport
+            settings,
+            "GET",
+            sub,
+            "/organization",
+            params={"email": email, "nazwa": nazwa},
+            transport=transport,
         )
     except BladUslugi as blad:
+        if blad.kod == KOD_WYLACZONE:
+            raise account_events.UslugaWylaczona(blad.komunikat) from blad
         raise account_events.UslugaNiedostepna(blad.komunikat) from blad
     organizacja = odpowiedz.tresc.get("organizacja") if isinstance(odpowiedz.tresc, dict) else None
     return organizacja if odpowiedz.status == 200 and isinstance(organizacja, dict) else None
@@ -193,7 +200,7 @@ async def sync(
         NAGLOWEK_SYNC,
         _sekret(settings.sync_sekret_plik),
         metoda,
-        f"/internal/accounts/{sub}/sync",
+        f"/wewnetrzne/konta/{sub}/sync",
         _sekret_sync_niezgodny,
         transport=transport,
     )

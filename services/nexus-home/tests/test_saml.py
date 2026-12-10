@@ -65,7 +65,7 @@ class AtrapaNexusa:
         }
 
     def __call__(self, zadanie: httpx.Request) -> httpx.Response:
-        assert zadanie.url.path.endswith("/organizacja")
+        assert zadanie.url.path.endswith("/organization")
         return httpx.Response(200, json={"organizacja": self.organizacja})
 
 
@@ -154,6 +154,27 @@ def test_czlonek_bez_roli_administratora_i_konto_bez_organizacji_nie_zapisuja(
     assert client.get("/api/account/organization/sso-saml").status_code == 403
     nexus.organizacja = None
     assert zapisz(client).status_code == 404
+
+
+def test_bez_skonfigurowanego_nexusa_odczyt_mowi_wylaczone_a_zapis_daje_503(tmp_path: Path) -> None:
+    """Etap bez Nexusa: panel dostaje 200 z ``wylaczone`` i ukrywa sekcję; zapis nadal odmawia kodem 503."""
+    ustawienia = Settings(
+        data_dir=tmp_path / "data",
+        database_url=f"sqlite+aiosqlite:///{(tmp_path / 'konta.db').as_posix()}",
+        cookie_secure=False,
+        cookie_domain="",
+        public_url=ADRES_STRONY,
+        nexus_url="",
+    )
+    with TestClient(create_app(ustawienia, dzienniki=False), base_url=ADRES_STRONY) as klient:
+        klient.post(
+            "/api/account/registration",
+            json={"email": "admin@firma.example", "password": HASLO, "zgoda": True},
+            headers=HEADERS,
+        )
+        odczyt = klient.get("/api/account/organization/sso-saml")
+        assert odczyt.status_code == 200 and odczyt.json()["wylaczone"] is True
+        assert zapisz(klient).status_code == 503
 
 
 @pytest.mark.parametrize(

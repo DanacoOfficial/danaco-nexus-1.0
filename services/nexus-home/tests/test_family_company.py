@@ -221,14 +221,14 @@ def test_dane_sync_inna_odpowiedz_niz_200_daje_503(
     client: TestClient, uslugi: AtrapaUslug, status: int
 ) -> None:
     sub = zaloguj(client)
-    uslugi.ustaw("sync.test", "GET", f"/internal/accounts/{sub}/sync", status, {"types": [], "devices": []})
+    uslugi.ustaw("sync.test", "GET", f"/wewnetrzne/konta/{sub}/sync", status, {"types": [], "devices": []})
     odpowiedz = client.get("/api/account/sync")
     assert odpowiedz.status_code == 503 and odpowiedz.json()["kod"] == "usluga_niedostepna"
 
 
 def test_czyszczenie_sync_bez_204_nie_jest_sukcesem(client: TestClient, uslugi: AtrapaUslug) -> None:
     sub = zaloguj(client)
-    uslugi.ustaw("sync.test", "DELETE", f"/internal/accounts/{sub}/sync", 404)
+    uslugi.ustaw("sync.test", "DELETE", f"/wewnetrzne/konta/{sub}/sync", 404)
     odpowiedz = client.request(
         "DELETE", "/api/account/sync", json={"password": HASLO_KLIENTA}, headers=HEADERS
     )
@@ -319,7 +319,7 @@ def test_widok_sync_ma_polskie_nazwy_i_scala_typy() -> None:
 
 def test_dane_sync_z_serwera_sync(client: TestClient, uslugi: AtrapaUslug) -> None:
     sub = zaloguj(client)
-    uslugi.ustaw("sync.test", "GET", f"/internal/accounts/{sub}/sync", 200, {"types": [], "devices": []})
+    uslugi.ustaw("sync.test", "GET", f"/wewnetrzne/konta/{sub}/sync", 200, {"types": [], "devices": []})
     odpowiedz = client.get("/api/account/sync")
     assert odpowiedz.status_code == 200 and odpowiedz.json() == {"typy": [], "przegladarki": []}
     assert uslugi.zadania[0].headers[rodzina_firma.NAGLOWEK_SYNC] == SEKRET_SYNC
@@ -327,7 +327,7 @@ def test_dane_sync_z_serwera_sync(client: TestClient, uslugi: AtrapaUslug) -> No
 
 def test_czyszczenie_sync_wymaga_hasla(client: TestClient, uslugi: AtrapaUslug) -> None:
     sub = zaloguj(client)
-    uslugi.ustaw("sync.test", "DELETE", f"/internal/accounts/{sub}/sync", 204)
+    uslugi.ustaw("sync.test", "DELETE", f"/wewnetrzne/konta/{sub}/sync", 204)
     zle = client.request("DELETE", "/api/account/sync", json={"password": "zle-haslo-2026"}, headers=HEADERS)
     assert zle.status_code == 401 and zle.json()["kod"] == "haslo_nieprawidlowe"
     assert uslugi.zadania == []

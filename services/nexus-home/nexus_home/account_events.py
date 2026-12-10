@@ -95,6 +95,10 @@ class UslugaNiedostepna(RuntimeError):
     """Usługa, o którą pyta moduł kont (na przykład organizacje w Nexusie), nie odpowiedziała."""
 
 
+class UslugaWylaczona(UslugaNiedostepna):
+    """Usługa nie jest skonfigurowana na tym etapie; to stan wdrożenia, a nie awaria."""
+
+
 NIEDOSTEPNE = "Ta część konta jest chwilowo niedostępna. Spróbuj ponownie za chwilę."
 
 PolaProfilu = Callable[[Database, uuid.UUID], Awaitable[dict[str, Any]]]

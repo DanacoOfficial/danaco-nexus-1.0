@@ -87,8 +87,8 @@ export function zamontuj(korzen, kontekst) {
     zawartosc.replaceChildren(el("p", { class: "stan-listy", role: "status", tekst: "Wczytuję konfigurację…" }));
     const wynik = await zadanie("GET", ADRES);
     if (wynik.status === 401) return kontekst.wylogowano();
-    if (wynik.status === 403 || wynik.status === 404) {
-      // Konto bez organizacji albo bez roli administratora nie ma czego konfigurować: sekcja znika.
+    if (wynik.status === 403 || wynik.status === 404 || (wynik.ok && wynik.dane?.wylaczone)) {
+      // Konto bez organizacji, bez roli administratora albo etap bez Nexusa nie ma czego konfigurować: sekcja znika.
       korzen.hidden = true;
       return undefined;
     }

@@ -68,7 +68,14 @@ async def _organizacja_administratora(request: Request, user: PortalUser) -> uui
 
 @router.get("/api/account/organization/sso-saml")
 async def konfiguracja(request: Request, user: PortalUser = Depends(konta.wymagaj_konta)) -> Response:
-    organizacja = await _organizacja_administratora(request, user)
+    # Nexus bez konfiguracji to stan etapu, jak w sekcjach Rodzina i Organizacja: odpowiedź 200
+    # z ``wylaczone``, dzięki czemu panel ukrywa sekcję bez błędu w konsoli przeglądarki.
+    try:
+        organizacja = await _organizacja_administratora(request, user)
+    except HTTPException as blad:
+        if isinstance(blad.__cause__, account_events.UslugaWylaczona):
+            return JSONResponse({"wylaczone": True, "komunikat": blad.detail}, headers=BEZ_PAMIECI)
+        raise
     async with request.app.state.database.session() as session:
         wpis = await saml.pobierz(session, organizacja)
     tresc: dict[str, Any] = {
