@@ -24,7 +24,7 @@ test("odzyskanie hasła odsyłaczem z wiadomości", async ({ page }) => {
 
   await page.goto("/login");
   await page.getByRole("link", { name: "Nie pamiętasz hasła?" }).click();
-  await expect(page).toHaveURL(/\/odzyskaj-haslo$/);
+  await expect(page).toHaveURL(/\/recover-password$/);
   await page.getByLabel("Adres e-mail").fill(email);
   await page.getByRole("button", { name: "Wyślij odsyłacz" }).click();
   await expect(page.getByText("Jeśli konto o tym adresie istnieje")).toBeVisible();
@@ -32,7 +32,7 @@ test("odzyskanie hasła odsyłaczem z wiadomości", async ({ page }) => {
   const { odsylacz } = await odsylaczZPoczty(page.request, email, "Ustaw nowe hasło");
   expect(odsylacz).toContain("/new-password#token=");
   await page.goto(odsylacz);
-  await expect(page).toHaveURL(/\/nowe-haslo$/);
+  await expect(page).toHaveURL(/\/new-password$/);
   await page.getByLabel("Nowe hasło", { exact: true }).fill(NOWE_HASLO);
   await page.getByRole("button", { name: "Ustaw hasło" }).click();
   await expect(page.getByRole("heading", { name: "Hasło zostało zmienione" })).toBeVisible();
@@ -42,7 +42,7 @@ test("odzyskanie hasła odsyłaczem z wiadomości", async ({ page }) => {
   await page.getByLabel("Adres e-mail").fill(email);
   await page.getByLabel("Hasło", { exact: true }).fill(NOWE_HASLO);
   await page.getByRole("button", { name: "Zaloguj się" }).click();
-  await expect(page).toHaveURL(/\/konto$/);
+  await expect(page).toHaveURL(/\/account$/);
 });
 
 // Ponowne użycie odsyłacza kończy się odpowiedzią 422, którą przeglądarka zapisuje w konsoli.
@@ -94,7 +94,7 @@ test("strona nowego hasła bez tokenu prowadzi do nowego odsyłacza", async ({ p
   await page.goto("/new-password");
   await expect(page.getByRole("heading", { name: "Odsyłacz jest niepełny" })).toBeVisible();
   await page.getByRole("link", { name: "Poproś o nowy odsyłacz" }).click();
-  await expect(page).toHaveURL(/\/odzyskaj-haslo$/);
+  await expect(page).toHaveURL(/\/recover-password$/);
 });
 
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.

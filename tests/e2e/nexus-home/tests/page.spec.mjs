@@ -48,7 +48,11 @@ test("karta poczty podaje limity z cennika, a Nexus Mail jest w przygotowaniu", 
   await page.goto("/");
   const poczta = page.locator("#nexus-mail");
   await expect(poczta.getByText("W przygotowaniu").first()).toBeVisible();
-  await expect(poczta.getByText("Jeden adres @nexus.mail.pl na konto, w każdym planie.")).toBeVisible();
+  // Limity adresów z cennika pokazuje strona produktu Nexus Mail, a nie karta na stronie głównej.
+  await poczta.getByRole("link", { name: "Poznaj Nexus Mail" }).click();
+  await expect(page).toHaveURL(/\/nexus-mail$/);
+  await expect(page.locator("[data-stan-wejscia]")).toHaveText("W przygotowaniu");
+  await expect(page.locator("[data-poczta-skrzynki]")).toHaveText("Jeden adres @nexus.mail.pl na konto, w każdym planie.");
 });
 
 test("formularz kontaktowy przyjmuje wiadomość i pokazuje potwierdzenie", async ({ page }) => {

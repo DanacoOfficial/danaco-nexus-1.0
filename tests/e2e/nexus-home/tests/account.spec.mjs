@@ -33,10 +33,10 @@ test("rejestracja, panel, wylogowanie i ponowne logowanie", async ({ page }) => 
   await page.getByLabel("Imię i nazwisko").fill("Anna Nowak");
   await page.getByLabel("Adres e-mail").fill(email);
   await page.getByLabel("Hasło", { exact: true }).fill(HASLO);
-  await page.getByRole("checkbox", { name: /terms/ }).check();
+  await page.getByRole("checkbox", { name: /regulamin/ }).check();
   await page.getByRole("button", { name: "Załóż konto" }).click();
 
-  await expect(page).toHaveURL(/\/konto$/);
+  await expect(page).toHaveURL(/\/account$/);
   await expect(page.getByRole("heading", { name: "Twoje konto", level: 1 })).toBeVisible();
   await expect(page.getByLabel("Imię i nazwisko")).toHaveValue("Anna Nowak");
   await expect(page.getByLabel("Adres e-mail", { exact: true })).toHaveValue(email);
@@ -48,7 +48,7 @@ test("rejestracja, panel, wylogowanie i ponowne logowanie", async ({ page }) => 
   await page.getByLabel("Adres e-mail").fill(email);
   await page.getByLabel("Hasło", { exact: true }).fill(HASLO);
   await page.getByRole("button", { name: "Zaloguj się" }).click();
-  await expect(page).toHaveURL(/\/konto$/);
+  await expect(page).toHaveURL(/\/account$/);
   await expect(page.getByLabel("Imię i nazwisko")).toHaveValue("Anna Nowak");
 });
 
@@ -56,7 +56,7 @@ async function zalozKontoFormularzem(page, email = nowyAdres()) {
   await page.getByLabel("Imię i nazwisko").fill("Anna Nowak");
   await page.getByLabel("Adres e-mail").fill(email);
   await page.getByLabel("Hasło", { exact: true }).fill(HASLO);
-  await page.getByRole("checkbox", { name: /terms/ }).check();
+  await page.getByRole("checkbox", { name: /regulamin/ }).check();
   await page.getByRole("button", { name: "Załóż konto" }).click();
 }
 
@@ -75,7 +75,7 @@ test("założenie konta z adresem aplikacji wraca do aplikacji", async ({ page }
 test("założenie konta z adresem spoza listy dozwolonych zostaje w Home", async ({ page }) => {
   await page.goto(`/create-account?next=${encodeURIComponent("https://obca-strona.example/przejecie")}`);
   await zalozKontoFormularzem(page);
-  await expect(page).toHaveURL(/\/konto$/);
+  await expect(page).toHaveURL(/\/account$/);
   await expect(page.getByRole("heading", { name: "Twoje konto", level: 1 })).toBeVisible();
 });
 
@@ -83,11 +83,11 @@ test("panel bez logowania kieruje na logowanie i wraca do konta [bez kontroli ko
   const { email, haslo } = await zalozKontoPrzezApi(page.request);
   await page.context().clearCookies();
   await page.goto("/account");
-  await expect(page).toHaveURL(/\/zaloguj\?next=%2Fkonto$/);
+  await expect(page).toHaveURL(/\/login\?next=%2Faccount$/);
   await page.getByLabel("Adres e-mail").fill(email);
   await page.getByLabel("Hasło", { exact: true }).fill(haslo);
   await page.getByRole("button", { name: "Zaloguj się" }).click();
-  await expect(page).toHaveURL(/\/konto$/);
+  await expect(page).toHaveURL(/\/account$/);
 });
 
 test("logowanie z adresem powrotu wznawia logowanie aplikacji", async ({ page, baseURL }) => {
@@ -96,7 +96,7 @@ test("logowanie z adresem powrotu wznawia logowanie aplikacji", async ({ page, b
   const { weryfikator, wyzwanie } = wyzwaniePkce();
 
   await page.goto(adresAuthorize(baseURL, { wyzwanie }));
-  await expect(page).toHaveURL(/\/zaloguj\?next=%2Foauth%2Fauthorize/);
+  await expect(page).toHaveURL(/\/login\?next=%2Foauth%2Fauthorize/);
   await page.getByLabel("Adres e-mail").fill(email);
   await page.getByLabel("Hasło", { exact: true }).fill(haslo);
   await page.getByRole("button", { name: "Zaloguj się" }).click();
@@ -134,13 +134,13 @@ test("obcy adres powrotu jest ignorowany", async ({ page }) => {
   await page.getByLabel("Adres e-mail").fill(email);
   await page.getByLabel("Hasło", { exact: true }).fill(haslo);
   await page.getByRole("button", { name: "Zaloguj się" }).click();
-  await expect(page).toHaveURL(/\/konto$/);
+  await expect(page).toHaveURL(/\/account$/);
 });
 
 test("zalogowany na stronie logowania trafia od razu do konta", async ({ page }) => {
   await zalozKontoPrzezApi(page.request);
   await page.goto("/login");
-  await expect(page).toHaveURL(/\/konto$/);
+  await expect(page).toHaveURL(/\/account$/);
 });
 
 test("błędne hasło pokazuje komunikat po polsku i zostawia formularz [bez kontroli konsoli]", async ({ page }) => {
@@ -152,7 +152,7 @@ test("błędne hasło pokazuje komunikat po polsku i zostawia formularz [bez kon
   await page.getByRole("button", { name: "Zaloguj się" }).click();
   await expect(page.getByRole("alert").filter({ hasText: "Nieprawidłowy adres e-mail lub hasło" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Zaloguj się" })).toBeEnabled();
-  await expect(page).toHaveURL(/\/zaloguj$/);
+  await expect(page).toHaveURL(/\/login$/);
 });
 
 test("walidacja pól przed wysłaniem", async ({ page }) => {
@@ -174,7 +174,7 @@ test("zajęty adres przy rejestracji daje komunikat zaplecza [bez kontroli konso
   await page.goto("/create-account");
   await page.getByLabel("Adres e-mail").fill(email);
   await page.getByLabel("Hasło", { exact: true }).fill(HASLO);
-  await page.getByRole("checkbox", { name: /terms/ }).check();
+  await page.getByRole("checkbox", { name: /regulamin/ }).check();
   await page.getByRole("button", { name: "Załóż konto" }).click();
   await expect(page.getByRole("alert").filter({ hasText: "Konto o tym adresie już istnieje" })).toBeVisible();
 });
@@ -227,7 +227,7 @@ test("zmiana hasła: błąd przy złym obecnym, sukces i logowanie nowym [bez ko
   await page.getByLabel("Adres e-mail").fill(email);
   await page.getByLabel("Hasło", { exact: true }).fill(nowe);
   await page.getByRole("button", { name: "Zaloguj się" }).click();
-  await expect(page).toHaveURL(/\/konto$/);
+  await expect(page).toHaveURL(/\/account$/);
 });
 
 test("zmiana hasła z wylogowaniem wszędzie kończy sesję", async ({ page }) => {
@@ -237,7 +237,7 @@ test("zmiana hasła z wylogowaniem wszędzie kończy sesję", async ({ page }) =
   await page.getByLabel("Nowe hasło").fill("kolejne-haslo-testowe-2026");
   await page.getByLabel("Wyloguj mnie ze wszystkich urządzeń i aplikacji").check();
   await page.getByRole("button", { name: "Zmień hasło" }).click();
-  await expect(page).toHaveURL(/\/zaloguj\?next=%2Fkonto$/);
+  await expect(page).toHaveURL(/\/login\?next=%2Faccount$/);
 });
 
 test("błąd wczytania konta i listy aplikacji ma ponowienie [bez kontroli konsoli]", async ({ page }) => {
@@ -272,7 +272,7 @@ test("formularze strony głównej działają na prawdziwym API", async ({ page }
   await page.locator("#rejestracja").getByLabel("Hasło", { exact: true }).fill(HASLO);
   await page.locator("#rejestracja").getByRole("checkbox").check();
   await page.locator("#rejestracja").getByRole("button", { name: "Załóż konto" }).click();
-  await expect(page).toHaveURL(/\/konto$/);
+  await expect(page).toHaveURL(/\/account$/);
 
   await page.goto("/");
   await expect(page.getByRole("link", { name: "Twoje konto" }).first()).toBeVisible();
@@ -289,7 +289,7 @@ test("formularze strony głównej działają na prawdziwym API", async ({ page }
   await okno.getByLabel("Adres e-mail").fill(email);
   await okno.getByLabel("Hasło", { exact: true }).fill(HASLO);
   await okno.getByRole("button", { name: "Zaloguj się" }).click();
-  await expect(page).toHaveURL(/\/konto$/);
+  await expect(page).toHaveURL(/\/account$/);
 });
 
 test("sekcja aplikacji pokazuje stan z konfiguracji: Nexus One i Nexus Mail są w przygotowaniu", async ({ page }) => {
@@ -299,7 +299,19 @@ test("sekcja aplikacji pokazuje stan z konfiguracji: Nexus One i Nexus Mail są 
   await expect(aplikacje.getByRole("listitem")).toHaveCount(3);
   const mail = aplikacje.getByRole("listitem").filter({ hasText: "Nexus Mail" });
   await expect(mail.getByText("W przygotowaniu")).toBeVisible();
-  await expect(mail.getByRole("link")).toHaveCount(0);
+  // Bez adresu z konfiguracji nie ma wejścia do aplikacji; stały odnośnik do strony produktu zostaje.
+  await expect(mail.getByRole("link", { name: "Otwórz Nexus Mail" })).toHaveCount(0);
+  await expect(mail.getByRole("link", { name: "Strona produktu Nexus Mail" })).toHaveAttribute("href", "/nexus-mail");
+});
+
+test("panel nie pokazuje tekstu null w sekcjach bez danych", async ({ page }) => {
+  await zalozKontoPrzezApi(page.request);
+  await page.goto("/account");
+  await expect(page.locator("#klucze-dostepu").getByText("Nie masz jeszcze żadnego klucza dostępu.")).toBeVisible();
+  await expect(page.locator("#polaczenia .stan-listy")).toBeVisible();
+  for (const sekcja of ["#klucze-dostepu", "#polaczenia"]) {
+    await expect(page.locator(sekcja)).not.toContainText(/\bnull\b/);
+  }
 });
 
 test("profil zapisuje NIP i adres do faktury, a błędny NIP daje komunikat zaplecza [bez kontroli konsoli]", async ({ page }) => {

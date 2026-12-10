@@ -44,10 +44,10 @@ async function zaloguj(page, email) {
   await page.getByRole("button", { name: "Zaloguj się" }).click();
 }
 
-test("aplikacja uwierzytelniająca: włączenie, kody zapasowe i logowanie z drugim składnikiem", async ({ page, request }) => {
+test("aplikacja uwierzytelniająca: włączenie, kody zapasowe i logowanie z drugim składnikiem", async ({ page, request, bledy }) => {
   const { email } = await zalozKontoPrzezApi(request, nowyAdres());
   await zaloguj(page, email);
-  await expect(page).toHaveURL(/\/konto$/);
+  await expect(page).toHaveURL(/\/account$/);
 
   const sekcja = page.locator("#drugi-skladnik");
   await sekcja.getByRole("button", { name: "Włącz aplikację uwierzytelniającą" }).click();
@@ -68,10 +68,12 @@ test("aplikacja uwierzytelniająca: włączenie, kody zapasowe i logowanie z dru
   await page.getByLabel("Kod", { exact: true }).fill("000000");
   await page.getByRole("button", { name: "Potwierdź" }).click();
   await expect(page.getByRole("alert").filter({ hasText: "Kod jest nieprawidłowy" })).toBeVisible();
+  // Błędny kod zaplecze odrzuca odpowiedzią 401, którą przeglądarka zapisuje w konsoli; ten jeden wpis jest oczekiwany.
+  bledy.splice(0, bledy.length, ...bledy.filter((wpis) => !wpis.includes("status of 401")));
   // Kod bieżącego kroku zużyło włączenie, więc logowanie używa kodu następnego kroku.
   await page.getByLabel("Kod", { exact: true }).fill(kodTotp(sekret, 1));
   await page.getByRole("button", { name: "Potwierdź" }).click();
-  await expect(page).toHaveURL(/\/konto$/);
+  await expect(page).toHaveURL(/\/account$/);
 });
 
 test("wyłączone klucze dostępu nie pokazują przycisku logowania kluczem", async ({ page }) => {

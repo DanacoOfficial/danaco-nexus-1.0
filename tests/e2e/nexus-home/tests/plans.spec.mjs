@@ -26,7 +26,7 @@ async function zaloguj(page) {
 test("panel konta prowadzi do strony planu i płatności", async ({ page }) => {
   await zaloguj(page);
   await page.getByRole("link", { name: "Plan i płatności" }).click();
-  await expect(page).toHaveURL(/\/konto\/plany$/);
+  await expect(page).toHaveURL(/\/account\/plans$/);
   await expect(page.getByRole("heading", { name: "Plan i płatności", level: 1 })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Twój plan", level: 2 })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Wykorzystanie dostępu", level: 2 })).toBeVisible();
@@ -37,13 +37,13 @@ test("panel konta prowadzi do strony planu i płatności", async ({ page }) => {
 test("odsyłacz /account#plan przechodzi na stronę planu", async ({ page }) => {
   await zalozKontoPrzezApi(page.request);
   await page.goto("/account#plan");
-  await expect(page).toHaveURL(/\/konto\/plany$/);
+  await expect(page).toHaveURL(/\/account\/plans$/);
   await expect(page.getByRole("heading", { name: "Plan i płatności", level: 1 })).toBeVisible();
 });
 
 test("strona planu bez logowania kieruje na logowanie z adresem powrotu [bez kontroli konsoli]", async ({ page }) => {
   await page.goto("/account/plans");
-  await expect(page).toHaveURL(/\/zaloguj\?next=%2Fkonto%2Fplany$/);
+  await expect(page).toHaveURL(/\/login\?next=%2Faccount%2Fplans$/);
 });
 
 test("strona planu pokazuje plany z cennika: kwoty netto i asystenta", async ({ page }) => {

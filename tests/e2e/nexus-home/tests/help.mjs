@@ -59,6 +59,10 @@ export const test = bazowy.extend({
       page.on("pageerror", (blad) => bledy.push(`pageerror: ${blad.message}`));
       page.on("console", (wpis) => { if (wpis.type() === "error") bledy.push(`console: ${wpis.text()}`); });
       page.on("requestfailed", (zadanie) => bledy.push(`requestfailed: ${zadanie.url()}`));
+      // Konsola przeglądarki nie podaje adresu odpowiedzi 5xx, dlatego wpis z adresem dodaje ten słuchacz.
+      page.on("response", (odpowiedz) => {
+        if (odpowiedz.status() >= 500) bledy.push(`response ${odpowiedz.status()}: ${odpowiedz.url()}`);
+      });
       await use(bledy);
     },
     { auto: true },

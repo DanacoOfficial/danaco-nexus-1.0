@@ -25,7 +25,7 @@ async function zalogowany(page, request) {
   await page.getByLabel("Adres e-mail").fill(email);
   await page.getByLabel("Hasło", { exact: true }).fill(haslo);
   await page.getByRole("button", { name: "Zaloguj się" }).click();
-  await expect(page).toHaveURL(/\/konto$/);
+  await expect(page).toHaveURL(/\/account$/);
 }
 
 const odpowiedzJson = (route, dane, status = 200) =>
@@ -99,7 +99,8 @@ test("rodzic tworzy kod zaproszenia i widzi go razem z terminem ważności", asy
   await zalogowany(page, request);
   await page.route("**/api/account/family", (route) => odpowiedzJson(route, rodzinaRodzica(USTAWIENIA)));
   await page.route("**/api/account/family/invitations", (route) =>
-    odpowiedzJson(route, { kod: "ABCDEFGHJK", rola: "dziecko", wygasa_at: "2026-10-11T08:20:00+00:00" }, 201));
+    // Panel pokazuje tylko kod, który jeszcze nie wygasł, dlatego termin liczy się od chwili testu.
+    odpowiedzJson(route, { kod: "ABCDEFGHJK", rola: "dziecko", wygasa_at: new Date(Date.now() + 15 * 60_000).toISOString() }, 201));
   await page.reload();
   const sekcja = page.getByRole("region", { name: "Rodzina" });
   await sekcja.getByRole("button", { name: "Utwórz kod zaproszenia" }).click();
@@ -170,9 +171,10 @@ test("dane synchronizacji: lista i czyszczenie wymaga hasła [bez kontroli konso
   await zalogowany(page, request);
   await page.route("**/api/account/sync", (route) => {
     if (route.request().method() === "DELETE") {
+      // Błędne hasło sprawdza prawdziwe zaplecze, które odpowiada 401 z kodem złego hasła.
       return route.request().postDataJSON().password === "haslo-testowe-2026-abc"
         ? route.fulfill({ status: 204 })
-        : odpowiedzJson(route, { detail: "Hasło jest nieprawidłowe. Wpisz je ponownie." }, 401);
+        : route.continue();
     }
     return odpowiedzJson(route, {
       typy: [{ etykieta: "Zakładki", elementy: 120 }],
