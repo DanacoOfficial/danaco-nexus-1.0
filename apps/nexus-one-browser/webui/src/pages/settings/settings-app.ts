@@ -111,7 +111,7 @@ export class NexusSettingsApp extends LitElement {
           ? html`<div class="surface__row">
               <p class="surface__label">${t('settingsSignedInAs', config.accountEmail)}</p>
               <div class="surface__actions">
-                <nx-button @click=${() => void this.bridge.openUrl(`${config.issuer}/portal/account`)}
+                <nx-button @click=${() => void this.bridge.openUrl(`${config.issuer}/portal/konto`)}
                   >${t('settingsManageAccount')}</nx-button
                 >
                 <nx-button variant="ghost" @click=${() => void this.signOut()}

@@ -16,9 +16,9 @@
     "smoke": "node smoke/verify-browser.mjs"
   },
   "dependencies": {
-    "@nexus/lit": "link:../../system-projektowy/packages/lit",
-    "@nexus/styles": "link:../../system-projektowy/packages/styles",
-    "@nexus/tokens": "link:../../system-projektowy/packages/tokens",
+    "@nexus/lit": "link:../../../packages/nexus-one-design-system-lit",
+    "@nexus/styles": "link:../../../packages/nexus-one-design-system-styles",
+    "@nexus/tokens": "link:../../../packages/nexus-one-design-system-tokens",
     "lit": "3.3.3",
     "marked": "^16.3.0"
   },
@@ -34,7 +34,7 @@
     "prettier": "3.9.9",
     "typescript": "6.0.3",
     "typescript-eslint": "8.71.0",
-    "vite": "^8.3.1",
+    "vite": "^8.4.2",
     "vitest": "5.0.2"
   }
 }

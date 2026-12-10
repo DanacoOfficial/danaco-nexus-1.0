@@ -876,7 +876,7 @@ export class NexusNewTabApp extends LitElement {
               <button
                 type="button"
                 class="card__link"
-                @click=${() => void this.bridge.openUrl(`${this.config!.issuer}/m/calendar`)}
+                @click=${() => void this.bridge.openUrl(`${this.config!.issuer}/m/kalendarz`)}
               >
                 ${t('newtabCardOpen')}
               </button>
@@ -884,7 +884,7 @@ export class NexusNewTabApp extends LitElement {
                 (event) =>
                   html`<button
                     class="card__row card__row--action"
-                    @click=${() => void this.bridge.openUrl(`${this.config!.issuer}/m/calendar`)}
+                    @click=${() => void this.bridge.openUrl(`${this.config!.issuer}/m/kalendarz`)}
                   >
                     <span class="card__badge card__badge--time">${time(event.poczatek)}</span>
                     <span
