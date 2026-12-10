@@ -41,8 +41,11 @@ Prerender powstaje w dwóch miejscach:
    sprawdza teksty z `apps/nexus-web/dist/prerender` (`languagetool_sites.py` z wyjątkami
    `languagetool_exceptions.json`, usługa `DANACO_NEXUS_1_LANGUAGETOOL_URL`, domyślnie 127.0.0.1:8010): błędy
    przerywają budowę, niedostępna usługa to ostrzeżenie (`DANACO_NEXUS_1_RELEASE_LANGUAGETOOL=wymagany` zmienia je
-   w przerwanie). `DANACO_NEXUS_1_RELEASE_PRERENDER=0` pomija oba kroki (tylko do prób: strony wydania podają
-   wtedy robotom pustą powłokę).
+   w przerwanie). Na końcu `apps/nexus-web/scripts/pattern-pages.mjs` porównuje stronę główną (1440 i 390 px) ze
+   wzorcem zaakceptowanym przez właściciela (`design/mockups/nexus-home-page-reference`): różnica przerywa budowę,
+   chyba że właściciel po odbiorze zatwierdzi wydanie `DANACO_NEXUS_1_RELEASE_PAGE_APPROVED=1` (nowy wzorzec:
+   `node scripts/pattern-pages.mjs zrob --dist dist`). `DANACO_NEXUS_1_RELEASE_PRERENDER=0` pomija wszystkie trzy
+   kroki (tylko do prób: strony wydania podają wtedy robotom pustą powłokę).
 2. **Publikacja materiału** (`services/nexus-api/nexus/portal/prerender.py`): publikacja i zapis opublikowanej
    pozycji w panelu redaktora uruchamiają w tle prerender tego adresu, a
    `nexus-cli materialy-portalu … --opublikuj` odświeża całą mapę witryny. Wynik trafia do

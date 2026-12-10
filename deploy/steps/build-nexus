@@ -17,6 +17,9 @@
 #   DANACO_NEXUS_1_RELEASE_PRERENDER  0: bez prerenderu i kontroli języka (strony wydania podają robotom pustą powłokę; tylko do prób)
 #   DANACO_NEXUS_1_LANGUAGETOOL_URL   usługa LanguageTool kontroli języka witryny; domyślnie http://127.0.0.1:8010
 #   DANACO_NEXUS_1_RELEASE_LANGUAGETOOL  wymagany: niedostępna usługa LanguageTool przerywa budowę (domyślnie ostrzeżenie)
+#   DANACO_NEXUS_1_PROGRAMS_DIR  katalog programów (Node: code/node/lib/node_modules z Playwright, przeglądarki: web/playwright)
+#                                dla kontroli wyglądu strony produktu; wymagany, gdy prerender nie jest wyłączony
+#   DANACO_NEXUS_1_RELEASE_PAGE_APPROVED  1: różnica wyglądu strony od wzorca to ostrzeżenie (tylko po odbiorze właściciela)
 set -euo pipefail
 
 zrodlo="${1:?brak katalogu źródła}"
@@ -84,6 +87,25 @@ if [ "${DANACO_NEXUS_1_RELEASE_PRERENDER:-1}" != 0 ]; then
       exit 1
       ;;
   esac
+  # Wygląd strony produktu: zrzuty strony głównej (1440 i 390 px) porównane ze wzorcem zaakceptowanym przez
+  # właściciela (design/mockups/nexus-home-page-reference). Różnica przerywa budowę; po odbiorze nowego wyglądu
+  # właściciel zatwierdza wydanie zmienną DANACO_NEXUS_1_RELEASE_PAGE_APPROVED=1, a nowy wzorzec zapisuje
+  # `node scripts/pattern-pages.mjs zrob --dist dist`. Playwright i przeglądarki z katalogu programów.
+  programy="${DANACO_NEXUS_1_PROGRAMS_DIR:-}"
+  if [ -z "$programy" ]; then
+    echo "build-nexus: kontrola wyglądu strony wymaga DANACO_NEXUS_1_PROGRAMS_DIR (Playwright i przeglądarki)" >&2
+    exit 1
+  fi
+  if NODE_PATH="${NODE_PATH:-$programy/code/node/lib/node_modules}" \
+    PLAYWRIGHT_BROWSERS_PATH="${PLAYWRIGHT_BROWSERS_PATH:-$programy/web/playwright}" \
+    node scripts/pattern-pages.mjs porownaj --dist dist >&2; then
+    echo "build-nexus: wygląd strony produktu zgodny ze wzorcem"
+  elif [ "${DANACO_NEXUS_1_RELEASE_PAGE_APPROVED:-}" = 1 ]; then
+    echo "build-nexus: UWAGA — wygląd strony produktu różni się od wzorca; zatwierdzony przez właściciela (DANACO_NEXUS_1_RELEASE_PAGE_APPROVED=1)" >&2
+  else
+    echo "build-nexus: wygląd strony produktu różni się od wzorca zaakceptowanego przez właściciela (mapy różnic w \$TMPDIR/wzorzec-strony)" >&2
+    exit 1
+  fi
 else
   echo "build-nexus: prerender pominięty (DANACO_NEXUS_1_RELEASE_PRERENDER=0)" >&2
 fi
