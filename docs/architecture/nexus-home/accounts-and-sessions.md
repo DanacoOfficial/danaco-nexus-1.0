@@ -121,7 +121,7 @@ Wszystkie trasy leżą pod `/api/account`. „Sesja” oznacza ważne ciasteczko
 | `GET /klucze-dostepu`, `POST /klucze-dostepu/opcje`, `POST /klucze-dostepu`, `DELETE /klucze-dostepu/{id}` | sesja + CSRF + hasło | klucze dostępu WebAuthn |
 | `POST /logowanie/mfa`, `POST /logowanie/mfa/klucz/opcje`, `POST /logowanie/klucz/opcje`, `POST /logowanie/klucz` | CSRF, limity | kroki logowania z drugim składnikiem i kluczem dostępu |
 | `GET /sso`, `GET /sso/{kod}/start`, `GET /sso/{kod}/powrot`, `GET /sso/polaczenia`, `DELETE /sso/polaczenia/{id}` | brak albo sesja | logowanie kontem Google lub Microsoft i jego połączenia (rozdz. „Sesje, dziennik, konta zewnętrzne i SAML”) |
-| `GET`, `PUT`, `DELETE /organizacja/sso-saml` | sesja administratora organizacji | konfiguracja SAML organizacji; `GET /saml/{organizacja}/metadata` jest publiczne, `POST …/acs` zwraca 503 |
+| `GET`, `PUT`, `DELETE /organizacja/sso-saml` | sesja administratora organizacji | konfiguracja SAML organizacji; `GET` dla konta bez organizacji albo bez roli administratora zwraca 200 `{"dostepne": false, "komunikat": …}` (panel ukrywa sekcję), a `PUT` i `DELETE` w tej sytuacji 404 albo 403; `GET /saml/{organizacja}/metadata` jest publiczne, `POST …/acs` zwraca 503 |
 | `GET /eksport` | sesja | plik JSON z danymi konta (rozdz. „Eksport danych i usunięcie konta”) |
 | `POST /kontakt` | CSRF, 5 na 15 minut z adresu IP | wiadomość z formularza kontaktowego do pomocy |
 | `DELETE /api/account` | sesja + CSRF + hasło + słowo `USUWAM` | usunięcie konta (rozdz. „Eksport danych i usunięcie konta”) |

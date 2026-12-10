@@ -151,9 +151,23 @@ def test_czlonek_bez_roli_administratora_i_konto_bez_organizacji_nie_zapisuja(
 ) -> None:
     nexus.organizacja = {"id": ORGANIZACJA, "nazwa": "Firma", "moja_rola": "czlonek"}
     assert zapisz(client).status_code == 403
-    assert client.get("/api/account/organization/sso-saml").status_code == 403
     nexus.organizacja = None
     assert zapisz(client).status_code == 404
+    assert client.delete("/api/account/organization/sso-saml", headers=HEADERS).status_code == 404
+
+
+def test_odczyt_bez_organizacji_albo_roli_administratora_mowi_niedostepne(
+    client: TestClient, nexus: AtrapaNexusa
+) -> None:
+    """Panel konta czyta sekcję przy każdym wejściu: zwykłe konto dostaje 200 bez błędu w konsoli."""
+    nexus.organizacja = {"id": ORGANIZACJA, "nazwa": "Firma", "moja_rola": "czlonek"}
+    czlonek = client.get("/api/account/organization/sso-saml")
+    assert czlonek.status_code == 200 and czlonek.json()["dostepne"] is False
+    assert "uslugodawca" not in czlonek.json()
+    nexus.organizacja = None
+    bez_organizacji = client.get("/api/account/organization/sso-saml")
+    assert bez_organizacji.status_code == 200 and bez_organizacji.json()["dostepne"] is False
+    assert bez_organizacji.headers["cache-control"] == "no-store"
 
 
 def test_bez_skonfigurowanego_nexusa_odczyt_mowi_wylaczone_a_zapis_daje_503(tmp_path: Path) -> None:

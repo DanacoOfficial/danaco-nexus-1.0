@@ -70,11 +70,16 @@ async def _organizacja_administratora(request: Request, user: PortalUser) -> uui
 async def konfiguracja(request: Request, user: PortalUser = Depends(konta.wymagaj_konta)) -> Response:
     # Nexus bez konfiguracji to stan etapu, jak w sekcjach Rodzina i Organizacja: odpowiedź 200
     # z ``wylaczone``, dzięki czemu panel ukrywa sekcję bez błędu w konsoli przeglądarki.
+    # Konto bez organizacji albo bez roli administratora to zwykły stan konta, nie błąd: odczyt
+    # zwraca 200 z ``dostepne: false`` i panel ukrywa sekcję. Zapis i usunięcie dalej odpowiadają
+    # 404 albo 403.
     try:
         organizacja = await _organizacja_administratora(request, user)
     except HTTPException as blad:
         if isinstance(blad.__cause__, account_events.UslugaWylaczona):
             return JSONResponse({"wylaczone": True, "komunikat": blad.detail}, headers=BEZ_PAMIECI)
+        if blad.status_code in (status.HTTP_403_FORBIDDEN, status.HTTP_404_NOT_FOUND):
+            return JSONResponse({"dostepne": False, "komunikat": blad.detail}, headers=BEZ_PAMIECI)
         raise
     async with request.app.state.database.session() as session:
         wpis = await saml.pobierz(session, organizacja)
