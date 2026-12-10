@@ -12,7 +12,7 @@
 
 Mock to serwer HTTP na 127.0.0.1 z losowym portem: sprawdza to, co sprawdzają prawdziwe usługi
 (hasło stagingu, ciasteczko sesji Home, PKCE, nagłówek CSRF, token Bearer) i zapisuje każde żądanie,
-żeby test widział także sprzątanie sesji. Żywe etapy testuje `deploy/server-release/e2e.sh`.
+żeby test widział także sprzątanie sesji. Żywe etapy testuje `e2e_platform.py` uruchamiany przez `sudo` (README).
 """
 
 from __future__ import annotations

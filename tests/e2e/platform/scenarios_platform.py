@@ -91,8 +91,8 @@ ZAKAZANE_SFORMULOWANIA = (
     "plan grupa",
     "opłata za miejsce",
 )
-DOKUMENTY_PRAWNE = ("/regulamin", "/prywatnosc", "/cookies", "/kontakt")
-WZORZEC_LINKU_PRAWNEGO = re.compile(r"regulamin|prywatno|cookies|kontakt", re.IGNORECASE)
+DOKUMENTY_PRAWNE = ("/terms", "/privacy", "/cookies", "/contact")
+WZORZEC_LINKU_PRAWNEGO = re.compile(r"regulamin|prywatno|cookies|kontakt|terms|privacy|contact", re.IGNORECASE)
 
 
 @dataclass

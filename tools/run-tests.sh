@@ -12,7 +12,7 @@
 # Kontrole i testy repozytorium. Każdy składnik ma własne polecenia (README składnika); ten skrypt uruchamia je zbiorczo.
 #   tools/run-tests.sh fast    analiza statyczna, sekrety, standard projektu, wartości środowiska i odnośniki dokumentacji (minuty)
 #   tools/run-tests.sh full    fast, podatności zależności, testy umów, testy jednostkowe usług i aplikacji oraz e2e Nexus Home (kilkanaście minut)
-#   tools/run-tests.sh <składnik>...  tylko wskazane kroki (nazwy: lint, secrets, standard, environment, migrations, links, dependencies, contracts, api,
+#   tools/run-tests.sh <składnik>...  tylko wskazane kroki (nazwy: lint, secrets, standard, environment, migrations, links, platform, dependencies, contracts, api,
 #                              home, e2e, web, extension, desktop, mail, one)
 # Wymagania: uv, node >= 24, pnpm 12 (corepack), shellcheck, gitleaks, osv-scanner, lychee, a dla e2e caddy, mailpit i openssl. Brakujące narzędzie kończy krok błędem.
 # Zmienne z pliku .env w korzeniu (jeśli istnieje) są wczytywane przed krokami. Przeglądarki Playwright leżą w
@@ -62,6 +62,10 @@ secrets() { bash tools/secret-scan.sh --tree; }
 standard() { bash tests/standard/test-standard.sh && python3 -I tools/standard/check-project-standard.py --root "$KORZEN" --full; }
 environment() { python3 -I -m unittest discover -s tests/environment -p 'test_*.py'; }
 migrations() { python3 -I -m unittest discover -s tests/migrations -p 'test_*.py'; }
+# Logika testów e2e platformy (tests/e2e/platform) na mocku usług, bez żywego etapu.
+platform() {
+  uv run --quiet --no-project --isolated --with 'pytest>=9' python -m pytest -q -p no:cacheprovider tests/e2e/platform/tests
+}
 # Odnośniki lokalne w plikach Markdown śledzonych przez git: istnienie plików i kotwic (#nagłówek), bez ruchu sieciowego.
 # Treść portalu Nexusa (services/nexus-api/content/portal) odsyła do tras witryny, nie do plików, więc kontrola jej pomija.
 links() {
@@ -174,6 +178,7 @@ for cel in "${wybor[@]}"; do
       krok environment environment
       krok migrations migrations
       krok links links
+      krok platform platform
       ;;
     full)
       krok lint lint
@@ -182,6 +187,7 @@ for cel in "${wybor[@]}"; do
       krok environment environment
       krok migrations migrations
       krok links links
+      krok platform platform
       krok dependencies dependencies
       krok contracts contracts
       krok api api
@@ -193,7 +199,7 @@ for cel in "${wybor[@]}"; do
       krok mail mail
       krok one one
       ;;
-    lint | secrets | standard | environment | migrations | links | dependencies | contracts | api | home | e2e | web | extension | desktop | mail | one) krok "$cel" "$cel" ;;
+    lint | secrets | standard | environment | migrations | links | platform | dependencies | contracts | api | home | e2e | web | extension | desktop | mail | one) krok "$cel" "$cel" ;;
     *)
       echo "run-tests: nieznany cel: $cel" >&2
       exit 2

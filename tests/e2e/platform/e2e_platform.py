@@ -15,7 +15,7 @@
 
 Konto testowe: plik testu dymnego Nexus Home etapu (DANACO_NEXUS_1_SMOKE_LOGIN, DANACO_NEXUS_1_SMOKE_PASSWORD; inny plik:
 E2E_PLIK_KONTA), hasło stagingu z konta testowego Nexus One (DANACO_NEXUS_1_ONE_TEST_BASIC_*; inny plik:
-E2E_PLIK_STAGINGU). Pliki czyta tylko root — uruchamia deploy/server-release/e2e.sh. Zmienne E2E_EMAIL, E2E_HASLO,
+E2E_PLIK_STAGINGU). Pliki czyta tylko root — testy uruchamia się przez sudo (README). Zmienne E2E_EMAIL, E2E_HASLO,
 E2E_BASIC_UZYTKOWNIK i E2E_BASIC_HASLO zastępują pliki. Żadna z tych wartości nie trafia na wyjście.
 
 Testy:
@@ -168,7 +168,7 @@ def dane_konta(nazwa_etapu: str, srodowisko: Mapping[str, str]) -> dict[str, str
             wartosci = wczytaj_env(Path(plik))
         except OSError as blad:
             raise BladUzycia(
-                f"Nie mogę przeczytać {plik}: {blad.strerror} (testy uruchamia deploy/server-release/e2e.sh)"
+                f"Nie mogę przeczytać {plik}: {blad.strerror} (testy uruchamia się przez sudo -n env …, README)"
             ) from blad
         for nasz, ich in klucze.items():
             if not dane.get(nasz) and wartosci.get(ich):

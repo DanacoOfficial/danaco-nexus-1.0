@@ -336,7 +336,7 @@ def test_linki_prawne_z_odsylaczy_strony() -> None:
     ]
     tabela = {
         ("GET", f"https://test.danaco-nexus.pl{sciezka}"): Odp(200)
-        for sciezka in ("/regulamin", "/prywatnosc")
+        for sciezka in ("/terms", "/privacy")
     }
     wynik = sc.Rezultat("linki-prawne")
     sc.sprawdz_linki_prawne(kontekst(Mock(tabela)), wynik, "strona Nexusa", strona, 2)
@@ -686,7 +686,7 @@ def test_scenariusz_platnosci_jest_w_rejestrze_i_czeka_na_wydanie() -> None:
     wpis = next(s for s in sc.SCENARIUSZE if s.nazwa == "platnosc-plan")
     assert wpis.oczekuje.startswith("czeka na wydanie")
     assert sc.plik_sekretu_webhooka({}, "staging").endswith(
-        "danaco-nexus-1.0/nexus-home/staging/secrets/stripe-webhook-secret"
+        "/nexus-home/staging/secrets/stripe-webhook-secret"
     )
 
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.

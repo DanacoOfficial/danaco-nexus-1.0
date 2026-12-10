@@ -44,12 +44,12 @@ Stan według przebiegu `deploy/server-release/e2e.sh staging --oczekujace` z 18.
 Scenariusz zależny od niewydanych zmian jest w pełni napisany, ale ma w rejestrze (`SCENARIUSZE` w
 `scenarios_platform.py`) powód w polu `oczekuje`: raport pokazuje stan `OCZEKUJE` z powodem, wynik
 zostaje zielony. Po wydaniu zmiany usuwa się powód z rejestru. Wymuszenie przed wydaniem:
-`deploy/server-release/e2e.sh staging --oczekujace`; wybór scenariuszy bez testów Nexusa i Nexus One:
-`deploy/server-release/e2e.sh staging --tylko tabela-domen,cennik` (scenariusze `cennik`, `tabela-domen` i
+polecenie z rozdziału „Kto korzysta” z opcją `--oczekujace`; wybór scenariuszy bez testów Nexusa i Nexus One:
+opcja `--tylko tabela-domen,cennik` (scenariusze `cennik`, `tabela-domen` i
 `wyprobuj-zamkniete` tylko czytają; `platnosc-plan`, `usuniecie-konta`, `chmura-sso` i `nexus-mail` zakładają i
 usuwają konto testowe, a `nexus-mail` zostawia skrzynkę do dobowego uzgadniania kont; pozostałe logują się i na
-końcu zamykają sesje). `deploy/server-release/e2e.sh` przekazuje pod `sudo` tylko zmienne z listy w skrypcie; `E2E_DOMENA_KONT`
-i `E2E_MAIL_REDIRECT_URI` są na tej liście od rundy 4 (rewizja `ab668ab3b`).
+końcu zamykają sesje). `sudo env` przekazuje tylko zmienne podane w poleceniu, więc `E2E_DOMENA_KONT`,
+`E2E_MAIL_REDIRECT_URI` i pozostałe zmienne `E2E_*` dopisuje się do niego jawnie.
 
 Konta testowe scenariuszy `platnosc-plan`, `usuniecie-konta`, `chmura-sso` i `nexus-mail` zakłada sam scenariusz
 (`POST /api/account/registration` ze zgodą). Bez zmiennej `E2E_DOMENA_KONT` konto ma adres `<prefiks>-<numer>@test.invalid`
@@ -68,21 +68,25 @@ Konto musi leżeć na planie Nexus Free i nie może być kontem własnym ani kon
 
 Płatność planu (`platnosc-plan`) nie używa kluczy Stripe: podpisuje zdarzenia sekretem webhooka stagingu z pliku
 `$DANACO_NEXUS_1_SECRETS_DIR/nexus-home/staging/secrets/stripe-webhook-secret` (inny plik: `E2E_PLIK_SEKRETU_WEBHOOKA`; czyta go
-root, więc przez `e2e.sh`). Konto testowe zakłada i usuwa sam scenariusz (adres `e2e-platnosc-…@test.invalid`);
+root, więc przez `sudo`). Konto testowe zakłada i usuwa sam scenariusz (adres `e2e-platnosc-…@test.invalid`);
 w bazie Home zostają wpisy dziennika zdarzeń i rekord subskrypcji z identyfikatorami `cus_e2e_…`/`sub_e2e_…`.
 
 ## Kto korzysta
 
-`deploy/server-release/promote.sh` po teście dymnym stagingu (zielony wynik jest warunkiem promocji na production)
-i operator wydań ręcznie:
+Operator wydań ręcznie, po `danaco-release preview` (staging), przed `danaco-release promote` — zielony wynik na stagingu
+jest warunkiem promocji na production (`danaco-release` sam testów platformy nie uruchamia). Polecenie z korzenia
+repozytorium:
 
 ```bash
-deploy/server-release/e2e.sh staging     # albo production; opcje: --tylko scenariusze, --oczekujace
+sudo -n env DANACO_NEXUS_1_SECRETS_DIR="$DANACO_NEXUS_1_SECRETS_DIR" \
+  PLAYWRIGHT_BROWSERS_PATH="$PLAYWRIGHT_BROWSERS_PATH" E2E_NODE="$(command -v node)" \
+  E2E_DOMENA_KONT=nexus.mail.pl \
+  python3 -I tests/e2e/platform/e2e_platform.py staging   # albo production; opcje: --tylko scenariusze, --oczekujace
 ```
 
 Konto testowe: `$DANACO_NEXUS_1_SECRETS_DIR/nexus-home/<production|staging>/smoke-account.env`, hasło stagingu:
-`$DANACO_NEXUS_1_SECRETS_DIR/nexus-one/staging-test-account.env` (inny plik: `E2E_PLIK_STAGINGU`). Pliki czyta root, więc `e2e.sh` z konta bez roota
-uruchamia testy przez `sudo -n`. Kod wyjścia: 0 — zielone (pominięte nie psują wyniku), 1 — błąd, 2 — złe
+`$DANACO_NEXUS_1_SECRETS_DIR/nexus-one/staging-test-account.env` (inny plik: `E2E_PLIK_STAGINGU`). Pliki czyta root, więc testy uruchamia się przez `sudo -n`;
+`env` przekazuje tylko wymienione zmienne, a `E2E_NODE` wskazuje Node.js, bo `sudo` ma własne `PATH`. Kod wyjścia: 0 — zielone (pominięte nie psują wyniku), 1 — błąd, 2 — złe
 użycie albo brak danych konta.
 
 Logikę testów (bez żywego etapu) sprawdza kontrola repozytorium: `tests/` na mocku usług
