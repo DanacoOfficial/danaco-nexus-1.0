@@ -32,7 +32,9 @@ tauri-plugin-notification = "2"
 tauri-plugin-opener = "2"
 tauri-plugin-process = "2"
 tauri-plugin-single-instance = { version = "2", features = ["deep-link"] }
-tauri-plugin-updater = "2"
+# Bez funkcji `zip`: artefakty aktualizacji v2 (`createUpdaterArtifacts: true`) to .msi, .AppImage
+# i .app.tar.gz, więc rozpakowanie zip (format v1) jest zbędne, a crate zip 4 ma podatność krytyczną.
+tauri-plugin-updater = { version = "2", default-features = false, features = ["rustls-tls", "system-proxy"] }
 tauri-plugin-window-state = "2"
 keyring = { version = "3", features = ["apple-native", "windows-native", "sync-secret-service", "crypto-rust"] }
 percent-encoding = "2"
