@@ -49,7 +49,7 @@ zmienne środowiska opisane w `.env.example`.
 git config core.hooksPath .githooks     # hooki pre-commit i pre-push
 cp .env.example .env                    # uzupełnij zmienne zasobów hosta potrzebne składnikowi
 pnpm install --frozen-lockfile          # składniki Nexus Mail i Nexus One (obszar pnpm)
-bash tools/run-tests.sh fast            # analiza statyczna, sekrety, standard projektu, wartości środowiska
+bash tools/run-tests.sh fast            # analiza statyczna, sekrety, standard projektu, wartości środowiska, odnośniki dokumentacji
 bash tools/run-tests.sh full            # dodatkowo testy wszystkich składników
 ```
 Polecenia budowy i testów pojedynczego składnika opisuje jego `README.md` (`apps/<nazwa>`, `services/<nazwa>`,

@@ -43,8 +43,8 @@
 
 1. [Kontekst systemu](#1-kontekst-systemu)
 2. [Kontenery](#2-kontenery)
-3. [Komponenty fasady konta i Sync (`services/nexus-one-sync/src/`)](#3-komponenty-fasady-konta-i-sync-syncappsapisrc)
-4. [Komponenty serwera aktualizacji (`services/nexus-one-update-server/src/`)](#4-komponenty-serwera-aktualizacji-infrastrukturaupdate-serversrc)
+3. [Komponenty fasady konta i Sync (`services/nexus-one-sync/src/`)](#3-komponenty-fasady-konta-i-sync-servicesnexus-one-syncsrc)
+4. [Komponenty serwera aktualizacji (`services/nexus-one-update-server/src/`)](#4-komponenty-serwera-aktualizacji-servicesnexus-one-update-serversrc)
 5. [Komponenty przeglądarki (`przegladarka/`)](#5-komponenty-przeglądarki-przegladarka)
 6. [Przekroje](#6-przekroje)
    - [6.1 Bezpieczeństwo](#61-bezpieczeństwo)

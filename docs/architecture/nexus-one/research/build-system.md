@@ -42,7 +42,7 @@
 ## Spis treści
 
 1. [Elementy systemu budowy Chromium](#1-elementy-systemu-budowy-chromium)
-2. [Warianty Nexus (`apps/nexus-one-browser/build/args/`)](#2-warianty-nexus-przegladarkabuildargs)
+2. [Warianty Nexus (`apps/nexus-one-browser/build/args/`)](#2-warianty-nexus-appsnexus-one-browserbuildargs)
 3. [Obserwacje z hosta](#3-obserwacje-z-hosta)
 
 ---

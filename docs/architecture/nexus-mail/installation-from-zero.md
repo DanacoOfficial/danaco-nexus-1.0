@@ -44,7 +44,7 @@
 1. [Przeznaczenie](#1-przeznaczenie)
 2. [Wymagania](#2-wymagania)
 3. [Kolejność](#3-kolejność)
-4. [Testy serwera, asystenta i administracji na serwerze produkcyjnym](#4-testy-serwera-asystenta-i-administracji-na-danaco-nexus)
+4. [Testy serwera, asystenta i administracji na serwerze produkcyjnym](#4-testy-serwera-asystenta-i-administracji-na-serwerze-produkcyjnym)
 
 ---
 

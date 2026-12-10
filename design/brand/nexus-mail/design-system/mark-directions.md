@@ -45,7 +45,7 @@
 4. [Pomiary](#4-pomiary)
 5. [Test rodziny](#5-test-rodziny)
 6. [Kryteria zlecenia i oceny](#6-kryteria-zlecenia-i-oceny)
-7. [Co zostaje po wyborze](#7-co-zostaje-po-wyborze)
+7. [Co powstało po wyborze](#7-co-powstało-po-wyborze)
 8. [Kryteria odbioru](#8-kryteria-odbioru)
 
 ---

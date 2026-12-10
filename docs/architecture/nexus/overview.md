@@ -36,7 +36,7 @@ dokumentacja Nexusa opisuje tylko to, co dotyczy samej aplikacji i jej integracj
 1. [Architektura](#architektura)
 2. [Narzędzia agenta](#narzędzia-agenta)
 3. [Wymagania](#wymagania)
-4. [Wdrożenie na serwerze](#wdrożenie-na-serwerze)
+4. [Wdrożenie](#wdrożenie)
 5. [Konfiguracja](#konfiguracja)
 6. [Rozwój i testy](#rozwój-i-testy)
 7. [Bezpieczeństwo](#bezpieczeństwo)
@@ -154,30 +154,23 @@ i procesu roboczego, czyli samego agenta. Podgląd przed wypuszczeniem stoi pod
 proces roboczy** — bez niego staging przyjmowałby zlecenia, których nikt nie wykonuje).
 
 ```bash
-W=wydania   # wspólne skrypty wydań aplikacji Nexus 1.0
-$W/build.sh nexus                 # kopia z origin/main, kontrola + artefakt w nexus/wersje/<znacznik>
-sudo $W/promote.sh nexus staging   # test end-to-end: https://test.danaco-nexus.pl
-sudo $W/promote.sh nexus production     # po teście od razu na production; potem subtree do repozytorium głównego
-sudo $W/rollback.sh nexus [N]        # production na punkt przywracania przywracanie/N
-$W/versions.sh nexus                 # co gdzie stoi
-$W/prune.sh nexus               # podgląd starych wersji; usuwa dopiero --wykonaj
+sudo danaco-release build nexus [--ref origin/<gałąź>]   # wydanie z commita wypchniętego na GitHub (domyślnie origin/main)
+sudo danaco-release preview nexus [WYDANIE]             # staging := wydanie (domyślnie najnowsze), restart, test działania
+sudo danaco-release promote nexus                       # production := wydanie ze stagingu, bez przebudowy
+sudo danaco-release rollback nexus [--stage ETAP]       # current <-> previous (domyślnie production)
+danaco-release status nexus                             # co gdzie stoi
+sudo danaco-release prune nexus [--dry-run]             # wydania poza retencją (też samoczynnie po build i promote)
 ```
 
-Kontrola sprawdza zależności (dryf `node_modules`, blokada Pythona i jej podatności), sekrety
-(`gitleaks`), `ruff`, martwy kod (`vulture`), `pytest`, testy interfejsu, pulpitu i rozszerzenia,
-komentarze z historią i programy narzędzi, potem buduje interfejs i porównuje odcisk źródeł.
-Pełna lista kroków (haki `tools/nexus/release-checks/aplikacja.sh`), z tym, co każdy robi przy błędzie i przy
-`--bez-kontroli`, jest w tabeli „Kroki budowy” w [`tools/nexus/release-checks/README.md`](../../../tools/nexus/release-checks/README.md)
-(zgodność tabeli ze skryptem sprawdza `services/nexus-api/tests/test_releases.py`). Odcisk źródeł porównuje
-sumę kontrolną plików źródłowych ze stanem sprzed biegu: kontrola liczy kilkanaście minut i czyta
-drzewo robocze w kilku momentach, więc bez tego wydanie potrafiło powstać z kodu, którego testy
-nie widziały. Każde wydanie niesie też katalog `zrodla/` — źródła klientów, z których powstało.
+`build` uruchamia skrypt `deploy/steps/build-nexus` (budowa `apps/nexus-web`, środowisko Pythona
+`services/nexus-api` przez `uv sync --frozen --no-dev`) według `deploy/release.conf`; przed `build` i `promote`
+oraz po nich program sprawdza standard projektu, a `build` także status weryfikacji commita
+`danaco/verification` w GitHub. `preview` wykonuje test działania elementu, a `promote` wymaga udanego `preview`
+tego samego wydania. Przed restartem jednostek etapu `deploy/steps/activate-nexus` migruje schemat bazy do
+rewizji kodu wydania.
 
-Układ aplikacji (`deploy/server-release/nexus.conf`): niezmienne wersje z własnym `.venv` w `nexus/wersje/<znacznik>`,
-dowiązania `przedsionek/wersja`, `produkcja/biezaca`, punkty przywracania `przywracanie/1…20`
-i `przywracanie/bazowa`; `rollback.sh nexus N` wraca do `przywracanie/N`.
-
-Szczegóły, w tym cofanie i hasło do stagingu: [`tools/nexus/release-checks/README.md`](../../../tools/nexus/release-checks/README.md).
+Każde wydanie jest niezmienne; etapy tylko wskazują wydanie, a cofnięcie przestawia wskaźnik. Elementy,
+skrypty kroków, klucze `release.conf` i zmienne środowiska opisuje `deploy/README.md`.
 
 ## Narzędzia agenta
 

@@ -44,7 +44,7 @@
 1. [Zasady wspólne](#1-zasady-wspólne)
 2. [Fasada konta (`account-api`, port `PORT`)](#2-fasada-konta-account-api-port-port)
 3. [Sync (`account-sync`, port `SYNC_PORT`)](#3-sync-account-sync-port-sync_port)
-4. [Punkty wewnętrzne (`/internal/*`, wołane przez Nexus Home)](#4-punkty-wewnętrzne-wewnetrzne-wołane-przez-nexus-home)
+4. [Punkty wewnętrzne (`/internal/*`, wołane przez Nexus Home)](#4-punkty-wewnętrzne-internal-wołane-przez-nexus-home)
 5. [Serwer aktualizacji (`update-server`)](#5-serwer-aktualizacji-update-server)
 6. [Punkty usług zewnętrznych używane przez przeglądarkę](#6-punkty-usług-zewnętrznych-używane-przez-przeglądarkę)
 7. [Mostek WebUI i przeglądarki (wiadomości `chrome.send`)](#7-mostek-webui-i-przeglądarki-wiadomości-chromesend)

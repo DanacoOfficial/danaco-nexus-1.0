@@ -48,7 +48,7 @@
 7. [Brak opłaty i usunięcie konta](#7-brak-opłaty-i-usunięcie-konta)
 8. [Zmienne środowiskowe](#8-zmienne-środowiskowe)
 9. [Konfiguracja produktów, cen i webhooka w Stripe](#9-konfiguracja-produktów-cen-i-webhooka-w-stripe)
-10. [Plan w aplikacjach: oświadczenia tokenu i limity](#10-plan-w-aplikacjach-oświadczenia-tokenu-i-limity)
+10. [Plan w aplikacjach: decyzja dostępu i limity](#10-plan-w-aplikacjach-decyzja-dostępu-i-limity)
 11. [Przeniesienie z bazy Nexusa](#11-przeniesienie-z-bazy-nexusa)
 12. [Testy](#12-testy)
 13. [Zasady bezpieczeństwa](#13-zasady-bezpieczeństwa)

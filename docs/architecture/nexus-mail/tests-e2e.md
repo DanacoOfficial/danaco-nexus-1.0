@@ -51,8 +51,8 @@
 6. [Pomiary wydajności](#6-pomiary-wydajności)
 7. [Kryteria odbioru](#7-kryteria-odbioru)
 8. [Warstwy wyłączone z pomiaru pokrycia testów jednostkowych](#8-warstwy-wyłączone-z-pomiaru-pokrycia-testów-jednostkowych)
-   - [8.1 Desktop](#81-desktop-webdriverio-aplikacjaappsdesktope2especs)
-   - [8.2 Telefon](#82-telefon-maestro-aplikacjaappsmobilemaestro)
+   - [8.1 Desktop](#81-desktop-webdriverio-appsnexus-mail-desktope2especs)
+   - [8.2 Telefon](#82-telefon-maestro-appsnexus-mail-mobilemaestro)
    - [8.3 Ograniczenia tych wykluczeń](#83-ograniczenia-tych-wykluczeń)
 
 ---
