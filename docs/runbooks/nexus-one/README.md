@@ -9,7 +9,7 @@
 <!-- Version:          1.0.0, 2026-12-05 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
-# infrastruktura/docs — Dokumentacja usług i wydań
+# docs/runbooks/nexus-one — Dokumentacja usług i wydań
 
 | | |
 |---|---|
@@ -41,7 +41,7 @@ Katalog zawiera tylko dokumenty; nieaktualne usuwa się razem z odsyłaczami do 
 
 ---
 
-*Koniec dokumentu. infrastruktura/docs — Dokumentacja usług i wydań — Nawigacja, wersja 1.0, 2026-10-12.*
+*Koniec dokumentu. docs/runbooks/nexus-one — Dokumentacja usług i wydań — Nawigacja, wersja 1.0, 2026-10-12.*
 
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*

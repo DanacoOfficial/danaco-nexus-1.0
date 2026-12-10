@@ -18,7 +18,7 @@ serwera (Python), interfejsu WWW (TypeScript) i aplikacji na Androida (Kotlin).
 
 ## Kto korzysta
 
-Zespół Nexusa i kontrola wydań (`tools/nexus/release-checks/aplikacja.sh`, krok „schemat zdarzeń SSE”).
+Zespół Nexusa i test `services/nexus-api/tests/test_events_sse.py` (krok `api` kontroli `tools/run-tests.sh`), który sprawdza zgodność `events-sse.json` z generatorem.
 
 ## Wykaz
 

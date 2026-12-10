@@ -34,7 +34,7 @@
 | **Poza zakresem** | układ stosu — [Stos etapu i wydania](../../../tools/nexus-one-stack/README.md); testy na żywo — [E2E Nexus One](../../../tests/e2e/nexus-one/README.md) |
 | **Dokument nadrzędny** | [Infrastruktura Nexus One](../../../tools/nexus-one-stack/README.md) |
 | **Dokumenty powiązane** | [Stos etapu i wydania](../../../tools/nexus-one-stack/README.md) · [Wdrożenie usług](deployment.md) · [E2E Nexus One](../../../tests/e2e/nexus-one/README.md) · [Natychmiastowe usunięcie konta Nexus One](../../adr/nexus-one/0070-immediate-account-erasure.md) |
-| **Źródła normatywne** | `infrastruktura/deploy/stos/` · `tools/nexus-one-stack/scripts/publish-packages.sh` · `tests/e2e/nexus-one/nexus-staging-smoke.py` |
+| **Źródła normatywne** | `tools/nexus-one-stack/` · `tools/nexus-one-stack/scripts/publish-packages.sh` · `tests/e2e/nexus-one/nexus-staging-smoke.py` |
 | **Zasada nadrzędna** | Nexus One nie wprowadza własnych kopii zapasowych ani celów odtwarzania; kopia profilu użytkownika jest funkcją produktu, a nie kopią operacyjną. |
 
 ---
@@ -56,10 +56,10 @@ Wydania jak w całym Nexus 1.0 (`repozytorium/wydania`, konfiguracja `nexus-one.
 
 | Zadanie | Polecenie |
 |---|---|
-| nowa wersja (kontrola, obrazy) | `deploy/server-release/build.sh nexus-one` |
-| staging, potem production | `sudo deploy/server-release/promote.sh nexus-one staging`, po teście `… production` |
-| cofnięcie production | `sudo deploy/server-release/rollback.sh nexus-one [N]` |
-| co gdzie stoi | `deploy/server-release/versions.sh nexus-one` |
+| nowa wersja (obrazy) | `sudo danaco-release build one [--ref origin/<gałąź>]` |
+| staging, potem production | `sudo danaco-release preview one`, po teście `sudo danaco-release promote one` |
+| cofnięcie production | `sudo danaco-release rollback one` |
+| co gdzie stoi | `danaco-release status one` |
 | stan stosów | `systemctl status danaco-nexus-one@production danaco-nexus-one@staging` |
 | logi usługi | `docker logs nexus-one-<staging|production>-<usługa>-1` (`account-api`, `account-sync`, `update-server`) |
 | zdrowie z zewnątrz | `curl https://api.danaco-nexus.pl/nexus-one2/update/healthz` (200) |

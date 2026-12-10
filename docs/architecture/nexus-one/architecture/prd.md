@@ -34,7 +34,7 @@
 | **Poza zakresem** | stan wykonania wymagań — [Stan weryfikacji](../validation/gates.md); architektura — [Architektura techniczna](technical-architecture.md); wymagania usług Nexusa i Nexus Home — ich repozytoria |
 | **Dokument nadrzędny** | [Dokumentacja Nexus One](../README.md) |
 | **Dokumenty powiązane** | [Architektura techniczna](technical-architecture.md) · [Doświadczenie użytkownika](ux.md) · [Widoki WebUI](pages-webui.md) · [Stan weryfikacji](../validation/gates.md) · [Rejestr decyzji](../../../adr/nexus-one/decisions.md) |
-| **Źródła normatywne** | [Rejestr decyzji](../../../adr/nexus-one/decisions.md) · decyzje właściciela w planie ukończenia (repozytorium główne) · kod w `przegladarka/`, `sync/`, `infrastruktura/` |
+| **Źródła normatywne** | [Rejestr decyzji](../../../adr/nexus-one/decisions.md) · decyzje właściciela w planie ukończenia (repozytorium główne) · kod w `apps/nexus-one-browser/`, `services/nexus-one-sync/`, `services/nexus-one-update-server/`, `tools/nexus-one-stack/` |
 | **Zasada nadrzędna** | Wymagania nie są zmieniane bez właściciela; stan wykonania opisuje [Stan weryfikacji](../validation/gates.md), a nie ten dokument. |
 
 ---

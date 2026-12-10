@@ -44,7 +44,7 @@ Zespół Nexusa (programiści i agenci) oraz kontrola wydań `tools/nexus/releas
 | `test_office_cloud.py` | Testy modułu Cloud: API na atrapie Nextcloud (WebDAV, chunked upload, OCS) i prawdziwy Nextcloud | zespół (git) | tak |
 | `test_office_calendar.py` | Testy kalendarza: klient CalDAV na atrapie serwera, narzędzia agenta, API modułu, prawdziwy Nextcloud | zespół (git) | tak |
 | `test_office_mail.py` | Testy poczty: parsowanie wiadomości, klient IMAP/SMTP (atrapy), narzędzia agenta i API modułu | zespół (git) | tak |
-| `test_check_shellcheck.py` | Kontrola wydań (haki ``tools/nexus/release-checks/aplikacja.sh``): shellcheck obejmuje wszystkie skrypty powłoki | zespół (git) | tak |
+| `test_check_shellcheck.py` | Kontrola lokalna (`tools/run-tests.sh`, krok lint): shellcheck obejmuje wszystkie skrypty powłoki | zespół (git) | tak |
 | `test_pricing_credits.py` | Cennik kredytów (decyzja właściciela 04.10.2026): zapis do pamięci modelu, dopłata czasowa | zespół (git) | tak |
 | `test_cloud_client.py` | Chmura: zapis pliku z kontrolą wersji tak, jak wysyła go wspólny podgląd plików | zespół (git) | tak |
 | `test_cloud_accounts.py` | Własne konta Nextcloud dla planów z synchronizacją (atrapa Nextclouda w pamięci) | zespół (git) | tak |
@@ -180,7 +180,6 @@ Zespół Nexusa (programiści i agenci) oraz kontrola wydań `tools/nexus/releas
 | `test_notes_sites.py` | Uwagi o witrynie przed publikacją: zasoby z cudzych serwerów i cudze adresy kanoniczne | zespół (git) | tak |
 | `test_owner_required.py` | Pominięte konto w usłudze plików, bazie wiedzy i kontekście narzędzia to błąd wywołania | zespół (git) | tak |
 | `test_own_agents.py` | Agenci zdefiniowani przez użytkownika: tworzenie, uruchamianie, rozdział kont | zespół (git) | tak |
-| `test_releases.py` | Haki wydań Nexusa (tools/nexus/release-checks/aplikacja.sh) uruchamiane wspólnymi skryptami wydań | zespół (git) | tak |
 | `test_dispatch_sample.py` | Próba korespondencji stałej (tools/nexus/mail/dispatch_sample.py): kontrola treści, wysyłka lokalna | zespół (git) | tak |
 | `test_resume_without_session.py` | Wznowienie przebiegu, którego zapis sesji CLI nie przetrwał, przekazuje modelowi treść zadania | zespół (git) | tak |
 | `test_resume_settlement.py` | Wznowiony przebieg nie obciąża drugi raz za wywołania narzędzi rozliczone przed wznowieniem | zespół (git) | tak |

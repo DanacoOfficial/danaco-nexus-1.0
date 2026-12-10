@@ -9,7 +9,7 @@
 <!-- Version:          1.0.0, 2026-12-05 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
-# infrastruktura/e2e — Testy end-to-end Nexus One
+# tests/e2e/nexus-one — Testy end-to-end Nexus One
 
 | | |
 |---|---|
@@ -52,7 +52,7 @@ Pliki testowe w plikach konta usuwa sam test (kosz konta testowego czyści wła�
 
 ---
 
-*Koniec dokumentu. infrastruktura/e2e — Testy end-to-end Nexus One — Nawigacja, wersja 1.0, 2026-10-12.*
+*Koniec dokumentu. tests/e2e/nexus-one — Testy end-to-end Nexus One — Nawigacja, wersja 1.0, 2026-10-12.*
 
 ---
 *Nexus One — Przeglądarka internetowa z asystentem Nexus · v1.0 · status Deweloperski*

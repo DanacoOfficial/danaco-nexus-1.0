@@ -12,11 +12,11 @@
 
 ## Cel
 
-Kontrole repozytorium uruchamiane w kontroli wydań.
+Kontrole repozytorium uruchamiane w kontroli lokalnej (`tools/run-tests.sh`).
 
 ## Kto korzysta
 
-`tools/nexus/release-checks/aplikacja.sh`, `tools/nexus/release-checks/tests-clients.sh`.
+Testy `services/nexus-api/tests/test_comments_history.py` (krok `api` kontroli `tools/run-tests.sh`) i `tools/nexus/release-checks/tests-clients.sh` (`drift-node-modules.mjs`).
 
 ## Wykaz
 

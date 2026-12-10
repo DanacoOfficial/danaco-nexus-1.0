@@ -53,8 +53,8 @@
 
 ## 1. Cel
 
-Skrypt `rollback.sh` (i automatyczne cofnięcie po nieudanym teście dymnym) przywraca kod: przestawia dowiązanie etapu na
-wersję z `rollback/N`, restartuje jednostki i uruchamia test dymny. Nie dotyka danych ani schematu bazy. Dokument
+Polecenie `danaco-release rollback <element>` przywraca kod: przestawia wskaźnik etapu z bieżącego wydania na
+poprzednie (`current` <-> `previous`) i restartuje jednostki etapu. Nie dotyka danych ani schematu bazy. Dokument
 opisuje, co z tego wynika dla każdej aplikacji, gdy nowa wersja zdążyła zmienić schemat, i jaką regułę musi spełniać
 każda migracja, żeby cofnięcie było bezpieczne.
 

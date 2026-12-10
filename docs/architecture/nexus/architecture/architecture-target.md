@@ -649,7 +649,7 @@ commit ──► kontrole jakości ──► budowa artefaktów ──► wydani
 
 Kontrole istnieją w repozytorium jako polecenia (`services/nexus-api/pyproject.toml`,
 `apps/nexus-web/package.json`, `extension/e2e/run.sh`) i są spięte w jeden bieg przez
-`deploy/server-release/build.sh`, który bez kompletu zielonych nie tworzy wydania. Automatycznego
+`tools/run-tests.sh full`; wydanie buduje `danaco-release build` (bramki: standard projektu i status weryfikacji commita `danaco/verification`). Automatycznego
 wyzwalania tego biegu nie będzie (decyzja właściciela: testy najwyżej raz w całym procesie, bez
 automatycznego uruchamiania) — kontrolę wywołuje człowiek przy wydaniu. Bieg może działać na tym samym serwerze — nie wymaga usługi
 zewnętrznej.

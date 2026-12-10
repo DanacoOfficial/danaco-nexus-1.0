@@ -34,7 +34,7 @@
 | **Poza zakresem** | model danych — [Model danych usług](data-model.md); kontrakty API — [Kontrakty API](api-contracts.md); przebiegi — [Diagramy sekwencji](sequences.md) |
 | **Dokument nadrzędny** | [Dokumentacja Nexus One](../README.md) |
 | **Dokumenty powiązane** | [Wymagania produktu](prd.md) · [Model danych usług](data-model.md) · [Kontrakty API](api-contracts.md) · [Diagramy sekwencji](sequences.md) · [Nexus One jako część pakietu połączonych aplikacji Nexus](../../../adr/nexus-one/0043-connected-nexus-suite.md) |
-| **Źródła normatywne** | `services/nexus-one-sync/src/` · `infrastruktura/deploy/stos/compose.yaml` · `services/nexus-one-update-server/src/` · `apps/nexus-one-browser/browser/` · `apps/nexus-one-browser/services/` |
+| **Źródła normatywne** | `services/nexus-one-sync/src/` · `tools/nexus-one-stack/compose.yaml` · `services/nexus-one-update-server/src/` · `apps/nexus-one-browser/browser/` · `apps/nexus-one-browser/services/` |
 | **Zasada nadrzędna** | Nexus One jest klientem usług Nexusa i Nexus Home; własne usługi obejmują tylko Sync, punkty OAuth dla Chromium i serwer aktualizacji. |
 
 ---
@@ -87,7 +87,7 @@ przepływy przeglądarki: [Logowanie przeglądarki kontem Nexus (OIDC)](../../..
 
 ## 2. Kontenery
 
-Stos Docker Compose etapu (`infrastruktura/deploy/stos/compose.yaml`, projekt `nexus-one-<staging|production>`):
+Stos Docker Compose etapu (`tools/nexus-one-stack/compose.yaml`, projekt `nexus-one-<staging|production>`):
 
 | Kontener | Obraz | Rola | Port etapu production |
 |---|---|---|---|

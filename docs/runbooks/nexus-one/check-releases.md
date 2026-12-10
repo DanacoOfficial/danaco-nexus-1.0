@@ -34,7 +34,7 @@
 | **Poza zakresem** | decyzja o braku GitHub Actions — [Wydania Nexus One przez lokalną kontrolę skryptów wydań](../../adr/nexus-one/0074-releases-through-the-local-gate.md); stos i wersje — [Stos etapu i wydania](../../../tools/nexus-one-stack/README.md) |
 | **Dokument nadrzędny** | [Infrastruktura Nexus One](../../../tools/nexus-one-stack/README.md) |
 | **Dokumenty powiązane** | [Wydania Nexus One przez lokalną kontrolę skryptów wydań](../../adr/nexus-one/0074-releases-through-the-local-gate.md) · [Stos etapu i wydania](../../../tools/nexus-one-stack/README.md) · [Stan weryfikacji](../../architecture/nexus-one/validation/gates.md) · Blokady |
-| **Źródła normatywne** | `infrastruktura/tools/nexus/release-checks/aplikacja.sh` · wspólne skrypty wydań repozytorium głównego (`repozytorium/wydania`, `deploy/server-release/nexus-one.conf`, `build.sh nexus-one`) |
+| **Źródła normatywne** | `tools/run-tests.sh` · `deploy/release.conf` · `deploy/steps/build-one` · program serwera `danaco-release` |
 | **Zasada nadrzędna** | Nexus One nie używa GitHub Actions ani innego CI w chmurze; wydanie przechodzi przez kontrolę lokalną, a Chromium sprawdzają maszyny budujące. |
 
 ---
@@ -51,22 +51,27 @@
 ## 1. Decyzja
 
 Właściciel zdecydował (2026-10-12), że Nexus One nie używa GitHub Actions ani innego CI w chmurze
-([Wydania Nexus One przez lokalną kontrolę skryptów wydań](../../adr/nexus-one/0074-releases-through-the-local-gate.md)). Wydania przechodzą przez lokalną kontrolę skryptów wydań repozytorium głównego
-(`repozytorium/wydania`, konfiguracja `deploy/server-release/nexus-one.conf`, polecenie `build.sh nexus-one`). Przepływy CI usunięto 2026-10-07 (commit `8aaa239`); w repozytorium nie ma katalogów
-`.github/workflows`, a Dependabot pilnuje tylko pakietów npm.
+([Wydania Nexus One przez lokalną kontrolę skryptów wydań](../../adr/nexus-one/0074-releases-through-the-local-gate.md)). Wydanie usług (element `one`)
+buduje program serwera `danaco-release build one` według `deploy/release.conf` (skrypt `deploy/steps/build-one`); program
+przed budową sprawdza standard projektu i status commita `danaco/verification` w GitHub. Przepływy CI usunięto 2026-10-07
+(commit `8aaa239`); w repozytorium nie ma katalogów `.github/workflows`, a Dependabot pilnuje tylko pakietów npm.
 
 ---
 
 ## 2. Co sprawdza kontrola
 
-Kroki w `infrastruktura/tools/nexus/release-checks/aplikacja.sh` (`zbuduj_aplikacji`), bez pomijania kroku przy braku programu:
+Kontrolę lokalną uruchamia `bash tools/run-tests.sh full` (sam Nexus One: `bash tools/run-tests.sh one`); brakujące
+narzędzie kończy krok błędem:
 
 | Obszar | Kroki |
 |---|---|
-| `system-projektowy` (pierwszy: WebUI przeglądarki linkuje system projektowy po ścieżce, a `typecheck` buduje tokeny `@nexus/tokens`) | `pnpm install --frozen-lockfile`, lint, typy, testy z progami pokrycia 95% (decyzja z 15.11.2026); testy komponentów w Chromium Playwright (`PLAYWRIGHT_BROWSERS_PATH=$DANACO_NEXUS_1_PROGRAMS_DIR/web/playwright`) |
-| `sync/`, `services/nexus-one-update-server/`, `apps/nexus-one-browser/webui/` | `pnpm install --frozen-lockfile`, lint, typy, testy z progami pokrycia |
-| skrypty wdrożenia | `shellcheck`, `shfmt`; składnia testu dymnego; `docker compose config` obu etapów |
-| obrazy | `nexus-account-api` i `nexus-update-server` oznaczone nazwą wydania |
+| system projektowy (`packages/nexus-one-design-system-*`) | `pnpm install --frozen-lockfile`, `pnpm run test:nexus-one-design-system` (testy z progami pokrycia; testy komponentów w Chromium Playwright z `PLAYWRIGHT_BROWSERS_PATH`) |
+| konto i Sync (`services/nexus-one-sync`, `packages/nexus-one-service-kit`) | `pnpm run test:nexus-one-sync` z pokryciem |
+| strony WebUI (`apps/nexus-one-browser/webui`, osobny obszar pnpm) | budowa `@nexus/lit`, `@nexus/styles`, `@nexus/tokens`, `pnpm install --frozen-lockfile`, `typecheck`, testy |
+| całe repozytorium | `lint` (ruff, shellcheck), sekrety, standard projektu, odnośniki dokumentacji, podatności zależności (`osv-scanner`) |
+| obrazy | `deploy/steps/build-one` buduje `nexus-account-api` i `nexus-update-server` oznaczone znacznikiem wydania |
+
+Serwer aktualizacji ma własne testy: `pnpm -C services/nexus-one-update-server test`.
 
 Kontrola nie buduje i nie testuje Chromium: `nexus_unittests`, `browser_tests`, `interactive_ui_tests`, kontrolę łatek (`apps/nexus-one-browser/scripts/export-patches.sh --check`,
 `update-chromium.py conflicts`) i pakowanie (`package.sh`, `package-windows.sh`) wykonuje się na maszynach budujących (rozdział „Maszyny budujące Chromium”), a wynik trafia do [Stan weryfikacji](../../architecture/nexus-one/validation/gates.md).

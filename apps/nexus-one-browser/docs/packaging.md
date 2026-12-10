@@ -133,7 +133,7 @@ Plan: [Decyzje właściciela z 30.09.2026](../../../docs/adr/nexus-one/0040-owne
 scripts/build.sh android-arm64 chrome_public_apk chrome_public_bundle
 scripts/package-android.sh [--require-signature] android-arm64 ../dist
 scripts/publish-play.sh ../dist/android/NexusOne-<wersja>-android-arm64.aab   # wersja robocza ścieżki wewnętrznej
-../infrastruktura/deploy/publish-android.sh staging ../dist/android      # plik APK na serwer: staging, potem production
+../tools/nexus-one-stack/scripts/publish-android.sh staging ../dist/android      # plik APK na serwer: staging, potem production
 ```
 
 Wynik w `../dist/android`: APK (klucz wydania), AAB (klucz wysyłkowy) i `SHA256SUMS-android-arm64`. APK na serwer publikuje `tools/nexus-one-stack/scripts/publish-android.sh`

@@ -326,7 +326,7 @@ usuwa się przez `--usun nazwa`.
 
 Schemat PostgreSQL prowadzą migracje Alembic (`services/nexus-api/nexus_home/migrations/versions/`). Start usługi i
 pozostałe polecenia CLI schematu nie zmieniają: na bazie w starszej rewizji kończą się błędem
-`SchematNieaktualny` z poleceniem migracji. Haki wydania (`tools/nexus/release-checks/aplikacja.sh`) migrują bazę
+`SchematNieaktualny` z poleceniem migracji. Skrypt aktywacji wydania (`deploy/steps/activate-home`, uruchamiany przez `danaco-release`) migruje bazę
 kodem nowej wersji przed przełączeniem stagingu i produkcji.
 
 | Polecenie | Działanie | Kod wyjścia |

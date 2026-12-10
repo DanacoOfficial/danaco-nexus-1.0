@@ -73,9 +73,10 @@ pierwsze konto bez przerwy, a po limicie użycia albo odrzuceniu tokenu przechod
 i wznawia tę samą sesję CLI (`services/nexus-api/nexus/agent/accounts.py`). Profil bez katalogu kont pracuje
 na jednym tokenie `claude-profil/oauth-token`. **Production i staging mają rozłączne pule kont**
 (2.10.2026: production `konto-1`…`konto-3`, staging `konto-4`): wspólne konto to wspólny limit
-użycia. Tokenów nie kopiuje się między środowiskami; `deploy/server-release/promote.sh` odmawia wydania,
-gdy ten sam token jest w obu pulach, i ostrzega, gdy `DANACO_NEXUS_1_WORKER_CONCURRENCY` środowiska przekracza
-liczbę jego kont (production 3, staging 1 — liczba kont stagingu to parametr jego konfiguracji). Proces CLI startuje w osobnej przestrzeni montowań (`bwrap`):
+użycia. Tokenów nie kopiuje się między środowiskami. Program wydań `danaco-release` nie sprawdza rozłączności pul
+ani `DANACO_NEXUS_1_WORKER_CONCURRENCY`, więc przy zmianie kont administrator sprawdza, że żaden token nie jest w obu
+pulach i że `DANACO_NEXUS_1_WORKER_CONCURRENCY` środowiska nie przekracza
+liczby jego kont (production 3, staging 1 — liczba kont stagingu to parametr jego konfiguracji). Proces CLI startuje w osobnej przestrzeni montowań (`bwrap`):
 widzi przestrzeń użytkownika i łańcuch narzędzi serwera, nie widzi kodu Nexusa ani
 pozostałych projektów na dysku. Narzędzia Nexusa dostarcza serwer MCP — uruchamiany
 **poza** piaskownicą, bo potrzebuje kodu i bazy, i dostępny dla CLI przez gniazdo
@@ -419,7 +420,7 @@ zostają w katalogu danych:
 | `DANACO_NEXUS_1_WORK_DIR` | Katalogi robocze `work/` i `agent/` | `DANACO_NEXUS_1_DATA_DIR` |
 | `DANACO_NEXUS_1_CACHE_DIR` | Pamięć podręczna | `<DANACO_NEXUS_1_DATA_DIR>/cache` |
 | `DANACO_NEXUS_1_DOWNLOAD_DIR` | Instalatory udostępniane pod `/download/<plik>` | `<DANACO_NEXUS_1_DATA_DIR>/pobieranie` |
-| `DANACO_NEXUS_1_VERSIONS_DIR` | Magazyn wersji (`doctor` liczy w nim wersje; skrypty wydań wyznaczają go z `deploy/server-release/nexus.conf`) | `$DANACO_NEXUS_1_PROJECT_DIR/releases/nexus` |
+| `DANACO_NEXUS_1_VERSIONS_DIR` | Magazyn wersji (`doctor` liczy w nim wersje; wydania prowadzi `danaco-release` według `deploy/release.conf`) | `$DANACO_NEXUS_1_PROJECT_DIR/releases/nexus` |
 | `DANACO_NEXUS_1_CLOUD_OCC` | Skrypt `occ` do zakładania kont chmury klientów | `$DANACO_NEXUS_1_PROJECT_DIR/environments/production/nexus/current/deploy/chmura/occ.sh` |
 
 Moduły dołożone później mają własne rodziny zmiennych — opisy i wartości domyślne

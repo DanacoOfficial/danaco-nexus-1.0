@@ -34,7 +34,7 @@
 | **Poza zakresem** | polecenia i układ stosu — [Stos etapu i wydania](../../../tools/nexus-one-stack/README.md); zdarzenia operacyjne — [Runbook usług](runbook.md) |
 | **Dokument nadrzędny** | [Infrastruktura Nexus One](../../../tools/nexus-one-stack/README.md) |
 | **Dokumenty powiązane** | [Stos etapu i wydania](../../../tools/nexus-one-stack/README.md) · [Runbook usług](runbook.md) · [Kontrola wydań](check-releases.md) · [Usługi na stagingu i production Danaco Nexus oraz jedno logowanie](../../adr/nexus-one/0046-nexus-one2-staging-services.md) |
-| **Źródła normatywne** | `infrastruktura/deploy/stos/compose.yaml` · `tools/nexus-one-stack/monitoring/alerts.yaml` · `tools/nexus-one-stack/monitoring/otel-collector.yaml` · `infrastruktura/scripts/host-prereqs.sh` |
+| **Źródła normatywne** | `tools/nexus-one-stack/compose.yaml` · `tools/nexus-one-stack/monitoring/alerts.yaml` · `tools/nexus-one-stack/monitoring/otel-collector.yaml` |
 | **Zasada nadrzędna** | Wdrażane są tylko usługi przeglądarki, po jednym stosie na etap, przez systemd i Docker Compose za serwerem Caddy Nexusa. |
 
 ---
@@ -59,7 +59,7 @@ fasada konta Chromium (Gaia) z wymianą tokenu Nexus Home, serwer Sync i serwer 
 
 ## 2. Wymagania
 
-- Obrazy `account-api` i `account-sync` (ten sam obraz `nexus-account-api`) oraz `update-server` budowane przez wydania Nexus 1.0 (`deploy/server-release/build.sh nexus-one`).
+- Obrazy `account-api` i `account-sync` (ten sam obraz `nexus-account-api`) oraz `update-server` budowane przez `danaco-release build one` (`deploy/steps/build-one`).
 - PostgreSQL i Valkey ze stosu etapu (`../../../tools/nexus-one-stack/compose.yaml`).
 - Sekrety w `$DANACO_NEXUS_1_SECRETS_DIR/nexus-one/`; każda usługa waliduje środowisko schematem przy starcie i nie wstaje przy brakach.
 - Wymagania hosta wymagające roota: `scripts/host-prereqs.sh` (tylko na polecenie właściciela).
@@ -76,8 +76,8 @@ w `postgres`, `valkey`, `account-api`, `account-sync` i serwerze aktualizacji. C
 
 ## 4. Aktualizacja i wycofanie wersji
 
-1. `deploy/server-release/build.sh nexus-one`, potem `promote.sh nexus-one staging` i po teście dymnym `production`.
-2. Wycofanie: `rollback.sh nexus-one [N]`; migracje schematu nie są cofane automatycznie, więc wydanie z migracją niszczącą wymaga osobnej decyzji właściciela, bo kopii zapasowych nie ma
+1. `sudo danaco-release build one`, potem `sudo danaco-release preview one` (staging z testem działania) i po teście dymnym `sudo danaco-release promote one`.
+2. Wycofanie: `sudo danaco-release rollback one` (production wraca do poprzedniego wydania); migracje schematu nie są cofane automatycznie, więc wydanie z migracją niszczącą wymaga osobnej decyzji właściciela, bo kopii zapasowych nie ma
    (sekcja „Brak kopii zapasowych” w [Runbook usług](runbook.md)).
 
 ---

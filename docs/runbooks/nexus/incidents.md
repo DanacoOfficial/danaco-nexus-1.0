@@ -63,7 +63,7 @@ zakończenia analizy.
 
 | Kiedy | Co | Kto |
 |---|---|---|
-| od razu | ograniczenie skutków: wyłączenie funkcji, cofnięcie wydania (`deploy/server-release/rollback.sh`), zmiana sekretu według runbooka rotacji | operator |
+| od razu | ograniczenie skutków: wyłączenie funkcji, cofnięcie wydania (`sudo danaco-release rollback <element>`), zmiana sekretu według runbooka rotacji | operator |
 | od razu | zabezpieczenie dowodów: kopia potrzebnych fragmentów dzienników poza rotację (dziennik dostępu serwera Caddy żyje 30 dni), zapytania tylko do odczytu, bez usuwania danych | operator |
 | do 24 h | ocena: czy dotyczy danych osobowych, jakich kategorii i ilu osób; ryzyko: brak / ryzyko / wysokie ryzyko; wpis do ewidencji (sekcja „Ewidencja naruszeń”) | oceniający |
 | do 72 h | zgłoszenie do Prezesa UODO, jeżeli naruszenie może powodować ryzyko naruszenia praw lub wolności osób (art. 33 ust. 1); gdy nie wszystko wiadomo — zgłoszenie etapami (art. 33 ust. 4); po terminie — z podaniem przyczyn opóźnienia | zawiadamiający |
@@ -142,7 +142,7 @@ Wykrycie:
 Postępowanie:
 
 1. Ocena, czy to tylko awaria (sekcja „Pojęcia i kryteria”) — przy jakiejkolwiek wątpliwości co do danych przejście do sekcji „Ścieżka 72 godzin”.
-2. Nieudane wydanie: `deploy/server-release/rollback.sh` do poprzedniego wydania (operator).
+2. Nieudane wydanie: `sudo danaco-release rollback <element>` do poprzedniego wydania (operator).
 3. Utrata danych: kopii zapasowych nie ma (decyzja właściciela z 11.10.2026; zadania kopii wykreślone z planu napraw 28.09.2026),
    a dyski stoją na RAID0 (zadanie wykreślone z planu napraw).
    Awaria dysku może więc oznaczać utratę danych wszystkich kont, czyli naruszenie
