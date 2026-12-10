@@ -19,7 +19,7 @@ info:
     trasę wewnętrzną serwera Sync przez pętlę zwrotną; publiczny serwer Caddy odpowiada 404 na
     `/nexus-one2/sync/wewnetrzne/*`, więc trasy nie da się wywołać z internetu.
 
-    Ta sama trasa wewnętrzna i ten sam sekret służą panelowi konta Home: `GET` i `DELETE /internal/accounts/{sub}/sync`
+    Ta sama trasa wewnętrzna i ten sam sekret służą panelowi konta Home: `GET` i `DELETE /wewnetrzne/konta/{sub}/sync`
     pokazują osobie, co przechowuje Sync, i czyszczą te dane (SY-04, ADR-0059 Nexus One). Home woła je wyłącznie w imieniu
     konta z własnej sesji.
 
@@ -30,8 +30,8 @@ info:
     ## Adresy i sekret
     | Etap | Serwer Sync (pętla zwrotna) | Plik sekretu serwera Sync | Plik sekretu Home |
     |---|---|---|---|
-    | produkcja | `http://127.0.0.1:8991` | `${DANACO_NEXUS_1_SECRETS_DIR:?ustaw DANACO_NEXUS_1_SECRETS_DIR}/nexus-one/sync-secret` | `${DANACO_NEXUS_1_SECRETS_DIR:?ustaw DANACO_NEXUS_1_SECRETS_DIR}/nexus-home/production/secrets/nexus-one-sync-secret` |
-    | przedsionek | `http://127.0.0.1:8981` | `${DANACO_NEXUS_1_SECRETS_DIR:?ustaw DANACO_NEXUS_1_SECRETS_DIR}/nexus-one/sync-secret-test` | `${DANACO_NEXUS_1_SECRETS_DIR:?ustaw DANACO_NEXUS_1_SECRETS_DIR}/nexus-home/staging/secrets/nexus-one-sync-secret` |
+    | produkcja | `http://127.0.0.1:8991` | `$DANACO_NEXUS_1_SECRETS_DIR/nexus-one/sync-secret` | `$DANACO_NEXUS_1_SECRETS_DIR/nexus-home/production/secrets/nexus-one-sync-secret` |
+    | przedsionek | `http://127.0.0.1:8981` | `$DANACO_NEXUS_1_SECRETS_DIR/nexus-one/sync-secret-test` | `$DANACO_NEXUS_1_SECRETS_DIR/nexus-home/staging/secrets/nexus-one-sync-secret` |
 
     ## Wylogowanie jednokrotne
     Odbiorca back-channel logout Nexus Home po stronie Nexus One to konto (Account API, `POST /oauth2/backchannel-logout`,
@@ -79,7 +79,7 @@ tags:
   - name: zdrowie
     description: Czy pod adresem działa serwer Sync.
 paths:
-  /internal/accounts/{sub}/delete:
+  /wewnetrzne/konta/{sub}/usun:
     post:
       operationId: usunDaneKonta
       summary: Usunięcie danych synchronizacji konta usuniętego w Nexus Home
@@ -91,7 +91,7 @@ paths:
         Bez treści żądania.
 
         Zdarzenia konta Home (w tym `dane_ponad_plan_do_usuniecia`, które nic nie usuwa, bo dane Sync
-        zostają na planie bezpłatnym, ADR-0071) przyjmuje `POST /internal/account-events`.
+        zostają na planie bezpłatnym, ADR-0071) przyjmuje `POST /wewnetrzne/zdarzenia-konta`.
       x-stan: zaimplementowane
       x-potwierdzenia: [200, 202, 204]
       x-limit-czasu-s: 10
@@ -125,7 +125,7 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
-  /internal/accounts/{sub}/sync:
+  /wewnetrzne/konta/{sub}/sync:
     parameters:
       - name: sub
         in: path
@@ -187,7 +187,7 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
-  /internal/account-events:
+  /wewnetrzne/zdarzenia-konta:
     post:
       operationId: przyjmijZdarzenieKontaSync
       summary: Zdarzenie konta Nexus Home (odbiornik Sync webhooka `zdarzeniaKonta` z umowy `konta`)

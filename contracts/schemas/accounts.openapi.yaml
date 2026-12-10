@@ -80,7 +80,7 @@ info:
     Aplikacja odpowiada 200 po dostarczeniu (`wykonano: false` = nic do zrobienia, też dostarczone); odpowiedź 400, 404, 410 albo 422 to odmowa trwała (zdarzenie błędne albo
     nieznane): Home nie ponawia, tylko zgłasza błąd w kontroli. Każda inna odpowiedź i błąd połączenia to ponowienie po 1, 10 i 60 minutach, a potem co godzinę do skutku,
     bo usunięcie danych jest obowiązkiem, a nie powiadomieniem (inaczej niż back-channel logout). Dla Nexus One Sync wykonaniem `konto_usuniete` jest istniejąca trasa
-    z umowy `sync/` (`/internal/accounts/{owner}/delete`), więc Home wysyła do Sync tylko `dane_ponad_plan_do_usuniecia` (odbiornik Sync przyjmuje też `konto_usuniete`).
+    z umowy `sync/` (`/wewnetrzne/konta/{sub}/usun`), więc Home wysyła do Sync tylko `dane_ponad_plan_do_usuniecia` (odbiornik Sync przyjmuje też `konto_usuniete`).
 
     ## Plany i usługi (umowa planów z 07.10.2026)
     Plany konta: `free`, `standard`, `premium`, `professional`, `ultra` (cennik:
@@ -1050,7 +1050,7 @@ components:
       type: apiKey
       in: header
       name: X-Nexus-Sekret
-      description: Sekret współdzielony Home i danej aplikacji (osobny na aplikację), w pliku o prawach 600 w `${DANACO_NEXUS_1_SECRETS_DIR:?ustaw DANACO_NEXUS_1_SECRETS_DIR}/…`.
+      description: Sekret współdzielony Home i danej aplikacji (osobny na aplikację), w pliku o prawach 600 w `$DANACO_NEXUS_1_SECRETS_DIR/…`.
     sesjaPrzegladarki:
       type: apiKey
       in: cookie

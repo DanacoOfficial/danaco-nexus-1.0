@@ -51,7 +51,7 @@ info:
     | Strona | Klient | Uwierzytelnienie administracyjne | Klucz |
     |---|---|---|---|
     | Nexus | `KlientStalwart` (`mailboxes/client.py`), ustawienia `DANACO_NEXUS_1_MAILBOXES_*` | `Bearer` - klucz API konta `administrator` | plik wskazany `DANACO_NEXUS_1_MAILBOXES_STALWART_KEY_FILE` (prawa 600); bez adresu API i klucza moduł skrzynek jest wyłączony |
-    | Nexus Mail | `@nexus-mail/stalwart-client` (`serwer/packages/stalwart-client`) | `Bearer` - klucz API konta `administrator` | `${DANACO_NEXUS_1_SECRETS_DIR:?ustaw DANACO_NEXUS_1_SECRETS_DIR}/nexus-mail/<etap>/stalwart/stalwart_api_key` (produkcja: tworzy go `nexus/deploy/poczta/zastosuj.sh --recovery`) |
+    | Nexus Mail | `@nexus-mail/stalwart-client` (`serwer/packages/stalwart-client`) | `Bearer` - klucz API konta `administrator` | `$DANACO_NEXUS_1_SECRETS_DIR/nexus-mail/<etap>/stalwart/stalwart_api_key` (produkcja: tworzy go `nexus/deploy/poczta/zastosuj.sh --recovery`) |
 
     Hasła aplikacji (`x:AppPassword`) zakłada wyłącznie samo konto skrzynki (uwierzytelnienie `Basic` jego hasłem): administrator Stalwarta może je
     przeglądać i odwoływać, ale nie zakładać. Dlatego Nexus zna hasło skrzynki (generuje je i zapisuje w pliku kont modułu Poczta, prawa 600),
@@ -265,7 +265,7 @@ components:
     kluczUslugiHome:
       type: http
       scheme: bearer
-      description: Klucz usługi Nexus Home dla płaszczyzny sterowania Nexus Mail (plik o prawach 600 w `${DANACO_NEXUS_1_SECRETS_DIR:?ustaw DANACO_NEXUS_1_SECRETS_DIR}/…`; wartości nigdy w repozytorium ani w dziennikach).
+      description: Klucz usługi Nexus Home dla płaszczyzny sterowania Nexus Mail (plik o prawach 600 w `$DANACO_NEXUS_1_SECRETS_DIR/…`; wartości nigdy w repozytorium ani w dziennikach).
     kontoSkrzynki:
       type: http
       scheme: basic

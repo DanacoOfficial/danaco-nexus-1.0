@@ -10,16 +10,14 @@
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Umowa rodzin, organizacji i zasad profilu: poprawność specyfikacji i zgodność trzech stron.
 
-Strony umowy sprawdzamy w ich źródłach: Nexus (trasy wewnętrzne, katalog zasad, zasady dziecka)
-i Nexus Home (klient panelu). Katalogi repozytoriów: ``DANACO_NEXUS_1_CODE`` (nexus) i ``DANACO_NEXUS_1_HOME_CODE``
-(nexus-home), opcjonalne nadpisania; domyślnie komponenty z korzenia monorepo.
+Strony umowy sprawdzamy w ich źródłach w monorepo: Nexus (usługa ``nexus-api``: trasy wewnętrzne, katalog
+zasad, zasady dziecka) i Nexus Home (usługa ``nexus-home``: klient panelu).
 """
 
 from __future__ import annotations
 
 import functools
 import importlib.util
-import os
 import re
 import sys
 from pathlib import Path
@@ -30,11 +28,11 @@ import yaml
 from jsonschema import Draft202012Validator
 from openapi_spec_validator import validate
 
-SPECYFIKACJA = Path(__file__).resolve().parent.parent / "openapi.yaml"
-#: Korzeń monorepo (umowy/<umowa>/testy/<plik> -> korzeń); nadpisania: NEXUS_*_KOD.
+#: Korzeń monorepo leży trzy katalogi nad katalogiem tego pliku testu.
 KORZEN = Path(__file__).resolve().parents[3]
-NEXUS = Path(os.environ.get("DANACO_NEXUS_1_CODE", KORZEN / "nexus")) / "backend/nexus"
-HOME = Path(os.environ.get("DANACO_NEXUS_1_HOME_CODE", KORZEN / "nexus-home")) / "backend/nexus_home"
+SPECYFIKACJA = KORZEN / "contracts/schemas/family-organization.openapi.yaml"
+NEXUS = KORZEN / "services/nexus-api/nexus"
+HOME = KORZEN / "services/nexus-home/nexus_home"
 PREFIKS = "/api/internal/accounts/{sub}"
 METODY = ("get", "post", "put", "patch", "delete")
 

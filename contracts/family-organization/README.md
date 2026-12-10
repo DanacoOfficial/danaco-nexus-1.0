@@ -63,7 +63,7 @@ woła wyłącznie Home (`/api/account/family…`, `/api/account/organization…`
 
 ```
 przeglądarka (panel konta) ──► Nexus Home /api/account/* ──► Nexus /api/internal/accounts/{sub}/… (rodziny, organizacje)
-                                        └─────────────────► serwer Sync /internal/accounts/{sub}/sync (dane synchronizacji)
+                                        └─────────────────► serwer Sync /wewnetrzne/konta/{sub}/sync (dane synchronizacji)
 ```
 
 Legenda: strzałki wskazują wywołania; przeglądarka klienta nie rozmawia z Nexusem ani z Sync w sprawie rodziny i

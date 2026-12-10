@@ -10,15 +10,13 @@
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Umowa asystenta Nexusa dla Nexus Mail: poprawność specyfikacji i zgodność obu stron.
 
-Strony umowy sprawdzamy w ich źródłach: Nexus (routery rozmów i przebiegów), Nexus Home (odbiorcy tokenu)
-i Nexus Mail (usługa asystenta, kod w ``nexus-mail/``). Katalogi komponentów: ``DANACO_NEXUS_1_CODE``,
-``DANACO_NEXUS_1_HOME_CODE`` i ``DANACO_NEXUS_1_MAIL_CODE`` (opcjonalne nadpisania); domyślnie ``nexus/``, ``nexus-home/``
-i ``nexus-mail/`` z korzenia monorepo. Testy czytają źródła, nie uruchamiają aplikacji.
+Strony umowy sprawdzamy w ich źródłach w monorepo: Nexus (usługa ``nexus-api``: routery rozmów i przebiegów),
+Nexus Home (usługa ``nexus-home``: odbiorcy tokenu) i Nexus Mail (usługa ``nexus-mail-assistant``). Testy czytają
+źródła, nie uruchamiają aplikacji.
 """
 
 from __future__ import annotations
 
-import os
 import re
 from pathlib import Path
 from typing import Any
@@ -27,12 +25,12 @@ import pytest
 import yaml
 from openapi_spec_validator import validate
 
-SPECYFIKACJA = Path(__file__).resolve().parent.parent / "openapi.yaml"
-#: Korzeń monorepo (umowy/<umowa>/testy/<plik> -> korzeń); nadpisania: NEXUS_*_KOD.
+#: Korzeń monorepo leży trzy katalogi nad katalogiem tego pliku testu.
 KORZEN = Path(__file__).resolve().parents[3]
-NEXUS = Path(os.environ.get("DANACO_NEXUS_1_CODE", KORZEN / "nexus")) / "backend/nexus"
-HOME = Path(os.environ.get("DANACO_NEXUS_1_HOME_CODE", KORZEN / "nexus-home")) / "backend/nexus_home"
-MAIL = Path(os.environ.get("DANACO_NEXUS_1_MAIL_CODE", KORZEN / "nexus-mail")) / "asystent/apps/assistant/src"
+SPECYFIKACJA = KORZEN / "contracts/schemas/assistant.openapi.yaml"
+NEXUS = KORZEN / "services/nexus-api/nexus"
+HOME = KORZEN / "services/nexus-home/nexus_home"
+MAIL = KORZEN / "services/nexus-mail-assistant/src"
 METODY = ("get", "post", "put", "patch", "delete")
 
 

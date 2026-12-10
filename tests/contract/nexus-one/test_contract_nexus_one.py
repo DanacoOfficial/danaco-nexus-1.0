@@ -10,14 +10,13 @@
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Umowa Nexus z aplikacjami (Nexus One): poprawność specyfikacji i zgodność z kodem obu stron.
 
-Strony umowy sprawdzamy w ich źródłach: Nexus (trasy, zakresy, kody odmów) i Nexus One (klient przeglądarki).
-Katalogi repozytoriów: ``DANACO_NEXUS_1_CODE`` (nexus), ``DANACO_NEXUS_1_HOME_CODE`` (nexus-home) i ``DANACO_NEXUS_1_ONE_CODE`` (nexus-one);
-opcjonalne nadpisania; domyślnie komponenty z korzenia monorepo. Testy czytają źródła, nie uruchamiają aplikacji.
+Strony umowy sprawdzamy w ich źródłach w monorepo: Nexus (usługa ``nexus-api``: trasy, zakresy, kody odmów),
+Nexus Home (usługa ``nexus-home``) i Nexus One (aplikacja ``nexus-one-browser`` i testy end-to-end ``nexus-one``).
+Testy czytają źródła, nie uruchamiają aplikacji.
 """
 
 from __future__ import annotations
 
-import os
 import re
 import subprocess
 from pathlib import Path
@@ -27,13 +26,14 @@ import pytest
 import yaml
 from openapi_spec_validator import validate
 
-SPECYFIKACJA = Path(__file__).resolve().parent.parent / "openapi.yaml"
-SPECYFIKACJA_RODZINA_FIRMA = SPECYFIKACJA.parent.parent / "rodzina-firma/openapi.yaml"
-#: Korzeń monorepo (umowy/<umowa>/testy/<plik> -> korzeń); nadpisania: NEXUS_*_KOD.
+#: Korzeń monorepo leży trzy katalogi nad katalogiem tego pliku testu.
 KORZEN = Path(__file__).resolve().parents[3]
-NEXUS = Path(os.environ.get("DANACO_NEXUS_1_CODE", KORZEN / "nexus")) / "backend/nexus"
-HOME = Path(os.environ.get("DANACO_NEXUS_1_HOME_CODE", KORZEN / "nexus-home")) / "backend/nexus_home"
-ONE = Path(os.environ.get("DANACO_NEXUS_1_ONE_CODE", KORZEN / "nexus-one"))
+SPECYFIKACJA = KORZEN / "contracts/schemas/nexus-one.openapi.yaml"
+SPECYFIKACJA_RODZINA_FIRMA = KORZEN / "contracts/schemas/family-organization.openapi.yaml"
+NEXUS = KORZEN / "services/nexus-api/nexus"
+HOME = KORZEN / "services/nexus-home/nexus_home"
+BROWSER_DIR = "apps/nexus-one-browser"
+E2E_ONE_DIR = "tests/e2e/nexus-one"
 METODY = ("get", "post", "put", "patch", "delete")
 MODULY_TRAS = {
     "api/modules/nexus_one.py": None,
@@ -189,14 +189,14 @@ def test_zdarzenia_strumienia_z_umowy_istnieja_w_kodzie_nexusa(specyfikacja: dic
 
 def test_klient_nexus_one_wola_punkty_oznaczone_jako_przegladarka(specyfikacja: dict[str, Any]) -> None:
     sciezki = subprocess.run(
-        ["git", "-C", str(ONE), "ls-files", "przegladarka", "infrastruktura/e2e"],
+        ["git", "-C", str(KORZEN), "ls-files", BROWSER_DIR, E2E_ONE_DIR],
         capture_output=True,
         text=True,
         check=True,
     ).stdout.split()
     rozszerzenia = {".ts", ".java", ".cc", ".h", ".py", ".kt", ".js"}
     zrodla = "".join(
-        (ONE / sciezka).read_text(encoding="utf-8", errors="ignore")
+        (KORZEN / sciezka).read_text(encoding="utf-8", errors="ignore")
         for sciezka in sciezki
         if Path(sciezka).suffix in rozszerzenia and "node_modules" not in sciezka
     )
@@ -213,7 +213,7 @@ def test_godziny_dostepu_zgodne_z_nexusem_i_przegladarka(specyfikacja: dict[str,
     rodziny = _zrodlo(NEXUS / "families_organizations/family.py")
     assert f"NAJWIECEJ_OKIEN_DOSTEPU = {pole['maxItems']}" in rodziny
     assert 'profil["access_windows"] = okna' in _zrodlo(NEXUS / "nexus_one/rules.py")
-    profile = ONE / "przegladarka/browser/profiles"
+    profile = KORZEN / BROWSER_DIR / "browser/profiles"
     assert f"kMaxWindows = {pole['maxItems']};" in _zrodlo(profile / "access_windows.h")
     assert 'dict->Find("access_windows")' in _zrodlo(profile / "profile_policy_provider.cc")
     zrodlo_okien = _zrodlo(profile / "access_windows.cc")

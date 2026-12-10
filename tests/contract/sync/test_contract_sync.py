@@ -10,16 +10,13 @@
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Umowa usuwania danych Sync: poprawność specyfikacji i zgodność obu stron (klient Nexus Home, serwer Sync).
 
-Strony umowy sprawdzamy w ich źródłach w repozytoriach aplikacji projektu: klient — stałe modułu
-``nexus_accounts/sync_deletion.py``, serwer — kontroler trasy wewnętrznej Sync Nexus One.
-Katalogi repozytoriów:
-``DANACO_NEXUS_1_HOME_CODE`` i ``DANACO_NEXUS_1_ONE_CODE`` (opcjonalne nadpisania); domyślnie ``nexus-home/`` i ``nexus-one/``
-z korzenia monorepo.
+Strony umowy sprawdzamy w ich źródłach w monorepo: klient — stałe modułu
+``services/nexus-home/nexus_accounts/sync_deletion.py``, serwer — kontroler trasy wewnętrznej
+``services/nexus-one-sync/src/sync/internal.controller.ts``.
 """
 
 from __future__ import annotations
 
-import os
 import re
 from pathlib import Path
 from typing import Any
@@ -28,13 +25,12 @@ import pytest
 import yaml
 from openapi_spec_validator import validate
 
-SPECYFIKACJA = Path(__file__).resolve().parent.parent / "openapi.yaml"
-#: Korzeń monorepo (umowy/<umowa>/testy/<plik> -> korzeń); nadpisania: NEXUS_*_KOD.
+#: Korzeń monorepo leży trzy katalogi nad katalogiem tego pliku testu.
 KORZEN = Path(__file__).resolve().parents[3]
-HOME = Path(os.environ.get("DANACO_NEXUS_1_HOME_CODE", KORZEN / "nexus-home")) / "backend/nexus_home"
-ONE = Path(os.environ.get("DANACO_NEXUS_1_ONE_CODE", KORZEN / "nexus-one"))
+SPECYFIKACJA = KORZEN / "contracts/schemas/sync.openapi.yaml"
+HOME = KORZEN / "services/nexus-home/nexus_home"
 KLIENT = HOME.parent / "nexus_accounts/sync_deletion.py"
-SERWER = ONE / "sync/apps/api/src/sync/internal.controller.ts"
+SERWER = KORZEN / "services/nexus-one-sync/src/sync/internal.controller.ts"
 PANEL_KLIENT = HOME / "family_company.py"
 
 
@@ -45,7 +41,7 @@ def specyfikacja() -> dict[str, Any]:
 
 @pytest.fixture(scope="module")
 def usuwanie(specyfikacja: dict[str, Any]) -> dict[str, Any]:
-    return specyfikacja["paths"]["/internal/accounts/{sub}/delete"]["post"]
+    return specyfikacja["paths"]["/wewnetrzne/konta/{sub}/usun"]["post"]
 
 
 def _zrodlo(sciezka: Path) -> str:
@@ -87,15 +83,15 @@ def test_potwierdzenia_i_limit_czasu_klienta(usuwanie: dict[str, Any]) -> None:
 
 def test_trasa_i_odpowiedz_serwera(usuwanie: dict[str, Any]) -> None:
     serwer = _zrodlo(SERWER)
-    assert "@Controller('internal')" in serwer
+    assert "@Controller('wewnetrzne')" in serwer
     assert "@Post('konta/:sub/usun')" in serwer
     assert "@HttpCode(204)" in serwer
     assert "204" in usuwanie["responses"]
-    assert "/internal/accounts/{owner}/delete" in _zrodlo(KLIENT)
+    assert "/wewnetrzne/konta/{owner}/usun" in _zrodlo(KLIENT)
 
 
 def test_odbiornik_zdarzen_konta_zgodny_z_serwerem_i_klientem_home(specyfikacja: dict[str, Any]) -> None:
-    operacja = specyfikacja["paths"]["/internal/account-events"]["post"]
+    operacja = specyfikacja["paths"]["/wewnetrzne/zdarzenia-konta"]["post"]
     schemat = specyfikacja["components"]["securitySchemes"]["sekretZdarzenKonta"]
     assert schemat["in"] == "header" and schemat["name"] == "X-Nexus-Sekret"
     assert operacja["security"] == [{"sekretZdarzenKonta": []}]
@@ -111,7 +107,7 @@ def test_odbiornik_zdarzen_konta_zgodny_z_serwerem_i_klientem_home(specyfikacja:
     assert sprawdzenie_sekretu < serwer.index("accountEventSchema).transform(body)")
     klient = _zrodlo(HOME.parent / "nexus_accounts/app_events.py")
     assert 'NAGLOWEK_SEKRETU = "X-Nexus-Sekret"' in klient
-    assert 'CEL_SYNC: "/internal/account-events"' in klient
+    assert 'CEL_SYNC: "/wewnetrzne/zdarzenia-konta"' in klient
     zdarzenie = operacja["requestBody"]["content"]["application/json"]["schema"]
     nazwy_zdarzen = set(zdarzenie["properties"]["zdarzenie"]["enum"])
     assert nazwy_zdarzen == {"konto_usuniete", "dane_ponad_plan_do_usuniecia"}
@@ -119,13 +115,13 @@ def test_odbiornik_zdarzen_konta_zgodny_z_serwerem_i_klientem_home(specyfikacja:
 
 
 def test_trasy_panelu_zgodne_z_serwerem_i_klientem(specyfikacja: dict[str, Any]) -> None:
-    sciezka = specyfikacja["paths"]["/internal/accounts/{sub}/sync"]
+    sciezka = specyfikacja["paths"]["/wewnetrzne/konta/{sub}/sync"]
     assert set(sciezka) >= {"get", "delete"}
     assert sciezka["delete"]["responses"].keys() >= {"204", "403"}
     serwer = _zrodlo(SERWER)
     assert "@Get('konta/:sub/sync')" in serwer
     assert "@Delete('konta/:sub/sync')" in serwer
-    assert "/internal/accounts/{sub}/sync" in _zrodlo(PANEL_KLIENT)
+    assert "/wewnetrzne/konta/{sub}/sync" in _zrodlo(PANEL_KLIENT)
     assert 'NAGLOWEK_SYNC = "X-Nexus-One-Sekret"' in _zrodlo(PANEL_KLIENT)
 
 

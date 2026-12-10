@@ -61,7 +61,7 @@ def pytest_make_collect_report(collector: pytest.Collector) -> Iterator[None]:
         raport.longrepr = (str(collector.path), 0, f"Skipped: {POWOD_POMINIECIA}")
 
 
-SPECYFIKACJA = Path(__file__).resolve().parent.parent / "openapi.yaml"
+SPECYFIKACJA = Path(__file__).resolve().parents[3] / "contracts/schemas/accounts.openapi.yaml"
 WYSTAWCA = "https://test.danaco-nexus.pl"
 KLIENT_OIDC = "nexus-one-desktop"
 POWROT = f"{WYSTAWCA}/oauth/nexus-one/callback"

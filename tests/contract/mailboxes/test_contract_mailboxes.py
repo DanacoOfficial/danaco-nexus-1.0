@@ -10,16 +10,14 @@
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Umowa skrzynek: trasa usługowa Nexus Mail wołana przez Home oraz stan obecny na serwerze Stalwart.
 
-Strony umowy sprawdzamy w ich źródłach: Nexus (``backend/nexus/mailboxes``, do wycofania decyzją 34) i Nexus
-Mail (płaszczyzna sterowania, pakiet ``stalwart-client`` oraz konfiguracja etapu). Katalogi komponentów:
-``DANACO_NEXUS_1_CODE`` i ``DANACO_NEXUS_1_MAIL_CODE`` (opcjonalne nadpisania); domyślnie ``nexus/`` i ``nexus-mail/`` z korzenia
-monorepo. Testy strony Nexusa pomijają się, gdy moduł skrzynek został usunięty. Testy czytają źródła, nie
-uruchamiają aplikacji.
+Strony umowy sprawdzamy w ich źródłach w monorepo: Nexus (moduł ``mailboxes`` usługi ``nexus-api``, do wycofania
+decyzją 34) i Nexus Mail (usługa ``nexus-mail-control-plane``, pakiet ``nexus-mail-stalwart-client`` oraz wzór
+konfiguracji stosu ``nexus-mail-stack``). Testy strony Nexusa pomijają się, gdy moduł skrzynek został usunięty. Testy
+czytają źródła, nie uruchamiają aplikacji.
 """
 
 from __future__ import annotations
 
-import os
 import re
 from pathlib import Path
 from typing import Any
@@ -28,11 +26,13 @@ import pytest
 import yaml
 from openapi_spec_validator import validate
 
-SPECYFIKACJA = Path(__file__).resolve().parent.parent / "openapi.yaml"
-#: Korzeń monorepo (umowy/<umowa>/testy/<plik> -> korzeń); nadpisania: NEXUS_*_KOD.
+#: Korzeń monorepo leży trzy katalogi nad katalogiem tego pliku testu.
 KORZEN = Path(__file__).resolve().parents[3]
-NEXUS = Path(os.environ.get("DANACO_NEXUS_1_CODE", KORZEN / "nexus")) / "backend/nexus/mailboxes"
-MAIL = Path(os.environ.get("DANACO_NEXUS_1_MAIL_CODE", KORZEN / "nexus-mail"))
+SPECYFIKACJA = KORZEN / "contracts/schemas/mailboxes.openapi.yaml"
+NEXUS = KORZEN / "services/nexus-api/nexus/mailboxes"
+CONTROL_PLANE = KORZEN / "services/nexus-mail-control-plane/src"
+STALWART_CLIENT = KORZEN / "packages/nexus-mail-stalwart-client/src/client.ts"
+MAIL_STACK = KORZEN / "tools/nexus-mail-stack"
 METODY = ("get", "post", "put", "patch", "delete")
 #: Moduł skrzynek Nexusa znika z repozytorium Nexusa (decyzje 33, 34); testy jego strony działają, dopóki
 #: jest w pełni (rejestr nazw `adresy.py` to ostatni plik, który zniknie razem z regułami nazw Nexusa).
@@ -97,7 +97,7 @@ def test_obiekty_stalwarta_z_umowy_to_obiekty_klienta_nexusa(specyfikacja: dict[
 def test_obiekty_stalwarta_z_umowy_to_obiekty_klienta_nexus_mail(specyfikacja: dict[str, Any]) -> None:
     opis = specyfikacja["paths"]["/jmap"]["post"]["description"]
     w_umowie = _obiekty_z_tabeli(opis, 3)
-    zrodlo = _zrodlo(MAIL / "serwer/packages/stalwart-client/src/client.ts")
+    zrodlo = _zrodlo(STALWART_CLIENT)
     w_kodzie = set(re.findall(r"'(x:[A-Za-z]+)'", zrodlo))
     assert w_umowie == w_kodzie
     for akcja in ("ReloadLookupStores", "ReloadSettings", "ReloadTlsCertificates"):
@@ -109,11 +109,11 @@ def test_wspolne_ustawienia_domeny_i_listy_nowych_skrzynek() -> None:
     konfiguracja = _zrodlo(NEXUS / "configuration.py")
     assert 'domena: str = "nexus.mail.pl"' in konfiguracja
     assert 'lista_nowych: str = "nowe-skrzynki"' in konfiguracja
-    produkcja = _zrodlo(MAIL / "infrastruktura/deploy/stos/produkcja.env")
+    produkcja = _zrodlo(MAIL_STACK / "compose/.env.example")
     assert "SELF_SERVICE_DOMAINS=nexus.mail.pl" in produkcja
     # Decyzja 37 (poczta bez limitów): Nexus Mail nie ustawia listy nowych kont ani obniżonych limitów.
     assert "NEW_ACCOUNT_LIST" not in produkcja
-    assert "newAccountList" not in _zrodlo(MAIL / "serwer/stalwart/environments/host-production.json")
+    assert "newAccountList" not in _zrodlo(MAIL_STACK / "compose/stalwart/config.json")
 
 
 @BEZ_MODULU_NEXUSA
@@ -121,9 +121,9 @@ def test_reguly_nazw_i_limity_z_tabeli_zgodne_z_kodem() -> None:
     adresy = _zrodlo(NEXUS / "adresy.py")
     assert r'WZORZEC = re.compile(r"[a-z0-9](?:[a-z0-9.-]{1,28}[a-z0-9])")' in adresy
     assert 'ZASTRZEZONE_CZLONY = ("nexus", "danaco")' in adresy
-    polityka = _zrodlo(MAIL / "serwer/apps/control-plane/src/mailboxes/address-policy.ts")
+    polityka = _zrodlo(CONTROL_PLANE / "mailboxes/address-policy.ts")
     assert "MIN_LOCAL_PART = 3" in polityka and "MAX_LOCAL_PART = 40" in polityka
-    konfiguracja = _zrodlo(MAIL / "serwer/apps/control-plane/src/config.ts")
+    konfiguracja = _zrodlo(CONTROL_PLANE / "config.ts")
     # Decyzja 37: bez limitu liczby skrzynek na osobę i bez limitu miejsca zależnego od planu.
     assert "SELF_SERVICE_MAX_MAILBOXES" not in konfiguracja
     assert "NEW_ACCOUNT_MAX_MAILBOXES" not in konfiguracja
@@ -142,7 +142,7 @@ def test_warunek_zalozenia_skrzynki_w_nexusie_wynika_z_limitow_planu() -> None:
 
 
 def test_mail_nie_zalezy_od_planu_przy_zakladaniu_skrzynek() -> None:
-    usluga = _zrodlo(MAIL / "serwer/apps/control-plane/src/mailboxes/mailboxes.service.ts")
+    usluga = _zrodlo(CONTROL_PLANE / "mailboxes/mailboxes.service.ts")
     if "async createForSelf" not in usluga:
         pytest.skip("zakładanie skrzynek przez osobę wycofane decyzją 34 (zakłada je Home trasą usługową)")
     fragment = usluga[usluga.index("async createForSelf") : usluga.index("async setQuota")]
@@ -191,7 +191,7 @@ def test_trasy_usuniecia_konta_i_sprawdzenia_nazwy_zgodne_z_decyzjami_35_43_44(
 
 def test_trasy_uslugowe_mail_istnieja_w_kodzie_tylko_gdy_umowa_je_opisuje() -> None:
     """Kod Nexus Mail (`nexus-mail/`, nadpisanie `DANACO_NEXUS_1_MAIL_CODE`) ma kontrolery zgodne z umową."""
-    kontroler = MAIL / "serwer/apps/control-plane/src/service-accounts/service-accounts.controller.ts"
+    kontroler = CONTROL_PLANE / "service-accounts/service-accounts.controller.ts"
     if not kontroler.is_file():
         pytest.skip("kod Nexus Mail bez tras usługowych: sprawdź katalog nexus-mail/ albo DANACO_NEXUS_1_MAIL_CODE")
     zrodlo = kontroler.read_text(encoding="utf-8")
@@ -199,10 +199,10 @@ def test_trasy_uslugowe_mail_istnieja_w_kodzie_tylko_gdy_umowa_je_opisuje() -> N
     assert "@Delete(':sub')" in zrodlo and "@HttpCode(204)" in zrodlo
     assert "@Controller('v1/service/addresses')" in zrodlo and "@Get(':nazwa')" in zrodlo
     assert "@Controller('internal/account-events')" in zrodlo
-    usuwanie = MAIL / "serwer/apps/control-plane/src/mailboxes/account-purge.service.ts"
+    usuwanie = CONTROL_PLANE / "mailboxes/account-purge.service.ts"
     assert "409, 'legal-hold'" in usuwanie.read_text(encoding="utf-8")
     assert "ADDRESS_GRACE_DAYS: z.coerce.number().int().min(0).default(365)" in (
-        MAIL / "serwer/apps/control-plane/src/config.ts"
+        CONTROL_PLANE / "config.ts"
     ).read_text(encoding="utf-8")
 
 
@@ -211,7 +211,7 @@ def test_trasa_uslugowa_zmienia_stan_na_zaimplementowany_razem_z_kodem_nexus_mai
 ) -> None:
     """Gdy płaszczyzna sterowania doda trasę usługową, ten test przypomni o zmianie `x-stan` w umowie."""
     zrodla = "\n".join(
-        plik.read_text(encoding="utf-8") for plik in (MAIL / "serwer/apps/control-plane/src").rglob("*.ts")
+        plik.read_text(encoding="utf-8") for plik in (CONTROL_PLANE).rglob("*.ts")
     )
     w_kodzie = "service/accounts" in zrodla
     stan = specyfikacja["paths"]["/v1/service/accounts/{sub}/mailbox"]["post"]["x-stan"]

@@ -122,7 +122,7 @@ def test_odswiezenie_jest_jednorazowe(klient, odpowiedzi, zaloz_konto) -> None:
 def test_authorize_bez_sesji_i_zle_zadania(klient, odpowiedzi) -> None:
     _, wyzwanie = pkce()
     bez_sesji = klient.get("/oauth/authorize", params=parametry_logowania(wyzwanie), follow_redirects=False)
-    assert bez_sesji.headers["location"].startswith("/zaloguj?next=")
+    assert bez_sesji.headers["location"].startswith("/login?next=")
     odpowiedzi.sprawdz("/oauth/authorize", "get", bez_sesji)
     cicho = klient.get(
         "/oauth/authorize", params=parametry_logowania(wyzwanie, prompt="none"), follow_redirects=False
