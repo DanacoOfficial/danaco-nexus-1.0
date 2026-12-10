@@ -267,7 +267,7 @@ up() {
   start control-plane env NODE_ENV=development PORT=$PORT_CONTROL_PLANE HOST=127.0.0.1 \
     DATABASE_URL="$(database_url nexus_e2e_control)" STALWART_URL="$STALWART_HTTP_URL" \
     STALWART_API_KEY_PATH="$STACK_RUN/secrets/e2e-api-key" \
-    SERVICE_TOKENS="$(secret control-service 48)" WEBHOOK_SECRET="$(secret control-webhook 48)" \
+    SERVICE_TOKENS="$(secret control-service 48)" WEBHOOK_SECRET="$(cat "$STACK_RUN/secrets/webhook")" \
     HOME_SERVICE_TOKENS="$(secret home-service 48)" HOME_EVENT_SECRETS="$(secret home-event 48)" PERSONAL_MAIL_DOMAIN="$ACCOUNT_DOMAIN" \
     HOME_ISSUER="$HOME_URL" HOME_APP_KEY="$app_key" \
     MAIL_TOKEN_ISSUER="$CONTROL_PLANE_URL/mail-tokens" MAIL_TOKEN_SIGNING_KEY="$(cat "$RUN/secrets/mail-token.key")" \

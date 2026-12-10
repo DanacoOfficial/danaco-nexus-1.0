@@ -18,11 +18,14 @@ const RUNS = Number(process.env['PERF_RUNS'] ?? 10);
 const OUTPUT = process.env['PERF_OUTPUT'] ?? '.run/perf/mailbox.jsonl';
 const SMTP_LOAD = new URL('../../../tools/nexus-mail-stack/perf/smtp-load.mjs', import.meta.url).pathname;
 
-/** One JMAP request through the webmail BFF (the path a signed-in browser uses), timed in the page. */
+/**
+ * One JMAP request through the webmail BFF (the path a signed-in browser uses), timed in the page: the session
+ * at `/bff/jmap/session` as in `client/connection.ts`, the API address of the mail server under the `/bff` prefix.
+ */
 function timed(page: Page, methodCalls: unknown[]) {
   return page.evaluate(async (methodCalls) => {
     const headers = { 'x-requested-with': 'nexus', 'content-type': 'application/json' };
-    const session = (await (await fetch('/.well-known/jmap', { headers })).json()) as {
+    const session = (await (await fetch('/bff/jmap/session', { headers })).json()) as {
       apiUrl: string;
       primaryAccounts: Record<string, string>;
     };
@@ -32,7 +35,11 @@ function timed(page: Page, methodCalls: unknown[]) {
       methodCalls,
     }).replaceAll('ACCOUNT', accountId);
     const started = performance.now();
-    const response = await fetch(new URL(session.apiUrl).pathname, { method: 'POST', headers, body });
+    const response = await fetch(`/bff${new URL(session.apiUrl, location.origin).pathname}`, {
+      method: 'POST',
+      headers,
+      body,
+    });
     const answer = (await response.json()) as {
       methodResponses: [string, Record<string, unknown>, string][];
     };
