@@ -67,6 +67,7 @@ repozytorium z nazwami jednostek i grupą projektu serwera Danaco. Plik jest czy
 | `ACTIVATE_<element>` | skrypt aktywacji przed restartem |
 | `UNITS_<element>_<etap>` | jednostki do restartu na etapie |
 | `HEALTH_<element>_<etap>` | adres kontroli stanu po restarcie |
+| `READERS_<element>` | konta z odczytem wydania przez ACL; `home`: `caddy` (serwer HTTP podaje stronę `apps/nexus-home-web` wprost z wydania, bez tego odpowiada 403) |
 
 ## Zmienne środowiska
 Zasoby hosta (katalog projektu, sekrety, programy, usługi, pamięć podręczna) wskazuje `.env.example` w korzeniu;
