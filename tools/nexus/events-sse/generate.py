@@ -10,8 +10,8 @@
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Generuje typy zdarzeń strumienia zadania (SSE) z ``events-sse.json`` dla serwera, WWW i Androida.
 
-    python3 narzedzia/events-sse/generate.py            # zapisuje trzy pliki
-    python3 narzedzia/events-sse/generate.py --sprawdz  # kod 1, gdy któryś plik różni się od schematu
+    python3 tools/nexus/events-sse/generate.py            # zapisuje trzy pliki
+    python3 tools/nexus/events-sse/generate.py --sprawdz  # kod 1, gdy któryś plik różni się od schematu
 
 Wygenerowane pliki nie są edytowane ręcznie: zmiana zdarzenia to zmiana schematu i ponowne uruchomienie
 generatora; ``--sprawdz`` wpina się w kontrolę, więc rozjazd serwera i klientów nie przejdzie niezauważony.
@@ -173,7 +173,7 @@ def main() -> int:
             print(f"Zapisano {sciezka.relative_to(KORZEN)}")
     if rozjazd:
         print("Pliki niezgodne ze schematem zdarzeń SSE: " + ", ".join(rozjazd), file=sys.stderr)
-        print("Uruchom: python3 narzedzia/events-sse/generate.py", file=sys.stderr)
+        print("Uruchom: python3 tools/nexus/events-sse/generate.py", file=sys.stderr)
         return 1
     return 0
 

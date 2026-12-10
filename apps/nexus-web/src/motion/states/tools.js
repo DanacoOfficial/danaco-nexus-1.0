@@ -8,8 +8,8 @@
 // Author:           Danaco Official
 // Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
-// Kopia 1:1 z motion/states/code/tools.js — dziesięć animacji pracy agenta (mikro i duża).
-// Jedyna zmiana: import rdzenia. Zgodność z oryginałem pilnuje backend/tests/test_motion_backup.py.
+// Kopia 1:1 z design/brand/nexus/motion/states/code/tools.js: dziesięć animacji pracy agenta (mikro i duża).
+// Jedyna zmiana: import rdzenia. Zgodność z oryginałem pilnuje services/nexus-api/tests/test_motion_backup.py.
 import { NexusRuch } from "./motion.js";
 
 // Praca agenta według narzędzia: dziesięć czynności, każda w dwóch wersjach —
@@ -25,7 +25,7 @@ import { NexusRuch } from "./motion.js";
     pop: R.skala("pop"), dot: R.skala("dot-min"),
   });
 
-  // Wspólny początek komponentu: płótno, gradienty, komponent z pętlą.
+  // Opis obejmuje: wspólny początek komponentu: płótno, gradienty, komponent z pętlą.
   function start(kontener, o, { vb, mikro }) {
     const t = T();
     const rozmiar = o.rozmiar ?? (mikro ? 24 : 200);
@@ -56,7 +56,7 @@ import { NexusRuch } from "./motion.js";
     s("feGaussianBlur", { stdDeviation: sd }, f);
     return `url(#${id})`;
   };
-  // Pojawienie „pop”: skala --scale-pop → 1 krzywą emphasized.
+  // Pojawienie „pop”: skala --scale-pop: 1 krzywą emphasized.
   const pop = (t, od, dl = "base") => [
     [od, { o: 0, s: t.pop }],
     [od + czas(dl), { o: 1, s: 1 }, "emphasized"],
@@ -226,7 +226,7 @@ import { NexusRuch } from "./motion.js";
       k.tor(pk.grupa, [[0, { o: 0, x: 34, y: 60, s: t.pop }], [t0 - t.F, { o: 1, x: 36, y: 64, s: 1 }, "emphasized"], [t0, { x: 40, y: 66 }, "standard"],
         ...sc, [t0 + jazda + t.B, { o: 0, s: t.pop }, "exit"]]);
       k.tor(smuga, [[0, { o: 0, x: 40, y: 66 }], [t0 + t.K, { o: 0.55 }, "enter"], ...scS, [t0 + jazda + t.K + t.B, { o: 0 }, "exit"]]);
-      // Iskra po odnowieniu i lekkie „odetchnięcie” odbitki.
+      // Opis obejmuje: iskra po odnowieniu i lekkie „odetchnięcie” odbitki.
       const iskra = s("path", { d: "M186 44 Q187.4 49.6 193 51 Q187.4 52.4 186 58 Q184.6 52.4 179 51 Q184.6 49.6 186 44Z", fill: g.cool }, svg);
       const tk = t0 + jazda;
       k.tor(iskra, [[0, { o: 0, s: t.pop, r: -30 }], [tk, { o: 0, s: t.pop, r: -30 }], [tk + t.M, { o: 1, s: 1, r: 0 }, "emphasized"],
@@ -270,7 +270,7 @@ import { NexusRuch } from "./motion.js";
       const Y = 40;
       const W = 160;
       szklo(svg, g, X - 6, Y - 6, W + 12, W + 12, 16);
-      // Gładki obraz: niebo, słońce w Aurorze, dwa wzgórza; odsłaniany kołem fali od lewego górnego rogu.
+      // Opis obejmuje: gładki obraz: niebo, słońce w Aurorze, dwa wzgórza; odsłaniany kołem fali od lewego górnego rogu.
       const idm = R.uid("m");
       const maska = s("mask", { id: idm, maskUnits: "userSpaceOnUse", x: 0, y: 0, width: 240, height: 240 }, g.defs);
       const fala = s("circle", { cx: X, cy: Y, r: 240, fill: "#fff", filter: rozmycie(g, 6) }, maska);
@@ -319,7 +319,7 @@ import { NexusRuch } from "./motion.js";
         [C - t.S, { s: pocz, o: 0 }], [C - t.B, { o: 1 }, "enter"]], { origin: "120px 120px", box: "view-box" });
       k.tor(fala, [[0, { s: 0 }], [tFala, { s: 0 }], [tFala + jazda + t.B, { s: 1 }, "linear"], [C - t.SS, { s: 1, o: 1 }],
         [C - t.S, { o: 0 }, "exit"], [C - t.S + 1, { s: 0 }], [C - t.B, { o: 1 }]], { origin: `${X}px ${Y}px`, box: "view-box" });
-      // Narożniki docelowego kadru i grot powiększenia.
+      // Opis obejmuje: narożniki docelowego kadru i grot powiększenia.
       const rogi = s("g", {}, svg);
       ["M36 56V44a8 8 0 0 1 8-8h12", "M184 36h12a8 8 0 0 1 8 8v12", "M204 184v12a8 8 0 0 1-8 8h-12", "M56 204H44a8 8 0 0 1-8-8v-12"]
         .forEach((d) => linia(rogi, d, "ob", { stroke: g.coolL }));
@@ -380,7 +380,7 @@ import { NexusRuch } from "./motion.js";
       const ramka = s("rect", { x: 40, y: 40, width: 160, height: 160, rx: 12, fill: "none", class: "szklo" }, svg);
       const rogi = linia(svg, "M40 60V52a12 12 0 0 1 12-12h8M180 40h8a12 12 0 0 1 12 12v8M200 180v8a12 12 0 0 1-12 12h-8M60 200h-8a12 12 0 0 1-12-12v-8M104 40h32M104 200h32M40 104v32M200 104v32",
         "ob", { stroke: "var(--nr-pasek-jasny)", "stroke-dasharray": "calc(var(--k) * 6px) calc(var(--k) * 6px)" });
-      // Obiekt: roślina w donicy — prosta forma z życia (księga marki, rozdz. 6.7).
+      // Opis obejmuje: obiekt: roślina w donicy — prosta forma z życia (księga marki, rozdz. 6.7).
       const obiekt = s("g", {}, svg);
       const cien = s("ellipse", { cx: 120, cy: 186, rx: 30, ry: 4, fill: "#000", opacity: 0 }, obiekt);
       const roslina = s("g", {}, obiekt);
@@ -418,7 +418,7 @@ import { NexusRuch } from "./motion.js";
     },
   });
 
-  // Fala dźwięku: wysokości słupków (obwiednia) i drganie w pętli.
+  // Opis obejmuje: fala dźwięku: wysokości słupków (obwiednia) i drganie w pętli.
   const drganie = (i, n, C, faza = 0) => {
     const kl = [];
     const kroki = 12;
@@ -553,7 +553,7 @@ import { NexusRuch } from "./motion.js";
           x += w + 7;
         });
       });
-      // Łuki dźwięku po prawej.
+      // Opis obejmuje: łuki dźwięku po prawej.
       const luki = [10, 18, 26].map((r) => {
         const l = linia(svg, `M182 ${120 - r}a${r} ${r} 0 0 1 0 ${2 * r}`, "ob", { stroke: g.coolL });
         return l;
@@ -648,7 +648,7 @@ import { NexusRuch } from "./motion.js";
     duza(kontener, o) {
       const { t, svg, g, k, C } = start(kontener, { poza: 3300, ...o }, { vb: 240, mikro: false });
       const blask = poswiataTla(svg, g, 120, 118, 110, 0.3);
-      // Kuweta: płaska misa pod odbitką, łuk jako forma.
+      // Opis obejmuje: kuweta: płaska misa pod odbitką, łuk jako forma.
       linia(svg, "M44 186 Q120 204 196 186", "ob", { stroke: "var(--nr-wyrazna)" });
       const odbitka = s("g", {}, svg);
       s("rect", { x: 58, y: 40, width: 124, height: 146, rx: 6, fill: "var(--nr-wypelnienie-2)" }, odbitka);
@@ -669,7 +669,7 @@ import { NexusRuch } from "./motion.js";
       [w1, w2, w3].forEach((w, i) => k.tor(w, [[0, { o: 0 }], [fazy[i], { o: 0 }], [fazy[i] + t.SS + t.B, { o: 1 }, "standard"],
         [C - t.SS, { o: 1 }], [C - t.SS + t.S, { o: 0 }, "exit"]]));
       k.tor(w3, [[fazy[2], { s: 1.03 }], [fazy[2] + t.SS + t.B, { s: 1 }, "standard"]]);
-      // Kołysanie odbitki w kuwecie: oddech ±1,5° w okresie ambient, obrót wokół środka dna.
+      // Opis obejmuje: kołysanie odbitki w kuwecie: oddech ±1,5° w okresie ambient, obrót wokół środka dna.
       const kol = [];
       for (let j = 0; j <= 16; j++) kol.push([(j / 16) * C, { r: 1.5 * Math.sin((j / 16) * Math.PI * 4), y: 1.2 * Math.sin((j / 16) * Math.PI * 4 + 1.2) }, "linear"]);
       k.tor(odbitka, kol, { origin: "120px 190px", box: "view-box" });
@@ -686,7 +686,7 @@ import { NexusRuch } from "./motion.js";
     },
   });
 
-  // 8. Wyszukiwanie w wiedzy — punkty-dokumenty przyciągane do lupy.
+  // 8. Opis obejmuje: wyszukiwanie w wiedzy — punkty-dokumenty przyciągane do lupy.
   narzedzie("wiedza", {
     nazwa: "Wyszukiwanie w wiedzy",
     status: "Szukam w Twojej wiedzy…",
@@ -835,7 +835,7 @@ import { NexusRuch } from "./motion.js";
       const tk = t0 + 3 * (jazda + pauza);
       pkt.push([tk, { o: 0 }, "exit"]);
       k.tor(pk.grupa, pkt);
-      // Paski dni przy postojach.
+      // Opis obejmuje: paski dni przy postojach.
       [[66, 176, 34], [104, 96, 28], [158, 150, 30], [150, 56, 26]].forEach(([x, y, w], i) => {
         const p = pasek(svg, x + 4, y, w, 5, "var(--nr-pasek-jasny)");
         const od = tk + Math.min(i, 3) * t.K;
@@ -845,7 +845,7 @@ import { NexusRuch } from "./motion.js";
     },
   });
 
-  // 10. Automatyzacja — łańcuch kroków i powrót łukiem (bez kół zębatych).
+  // 10. Opis obejmuje: automatyzacja — łańcuch kroków i powrót łukiem (bez kół zębatych).
   narzedzie("automatyzacja", {
     nazwa: "Automatyzacja",
     status: "Uruchamiam automatyzację »Poranne podsumowanie«…",

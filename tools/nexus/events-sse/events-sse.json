@@ -61,12 +61,12 @@
         "files": { "typ": "array", "opis": "Opisy plików wynikowych." },
         "duration_ms": { "typ": "integer" },
         "parent_tool_use_id": { "typ": "string", "opcjonalne": true },
-        "data": { "typ": "object", "opcjonalne": true, "opis": "Dane dodatkowe kroku, np. odmowa browser_* dla konta próbnego." }
+        "data": { "typ": "object", "opcjonalne": true, "opis": "Dane dodatkowe kroku, na przykład odmowa browser_* dla konta próbnego." }
       }
     },
     {
       "typ": "notice",
-      "opis": "Komunikat dla użytkownika (np. wznowienie na streszczeniu rozmowy).",
+      "opis": "Komunikat dla użytkownika (na przykład wznowienie na streszczeniu rozmowy).",
       "pola": { "text": { "typ": "string" } }
     },
     {

@@ -306,7 +306,7 @@ def z_naglowkiem(nazwa: str, tresc: str) -> str:
         ("Responsibility", f"Generated page {nazwa} of the Nexus Home site (tools/nexus-home/documents/generate.py)."),
         ("Dependencies", "tools/nexus-home/documents/content.json"),
         ("Author", "Danaco Official"),
-        ("Version", "1.0.0, 2026-12-05"),
+        ("Version", "1.0.0"),
         ("License", "see the LICENSE file or https://www.danaco-group.pl"),
     )
     naglowek = [*NOTA, "https://github.com/DanacoOfficial | support@danaco-group.pl", "", *(f"{k + ':':<18}{v}" for k, v in pola)]

@@ -215,7 +215,9 @@ export default defineConfig(({ isSsrBuild }) => ({
       },
     },
   },
-  test: { environment: "jsdom" },
+  // Limit 15 s na test: pełna kontrola repozytorium uruchamia równolegle zestawy wszystkich składników, a testy z
+  // edytorem CodeMirror i Monaco przekraczały wtedy domyślne 5 s bez błędu w kodzie (w izolacji trwają do 3 s).
+  test: { environment: "jsdom", testTimeout: 15_000 },
 }));
 
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.

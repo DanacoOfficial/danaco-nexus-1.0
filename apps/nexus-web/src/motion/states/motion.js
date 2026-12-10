@@ -8,8 +8,9 @@
 // Author:           Danaco Official
 // Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
-// Kopia 1:1 z motion/states/code/motion.js (pakiet ruchu, specyfikacja docelowa z kodem referencyjnym).
-// Jedyna zmiana: eksport modułu na końcu. Zgodność z oryginałem pilnuje backend/tests/test_motion_backup.py.
+// Kopia 1:1 z design/brand/nexus/motion/states/code/motion.js (pakiet ruchu, specyfikacja docelowa z kodem
+// referencyjnym). Jedyna zmiana: eksport modułu na końcu. Zgodność z oryginałem pilnuje
+// services/nexus-api/tests/test_motion_backup.py.
 
 // NexusRuch — rdzeń animacji stanów Danaco Nexus.
 // Web Animations API na tokenach z design-tokens/dist/tokens.css, bez zewnętrznych bibliotek.
@@ -29,7 +30,7 @@ const NexusRuch = (() => {
   let licznik = 0;
   const uid = (p = "nr") => `${p}${++licznik}`;
 
-  // Krzywa Béziera jako funkcja postępu (potrzebna do ruchu po ścieżce i sprężyny).
+  // Opis obejmuje: krzywa Béziera jako funkcja postępu (potrzebna do ruchu po ścieżce i sprężyny).
   const pamiec = new Map();
   function funkcjaKrzywej(n) {
     const css = krzywaCss(n);
@@ -52,7 +53,7 @@ const NexusRuch = (() => {
     return f;
   }
 
-  // Tworzenie elementów SVG i HTML. Wartości z var() trafiają do stylu (atrybut ich nie rozwiązuje).
+  // Opis obejmuje: tworzenie elementów SVG i HTML. Wartości z var() trafiają do stylu (atrybut ich nie rozwiązuje).
   function el(tag, atrybuty = {}, rodzic = null, svg = true) {
     const e = svg ? document.createElementNS(NS, tag) : document.createElement(tag);
     for (const [k, v] of Object.entries(atrybuty)) {
@@ -69,7 +70,7 @@ const NexusRuch = (() => {
   const s = (tag, a, r) => el(tag, a, r, true);
   const h = (tag, a, r) => el(tag, a, r, false);
 
-  // Płótno SVG komponentu: viewBox w jednostkach projektu, obrys 2 px niezależnie od rozmiaru.
+  // Opis obejmuje: płótno SVG komponentu: viewBox w jednostkach projektu, obrys 2 px niezależnie od rozmiaru.
   function plotno(kontener, { vb = 24, vbh, rozmiar = 24, wysokosc, klasa = "" } = {}) {
     const w = vb;
     const hh = vbh ?? vb;
@@ -85,7 +86,7 @@ const NexusRuch = (() => {
     return svg;
   }
 
-  // Gradienty marki: Aurora chłodna (Iris → Sky), Aurora pełna, blask punktu.
+  // Opis obejmuje: gradienty marki: Aurora chłodna (od Iris do Sky), Aurora pełna, blask punktu.
   function gradienty(svg) {
     const defs = s("defs", {}, svg);
     const id = uid("g");
@@ -119,7 +120,7 @@ const NexusRuch = (() => {
     return { grupa, blask, kula };
   }
 
-  // Zamiana skrótów na właściwości CSS: o, x, y, s, sx, sy, r, d (stroke-dashoffset).
+  // Opis obejmuje: zamiana skrótów na właściwości CSS: o, x, y, s, sx, sy, r, d (stroke-dashoffset).
   function wlasnosci(v) {
     const w = {};
     if ("o" in v) w.opacity = v.o;
@@ -133,7 +134,7 @@ const NexusRuch = (() => {
   const GRUPY = { o: "opacity", x: "translate", y: "translate", s: "scale", sx: "scale", sy: "scale", r: "rotate", d: "dash" };
 
   class Komponent {
-    // dlugosc: czas całości w ms; petla: odtwarzanie bez końca (tylko stan ciągły);
+    // Dlugosc: czas całości w ms; petla: odtwarzanie bez końca (tylko stan ciągły);
     // poza: chwila, która przy ograniczonym ruchu zastępuje animację statycznym kadrem.
     constructor(korzen, { dlugosc, petla = false, poza = null } = {}) {
       this.korzen = korzen;
@@ -144,7 +145,7 @@ const NexusRuch = (() => {
       this.haki = [];
     }
 
-    // Tor elementu: punkty [t, wartości, krzywa dojścia do punktu]. Brakujące wartości
+    // Opis obejmuje: tor elementu: punkty [t, wartości, krzywa dojścia do punktu]. Brakujące wartości
     // przenoszą się z poprzedniego punktu; przed pierwszym i po ostatnim wartość stoi.
     tor(e, punkty, { origin, box } = {}) {
       // Punkt odniesienia ustawia pierwsze wywołanie, które go podaje; kolejne tory go nie nadpisują.
@@ -202,7 +203,7 @@ const NexusRuch = (() => {
       return a;
     }
 
-    // Ruch po ścieżce SVG (łuk ruchu): próbki co 1/40 czasu, postęp według krzywej z tokenów.
+    // Opis obejmuje: ruch po ścieżce SVG (łuk ruchu): próbki co 1/40 czasu, postęp według krzywej z tokenów.
     sciezka(e, d, { od, czas: dl, krzywa = "standard", odwrot = false, dx = 0, dy = 0, obrot = false }) {
       const p = s("path", { d });
       const miara = document.createElementNS(NS, "svg");
@@ -227,7 +228,7 @@ const NexusRuch = (() => {
       return punkty;
     }
 
-    // Pętla wewnątrz komponentu jednorazowego (na przykład oddech po wejściu): osobny zegar z opóźnieniem.
+    // Opis obejmuje: pętla wewnątrz komponentu jednorazowego (na przykład oddech po wejściu): osobny zegar z opóźnieniem.
     oddech(e, { od = 0, okres = "ambient", wlasnosc = "s", zakres = [skala("dot-min"), 1], origin = "50% 50%" } = {}) {
       if (e instanceof SVGElement) {
         e.style.transformBox = "fill-box";
@@ -245,7 +246,7 @@ const NexusRuch = (() => {
       return a;
     }
 
-    // Hak klatki: funkcja wołana przy każdym ustawieniu czasu (tylko treść tekstowa, nie ruch).
+    // Opis obejmuje: hak klatki: funkcja wołana przy każdym ustawieniu czasu (tylko treść tekstowa, nie ruch).
     hak(fn) {
       this.haki.push(fn);
     }
@@ -275,7 +276,7 @@ const NexusRuch = (() => {
       return this;
     }
 
-    // Ograniczony ruch: kadr pozy statycznej i jedno przejście krycia w --duration-fast.
+    // Opis obejmuje: ograniczony ruch: kadr pozy statycznej i jedno przejście krycia w --duration-fast.
     statyczny() {
       this.pauza();
       this.ustaw(this.poza);
@@ -296,7 +297,7 @@ const NexusRuch = (() => {
     }
   }
 
-  // Sprężyna z tokenów --spring-default-*: próbki położenia co 1 ms, do wyliczenia klatek gestu.
+  // Opis obejmuje: sprężyna z tokenów --spring-default-*: próbki położenia co 1 ms, do wyliczenia klatek gestu.
   function sprezyna(x0, x1, v0 = 0) {
     const k = Number(token("--spring-default-stiffness"));
     const c = Number(token("--spring-default-damping"));
@@ -314,7 +315,7 @@ const NexusRuch = (() => {
     return { czas: probki.length - 1, wartosc: (ms) => probki[Math.round(Math.min(Math.max(ms, 0), probki.length - 1))] };
   }
 
-  // Rejestr komponentów: rodzina → identyfikator → { nazwa, opis, utworz(kontener, opcje) }.
+  // Opis obejmuje: rejestr komponentów: rodzina: identyfikator: { nazwa, opis, utworz(kontener, opcje) }.
   const rejestr = {};
   function zarejestruj(rodzina, id, opis) {
     (rejestr[rodzina] ??= {})[id] = { id, rodzina, ...opis };
