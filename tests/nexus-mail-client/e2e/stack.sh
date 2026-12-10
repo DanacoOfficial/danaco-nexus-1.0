@@ -13,28 +13,30 @@
 # control plane (issuer of the mail-server tokens, ADR-0031), the administration API, the assistant and the
 # three Next.js applications on one host, as in production (poczta.localhost behind Caddy: webmail at the
 # root, settings under /ustawienia, portal under /admin). They sit on top of the server development stack
-# (serwer/scripts/dev-stack.sh up: Stalwart, DNS, Mailpit), whose OIDC directory validates the mail
+# (tools/nexus-mail-server/dev-stack.sh up: Stalwart, DNS, Mailpit), whose OIDC directory validates the mail
 # tokens of the control plane.
 #
-#   DANACO_NEXUS_1_HOME_CODE=<nexus-home checkout with .venv> tests/e2e/stack.sh up     build and start the services
-#     (.venv from `uv sync --extra test` in backend/: the Home data of the stack live in SQLite, aiosqlite)
-#   tests/e2e/stack.sh down                                                   stop them and drop the Home data
+#   tests/nexus-mail-client/e2e/stack.sh up     build and start the services (Nexus Home from services/nexus-home with
+#     its .venv from `uv sync --extra test` and pages from apps/nexus-home-web; the Home data live in SQLite, aiosqlite;
+#     DANACO_NEXUS_1_HOME_CODE points at another monorepo checkout)
+#   tests/nexus-mail-client/e2e/stack.sh down   stop them and drop the Home data
 #
-# Addresses and test credentials of a running stack are written to .run/e2e/e2e.env (mode 0600); the account of the
-# desktop and mobile scenarios comes from `node tests/e2e/native-account.mjs` (.run/e2e/native.env).
+# Addresses and test credentials of a running stack are written to .run/e2e/e2e.env of the repository root (mode 0600);
+# the account of the desktop and mobile scenarios comes from `node tests/nexus-mail-client/e2e/native-account.mjs`
+# (.run/e2e/native.env).
 set -euo pipefail
 
-ROOT=$(cd "$(dirname "$0")/../.." && pwd)
-WORKSPACE=$(cd "$ROOT/.." && pwd)
-SERVER=$WORKSPACE/serwer
-ASSISTANT=$WORKSPACE/asystent
-ADMIN=$WORKSPACE/administracja
-INFRASTRUCTURE=$WORKSPACE/infrastruktura
+# Monorepo layout: services/ (control plane, administration API, assistant), apps/nexus-mail-* (Next.js clients),
+# tools/nexus-mail-server (development server stack) and tools/nexus-mail-stack (Compose infrastructure).
+ROOT=$(cd "$(dirname "$0")/../../.." && pwd)
+E2E=$ROOT/tests/nexus-mail-client/e2e
+SERVER_TOOLS=$ROOT/tools/nexus-mail-server
+STACK_RUN=${DANACO_NEXUS_1_STACK_RUN:-$ROOT/.run/nexus-mail-server}
 RUN=${DANACO_NEXUS_1_E2E_RUN:-$ROOT/.run/e2e}
-STACK_ENV=$SERVER/.run/stack.env
+STACK_ENV=$STACK_RUN/stack.env
 # The project Valkey asks for a password (ADR-0092): E2E_VALKEY_URL wins, otherwise the URL is built from the password
 # file of the infrastructure (E2E_VALKEY_PASSWORD_FILE). The value is never printed.
-VALKEY_PASSWORD_FILE=${E2E_VALKEY_PASSWORD_FILE:-$INFRASTRUCTURE/compose/secrets/valkey_password}
+VALKEY_PASSWORD_FILE=${E2E_VALKEY_PASSWORD_FILE:-$ROOT/tools/nexus-mail-stack/compose/secrets/valkey_password}
 if [[ -n ${E2E_VALKEY_URL:-} ]]; then
   VALKEY=$E2E_VALKEY_URL
 elif [[ -r $VALKEY_PASSWORD_FILE ]]; then
@@ -114,7 +116,7 @@ psql_project() {
 stop_dev_issuer() {
   # `dev-stack.sh up` leaves a stand-in issuer on the port of the control plane (scripts/dev-issuer.mjs); the control
   # plane of this stack takes the port over, and the next `dev-stack.sh up` sees the port taken and starts none.
-  local file=${DANACO_NEXUS_1_STACK_RUN:-$SERVER/.run}/pids/issuer.pid pid
+  local file=$STACK_RUN/pids/issuer.pid pid
   [[ -f $file ]] || return 0
   pid=$(cat "$file")
   kill -0 "$pid" 2>/dev/null || return 0
@@ -167,7 +169,7 @@ write_caddyfile() {
 		reverse_proxy 127.0.0.1:$PORT_HOME_API
 	}
 	handle {
-		root * $HOME_KOD/strona
+		root * $HOME_KOD/apps/nexus-home-web
 		try_files {path} {path}.html {path}/index.html
 		file_server
 	}
@@ -190,13 +192,13 @@ CADDY
 
 build() {
   # Node services are always rebuilt (seconds with tsc): a stale build silently misses changes.
-  (cd "$SERVER" && pnpm -r --filter './packages/*' --filter @nexus-mail/control-plane run build >/dev/null)
-  (cd "$ADMIN" && pnpm build >/dev/null)
-  (cd "$ASSISTANT" && pnpm build >/dev/null)
-  (cd "$ROOT" && pnpm -r --filter './packages/*' run build >/dev/null)
+  # Only the Nexus Mail packages: building every package of the workspace would also rebuild the Nexus One brand
+  # package, which rewrites tracked files.
+  (cd "$ROOT" && pnpm -r --filter './packages/nexus-mail-*' --filter @nexus-mail/control-plane \
+    --filter @nexus-mail/admin-api --filter @nexus-mail/assistant run build >/dev/null)
   local app
   for app in web account-center admin; do
-    [[ -f $ROOT/apps/$app/.next/BUILD_ID ]] || (cd "$ROOT/apps/$app" && npx next build >/dev/null)
+    [[ -f $ROOT/apps/nexus-mail-$app/.next/BUILD_ID ]] || (cd "$ROOT/apps/nexus-mail-$app" && npx next build >/dev/null)
   done
 }
 
@@ -207,7 +209,7 @@ register_owner() {
   password="Nx-$(openssl rand -hex 12)"
   name="wlasciciel-$(openssl rand -hex 4)"
   email="$name@$ACCOUNT_DOMAIN"
-  response=$(curl -fsS -X POST "$HOME_URL/api/konto/rejestracja" -H 'content-type: application/json' \
+  response=$(curl -fsS -X POST "$HOME_URL/api/account/registration" -H 'content-type: application/json' \
     -H 'x-nexus-request: 1' -d "{\"nazwa\":\"$name\",\"password\":\"$password\",\"name\":\"Właściciel Platformy\",\"zgoda\":true}")
   id=$(printf %s "$response" | node -e 'let d="";process.stdin.on("data",c=>d+=c).on("end",()=>console.log(JSON.parse(d).id))')
   (umask 077 && printf 'E2E_OWNER_EMAIL=%s\nE2E_PASSWORD=%s\nE2E_PLATFORM_OWNER=%s\n' "$email" "$password" "$id" \
@@ -215,8 +217,13 @@ register_owner() {
 }
 
 up() {
-  [[ -f $STACK_ENV ]] || fail "server stack is not running: $SERVER/scripts/dev-stack.sh up"
-  HOME_KOD=${DANACO_NEXUS_1_HOME_CODE:?DANACO_NEXUS_1_HOME_CODE: the nexus-home checkout with the backend .venv}
+  [[ -f $STACK_ENV ]] || fail "server stack is not running: $SERVER_TOOLS/dev-stack.sh up"
+  # The plan is applied again through dev-stack.sh after the issuer starts; it needs the Stalwart directory too.
+  [[ -n ${DANACO_NEXUS_1_MAIL_SERVER_DIR:-}${STALWART_DIR:-} ]] ||
+    fail "set DANACO_NEXUS_1_MAIL_SERVER_DIR (directory with app/<version>/stalwart and stalwart-cli), as for dev-stack.sh"
+  HOME_KOD=${DANACO_NEXUS_1_HOME_CODE:-$ROOT}
+  [[ -x $HOME_KOD/services/nexus-home/.venv/bin/uvicorn ]] ||
+    fail "no Nexus Home environment: (cd $HOME_KOD/services/nexus-home && uv sync --extra test)"
   # Mailboxes of the control plane carry the ids of the Stalwart that made them; without Home data (first start, after
   # `down`, a new working tree) the databases start empty, so the ids of a new Stalwart do not collide with old rows.
   [[ -d $RUN/home ]] || FRESH_DATABASES=1
@@ -246,10 +253,10 @@ up() {
     DANACO_NEXUS_1_HOME_MAIL_DOMAIN_ACCOUNTS="$ACCOUNT_DOMAIN" DANACO_NEXUS_1_HOME_MAIL_URL="$CONTROL_PLANE_URL" \
     DANACO_NEXUS_1_HOME_MAIL_SECRET_FILE="$RUN/secrets/home-service" DANACO_NEXUS_1_HOME_EVENTS_MAIL_SECRET_FILE="$RUN/secrets/home-event" \
     DANACO_NEXUS_1_HOME_KEYS_APP="{\"nexus-mail\":\"$app_key_hash\"}" DANACO_NEXUS_1_HOME_OIDC_ADDRESSES_CLIENTS="$(write_home_clients)" \
-    bash -c "cd '$HOME_KOD/backend' && exec ../.venv/bin/uvicorn --factory nexus_home.api.app:create_app --host 127.0.0.1 --port $PORT_HOME_API"
+    bash -c "cd '$HOME_KOD/services/nexus-home' && exec .venv/bin/uvicorn --factory nexus_home.api.app:create_app --host 127.0.0.1 --port $PORT_HOME_API"
   start caddy env XDG_DATA_HOME="$RUN/caddy" XDG_CONFIG_HOME="$RUN/caddy" caddy run --config "$RUN/Caddyfile" --adapter caddyfile
   wait_http "$HOME_URL/.well-known/openid-configuration" home
-  wait_http "$HOME_URL/zaloguj" caddy
+  wait_http "$HOME_URL/login" caddy
 
   # The control plane signs the mail tokens that Stalwart's OIDC directory discovers at its issuer address
   # (dev-environment.mjs), so it answers before the plan is applied again. The API key of Stalwart is
@@ -259,7 +266,7 @@ up() {
   stop_dev_issuer
   start control-plane env NODE_ENV=development PORT=$PORT_CONTROL_PLANE HOST=127.0.0.1 \
     DATABASE_URL="$(database_url nexus_e2e_control)" STALWART_URL="$STALWART_HTTP_URL" \
-    STALWART_API_KEY_PATH="$SERVER/.run/secrets/e2e-api-key" \
+    STALWART_API_KEY_PATH="$STACK_RUN/secrets/e2e-api-key" \
     SERVICE_TOKENS="$(secret control-service 48)" WEBHOOK_SECRET="$(secret control-webhook 48)" \
     HOME_SERVICE_TOKENS="$(secret home-service 48)" HOME_EVENT_SECRETS="$(secret home-event 48)" PERSONAL_MAIL_DOMAIN="$ACCOUNT_DOMAIN" \
     HOME_ISSUER="$HOME_URL" HOME_APP_KEY="$app_key" \
@@ -267,14 +274,14 @@ up() {
     SYSTEM_DOMAINS=example.edu SELF_SERVICE_DOMAINS=example.edu \
     REPORT_DOMAIN=example.com MAIL_HOST=mail.example.com WEB_HOST=mail.example.com MAIL_HOST_IPV4=127.0.0.1 \
     DNS_RESOLVER="$DEV_DNS" PROBATION_DAYS=0 \
-    node "$SERVER/services/nexus-mail-control-plane/dist/main.js"
+    node "$ROOT/services/nexus-mail-control-plane/dist/main.js"
   wait_http "$CONTROL_PLANE_URL/mail-tokens/.well-known/openid-configuration" control-plane
 
   # Bearer tokens are verified only by Stalwart's default directory. After this switch the development
   # plan cannot be applied (`dev-stack.sh up`) until `stack.sh down`. The plan is applied again now that
   # the issuer answers: Stalwart checks the OIDC discovery on reload.
-  "$SERVER/scripts/dev-stack.sh" up >"$RUN/dev-stack.log" 2>&1 || fail "plan apply failed (see $RUN/dev-stack.log)"
-  node "$SERVER/scripts/e2e-stalwart.mjs" default-directory on
+  "$SERVER_TOOLS/dev-stack.sh" up >"$RUN/dev-stack.log" 2>&1 || fail "plan apply failed (see $RUN/dev-stack.log)"
+  node "$SERVER_TOOLS/e2e-stalwart.mjs" default-directory on
   log 'Stalwart default directory: mail tokens of the control plane'
   wait_http "$CONTROL_PLANE_URL/health/ready" control-plane
   # example.edu already exists on the mail server; the control plane adopts it as a system domain.
@@ -289,11 +296,11 @@ up() {
   . "$RUN/secrets/owner.env"
 
   # Double of the Nexus assistant API (the real one runs in production only) and the assistant service on it.
-  start nexus-api env E2E_PORT_NEXUS_API=$PORT_NEXUS_API node "$ROOT/tests/e2e/nexus-assistant-double.mjs"
+  start nexus-api env E2E_PORT_NEXUS_API="$PORT_NEXUS_API" node "$E2E/nexus-assistant-double.mjs"
   wait_http "http://127.0.0.1:$PORT_NEXUS_API/health" nexus-api
   start assistant env NODE_ENV=development PORT=$PORT_ASSISTANT HOST=127.0.0.1 \
     HOME_ISSUER="$HOME_URL" DANACO_NEXUS_1_API_URL="http://127.0.0.1:$PORT_NEXUS_API" RATE_LIMIT_BURST=100 \
-    node "$ASSISTANT/services/nexus-mail-assistant/dist/main.js"
+    node "$ROOT/services/nexus-mail-assistant/dist/main.js"
   wait_http "http://127.0.0.1:$PORT_ASSISTANT/health" assistant
 
   # Administration portal (ADR-0025): the administration API with the control plane's service token.
@@ -301,7 +308,7 @@ up() {
     DATABASE_URL="$(database_url nexus_e2e_admin)" HOME_ISSUER="$HOME_URL" HOME_APP_KEY="$app_key" \
     PLATFORM_OWNERS="$E2E_PLATFORM_OWNER" \
     CONTROL_PLANE_URL="$CONTROL_PLANE_URL" CONTROL_PLANE_TOKEN="$(secret control-service 48)" \
-    node "$ADMIN/services/nexus-mail-admin-api/dist/main.js"
+    node "$ROOT/services/nexus-mail-admin-api/dist/main.js"
   wait_http "http://127.0.0.1:$PORT_ADMIN_API/health" admin-api
 
   start web env NODE_ENV=production PUBLIC_URL="$WEB_URL" HOME_ISSUER="$HOME_URL" \
@@ -310,7 +317,7 @@ up() {
     ASSISTANT_URL="http://127.0.0.1:$PORT_ASSISTANT" REQUEST_LIMITS=off \
     bash -c "cd '$ROOT/apps/nexus-mail-web' && exec npx next start -H 127.0.0.1 -p $PORT_WEB"
   start account-center env NODE_ENV=production PUBLIC_URL="$CENTER_URL" HOME_ISSUER="$HOME_URL" \
-    HOME_ACCOUNT_URL="$HOME_URL/konto" CONTROL_PLANE_URL="$CONTROL_PLANE_URL" WEBMAIL_URL="$WEB_URL" \
+    HOME_ACCOUNT_URL="$HOME_URL/account" CONTROL_PLANE_URL="$CONTROL_PLANE_URL" WEBMAIL_URL="$WEB_URL" \
     MAIL_DOMAINS=example.edu VALKEY_URL="$VALKEY/7" SESSION_KEY="$(secret center-session-key)" \
     bash -c "cd '$ROOT/apps/nexus-mail-account-center' && exec npx next start -H 127.0.0.1 -p $PORT_CENTER"
   start admin env NODE_ENV=production PUBLIC_URL="$ADMIN_URL" HOME_ISSUER="$HOME_URL" \
@@ -340,7 +347,7 @@ ENV
 }
 
 down() {
-  node "$SERVER/scripts/e2e-stalwart.mjs" default-directory off || log "Stalwart directory not reset"
+  node "$SERVER_TOOLS/e2e-stalwart.mjs" default-directory off || log "Stalwart directory not reset"
   stop admin
   stop account-center
   stop web

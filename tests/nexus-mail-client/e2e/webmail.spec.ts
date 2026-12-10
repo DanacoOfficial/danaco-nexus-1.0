@@ -87,7 +87,7 @@ test('signs out and ends the session', async ({ page }) => {
   const me = await page.request.get('/api/me');
   expect(me.status()).toBe(401);
   await again.click();
-  await expect(page).toHaveURL(/\/zaloguj/);
+  await expect(page).toHaveURL(/\/login/);
   await expect(page.getByLabel('Hasło')).toBeVisible();
 });
 

@@ -10,10 +10,10 @@
 // Version:          1.0.0
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
-// Stalwart switches for the end-to-end stack of the clients (aplikacja/tests/e2e/stack.sh).
+// Stalwart switches for the end-to-end stack of the clients (tests/nexus-mail-client/e2e/stack.sh).
 //
-//   node scripts/e2e-stalwart.mjs default-directory on|off   mail tokens (OIDC) as the default directory
-//   node scripts/e2e-stalwart.mjs provision <address>        create a mailbox on the server
+//   node tools/nexus-mail-server/e2e-stalwart.mjs default-directory on|off   mail tokens (OIDC) as the default directory
+//   node tools/nexus-mail-server/e2e-stalwart.mjs provision <address>        create a mailbox on the server
 //
 // Bearer tokens are only verified against the default directory. While it is the OIDC directory the
 // administrator's Basic password stops working (API keys are checked before the directory), so every
@@ -23,7 +23,9 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { StalwartAdminClient } from '@nexus-mail/stalwart-client';
 
-const run = process.env.DANACO_NEXUS_1_STACK_RUN ?? new URL('../.run', import.meta.url).pathname;
+// Run directory of dev-stack.sh: .run/nexus-mail-server in the repository root unless DANACO_NEXUS_1_STACK_RUN says otherwise.
+const run =
+  process.env.DANACO_NEXUS_1_STACK_RUN ?? new URL('../../.run/nexus-mail-server', import.meta.url).pathname;
 const ports = JSON.parse(
   readFileSync(new URL('./stalwart/environments/dev-ports.json', import.meta.url), 'utf8'),
 );

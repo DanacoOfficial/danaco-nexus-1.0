@@ -16,15 +16,17 @@
 # /admin, each with its own session cookies). Data, keys and logs live in a temporary directory under $TMPDIR, removed at the end;
 # the sessions in the Valkey databases E2E_VALKEY_DB..+2 of the project Valkey are flushed.
 #
-#   DANACO_NEXUS_1_HOME_CODE=<nexus-home checkout with .venv> tests/e2e/login-home/run.sh [playwright args]
+#   tests/nexus-mail-client/e2e/login-home/run.sh [playwright args]
+#   (DANACO_NEXUS_1_HOME_CODE: another monorepo checkout with services/nexus-home/.venv; default: this repository)
 set -euo pipefail
 
 HERE=$(cd "$(dirname "$0")" && pwd)
-APP=$(cd "$HERE/../../.." && pwd)
-WORKSPACE=$(cd "$APP/.." && pwd)
-HOME_KOD=${DANACO_NEXUS_1_HOME_CODE:?DANACO_NEXUS_1_HOME_CODE: katalog repozytorium nexus-home (z .venv zaplecza)}
+APP=$(cd "$HERE/../../../.." && pwd)
+HOME_KOD=${DANACO_NEXUS_1_HOME_CODE:-$APP}
+[[ -x $HOME_KOD/services/nexus-home/.venv/bin/uvicorn ]] ||
+  { printf 'login-home: no Nexus Home environment: (cd %s/services/nexus-home && uv sync --extra test)\n' "$HOME_KOD" >&2; exit 1; }
 # The project Valkey asks for a password (ADR-0092): E2E_VALKEY_URL wins, otherwise the URL is built from the password file.
-VALKEY_PASSWORD_FILE=${E2E_VALKEY_PASSWORD_FILE:-$WORKSPACE/infrastruktura/compose/secrets/valkey_password}
+VALKEY_PASSWORD_FILE=${E2E_VALKEY_PASSWORD_FILE:-$APP/tools/nexus-mail-stack/compose/secrets/valkey_password}
 if [[ -n ${E2E_VALKEY_URL:-} ]]; then
   VALKEY=$E2E_VALKEY_URL
 elif [[ -r $VALKEY_PASSWORD_FILE ]]; then
@@ -96,11 +98,10 @@ APP_KEY_HASH=$(printf %s "$APP_KEY" | sha256sum | cut -d' ' -f1)
 openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out "$DANE/mail-token.key" 2>/dev/null
 
 log 'budowa usług i aplikacji'
-(cd "$WORKSPACE/serwer" && pnpm -r --filter './packages/*' --filter @nexus-mail/control-plane run build >"$DANE/budowa.log" 2>&1)
-(cd "$WORKSPACE/administracja" && pnpm build >>"$DANE/budowa.log" 2>&1)
-(cd "$APP" && pnpm -r --filter './packages/*' run build >>"$DANE/budowa.log" 2>&1)
+(cd "$APP" && pnpm -r --filter './packages/nexus-mail-*' --filter @nexus-mail/control-plane --filter @nexus-mail/admin-api \
+  run build >"$DANE/budowa.log" 2>&1) || fail "budowa pakietów ($DANE/budowa.log)"
 for app in web account-center admin; do
-  (cd "$APP/apps/$app" && npx next build >>"$DANE/budowa.log" 2>&1) || fail "next build $app ($DANE/budowa.log)"
+  (cd "$APP/apps/nexus-mail-$app" && npx next build >>"$DANE/budowa.log" 2>&1) || fail "next build $app ($DANE/budowa.log)"
 done
 
 log 'Nexus Home'
@@ -117,7 +118,7 @@ cat >"$DANE/Caddyfile" <<CADDY
 		reverse_proxy 127.0.0.1:$E2E_PORT_HOME_API
 	}
 	handle {
-		root * $HOME_KOD/strona
+		root * $HOME_KOD/apps/nexus-home-web
 		try_files {path} {path}.html {path}/index.html
 		file_server
 	}
@@ -141,16 +142,16 @@ CLIENTS=$(printf '{"nexus-mail-web":{"powrot":["%s/auth/callback"],"wylogowanie"
 start home env DANACO_NEXUS_1_HOME_DATABASE_URL="sqlite+aiosqlite:///$DANE/home.db" DANACO_NEXUS_1_HOME_DATA_DIR="$DANE/home/app" \
   DANACO_NEXUS_1_HOME_COOKIE_SECURE=false DANACO_NEXUS_1_HOME_PUBLIC_URL="$HOME_URL" \
   DANACO_NEXUS_1_HOME_KEYS_APP="{\"nexus-mail\":\"$APP_KEY_HASH\"}" DANACO_NEXUS_1_HOME_OIDC_ADDRESSES_CLIENTS="$CLIENTS" \
-  bash -c "cd '$HOME_KOD/backend' && exec ../.venv/bin/uvicorn --factory nexus_home.api.app:create_app --host 127.0.0.1 --port $E2E_PORT_HOME_API"
+  bash -c "cd '$HOME_KOD/services/nexus-home' && exec .venv/bin/uvicorn --factory nexus_home.api.app:create_app --host 127.0.0.1 --port $E2E_PORT_HOME_API"
 start caddy env XDG_DATA_HOME="$DANE/caddy" XDG_CONFIG_HOME="$DANE/caddy" caddy run --config "$DANE/Caddyfile" --adapter caddyfile
 wait_http "$HOME_URL/.well-known/openid-configuration" home
-wait_http "$HOME_URL/zaloguj" caddy
+wait_http "$HOME_URL/login" caddy
 
 # The platform owner of the portal must be known before admin-api starts (PLATFORM_OWNERS).
 E2E_PASSWORD="Nx-$(openssl rand -hex 12)"
 E2E_OWNER_EMAIL="wlasciciel-$(openssl rand -hex 4)@example.org"
 export E2E_PASSWORD E2E_OWNER_EMAIL
-owner=$(curl -fsS -X POST "$HOME_URL/api/konto/rejestracja" -H 'content-type: application/json' -H 'x-nexus-request: 1' \
+owner=$(curl -fsS -X POST "$HOME_URL/api/account/registration" -H 'content-type: application/json' -H 'x-nexus-request: 1' \
   -d "{\"email\":\"$E2E_OWNER_EMAIL\",\"password\":\"$E2E_PASSWORD\",\"name\":\"Właściciel Platformy\",\"zgoda\":true}")
 E2E_PLATFORM_OWNER=$(printf %s "$owner" | node -e 'let d="";process.stdin.on("data",c=>d+=c).on("end",()=>console.log(JSON.parse(d).id))')
 export E2E_PLATFORM_OWNER
@@ -167,7 +168,7 @@ start web env NODE_ENV=production PUBLIC_URL="$WEB_URL" HOME_ISSUER="$HOME_URL" 
   CONTROL_PLANE_URL="http://127.0.0.1:$E2E_PORT_CONTROL_PLANE" ACCOUNT_CENTER_URL="$CENTER_URL" \
   JMAP_URL="http://127.0.0.1:$E2E_PORT_JMAP" VALKEY_URL="$VALKEY/$VALKEY_DB" SESSION_KEY="$(secret)" \
   bash -c "cd '$APP/apps/nexus-mail-web' && exec npx next start -H 127.0.0.1 -p $E2E_PORT_WEB"
-start center env NODE_ENV=production PUBLIC_URL="$CENTER_URL" HOME_ISSUER="$HOME_URL" HOME_ACCOUNT_URL="$HOME_URL/konto" \
+start center env NODE_ENV=production PUBLIC_URL="$CENTER_URL" HOME_ISSUER="$HOME_URL" HOME_ACCOUNT_URL="$HOME_URL/account" \
   CONTROL_PLANE_URL="http://127.0.0.1:$E2E_PORT_CONTROL_PLANE" WEBMAIL_URL="$WEB_URL" MAIL_DOMAINS=example.com \
   VALKEY_URL="$VALKEY/$((VALKEY_DB + 1))" SESSION_KEY="$(secret)" \
   bash -c "cd '$APP/apps/nexus-mail-account-center' && exec npx next start -H 127.0.0.1 -p $E2E_PORT_CENTER"
@@ -184,7 +185,7 @@ export E2E_HOME_URL=$HOME_URL E2E_WEB_URL=$WEB_URL E2E_CENTER_URL=$CENTER_URL E2
 export E2E_JMAP_URL=http://127.0.0.1:$E2E_PORT_JMAP E2E_DANE=$DANE
 export PLAYWRIGHT_BROWSERS_PATH=${DANACO_NEXUS_1_PROGRAMS_DIR:?ustaw DANACO_NEXUS_1_PROGRAMS_DIR}/web/playwright
 status=0
-(cd "$APP" && node_modules/.bin/playwright test -c tests/e2e/login-home/playwright.config.ts "$@") || status=$?
+(cd "$APP" && node_modules/.bin/playwright test -c tests/nexus-mail-client/e2e/login-home/playwright.config.ts "$@") || status=$?
 [[ $status -eq 0 ]] || for name in home uslugi web center admin; do
   printf '\n== %s.log\n' "$name" >&2
   tail -n 20 "$DANE/$name.log" >&2 || true

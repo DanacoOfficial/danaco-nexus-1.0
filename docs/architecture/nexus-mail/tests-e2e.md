@@ -31,10 +31,10 @@
 | **Odbiorcy** | deweloper · osoba prowadząca kontrolę wydań |
 | **Przeznaczenie** | Opisuje stos testowy, konta testowe i scenariusze end-to-end oraz sposób ich uruchomienia; na tej podstawie kontrola wydań uruchamia i ocenia testy. |
 | **Zakres** | stos na żywych usługach, tworzenie kont, scenariusze webmaila, portalu i asystenta, testy klientów natywnych, pomiary wydajności |
-| **Poza zakresem** | testy jednostkowe i komponentów (opis w README pakietów), testy serwera poczty ([serwer/tests](../../../tests/nexus-mail-server/README.md)), drugi składnik, zasady haseł i captcha (testy Nexus Home) |
+| **Poza zakresem** | testy jednostkowe i komponentów (opis w README pakietów), testy serwera poczty ([tests/nexus-mail-server](../../../tests/nexus-mail-server/README.md)), drugi składnik, zasady haseł i captcha (testy Nexus Home) |
 | **Dokument nadrzędny** | [Spis dokumentacji](README.md) |
 | **Dokumenty powiązane** | [UX Nexus Mail](ux.md) · [Wdrożenie](deployment.md) · Blokady · [Scenariusze w repozytorium](../../../tests/nexus-mail-client/e2e/README.md) |
-| **Źródła normatywne** | `aplikacja/tests/e2e` (`stack.sh`, `accounts.ts`, `native-account.mjs`, scenariusze), `aplikacja/playwright.config.ts`, `serwer/scripts/e2e-stalwart.mjs`, `aplikacja/apps/desktop/e2e`, `aplikacja/apps/mobile/.maestro`, `aplikacja/vitest.config.ts` (wykluczenia z pomiaru, rozdział 8) |
+| **Źródła normatywne** | `tests/nexus-mail-client/e2e` (`stack.sh`, `accounts.ts`, `native-account.mjs`, scenariusze), `tests/nexus-mail-client/playwright.config.ts`, `tools/nexus-mail-server/e2e-stalwart.mjs`, `apps/nexus-mail-desktop/e2e`, `apps/nexus-mail-mobile/.maestro`, `tools/workspace-config/nexus-mail/vitest.config.ts` (wykluczenia z pomiaru, rozdział 8) |
 | **Zasada nadrzędna** | Scenariusz napisany, ale nieuruchomiony, jest w dokumencie oznaczony jako nieuruchomiony. Gdy opis i kod się różnią, rozstrzyga kod. |
 
 ## Spis treści
@@ -59,22 +59,24 @@
 
 ## 1. Zestaw testowy i uruchomienie
 
-Zestaw składa się ze scenariuszy w `aplikacja/tests/e2e`, konfiguracji `aplikacja/playwright.config.ts`, skryptu stosu `aplikacja/tests/e2e/stack.sh` i przełączników Stalwarta `serwer/scripts/e2e-stalwart.mjs`.
+Zestaw składa się ze scenariuszy w `tests/nexus-mail-client/e2e`, konfiguracji `tests/nexus-mail-client/playwright.config.ts`, skryptu stosu `tests/nexus-mail-client/e2e/stack.sh` i przełączników Stalwarta `tools/nexus-mail-server/e2e-stalwart.mjs`.
 
-Testy end-to-end uruchamia lokalna kontrola wydań (`infrastruktura/tools/nexus/release-checks/aplikacja.sh`, ADR-0038); nie ma CI ani GitHub Actions.
+Krok `tools/run-tests.sh mail` lokalnej kontroli wydań (ADR-0038) obejmuje lint i testy jednostkowe; testy end-to-end uruchamia się poleceniami poniżej z katalogu głównego repozytorium, na stosie deweloperskim. Nie ma CI ani GitHub Actions.
+
+Wymagania: `DANACO_NEXUS_1_MAIL_SERVER_DIR` (katalog z `app/0.16.24/stalwart` i `stalwart-cli`), gniazdo `clamd`, kontenery `nexus-mail-postgres` (127.0.0.1:15432) i `nexus-mail-valkey` (127.0.0.1:16379), środowisko Nexus Home (`cd services/nexus-home && uv sync --extra test`), `PLAYWRIGHT_BROWSERS_PATH` z Chromium. Kontener PostgreSQL z innym administratorem niż `nexus` wskazuje `E2E_POSTGRES_USER`, a Valkey bez hasła — `E2E_VALKEY_URL=redis://127.0.0.1:16379`.
 
 ```bash
-cd serwer && scripts/dev-stack.sh up
-cd ../aplikacja && DANACO_NEXUS_1_HOME_CODE=<checkout nexus-home> tests/e2e/stack.sh up && pnpm test:e2e
-node tests/e2e/native-account.mjs    # konto scenariuszy natywnych (rozdział 3), przed rozdziałem 5
-tests/e2e/stack.sh down
+tools/nexus-mail-server/dev-stack.sh up
+tests/nexus-mail-client/e2e/stack.sh up && pnpm run test:nexus-mail:e2e
+node tests/nexus-mail-client/e2e/native-account.mjs    # konto scenariuszy natywnych (rozdział 3), przed rozdziałem 5
+tests/nexus-mail-client/e2e/stack.sh down
 ```
 
 Stos używa wspólnych kontenerów projektu `nexus-mail-postgres` (`127.0.0.1:15432`) i `nexus-mail-valkey` (`127.0.0.1:16379`),
 z których korzystają też testy integracyjne serwera. Na serwerze produkcyjnym cały przebieg (od `dev-stack.sh up` do
 `stack.sh down`) uruchamia się pod blokadą `flock <drzewo robocze>`.
 
-Raport HTML: `aplikacja/.run/e2e/report`, ślady nieudanych testów: `.run/e2e/results`.
+Raport HTML: `.run/e2e/report`, ślady nieudanych testów: `.run/e2e/results`.
 
 ---
 
@@ -83,20 +85,20 @@ Raport HTML: `aplikacja/.run/e2e/report`, ślady nieudanych testów: `.run/e2e/r
 | Usługa | Adres | Uwagi |
 |---|---|---|
 | Stalwart, DNS, Mailpit (TLS), clamav-milter | stos serwera (`dev-stack.sh up`) | domena `example.edu` w katalogu OIDC |
-| PostgreSQL projektu | `127.0.0.1:15432` (kontener `nexus-mail-postgres`) | stos łączy się własną rolą `nexus_e2e` (hasło w `.run/e2e/secrets/postgres`, przekazywane na standardowym wejściu); rolę i bazy `nexus_e2e_control`, `nexus_e2e_admin` zakłada rola administratora z `E2E_POSTGRES_USER` (domyślnie `nexus` jak w `infrastruktura/compose/compose.yaml`; kontener założony 30.09.2026 ma rolę `accounts`) przez `sudo docker exec nexus-mail-postgres psql` |
-| Valkey projektu | `127.0.0.1:16379` (kontener `nexus-mail-valkey`) | hasło z `E2E_VALKEY_URL` albo z pliku `E2E_VALKEY_PASSWORD_FILE` (domyślnie `infrastruktura/compose/secrets/valkey_password`); wartość nie jest wypisywana |
+| PostgreSQL projektu | `127.0.0.1:15432` (kontener `nexus-mail-postgres`) | stos łączy się własną rolą `nexus_e2e` (hasło w `.run/e2e/secrets/postgres`, przekazywane na standardowym wejściu); rolę i bazy `nexus_e2e_control`, `nexus_e2e_admin` zakłada rola administratora z `E2E_POSTGRES_USER` (domyślnie `nexus` jak w `tools/nexus-mail-stack/compose/compose.yaml`; kontener założony 30.09.2026 ma rolę `accounts`) przez `sudo docker exec nexus-mail-postgres psql` |
+| Valkey projektu | `127.0.0.1:16379` (kontener `nexus-mail-valkey`) | hasło z `E2E_VALKEY_URL` albo z pliku `E2E_VALKEY_PASSWORD_FILE` (domyślnie `tools/nexus-mail-stack/compose/secrets/valkey_password`); wartość nie jest wypisywana |
 | Nexus Home | `127.0.0.1:13200` (strony), `127.0.0.1:13201` (zaplecze) | klienci `nexus-mail-web`, `nexus-mail-account-center`, `nexus-mail-admin` oraz klienci natywni `nexus-mail-desktop` i `nexus-mail-mobile` (powrót na `pl.danaco-core.nexus-mail://callback`); domena adresów kont z `E2E_ACCOUNT_DOMAIN` (domyślnie `example.edu`); baza SQLite w `.run/e2e/home` |
 | serwer Caddy | `poczta.localhost:13110` | webmail w katalogu głównym, `/ustawienia` i `/admin` jak na production |
 | webmail (serwer aplikacji) | `127.0.0.1:13100` | Valkey DB 6 |
 | płaszczyzna sterowania | `127.0.0.1:13002` | baza `nexus_e2e_control`, domena samoobsługowa `example.edu`, wystawca tokenów poczty, domena adresów osobistych `PERSONAL_MAIL_DOMAIN` |
 | Account Center | `127.0.0.1:13101` | Valkey DB 7 |
 | admin-api, portal | `127.0.0.1:13004`, `127.0.0.1:13102` | baza `nexus_e2e_admin`, Valkey DB 8 |
-| asystent | `127.0.0.1:13003` | mock API asystenta Nexusa (`127.0.0.1:13005`, `aplikacja/tests/e2e/nexus-assistant-double.mjs`) |
+| asystent | `127.0.0.1:13003` | mock API asystenta Nexusa (`127.0.0.1:13005`, `tests/nexus-mail-client/e2e/nexus-assistant-double.mjs`) |
 
 `DANACO_NEXUS_1_HOME_CODE=<checkout nexus-home z .venv> stack.sh up` (`.venv` z `uv sync --extra test` w `services/nexus-api/` checkoutu; dane Home stosu leżą w SQLite, sterownik `aiosqlite`) wykonuje po kolei:
 
 1. uruchamia Home z ustawieniami domeny kont (`DANACO_NEXUS_1_HOME_MAIL_DOMAIN_ACCOUNTS`), adresu płaszczyzny sterowania (`DANACO_NEXUS_1_HOME_MAIL_URL`) i dwóch osobnych sekretów: tokenu trasy skrzynki (`DANACO_NEXUS_1_HOME_MAIL_SECRET_FILE`, po stronie płaszczyzny `HOME_SERVICE_TOKENS`) i sekretu zdarzeń konta (`DANACO_NEXUS_1_HOME_EVENTS_MAIL_SECRET_FILE`, po stronie płaszczyzny `HOME_EVENT_SECRETS`);
-2. zakłada rolę `nexus_e2e` i bazy stosu, zatrzymuje zastępczego wystawcę tokenów `serwer/scripts/dev-issuer.mjs` (`dev-stack.sh up` zostawia go na porcie płaszczyzny sterowania 13002) i uruchamia płaszczyznę sterowania, asystenta, admin-api i aplikacje;
+2. zakłada rolę `nexus_e2e` i bazy stosu, zatrzymuje zastępczego wystawcę tokenów `tools/nexus-mail-server/dev-issuer.mjs` (`dev-stack.sh up` zostawia go na porcie płaszczyzny sterowania 13002) i uruchamia płaszczyznę sterowania, asystenta, admin-api i aplikacje;
 3. ponownie stosuje plan Stalwarta (Stalwart sprawdza discovery OIDC przy przeładowaniu, dlatego płaszczyzna sterowania działa już wtedy);
 4. ustawia katalog tokenów poczty jako domyślny (tokeny Bearer weryfikuje tylko katalog domyślny);
 5. dopisuje domenę `example.edu` jako systemową w bazie płaszczyzny sterowania i rejestruje konto właściciela platformy (wymaga go admin-api: `PLATFORM_OWNERS`);
@@ -114,7 +116,7 @@ Konta powstają przez publiczne API rejestracji Nexus Home (`POST /api/account/r
 - skrzynkę zakłada Home trasą usługową Mail (`POST /v1/service/accounts/<sub>/mailbox`, token `HOME_SERVICE_TOKENS`), więc każde konto ma skrzynkę, a opcja `withMailbox` w `createUser` nic już nie zmienia ;
 - konto właściciela platformy rejestruje `stack.sh` po przełączeniu katalogu Stalwarta, bo wcześniej płaszczyzna sterowania nie ma klucza Stalwarta;
 - logowanie w testach to formularz Home (`signInAtHome`);
-- konto scenariuszy natywnych zakłada `node tests/e2e/native-account.mjs [client-id]` na działającym stosie: rejestracja w Home, logowanie klienta (domyślnie `nexus-mail-desktop`) tak jak aplikacja (PKCE z S256 i `nonce`, powrót na `pl.danaco-core.nexus-mail://callback`) i jedna wiadomość w Odebranych; wynik trafia do `.run/e2e/native.env` (prawa 0600, do `set -a; . .run/e2e/native.env`): `DANACO_NEXUS_1_E2E_EMAIL`, `DANACO_NEXUS_1_E2E_PASSWORD` (Maestro), `DANACO_NEXUS_1_E2E_TOKENS` (wpis magazynu kluczy desktopu), `DANACO_NEXUS_1_E2E_HOME_URL`, `DANACO_NEXUS_1_E2E_ACCOUNT_DOMAIN`; wartości nie są wypisywane, a `stack.sh down` usuwa plik.
+- konto scenariuszy natywnych zakłada `node tests/nexus-mail-client/e2e/native-account.mjs [client-id]` na działającym stosie: rejestracja w Home, logowanie klienta (domyślnie `nexus-mail-desktop`) tak jak aplikacja (PKCE z S256 i `nonce`, powrót na `pl.danaco-core.nexus-mail://callback`) i jedna wiadomość w Odebranych; wynik trafia do `.run/e2e/native.env` (prawa 0600, do `set -a; . .run/e2e/native.env`): `DANACO_NEXUS_1_E2E_EMAIL`, `DANACO_NEXUS_1_E2E_PASSWORD` (Maestro), `DANACO_NEXUS_1_E2E_TOKENS` (wpis magazynu kluczy desktopu), `DANACO_NEXUS_1_E2E_HOME_URL`, `DANACO_NEXUS_1_E2E_ACCOUNT_DOMAIN`; wartości nie są wypisywane, a `stack.sh down` usuwa plik.
 
 Wyszukiwanie obejmuje wszystkie foldery, więc wiadomość wysłana do siebie ma w wynikach dwie kopie (Wysłane i Odebrane).
 
@@ -177,7 +179,7 @@ Pola odbiorców mają podpowiedzi z kontaktów (`datalist`), więc w oknie wiado
 
 ## 5. Klienci natywni (desktop i mobile)
 
-Scenariusze aplikacji natywnych nie używają Playwrighta. Desktop: WebdriverIO przez `tauri-driver` (`aplikacja/apps/desktop/e2e/specs`), mobile: Maestro (`aplikacja/apps/mobile/.maestro`). Wszystkie wymagają stosu deweloperskiego, a scenariusze desktopu tokenów w `DANACO_NEXUS_1_E2E_TOKENS`; bez nich są pomijane. Konto, hasło i tokeny daje `node tests/e2e/native-account.mjs` (rozdział 3); przepływy telefonu dostają konto przez `maestro test -e DANACO_NEXUS_1_E2E_EMAIL=… -e DANACO_NEXUS_1_E2E_PASSWORD=…` (konto klienta `nexus-mail-mobile`).
+Scenariusze aplikacji natywnych nie używają Playwrighta. Desktop: WebdriverIO przez `tauri-driver` (`apps/nexus-mail-desktop/e2e/specs`), mobile: Maestro (`apps/nexus-mail-mobile/.maestro`). Wszystkie wymagają stosu deweloperskiego, a scenariusze desktopu tokenów w `DANACO_NEXUS_1_E2E_TOKENS`; bez nich są pomijane. Konto, hasło i tokeny daje `node tests/nexus-mail-client/e2e/native-account.mjs` (rozdział 3); przepływy telefonu dostają konto przez `maestro test -e DANACO_NEXUS_1_E2E_EMAIL=… -e DANACO_NEXUS_1_E2E_PASSWORD=…` (konto klienta `nexus-mail-mobile`).
 
 | Plik | Co sprawdza |
 |---|---|
@@ -210,7 +212,7 @@ Rejestracja z desktopu i aplikacji mobilnej („Utwórz konto Nexus”) ma włas
 
 ## 6. Pomiary wydajności
 
-Pomiary na tym samym stosie: `pnpm test:perf` (`tests/perf`, konfiguracja `playwright.perf.config.ts`) — skrzynka 10 000 wiadomości dostarczonych przez SMTP, 10 powtórzeń listy, listy wątków i wyszukiwania pełnotekstowego przez serwer aplikacji webmaila; wynik w `.run/perf/mailbox.jsonl`.
+Pomiary na tym samym stosie: `pnpm run test:nexus-mail:perf` (`tests/perf`, konfiguracja `playwright.perf.config.ts`) — skrzynka 10 000 wiadomości dostarczonych przez SMTP, 10 powtórzeń listy, listy wątków i wyszukiwania pełnotekstowego przez serwer aplikacji webmaila; wynik w `.run/perf/mailbox.jsonl`.
 
 Pomiar „zmiana widoczna w drugim kliencie w mniej niż 2 s” robi `latency.spec.ts` na stosie webmaila; pomiar na urządzeniu mobilnym i w desktopie jest niepotwierdzony uruchomieniem.
 
@@ -218,7 +220,7 @@ Pomiar „zmiana widoczna w drugim kliencie w mniej niż 2 s” robi `latency.sp
 
 ## 7. Kryteria odbioru
 
-- `stack.sh up` kończy się zapisem `.run/e2e/e2e.env`, a `pnpm test:e2e` przechodzi wszystkie scenariusze z rozdziału „Scenariusze webmaila i portali” bez pominięć.
+- `stack.sh up` kończy się zapisem `.run/e2e/e2e.env`, a `pnpm run test:nexus-mail:e2e` przechodzi wszystkie scenariusze z rozdziału „Scenariusze webmaila i portali” bez pominięć.
 - `registration-home.spec.ts` rejestruje konto w Home z webmaila, loguje je bez drugiego logowania i przesyła wiadomość na nowy adres.
 - Wszystkie konta testowe powstają przez rejestrację Home; żaden scenariusz nie zakłada skrzynki innym sposobem.
 - `stack.sh down` przywraca katalog wewnętrzny Stalwarta i usuwa dane Home.
@@ -228,9 +230,9 @@ Pomiar „zmiana widoczna w drugim kliencie w mniej niż 2 s” robi `latency.sp
 
 ## 8. Warstwy wyłączone z pomiaru pokrycia testów jednostkowych
 
-Bramka kontroli wydań wymaga pokrycia 95% linii, instrukcji, funkcji i gałęzi testami jednostkowymi (`pnpm test:cov`, `aplikacja/vitest.config.ts`). Decyzją Danaco Official z 6.11.2026 (wariant B) pomiar pomija warstwy interfejsu desktopu i telefonu, które sprawdzają scenariusze z rozdziałów „Scenariusze webmaila i portali” oraz „Klienci natywni (desktop i mobile)”. Wykluczone są wskazane pliki i katalogi (lista w `coverage.exclude`), a nie całe aplikacje: logika bez interfejsu (magazyny, adaptery, parsowanie, kryptografia, formularze) leży w `packages/client-core` albo w plikach obok ekranów i ma testy jednostkowe. Ekran, którego żaden scenariusz nie obejmuje, zostaje w pomiarze.
+Bramka kontroli wydań wymaga pokrycia 95% linii, instrukcji, funkcji i gałęzi testami jednostkowymi (`pnpm test:cov`, `tools/workspace-config/nexus-mail/vitest.config.ts`). Decyzją Danaco Official z 6.11.2026 (wariant B) pomiar pomija warstwy interfejsu desktopu i telefonu, które sprawdzają scenariusze z rozdziałów „Scenariusze webmaila i portali” oraz „Klienci natywni (desktop i mobile)”. Wykluczone są wskazane pliki i katalogi (lista w `coverage.exclude`), a nie całe aplikacje: logika bez interfejsu (magazyny, adaptery, parsowanie, kryptografia, formularze) leży w `packages/client-core` albo w plikach obok ekranów i ma testy jednostkowe. Ekran, którego żaden scenariusz nie obejmuje, zostaje w pomiarze.
 
-### 8.1 Desktop (WebdriverIO, `aplikacja/apps/desktop/e2e/specs`)
+### 8.1 Desktop (WebdriverIO, `apps/nexus-mail-desktop/e2e/specs`)
 
 | Wykluczone w `apps/desktop/src` | Scenariusz | Co dotyka |
 |---|---|---|
@@ -240,7 +242,7 @@ Bramka kontroli wydań wymaga pokrycia 95% linii, instrukcji, funkcji i gałęzi
 | `components/settings-view`, `components/identities-panel`, `components/templates-panel`, `components/shortcuts`, `components/sending-panel`, `components/calendar-preferences`, `components/contacts-view`, `components/notes-view`, `components/calendar-view`, `components/calendars-dialog`, `components/tasks-view`, `components/assistant-sidebar` | `mail-desktop.e2e.ts` | działy ustawień, kontakty, notatki, widoki kalendarza i zadań, panel asystenta |
 | `components/rules-editor`, `components/vacation-editor`, `components/categories-editor`, `components/external-accounts-panel`, `components/sharing-panel` | `new-features.e2e.ts` | działy ustawień: reguły, odpowiedź automatyczna, kategorie, konta zewnętrzne, dostęp do skrzynki |
 
-### 8.2 Telefon (Maestro, `aplikacja/apps/mobile/.maestro`)
+### 8.2 Telefon (Maestro, `apps/nexus-mail-mobile/.maestro`)
 
 | Wykluczone w `apps/mobile/src` | Przepływ | Co dotyka |
 |---|---|---|

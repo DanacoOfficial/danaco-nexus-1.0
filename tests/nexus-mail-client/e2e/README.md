@@ -34,7 +34,7 @@ Programiści i agenci Nexus Mail oraz kontrola wydań Nexus Mail (ADR-0038, decy
 | `rules.spec.ts`, `app-passwords.spec.ts`, `shared-mailbox.spec.ts`, `encryption.spec.ts`, `assistant.spec.ts` | reguły Sieve, hasła aplikacji, skrzynka udostępniona, szyfrowanie, asystent | zespół (git) | tak |
 | `admin.spec.ts` | portal administratora: role i audyt | zespół (git) | tak |
 | `final.spec.ts` | scenariusz końcowy fazy dokumentacji i walidacji końcowej od rejestracji do portalu administratora | zespół (git) | tak |
-| `login-home/` | osobny stos i scenariusz logowania kontem Home bez serwera poczty: `uruchom.sh`, `services.mjs` (usługi na bazach w pamięci, dubler JMAP), `playwright.config.ts`, `login.spec.ts` | zespół (git) | tak |
+| `login-home/` | osobny stos i scenariusz logowania kontem Home bez serwera poczty: `run.sh`, `services.mjs` (usługi na bazach w pamięci, dubler JMAP), `playwright.config.ts`, `login.spec.ts` | zespół (git) | tak |
 
 ## Sprzątanie
 

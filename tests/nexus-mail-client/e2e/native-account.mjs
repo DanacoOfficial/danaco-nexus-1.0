@@ -20,7 +20,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 
-const RUN = new URL('../../.run/e2e/', import.meta.url);
+const RUN = new URL('../../../.run/e2e/', import.meta.url);
 const REDIRECT_URI = 'pl.danaco-core.nexus-mail://callback';
 const SCOPES = 'openid email profile offline_access nexus.mail nexus.assistant';
 const STALWART_URL = process.env['E2E_STALWART_URL'] ?? 'http://127.0.0.1:12080';

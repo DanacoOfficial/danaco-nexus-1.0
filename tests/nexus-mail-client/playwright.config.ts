@@ -14,7 +14,7 @@ import { defineConfig, devices } from '@playwright/test';
 /** Addresses and test credentials written by `tests/nexus-mail-client/e2e/stack.sh up`. */
 function stackSettings(): Record<string, string> {
   try {
-    const lines = readFileSync(new URL('.run/e2e/e2e.env', import.meta.url), 'utf8').split('\n');
+    const lines = readFileSync(new URL('../../.run/e2e/e2e.env', import.meta.url), 'utf8').split('\n');
     return Object.fromEntries(
       lines
         .filter((line) => line.includes('='))
@@ -28,16 +28,16 @@ function stackSettings(): Record<string, string> {
 for (const [name, value] of Object.entries(stackSettings())) process.env[name] ??= value;
 
 export default defineConfig({
-  testDir: 'tests/nexus-mail-client/e2e',
+  testDir: 'e2e',
   // The sign-in E2E without the mail server has its own runner and configuration.
-  testIgnore: ['logowanie-home/**'],
-  outputDir: '.run/e2e/results',
+  testIgnore: ['login-home/**'],
+  outputDir: '../../.run/e2e/results',
   timeout: 90_000,
   expect: { timeout: 20_000 },
   fullyParallel: false,
   workers: 1,
   retries: 0,
-  reporter: [['list'], ['html', { outputFolder: '.run/e2e/report', open: 'never' }]],
+  reporter: [['list'], ['html', { outputFolder: '../../.run/e2e/report', open: 'never' }]],
   use: {
     baseURL: process.env['WEBMAIL_URL'],
     locale: 'pl-PL',

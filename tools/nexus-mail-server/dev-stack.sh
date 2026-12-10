@@ -11,22 +11,25 @@
 # License:          see the LICENSE file or https://www.danaco-group.pl
 # Local Nexus Mail server stack for development and integration tests: Stalwart, an authoritative DNS
 # server for the test zones, an SMTP sink for outbound mail and the ClamAV milter. Everything listens on
-# 127.0.0.1 only, on substitute ports (stalwart/environments/dev-ports.json), with data in .run/.
+# 127.0.0.1 only, on substitute ports (stalwart/environments/dev-ports.json), with data in .run/nexus-mail-server/
+# of the repository root (DANACO_NEXUS_1_STACK_RUN overrides it).
 #
-#   scripts/dev-stack.sh up       start (first run bootstraps Stalwart through its recovery mode)
-#   scripts/dev-stack.sh down     stop all processes
-#   scripts/dev-stack.sh status   show process state
-#   scripts/dev-stack.sh reset    stop and delete .run/ (all local mail data)
+#   tools/nexus-mail-server/dev-stack.sh up       start (first run bootstraps Stalwart through its recovery mode)
+#   tools/nexus-mail-server/dev-stack.sh down     stop all processes
+#   tools/nexus-mail-server/dev-stack.sh status   show process state
+#   tools/nexus-mail-server/dev-stack.sh reset    stop and delete the run directory (all local mail data)
 set -euo pipefail
 
-SERVER=$(cd "$(dirname "$0")/.." && pwd)
-RUN=${DANACO_NEXUS_1_STACK_RUN:-$SERVER/.run}
+# Monorepo layout: this directory holds the scripts and the Stalwart plan, the packages live under packages/ of the root.
+HERE=$(cd "$(dirname "$0")" && pwd)
+ROOT=$(cd "$HERE/../.." && pwd)
+RUN=${DANACO_NEXUS_1_STACK_RUN:-$ROOT/.run/nexus-mail-server}
 STALWART_VERSION=0.16.24
 STALWART_DIR=${STALWART_DIR:-${DANACO_NEXUS_1_MAIL_SERVER_DIR:?ustaw DANACO_NEXUS_1_MAIL_SERVER_DIR}/app/$STALWART_VERSION}
 STALWART=$STALWART_DIR/stalwart
 STALWART_CLI=$STALWART_DIR/stalwart-cli
 CLAMD_SOCKET=${CLAMD_SOCKET:-/var/run/clamav/clamd.ctl}
-PORTS=$SERVER/stalwart/environments/dev-ports.json
+PORTS=$HERE/stalwart/environments/dev-ports.json
 
 port() { node -e "const p=require('$PORTS');console.log(eval('p.'+process.argv[1]))" "$1"; }
 
@@ -110,9 +113,9 @@ ensure_dkim() {
 }
 
 ensure_build() {
-  [[ -f $SERVER/packages/nexus-mail-dns-zone/dist/index.js && -f $SERVER/packages/nexus-mail-stalwart-plan/dist/cli.js ]] && return
+  [[ -f $ROOT/packages/nexus-mail-dns-zone/dist/index.js && -f $ROOT/packages/nexus-mail-stalwart-plan/dist/cli.js ]] && return
   log "building server packages"
-  (cd "$SERVER" && pnpm -r --filter './packages/*' run build >/dev/null)
+  (cd "$ROOT" && pnpm -r --filter './packages/nexus-mail-*' run build >/dev/null)
 }
 
 stalwart_env() {
@@ -148,7 +151,7 @@ remove_test_leftovers() {
 
 apply_plan() {
   local user=$1 password=$2
-  stalwart_env node "$SERVER/packages/nexus-mail-stalwart-plan/dist/cli.js" "$RUN/environment.json" |
+  stalwart_env node "$ROOT/packages/nexus-mail-stalwart-plan/dist/cli.js" "$RUN/environment.json" |
     STALWART_URL="http://127.0.0.1:$(port stalwart.http)" STALWART_USER=$user STALWART_PASSWORD=$password \
       "$STALWART_CLI" --no-color apply --stdin >"$RUN/logs/stalwart-apply.log" 2>&1 ||
     fail "stalwart-cli apply failed (see $RUN/logs/stalwart-apply.log)"
@@ -206,9 +209,9 @@ up() {
   ensure_secret webhook
   ensure_dkim
   ensure_build
-  node "$SERVER/scripts/dev-environment.mjs" "$RUN" >/dev/null
+  node "$HERE/dev-environment.mjs" "$RUN" >/dev/null
 
-  start dns node "$SERVER/packages/nexus-mail-dns-zone/dist/dev-server-cli.js" "127.0.0.1:$(port dns)" "$RUN/dns/records.json"
+  start dns node "$ROOT/packages/nexus-mail-dns-zone/dist/dev-server-cli.js" "127.0.0.1:$(port dns)" "$RUN/dns/records.json"
   # The sink offers STARTTLS with the stack certificate: services refuse to send mail without TLS.
   start sink mailpit --smtp "127.0.0.1:$(port sinkSmtp)" --listen "127.0.0.1:$(port sinkHttp)" \
     --database "$RUN/mailpit/mailpit.db" --smtp-auth-accept-any --smtp-auth-allow-insecure --disable-version-check \
@@ -234,7 +237,7 @@ CONF
   # The settings reload validates the mail-token directory against the control plane's issuer; without a
   # control plane on its development port a stand-in answers there (scripts/dev-issuer.mjs).
   if ! running issuer && ! (exec 3<>"/dev/tcp/127.0.0.1/$(port controlPlane)") 2>/dev/null; then
-    start issuer node "$SERVER/scripts/dev-issuer.mjs" "$(port controlPlane)"
+    start issuer node "$HERE/dev-issuer.mjs" "$(port controlPlane)"
     wait_tcp 127.0.0.1 "$(port controlPlane)" issuer
   fi
 
