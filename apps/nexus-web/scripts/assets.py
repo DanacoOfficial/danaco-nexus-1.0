@@ -36,6 +36,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
@@ -519,9 +520,29 @@ def zapisz_gdy_inny(sciezka: Path, tresc: str) -> None:
     kazałby oglądać je w `git status` także wtedy, gdy nic nowego nie przybyło.
     """
     sciezka.parent.mkdir(parents=True, exist_ok=True)
+    tresc = z_naglowkiem(sciezka, tresc)
     if sciezka.is_file() and sciezka.read_text(encoding="utf-8") == tresc:
         return
     sciezka.write_text(tresc, encoding="utf-8")
+
+
+def z_naglowkiem(sciezka: Path, tresc: str) -> str:
+    """Dopisuje do spisu nagłówek i stopkę producenta (reguła `headers.required` standardu projektu).
+
+    Treść nagłówka buduje `tools/standard/add-headers.py`, więc spis wygląda tak samo jak pliki
+    uzupełnione tym narzędziem. Rok bierzemy z dotychczasowego nagłówka, żeby zmiana roku
+    kalendarzowego nie przepisywała spisów bez zmiany treści.
+    """
+    spec = importlib.util.spec_from_file_location("add_headers", REPO / "tools" / "standard" / "add-headers.py")
+    assert spec is not None and spec.loader is not None
+    modul = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(modul)
+    dotychczasowy = sciezka.read_text(encoding="utf-8") if sciezka.is_file() else ""
+    rok = re.search(r"Copyright \(c\) (\d{4})", dotychczasowy)
+    nowa, _zmiany = modul.plan(
+        str(sciezka.relative_to(REPO)), tresc, rok.group(1) if rok else time.strftime("%Y"), "1.0.0", False
+    )
+    return nowa or tresc
 
 
 def katalog_ruchu() -> int:

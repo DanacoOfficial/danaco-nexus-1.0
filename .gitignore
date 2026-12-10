@@ -73,6 +73,7 @@ dist/
 /apps/nexus-web/public/film/
 /apps/nexus-web/public/ruch/
 /apps/nexus-web/public/kampania/
+/apps/nexus-web/public/motion/
 /services/nexus-api/pkcs11.txt
 /services/nexus-api/dane/
 /services/nexus-home/dane/
