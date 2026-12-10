@@ -159,7 +159,7 @@ export E2E_PLATFORM_OWNER
 log 'płaszczyzna sterowania, admin-api, dubler JMAP'
 start uslugi env HOME_ISSUER="$HOME_URL" E2E_SERVICE_TOKEN="$(secret)" E2E_WEBHOOK_SECRET="$(secret)" \
   E2E_HOME_APP_KEY="$APP_KEY" E2E_MAIL_TOKEN_KEY="$(cat "$DANE/mail-token.key")" \
-  node "$HERE/uslugi.mjs"
+  node "$HERE/services.mjs"
 wait_http "http://127.0.0.1:$E2E_PORT_CONTROL_PLANE/mail-tokens/.well-known/openid-configuration" uslugi
 wait_http "http://127.0.0.1:$E2E_PORT_ADMIN_API/health" uslugi
 

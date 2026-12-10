@@ -43,6 +43,7 @@ async function startControlPlane() {
   const { homeAccounts, homeTokenVerifier } = await import(`${SERVER}/home.js`);
   const { FakeDns, memoryPool } = await import(`${SERVER}/test-support/harness.js`);
   const { FakeStalwart } = await import(`${SERVER}/test-support/fake-stalwart.js`);
+  const { productionDependencies } = await import(`${SERVER}/app.module.js`);
   const config = loadConfig({
     NODE_ENV: 'test',
     DATABASE_URL: 'postgres://e2e@127.0.0.1/e2e',
@@ -67,6 +68,9 @@ async function startControlPlane() {
   const app = await createApp(
     config,
     {
+      // Dependencies the scenario does not replace (logout tokens, certificates, external mail, push) are the
+      // production ones; the database pool of productionDependencies stays unused.
+      ...productionDependencies(config),
       pool,
       stalwart: new FakeStalwart(),
       dns: new FakeDns().query,
