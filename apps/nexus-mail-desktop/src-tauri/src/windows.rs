@@ -138,8 +138,11 @@ pub fn show_main(app: &AppHandle) {
 }
 
 /// Opens a message window for the seed (JSON the interface understands) and returns its label.
+///
+/// The command is async so that it runs off the main thread: a window built inside a synchronous command
+/// blocks the event loop that has to load its page (deadlock on Windows, page never loaded on WebKitGTK).
 #[tauri::command]
-pub fn open_compose(
+pub async fn open_compose(
     app: AppHandle,
     seeds: State<'_, ComposeSeeds>,
     seed: String,
