@@ -56,7 +56,7 @@ in_dir() {
 
 lint() {
   ruff check --no-cache . &&
-    git ls-files '*.sh' '.githooks/*' 'deploy/steps/*' 'apps/*/e2e/bin/*' 'apps/nexus-one-browser/build/linux/postinst' 'apps/nexus-one-browser/build/linux/prerm' 'design/mockups/shared/bin/*' | xargs shellcheck -x -S warning
+    git ls-files '*.sh' '.githooks/*' 'deploy/steps/*' 'apps/*/e2e/bin/*' 'apps/nexus-one-browser/build/linux/postinst' 'apps/nexus-one-browser/build/linux/prerm' 'tools/brand-mockups/mockup' | xargs shellcheck -x -S warning
 }
 secrets() { bash tools/secret-scan.sh --tree; }
 standard() { bash tests/standard/test-standard.sh && python3 -I tools/standard/check-project-standard.py --root "$KORZEN" --full; }
@@ -73,9 +73,15 @@ contracts() {
   done
   return "$wynik"
 }
+# Testy jednostkowe Nexusa ustawiają katalogi testowe tylko wtedy, gdy zmienne DANACO_NEXUS_1_* nie są ustawione;
+# krok usuwa je ze środowiska (także te z .env), żeby wynik nie zależał od konfiguracji stanowiska.
 api() {
+  local zmienne=() nazwa
+  for nazwa in $(compgen -e); do
+    case "$nazwa" in DANACO_NEXUS_1_*) zmienne+=(-u "$nazwa") ;; esac
+  done
   in_dir services/nexus-api uv sync --frozen --extra test >/dev/null &&
-    in_dir services/nexus-api .venv/bin/python -m pytest -q -p no:cacheprovider -n 4
+    in_dir services/nexus-api env "${zmienne[@]}" .venv/bin/python -m pytest -q -p no:cacheprovider -n 4
 }
 home() {
   in_dir services/nexus-home uv sync --frozen --extra test >/dev/null &&

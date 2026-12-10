@@ -63,6 +63,8 @@ test("aplikacja uwierzytelniająca: włączenie, kody zapasowe i logowanie z dru
   await expect(sekcja.getByText("Włączony")).toBeVisible();
 
   await page.getByRole("button", { name: "Wyloguj się" }).last().click();
+  // Wylogowanie kończy się przejściem na stronę główną; nowa nawigacja przed jego końcem zostałaby przerwana.
+  await expect(page).toHaveURL(/\/$/);
   await zaloguj(page, email);
   await expect(page.getByRole("heading", { name: "Potwierdź logowanie", level: 1 })).toBeVisible();
   await page.getByLabel("Kod", { exact: true }).fill("000000");
