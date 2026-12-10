@@ -102,6 +102,8 @@ export function renderMarkdown(source: string, lamiWiersze = true, nexusOne = fa
     FORBID_TAGS: ["style", "form", "input"],
     RETURN_DOM_FRAGMENT: true,
   });
+  // DOMPurify od 3.5 zwraca null, gdy nie zbuduje fragmentu (brak DOM w środowisku): wtedy nie ma czego pokazać.
+  if (!czyste) return "";
   if (nexusOne) dodajOtworzWNexusOne(czyste);
   return dostepnePrzewijanie(czyste);
 }
