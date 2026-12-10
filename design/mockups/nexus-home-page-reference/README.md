@@ -6,7 +6,7 @@
 <!-- Responsibility:   Opisuje zrzuty wzorcowe strony głównej produktu Nexus. -->
 <!-- Dependencies:     none -->
 <!-- Author:           Danaco Official -->
-<!-- Version:          1.1.0 -->
+<!-- Version:          1.2.0 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 
 # Zrzuty wzorcowe strony głównej Nexus
@@ -15,8 +15,8 @@
 |---|---|
 | Ścieżka dokumentu | `design/mockups/nexus-home-page-reference/README.md` |
 | Klasa dokumentu | Specyfikacja |
-| Wersja | 1.1 |
-| Data | 2026-12-05 |
+| Wersja | 1.2 |
+| Data | 2026-12-10 |
 | Status | Obowiązujący |
 | Odbiorcy | autorzy aplikacji `nexus-web`, koordynator wydań Nexus |
 
@@ -71,7 +71,8 @@ językiem `pl-PL` i strefą czasu `Europe/Warsaw`.
 | `design/mockups/nexus-home-page-reference/page-home-1440-NN.png` | repozytorium git | 0644 | PNG, szerokość 1440 px, wysokość do 4000 px | część NN (od `00`) zrzutu przy 1440 px |
 | `design/mockups/nexus-home-page-reference/page-home-390-NN.png` | repozytorium git | 0644 | PNG, szerokość 390 px, wysokość do 4000 px | część NN (od `00`) zrzutu przy 390 px |
 
-Stan katalogu: 7 części przy 1440 px (`00`–`06`) i 11 części przy 390 px (`00`–`10`).
+Stan katalogu: 7 części przy 1440 px (`00`–`06`) i 9 części przy 390 px (`00`–`08`). Wzorzec z 2026-12-10
+obejmuje przyciski „Otwórz Nexusa” i „Pobierz” w pierwszym ekranie oraz karuzele kart przy 390 px.
 
 ## 5. Polecenia
 
@@ -90,7 +91,7 @@ przez kod 1 usuwa się z katalogu przed rewizją.
 
 | Kryterium | Polecenie kontrolne | Wynik oczekiwany |
 |---|---|---|
-| komplet części | `ls design/mockups/nexus-home-page-reference/*.png \| wc -l` | `18` |
+| komplet części | `ls design/mockups/nexus-home-page-reference/*.png \| wc -l` | `16` |
 | zgodność bieżącej wersji | `node apps/nexus-web/scripts/pattern-pages.mjs porownaj --dist apps/nexus-web/dist; echo $?` w korzeniu repozytorium | `0` |
 
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
