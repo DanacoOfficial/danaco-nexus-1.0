@@ -11,10 +11,14 @@
 # License:          see the LICENSE file or https://www.danaco-group.pl
 # Kontrole i testy repozytorium. Każdy składnik ma własne polecenia (README składnika); ten skrypt uruchamia je zbiorczo.
 #   tools/run-tests.sh fast    analiza statyczna, sekrety, standard projektu i wartości środowiska (minuty)
-#   tools/run-tests.sh full    fast oraz testy jednostkowe usług i aplikacji (kilkanaście minut)
+#   tools/run-tests.sh full    fast, testy umów, testy jednostkowe usług i aplikacji oraz e2e Nexus Home (kilkanaście minut)
 #   tools/run-tests.sh <składnik>...  tylko wskazane kroki (nazwy: lint, secrets, standard, environment, migrations, contracts, api,
-#                              home, web, extension, desktop, mail, one)
-# Wymagania: uv, node >= 24, pnpm 12 (corepack), shellcheck, gitleaks. Brakujące narzędzie kończy krok błędem.
+#                              home, e2e, web, extension, desktop, mail, one)
+# Wymagania: uv, node >= 24, pnpm 12 (corepack), shellcheck, gitleaks, a dla e2e caddy, mailpit i openssl. Brakujące narzędzie kończy krok błędem.
+# Zmienne z pliku .env w korzeniu (jeśli istnieje) są wczytywane przed krokami. Przeglądarki Playwright leżą w
+# PLAYWRIGHT_BROWSERS_PATH, a bez tej zmiennej w $DANACO_NEXUS_1_PROGRAMS_DIR/web/playwright. Natywny moduł SWC
+# wymaga katalogu pamięci podręcznej bez praw zapisu innych kont: SWC_NATIVE_BINDING_CACHE, domyślnie katalog
+# w $XDG_RUNTIME_DIR (albo /tmp) nazwany identyfikatorem konta.
 set -uo pipefail
 
 KORZEN="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -22,6 +26,18 @@ cd "$KORZEN" || exit 2
 # Zmienne repozytorium z haka git (pre-push) nie mogą zmieniać korzenia ustalanego przez kontrole.
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_PREFIX
 BLEDY=()
+
+if [ -f "$KORZEN/.env" ]; then
+  set -a
+  # shellcheck disable=SC1091
+  . "$KORZEN/.env"
+  set +a
+fi
+if [ -z "${PLAYWRIGHT_BROWSERS_PATH:-}" ] && [ -n "${DANACO_NEXUS_1_PROGRAMS_DIR:-}" ]; then
+  export PLAYWRIGHT_BROWSERS_PATH="$DANACO_NEXUS_1_PROGRAMS_DIR/web/playwright"
+fi
+export SWC_NATIVE_BINDING_CACHE="${SWC_NATIVE_BINDING_CACHE:-${XDG_RUNTIME_DIR:-/tmp}/swc-native-$(id -u)}"
+install -d -m 700 "$SWC_NATIVE_BINDING_CACHE"
 
 krok() {
   local nazwa="$1"
@@ -46,7 +62,17 @@ secrets() { bash tools/secret-scan.sh --tree; }
 standard() { bash tests/standard/test-standard.sh && python3 -I tools/standard/check-project-standard.py --root "$KORZEN" --full; }
 environment() { python3 -I -m unittest discover -s tests/environment -p 'test_*.py'; }
 migrations() { python3 -I -m unittest discover -s tests/migrations -p 'test_*.py'; }
-contracts() { in_dir tests/contract/accounts python3 -m pytest -q -p no:cacheprovider; }
+# Testy umów: każdy katalog tests/contract/<umowa> osobno, w środowisku z Nexus Home i zależnościami umowy kont.
+contracts() {
+  local umowa wynik=0
+  for umowa in tests/contract/*/; do
+    uv run --quiet --no-project --isolated --with-editable services/nexus-home \
+      --with 'pytest>=9' --with 'pyyaml>=6' --with 'jsonschema>=4.26' --with 'openapi-spec-validator>=0.7' \
+      --with 'schemathesis>=4.28,<5' --with 'httpx>=0.28,<1' --with 'pyjwt[crypto]>=2.10,<3' --with aiosqlite \
+      python -m pytest -q -p no:cacheprovider "$umowa" || wynik=1
+  done
+  return "$wynik"
+}
 api() {
   in_dir services/nexus-api uv sync --frozen --extra test >/dev/null &&
     in_dir services/nexus-api .venv/bin/python -m pytest -q -p no:cacheprovider -n 4
@@ -55,17 +81,39 @@ home() {
   in_dir services/nexus-home uv sync --frozen --extra test >/dev/null &&
     in_dir services/nexus-home .venv/bin/python -m pytest -q -p no:cacheprovider
 }
-web() { in_dir apps/nexus-web sh -c 'npm ci --no-audit --no-fund --loglevel=error && npm test'; }
+# Testy przeglądarkowe Nexus Home (Playwright, Caddy, Mailpit) w środowisku nexus-home.
+e2e() {
+  in_dir services/nexus-home uv sync --frozen --extra test >/dev/null &&
+    bash tests/e2e/nexus-home/run.sh --reporter=line
+}
+# Krok pretest klienta Nexusa uruchamia skrypt narzędzi w środowisku nexus-api, więc środowisko powstaje najpierw.
+# Media marki są w testach opcjonalne; budowa wydania (prebuild) wymaga ich kompletu.
+web() {
+  in_dir services/nexus-api uv sync --frozen --extra test >/dev/null &&
+    in_dir apps/nexus-web sh -c 'npm ci --no-audit --no-fund --loglevel=error && DANACO_NEXUS_1_MEDIA_OPTIONAL=1 npm test'
+}
 extension() { in_dir apps/nexus-extension sh -c 'npm ci --no-audit --no-fund --loglevel=error && npm test'; }
 desktop() { in_dir apps/nexus-desktop sh -c 'npm ci --no-audit --no-fund --loglevel=error && npm test'; }
-mail() {
+# Obszar pnpm: instalacja i budowa pakietów Nexus Mail, których aplikacje używają przez pole exports (katalog dist).
+pnpm_workspace() {
   pnpm install --frozen-lockfile >/dev/null &&
-    pnpm run test:nexus-mail && pnpm run test:nexus-mail-admin && pnpm run test:nexus-mail-assistant &&
-    pnpm run test:nexus-mail-server
+    pnpm -r --filter './packages/nexus-mail-*' run build >/dev/null
+}
+# Każdy zestaw uruchamia się niezależnie od wyniku poprzedniego; krok kończy się błędem, gdy padł którykolwiek.
+pnpm_suites() {
+  local zestaw wynik=0
+  for zestaw in "$@"; do
+    pnpm run "$zestaw" || wynik=1
+  done
+  return "$wynik"
+}
+mail() {
+  pnpm_workspace &&
+    pnpm_suites test:nexus-mail test:nexus-mail-admin test:nexus-mail-assistant test:nexus-mail-server
 }
 one() {
-  pnpm install --frozen-lockfile >/dev/null &&
-    pnpm run test:nexus-one-sync && pnpm run test:nexus-one-design-system
+  pnpm_workspace &&
+    pnpm_suites test:nexus-one-sync test:nexus-one-design-system
 }
 
 wybor=("$@")
@@ -88,13 +136,14 @@ for cel in "${wybor[@]}"; do
       krok contracts contracts
       krok api api
       krok home home
+      krok e2e e2e
       krok web web
       krok extension extension
       krok desktop desktop
       krok mail mail
       krok one one
       ;;
-    lint | secrets | standard | environment | migrations | contracts | api | home | web | extension | desktop | mail | one) krok "$cel" "$cel" ;;
+    lint | secrets | standard | environment | migrations | contracts | api | home | e2e | web | extension | desktop | mail | one) krok "$cel" "$cel" ;;
     *)
       echo "run-tests: nieznany cel: $cel" >&2
       exit 2
