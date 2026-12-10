@@ -12,6 +12,11 @@
 #                                nexus-rozszerzenie.zip i MANIFEST.json); trafia do <wydanie>/pobieranie, skąd /download
 #                                serwuje pliki przy DANACO_NEXUS_1_DOWNLOAD_FROM_RELEASES=1; wymagany
 #   UV_PYTHON_INSTALL_DIR        wspólny katalog interpreterów czytelny dla konta usługi; wymagany
+#   PRERENDER_BAZA               instancja Nexusa, z której prerender czyta dane stron (cennik, treści portalu, mapa witryny);
+#                                domyślnie production http://127.0.0.1:8930 (tylko odczyt GET)
+#   DANACO_NEXUS_1_RELEASE_PRERENDER  0: bez prerenderu i kontroli języka (strony wydania podają robotom pustą powłokę; tylko do prób)
+#   DANACO_NEXUS_1_LANGUAGETOOL_URL   usługa LanguageTool kontroli języka witryny; domyślnie http://127.0.0.1:8010
+#   DANACO_NEXUS_1_RELEASE_LANGUAGETOOL  wymagany: niedostępna usługa LanguageTool przerywa budowę (domyślnie ostrzeżenie)
 set -euo pipefail
 
 zrodlo="${1:?brak katalogu źródła}"
@@ -37,6 +42,51 @@ npm run build
   echo "build-nexus: brak dist/index.html" >&2
   exit 1
 }
+
+# Prerender: każdy adres z mapy witryny dostaje dist/prerender/<ścieżka>/index.html z wypełnionym #root, który serwer
+# podaje zamiast pustej powłoki (robot bez JavaScriptu widzi treść). Wydanie zabiera dist/prerender razem z dist.
+# Budowa staje, gdy plików jest inaczej niż adresów mapy witryny albo gdy którykolwiek adres zawiódł.
+rm -rf dist-ssr dist/prerender
+if [ "${DANACO_NEXUS_1_RELEASE_PRERENDER:-1}" != 0 ]; then
+  npx vite build --ssr src/entry-server.tsx --outDir dist-ssr
+  wynik_prerenderu="$(npm run --silent prerender -- --dist dist --ssr dist-ssr)" || {
+    printf '%s\n' "$wynik_prerenderu" | tail -n 12 >&2
+    echo "build-nexus: prerender nie powstał (instancja z danymi: ${PRERENDER_BAZA:-http://127.0.0.1:8930})" >&2
+    exit 1
+  }
+  podsumowanie="$(printf '%s\n' "$wynik_prerenderu" | grep '^prerender: zapisano' | tail -n 1 || true)"
+  adresy="$(sed -n 's/.*adresów \([0-9][0-9]*\).*/\1/p' <<<"$podsumowanie")"
+  bledy="$(sed -n 's/.*błędów \([0-9][0-9]*\).*/\1/p' <<<"$podsumowanie")"
+  pliki="$(find dist/prerender -name index.html 2>/dev/null | wc -l)"
+  if [ -z "$adresy" ] || [ "$adresy" -lt 1 ] || [ "$bledy" != 0 ] || [ "$pliki" != "$adresy" ]; then
+    echo "build-nexus: prerender ma ${pliki} plików przy ${adresy:-?} adresach mapy witryny i ${bledy:-?} błędach (oczekiwane: tyle samo plików co adresów i 0 błędów)" >&2
+    exit 1
+  fi
+  echo "build-nexus: prerender ${pliki} stron z ${adresy} adresów mapy witryny, 0 błędów"
+  rm -rf dist-ssr
+  # Język witryny: LanguageTool sprawdza teksty stron po prerenderze (to, co zobaczy czytelnik i robot). Kod 1 — błędy
+  # językowe, budowa staje; kod 2 — usługa niedostępna: ostrzeżenie, chyba że DANACO_NEXUS_1_RELEASE_LANGUAGETOOL=wymagany.
+  kod_jezyka=0
+  python3 -I "$zrodlo/tools/nexus/seo/languagetool_sites.py" --katalog dist/prerender \
+    --adres "${DANACO_NEXUS_1_LANGUAGETOOL_URL:-http://127.0.0.1:8010}" \
+    --wyjatki "$zrodlo/tools/nexus/seo/languagetool_exceptions.json" >&2 || kod_jezyka=$?
+  case "$kod_jezyka" in
+    0) echo "build-nexus: język witryny sprawdzony" ;;
+    2)
+      if [ "${DANACO_NEXUS_1_RELEASE_LANGUAGETOOL:-}" = wymagany ]; then
+        echo "build-nexus: usługa LanguageTool niedostępna, a DANACO_NEXUS_1_RELEASE_LANGUAGETOOL=wymagany" >&2
+        exit 1
+      fi
+      echo "build-nexus: UWAGA — usługa LanguageTool niedostępna, język witryny niesprawdzony" >&2
+      ;;
+    *)
+      echo "build-nexus: LanguageTool znalazł błędy w tekstach witryny (kod ${kod_jezyka})" >&2
+      exit 1
+      ;;
+  esac
+else
+  echo "build-nexus: prerender pominięty (DANACO_NEXUS_1_RELEASE_PRERENDER=0)" >&2
+fi
 
 mkdir -p "$wyjscie/apps/nexus-web" "$wyjscie/services"
 cp -a "$zrodlo/services/nexus-api" "$wyjscie/services/nexus-api"

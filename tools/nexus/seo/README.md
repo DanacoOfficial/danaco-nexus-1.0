@@ -33,28 +33,25 @@ jeden węzeł `Organization`. Powłoka zostaje przy adresie z parametrem `widok`
 
 Prerender powstaje w dwóch miejscach:
 
-1. **Budowa wydania** (`deploy/server-release/build.sh`, krok `prerender`): `vite build --ssr` i
+1. **Budowa wydania** (`sudo danaco-release build nexus`, skrypt `deploy/steps/build-nexus`): `vite build --ssr` i
    `npm run prerender` zapisują `apps/nexus-web/dist/prerender`, które wydanie zabiera razem z `dist`.
    Dane (cennik, treści portalu, mapę witryny) skrypt czyta z działającej instancji:
-   `PRERENDER_BAZA`, domyślnie production na `http://127.0.0.1:8930`. Kontrola staje, gdy plików jest
-   inaczej niż adresów mapy albo są błędy. Zaraz po nim krok `język witryny (LanguageTool)`
-   sprawdza teksty z `apps/nexus-web/dist/prerender` (`languagetool_sites.py`, usługa
-   `danaco-nexus-languagetool` na 127.0.0.1:8010): błędy przerywają, niedostępna usługa to
-   ostrzeżenie na ekranie (`DANACO_NEXUS_1_RELEASE_LANGUAGETOOL=wymagany` zmienia je w przerwanie).
-   `DANACO_NEXUS_1_RELEASE_PRERENDER=0` pomija oba kroki.
-   Wynik kroku zapisuje plik `WYDANIE-JEZYK` wersji (`wynik=sprawdzony`, `niedostepny` albo
-   `pominiety`). Przy wydaniu produkcyjnym `promote.sh` odmawia wersji bez
-   `WYDANIE-JEZYK: wynik=sprawdzony`, czyli zbudowanej przy niedostępnej usłudze, z
-   `DANACO_NEXUS_1_RELEASE_PRERENDER=0`, z `--bez-kontroli` albo sprzed zapisu wyniku; na staging tylko
-   ostrzega. Obejście na wyraźne polecenie właściciela: `DANACO_NEXUS_1_PUSH_WITHOUT_LANGUAGE=1` (zapis w
-   dzienniku promocji). Szczegóły: `tools/nexus/release-checks/README.md`, „Prerender i język witryny”.
+   `PRERENDER_BAZA`, domyślnie production na `http://127.0.0.1:8930` (tylko GET). Budowa staje, gdy plików jest
+   inaczej niż adresów mapy albo są błędy. Zaraz po nim kontrola języka witryny (LanguageTool)
+   sprawdza teksty z `apps/nexus-web/dist/prerender` (`languagetool_sites.py` z wyjątkami
+   `languagetool_exceptions.json`, usługa `DANACO_NEXUS_1_LANGUAGETOOL_URL`, domyślnie 127.0.0.1:8010): błędy
+   przerywają budowę, niedostępna usługa to ostrzeżenie (`DANACO_NEXUS_1_RELEASE_LANGUAGETOOL=wymagany` zmienia je
+   w przerwanie). `DANACO_NEXUS_1_RELEASE_PRERENDER=0` pomija oba kroki (tylko do prób: strony wydania podają
+   wtedy robotom pustą powłokę).
 2. **Publikacja materiału** (`services/nexus-api/nexus/portal/prerender.py`): publikacja i zapis opublikowanej
    pozycji w panelu redaktora uruchamiają w tle prerender tego adresu, a
    `nexus-cli materialy-portalu … --opublikuj` odświeża całą mapę witryny. Wynik trafia do
    `<DANACO_NEXUS_1_DATA_DIR>/prerender` (katalog wydania jest tylko do odczytu, a usługa ma zapis w danych);
    serwer czyta go przed `<static>/prerender`, ale tylko gdy powstał z powłoki bieżącego wydania
-   (plik `.odcisk-powloki`) – pliki odwołują się do skryptów z odciskiem w nazwie. Wydanie niesie
-   środowisko skryptu w `zrodla/frontend` (`dist-ssr` i pakiety z `package-prerender.mjs`);
+   (plik `.odcisk-powloki`) – pliki odwołują się do skryptów z odciskiem w nazwie. Skrypt potrzebuje środowiska
+   `scripts/prerender.ts`, `dist-ssr/entry-server.js` i `node_modules/jsdom` w `zrodla/apps/nexus-web` albo
+   `apps/nexus-web` korzenia wydania; wydanie z `danaco-release` tego środowiska nie niesie, więc do następnego
+   wydania serwer podaje prerender z budowy.
    Node bierze z `DANACO_NEXUS_1_NODE`, `PATH` albo `$DANACO_NEXUS_1_PROGRAMS_DIR/code/node`. Brak któregoś elementu albo
    błąd skryptu to ostrzeżenie w dzienniku (`<logi>/prerender.log`), nie błąd publikacji. Adres
    instancji, z której skrypt czyta dane: `DANACO_NEXUS_1_PRERENDER_DATABASE` (domyślnie `http://127.0.0.1:8930`;
@@ -62,11 +59,12 @@ Prerender powstaje w dwóch miejscach:
 
 ### Kolejność po wydaniu treści
 
-1. budowa (`build.sh`: interfejs → prerender → język witryny),
-2. wypchnięcie (`promote.sh staging`, po oględzinach `production`),
-3. wczytanie materiałów: `deploy/nexus-cli.sh materialy-portalu --katalog services/nexus-api/content/portal/tresci-<rodzaj> --rodzaj <rodzaj> --opublikuj`
-   (dla czterech rodzajów: `dokumentacja` z `tresci-startowe`, `blog`, `wiedza`, `strona` z `tresci-strony`);
-   ostatnie wywołanie odświeża prerender całej mapy witryny, wcześniejsze można wykonać z `--bez-prerenderu`,
+1. budowa (`sudo danaco-release build nexus`: interfejs → prerender → język witryny),
+2. staging (`sudo danaco-release preview nexus`), po oględzinach production (`sudo danaco-release promote nexus`),
+3. wczytanie materiałów: `deploy/nexus-cli.sh materialy-portalu --katalog services/nexus-api/content/portal/content-<rodzaj> --rodzaj <rodzaj> --opublikuj`
+   (dla czterech rodzajów: `dokumentacja` z `content-starter`, `blog` z `content-blog`, `wiedza` z `content-knowledge`,
+   `strona` z `content-pages`); ostatnie wywołanie odświeża prerender całej mapy witryny, wcześniejsze można wykonać
+   z `--bez-prerenderu`,
 4. kontrola na production: `python3 tools/nexus/seo/raw.py https://nexus.danaco-nexus.pl` – oczekiwane N/N.
 
 Po każdym wydaniu z nową powłoką katalog danych przestaje obowiązywać, a do pierwszej publikacji
