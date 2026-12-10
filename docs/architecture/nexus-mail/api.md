@@ -50,7 +50,7 @@
 
 ## 1. Dokumenty API usług
 
-Każda usługa z własnym API ma dokument OpenAPI 3.1 w repozytorium; zgodność z kodem sprawdza lokalna kontrola wydań (`build.sh nexus-mail`).
+Każda usługa z własnym API ma dokument OpenAPI 3.1 w repozytorium; zgodność z kodem sprawdzają testy `openapi.test.ts` usług w kroku `mail` kontroli `tools/run-tests.sh`.
 
 | Usługa | Dokument | Pilnowanie zgodności | Uwierzytelnianie |
 |---|---|---|---|

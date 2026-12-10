@@ -19,7 +19,7 @@ Zasady obszaru i składniki: `CLAUDE.md`; rejestr decyzji: `DECYZJE.md`; dokumen
 ## Kto korzysta
 
 Zespół Nexus Mail i sesje Code CLI (rozwój w tym repozytorium), skrypty wydań monorepo `danaco-nexus-1.0`
-(`deploy/server-release/nexus-mail.conf`, haki `infrastruktura/tools/nexus/release-checks/aplikacja.sh`), administrator platformy (runbook).
+(`danaco-release` według `deploy/release.conf`, skrypt `deploy/steps/build-mail`), administrator platformy (runbook).
 Repozytorium wewnętrzne: drzewo `main` trafia do katalogu `nexus-mail/` monorepo przez `tools/sync-wewnetrzne`
 (jednokierunkowo; katalogu w monorepo nie edytuje się ręcznie).
 

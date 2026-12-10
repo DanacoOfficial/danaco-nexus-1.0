@@ -9,11 +9,12 @@
 # Author:           Danaco Official
 # Version:          1.0.0
 # License:          see the LICENSE file or https://www.danaco-group.pl
-# Renders the Stalwart plan of the the production server host from stalwart/environments/host-production.json with the
-# same generator the container stacks use (packages/nexus-mail-stalwart-plan), so there is one source of plan objects.
+# Renders the Stalwart plan of the production server host from the host environment file with the same generator the
+# container stacks use (packages/nexus-mail-stalwart-plan), so there is one source of plan objects. The environment
+# file belongs to the server configuration, not to the repository: DANACO_NEXUS_1_MAIL_HOST_ENVIRONMENT names it.
 #
-#   scripts/render-host-plan.sh <katalog>            writes konfiguracja-start.ndjson and konfiguracja.ndjson
-#   scripts/render-host-plan.sh --check <katalog>    fails when the files in <katalog> differ from the rendering
+#   tools/nexus-mail-server/render-host-plan.sh <katalog>            writes konfiguracja-start.ndjson and konfiguracja.ndjson
+#   tools/nexus-mail-server/render-host-plan.sh --check <katalog>    fails when the files in <katalog> differ from the rendering
 #
 # konfiguracja-start.ndjson: first stage (internal directory, passwords from files); konfiguracja.ndjson: final
 # stage (mail-token directory as default, no account credentials). <katalog> is deploy/poczta of the
@@ -21,8 +22,12 @@
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
-server="$(cd "$here/.." && pwd -P)"
-environment="$server/stalwart/environments/host-production.json"
+root="$(cd "$here/../.." && pwd -P)"
+environment="${DANACO_NEXUS_1_MAIL_HOST_ENVIRONMENT:?set DANACO_NEXUS_1_MAIL_HOST_ENVIRONMENT to the host environment file of the plan}"
+if [ ! -f "$environment" ]; then
+  echo "render-host-plan: no environment file $environment" >&2
+  exit 1
+fi
 
 check=0
 if [ "${1:-}" = --check ]; then
@@ -31,10 +36,10 @@ if [ "${1:-}" = --check ]; then
 fi
 target="${1:?usage: render-host-plan.sh [--check] <katalog>}"
 
-if [ ! -f "$server/packages/nexus-mail-stalwart-plan/dist/cli.js" ]; then
-  pnpm --dir "$server" --filter @nexus-mail/stalwart-plan run build >&2
+if [ ! -f "$root/packages/nexus-mail-stalwart-plan/dist/cli.js" ]; then
+  pnpm --dir "$root" --filter @nexus-mail/stalwart-plan run build >&2
 fi
-cli="$server/packages/nexus-mail-stalwart-plan/dist/cli.js"
+cli="$root/packages/nexus-mail-stalwart-plan/dist/cli.js"
 
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT

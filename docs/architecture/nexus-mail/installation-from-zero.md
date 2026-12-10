@@ -34,7 +34,7 @@
 | **Poza zakresem** | wdrożenie produkcyjne — [Wdrożenie](deployment.md); testy end-to-end — [Testy end-to-end](tests-e2e.md) |
 | **Dokument nadrzędny** | [Spis dokumentacji](README.md) |
 | **Dokumenty powiązane** | [Wdrożenie](deployment.md) · [Testy end-to-end](tests-e2e.md) · [Runbook operacyjny](operations.md) |
-| **Źródła normatywne** | pliki `package.json` części · `tools/nexus-mail-stack/Makefile` · `infrastruktura/tools/nexus/release-checks/aplikacja.sh` |
+| **Źródła normatywne** | pliki `package.json` części · `tools/nexus-mail-stack/Makefile` · `tools/run-tests.sh` |
 | **Zasada nadrzędna** | Gdy wymagania opisu i plików konfiguracji różnią się, rozstrzygają pliki konfiguracji. |
 
 ---

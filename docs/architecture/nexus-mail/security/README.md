@@ -52,7 +52,7 @@
 ## 1. Stan skanów
 
 Wyniki skanów z 2026-09-30 (kod, zależności, obrazy, konfiguracja usług) opisują stan sprzed [ADR-0031](../../../adr/nexus-mail/0031-accounts-nexus-home.md) i [ADR-0070](../../../adr/nexus-mail/0070-accounts-external-in-plane-control.md) do
-[ADR-0074](../../../adr/nexus-mail/0074-broker-notifications-push.md) i nie dowodzą stanu obecnego. Lokalna kontrola wydań (`infrastruktura/tools/nexus/release-checks/aplikacja.sh`) ma przygotowane skany gitleaks, osv-scanner
+[ADR-0074](../../../adr/nexus-mail/0074-broker-notifications-push.md) i nie dowodzą stanu obecnego. Lokalna kontrola (`tools/run-tests.sh`) ma przygotowane skany gitleaks, osv-scanner
 i trivy za przełącznikiem `DANACO_NEXUS_1_MAIL_WITHOUT_SCANS` ([ADR-0095](../../../adr/nexus-mail/0095-scans-in-checks-releases.md)); żaden etap realizacji ich nie uruchamia, więc aktualnego wyniku nie ma. Kod zmieniony po 2026-09-30
 wymaga nowego skanu przed uznaniem tabeli skanów za aktualną.
 
@@ -87,7 +87,7 @@ Semgrep (`--config auto`) na kodzie zasad organizacji (`admin-api`, portal) 2026
 | Zabezpieczenie | Zapis |
 |---|---|
 | pnpm | `minimumReleaseAge` 1 doba, `blockExoticSubdeps`, `trustPolicy: no-downgrade`, jawne `allowBuilds` |
-| Obrazy | bazowe przypięte do skrótu ([ADR-0092](../../../adr/nexus-mail/0092-password-valkey-and-images-after-shortcut.md)); obrazy usług budowane lokalnie przez `build.sh nexus-mail` na serwerze produkcyjnym; `stalwart-cli` pobierane z weryfikacją SHA-256 |
+| Obrazy | bazowe przypięte do skrótu ([ADR-0092](../../../adr/nexus-mail/0092-password-valkey-and-images-after-shortcut.md)); obrazy usług budowane lokalnie przez `danaco-release build mail` (`deploy/steps/build-mail`) na serwerze produkcyjnym; `stalwart-cli` pobierane z weryfikacją SHA-256 |
 | Brak CI | nie ma GitHub Actions, podpisu cosign ani ochrony gałęzi jako kodu: repozytorium nie ma zdalnego, a wydania przechodzą przez lokalną kontrolę ([ADR-0038](../../../adr/nexus-mail/0038-check-local-instead-ci.md)) |
 
 ---

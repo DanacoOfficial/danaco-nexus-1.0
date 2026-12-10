@@ -34,7 +34,7 @@
 | **Poza zakresem** | obsługa codzienna — [Runbook operacyjny](operations.md); powrót wersji — [Powrót wersji i skutki braku kopii](dr.md); kolejność kroków na serwerze produkcyjnym — [Stos etapu](../../../tools/nexus-mail-stack/README.md) |
 | **Dokument nadrzędny** | [Spis dokumentacji](README.md) |
 | **Dokumenty powiązane** | [Runbook operacyjny](operations.md) · [Powrót wersji i skutki braku kopii](dr.md) · [Instalacja od zera](installation-from-zero.md) · [Stos etapu](../../../tools/nexus-mail-stack/README.md) |
-| **Źródła normatywne** | `tools/nexus-mail-stack/compose` · `infrastruktura/deploy` · `serwer/stalwart/environments/host-production.json` |
+| **Źródła normatywne** | `tools/nexus-mail-stack/compose` · `deploy/release.conf` · `deploy/steps/build-mail` · `tools/nexus-mail-server/render-host-plan.sh` |
 | **Zasada nadrzędna** | Gdy opis i pliki Compose różnią się, rozstrzygają pliki Compose. |
 
 ---
@@ -57,7 +57,7 @@ Dwa sposoby uruchomienia, oba z tych samych obrazów, zmiennych i sekretów:
 
 - **serwer produkcyjny (produkcja Danaco)** — stos etapu z serwerem poczty hosta `danaco-poczta` ([ADR-0032](../../adr/nexus-mail/0032-one-address-and-server-mail-host.md)). Kolejność kroków,
   sekrety i wpisy w Nexus Home: [stos etapu](../../../tools/nexus-mail-stack/README.md). Plan serwera poczty: `nexus/deploy/poczta` (repozytorium
-  `nexus`), generowany z `serwer/stalwart/environments/host-production.json`.
+  `nexus`), generowany skryptem `tools/nexus-mail-server/render-host-plan.sh` z pliku środowiska hosta (`DANACO_NEXUS_1_MAIL_HOST_ENVIRONMENT`, konfiguracja serwera).
 - **Samodzielny host Docker Compose** (ADR-0026) — własny Stalwart w stosie, opisany niżej. Helm i Terraform nie są używane ([ADR-0034](../../adr/nexus-mail/0034-without-helm-terraform-and-backup.md)); wdrożenie to Docker Compose i skrypty wydań.
 
 ---
@@ -174,7 +174,7 @@ TAG=<nowa wersja> docker compose -f compose/compose.yaml up -d --wait
 `stalwart-init` uruchamia się przy każdym `up` i nakłada plan idempotentnie (zmiany planu trafiają do produkcji tylko tą drogą); migracje
 baz wykonują usługi przy starcie. Po aktualizacji: `scripts/smoke.sh`.
 
-serwer produkcyjny: `build.sh nexus-mail`, `promote.sh nexus-mail przedsionek`, `promote.sh nexus-mail produkcja`, powrót `rollback.sh nexus-mail 1`
+serwer produkcyjny: `sudo danaco-release build mail`, `sudo danaco-release preview mail` (staging), `sudo danaco-release promote mail` (production), powrót `sudo danaco-release rollback mail`
 ([stos etapu](../../../tools/nexus-mail-stack/README.md)). Poprzednia wersja produkcji zostaje punktem przywracania do następnej zmiany.
 
 ---

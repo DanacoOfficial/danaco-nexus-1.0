@@ -24,7 +24,6 @@ Pliki środowisk, z których generator planu tworzy konfigurację Stalwarta (gen
 |---|---|---|---|
 | `README.md` | ten opis | zespół (git) | tak |
 | `dev-ports.json` | środowisko deweloperskie z portami zastępczymi na 127.0.0.1 | zespół (git) | tak |
-| `host-production.json` | środowisko serwera poczty serwera produkcyjnego (`danaco-poczta`) | zespół (git) | tak |
 
 ## Sprzątanie
 

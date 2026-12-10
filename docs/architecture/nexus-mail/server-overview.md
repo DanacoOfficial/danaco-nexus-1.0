@@ -73,8 +73,8 @@ Użytkownicy tego katalogu to zespół Nexus Mail (programiści i agenci) oraz k
 | `Dockerfile` | obraz usług serwera | zespół (git) | tak |
 | `apps/` | płaszczyzna sterowania (`control-plane`) | zespół (git) | tak |
 | `docker/` | obraz `stalwart-init` nakładający plan Stalwarta | zespół (git) | tak |
-| `packages/stalwart-plan` | generator deklaratywnego planu Stalwarta (listenery, TLS, DKIM, SPF, DMARC, antyspam, ClamAV, webhooki) | zespół (git) | tak |
-| `packages/stalwart-client` | typowany klient API zarządzania Stalwarta (JMAP `x:*`) | zespół (git) | tak |
+| `packages/nexus-mail-stalwart-plan` | generator deklaratywnego planu Stalwarta (listenery, TLS, DKIM, SPF, DMARC, antyspam, ClamAV, webhooki) | zespół (git) | tak |
+| `packages/nexus-mail-stalwart-client` | typowany klient API zarządzania Stalwarta (JMAP `x:*`) | zespół (git) | tak |
 | `packages/dns-zone` | generator rekordów DNS domeny pocztowej, weryfikator rekordów, klient DNS | zespół (git) | tak |
 | `packages/mail-connectors` | konektory kont zewnętrznych (IMAP, Gmail, Microsoft 365, Exchange) | zespół (git) | tak |
 | `scripts/` | lokalny stos (`dev-stack.sh`: Stalwart, autorytatywny DNS stref testowych, odbiornik SMTP, ClamAV milter), generator planu hosta | zespół (git) | tak |
@@ -184,7 +184,7 @@ Harmonogram jest w `infrastruktura` (`scripts/maintenance.sh`).
 | Kwarantanna ([ADR-0029](../../adr/nexus-mail/0029-quarantine.md)) | spam trafia do folderu Junk skrzynki; `GET /v1/organizations/{id}/quarantine?limit=` zwraca z folderów Junk skrzynek domen organizacji tylko nagłówki (nadawca, temat, `receivedAt`, wynik z `X-Spam-Score`, które Stalwart 0.16 dopisuje obok `X-Spam-Status: Yes\|No`; `X-Spam-Status` ze `score=` jako zapasowe), nigdy treści; `POST …/quarantine/{mailboxId}/{emailId}/release` przenosi wiadomość do Inbox (`$junk` zdjęte, `$notjunk` ustawione); `DELETE …/quarantine/{mailboxId}/{emailId}` ją usuwa, a w skrzynce pod blokadą prawną kończy się 409; każda operacja, także odczyt, trafia do audytu; test `tests/integration/quarantine.test.ts` sprawdza to na działającym Stalwarcie (filtr deweloperski nie oznacza GTUBE od zaufanej domeny lokalnej jako spamu, więc test umieszcza wiadomości w Junk przez IMAP APPEND) |
 | Skrzynki współdzielone ([ADR-0030](../../adr/nexus-mail/0030-mailboxes-shared.md)) | `POST /v1/organizations/{id}/shared-mailboxes` zakłada w zweryfikowanej domenie organizacji konto grupowe Stalwarta (bez hasła i właściciela; nazwy ról typu `biuro` są dozwolone w domenach klienta); `PUT …/shared-mailboxes/{mailboxId}/members` z `{ address, rights: "read" \| "read-send" }` nadaje skrzynce użytkownika tej samej organizacji prawa JMAP `shareWith` (RFC 4314 w Stalwarcie) do każdego folderu skrzynki współdzielonej; `read-send` dodaje `mayAddItems`, `mayRemoveItems` i `maySubmit` oraz członkostwo w koncie grupowym (`memberGroupIds`), bez którego Stalwart 0.16.24 nie pozwala wysłać jako skrzynka; `DELETE …/members/{memberId}` odbiera prawa i członkostwo, `DELETE …/shared-mailboxes/{mailboxId}` usuwa skrzynkę (409 pod blokadą prawną); nadania są w tabeli `shared_mailbox_grants`, każda zmiana trafia do audytu; test integracyjny `tests/integration/shared-mailbox.test.ts` |
 | Raporty zbiorcze ([ADR-0039](../../adr/nexus-mail/0039-reports-dmarc-and-tls-rpt.md)) | `collect-reports` czyta przez JMAP skrzynki `dmarc@` i `tlsrpt@` domeny `REPORT_DOMAIN`, rozpakowuje załączniki (gzip, ZIP, XML; limit rozmiaru po rozpakowaniu), parsuje je ścisłym parserem XML bez DOCTYPE i encji (RFC 7489, RFC 8460), zapisuje zestawienia i oznacza wiadomość kluczem `$processed`; raport nieparsowalny zostaje nieoznaczony i trafia do dziennika zadania |
-| Dokumenty domen klientów ([ADR-0035](../../adr/nexus-mail/0035-mta-sts-and-autoconfiguration-domains-clients.md)) | `mta-sts.`, `autoconfig.` i `autodiscover.` domeny zweryfikowanej wskazują CNAME-em na host usługi; serwer Caddy (`on_demand_tls`, `ask` równe `/internal/tls-ask`) wydaje certyfikat tylko dla takich nazw, a płaszczyzna sterowania zwraca politykę lub konfigurację klienta według nagłówka `Host`; fragment produkcyjnego serwera Caddy: `infrastruktura/deploy/stos/caddy-domeny-klientow.caddy` |
+| Dokumenty domen klientów ([ADR-0035](../../adr/nexus-mail/0035-mta-sts-and-autoconfiguration-domains-clients.md)) | `mta-sts.`, `autoconfig.` i `autodiscover.` domeny zweryfikowanej wskazują CNAME-em na host usługi; serwer Caddy (`on_demand_tls`, `ask` równe `/internal/tls-ask`) wydaje certyfikat tylko dla takich nazw, a płaszczyzna sterowania zwraca politykę lub konfigurację klienta według nagłówka `Host`; fragment produkcyjnego serwera Caddy należy do konfiguracji serwera |
 
 ---
 
@@ -200,8 +200,8 @@ nie da się odczytać, zostaje przy serwerze; gdy nie ma żadnego aktywnego kluc
 
 ## 8. Serwer poczty hosta: plan z jednego generatora
 
-`packages/stalwart-plan` generuje zarówno plan dla Compose (`--container`, zmienne środowiskowe), jak i plan serwera produkcyjnego z pliku środowiska
-`stalwart/environments/host-production.json`. Skrypt `scripts/render-host-plan.sh [--check] <katalog>` zapisuje dwa pliki: etap pierwszy
+`packages/nexus-mail-stalwart-plan` generuje zarówno plan dla Compose (`--container`, zmienne środowiskowe), jak i plan serwera produkcyjnego z pliku środowiska
+wskazanego zmienną `DANACO_NEXUS_1_MAIL_HOST_ENVIRONMENT` (plik należy do konfiguracji serwera). Skrypt `tools/nexus-mail-server/render-host-plan.sh [--check] <katalog>` zapisuje dwa pliki: etap pierwszy
 (`--without-oidc`: konta systemowe z haseł w plikach, katalog wewnętrzny) i etap końcowy (katalog tokenów poczty domyślny, konta bez poświadczeń).
 `--check` porównuje wynik z plikami w katalogu zamiast je zapisywać; pliki z `nexus/deploy/poczta` są przez to odtwarzalne ([ADR-0036](../../adr/nexus-mail/0036-plan-host-with-one-generator.md)).
 
