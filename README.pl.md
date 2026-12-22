@@ -1,48 +1,59 @@
 <p align="center">
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.png">
-  <img src="assets/banner.png" alt="Danaco Nexus 1.0" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/brand/logo-horizontal-dark.svg">
+  <img src="assets/brand/logo-horizontal-light.svg" alt="Danaco Nexus 1.0" width="440">
 </picture>
 </p>
 
-# Danaco Nexus 1.0
+<p align="center"><strong>Jedno konto. Asystent AI, który oddaje gotowe pliki, przeglądarka i poczta.</strong></p>
 
-Pierwsza generacja rodziny produktów Danaco Nexus: asystent pracy z agentem AI, konta i płatności, poczta oraz przeglądarka z synchronizacją.
+<p align="center"><a href="https://danaco-nexus.pl">Strona</a> · <a href="docs/architecture.pl.md">Architektura</a> · <a href="docs/design.md">Projekt graficzny</a> · <a href="docs/gallery.md">Galeria</a> · <a href="README.md">English</a></p>
 
-[English](README.md)
+<img src="gallery/nexus/conversation-in-progress.webp" alt="Danaco Nexus: skan faktury wyprostowany, odczytany i zamieniony w tabelę" width="100%">
 
-## Dla kogo
+## Rodzina produktów
 
-Specjaliści i małe zespoły, którzy chcą mieć asystenta AI, pocztę i przeglądarkę pod jednym kontem Danaco.
+| | Produkt | Co robi | Stan |
+|:-:|---|---|---|
+| <img src="assets/brand/mark-light.svg" width="48" alt=""> | **[Nexus](docs/nexus.md)** | Asystent AI, który sam dobiera narzędzia, wykonuje pracę i oddaje plik: PDF, arkusz, odnowione zdjęcie, notatkę. | Dostępny |
+| <img src="assets/brand/nexus-one/app-icon.svg" width="48" alt=""> | **[Nexus One](docs/nexus-one.md)** | Przeglądarka na silniku Chromium z asystentem w panelu bocznym i szyfrowaną synchronizacją haseł. | W przygotowaniu |
+| <img src="assets/brand/nexus-mail/mark-light.svg" width="48" alt=""> | **[Nexus Mail](docs/nexus-mail.md)** | Poczta, kalendarz, kontakty, zadania i notatki w przeglądarce, na komputerze i telefonie. | W przygotowaniu |
+| <img src="assets/brand/mark-dark.svg" width="48" alt=""> | **[Nexus Home](docs/nexus-home.md)** | Jedno konto, plan i płatność dla wszystkich produktów. | Dostępny |
 
-## Najważniejsze funkcje
+## Nexus: mówisz, co ma powstać, i odbierasz wynik
 
-- Nexus: asystent pracy wykonujący zadania z agentem AI
-- Nexus Home: jedno konto, plany i płatności dla wszystkich produktów
-- Nexus Mail: poczta z klientami webowym, desktopowym, mobilnym i panelem administracyjnym
-- Nexus One: przeglądarka oparta na Chromium z synchronizacją konta i własną usługą aktualizacji
-- Klienty dla przeglądarki, systemów Windows i Linux, Androida oraz rozszerzenie przeglądarki
+<table>
+<tr>
+<td width="50%"><img src="gallery/nexus/module-knowledge.webp" alt="Wiedza"><br><strong>Wiedza.</strong> Pytasz własne dokumenty i dostajesz odpowiedź z akapitem źródłowym obok.</td>
+<td width="50%"><img src="gallery/nexus/module-automations.webp" alt="Automatyzacje"><br><strong>Automatyzacje.</strong> Układasz ciąg raz, a każdy nowy skan jest poprawiany, czytany, nazywany i zapisywany.</td>
+</tr>
+<tr>
+<td><img src="gallery/nexus/module-files.webp" alt="Pliki"><br><strong>Pliki.</strong> Wszystko, co powstaje, trafia do Twojej przestrzeni, z podglądem i historią.</td>
+<td><img src="gallery/nexus/settings-autonomy.webp" alt="Autonomia"><br><strong>Autonomia.</strong> Decydujesz, co dzieje się samo, a co czeka na Twoją zgodę.</td>
+</tr>
+</table>
 
-## Stan
+## Nexus One
 
-Utrzymywany. Następną generacją platformy jest Danaco Nexus 2.0.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="gallery/nexus-one/newtab-dark-en.png">
+  <img src="gallery/nexus-one/newtab-light-en.png" alt="Nowa karta Nexus One" width="100%">
+</picture>
 
-## Dokumentacja
+## Projekt graficzny
 
-- [Opis produktu](docs/product.pl.md)
-- [Przegląd architektury](docs/architecture.pl.md)
+<img src="design/nexus-mail/brand-book/02-idea-and-family.png" alt="Rodzina znaków" width="100%">
 
-## Dostępność
+[System projektowy i księga znaku](docs/design.md) · [Pełna galeria](docs/gallery.md)
 
-Usługa prowadzona przez Danaco Holding Group. Kod źródłowy i dane nie są publikowane.
-Strona: https://nexus.danaco-nexus.pl
+Kod źródłowy nie jest publikowany. Ekrany pokazują dane przykładowe, a zastosowania marki to rendery 3D.
 
 ## Kontakt
 
-Pytania, prezentacje, licencje i zakup projektu: support@danaco-group.pl.
-Publiczne pytania i pomysły: [Dyskusje](https://github.com/DanacoOfficial/danaco-nexus-1.0/discussions).
-Bezpieczeństwo: [SECURITY.md](SECURITY.md).
+Prezentacje, licencje i zakup projektu: support@danaco-group.pl.
+Pytania i pomysły: [Dyskusje](https://github.com/DanacoOfficial/danaco-nexus-1.0/discussions).
+Podatności: [SECURITY.md](SECURITY.md).
 
 ## Licencja
 
-Copyright (c) 2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone. Zob. [LICENSE](LICENSE).
+Copyright (c) 2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone. Zobacz [LICENSE](LICENSE).
