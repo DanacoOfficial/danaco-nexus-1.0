@@ -1,7 +1,7 @@
 <p align="center">
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/brand/logo-horizontal-dark.svg">
-  <img src="assets/brand/logo-horizontal-light.svg" alt="Danaco Nexus 1.0" width="440">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/brand/logo-horizontal-on-dark.svg">
+  <img src="assets/brand/logo-horizontal-on-light.svg" alt="Danaco Nexus 1.0" width="440">
 </picture>
 </p>
 
