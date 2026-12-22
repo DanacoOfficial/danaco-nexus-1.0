@@ -9,6 +9,18 @@ The family shares one construction and gives each product its own form and colou
 | <img src="../assets/brand/symbol.svg" width="140" alt="Danaco Nexus"> | <img src="../assets/brand/nexus-one/app-icon.svg" width="140" alt="Nexus One"> | <img src="../assets/brand/nexus-mail/mark-light.svg" width="140" alt="Nexus Mail"> |
 | arch with a point inside | ring with a satellite | two arches ending in a point |
 
+## Nexus
+
+Boards of the design system, in Polish.
+
+| | |
+|:-:|:-:|
+| <img src="../design/nexus/plansza-design-system-03.webp" alt="Aurora gradient"> | <img src="../design/nexus/plansza-design-system.webp" alt="Base and accent colours"> |
+| <img src="../design/nexus/plansza-design-system-02.webp" alt="State colours"> | <img src="../design/nexus/plansza-design-system-04.webp" alt="Semantic roles, dark theme"> |
+| <img src="../design/nexus/plansza-design-system-05.webp" alt="Semantic roles, light theme"> | <img src="../design/nexus/plansza-design-system-06.webp" alt="Typefaces"> |
+| <img src="../design/nexus/plansza-design-system-07.webp" alt="Type scale"> | <img src="../design/nexus/plansza-design-system-08.webp" alt="Spacing and radii"> |
+| <img src="../design/nexus/plansza-design-system-09.webp" alt="Elevation and light"> | <img src="../design/nexus/plansza-design-system-10.webp" alt="Basic components"> |
+
 ## Nexus One
 
 | Document | Contents |

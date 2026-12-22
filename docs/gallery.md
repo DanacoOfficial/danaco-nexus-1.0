@@ -2,6 +2,26 @@
 
 Application screens contain sample data. Nexus One screens come from a preview, Nexus Mail boards are design concepts, brand applications are 3D renders.
 
+## Visuals
+
+| | |
+|:-:|:-:|
+| <img src="../gallery/visuals/journey.webp" alt="A trail of light leading to the arch"> | <img src="../gallery/visuals/gate-aurora.webp" alt="Gate in the Aurora colours"> |
+| <img src="../gallery/visuals/memories.webp" alt="Memories"> | <img src="../gallery/visuals/bedtime-story.webp" alt="Bedtime story"> |
+| <img src="../gallery/visuals/work.webp" alt="Work"> | <img src="../gallery/visuals/gate-in-the-mist.webp" alt="Gate in the mist"> |
+| <img src="../gallery/visuals/arch-and-light.webp" alt="Arch and light"> | <img src="../gallery/visuals/night.webp" alt="Night"> |
+| <img src="../gallery/visuals/ceramic-tile-dark.webp" alt="Ceramic tile, dark"> | <img src="../gallery/visuals/ceramic-tile-light.webp" alt="Ceramic tile, light"> |
+| <img src="../gallery/visuals/gate-cool.webp" alt="Gate in cool colours"> | <img src="../gallery/visuals/aurora-ribbon.webp" alt="Aurora ribbon"> |
+
+## Films and animations
+
+[One day with Nexus](../gallery/film/one-day-with-nexus.mp4) · [Nexus at work](../gallery/film/nexus-at-work.mp4)
+
+| | |
+|:-:|:-:|
+| <img src="../gallery/motion/loop-shopping-list.webp" alt="A voice note becomes a shopping list"> | <img src="../gallery/motion/loop-photo-restored.webp" alt="Photo restored"> |
+| <img src="../gallery/motion/loop-poster-from-scratch.webp" alt="Poster from scratch"> | <img src="../gallery/motion/loop-bedtime-story.webp" alt="Bedtime story"> |
+
 ## Nexus
 
 | | |
