@@ -24,10 +24,10 @@
 
 | | Product | What it does | Status |
 |:-:|---|---|---|
-| <img src="assets/brand/mark-light.svg" width="48" alt=""> | **[Nexus](docs/nexus.md)** | An AI assistant that picks the tools, does the work and returns a file: a PDF, a spreadsheet, a restored photo, meeting notes. | Available |
+| <img src="assets/brand/symbol.svg" width="48" alt=""> | **[Nexus](docs/nexus.md)** | An AI assistant that picks the tools, does the work and returns a file: a PDF, a spreadsheet, a restored photo, meeting notes. | Available |
 | <img src="assets/brand/nexus-one/app-icon.svg" width="48" alt=""> | **[Nexus One](docs/nexus-one.md)** | A Chromium-based browser with the assistant in the side panel and encrypted password sync. | In preparation |
 | <img src="assets/brand/nexus-mail/mark-light.svg" width="48" alt=""> | **[Nexus Mail](docs/nexus-mail.md)** | E-mail, calendar, contacts, tasks and notes on the web, desktop and phone. | In preparation |
-| <img src="assets/brand/mark-dark.svg" width="48" alt=""> | **[Nexus Home](docs/nexus-home.md)** | One account, plan and payment for every product. | Available |
+| <img src="assets/brand/symbol.svg" width="48" alt=""> | **[Nexus Home](docs/nexus-home.md)** | One account, plan and payment for every product. | Available |
 
 ## Nexus: say what you need, get the result
 

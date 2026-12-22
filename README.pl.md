@@ -15,10 +15,10 @@
 
 | | Produkt | Co robi | Stan |
 |:-:|---|---|---|
-| <img src="assets/brand/mark-light.svg" width="48" alt=""> | **[Nexus](docs/nexus.md)** | Asystent AI, który sam dobiera narzędzia, wykonuje pracę i oddaje plik: PDF, arkusz, odnowione zdjęcie, notatkę. | Dostępny |
+| <img src="assets/brand/symbol.svg" width="48" alt=""> | **[Nexus](docs/nexus.md)** | Asystent AI, który sam dobiera narzędzia, wykonuje pracę i oddaje plik: PDF, arkusz, odnowione zdjęcie, notatkę. | Dostępny |
 | <img src="assets/brand/nexus-one/app-icon.svg" width="48" alt=""> | **[Nexus One](docs/nexus-one.md)** | Przeglądarka na silniku Chromium z asystentem w panelu bocznym i szyfrowaną synchronizacją haseł. | W przygotowaniu |
 | <img src="assets/brand/nexus-mail/mark-light.svg" width="48" alt=""> | **[Nexus Mail](docs/nexus-mail.md)** | Poczta, kalendarz, kontakty, zadania i notatki w przeglądarce, na komputerze i telefonie. | W przygotowaniu |
-| <img src="assets/brand/mark-dark.svg" width="48" alt=""> | **[Nexus Home](docs/nexus-home.md)** | Jedno konto, plan i płatność dla wszystkich produktów. | Dostępny |
+| <img src="assets/brand/symbol.svg" width="48" alt=""> | **[Nexus Home](docs/nexus-home.md)** | Jedno konto, plan i płatność dla wszystkich produktów. | Dostępny |
 
 ## Nexus: mówisz, co ma powstać, i odbierasz wynik
 

@@ -6,7 +6,7 @@ The family shares one construction and gives each product its own form and colou
 
 | Danaco Nexus | Nexus One | Nexus Mail |
 |:-:|:-:|:-:|
-| <img src="../assets/brand/mark-light.svg" width="140" alt="Danaco Nexus"> | <img src="../assets/brand/nexus-one/app-icon.svg" width="140" alt="Nexus One"> | <img src="../assets/brand/nexus-mail/mark-light.svg" width="140" alt="Nexus Mail"> |
+| <img src="../assets/brand/symbol.svg" width="140" alt="Danaco Nexus"> | <img src="../assets/brand/nexus-one/app-icon.svg" width="140" alt="Nexus One"> | <img src="../assets/brand/nexus-mail/mark-light.svg" width="140" alt="Nexus Mail"> |
 | arch with a point inside | ring with a satellite | two arches ending in a point |
 
 ## Nexus One
