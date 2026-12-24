@@ -20,7 +20,7 @@ Application screens contain sample data. Nexus One screens come from a preview, 
 | | |
 |:-:|:-:|
 | <img src="../gallery/motion/loop-shopping-list.webp" alt="A voice note becomes a shopping list"> | <img src="../gallery/motion/loop-photo-restored.webp" alt="Photo restored"> |
-| <img src="../gallery/motion/loop-poster-from-scratch.webp" alt="Poster from scratch"> | <img src="../gallery/motion/loop-bedtime-story.webp" alt="Bedtime story"> |
+| <img src="../gallery/motion/loop-logo-poster-banner.webp" alt="Poster from scratch"> | <img src="../gallery/motion/loop-bedtime-story.webp" alt="Bedtime story"> |
 
 ## Nexus
 

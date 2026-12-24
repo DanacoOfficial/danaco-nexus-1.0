@@ -15,11 +15,11 @@ Boards of the design system, in Polish.
 
 | | |
 |:-:|:-:|
-| <img src="../design/nexus/plansza-design-system-03.webp" alt="Aurora gradient"> | <img src="../design/nexus/plansza-design-system.webp" alt="Base and accent colours"> |
-| <img src="../design/nexus/plansza-design-system-02.webp" alt="State colours"> | <img src="../design/nexus/plansza-design-system-04.webp" alt="Semantic roles, dark theme"> |
-| <img src="../design/nexus/plansza-design-system-05.webp" alt="Semantic roles, light theme"> | <img src="../design/nexus/plansza-design-system-06.webp" alt="Typefaces"> |
-| <img src="../design/nexus/plansza-design-system-07.webp" alt="Type scale"> | <img src="../design/nexus/plansza-design-system-08.webp" alt="Spacing and radii"> |
-| <img src="../design/nexus/plansza-design-system-09.webp" alt="Elevation and light"> | <img src="../design/nexus/plansza-design-system-10.webp" alt="Basic components"> |
+| <img src="../design/nexus/design-system-board-03.webp" alt="Aurora gradient"> | <img src="../design/nexus/design-system-board.webp" alt="Base and accent colours"> |
+| <img src="../design/nexus/design-system-board-02.webp" alt="State colours"> | <img src="../design/nexus/design-system-board-04.webp" alt="Semantic roles, dark theme"> |
+| <img src="../design/nexus/design-system-board-05.webp" alt="Semantic roles, light theme"> | <img src="../design/nexus/design-system-board-06.webp" alt="Typefaces"> |
+| <img src="../design/nexus/design-system-board-07.webp" alt="Type scale"> | <img src="../design/nexus/design-system-board-08.webp" alt="Spacing and radii"> |
+| <img src="../design/nexus/design-system-board-09.webp" alt="Elevation and light"> | <img src="../design/nexus/design-system-board-10.webp" alt="Basic components"> |
 
 ## Nexus One
 
