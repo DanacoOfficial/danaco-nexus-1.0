@@ -19,7 +19,7 @@
 </tr>
 <tr><td colspan="2"><strong>Wspomnienia.</strong> Wyblakłe zdjęcie odzyskuje kolory i staje się kartką urodzinową gotową do druku.</td></tr>
 <tr>
-<td><img src="gallery/motion/loop-poster-from-scratch.webp" alt="Animacja: logo, plakat i baner z jednego polecenia"></td>
+<td><img src="gallery/motion/loop-logo-poster-banner.webp" alt="Animacja: logo, plakat i baner z jednego polecenia"></td>
 <td><img src="gallery/visuals/work.webp" alt="Dokumenty jako szklane warstwy"></td>
 </tr>
 <tr><td colspan="2"><strong>Praca.</strong> Z jednego polecenia powstają logo, plakat i baner. Badanie wraca z przypisami, a raport z tabelą.</td></tr>
@@ -64,7 +64,7 @@ Nexus sam dobiera narzędzia, pokazuje, co robi, i pyta, zanim coś zapisze, wy�
 | | |
 |:-:|:-:|
 | <img src="gallery/visuals/gate-aurora.webp" alt="Brama w barwach Aurory"> | <img src="gallery/visuals/ceramic-tile-dark.webp" alt="Ikona aplikacji jako ceramiczny kafel"> |
-| <img src="gallery/visuals/gate-in-the-mist.webp" alt="Brama we mgle z ciepłym światłem w środku"> | <img src="design/nexus/plansza-design-system-03.webp" alt="Aurora: światło marki"> |
+| <img src="gallery/visuals/gate-in-the-mist.webp" alt="Brama we mgle z ciepłym światłem w środku"> | <img src="design/nexus/design-system-board-03.webp" alt="Aurora: światło marki"> |
 
 [System projektowy](docs/design.md) · [Pełna galeria](docs/gallery.md)
 

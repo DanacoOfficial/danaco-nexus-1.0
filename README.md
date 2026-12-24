@@ -26,7 +26,7 @@
 </tr>
 <tr><td colspan="2"><strong>Memories.</strong> A faded photo regains its colours and becomes a birthday card, ready to print.</td></tr>
 <tr>
-<td><img src="gallery/motion/loop-poster-from-scratch.webp" alt="Animation: a logo, a poster and a banner made from one request"></td>
+<td><img src="gallery/motion/loop-logo-poster-banner.webp" alt="Animation: a logo, a poster and a banner made from one request"></td>
 <td><img src="gallery/visuals/work.webp" alt="Documents as layers of glass"></td>
 </tr>
 <tr><td colspan="2"><strong>Work.</strong> One request gives a logo, a poster and a banner. Research comes back with footnotes, a report with a table.</td></tr>
@@ -71,7 +71,7 @@ Nexus picks the tools, shows what it is doing and asks before it saves, sends or
 | | |
 |:-:|:-:|
 | <img src="gallery/visuals/gate-aurora.webp" alt="A gate glowing in the Aurora colours"> | <img src="gallery/visuals/ceramic-tile-dark.webp" alt="The application icon as a ceramic tile"> |
-| <img src="gallery/visuals/gate-in-the-mist.webp" alt="A gate in the mist with warm light inside"> | <img src="design/nexus/plansza-design-system-03.webp" alt="Aurora: the light of the brand"> |
+| <img src="gallery/visuals/gate-in-the-mist.webp" alt="A gate in the mist with warm light inside"> | <img src="design/nexus/design-system-board-03.webp" alt="Aurora: the light of the brand"> |
 
 [Design system](docs/design.md) · [Full gallery](docs/gallery.md)
 
